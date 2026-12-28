@@ -110,3 +110,17 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - The logarithm of the horizon entropy is stated with its condition: the Chern–Simons level has to grow with the area (issue 647).
 - That condition is now cited to its proof, for spin-1/2 punctures and a bounded remainder (`log_spinHalfCount_iff`).
 - I3 is retired as a paper, so the roster no longer lists it. Counts of bundles are removed from the prose.
+
+## 2026-12-28: The review states what the programme contributes, after an independent reading
+
+- The abstract, introduction, scope, evidence register, outlook and conclusions are rewritten. The paper reviews several distinct subjects, collects the relations stated in the companion papers, and lists open problems. The claim that the subjects are aspects of one system is removed.
+- The evidence register has six headings: not excluded, constrained, in conflict with observation, structurally inapplicable, awaiting a measurement, and open. None of them claims a predictive success.
+- The analog-horizon section states which laws are adopted, which parameters are projected or assumed, and that the reuse count covers condensates and graphene only. An analog experiment does not test the ADW model.
+- The horizon boundary condition is described as defined in Lean. SU(2)_k with k of at least two satisfies it with the Kaul-Majumdar entropy, and it does not select a category. The condition 8 | c_- is separate.
+- The topological section leads with the density of the Fibonacci representation and its length bound. The Hopf-link, Witten-Reshetikhin-Turaev, dark-state and code-distance statements are limited to what is proved.
+- The generation constraint is stated with and without right-handed neutrinos, for both forms of the framing condition.
+- The dark-matter results of D5 are added. The equilibrium branch of the oscillating vacuum is separated from the branches that have not been tested.
+- The torsion bounds are described as laboratory bounds, and the vacuum-energy estimate as dependent on field content and regulator.
+- The second-sound graviton is cited to the papers that propose it.
+- Companion titles in the bibliography follow the current titles. Eight uncited references are removed and seven cited sources are added.
+- Apex claims follow the text. The no-hair apex is removed, because the theorem states only that a Kerr solution exists. Seven apexes are added for statements that the text relies on, and the counts are regenerated.

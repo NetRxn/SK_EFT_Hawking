@@ -22,6 +22,12 @@
 
 \input{bundle_counts}
 
+\makeatletter
+\expandafter\let\expandafter\skeft@origtexttt\csname texttt \endcsname
+\DeclareRobustCommand{\texttt}[1]{%
+  \skeft@origtexttt{\let\skeftunder\_\def\_{\skeftunder\allowbreak}#1}}
+\makeatother
+
 \begin{document}
 
 \title{Fluid-Based Approaches to Fundamental Physics:\\
@@ -32,52 +38,24 @@ A Formally Verified Survey}
 \date{\today}
 
 \begin{abstract}
-%% Synthesis-claim history note (NEW to F, per SYNTHESIS_BRIEF.md):
-%%   The same antisymmetric-tetrad-bilinear (ADW) substrate that drives
-%%   the emergent-gravity content of Bundle D3 (single heat-kernel
-%%   coefficient $G_N^{a_2} = 6\pi/(N_f \Lambda_{\rm UV}^2)$ propagating
-%%   across six observables) also drives the SK-EFT analog-Hawking content of
-%%   Bundle D1 (across BEC, polariton, graphene; 93\% Lean-theorem reuse),
-%%   the chirality-wall + modular-invariance content of Bundle D2
-%%   (generation count tied to D3's species count by a fixed ratio), the emergent-gravity candidates for the dark
-%%   sector in Bundle D5, and the topological quantum-computation
-%%   foundations of Bundle D4. The substrate is
-%%     one object; its faces are the sibling bundles' worth of
-%%   predictive register.
-
-We consolidate the sibling-bundle threads of the SK--EFT
-Hawking research program into a single, formally verified survey of the
-substrate-condensation approach to fundamental physics. The
-substrate's predictive register lives at the boundary partition
-(\emph{cleared / falsified / structurally-blocked / reproduced}); this
-review reports the substrate as a single object across the program's
-sibling threads. The synthesis claim, NEW to this flagship and absent
-from any individual sibling, is that the same antisymmetric-tetrad-bilinear
-(ADW) substrate that drives the emergent-gravity content of
-Bundle~D3 (a single heat-kernel coefficient
-$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
-propagating across six observables) also drives the SK--EFT analog-Hawking
-content of Bundle~D1 (across BEC, polariton, and graphene Dirac-fluid
-platforms; $93\%$ Lean-theorem reuse), the chirality-wall and
-modular-invariance content of Bundle~D2 (whose generation count is
-tied to D3's flavour count by a fixed ratio; see \S\ref{sec:synthesis-claim}), and the emergent-gravity candidates for the dark sector in
-Bundle~D5. Bundle~D4 treats the topological foundations of quantum
-computation, which do not depend on this substrate.
-The substrate is one object; its faces are the sibling bundles'
-worth of predictive register. NO-GO results are reported as
-first-class predictive content rather than absences: GW170817
-confines the vestigial-second-sound graviton to a narrow interval of its
-susceptibility parameter; the
-Kaul--Majumdar $-3/2 \log A$ correction to the Bekenstein--Hawking entropy is derived with an
-$O(1/A)$ rate from an $\mathrm{SU}(2)$ state count, and $\mathrm{SU}(2)_k$ gives the same coefficient when its level grows at least as fast as the square root of the area. A separate condition on the horizon
-excludes every abelian category; holographic and entropic dark energy is not preferred to
-$\Lambda$CDM in any published comparison that we collected, at a strength that
-depends on the horizon and on the supernova sample.
-The cosmological-constant problem is \emph{reproduced} (not solved) at
-$\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
-(the rigorous Lean lower bound; heuristically $\sim 10^{122}$). The Lean~4 library behind this survey has no \texttt{sorry} and no project-local axioms.
-A lattice construction of chiral gauge theories rests on a conjecture about a gapped interface
-in 4+1 dimensions. The general principle behind it is stated in that library and is neither proved nor refuted.
+We review a research programme that asks what fluid and condensed-matter models can say about
+questions in fundamental physics, with its mathematics checked in the Lean~4 proof assistant. The
+programme has several distinct subjects. The first is a model of gravity in which the metric is built from
+fermion bilinears. The loops of $N_f$ Dirac fields induce
+$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$, up to a coefficient that is not derived. This
+number sets the critical mass, the leading entropy term and the torsion amplitude of the model. The same
+expansion gives a vacuum energy more than $10^{100}$ times the observed one (a proved bound, evaluated as
+about $10^{122}$), so the cosmological-constant problem remains. GW170817 confines a proposed
+second-sound graviton to a narrow interval of its parameter. An $\mathrm{SU}(2)$ state count gives
+the logarithm $-\tfrac32\log A$ of the horizon entropy, with an error of $O(1/A)$. A loop calculation in pure
+gravity gives the opposite sign. The second subject is analog Hawking radiation in condensates, polariton fluids
+and graphene. An effective theory of ordinary dissipative fluids gives the corrections to the Hawking
+temperature. Of \reusePopulation{} theorems for a one-dimensional condensate, \reuseTransferred{} apply unchanged to graphene.
+The third is anomaly constraints, which restrict the number of fermion generations under stated
+assumptions and do not derive it. Further subjects are topological quantum computation, with a proof that
+Fibonacci braids are dense in $\mathrm{SU}(2)$, and the comparison of dark-energy models with
+data. The subjects share formal methods and a few explicit relations, which we collect. No common
+microscopic theory of them is known. We sort the results by what the evidence supports and list what remains open.
 \end{abstract}
 
 \maketitle
@@ -85,260 +63,156 @@ in 4+1 dimensions. The general principle behind it is stated in that library and
 \tableofcontents
 
 %% =====================================================================
-%% §1 — Strategic frame
+%% §1 — Introduction
 %% =====================================================================
-\section{Strategic frame}
+\section{Introduction}
 \label{sec:strategic-frame}
 
-\subsection{The substrate program in one paragraph}
+\subsection{The programme and its subjects}
 
-The SK--EFT Hawking program asks a structural question: \emph{what
-laboratory-substrate physics, when taken seriously as a fluid-EFT input,
-reproduces or constrains Standard-Model-plus-General-Relativity
-phenomenology at predictive precision?} The program's answer is the
-ADW (Akama--Diakonov--Wetterich) tetrad-bilinear substrate~\cite{Akama1978,
-Diakonov2011}: an
-antisymmetric-tetrad-bilinear order parameter that condenses below a
-microscopic scale $\Lambda_{\mathrm{UV}}$ and produces a Sakharov-style
-emergent gravitational coupling
-$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
-through the heat-kernel $a_2$ coefficient of an
-$N_f$-flavour Dirac fermion bundle~\cite{Sakharov1968,Adler1980,
-Vassilevich2003}. The sibling bundles in this series build on that
-substrate and its verification stack: SK--EFT analog Hawking
-radiation in three laboratory platforms (Bundle~D1, with companion
-experimental letters E1 and E2), Standard-Model anomaly cancellation
-and modular invariance (Bundle~D2 with PRL splash L2), emergent gravity
-through black-hole thermodynamics (Bundle~D3 with PRL splashes L1 on
-GW170817 and L3 on the BCH four laws), topological quantum-computation
-foundations (Bundle~D4), the dark sector under substrate constraints
-(Bundle~D5), the verified quantum-computation frontier connected
-through the program's FKLW/horizon-MTC line (Bundles~D6, D7, and D8,
-on the fault-tolerant-computation substrate, the
-classical-simulability demarcation, and universal gate compilation
-respectively), and the methodology and verification stack itself
-(Bundles~I1 and I2). Four further deep bundles carry the
-quantum-network, open-system, topological-metamaterial and
-dark-sector threads (Bundles~D9--D12). This flagship review
-synthesises the sibling threads into a unified
-description of the substrate's predictive register and reports the
-cross-thread identities that none of the sibling bundles report
-individually.
+Two ideas motivate this programme. Sound in a moving fluid can meet a horizon, so a
+laboratory fluid can show an analogue of Hawking radiation. And a metric can be a composite field, so
+that gravity is the low-energy theory of a condensed medium. Both ideas can be
+stated as mathematics and compared with data, but they are different. An analog horizon tests the
+motion of waves on a given background. It does not test whether gravity itself is emergent.
 
-\subsection{The publication architecture}
+The gravity part of the programme studies the model of Akama, Diakonov and Wetterich
+(ADW)~\cite{Akama1978,Diakonov2011}. Its tetrad is a bilinear in fermion fields. In the ordered phase the
+fermion loops induce a Newton constant in the manner of Sakharov~\cite{Sakharov1968,Adler1980}. For $N_f$ Dirac
+fields and a cutoff $\Lambda_{\mathrm{UV}}$ the heat-kernel coefficient
+$a_2$~\cite{Vassilevich2003} gives
+$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$. The other parts of the programme do not
+use this model. They concern sonic horizons in ordinary fluids, anomalies of the Standard Model,
+topological quantum computation, and dark-matter and dark-energy proposals from the wider literature.
 
-Per the project's strategy frame~\cite{Roehm2026Strategy}, the SK--EFT
-Hawking program ships across the publication targets organised by
-target tier:
+This review summarises these parts, states which relations between them have been established, and sorts the results
+by the support that they have. Proofs in Lean cover the mathematical steps. The physical
+assumptions are named where they are used.
+
+\subsection{The companion papers}
+
+Each subject has its own paper. Short labels are given for later reference.
 
 \begin{itemize}
-\item \textbf{Tier 0 (1 paper):} this flagship review (Bundle~F).
-\item \textbf{Tier 1 (12 deep papers, D1--D12):} Bundle~D1 (analog Hawking
-  across three platforms; PRD long format), Bundle~D2 (anomaly
-  constraints on Standard-Model particle content), Bundle~D3 (emergent
-  gravity through BH thermodynamics; the heaviest single bundle at
-  $\sim 50$pp), Bundle~D4 (topological quantum-computation foundations),
-  Bundle~D5 (dark sector under substrate constraints), Bundle~D6
-  (formally verified fault-tolerant quantum-computation substrate),
-  Bundle~D7 (classical simulability and quantum advantage via tensor
-  networks; a formally verified demarcation), Bundle~D8
-  (kernel-verified universal quantum gate compilation;
-  alphabet-agnostic Solovay--Kitaev across $\mathrm{SU}(d)$).
-\item \textbf{Tier 2 (3 PRL splashes):} Bundle~L1 (GW170817 confines
-  the vestigial-second-sound graviton), Bundle~L2 (the constraint of modular
-  invariance on the number of generations), Bundle~L3 (BCH four laws by
-  regime).
-\item \textbf{Tier 3 (2 infrastructure papers):} Bundle~I1 (verification
-  methodology with worked cases), Bundle~I2 (verified statistics +
-  Lean tensor-categories software paper).
-\item \textbf{Tier 4 (2 experimental letters):} Bundle~E1 (Paris--LKB
-  polariton companion to D1), Bundle~E2 (Dean--Kim--Lucas graphene
-  companion to D1).
+\item \textbf{Gravity.} ``Emergent gravity through black-hole thermodynamics''
+  (D3)~\cite{Roehm2026D3} contains the ADW model and its consequences. Two letters treat single questions:
+  the bound of GW170817 on a second-sound graviton (L1), and the evaporation of holes near a critical mass (L3).
+\item \textbf{Analog horizons.} ``Formally Verified Analog Hawking Radiation Across Three
+  Platforms'' (D1)~\cite{Roehm2026D1}, with letters on polariton
+  microcavities (E1)~\cite{Roehm2026E1} and on a graphene nozzle (E2)~\cite{Roehm2026E2}.
+\item \textbf{Anomalies.} ``Anomaly Constraints on Standard-Model Particle Content''
+  (D2)~\cite{Roehm2026D2}, with a letter on the number of generations (L2)~\cite{Roehm2026Modular}.
+\item \textbf{Dark sector.} ``Dark Matter and Dark Energy in Emergent Gravity''
+  (D5)~\cite{Roehm2026D5}.
+\item \textbf{Topological order and quantum computation.} The Fibonacci braid representation and modular
+  tensor categories (D4)~\cite{Roehm2026D4}, the threshold recursion of fault-tolerant
+  computation (D6)~\cite{RoehmD6FaultTolerant}, the convergence of belief propagation (D7), and gate
+  compilation (D8)~\cite{RoehmD8Compilation}.
+\item \textbf{Devices and materials.} Certification of quantum networks and
+  devices (D9)~\cite{RoehmD9Certification}, the molecular Coulomb Hamiltonian and open systems (D10),
+  topological band theory (D11), and detector readout (D12). They are not reviewed here.
+\item \textbf{Methods.} The verification workflow (I1)~\cite{Roehm2026I1} and the modular data of
+  $\mathrm{SU}(2)_k$ at every level (I2)~\cite{Roehm2026I2}.
 \end{itemize}
 
-The architecture is intentionally append-friendly: new Tier-2 PRL
-splashes can be added if a future Phase 6X wave produces a 4-page-PRL
-shaped headline. Per~\cite{Roehm2026Strategy} \S 3.5, NO-GO results
-are reported as first-class publishable content rather than absences.
+\subsection{How the results are sorted}
 
-\subsection{NO-GO results as first-class predictive content}
-
-The substrate's predictive register lives at the \emph{boundary
-partition} of phenomenology: each prediction lands in exactly one of
-four categories.
+A review of this kind can blur the difference between a result that agrees with data, one that data have not
+reached, and one that fails. We use six headings, and \S\ref{sec:substrate-register} lists the
+results under them.
 
 \begin{enumerate}
-\item \textbf{Cleared.} The substrate produces a quantitative
-  prediction agreeing with observation within the published
-  experimental band, or lies below every published bound. The torsion amplitude of D3
-  (\S\ref{sec:emergent-gravity}) is of the second kind.
-  The polariton stimulated-Hawking-gain prediction, $G\ge0.5$ for
-  $\omega/\kappa\le\ln3/(2\pi)\approx0.175$ (D1 with E1), awaits a measurement.
-\item \textbf{Falsified.} The substrate produces a quantitative
-  prediction in tension with observation at $\geq 5\sigma$ or
-  Bayes-factor $|\log\mathcal{B}| \geq 5$ (Jeffreys-decisive). The example
-  is the vestigial-graviton hypothesis at the endpoints of its assumed
-  susceptibility band, which GW170817 excludes by a factor of about
-  $7\times 10^{14}$ (L1 with D3 \S\ref{sec:emergent-gravity}).
-\item \textbf{Structurally blocked.} The substrate's mechanism is
-  inapplicable for a load-bearing structural reason that is independent
-  of the observational target. Examples include the Gibbs--Duhem
-  relation, which gives $p=-\rho$, and so $w=-1$ at nonzero density, for a vacuum
-  variable that carries only potential energy.
-\item \textbf{Reproduced (not solved).} The substrate produces a
-  prediction that matches observation at the structural level (sign,
-  scale, or qualitative behaviour) but fails to solve the corresponding
-  fine-tuning problem. The leading example is the cosmological-constant
-  problem: the heat-kernel coefficient $a_0$ predicts an effective $\Lambda$
-  that overshoots the observed value by
-  $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
-  (rigorous Lean lower bound) or heuristically $\sim 10^{122}$. The
-  substrate inherits the $a_0$ coefficient's universality across
-  emergent-gravity proposals at one-loop. The estimate assumes that the zero-point energy
-  of the emergent fields gives the cosmological term, which it does not in two fluids
-  with a known microscopic theory (\S\ref{sec:f-two-fluids}).
+\item \textbf{Not excluded.} The result is consistent with present data, but the data do not test it.
+  The torsion amplitude of \S\ref{sec:emergent-gravity} is an example.
+\item \textbf{Constrained.} Data restrict a parameter. GW170817 confines the susceptibility
+  of the second-sound graviton.
+\item \textbf{In conflict with observation.} The estimate disagrees with data. The
+  vacuum energy from the coefficient $a_0$ is the main case.
+\item \textbf{Structurally inapplicable.} A mechanism cannot give the desired effect, whatever its
+  parameters. A vacuum variable that carries only potential energy has $w=-1$ wherever its density is nonzero.
+\item \textbf{Awaiting a measurement.} The result is a conditional prediction for an experiment
+  that has not been done.
+\item \textbf{Open.} The calculation or proof is missing, or two calculations disagree.
 \end{enumerate}
 
-The substrate's predictive register is the union of these four
-partitions. \S\ref{sec:substrate-register} is the consolidated table.
+None of the entries is an observed success of the ADW model that another model would not share.
 
-\subsection{Substrate-identity synthesis claim NEW to this flagship}
+\subsection{Relations between the subjects}
 \label{sec:synthesis-claim}
 
-Each sibling bundle reports its own thread; this flagship reports the
-substrate as one object. The synthesis claim NEW to F (absent from any
-individual sibling bundle and load-bearing for the architectural
-argument) is that the same ADW substrate underlies the threads of
-D1, D2, D3 and D5. The content of D4 does not depend on it. Concretely:
+The following relations are stated in the companion papers and collected here.
 
 \begin{itemize}
-\item The single heat-kernel coefficient
-  $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
-  derived from the heat-kernel $a_2$ coefficient on the substrate's
-  $N_f$-flavour Dirac fermion bundle (D3 \S\ref{sec:emergent-gravity})
-  and the modular-invariance argument (D2
-  \S\ref{sec:chirality-wall-modular} with L2) can be compared if the species in the heat-kernel expansion are the fermions of the
-  Standard Model. That is an assumption. The two numbers count different things. The Sakharov $N_f$ counts Dirac species in a
-  heat-kernel expansion and is real-valued; the modular-invariance $N_f$
-  counts generations and is the natural number constrained by
-  $3 \mid N_f$. For a given fermion content the
-  relation between them is fixed by the number of Weyl fields per generation:
-  \texttt{SakharovGenerationBridge.diracFlavourNf\_eq\_scaled\_generationNf}.
-  At Standard-Model content the two are $24$ and $3$
-  (\texttt{sm\_counts\_differ}), and they coincide only for two Weyl
-  fields per generation
-  (\texttt{counts\_agree\_iff\_two\_weyl\_per\_generation}). If the framing constraint $3 \mid \text{generations}$ holds and each generation has sixteen Weyl
-  fields, it also constrains the Sakharov-side
-  species count (\texttt{generation\_constraint\_transfers\_iff}) and with it the emergent Newton
-  constant.
-\item The same SK--EFT axioms, KMS condition, and
-  fluctuation-dissipation relation that close the analog-Hawking
-  spectrum on the BEC platform (D1 \S\ref{sec:analog-hawking})
-  re-close on the polariton (E1) and graphene Dirac-fluid (E2)
-  platforms with $\sim 93\%$ Lean-theorem reuse. The substrate is
-  platform-agnostic at the formal level; the platforms supply only
-  the dispersion data.
-\item D3's count of black-hole entropy (\S\ref{sec:emergent-gravity}) and D4's results on
-  topological entanglement entropy (\S\ref{sec:topological-qc}) use the same formal description of a
-  horizon category. They evaluate it for different categories.
-\item The estimate of the vacuum energy comes from the same heat-kernel expansion as the
-  induced Newton constant, with the same $N_f$ and cutoff. The coefficient $a_0$ gives the
-  first and $a_2$ the second. In superfluid
-  ${}^3\mathrm{He}$-A and in a dilute condensate, where the microscopic theory is
-  known, the zero-point energy of the emergent fields does not give the
-  cosmological term (D5, \S\ref{sec:dark-sector}).
+\item \textbf{Fermion species and generations.} The $N_f$ of the induced Newton constant counts Dirac
+  species. The anomaly argument counts generations. If the species are the fermions of the Standard
+  Model, which is an assumption, the number of Weyl fields per generation fixes the ratio of the two
+  (\texttt{SakharovGenerationBridge.diracFlavourNf\_eq\_scaled\_generationNf}). With sixteen Weyl
+  fields the counts are $24$ and $3$ (\texttt{sm\_counts\_differ}). They coincide only for two Weyl fields per
+  generation (\texttt{counts\_agree\_iff\_two\_weyl\_per\_generation}). A constraint
+  $3\mid N_{\mathrm{gen}}$ then also restricts the species count in the Newton
+  constant (\texttt{generation\_constraint\_transfers\_iff}; D3 \S 2).
+\item \textbf{One theory for several fluids.} The effective theory of D1 is written for a flow in one
+  dimension. Of its \reusePopulation{} theorems, \reuseTransferred{} (\reusePercentRounded\%) hold for the
+  graphene fluid after the replacement $c_s\to v_F/\sqrt2$. This is reuse of theorems about fluids. It
+  says nothing about a tetrad condensate.
+\item \textbf{Newton constant and vacuum energy.} The heat-kernel expansion that gives the Newton constant ($a_2$)
+  also gives an estimate of the vacuum energy ($a_0$), with the same species and cutoff (D3 \S 7). In two quantum fluids whose
+  microscopic theory is known, the zero-point energy of the emergent fields is not the cosmological term (D5 \S 10). An
+  estimate of this kind can therefore fail without excluding emergent gravity.
+\item \textbf{Horizon categories.} The entropy count of D3 and the results of D4 on topological entanglement use the same
+  formal record of a horizon category. D3 states a boundary condition for such a record and D4 determines
+  which examples satisfy it (\S\ref{sec:emergent-gravity}).
 \end{itemize}
 
-The substrate is one object. Its faces are the sibling bundles'
-worth of predictive register. The cross-thread identities listed above
-are the F-unique synthesis content, structurally absent from any
-individual sibling bundle.
+These relations do not make the subjects aspects of one system. D1 assumes a fluid and derives nothing
+about its microscopic origin. The anomaly arguments of D2 and the braid theorem of D4 do not use the ADW model.
 
 %% =====================================================================
-%% §2 — Architectural scope
+%% §2 — Scope
 %% =====================================================================
 
-\figuredeferred{fig:f-three-layer-architecture}{design only; the three-layer Python/Lean/Aristotle architecture exists in this draft as three bullets and has no counterpart in \texttt{visualizations.py}}
-\section{Architectural scope}
+\figuredeferred{fig:f-three-layer-architecture}{a source diagram of the three groups of models and of the verification layers}
+\section{Scope}
 \label{sec:architectural-scope}
 
-This section lifts the architectural-scope statement from
-\texttt{docs/ARCHITECTURE\_SCOPE.md} (the canonical project-scope
-document). The text is reproduced essentially verbatim with light
-typographic adjustment; the source document supersedes this section
-on any disagreement and is authoritative as of the flagship-submission
-date~\cite{Roehm2026Strategy}.
+\subsection{Three groups of models}
 
-\subsection{The three layers}
-
-The SK--EFT Hawking program is organised around a three-layer
-emergent-physics architecture:
+The programme's physics library has three groups of models:
 
 \begin{itemize}
-\item \textbf{Layer 1.} Discrete lattice Hamiltonian plus a Dirac
-  fermion bundle. Canonical Lean modules:
-  \texttt{LatticeHamiltonian}, \texttt{FermionBag4D}.
-\item \textbf{Layer 2.} Coarse-grained effective field theory in the
-  Schwinger--Keldysh closed-time-path formalism. Canonical modules:
-  \texttt{AcousticMetric}, \texttt{SKDoubling},
-  \texttt{SecondOrderSK}.
-\item \textbf{Layer 3.} Emergent gauge fields plus emergent gravity
-  produced by the ADW (Akama--Diakonov--Wetterich) tetrad-bilinear
-  condensation mechanism, augmented by gauge erasure, the chirality
-  wall, and vestigial-gravity intermediate ordering. Canonical modules:
-  \texttt{ADWMechanism}, \texttt{GaugeErasure}, \texttt{ChiralityWall},
+\item \textbf{Lattice models.} Discrete Hamiltonians and fermion bags, in modules such as
+  \texttt{LatticeHamiltonian} and \texttt{FermionBag4D}.
+\item \textbf{Effective theories of fluids.} The Schwinger--Keldysh formalism for a dissipative fluid
+  with a horizon, in \texttt{AcousticMetric}, \texttt{SKDoubling} and \texttt{SecondOrderSK}.
+\item \textbf{Emergent gauge fields and gravity.} The ADW mechanism, gauge erasure, the chirality
+  wall and vestigial order, in \texttt{ADWMechanism}, \texttt{GaugeErasure}, \texttt{ChiralityWall} and
   \texttt{VestigialGravity}.
 \end{itemize}
 
-\subsection{Predictive scope by layer}
+The groups are separate. The companion papers do not derive the fluid theory from a lattice model, and they do
+not derive the ADW model from the fluid theory.
 
-\paragraph{Layer 3, SM and GR sector (IN SCOPE).} The architecture
-commits to Standard-Model-plus-General-Relativity emergent physics
-under the tested mechanisms: ADW tetrad condensation producing
-emergent gravity, gauge erasure producing $U(1)$ from a non-Abelian
-lattice, fracton hydrodynamics producing subdiffusive emergent
-currents, and vestigial gravity as a distinct intermediate ordering.
-Layer-3 predictions in this sector are falsifiable, formalised
-(currently $\bundleTheorems$ Lean theorems in this bundle's verified
-chain, with zero \texttt{sorry} and \axiomcount{} project-local axioms; see
-\S\ref{sec:methodology}), and
-actively tested against laboratory platforms (BEC, polariton, graphene
-Dirac fluid; D1, E1, E2).
+\subsection{What is covered}
 
-\paragraph{Dark-sector physics (out-of-scope under tested
-mechanisms).} The Phase 5y closure verdict (2026-04-23) reports that
-after six deep-research rounds of Volovik-family dark-energy
-mechanisms (q-theory in four realisations, vestigial-gravity equation
-of state, second-sound graviton), all returned NO-GO for DESI~DR2
-compatibility. For a vacuum
-variable that carries only potential energy the Gibbs--Duhem relation is
-$p=-\rho$, so $w=-1$ wherever $\rho\ne0$ (\texttt{GibbsDuhemTheorem.lean}). In the
-oscillating vacuum of Klinkhamer and Volovik the coupling to gravity induces an effective
-kinetic term. At its equilibrium chemical potential it then expands like matter when averaged
-over an oscillation, in conflict with the observed acceleration.
+\paragraph{Gravity and the Standard Model.} The gravity results concern tetrad
+condensation and vestigial gravity, in which a metric orders without a tetrad. The results on the Standard Model
+concern gauge fields in the hydrodynamic limit, lattice constructions of chiral fermions, and anomalies. The main theorems cited in this review
+rest on at least \bundleTheorems{} theorems of the library, with \sorrycount{} unproved steps and \axiomcount{} project-local
+axioms. That count covers the mathematics and not the physical assumptions.
 
-The Phase 5y closure is a sharpening of scope, not a retreat: the
-architecture remains intact for SM-plus-GR physics; it is explicit
-about not predicting cosmological-constant-type physics under
-mechanisms currently tested. The comparisons of the next
-subsection cover three further families of models.
-
-\paragraph{What this does not claim.} The Phase 5y closure does not
-claim that q-theory is falsified as a vacuum-stability framework
-(only as a late-time dark-energy framework); does not claim that
-vestigial gravity is ruled out as a concept (the H4 framework
-PARTIAL verdict remains; the ordering and $\mathbb{Z}_4$ structure
-are mathematically consistent and may find applications elsewhere);
-does not claim that no emergent dark energy is possible (the
-result covers Volovik-family mechanisms specifically, and the next
-subsection treats other families); and does not falsify the three-layer architecture (only the
-dark-sector predictive claim is scoped out).
+\paragraph{Dark energy.} The ADW model has no prediction for dark energy that agrees with observation.
+Several mechanisms from the work of Volovik and coauthors were examined, and D5 \S 2 gives the result for each.
+In equilibrium the vacuum energy of empty flat space cancels, and no value for the present density follows. The
+oscillating vacuum of Klinkhamer and Volovik expands like matter at its equilibrium chemical potential, when averaged
+over an oscillation. This conflicts with the observed acceleration, as its authors say. Two other versions are
+not excluded by this argument. A shifted chemical potential can lead to a late de~Sitter stage, and
+in a later scenario the vacuum energy relaxes in steps, with $w\approx-1$ on each. D5 does not test them against distances.
 
 \subsection{Other dark-energy models}
 \label{sec:other-dark-energy}
 
 Three further families of models have been compared with data
-(D5~\cite{Roehm2026D5}, \S\ref{sec:dark-sector}). The results do not form a common
+(D5; \S\ref{sec:dark-sector}). The results do not form a common
 verdict.
 \begin{itemize}
 \item \textbf{Causal sets.} Of $4.8$ million simulated histories of a fluctuating
@@ -357,98 +231,43 @@ verdict.
   is physical has to be decided together with tests of gravity on those scales.
 \end{itemize}
 
-\subsection{Architectural implications}
-
-\begin{enumerate}
-\item \textbf{Program value preserved.} The Lean backbone of the
-  program continues to build cleanly across all 13 sub-phases.
-  $\sim \substantivetheorems$ theorems, $\sorrycount$ \texttt{sorry},
-  \axiomcount{} project-local axioms.
-\item \textbf{Scope explicit.} The dark-energy statements above are comparisons
-  with data and are not predictions of the substrate.
-\item \textbf{GO/NO-GO methodology validated.} Phase 5y demonstrated
-  that the program can execute a six-round deep-research probe, land
-  a structural NO-GO, and harvest the result as formal Lean content
-  without reopening or re-scoping the underlying decision. This
-  is a reusable methodology for future high-leverage architectural
-  bets.
-\item \textbf{Negative results as content.} Bundle~D5 \S\ref{sec:dark-sector}
-  reports the comparisons of \S\ref{sec:other-dark-energy} with their data and
-  assumptions.
-\end{enumerate}
-
 %% =====================================================================
-%% §3 — Gauge erasure (paper3)
+%% §3 — Gauge erasure
 %% =====================================================================
 
-\figuredeferred{fig:f-bundle-dependency-network}{the data source is the pairwise apex-closure intersection over all bundles, and two bundles had apexes declared or amended on 2026-08-09 (D6, D9); the graph is not stable enough to draw}
+\figuredeferred{fig:f-bundle-dependency-network}{a stable list of the declarations that each companion paper rests on}
 \section{Gauge erasure}
 \label{sec:gauge-erasure}
 
-A higher-form-symmetry analysis of the Glorioso--Liu Schwinger--Keldysh
-effective-field-theory programme~\cite{GloriosoLiu2018} establishes
-that the hydrodynamic layer \emph{erases} non-Abelian one-form gauge
-symmetry: only $U(1)$ survives the fluid-cell coarse-graining as a
-continuous one-form. Non-Abelian gauge fields survive only as discrete
-centre symmetries that re-enter through the deconfinement transition
-(Bundle~D3 \S 2). The erasure
-theorem (\texttt{GaugeErasure.gauge\_erasure},
-\texttt{GaugeErasure.u1\_survival}) is the first of three results that narrow
-the alternatives to tetrad condensation. The other two are the comparison with
-the coupling induced by Wen's construction and the GW170817 bound on the
-vestigial graviton (\S\ref{sec:emergent-gravity}).
+A fluid does not support non-Abelian gauge fields as slow modes. D3 \S 2 states this as a
+dichotomy: a continuous gauge group, without matter, leaves a hydrodynamic mode exactly when it is Abelian
+(\texttt{GaugeErasure.erasure\_dichotomy}). The two directions are
+\texttt{GaugeErasure.gauge\_erasure} and \texttt{GaugeErasure.u1\_survival}. The setting is the
+Schwinger--Keldysh effective theory of slow variables~\cite{GloriosoLiu2018}.
 
-\subsection{Erasure mechanism}
+\subsection{Mechanism}
 
-Non-Abelian one-form symmetries require a colour-charged operator
-algebra on each fluid cell. Hydrodynamic coarse-graining washes out
-the colour correlation outside the screening length while preserving
-the Abelian charge, because the Abelian charge is additive and
-survives averaging. The effective fluid Lagrangian therefore admits
-only $U(1)$ continuous one-forms; non-Abelian remnants survive only
-as the centre $\mathbb{Z}_N \subset \mathrm{SU}(N)$, which is
-gauge-trivial in the fluid limit but reappears through the
-Polyakov-loop modulus in the deconfinement order parameter
-(see~\cite{Polyakov1978,SvetitskyYaffe1982}).
+A gauge theory can have a one-form symmetry, which acts on Wilson lines. A hydrodynamic mode of the gauge
+field needs a continuous symmetry of this kind. The symmetry is Abelian for every gauge group. For a
+non-Abelian group such as $\mathrm{SU}(N)$ it is the centre $\mathbb{Z}_N$, which is discrete, and
+breaking a discrete symmetry gives no gapless mode. For $U(1)$ it is continuous, and its Goldstone mode is the photon.
+The physical input is this link between modes and symmetries. The Lean theorems start from it and do not derive it.
 
-The erasure theorem is the substrate's structural answer to a
-question that frames much of fluid-EFT model-building: \emph{why does
-a fluid layer not naturally produce non-Abelian gauge fields?} The
-answer is that, at the formal level, it cannot: the higher-form
-selection rule is a hydrodynamic coarse-graining identity, not an
-empirical regularity.
+For the gauge group of the Standard Model, $\mathrm{SU}(3)$ and $\mathrm{SU}(2)$ are erased. The
+$U(1)$ factor that is already present survives (\texttt{GaugeErasure.sm\_only\_u1\_survives}). The
+theorem does not produce a $U(1)$ from a non-Abelian theory, and the surviving photon carries no
+information about a tetrad.
 
-\subsection{Universality across substrates}
+\subsection{Matter fields}
 
-The erasure mechanism is platform-universal in a sense that this
-flagship's substrate-identity claim leans on. Relativistic
-hydrodynamics, Pretko--Radzihovsky fracton
-hydrodynamics~\cite{PretkoRadzihovsky2018}, and Maldacena's
-$\mathcal{N}=4$ super-Yang--Mills hydrodynamic
-limit~\cite{Maldacena1997} all share the same erasure selection
-rule. Domain walls, not Goldstone bosons, carry the residual
-non-Abelian information. This links forward to the Polyakov-loop
-confinement order parameter in Bundle~D3 \S 9 and to the colour-flavour
-locked diquark condensate in D3 \S 9 with~\cite{AlfordRajagopalWilczek1999}.
+The dichotomy holds for gauge fields without matter. Matter in the fundamental representation breaks the
+centre symmetry explicitly. The photon mode is then protected by the magnetic one-form symmetry (D3 \S 2).
+The statement does not apply to the analog platforms of \S\ref{sec:analog-hawking}, which contain no
+non-Abelian gauge field.
 
-The platform-universality of erasure is what turns the substrate's
-SK--EFT analog Hawking content of D1 (BEC, polariton, graphene Dirac
-fluid) into a single substrate-level claim rather than three
-platform-specific claims: each platform's hydrodynamic fluid is
-governed by the same erasure rule, so the SK--EFT axioms close on
-each platform with the same continuous-$U(1)$ residual.
-
-\subsection{Decisive test: $\mathcal{N}=4$ SYM}
-
-$\mathcal{N}=4$ super-Yang--Mills carries a one-form $\mathrm{SU}(N)$
-symmetry above the conformal threshold but a $\mathbb{Z}_N$ centre at
-the hydrodynamic fixed point. The erasure theorem predicts the centre
-survives and the continuous $\mathrm{SU}(N)$ one-form does not; this
-is the substrate's decisive test against an alternative
-continuous-non-Abelian hydrodynamic regime. The prediction is
-independent of holographic-duality assumptions: the
-hydrodynamic-fixed-point limit of any candidate gauge theory selects
-$U(1)$-plus-centre at the SK-effective level.
+In the pure gauge theory the centre symmetry distinguishes confinement from deconfinement, with the Polyakov loop as order
+parameter~\cite{Polyakov1978,SvetitskyYaffe1982}. In QCD the quarks make this approximate. D3 \S 9 formalises these
+statements and does not derive them from the ADW model.
 
 \subsection{The remaining centre symmetry and topological order}
 
@@ -458,219 +277,168 @@ $\mathbb{Z}_N$ gauge theory. D2 and D4 treat the case $N=2$, which is the toric 
 gauge erasure to such an order, and none derives the $\mathbb{Z}_{16}$ anomaly of the Standard Model from
 a Drinfeld centre.
 
+
 %% =====================================================================
-%% §4 — SK-EFT analog Hawking radiation across three platforms (D1 + E1 + E2)
+%% §4 — Analog Hawking radiation
 %% =====================================================================
 
-\figuredeferred{fig:f-substrate-growth}{a per-phase declaration census; \texttt{lean\_deps.json} carries the totals but not the phase attribution, which \texttt{ExtractDeps} does not currently emit}
-\section{SK--EFT analog Hawking radiation across three platforms}
+\figuredeferred{fig:f-substrate-growth}{a count of the declarations in the library at each stage of the work}
+\section{Analog Hawking radiation in three fluids}
 \label{sec:analog-hawking}
 
-Bundle~D1~\cite{Roehm2026D1} consolidates the substrate's SK--EFT
-analog-Hawking-radiation content across three laboratory platforms:
-the Bose--Einstein condensate (BEC) acoustic black hole that grounded
-the Technion observations~\cite{Steinhauer2016,deNova2019,
-Kolobov2021,Wang2017}, the polariton-superfluid analog black hole
-(Bundle~E1 companion letter for the Paris--LKB platform~\cite{Roehm2026E1}),
-and the graphene Dirac fluid (Bundle~E2 companion letter for the
-Dean--Kim--Lucas platform~\cite{Roehm2026E2}). The substrate-identity
-synthesis content of \S\ref{sec:strategic-frame} leans on the
-observation that the same SK--EFT axioms close on all three platforms
-with $\sim 93\%$ Lean theorem reuse: the substrate is platform-agnostic
-at the formal level, and the platforms supply only the dispersion
-data.
+A flow that passes from subsonic to supersonic has a horizon for sound. Linear theory gives it a
+Hawking temperature $T_H=\hbar\kappa/(2\pi k_B)$, where $\kappa$ is the surface gravity of the flow. This result
+uses only the motion of sound on the background flow, so any fluid with a horizon shares it. D1~\cite{Roehm2026D1} calculates the
+corrections from dissipation and dispersion in three systems:
+atomic condensates, in which the radiation has been
+observed~\cite{Steinhauer2016,deNova2019,Kolobov2021} and simulated~\cite{Wang2017},
+polariton fluids (with the letter E1~\cite{Roehm2026E1}), and the electron fluid of bilayer graphene (with the
+letter E2~\cite{Roehm2026E2}).
 
-\subsection{First-order SK--EFT: the BEC reference}
+\subsection{First order in dissipation}
 
-The substrate's first-order SK--EFT is the closed-time-path
-formalism of Glorioso--Liu~\cite{GloriosoLiu2018} applied to the
-BEC acoustic-metric construction~\cite{Steinhauer2016}. The
-\texttt{SKDoubling} module formalises the three SK--EFT axioms
-(causality, unitarity, dynamical KMS $\mathbb{Z}_2$ symmetry); the
-\texttt{firstOrder\_KMS\_optimal} theorem closes the
-fluctuation-dissipation relation as the unique consequence of the
-three axioms at first order. The Technion measurement
-$T_H = 0.351(4)\,\mathrm{nK}$~\cite{deNova2019} is the substrate's
-quantitative anchor in the BEC platform.
+The effective theory doubles the fields on a closed time contour~\cite{CGL2017a,GloriosoLiu2018}. It has three
+conditions: normalisation, positivity, and the symmetry of Kubo, Martin and Schwinger (KMS). At first
+order there are nine couplings. The three conditions reduce them to two transport coefficients,
+$\gamma_1$ and $\gamma_2$ (\texttt{SKDoubling.firstOrder\_uniqueness}). For couplings
+that satisfy the KMS relations, positivity holds exactly when the two noise coefficients are not negative
+(\texttt{SKDoubling.firstOrder\_KMS\_optimal}). The KMS relations include the fluctuation--dissipation relation. It is
+an input from the effective-theory literature and is not derived here.
 
-\subsection{Second-order SK--EFT: counting, KMS optimality, and parity}
+The leading dissipative shift of the temperature is
+\begin{equation}
+  \delta_{\mathrm{diss}} \;=\; \frac{\Gamma_H}{\kappa} \;=\; \frac{(\gamma_1+\gamma_2)\,\kappa}{c_s^2}\,.
+\end{equation}
+The dispersive shift is taken as $\delta_{\mathrm{disp}}=-(\pi/6)D^2$, where $D$ is the ratio of the
+healing length to the horizon length $c_s/\kappa$. This law is adopted and not derived. The
+temperature of the reference condensate has been measured as $T_H = 0.351(4)\,\mathrm{nK}$~\cite{deNova2019}.
 
-At second order in the SK--EFT, the substrate's transport tensor
-admits a finite enumeration of independent terms. The
-\texttt{SecondOrderSK} module ships the complete second-order
-counting (one parity-even and one parity-odd channel per platform)
-plus the KMS optimality at second order. The substrate's
-\texttt{firstOrder\_KMS\_optimal} cleanly extends to second order
-modulo the parity sector. The dissipative correction $\delta_{\mathrm{diss}}$
-to the Hawking spectrum is $\delta_{\mathrm{diss}} \approx 1.59\times10^{-3}$
-($0.16\%$) at the Heidelberg parameters, with the second-order
-contribution further suppressed by $\xi/c_s$; its sign and magnitude
-are substrate predictions.
+\subsection{Second order}
 
-\subsection{Exact WKB connection: three non-perturbative effects}
+At order $N$ the number of admissible coefficients is $\lfloor (N+1)/2\rfloor+1$, which is two at second
+order. Both second-order terms are odd in the number of spatial derivatives. They vanish in a homogeneous fluid at rest, and if
+spatial parity is imposed the count is zero (\texttt{SecondOrderSK.secondOrder\_count\_with\_parity}).
+A transonic flow breaks this parity and allows them. Positivity forces their sum to vanish at the gradient
+truncation used in D1 (\texttt{SecondOrderSK.combined\_positivity\_constraint}).
 
-The substrate's full Hawking spectrum requires the exact-WKB
-connection formula across the horizon (rather than the leading-order
-WKB approximation). Three non-perturbative effects survive the
-exact-WKB closure:
+\subsection{Beyond the temperature shift}
+
+Dissipation also changes the connection between the two sides of the horizon (D1 \S 4).
 
 \begin{enumerate}
-\item \textbf{Modified unitarity.} The exact-WKB connection at the
-  horizon turning point shifts the unitarity-relation phase from the
-  semiclassical value; the modified unitarity is what closes the
-  complete first-order spectrum at experimental precision.
-\item \textbf{FDR-mandated noise floor.} The
-  fluctuation-dissipation relation forces a noise-floor amplitude
-  that is independent of the platform-specific dispersion data; the
-  noise floor is the substrate's universal experimental signature.
-\item \textbf{Spectral floor at $\omega_\times \simeq 6.44\,T_{\rm eff}$ for Heidelberg.}
-  The exact-WKB closure produces a spectral-density floor onto which
-  the thermal Hawking tail settles once the thermal occupation
-  $\left(e^{\omega/T_{\rm eff}(\omega)}-1\right)^{-1}$ falls to the FDR floor at zero environment temperature. That floor
-  is $\delta_{\mathrm{diss}}$, not $\delta_{\mathrm{diss}}/2$: the
-  factor of two is already taken inside
-  $n_{\mathrm{noise}} = \delta_k/2 = (2\Gamma_H/\kappa)/2 = \Gamma_H/\kappa
-  = \delta_{\mathrm{diss}}$
-  (\texttt{WKBConnection.noise\_floor\_eq\_delta\_diss}). The thermal scale is
-  $T_{\rm eff}(\omega) = \kappa_{\rm eff}(\omega)/(2\pi)$, distinct from
-  the bare scale $T_H = \kappa/(2\pi)$ used for the ultraviolet cutoff.
-  Here $T_{\rm eff}$ refers to the thermal component, rather than a
-  temperature fitted to the total occupation including noise. The crossover is
-  therefore
-  $\omega_\times = T_{\rm eff}(\omega_\times) \ln\!\left(1 + 1/\delta_{\mathrm{diss}}\right)
-  \approx 6.44\, T_{\rm eff}(\omega_\times)$ for Heidelberg.
-  The frequency dependence of $\kappa_{\rm eff}$ makes this an implicit
-  equation for $\omega_\times$.
+\item \textbf{Turning point and unitarity.} The turning point of the wave equation moves off the real axis. The
+  Bogoliubov coefficients are taken to satisfy $|\alpha|^2-|\beta|^2=1-\delta_k$ with
+  $\delta_k=2\Gamma_H/\kappa$. This relation is an ansatz.
+\item \textbf{Noise floor.} With the fluctuation--dissipation relation and an environment at zero temperature, the ansatz gives an occupation
+  $\delta_k/2=\delta_{\mathrm{diss}}$ that does not depend on frequency
+  (\texttt{WKBConnection.noise\_floor\_eq\_delta\_diss}). Its size differs between systems
+  (Table~\ref{tab:f-corrections}).
+\item \textbf{Crossover.} The thermal occupation falls with frequency and meets the floor at
+  \begin{equation}
+    \omega_\times = T_{\rm eff}(\omega_\times) \ln\!\left(1 + 1/\delta_{\mathrm{diss}}\right),
+  \end{equation}
+  in units $\hbar=k_B=1$. Here $T_{\rm eff}$ is the temperature of the thermal part and depends on frequency, so
+  this is an implicit equation. It gives $\omega_\times\approx10.65\,T_{\rm eff}$ for ${}^{87}$Rb and
+  $6.44\,T_{\rm eff}$ for the projected ${}^{39}$K parameters.
 \end{enumerate}
 
-The three non-perturbative effects are encoded in
-\texttt{WKBConnection.lean} and verified against the Technion
-$T_H$ measurement~\cite{deNova2019}; they are the load-bearing
-content of D1 \S 4.
+A spectrum that stays exponential well above $\omega_\times$ at the ${}^{39}$K parameters would rule out this
+treatment of dissipation. No transonic-flow experiment has been done with ${}^{39}$K. The group whose
+parameters are used has published analog-cosmology experiments.
 
-\subsection{Hierarchy of corrections by platform}
+\subsection{Size of the corrections}
 
-The substrate's first-order SK--EFT predicts a hierarchy of dispersive
-and dissipative corrections by platform that distinguishes the three
-analog-Hawking systems. On the BEC platform (Heidelberg), the
-dispersive correction is $\delta_{\mathrm{disp}} \approx -7.32\times10^{-5}$
-at the natural microscopic point, while the dissipative correction
-$\delta_{\mathrm{diss}} \approx 1.59\times10^{-3}$ (opposite sign)
-dominates it by a factor $\sim 22$. On the polariton
-platform, the corresponding values are $\delta_{\mathrm{disp}} \approx
--19\%$, $\delta_{\mathrm{diss}}$ subdominant; the sign-flip on
-$\delta_{\mathrm{disp}}$ is a substrate prediction distinguishing
-polariton from BEC. On the graphene platform, $\delta_{\mathrm{disp}}
-\approx -2.8\%$ and $\delta_{\mathrm{diss}} \approx +6.5\%$, so the
-\emph{dissipative} term dominates and the net shift is $\approx +3.7\%$
--- $T_{\rm eff}$ above $T_H$, not below. (This sentence carried the
-pre-repair state, in which $\Gamma_H$ was formed without the $v_F^2$
-factor and $\delta_{\mathrm{diss}}$ was subdominant by orders; the
-repair is recorded in D1 Table~I and E2.)
+\begin{table*}[t]
+\centering
+\caption{Leading corrections to the Hawking temperature at the reference parameters of D1. The dissipative
+entries for the polariton fluid give the ratio of the cavity loss rate to $\kappa$, which is not a small correction. The
+parameters in the ${}^{39}$K row are projected, and the velocity gradient in the graphene row is assumed.}
+\label{tab:f-corrections}
+\input{../D1/tables/platform_hierarchy.tex}
+\end{table*}
 
-The hierarchy of corrections per platform is the load-bearing content
-that translates the universal substrate framework into per-platform
-quantitative predictions.
+Table~\ref{tab:f-corrections} lists the two corrections.
 
-\subsection{Polariton platform: stimulated Hawking gain}
+\paragraph{Condensates.} Dissipation dominates for the projected ${}^{39}$K parameters, by a factor of about
+$22$. Dispersion dominates for ${}^{87}$Rb.
 
-On the polariton platform, the substrate predicts a stimulated-Hawking gain $G$ that scales with frequency relative to the surface gravity
-$\kappa$. The substrate-canonical prediction (computed via
-\texttt{stimulated\_hawking\_gain} in \texttt{src/core/formulas.py},
-the canonical formula registry) is
+\paragraph{Polaritons.} The rate at which the existing microcavity loses photons is about $1.8\,\kappa$. The
+expansion in weak dissipation does not apply to it. A cavity lifetime of $100$~ps would give
+$\delta_{\mathrm{disp}}\approx-19\%$ and a loss ratio of about $14\%$, still above the $10\%$ criterion that D1 and E1 adopt.
+
+\paragraph{Graphene.} The gradient $\kappa=2\times10^{12}\,\mathrm{s}^{-1}$ is assumed and not measured. At this value
+$\delta_{\mathrm{disp}} \approx -2.8\%$ and $\delta_{\mathrm{diss}} \approx +6.5\%$, a net shift of
+$+3.7\%$. The dissipative part depends on the electron scattering length. With the reported length of $100$~nm the net shift is
+$-4.3\%$. Its sign is not yet a prediction.
+
+\subsection{Polaritons: stimulated gain}
+
+A coherent probe at frequency $\omega$ is amplified at the horizon. The gain is
 \begin{equation}
-  G(\omega/\kappa) \ge 0.5 \quad\text{for}\quad \omega/\kappa \le \ln 3 / (2\pi),
-  \qquad N_{\mathrm{probe}} = 100\ \text{photons per mode}
+  G(\omega)=\frac{\Gamma(\omega)}{e^{2\pi\omega/\kappa_{\mathrm{eff}}}-1}\,,
 \end{equation}
-for a $5\sigma$ detection at $\omega/\kappa \approx 0.175$. The
-$N_{\mathrm{probe}} = 100$ count is in reach of the Paris--LKB platform
-without requiring an extreme-low-noise mode of operation.
-Bundle~E1~\cite{Roehm2026E1} supplies the device-parameter audit
-calibrated to the LKB experimental setup, and the falsifiable
-window in $(\omega/\kappa, G)$ space.
+with $\Gamma$ the transmission (greybody) factor and
+$\kappa_{\mathrm{eff}}=\kappa(1+\delta_{\mathrm{disp}})$. For $\Gamma=1$ this gives $G\ge0.5$ for
+$\omega/\kappa_{\mathrm{eff}}\le\ln3/(2\pi)\approx0.175$. In terms of the measured $\kappa$ the limit is
+$0.142$ at the smooth horizon of the Paris experiment~\cite{Falque2025}. If probe shot noise is the only noise, $100$ probe
+photons per mode at $G=0.5$ give $5\sigma$ in one shot.
 
-The polariton prediction is the most experimentally accessible of
-the three platforms: the gain $G$ is a directly measurable spectral
-quantity that the SK--EFT substrate predicts at $5\sigma$ with the
-expected probe-photon count.
+These are conditional statements. The transmission factor of the device has not been
+calculated. The weak-loss criterion needs a cavity lifetime above about $143$~ps, against about $8$~ps in
+the existing cavity. No device with such a cavity and a horizon exists. E1 lists the calibrations that a test would need.
 
-\subsection{Graphene Dirac-fluid platform: 2+1D, 93\% Lean reuse}
+\subsection{Graphene: temperature and noise}
 
-On the graphene platform, the substrate's analog Hawking spectrum is
-$T_H \approx 2.4\,\mathrm{K}$ on the Dean--Kim--Lucas device parameters
-(\texttt{Dean\_bilayer\_nozzle.T\_H\_K} provenance entry). The substrate is in
-$2{+}1$D rather than the BEC $3{+}1$D / polariton $2{+}1$D
-configurations, but the \texttt{SKDoubling.lean} +
-\texttt{SecondOrderSK.lean} machinery transfers across $\sim 93\%$
-of the load-bearing theorem content (deterministic count
-$106/114$: \texttt{scripts/count\_theorem\_reuse.py}): the
-substrate-platform-agnostic
-property at the Lean-formalisation scope.
+For the bilayer-graphene nozzle~\cite{Geurs2025} the assumed gradient gives $T_H\approx2.4\,\mathrm{K}$. The authors of
+the experiment estimate about $0.5\,\mathrm{K}$. At $2.4\,\mathrm{K}$ the
+model gives a low-frequency current noise about $52$ times below the thermal background (E2). A temperature could be
+extracted only with separate calibration of the transmission, the readout and that background.
 
-A characteristic substrate prediction in the graphene platform is the
-Wiedemann--Franz violation $L/L_0 > 200$, where $L_0 = \pi^2 k_B^2 /
-(3 e^2)$ is the standard Wiedemann--Franz Lorenz number. The
-substrate's hydrodynamic regime drives the violation through the
-KSS-style strongly-coupled-fluid behaviour~\cite{KSS2005}, which is
-in apparent tension with the Fermi-liquid Wiedemann--Franz prediction.
-Bundle~E2~\cite{Roehm2026E2} ships the device-parameter audit to the
-Dean--Kim--Lucas platform and the experimental falsification window.
+The hydrodynamic description takes support from experiment. Majumdar \emph{et al.}~\cite{Majumdar2025} measured
+heat and charge flow in ultra-clean monolayer graphene. The ratio $L$ of thermal to electrical conductivity, divided by the temperature, exceeds
+its Wiedemann--Franz value $L_0$ by a factor above $200$. This shows that heat and charge flow separately. It is an
+observation used as an input. Its application to the bilayer nozzle is an assumption.
 
-\subsection{Cross-platform substrate-identity}
+\subsection{What the reuse of theorems means}
 
-The 93\% Lean-theorem-reuse statistic above is a substrate-identity
-claim: the substrate's SK--EFT axioms close on three independent
-laboratory platforms (BEC, polariton, graphene) with the \emph{same}
-Lean theorems, modulo platform-specific dispersion data and platform
-dimensionality. This is the Bundle~D1 synthesis claim NEW to D1, and
-the F flagship lifts it here as a substrate-identity contribution
-across the four threads listed in \S\ref{sec:strategic-frame}.
+The theorems of D1 are written for a fluid in one spatial dimension. Of \reusePopulation{},
+\reuseTransferred{} apply unchanged to the graphene fluid under $c_s\to v_F/\sqrt2$. The others are
+explicit $2\times2$ matrix identities and results on the microscopic physics of the condensate. The polariton
+system is not part of this count.
 
-The cross-platform universality also constrains the substrate's
-predictive register: a positive observation on \emph{any} of the three
-platforms is a substrate-level confirmation; a negative observation
-on a single platform admits the platform-specific-falsification
-interpretation; a negative observation across all three platforms is
-a substrate-level falsification. This is what makes the three Tier-4
-experimental letters (E1, E2, plus the Heidelberg legacy) load-bearing
-collectively rather than individually.
+The reuse shows that one effective theory covers several fluids. An observation of analog radiation on any of
+these platforms would test the kinematics of the horizon and, with enough precision, the corrections above. It would
+not test the ADW model, since any fluid with the same surface gravity gives the same leading spectrum.
 
 %% =====================================================================
-%% §5 — Chirality wall + modular invariance (D2 + L2)
+%% §5 — Chirality wall and generation constraints
 %% =====================================================================
 
-\figuredeferred{fig:f-platform-comparison}{the three-platform comparison table ($T_H$, $\delta_{\rm disp}$, reuse fraction); the graphene column moved in the 2026-08-09 $\Gamma_H$ dimensional repair and E2's companion trim is still settling}
-\section{Chirality wall and modular invariance}
+\figuredeferred{fig:f-platform-comparison}{a common plot of the shifts in the three fluids, which needs a definition of the dissipative shift that also applies to polaritons}
+\section{Anomalies and the number of generations}
 \label{sec:chirality-wall-modular}
 
-Bundle~D2~\cite{Roehm2026D2} consolidates the substrate's
-chirality-wall + modular-invariance content into a single deep paper
-treating the Standard-Model fermion content as a $\mathrm{Spin}^{\mathbb{Z}_4}$
-5-bordism anomaly classification with $\mathbb{Z}_{16}$ periodicity.
-Bundle~L2~\cite{Roehm2026Modular} is a four-page account of the constraint that modular
-invariance puts on the number of generations.
+D2~\cite{Roehm2026D2} compares two anomaly conditions on the fermion content of the Standard Model
+and reviews lattice constructions of chiral fermions. The letter L2~\cite{Roehm2026Modular} treats the first condition.
 
-\subsection{Modular framing and the central charge}
+\subsection{The framing condition}
 
-The substrate's lattice fermion content carries a chiral central
-charge $c_-$ that, on the modular-framing constraint, is required to
-be a consistent boundary condition for a $(2{+}1)$D topological field
-theory. With sixteen left-handed Weyl fermions per Standard-Model
-generation (the 15 chiral fermions plus the right-handed neutrino
-$\nu_R$, each contributing $c = 1/2$ to the chiral central charge),
-the per-generation contribution is $c_- = 8$, so for $N_f$ generations
+Wang~\cite{Wang2024} proposes that mass domain walls reduce the chiral fermions of the Standard Model to a
+theory in 1+1 dimensions. A generation with a right-handed neutrino has sixteen Weyl fermions, and each contributes
+$1/2$ to the chiral central charge. For $N_{\mathrm{gen}}$ generations
 \begin{equation}
-  c_- \;=\; 8\,N_f\,.
+  c_- \;=\; 8\,N_{\mathrm{gen}}\,.
 \end{equation}
-This count and the reduction behind it are a proposal of Wang~\cite{Wang2024}, by which mass domain
-walls reduce the fermions to a theory in 1+1 dimensions. If that theory must be modular invariant, then
-$24 \mid c_-$ and $N_f$ is a multiple of $3$ (\texttt{generation\_mod3\_constraint}). The smallest
-positive solution is $N_f=3$, but $N_f=6$ is a solution as well. The arithmetic is proved. The
-reduction is a hypothesis about the Standard Model.
+If the theory must have no framing anomaly, $24\mid c_-$, then $N_{\mathrm{gen}}$ is a multiple of $3$
+(\texttt{generation\_mod3\_constraint}). The smallest positive solution is $3$, and $6$ is
+a solution as well. The arithmetic is proved. The reduction and the condition are assumptions about the
+Standard Model.
 
-Without $\nu_R$ there are fifteen Weyl fermions in each generation and $c_-=15N_f/2$. The same
-constraint then requires $16 \mid N_f$, which excludes three generations unless another sector
-supplies the missing $c_-=3/2$, as Wang proposes.
+Without right-handed neutrinos $c_-=15N_{\mathrm{gen}}/2$, and the result depends on the form of the
+condition. For a theory of fermions the partition function is invariant under the transformations that preserve
+its spin structure when $12\mid c_-$. This requires $8\mid N_{\mathrm{gen}}$. Wang's condition
+$24\mid c_-$ requires $16\mid N_{\mathrm{gen}}$. Three generations are excluded in both cases, unless another sector supplies the
+missing central charge.
 
 \subsection{The Standard-Model $\mathbb{Z}_{16}$ anomaly}
 
@@ -680,7 +448,7 @@ $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$ and equals the n
 fermions modulo $16$~\cite{GarciaEtxebarria2019}. We take this bordism group from the literature.
 With a right-handed neutrino a generation has sixteen Weyl fermions, so the anomaly vanishes for
 every number of generations and says nothing about that number. Without it a generation contributes
-$-1$, and the anomaly vanishes only when $16 \mid N_f$
+$-1$, and the anomaly vanishes only when $16 \mid N_{\mathrm{gen}}$
 (\texttt{generation\_anomaly\_period}). Three such generations have the anomaly $-3$, which another
 sector would have to cancel. Neither argument derives the number three.
 
@@ -688,32 +456,27 @@ D2 also treats the toric code, which is the Drinfeld centre
 $\mathcal{Z}(\mathrm{Vec}_{\mathbb{Z}_2})$. It is an order in 2+1 dimensions and does not
 supply the $\mathbb{Z}_{16}$ classification.
 
-\subsection{The chirality wall: three-pillar synthesis}
 
-The chirality-wall construction has three separate parts:
+\subsection{Chiral fermions on a lattice}
 
-\paragraph{Pillar 1 (Golterman--Shamir conditional constraints and
-TPF evasion).} The nine Golterman--Shamir conditions delimit the
-applicability of the Nielsen--Ninomiya obstruction: a chiral lattice
-gauge theory with manifest gauge invariance satisfying all nine
-kinematical conditions must be vector-like. The substrate's chirality
-wall exits this applicability scope (rather than contradicting a
-theorem) through the construction of Thorngren, Preskill and Fidkowski (TPF)~\cite{TPF2026}, whose
-rotors have infinite-dimensional local spaces (D2 \S 4).
+D2 \S 5 treats three separate results.
 
-\paragraph{Pillar 2 (Gioia--Thorngren construction).} Gioia and Thorngren~\cite{GioiaThorngrenPRL2026} give a
+\paragraph{The conditions of Golterman and Shamir.} The theorem of Nielsen and Ninomiya makes the massless
+spectrum of a lattice theory vector-like, if its assumptions hold. Golterman and Shamir discuss when it
+applies to a one-particle Hamiltonian built from the fermion spectrum of a lattice theory. D2 formalises nine such conditions. Two of the nine are conjectures about
+the physics. The construction of Thorngren, Preskill and Fidkowski (TPF)~\cite{TPF2026} is outside these
+conditions, because its rotors have infinite-dimensional local spaces. It does not contradict the theorem.
+
+\paragraph{The Gioia--Thorngren construction.} Gioia and Thorngren~\cite{GioiaThorngrenPRL2026} give a
 three-dimensional lattice Hamiltonian with an exact chiral symmetry. That the Hamiltonian
 commutes with the chiral charge for all parameters is proved in Lean
-(\texttt{gt\_commutation\_4x4}, D2).
+(\texttt{gt\_commutation\_4x4}).
 
-\paragraph{Pillar 3 (Weyl-node algebra and anomaly scope).} The
-projected positive-node charge matrices generate $\mathfrak{su}(2)$
-when $\sin K\ne0$ (D2). The continuum Witten anomaly requires the
-physical chiral representation. The Pin$^+$ bordism classification
-and the Spin--$\mathbb{Z}_4$ criterion involving $\nu_R$ concern
-separate hypotheses.
+\paragraph{Weyl nodes.} The projected charge matrices at the positive node generate $\mathfrak{su}(2)$
+when $\sin K\ne0$. The continuum anomaly of Witten requires the
+physical chiral representation, which this algebra does not supply.
 
-The pillars are separate results. No theorem combines them into a chiral gauge theory.
+No theorem combines these results into a chiral gauge theory.
 
 \subsection{The open step: a gapped interface}
 
@@ -728,80 +491,46 @@ locality, symmetry and the ground state as free propositions. It is provable wit
 construction (\texttt{tpfConjecture\_holds}), so it is not a form of the conjecture, and
 theorems that assume it say nothing about chiral gauge theories.
 
-\subsection{The L2 PRL splash}
+\subsection{Generations and the species count of the induced Newton constant}
 
-Bundle~L2~\cite{Roehm2026Modular} extracts the four-page PRL splash
-from the modular-invariance pillar (D2 \S 2) and ships as a stand-alone
-result on the number of generations. It shows that the framing constraint gives $3 \mid N_f$ under
-Wang's hypotheses;
-the $\mathbb{Z}_{16}$ anomaly is treated in D2. Both papers take
-$\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$ from the literature.
-
-\subsection{Cross-bridge to D3's $N_f$}
-
-The substrate-identity synthesis claim of this flagship leans on the
-observation that the number of generations in D2 and the $N_f$ in the heat-kernel coefficient
-$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$ derived
-in D3 \S 2 (heat-kernel calibration on the substrate's Dirac-fermion
-bundle) are related by a fixed factor if both describe the fermions of the Standard Model. This is an
-assumption about the species in the heat-kernel expansion. The two are not the same number:
-\texttt{SakharovGenerationBridge.sm\_counts\_differ} proves that at
-Standard-Model content the anomaly-side count is $3$ and the
-Sakharov-side count is $24$, and
-\texttt{counts\_agree\_iff\_two\_weyl\_per\_generation} gives the exact
-condition under which they would coincide (two Weyl fields per
-generation, which the Standard Model does not satisfy). What is
-substantive, and what
-\texttt{SakharovGenerationBridge.generation\_constraint\_transfers\_iff}
-proves, is the transfer: the modular-invariance constraint
-$3 \mid N_{\mathrm{gen}}$, which holds under Wang's hypotheses, carries onto the
-Sakharov-side species count for sixteen Weyl fields per generation and so constrains the coefficient of the emergent
-Newton constant. This is one of the four substrate-identity
-threads listed in \S\ref{sec:strategic-frame} and is the F-unique
-synthesis content that none of the sibling bundles report individually.
+The number of generations and the $N_f$ in
+$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$ count different things
+(\S\ref{sec:synthesis-claim}). If the species in the heat-kernel expansion are the fermions of the Standard Model, with sixteen Weyl fields
+per generation, then $N_f=8N_{\mathrm{gen}}$. Three generations give $N_f=24$. A
+constraint $3\mid N_{\mathrm{gen}}$ then becomes $24\mid N_f$. The numerical examples of D3 use
+$N_f=16$ as a reference value instead.
 
 %% =====================================================================
-%% §6 — Emergent gravity through BH thermodynamics (D3 + L1 + L3)
+%% §6 — Emergent gravity through BH thermodynamics
 %% =====================================================================
 
-\figuredeferred{fig:f-chirality-three-pillar}{the three-pillar synthesis as one diagram; D2 owns the pillars and its own \texttt{fig:d2-chirality-wall} must be drawn first so the two agree}
-\section{Emergent gravity through black-hole thermodynamics}
+\figuredeferred{fig:f-chirality-three-pillar}{the final form of the corresponding diagram in the anomaly paper}
+\section{Emergent gravity and black-hole thermodynamics}
 \label{sec:emergent-gravity}
 
-Bundle~D3~\cite{Roehm2026D3} is the substrate program's heaviest deep
-paper at $\sim 53$pp, consolidating the substrate's emergent-gravity
-content from the substrate-condensation mechanism through the
-Bekenstein--Hawking entropy and the BCH four laws. The two PRL
-splashes Bundle~L1 (GW170817 confines the vestigial-second-sound
-graviton; \cite{Abbott2017GW170817}) and Bundle~L3 (BCH four laws
-by regime;~\cite{BardeenCarterHawking1973}) extract headline
-results from D3 that ship as four-page PRL submissions ahead of the
-D3 deep-paper submission per the strategy frame~\cite{Roehm2026Strategy}.
+This section reviews the ADW model as developed in D3~\cite{Roehm2026D3}. The letters L1 and L3 treat
+the GW170817 bound~\cite{Abbott2017GW170817} and the critical mass in more detail.
 
-\subsection{The single Sakharov coefficient}
+\subsection{The induced Newton constant}
 
 The induced Newton constant has one closed-form coefficient,
 \begin{equation}
   G_N^{a_2} \;=\; \frac{6\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
 \end{equation}
-derived from the heat-kernel $a_2$ coefficient of $N_f$ Dirac fields on
-the substrate~\cite{Sakharov1968,Adler1980,Vassilevich2003} (D3 \S 2;
+derived from the heat-kernel $a_2$ coefficient of $N_f$ Dirac
+fields~\cite{Sakharov1968,Adler1980,Vassilevich2003} (D3 \S 2;
 \texttt{HeatKernelExpansion.inv\_G\_N\_from\_a2\_eq\_half\_cutoff\_sq\_a2}).
 The Sakharov--Adler form $12\pi/(N\Lambda_{\mathrm{UV}}^{2})$ counts
 two-component fermions or real scalars, and a Dirac field counts twice
 (\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_G\_N\_sakharov\_two\_mul}).
 The value follows from the Dirac index trace
-$\operatorname{tr}_V\mathbb{1} = 4$ carried by Vassilevich Eq.~(4.27)
+$\operatorname{tr}_V\mathbf{1} = 4$ carried by Vassilevich Eq.~(4.27)
 and the one half of $\ln\det(\gamma\cdot D) = \tfrac12\ln\det D^2$. Together
 with $\alpha_{\mathrm{ADW}}$ and the cutoff it sets the critical mass, the leading
 term of the horizon entropy and the Einstein--Cartan torsion amplitude of D3. The
 same expansion gives the vacuum energy from $a_0$ and the quadratic-curvature
-coefficients from $a_4$.
-
-The $N_f$ in the Sakharov coefficient counts Dirac species. It is not the number of generations
-in D2. With sixteen Weyl fermions in a generation it is eight times that number
-(\texttt{diracFlavourNf\_eq\_scaled\_generationNf}), so three generations give
-$N_f=24$.
+coefficients from $a_4$. The $N_f$ counts Dirac species and not generations
+(\S\ref{sec:synthesis-claim}).
 
 \subsection{Three limits on alternative mechanisms}
 
@@ -810,11 +539,9 @@ first is structural, the second holds within one model of the tetrad, and the
 third confines a parameter. Together they do not prove that tetrad condensation
 is the only route.
 
-\paragraph{Limit 1: Higher-form-symmetry erasure (D3 \S 2).} Only
-$U(1)$ survives the fluid layer; non-Abelian one-form gauge fields
-are erased by hydrodynamic coarse-graining. This rules out the
-non-Abelian-emergent-gauge channel structurally. See
-\S\ref{sec:gauge-erasure}.
+\paragraph{Limit 1: Gauge erasure (D3 \S 2).} In a hydrodynamic layer without matter
+only an Abelian gauge field survives. A slow non-Abelian gauge field is therefore not available there as a carrier
+of gravity. See \S\ref{sec:gauge-erasure}.
 
 \paragraph{Limit 2: The coupling induced by Wen's construction (D3 \S 2).}
 Wen~\cite{Wen2003} obtains massless Dirac fermions coupled to a $U(1)$ photon
@@ -838,34 +565,22 @@ kinetic term with a fixed cutoff, where the one-loop potential has a nonzero
 minimum at every positive coupling. The ratio compares two four-fermion
 couplings and is not a prediction for Newton's constant.
 
-\paragraph{Limit 3: GW170817 vestigial-graviton constraint (D3
-\S 4 with Bundle~L1).} The Volovik vestigial-second-sound
-mode~\cite{Volovik2024Vestigial} is a candidate for the substrate's
-graviton. Carried onto our substrate, the identification makes the
-propagation speed depend on the natural-range parameter band
-$\chi_{\mathrm{vest}}\in[0.1,10]$ (a project-adopted order-unity
-naturalness window about the random-phase-approximation
-bubble-integral scale, a modeling choice of this project rather than
-a published derivation). The
-GW170817 multi-messenger constraint (asymmetrically
-$-3\times 10^{-15} \le \Delta c/c \le +7\times 10^{-16}$;
-conservatively two-sided $|\Delta c/c| \le 3\times
-10^{-15}$)~\cite{Abbott2017GW170817} then \emph{confines} that band
-rather than falsifying it: the compatible window is nested strictly
-inside $[0.1,10]$ and meets it at $\chi_{\mathrm{vest}} = 1$, while
-both endpoints deviate from $c$ by $\sim 14$ orders of magnitude
-($\sim 7\times 10^{14}$). The Lean
-formalisation \texttt{GravitationalWaves.natural\_endpoints\_violate\_ligo\_window}
-plus \texttt{vestigial\_natural\_range\_violates\_ligo} plus
-\texttt{ligo\_confines\_chi\_vest\_within\_natural\_range} and the
-width ratio
-\texttt{ligo\_window\_width\_lt\_natural\_range\_width\_by\_1e14}
-ship the constraint at zero \texttt{sorry}. Bundle~L1 PRL splash
-extracts this as a stand-alone four-page submission.
+\paragraph{Limit 3: GW170817 and the vestigial graviton (D3 \S 4 and L1).} Volovik proposes that the graviton is a second-sound
+mode~\cite{Volovik2026SecondSound,Volovik2024VacuumDecay}. In his model of de~Sitter space its speed is
+exactly $c$, which agrees with the observation. In the vestigial phase of the ADW model, D3 and L1 take the speed to be
+$c\sqrt{\chi_{\mathrm{vest}}}$. This law belongs to their construction. The susceptibility $\chi_{\mathrm{vest}}$ is
+not calculated, and the band $[0.1,10]$ is an assumed naturalness window. GW170817 gives
+$-3\times 10^{-15} \le \Delta c/c \le +7\times 10^{-16}$~\cite{Abbott2017GW170817}. The symmetric form
+$|\Delta c/c| \le 3\times10^{-15}$ \emph{confines} the band and does not exclude it. The compatible window lies inside
+the band, around $\chi_{\mathrm{vest}} = 1$, and is narrower by more than fourteen orders of magnitude
+(\texttt{GravitationalWaves.ligo\_confines\_chi\_vest\_within\_natural\_range},
+\texttt{ligo\_window\_width\_lt\_natural\_range\_width\_by\_1e14}). At both ends of the band the deviation exceeds the bound by more than fourteen orders of magnitude
+(\texttt{natural\_endpoints\_violate\_ligo\_window},
+\texttt{vestigial\_natural\_range\_violates\_ligo}).
 
 The three limits have different reach. Gauge erasure removes non-Abelian
-one-form gauge fields. The coupling comparison is an estimate for a tetrad that acts
-as a mass gap. GW170817 leaves the vestigial graviton viable only if some mechanism
+gauge fields without matter. The coupling comparison is an estimate for a tetrad that acts
+as a mass gap. GW170817 leaves this vestigial graviton viable only if some mechanism
 holds $\chi_{\mathrm{vest}}$ at unity to within about $6\times10^{-15}$.
 
 \subsection{The Einstein equations and what their tests determine}
@@ -892,9 +607,10 @@ quadratic curvature invariants. Each combination of these invariants is
 diffeomorphism invariant, so the coefficients do not by themselves exclude another
 matter sector.
 
+
 \subsection{Black-hole temperature near the critical mass}
 
-Bundle~D3 defines a critical mass
+D3 defines a critical mass
 \begin{equation}
   M_c \;=\; \frac{N_f\,\Lambda_{\mathrm{UV}}}{6\pi\,\alpha_{\mathrm{ADW}}}
 \end{equation}
@@ -902,162 +618,151 @@ for $N_f$ Dirac fields. It is the mass at which the gravitational length
 $G_N^{\mathrm{emerg}}M$ equals the cutoff length. The classification of a hole
 by $M>M_c$ or $M<M_c$ follows from this definition and carries no statement
 about its dynamics. None of the four laws of black-hole
-mechanics~\cite{BardeenCarterHawking1973} is derived for the substrate.
+mechanics~\cite{BardeenCarterHawking1973} is derived for the model.
 
 Hawking's temperature $1/(8\pi G_N^{\mathrm{emerg}}M)$~\cite{Hawking1975}
 receives a one-loop correction whose size at $M_c$ is set by a coefficient
-$\zeta$ of the field content and of $\alpha_{\mathrm{ADW}}$. To first order the
+$\zeta$ of the field content and of $\alpha_{\mathrm{ADW}}$. The first-order law can be written for the
+temperature, for the inverse temperature, or for the mass, and the three forms differ at higher order. In the first form the
 hole gets hotter as it loses mass all the way down to $M_c$ if and only if
 $\zeta\le 2/9$
-(\texttt{EvaporationTurnoverNoGo.heating\_above\_critical\_iff}). Minimally
+(\texttt{EvaporationTurnoverNoGo.heating\_above\_critical\_iff}). In the second the limit is $2/3$, and the third
+has no maximum. For $0<\zeta\le2/9$ all three agree that the hole heats. Minimally
 coupled scalars give $\zeta=1/45$ and fermions $\zeta=7/180$ at
 $\alpha_{\mathrm{ADW}}=1$ with the graviton loop left out, so both satisfy the
-bound. Below $M_c$ the first-order result does not fix the sign of the
+bound. These values assume massless fields. Below $M_c$ the first-order result does not fix the sign of the
 temperature change: two explicit laws share it and disagree there
 (\texttt{EvaporationTurnoverNoGo.first\_order\_data\_underdetermine\_sign}).
 
 The analogue systems do not decide the question. The emission temperature of the
 sonic hole of Balbinot \textit{et al.}~\cite{Balbinot2005} decreases as the hole
-radiates, while the Jacobson--Koike thin-film expression
-$T_H(v) = T_H(0)\,(1 - v^2/c_\perp^2)$~\cite{JacobsonKoike2002} rises to a
-non-vanishing end temperature.
+radiates. In the thin-film model of Jacobson and Koike~\cite{JacobsonKoike2002} the answer depends on the frame. As the
+flow slows, the temperature $T_H(0)\,(1 - v^2/c_\perp^2)$ in the frame of the wall rises to $T_H(0)$, and the temperature
+$T_H(0)\,(1+v/c_\perp)$ in the frame of the superfluid falls to the same value (D3 \S 6).
 Kehle and Unger's counterexamples to the classical third
 law~\cite{Israel1986,KehleUnger2022ThirdLaw} use the Einstein--Maxwell charged
 scalar field, and their Einstein--Maxwell--Vlasov result concerns an extremal
 critical solution at the threshold of collapse~\cite{KehleUnger2024}. They
-belong to those systems and not to the substrate.
+belong to those systems and not to the ADW model.
 
-\subsection{Bekenstein--Hawking entropy with the $-3/2 \log A$ correction}
+\subsection{Horizon entropy and its logarithm}
 
-The substrate's Bekenstein--Hawking entropy ships in closed form as
+If the horizon is described by an $\mathrm{SU}(2)$ Chern--Simons theory, its entropy is
 \begin{equation}
   S \;=\; \frac{A}{4 G_N} \;-\; \frac{3}{2}\,\log\!\frac{A}{4 G_N} \;+\; O(1)\,,
 \end{equation}
-where the $-3/2 \log A$ logarithmic correction is the Kaul--Majumdar
-SU(2)$_k$ Chern--Simons coefficient~\cite{KaulMajumdar2000}. For spin-$1/2$ punctures it holds, with a
-bounded remainder, exactly when the level $k$ grows at least as fast as the square root of the area
+which is the result of Kaul and Majumdar~\cite{KaulMajumdar2000}. The coefficient $-3/2$ follows from the number of
+singlets of spin-$1/2$ punctures. For the count without a level, the error of this form with its constant is $O(1/A)$
+(\texttt{BHEntropyMicroscopic.gaussianSaddleAsymptotic}). At a finite level $k$ the form holds with a
+bounded remainder exactly when $k$ grows at least as fast as the square root of the area
 (\texttt{log\_spinHalfCount\_iff}). At a fixed level the count
 has no logarithm at large area. The logarithm and the $O(1)$ constant therefore both depend on the
-horizon theory, which is not known. In four-dimensional
+horizon theory, which is not known. The leading coefficient $1/4$ is adjusted in this count.
+A calculation of the entanglement entropy in induced gravity gives it without adjustment, under stated assumptions
+(D3 \S 5).
+
+In four-dimensional
 pure gravity Sen obtains $(212/45-3)\log a$ for the Schwarzschild
 rotation-singlet ensemble and compares it with $-2\log a$ after
 converting the loop-gravity result to the same variable and ensemble
 (Eq.~(1.5) and footnote~3 of Ref.~\cite{Sen2013Schwarzschild}).
-The comparison gives opposite signs.
+The signs are opposite. The disagreement is unresolved and is a direct test of the horizon theory.
 
-The horizon boundary condition of D3 excludes every abelian category, because it requires a
-positive area-law coefficient
-(\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}). It does not select a category.
-It also requires a chiral central charge $c_-$ that is a multiple of $8$. For $\mathrm{SU}(2)_k$ the
-central charge is $3k/(k+2)$, which lies between $0$ and $3$, so no level satisfies this
-requirement. The Fibonacci category, with $c_-=14/5$, fails it as well
-(\texttt{fibonacci\_chiral\_violates\_mod8}). The entropy count takes $\mathrm{SU}(2)_k$, with a level that meets this growth condition, as an input
-and does not use the boundary condition. Which category describes the horizon is open.
+\paragraph{The horizon boundary condition.} The library states a condition that relates an entropy function to a
+category for the horizon. It has five requirements:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item the entropy is not negative;
+\item the largest quantum dimension exceeds one;
+\item $S(A)/A$ tends to a positive constant;
+\item the entropy does not decrease beyond some area;
+\item the $S$-matrix is non-degenerate.
+\end{enumerate}
+Every abelian category fails it
+(\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}), directly by the second requirement.
+$\mathrm{SU}(2)_k$ with the entropy above satisfies it for every $k\ge2$
+(\texttt{su2k\_kaulMajumdar\_horizonBC}), and so do the Fibonacci category and its double with an entropy proportional
+to the area. The condition therefore does not select a category. The entropy is chosen in each example, and no requirement
+derives it from the category.
 
-\subsection{Cosmological constant: reproduced, not solved}
+A separate condition concerns the chiral central charge. A gapped edge requires $c_-=0$, so
+$8\mid c_-$ is necessary, though not sufficient. $\mathrm{SU}(2)_k$ with $k\ge1$ has
+$c_-=3k/(k+2)$, between $0$ and $3$, and fails it. The Fibonacci category, with $c_-=14/5$, fails it as
+well (\texttt{fibonacci\_chiral\_violates\_mod8}). This condition is not part of the horizon boundary condition. The
+cross-section of a compact horizon has no edge, and the entropy count does not use the condition (D4 \S 9).
 
-The heat-kernel coefficient $a_0$ produces an effective $\Lambda$ at the natural microscopic point that overshoots
+\subsection{The vacuum energy}
+
+The heat-kernel coefficient $a_0$ gives a vacuum energy. For a cutoff at the Planck mass and $N_f=16$ it exceeds
 the observed value by
 \begin{equation}
-  \Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \;\gtrsim\; 10^{100}
+  \Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \;>\; 10^{100}
 \end{equation}
-(\texttt{MicroscopicCoefficientMatch.lambdaEmergMicroscopic\_at\_planck\_natural\_far\_exceeds\_observed}),
-which is a proved lower bound. Direct evaluation gives
-$\sim 10^{122}$ as the canonical Weinberg estimate~\cite{Weinberg1989}.
-The theorem states a weaker round number than the evaluated ratio.
+(\texttt{MicroscopicCoefficientMatch.}\allowbreak\texttt{lambdaEmergMicroscopic\_at\_planck\_natural\_far\_exceeds\_observed}).
+This is a proved lower bound. Direct evaluation gives about $10^{122}$, the usual size of the cosmological-constant
+problem~\cite{Weinberg1989}. The sign of the term depends on the regulator.
 
-The substrate inherits the heat-kernel $a_0$ coefficient's
-universality across emergent-gravity proposals at one-loop
-\cite{ChristensenDuff1978}. The estimate assumes that the zero-point energy of the emergent
-fields gives the cosmological term, which it does not in two fluids with a known microscopic
-theory (\S\ref{sec:f-two-fluids}). It therefore reproduces the cosmological-constant problem and
-does not rule out a cancellation within the substrate.
+For Dirac fields alone nothing in the expansion cancels this term, because $a_0$ is a species count of one sign.
+With nonminimally coupled scalars as well, the masses and couplings can be tuned so that the induced term vanishes
+at a finite Newton constant~\cite{FrolovFursaevZelnikov1997}. The estimate also assumes that the zero-point energy of the emergent
+fields gives the cosmological term. That fails in two fluids with a known microscopic
+theory (\S\ref{sec:f-two-fluids}). The estimate therefore reproduces the cosmological-constant problem and
+does not rule out a cancellation.
 
-\subsection{Einstein--Cartan torsion at the cosmological background}
+\subsection{Torsion}
 
 If the connection has an Einstein--Cartan action with the emergent Newton constant, the
-torsion amplitude at the cosmological background is
+torsion amplitude at the present cosmological background is
 \begin{equation}
-  |T_{\mathrm{EC}}| \;\approx\; 1.03\times 10^{-76}\,\mathrm{GeV}\,,
+  |T_{\mathrm{EC}}| \;\approx\; \input{../D3/tables/torsion_amplitude_gev.tex}\unskip\,\mathrm{GeV}
 \end{equation}
-when the spin density is taken as the scale $T_{\mathrm{CMB}}^{3}$, which is an
-upper estimate, since an unpolarized bath has no net spin density. The amplitude
-is $\sim 45$ orders below the
-Kosteleck\'y--Russell--Tasson~\cite{KosteleckyRussellTasson2008}
-experimental bound on cosmic axial torsion ($T < 10^{-31}\,\mathrm{GeV}$
-at 95\% CL). The substrate's prediction is in the cleared register
-(\S\ref{sec:substrate-register}) by 45 orders of magnitude. The fermion loop alone gives an axial
-torsion term nine times larger and an amplitude nine times smaller (D3 \S 7). The existing bound
-does not test either value.
+for a cutoff at the Planck mass, $N_f=16$ and unit coefficient. The spin density is taken as $T_{\mathrm{CMB}}^{3}$. This is an
+upper estimate, since an unpolarized bath has no net spin density. The amplitude is defined without the factor $8\pi$ of
+the field equation and the spin $\tfrac12$ of each fermion, which would raise it by $4\pi$. The fermion loop alone gives an axial
+torsion term nine times larger and an amplitude nine times smaller (D3 \S 7).
 
-The Lean theorem
-\texttt{EinsteinCartanExtension.torsionAtCosmologicalBackground\_at\_planck\_natural\_below\_kostelecky}
-proves the comparison at the natural microscopic point.
+Kosteleck\'y, Russell and Tasson~\cite{KosteleckyRussellTasson2008} reinterpret laboratory searches for Lorentz
+violation as bounds on a constant background torsion. The sharpest are at the level of
+$10^{-31}\,\mathrm{GeV}$, about $45$ orders above the estimate
+(\texttt{EinsteinCartanExtension.}\allowbreak\texttt{torsionAtCosmologicalBackground\_at\_planck\_natural\_below\_kostelecky}). The
+margin is too large for these bounds to test it.
 
-\subsection{Algebraic-Lorentzian-geometry appendices}
+\subsection{Formal Lorentzian geometry}
 
-Bundle~D3 collects its algebraic Lorentzian geometry in an appendix, on the substrate's
-Lorentzian-metric typeclass.
-Bundle~I1 \S 10 documents these as the primary algebraic-Lorentzian-
-geometry contribution (\S\ref{sec:methodology}); D3 is the supplement
-that consumes them on the substrate side.
-
-It has machine-checked content for: the Lorentzian
-metric typeclass (\texttt{LorentzianMetric}), the algebraic first
-Bianchi identity
-(\texttt{BundleRiemann.bundleRiemannAux\_first\_bianchi\_torsionfree\_of\_isCovariantDerivativeOn}),
-the differential second Bianchi identity, the Penrose singularity
-hypothesis bundle with the sign of an explicit Riccati solution
-(\texttt{PenroseSingularity.correctness\_push\_biconditional\_under\_applicable}),
-and the Hawking--Penrose / area / Kerr-family no-hair theorems
-(\texttt{NoHairTheorem.noHairTheorem\_statement}).
-
-\subsection{Cross-bridges to L1, L3, D4}
-
-D3 cross-bridges back to three sibling bundles in the substrate-identity
-network:
-
-\begin{itemize}
-\item \textbf{D3 \S 4 $\leftrightarrow$ L1 (GW170817).} D3 and L1 use the same
-  bound on the vestigial graviton, the same assumed parameter band and the same
-  Lean theorems.
-\item \textbf{D3 \S 6 $\leftrightarrow$ L3 (critical mass).} D3 and L3 use the
-  same critical mass $M_c$. D3 \S 6 derives the first-order temperature law
-  that applies above it.
-\item \textbf{D3 \S 5 $\leftrightarrow$ D4 \S 7 (horizon
-  boundary condition).} The $H\_HorizonBoundaryCondition$ Prop record is
-  defined in D3's \texttt{BHEntropyMicroscopic.lean} and used by D4.
-\end{itemize}
-
-The cross-bridge network closes self-consistently: D3, L1, L3, D4
-all cite the same Lean theorem names character-for-character, and
-the substrate-identity claim of this flagship leans on the
-observation that the cross-bridges close without an additional
-mechanism.
+An appendix of D3 and \S 10 of I1 describe a library of Lorentzian geometry (\S\ref{sec:methodology}). It contains a Lorentzian
+metric class (\texttt{LorentzianMetric}), the algebraic first
+Bianchi identity for a torsion-free covariant derivative
+(\texttt{BundleRiemann.}\allowbreak\texttt{bundleRiemannAux\_first\_bianchi\_torsionfree\_of\_isCovariantDerivativeOn}), and
+the differential second Bianchi identity. The statements about black holes are weaker than their names suggest. The
+statement about Penrose's theorem reduces its hypotheses to the null energy condition by unfolding definitions
+(\texttt{PenroseSingularity.correctness\_push\_biconditional\_under\_applicable}). The no-hair statement shows
+only that a Kerr solution of positive mass exists. None of these modules proves a classical singularity, area or
+uniqueness theorem (D3 \S 8).
 
 %% =====================================================================
-%% §7 — Topological QC foundations (D4)
+%% §7 — Topological quantum computation
 %% =====================================================================
 
-\section{Topological quantum-computation foundations}
+\section{Topological quantum computation}
 \label{sec:topological-qc}
 
-Bundle~D4 (\cite{Roehm2026D4}) consolidates the program's
-topological-quantum-computation infrastructure into a single
-machine-verified account. D4 ships a machine-checked construction
-of the Drinfeld quantum groups $U_q(\mathfrak{sl}_2)$ and
-$U_q(\mathfrak{sl}_3)$, a complete machine-checked Ising
-modular-tensor-category (MTC) braided structure with all six
-hexagon equations and ribbon equations, the
-Witten--Reshetikhin--Turaev partition function on
-$S^{2}\times S^{1}$ and surgery formula on three-manifolds, the
-doublon-SWAP gate with its sign flip, two quantities on a horizon category that are named after the
-distance and the scrambling time of a code~\cite{HaydenPreskill2007}, and a statement about an
-assumed form of the entropy, by which it saturates the Casini--Huerta bound exactly when the
-category is trivial
-(\cite{ReshetikhinTuraev1991,Witten1989,
-NayakSimonSternFreedmanDasSarma2008,FreedmanLarsenWang2002,Kitaev2003,
-WalkerWang2012,PastawskiYoshidaHarlowPreskill2015}).
+D4~\cite{Roehm2026D4} formalises braid representations, quantum groups and modular tensor
+categories~\cite{ReshetikhinTuraev1991,Witten1989,NayakSimonSternFreedmanDasSarma2008,FreedmanLarsenWang2002,Kitaev2003}.
+These developments are independent of each other. None of them uses the ADW model.
+
+\subsection{Fibonacci braids are dense in $\mathrm{SU}(2)$}
+
+The main theorem of D4 concerns the three-strand Fibonacci representation
+$\rho\colon B_3\to\mathrm{SU}(2)$. For every $U\in\mathrm{SU}(2)$ and every $\varepsilon>0$ there is a braid $b$ whose
+matrix $\rho(b)$ agrees with $U$ to within $\varepsilon$ in each entry
+(\texttt{fibonacci\_density\_F21\_unconditional}). A second theorem bounds the length of the braid. Every $U$ is
+within $1/1000$, in the spectral norm, of the image of a word of at most $133$ letters
+(\texttt{fibonacci\_cover}). For $0<\varepsilon\le1/1000$ a word of at most
+\begin{equation}
+  \frac{15}{4}\left(\ln\frac{1}{25\,\varepsilon}\right)^{c},\qquad c=\frac{\log5}{\log(3/2)}\,,
+\end{equation}
+letters reaches the precision $\varepsilon$ (\texttt{fibonacci\_word\_length}). The two generators are explicit unitary matrices that
+satisfy the braid relation. Their identification with the $F$- and $R$-symbols of the Fibonacci category is taken from the
+literature and is not proved.
 
 \subsection{Several categories, not one}
 
@@ -1066,170 +771,98 @@ identifies them.
 
 \begin{itemize}
 \item \textbf{Toric code.} The Drinfeld centre $\mathcal{Z}(\mathrm{Vec}_{\mathbb{Z}_2})$ has four
-  abelian anyons.
-\item \textbf{Ising category.} Its braiding gives the trefoil value
-  $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$. The values of the Witten--Reshetikhin--Turaev
-  partition function on $S^{2}\times S^{1}$ and $S^{3}$~\cite{ReshetikhinTuraev1991,Witten1989} are
-  fixed by definition, and their invariance is not proved.
-\item \textbf{$\mathrm{SU}(2)_k$ and the Fibonacci category.} Fibonacci is the even part of
-  $\mathrm{SU}(2)_3$. The $\mathrm{SU}(2)_k$ Chern--Simons count of
-  horizon states gives the logarithmic correction to the black-hole entropy when $k$ grows in
-  proportion to the area, and gives none at fixed $k$ (D3 \S 5).
+  abelian anyons. D4 also treats the group $S_3$, whose double has eight objects, six of them non-abelian.
+\item \textbf{Ising category.} The six hexagon and four ribbon equations hold. The braiding gives
+  $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$ (\texttt{IsingBraiding.trefoil\_eq\_neg\_sqrt2}), and the figure-eight
+  knot has trace $-1$, or $-1/\sqrt2$ after normalisation (\texttt{FigureEightKnot.figure\_eight\_trace\_neg\_one},
+  \texttt{figure\_eight\_normalized}). The $\sigma\sigma$ trace of the squared braiding vanishes. This is consistent with
+  $S_{\sigma\sigma}=0$ and does not prove that the Hopf link reproduces the $S$-matrix.
+\item \textbf{$\mathrm{SU}(2)_k$ and the Fibonacci category.} The $S$-matrix of $\mathrm{SU}(2)_k$ is unitary and
+  non-degenerate, and the Verlinde formula holds for it, at every level (D4 \S 6; I2~\cite{Roehm2026I2}). Fibonacci is the even part of
+  $\mathrm{SU}(2)_3$.
 \end{itemize}
 
-One result and one definition apply to any horizon category. Its topological entanglement entropy depends on the
-category and not on the area, so it is not the logarithmic correction to the black-hole entropy.
-Its code distance and scrambling time are defined as logarithms of quantum dimensions. No
+The values of the Witten--Reshetikhin--Turaev partition function on $S^{2}\times S^{1}$ and $S^{3}$ are
+fixed by definition. Its invariance under the Kirby moves is not proved.
+
+\subsection{Quantum groups and a dark state}
+
+$U_q(\mathfrak{sl}_2)$ and $U_q(\mathfrak{sl}_3)$ are Hopf algebras in the library. Both are cases of one
+construction that proves the Hopf axioms for every symmetric Cartan-type matrix with diagonal entries $2$, at any rank (D4 \S 5).
+
+A two-site Fermi--Hubbard model has a dark state in its singlet sector, with zero energy for all values of the
+hopping $t$ and detuning $\Delta$ (\texttt{FermiHubbardDimer.dark\_state\_in\_kernel}). When its angle advances by $\pi$ the state changes sign, and its dynamical phase
+vanishes along the path. An adiabatic theorem, which would turn this into a gate, is not proved (D4 \S 4).
+
+\subsection{Entropy of a category}
+
+The topological entanglement entropy $\log\mathcal{D}$ depends on the
+category and not on the area, so it is not the logarithmic correction to the black-hole entropy. For an
+assumed form of the entropy of an interval, D4 \S 9 proves that the Casini--Huerta bound is saturated exactly when
+the category is trivial.
+
+The library also defines a ``code distance'' as the logarithm of the largest quantum dimension, and a ``scrambling
+time'' as the logarithm of $\mathcal{D}^2$, by analogy with
+Refs.~\cite{HaydenPreskill2007,PastawskiYoshidaHarlowPreskill2015}. The first is positive exactly when that dimension exceeds
+one. For the Fibonacci category it is below $\ln 2$
+(\texttt{QECHolographyBridge.fibonacci\_HPCode\_codeDistance\_lt\_log\_two}). No
 error-correcting code or recovery map is constructed from them.
 
-\subsection{Substantive Lean content shipped in D4}
+\subsection{Fault tolerance, inference and compilation}
 
-D4 ships five substantive Lean content blocks within the substrate's
-topological-quantum-computation register:
-
-\begin{enumerate}
-\item $U_q(\mathfrak{sl}_2)$ and $U_q(\mathfrak{sl}_3)$ Hopf-algebra
-  axioms with affine and rank-$2$ extensions.
-\item Ising MTC braided fusion category with all six hexagon equations
-  and ribbon equations, plus the closed-form trefoil invariant
-  $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$ and the Hopf-link
-  $S$-matrix match.
-\item The definitions of the Witten--Reshetikhin--Turaev partition function on
-  $S^{2}\times S^{1}$ and of the surgery formula, without a proof of invariance; the figure-eight knot
-  invariant ships closed at zero \texttt{sorry} via
-  \texttt{FigureEightKnot.figure\_eight\_trace\_neg\_one} and
-  \texttt{figure\_eight\_normalized} (\texttt{native\_decide}).
-\item The logarithm of the largest quantum dimension of a horizon category is positive exactly when
-  that dimension exceeds one. For the Fibonacci category it is below $\ln 2$
-  (\texttt{QECHolographyBridge.fibonacci\_HPCode\_codeDistance\_lt\_log\_two}).
-\item Doublon-SWAP gate as a substrate-level symmetry-protected
-  topological quantum gate (sign-flip $U_{\rm SWAP}\cdot\mathrm{darkVec}
-  = -\mathrm{darkVec}$ shipped via \texttt{FermiHubbardDimer.lean};
-  the full Berry-phase / SWAP-equivalence derivation is explicitly
-  deferred).
-\end{enumerate}
-
-\subsection{Inheritance and axiom budget}
-
-D4 introduces no project-local axioms. Some of its identities are checked by compiled evaluation
-(\texttt{native\_decide}). Its theorems do not use the gapped-interface conjecture of
-\S\ref{sec:chirality-wall-modular}. The
-\texttt{H\_HorizonBoundaryCondition} structure is a
-proposition with five requirements: a non-negative entropy, a positive area-law coefficient, an
-entropy that does not decrease with the area, a non-degenerate $S$-matrix, and a chiral central charge
-that is a multiple of $8$. It is not an axiom. It is defined for D3 \S 5 and used in D4 \S 7. The doublon-SWAP gate's Berry-phase signature is
-documented via \texttt{FermiHubbardDimer.lean} (\texttt{darkVec},
-\texttt{dark\_state\_in\_kernel}, $U_{\rm SWAP}\cdot\mathrm{darkVec} =
--\mathrm{darkVec}$); the Berry-phase / SWAP-equivalence layer is
-explicitly deferred per the D4 §6 disclosure.
-
-\subsection{Cross-bridges}
-
-D4 cross-bridges back to three sibling bundles in the substrate-identity
-network:
+Three further papers treat quantum computation without reference to anyons or gravity.
 
 \begin{itemize}
-\item \textbf{D4 $\leftrightarrow$ D2 (toric code).} Both use the Drinfeld centre
-  $\mathcal{Z}(\mathrm{Vec}_{\mathbb{Z}_2})$. D4 also treats the group $S_3$.
-\item \textbf{D4 \S 7 $\leftrightarrow$ D3 \S 5 (horizon
-  boundary condition).} D4 uses D3's \texttt{H\_HorizonBoundaryCondition}. The five requirements can
-  be met together, but the example combines the $S$-matrix of the Fibonacci category with a central
-  charge that is not its own.
-\item \textbf{D4 \S 8 $\leftrightarrow$ D3 \S 5 (Casini--Huerta bound).}
-  For an assumed form of the entropy, D4 proves that the bound is saturated exactly when the
-  total quantum dimension is one, that is, for the trivial category.
+\item D6~\cite{RoehmD6FaultTolerant} examines the threshold argument of Aliferis, Gottesman and Preskill
+  for the concatenated Steane code. If any $r$ locations fail together with probability at most $\varepsilon^r$, and
+  distinct rectangles fail through disjoint routes, the same kind of bound holds one level up. A weaker pairwise condition at the physical level does not suffice. At the published
+  counts the recursion closes below $1/36\,511$. That the extended
+  gadgets simulate the ideal gates is a hypothesis.
+\item D7 characterises when belief propagation converges on a graph. It does so on every finite forest. On every
+  graph with a cycle there are factors for which it fails.
+\item D8~\cite{RoehmD8Compilation} proves a quantitative Solovay--Kitaev theorem in $\mathrm{SU}(d)$ for any dense gate set with
+  compatible word length.
 \end{itemize}
 
-The cross-bridge network closes self-consistently: all three sibling
-bundles cite the same Lean theorem names (verified
-character-for-character in the Phase~7c.8 review pass), and the
-\texttt{H\_HorizonBoundaryCondition} Prop record is defined exactly
-once (in D3's \texttt{BHEntropyMicroscopic.lean}) and consumed by
-D4 through the cross-bridge.
+\subsection{Axioms and compiled evaluation}
 
-\paragraph{Forward reference: D6 (fault-tolerant-computation
-substrate) absorption pending.}
-%% Provenance: F-bundle FT-QC chapter checklist entry per Phase 6v/6w
-%% strategy synthesis §3.5.3 task #8. Tracks pending D6 absorption.
-A sibling bundle to D4, \emph{D6: ``Formally Verified Fault-Tolerant
-Quantum Computation Substrate''} was created at Phase~6v Wave~6v.1
-(2026-05-26) and covers the fault-tolerant-computation substrate
-side of the topological-quantum-computation chain. D6 absorbs four
-2025--2026 frontier results: (i)~the Williamson--Yoder gauging-of-
-logical-operators auxiliary-qubit overhead bound (Wave~6v.1, the
-bundle-creating wave; substrate ship at
-\texttt{lean/SKEFTHawking/FaultTolerance/GaugingQEC.lean}); (ii)~the
-Phase~6t quantitative Solovay--Kitaev tight-$\varepsilon$ headline
-retroactively absorbed as the canonical universal-compilation
-primitive; (iii)~the APM-LDPC code substrate plus Shannon-capacity
-hashing bound (Wave~6v.5); (iv)~the Kyoto--Hiroshima W-state
-single-shot projective-measurement decomposition in
-$\mathbb{Q}(\zeta_N)$ cyclotomic coordinates (Wave~6v.6); plus
-(v)~the Google/Caltech Shor T-gate counts on the Phase~6t SK
-substrate (Wave~6v.2). The flagship F-bundle will absorb a D6
-summary section once Waves~6v.2, 6v.5, and 6v.6 have shipped and the
-D6 bundle has completed its Stage-13 adversarial-review pass at the
-Phase~6v close. As of this draft, D6 ships its bundle skeleton plus
-the Wave~6v.1 substantive headline (gauging-QEC overhead bound +
-falsifier); the four pending sections remain forward-referenced.
-The D6 absorption tracking checklist (per the Phase~6v/6w strategy
-synthesis §3.5.3 task~\#8) is:
-\begin{itemize}
-\item[$\boxtimes$] Wave~6v.2 ship (Shor T-gate counts): \textbf{shipped}
-  (\texttt{ShorTGateCount.wave\_6v\_2\_substantive\_closure}, a declared D6 apex).
-\item[$\boxtimes$] Wave~6v.5 ship (APM-LDPC + hashing bound): \textbf{shipped}
-  (\texttt{APMLdpcHashingBound.wave\_6v\_5\_substantive\_closure}, a declared D6 apex).
-\item[$\boxtimes$] Wave~6v.6 ship (W-state QFT in $\mathbb{Q}(\zeta_N)$):
-  \textbf{shipped} (\texttt{WStateQFT} declarations in D6's apex closure).
-\item[$\Box$] Phase~6t SK retroactive absorption into D6 §2: pending.
-\item[$\Box$] D6 bundle-level Stage~13 adversarial-review pass at
-  Phase~6v close: pending. \emph{No bundle in the programme currently holds a
-  reviewer-triple GREEN; see \S\ref{sec:phase7-closeout}.}
-\item[$\Box$] F~§6 (TQC foundations) absorption of D6 summary
-  sub-section: pending (this checklist item closes the loop).
-\end{itemize}
+D4 introduces no project-local axioms. The identities of the Ising category and the knot values are checked by compiled
+evaluation (\texttt{native\_decide}), which adds the Lean compiler to what must be trusted. The density theorem, its length bound and
+the results on the horizon boundary condition do not use it.
 
 %% =====================================================================
-%% §8 — Dark sector under substrate constraints (D5)
+%% §8 — Dark sector
 %% =====================================================================
 
-\figuredeferred{fig:f-kernel-purity}{an axiom-closure census across the corpus; \texttt{axiom\_closure\_allowlist} computes it per declaration but nothing aggregates it for display}
-\section{Dark sector under substrate constraints}
+\figuredeferred{fig:f-kernel-purity}{a table of the axioms used by each cited theorem}
+\section{Dark matter and dark energy}
 \label{sec:dark-sector}
 
-Bundle~D5~\cite{Roehm2026D5} compares dark-matter and dark-energy candidates, from
+D5~\cite{Roehm2026D5} compares dark-matter and dark-energy candidates, from
 emergent gravity and from the wider literature, with published data. It proves the statements
-that decide some of the cases and names the missing calculation in others. This section summarizes the results for dark energy.
+that decide some of the cases and names the missing calculation in others.
 
-\subsection{The substrate's dark-sector predictive scope}
+\subsection{Dark matter}
 
-The substrate's predictive scope on dark-sector physics is precisely
-the scope statement of \S\ref{sec:architectural-scope}. Layer 3
-(SM + GR sector) is in scope under the tested mechanisms. For dark energy the
-substrate has no prediction that agrees with observation.
+Without right-handed neutrinos, three generations have $\mathbb{Z}_{16}$ index $-3$. If the
+$\mathbb{Z}_4$ symmetry is exact, a hidden sector must supply index $+3$. Three sterile neutrinos do so. Topological
+order alone cannot, because its index is even. A set of eight fermions proposed for a different symmetry has index $8$ and
+does not either. If the $\mathbb{Z}_4$ is part of a gauged $U(1)$, three sterile neutrinos are the only solution with odd
+charges and fewer than five fermions (D5 \S 2). No mass, abundance or signal has been computed.
 
-The substrate's dark-matter content (Phase~5x classification) is on
-a different status: the substrate provides a six-mechanism
-classification (Berezhiani--Khoury superfluid DM, fracton dipole
-superfluid, Klinkhamer--Volovik vacuum DM, etc.) but does not
-conclusively predict any one of the six. The classification is the
-substrate's structural answer to the dark-matter-mechanism question.
+D5 collects five candidates: these three hidden sectors, a superfluid of fractons, and loops of torsion. The torsion loops
+fail as cold dark matter, because an exactly traceless fluid has $w=1/3$. No calculation decides the fracton case. D5 also estimates the lensing signal of superfluid dark matter in
+cluster mergers. It depends on the unknown size of the compressed region.
 
-\subsection{Phase 5y: Volovik-family NO-GO}
+\subsection{Mechanisms for the vacuum energy}
 
-The Phase~5y closure (2026-04-23) reports NO-GO across all four
-tested KV q-theory realisations plus vestigial-gravity equation of
-state and second-sound graviton. For a vacuum variable with only potential energy
+For a vacuum variable with only potential energy
 the Gibbs--Duhem relation is $p=-\rho$, so $w=-1$ wherever $\rho\ne0$
-(\texttt{GibbsDuhemTheorem.lean}). At its equilibrium chemical potential the
-oscillating vacuum of Klinkhamer and Volovik expands like matter on average, which conflicts with the observed acceleration.
-
-The Phase~5y closure is methodologically validated:
-\cite{Roehm2026D5} demonstrated that the program can execute a
-six-round deep-research probe, land a structural NO-GO, and harvest
-the result as formal Lean content without re-scoping the underlying
-decision. This is a reusable methodology for high-leverage
-architectural bets.
+(\texttt{GibbsDuhemTheorem.lean}). The oscillating vacuum of Klinkhamer and Volovik also responds through the
+gravitational coupling. At its equilibrium chemical potential it expands like matter on average. The DESI~DR2 distances
+exclude such an expansion as the dark energy, as the authors of the model also conclude from the observed acceleration. The branch with a shifted chemical potential
+and the scenario with plateaus at $w\approx-1$ are not tested (D5 \S 2). None of the estimates gives
+the observed density without a measured or adjusted input.
 
 \subsection{A fluctuating $\Lambda$ from causal sets}
 
@@ -1285,259 +918,136 @@ of the emergent fields give the cosmological term. The heat-kernel estimate of
 \S\ref{sec:emergent-gravity} is of that kind. Its failure by about $10^{122}$ shows
 that the term has to be derived together with the gravitational equations.
 
+
 %% =====================================================================
-%% §9 — Methodology and the verification stack (I1 + I2)
+%% §9 — Methods of verification
 %% =====================================================================
 
-\figuredeferred{fig:f-nogo-map}{the kernel-checked negative frontier; \texttt{KERNEL\_NOGO\_REGISTRY} holds the refutations but the atlas view that would lay them out is derived per-session and not yet a figure source}
-\section{Methodology and the verification stack}
+\figuredeferred{fig:f-nogo-map}{a stable layout for the refuted statements of the library and the routes that they close}
+\section{Methods of verification}
 \label{sec:methodology}
 
-Bundle~I1 (verification methodology, with worked cases) and Bundle~I2
-(verified statistics + Lean tensor-categories software paper) describe
-the substrate program's verification machinery. Both bundles are
-infrastructure-grade content rather than direct substrate physics:
-they explain how the substrate program reaches the predictive-register
-conclusions that the substrate-physics deep papers (D1--D5) report.
+I1~\cite{Roehm2026I1} describes how the programme checks its results, with worked cases. This section
+summarises what the checks establish and what they cannot.
 
-\subsection{The three-layer verification architecture}
-
-Every load-bearing claim in the SK--EFT Hawking program is verified
-through three independent layers whose disagreement constitutes
-evidence that something is wrong with the substrate analysis:
+\subsection{Three layers}
 
 \begin{enumerate}
-\item \textbf{Layer 1: Python numerics.} Quantitative predictions
-  ($T_H$ values, dispersion-correction percentages, gain thresholds,
-  cosmological-constant ratios, regime-partition mass scales) are
-  computed in canonical Python modules (\texttt{src/core/formulas.py},
-  \texttt{src/core/constants.py}, \texttt{src/wkb/spectrum.py},
-  \texttt{src/adw/gap\_equation.py}). Pipeline Invariant \#1
-  designates \texttt{formulas.py} as canonical: the only place
-  physics formulas live.
-\item \textbf{Layer 2: Lean 4 formal proofs.} Every formula in
-  \texttt{formulas.py} carries a Lean theorem reference; every Lean
-  theorem has zero \texttt{sorry}. The Lean library currently ships
-  $\sim \substantivetheorems$ substantive theorems across
-  \leanmodules{} modules with \axiomcount{} project-local axioms and
-  $\sorrycount$ \texttt{sorry}.
-\item \textbf{Layer 3: Aristotle automated theorem prover.}
-  Hard-to-discharge sub-lemmas surfaced during a Lean development
-  cycle can be submitted to the Aristotle automated theorem prover
-  (\cite{Roehm2026Strategy}, paper15 / Bundle~I1), which closes them
-  on the Aristotle-pinned toolchain ($\sim 322$ Aristotle-proved
-  theorems contribute to the project total). The Aristotle layer is
-  optional but reduces the manual proof effort substantially on
-  intricate algebraic obstructions.
+\item \textbf{Numerical code.} Formulas and constants have one source each in Python. Tables and figures of the
+  papers are computed from them.
+\item \textbf{Lean proofs.} The mathematical statements are proved in Lean~4. The library contains
+  \substantivetheorems{} theorems in \leanmodules{} modules, with \sorrycount{} unproved steps and \axiomcount{}
+  project-local axioms.
+\item \textbf{Automated proof search.} Goals that resist interactive proof can be sent to the Aristotle
+  prover, which has closed \aristotleproved{} theorems. It can also return a counterexample.
 \end{enumerate}
 
-The architecture's point is robustness, not redundancy: when the
-three layers disagree (as they have in tracked occurrences), the
-disagreement \emph{is} the evidence. Bundle~I1 documents three worked
-cases of layer-disagreement-as-evidence: (i)~the FirstOrderKMS
-Aristotle counterexample, where Aristotle returned a counter-witness
-that disproved a tracked Lean conjecture in flight, redirecting the
-proof architecture; (ii)~the gap-solution-bounded conjecture disproof,
-where a Lean attempt to discharge a Python numerical claim revealed
-the claim was inconsistent with a separate Lean theorem;
-(iii)~the chirality-wall axiom decomposition, where the original
-single-axiom approach was decomposed into three pillars after a
-Lean-development cycle showed the single-axiom version was not
-discharge-able.
+Each layer catches errors that the others miss. A calculation can reproduce a wrong
+formula. A proof shows that a conclusion follows from its hypotheses and definitions. Whether these describe the intended physics is a separate question.
 
-\subsection{The 14-stage Wave Execution Pipeline}
+\subsection{Four worked cases}
 
-The program ships content through a 14-stage pipeline documented in
-\texttt{docs/WAVE\_EXECUTION\_PIPELINE.md} and described in detail
-in Bundle~I1 \S 6:
-
-\begin{enumerate}\setlength{\itemsep}{0pt}
-\item Constants and refs (canonical: \texttt{constants.py}).
-\item Formulas (canonical: \texttt{formulas.py}).
-\item Lean (canonical: \texttt{lean/SKEFTHawking/}).
-\item Aristotle (optional layer; closes hard sub-lemmas).
-\item Lean build verification (\texttt{lake build}).
-\item Tests (\texttt{pytest}; canonical: \texttt{tests/}).
-\item Validate (\texttt{validate.py}; 29+ checks).
-\item Visualizations (canonical: \texttt{visualizations.py}).
-\item Figure review (\texttt{physics-qa:figure-reviewer}).
-\item Paper draft (\texttt{papers/<bundle>/paper\_draft.tex}).
-\item Notebooks (companion narrative content where applicable).
-\item Documentation sync (counts, inventory, roadmap, README).
-\item Adversarial review (\texttt{adversarial-reviewer} agent;
-  fresh-context Stage-13 pass).
-\item Quality-improvement register (\texttt{docs/QI\_REGISTER.md};
-  process-level lessons banked for future waves).
+\begin{enumerate}
+\item \textbf{The KMS condition.} A first form of the uniqueness theorem for the dissipative fluid was refuted by
+  the prover. The hypothesis left several couplings unconstrained. With the condition imposed on the couplings, the theorem holds
+  (I1 \S 3).
+\item \textbf{The gap equation.} A solution was expected to stay below the cutoff. The prover returned a
+  counterexample. The expectation holds only for couplings below $G_c/(1-\ln 2)$, where $G_c$ is the
+  critical coupling (I1 \S 4).
+\item \textbf{A wrong statement with a correct proof.} A theorem excluding electroweak baryogenesis was proved,
+  and all automatic checks passed. It compared a pure number with an energy, and one of its hypotheses is false for the Standard Model
+  (\texttt{klrs\_fails\_at\_benchmark}). Reading the hypotheses exposed this. The corrected
+  theorem reaches the conclusion from a hypothesis that the Standard Model can satisfy (I1 \S 5).
+\item \textbf{Missing library mathematics.} When a result needs mathematics that the library does not have, the missing
+  statement is named as an explicit hypothesis, and the result is reported as conditional (I1 \S 11).
 \end{enumerate}
 
-The pipeline is enforced by Pipeline Invariants 1--14 documented in
-\texttt{CLAUDE.md} and Bundle~I1 \S 7. The most load-bearing
-invariants for the substrate-identity claim of this flagship are:
-Invariant \#1 (formulas.py canonical), Invariant \#5 (every Lean
-theorem has a proof), Invariant \#10 (no maxHeartbeats in proof
-bodies; decomposition over compute), Invariant \#14 (sentence-level
-\texttt{bundle\_destination} tags carry over from source papers).
+\subsection{Workflow and review}
 
-\subsection{The pre-emptive-strengthening discipline}
+New results pass through fourteen stages, from formulas and proofs to figures, text and
+review (I1 \S 6). Before a theorem is written, its statement is checked for redundant parts, for a trivial
+proof, and for definitions that contain the conclusion. Over the fifteen waves of work with a recorded count, the median number of
+statements that still had to be removed afterwards was two, and it never exceeded six. The check misses some
+patterns, such as definitions that are unfolded and presented as physics.
 
-Bundle~I1 \S 7 describes a pre-emptive-strengthening discipline that
-applies five-question audit to each new theorem statement before
-writing it: (i)~drop redundant conjuncts; (ii)~quantitative connection
-to numerical content; (iii)~cross-module bridge integrity;
-(iv)~trivial-discharge check; (v)~defining-the-conclusion check. The
-discipline reduces the post-wave strengthening cost from $\sim 12$
-retroactive theorems per wave (the 6c.3 baseline) to $\sim 5$
-($58\%$ reduction in 6b.1, 2026-04-27). Empirically, the discipline
-catches the more obvious failure modes (existential-absorption,
-biconditional-tautology in conditional violators) but \emph{misses}
-subtler patterns (identity-function wrappers,
-within-own-$\pm 2\sigma$-band tautologies, pairwise-distinctness on
-inductive constructors, definitional-unfolding-as-physics).
+A reviewer without access to the author's reasoning then reads each paper against its sources and the Lean statements
+(I1 \S 9). Metadata checks cannot replace this step. A citation can be correct in every field and still not support the sentence
+that uses it.
 
-\subsection{The fresh-context adversarial-reviewer pattern}
+\subsection{Lorentzian geometry}
 
-Bundle~I1 \S 9 documents the adversarial-reviewer pattern: every
-bundle's Stage-13 review is performed by a fresh-context reviewer
-agent that has not participated in the bundle's drafting. The fresh
-context is what surfaces issues that an authoring-context reviewer
-would miss (the authoring context already accepts the bundle's
-implicit assumptions). The reviewer's tool budget is hard-capped
-($\le 25$ reads, $\le 40$ tool calls) to enforce a finite-context
-walk; partial-coverage caveats are documented in the verdict file
-when the cap is hit.
+The programme needed curvature identities that the Mathlib library did not contain. I1 \S 10 describes the
+resulting material at two levels. For arrays of components it covers the symmetries of the Riemann tensor, the Einstein tensor and
+explicit solutions. For connections on bundles it covers curvature, the first and second Bianchi identities, and the uniqueness of the
+Levi-Civita connection.
 
-The 21-bundle architecture is gated by reviewer-triple closure (Stage
-9 figure-reviewer + Stage 10 claims-reviewer + Stage 13
-adversarial-reviewer; all three GREEN for a bundle to be marked
-closed). At F flagship close-out, all sibling bundles plus this
-flagship are intended to have passed reviewer-triple closure
-independently. That gate is \emph{not} met at the time of writing:
-no bundle currently holds a reviewer-triple GREEN, and this flagship
-is itself RED with open blockers. The architecture below describes
-the intended close-out state, not the achieved one.
+\subsection{Modular data at every level}
 
-\subsection{Algebraic-Lorentzian-geometry backbone}
-
-Bundle~I1 \S 10 is the primary contribution for the
-substrate's algebraic-Lorentzian-geometry backbone (Phase 6f / 6g).
-Bundle~D3 Appendix~A is the supplement that consumes these on the
-substrate side: D3 cites the I1 formalisation primary while
-D3 extends the construction to the singularity, area, and no-hair
-theorems on the substrate-specific Lorentzian-metric typeclass.
-
-I1 packages indefinite-signature metric machinery in Lean for: the
-Lorentzian-metric typeclass, the algebraic first Bianchi identity,
-the differential second Bianchi identity, the causal-structure axiom
-hierarchy, and the Penrose / Hawking--Penrose / area / Kerr-family
-no-hair theorems. The Mathlib upstream cycle target (Bundle~I2) will
-contribute the no-hair theorem and the algebraic first Bianchi
-identity; the rest is Mathlib-PR-quality but not yet upstream.
-
-\subsection{Bundle I2: VerifiedJackknife and Lean tensor-categories}
-
-Bundle~I2~\cite{Roehm2026Strategy} ships the verified-statistics
-software paper content. The two anchors are: (i)~VerifiedJackknife,
-a Lean implementation of bias-corrected jackknife statistical estimators
-that closes the substrate's RHMC-Monte-Carlo error-bar discipline at
-the Lean-formalisation scope; (ii)~the Lean tensor-categories
-upstream-Mathlib cycle, which contributes a substantial fraction of
-the substrate's category-theoretic infrastructure (Drinfeld centre,
-ribbon equations, hexagon equations, MTC braiding) to the public
-Mathlib mathematical library. The Mathlib upstream cycle is on the
-Phase 8 outlook roadmap; if the cycle is delayed beyond the Phase 7
-drafting window, I2 ships as software-only with a JOSS-update target
-on the upstream-cycle close.
+I2~\cite{Roehm2026I2} proves for every $k$ that the $S$-matrix of $\mathrm{SU}(2)_k$ is orthogonal, that the Verlinde formula
+gives the truncated Clebsch--Gordan rule, and that $(ST)^3=e^{2\pi i c/8}S^2$ with $c=3k/(k+2)$. The last statement
+rests on a Lean proof of the quadratic Gauss sum. The theorems concern matrices. They verify necessary conditions for a
+modular category and do not construct one.
 
 %% =====================================================================
-%% §10 — Substrate predictive register: the boundary partition
+%% §10 — What the evidence supports
 %% =====================================================================
-\section{Substrate predictive register: the boundary partition}
+\section{What the evidence supports}
 \label{sec:substrate-register}
 
-This section consolidates the substrate's complete predictive register
-across the boundary partition introduced in \S\ref{sec:strategic-frame}.
-Each entry traces to a specific Lean theorem or experimental anchor
-in a sibling bundle. The register is the substrate program's
-substantive output: \emph{what the substrate predicts at quantitative
-precision} versus \emph{what the substrate fails to predict at
-quantitative precision}.
+This section sorts the results under the headings of \S\ref{sec:strategic-frame}. Each entry names the section or paper that
+supports it.
 
-\subsection{Cleared register}
+\subsection{Not excluded}
 
-The substrate produces quantitative predictions agreeing with
-observation within the published experimental band at the following
-locations:
+These results are consistent with present data, but the data do not test them. This is not evidence for the ADW model.
 
 \begin{itemize}
-\item \textbf{Linearised Einstein equations.} They hold with one coupling, so the
-  post-Newtonian parameters are those of general relativity for every
-  $\alpha_{\mathrm{ADW}}$ (D3 \S 3). The agreement does not test
-  $\alpha_{\mathrm{ADW}}$.
-\item \textbf{Heat-kernel coefficient.} $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
-  for $N_f$ Dirac fields follows from the $a_2$ coefficient~\cite{Vassilevich2003}. It
-  fixes a relation among $G_N$, $N_f$ and the cutoff, and is not a prediction of the
-  measured constant.
-\item \textbf{Einstein--Cartan torsion at the cosmological background.}
-  $|T_{\mathrm{EC}}| \approx 1.03\times 10^{-76}\,\mathrm{GeV}$ for a spin density
-  $T_{\mathrm{CMB}}^{3}$, which is $\sim 45$ orders below the
-  Kosteleck\'y--Russell--Tasson~\cite{KosteleckyRussellTasson2008}
-  experimental bound (D3 \S 7).
-\item \textbf{Stelle higher-curvature ceilings.} The substrate's
-  predicted contributions to the Stelle $(\alpha,\beta,\gamma)$
-  coefficients sit safely below the LIGO + pulsar-timing-array +
-  binary-BH-inspiral observational ceilings (D3 \S 7).
-\end{itemize}
-Two predictions await a measurement:
-\begin{itemize}
-\item \textbf{Polariton stimulated-Hawking gain.} $G\ge0.5$ for
-  $\omega/\kappa\le\ln3/(2\pi)\approx0.175$, with
-  $N_{\mathrm{probe}} = 100$ probe photons per mode for $5\sigma$
-  detection. Bundle~D1 (\S\ref{sec:analog-hawking}) plus Bundle~E1
-  experimental letter for the Paris--LKB platform.
-\item \textbf{Graphene Dirac-fluid analog Hawking.} $T_H \approx 2.4\,$K,
-  $\delta_{\mathrm{disp}} \approx -2.8\%$, Wiedemann--Franz violation
-  $L/L_0 > 200$. Bundle~D1 plus Bundle~E2 experimental letter for the
-  Dean--Kim--Lucas platform.
+\item \textbf{Linearised Einstein equations.} If the vacuum energy is cancelled, they hold with one coupling. The
+  post-Newtonian parameters are then those of general relativity for every
+  $\alpha_{\mathrm{ADW}}$, with negligible quadratic-curvature terms (D3 \S 3).
+\item \textbf{Newton constant.} $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
+  follows from the $a_2$ coefficient~\cite{Vassilevich2003}. It
+  relates $G_N$, $N_f$ and the cutoff, up to $\alpha_{\mathrm{ADW}}$, and does not predict the measured value.
+\item \textbf{Torsion.} The amplitude of about $10^{-76}\,\mathrm{GeV}$ lies some $45$ orders below
+  the laboratory bounds~\cite{KosteleckyRussellTasson2008} (D3 \S 7).
+\item \textbf{Quadratic curvature.} The $R^2$ coefficient vanishes. The other two are below one in absolute value
+  for $0<N_f\le100$. The comparison uses a single adopted ceiling of $10^{59}$. Any model with one-loop coefficients
+  would pass it (D3 \S 7).
 \end{itemize}
 
-\subsection{Falsified register}
-
-The substrate produces predictions in tension with observation at
-$\geq 5\sigma$ or Bayesian thresholds exceeding decisive at the
-following locations:
+\subsection{Constrained}
 
 \begin{itemize}
-\item \textbf{GW170817 vestigial-second-sound graviton.} The identification of
-  Volovik's vestigial mode~\cite{Volovik2024Vestigial} with the graviton, carried
-  onto our substrate, is excluded at both endpoints of the band
-  $\chi_{\mathrm{vest}}\in[0.1,10]$ by a factor of about $7\times10^{14}$
-  (D3 \S\ref{sec:emergent-gravity} with Bundle~L1). The band is an assumed
-  naturalness window. A narrow interval around
-  $\chi_{\mathrm{vest}}=1$ remains compatible with
-  $|\Delta c/c|\le 3\times10^{-15}$~\cite{Abbott2017GW170817}.
+\item \textbf{Second-sound graviton of the vestigial phase.} GW170817~\cite{Abbott2017GW170817} restricts
+  $\chi_{\mathrm{vest}}$ to within about $6\times10^{-15}$ of one. The
+  ends of the assumed band $[0.1,10]$ violate the bound. The model does not explain why $\chi_{\mathrm{vest}}$ should
+  be so close to one (D3 \S 4, L1).
+\item \textbf{Hidden sectors.} Without right-handed neutrinos, an exact $\mathbb{Z}_4$ symmetry requires a hidden sector of
+  index $3$ modulo $16$ (D5 \S 2).
 \end{itemize}
 
-\subsection{Structurally-blocked register}
-
-A proposed mechanism is inapplicable for a structural reason, independent of the
-quantity to be explained, at the following locations:
+\subsection{In conflict with observation}
 
 \begin{itemize}
-\item \textbf{Gibbs--Duhem relation.} A vacuum variable that carries only
-  potential energy has $p=-\rho$, so $w=-1$ wherever $\rho\ne0$
+\item \textbf{Vacuum energy from $a_0$.} The estimate exceeds the observed density by more than $10^{100}$ (proved) and
+  by about $10^{122}$ (evaluated). This reproduces the known cosmological-constant problem~\cite{Weinberg1989} and does not solve
+  it. The estimate leaves out the response of the condensate (\S\ref{sec:f-two-fluids}).
+\item \textbf{Oscillating vacuum at equilibrium.} It expands like matter on average and cannot be the dark energy. Other
+  branches of the same theory are not covered (\S\ref{sec:dark-sector}).
+\end{itemize}
+
+\subsection{Structurally inapplicable}
+
+These mechanisms fail for a reason that does not depend on the size of the effect to be explained.
+
+\begin{itemize}
+\item \textbf{A vacuum variable with only potential energy.} It has $p=-\rho$, so $w=-1$ wherever $\rho\ne0$
   (\texttt{GibbsDuhemTheorem.lean}). When the variable oscillates and couples to gravity,
-  the average of the coupled system can behave like matter instead (D5).
-\item \textbf{Higher-form-symmetry erasure.} Only $U(1)$ survives the
-  fluid layer; non-Abelian one-form symmetries are structurally
-  erased by hydrodynamic coarse-graining (D3 \S 2 with
-  \S\ref{sec:gauge-erasure}).
-\item \textbf{Abelian horizon categories.} The horizon boundary condition of D3 needs a
-  category with a positive area-law coefficient, which no abelian category has. This does not
-  single out $\mathrm{SU}(2)_k$ (\S\ref{sec:emergent-gravity}).
-\item \textbf{Sen's logarithm in pure gravity.} For the Schwarzschild rotation-singlet
-  ensemble Sen obtains $(212/45-3)\log a$, where the loop-gravity count gives $-2\log a$ in the
-  same variable and ensemble~\cite{Sen2013Schwarzschild}. The signs are opposite
-  (\S\ref{sec:emergent-gravity}).
+  the average of the coupled system can behave like matter instead (D5 \S 2).
+\item \textbf{Non-Abelian gauge fields as slow modes of a fluid.} Without matter they are erased
+  (\S\ref{sec:gauge-erasure}).
+\item \textbf{Abelian horizon categories.} They fail the horizon boundary condition by its definition. The condition does not
+  select one of the others (\S\ref{sec:emergent-gravity}).
 \item \textbf{Electroweak baryogenesis in the Standard Model.} The standard scenario needs a
   strong first-order transition, so that sphalerons~\cite{KlinkhamerManton1984,ArnoldMcLerran1987}
   stop in the broken phase. On the lattice the first-order line ends at a Higgs mass of
@@ -1546,32 +1056,31 @@ quantity to be explained, at the following locations:
   $\mathbb{Z}_4$ symmetry.
 \end{itemize}
 
-\subsection{Reproduced (not solved) register}
+\subsection{Awaiting a measurement}
 
-The substrate produces predictions matching observation at the
-structural level but failing to solve the corresponding fine-tuning
-problem at the following locations:
+These predictions concern ordinary fluids and do not test the ADW model.
 
 \begin{itemize}
-\item \textbf{Cosmological-constant problem}~\cite{Weinberg1989}\textbf{.} The heat-kernel
-  coefficient $a_0$ predicts an effective $\Lambda$ that overshoots the observed value by
-  $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
-  (rigorous Lean lower bound; heuristically $\sim 10^{122}$).
-  D3 \S 7. The substrate inherits the $a_0$ heat-kernel
-  coefficient's universality across emergent-gravity proposals at
-  one-loop. The estimate assumes that the zero-point energy of the emergent fields
-  gives the cosmological term (\S\ref{sec:f-two-fluids}).
+\item \textbf{Crossover in a condensate.} The spectrum should flatten near $10.65\,T_{\rm eff}$ for ${}^{87}$Rb and
+  near $6.44\,T_{\rm eff}$ for the projected ${}^{39}$K parameters, if the fluctuation--dissipation relation and the
+  unitarity ansatz hold (\S\ref{sec:analog-hawking}).
+\item \textbf{Stimulated gain of polaritons.} For unit transmission and a cavity lifetime above about $143$~ps, which the existing
+  device does not reach, $G\ge0.5$ for $\omega/\kappa_{\mathrm{eff}}\le0.175$. One hundred probe photons per mode give
+  $5\sigma$ if probe shot noise is the only noise (E1).
+\item \textbf{Graphene nozzle.} An assumed gradient gives $T_H\approx2.4\,\mathrm{K}$ and an excess noise about $52$ times
+  below the thermal background. The sign of the net temperature shift is not predicted (E2).
 \end{itemize}
 
-\subsection{Open under tracked hypothesis}
-
-The substrate's predictive register includes obligations that are
-explicitly open under tracked-hypothesis Lean Props, with closure paths
-documented in each sibling bundle's Outlook section:
+\subsection{Open}
+\label{sec:register-open}
 
 \begin{itemize}\setlength{\itemsep}{0pt}
 \item The value of $\alpha_{\mathrm{ADW}}$ in the broken phase with fluctuations
   included, from the one-loop graviton two-point function (D3 \S 3).
+\item The logarithm of the horizon entropy. The state count and Sen's loop calculation in pure
+  gravity~\cite{Sen2013Schwarzschild} give opposite signs (D3 \S 5). Which category describes the horizon, and how its
+  level would grow with the area, is not known.
+\item The temperature of a hole below the critical mass, which needs terms beyond first order (D3 \S 6).
 \item A lattice test of the vestigial metric phase with observables that are
   invariant under the local symmetry. The averaged tetrad is not one of them. The
   invariant metric components show no sign of order at $L=4$ with zero bare mass or at
@@ -1579,137 +1088,29 @@ documented in each sibling bundle's Outlook section:
 \item Higgs-mass back-reaction calculation
   closing the BHL bilocal mechanism. D3 does not treat it.
 \item PMNS structure on the Majorana rung. D3 does not treat it.
-\item Full WRT surgery formula for arbitrary closed orientable
-  3-manifolds (D4 \S 5; partial coverage on $S^3$ via Lickorish
-  surgery; trefoil and figure-eight knot invariants ship closed at
-  zero \texttt{sorry} via
-  \texttt{IsingBraiding.trefoil\_eq\_neg\_sqrt2} and
-  \texttt{FigureEightKnot.figure\_eight\_trace\_neg\_one}).
-\item Doublon-SWAP gate Berry-phase / SWAP-equivalence layer
-  (D4 \S 6; \texttt{FermiHubbardDimer.lean} ships the sign-flip
-  $U_{\rm SWAP}\cdot\mathrm{darkVec} = -\mathrm{darkVec}$ and the
-  dark-state kernel structure; the full Berry-phase derivation is
-  deferred).
-\item Mathlib upstream cycle for the no-hair theorem and the
-  algebraic first Bianchi identity (I2; Phase 8 outlook).
+\item The identification of the Fibonacci matrices with the $F$- and $R$-symbols of the category, and
+  the invariance of the Witten--Reshetikhin--Turaev partition function under the Kirby moves (D4 \S 10).
+\item An adiabatic theorem for the dark state of the Fermi--Hubbard dimer (D4 \S 4).
+\item The transmission factor of a polariton horizon and the electrical response of the graphene nozzle (E1, E2).
 \item A joint fit of $f(R)$ models to distances and to the growth of
-  structure (D5 \S\ref{sec:dark-sector}).
+  structure (D5 \S 9).
 \end{itemize}
 
-The open-under-tracked-hypothesis register is itself a substrate
-prediction: each entry is a quantitatively well-defined obligation
-whose closure is on the Phase 8+ roadmap. The substrate program is
-not done; it is at a coherent intermediate state where every closure
-target is identified.
-
 %% =====================================================================
-%% §11 — Open problems and Phase 8 outlook
+%% §11 — Open problems
 %% =====================================================================
-\section{Open problems and Phase~8 outlook}
+\section{Outlook}
 \label{sec:open-problems}
 
-\subsection{Phase 7 close-out summary}
-\label{sec:phase7-closeout}
-
-The substrate program comprises the bundles of five tiers. \emph{None has yet
-reached reviewer-triple-closed Stage-13 GREEN}, and this section
-describes the intended shipping architecture rather than an achieved
-state. The tiers are Tier~0 (this flagship),
-Tier~1 (D1--D12; twelve deep papers), Tier~2 (L1--L3; three PRL
-splashes extracted from D2 and D3), Tier~3 (I1 and I2; two
-infrastructure papers), and Tier~4 (E1--E2; two experimental
-letters). The
-architecture is the project's strategy
-frame~\cite{Roehm2026Strategy}.
-
-Total program output at flagship close-out:
-$\sim \substantivetheorems$ substantive Lean theorems across
-\leanmodules{} modules with \axiomcount{} project-local axioms and
-$\sorrycount$ \texttt{sorry}.
-The general principle behind the gapped-interface conjecture (\texttt{FreeCommutingInterface})
-is stated there and not proved.
-
-\subsection{Submission roll-out}
-
-The submission sequence per~\cite{Roehm2026Strategy} \S 3 begins with
-the Tier-2 PRL splashes (L1, L2, L3) as arXiv vouchers ahead of the
-Tier-1 deep-paper submissions. The Tier-1 deep papers (D1--D12)
-follow the splashes, with D3 (the heaviest at $\sim 50$pp)
-shipped after L1 and L3 since L1 and L3 extract content from D3.
-The Tier-3 infrastructure papers (I1 and I2) ship in parallel with
-the Tier-1 deep papers; I2 may delay if the Mathlib upstream cycle
-extends. The Tier-4 experimental letters (E1, E2) ship with the D1
-deep paper as companion content. This flagship review (F) ships last,
-citing its siblings in their Phase-7-final form.
-
-The submission cadence is intentionally tied to the architecture's
-internal cross-bridges: each downstream submission cites upstream
-submissions in their final-published form rather than as in-preparation
-self-cites. The full submission roll-out is on the Phase 8 roadmap.
-
-\subsection{Phase 6 deferred targets}
-
-Several Phase 6 deferred targets
-remain on the Phase 8 outlook roadmap:
-
-\begin{itemize}
-\item \textbf{Phase 6n+ anticipated.} Future Phase 6X waves may ship
-  during Phase 7 / Phase 8 execution. The
-  \texttt{LATE\_PHASE6\_ABSORPTION\_PROTOCOL.md} (a frozen 7-stage
-  protocol with branches D.1/D.2/D.3) provides the canonical
-  workflow for absorbing late-Phase-6 outputs into already-drafted
-  bundles without redrafting.
-\item \textbf{Strong-CP / Z16 / theta-vacuum Phase 6l/6m extension.}
-  The substrate is silent on the strong-CP problem at the structural
-  level: $\bar\theta$ is uniquely orthogonal to the substrate's
-  $\mathbb{Z}_{16}$ anomaly classification (Phase 6l Wave 1 verdict).
-  This isolates strong-CP as the unique BSM-hierarchy substrate
-  $\mathbb{Z}_{16}$ does not fix.
-\item \textbf{Phase 6f / 6g substrate roster algebraic-Lorentzian-geometry
-  content.} Bundle~I1 \S 10 ships these as the primary contribution;
-  D3 Appendix~A is the supplement on the substrate side.
-\end{itemize}
-
-\subsection{Mathlib upstream cycle}
-
-Bundle~I2's Mathlib upstream cycle is the single largest piece of
-infrastructure work on the Phase 8 roadmap. The contributions targeted
-for upstream are: the no-hair theorem on the Lorentzian-metric
-typeclass; the algebraic first Bianchi identity on bundle Riemann
-tensors; the ribbon equations and hexagon equations of the Ising MTC
-braided fusion category; the WRT TQFT partition-function evaluation
-on $S^{2}\times S^{1}$; the Drinfeld centre of the toric code. The cycle target is to reduce the substrate
-program's reliance on project-internal duplications of standard
-mathematical material; success of the cycle would let future
-substrate-program work import these directly from Mathlib rather than
-ship them in-bundle.
-
-If the cycle is delayed beyond the Phase 7 drafting window, Bundle~I2
-ships as software-only with a JOSS-update target on the upstream-cycle
-close.
-
-\subsection{Outlook and architectural roadmap}
-
-Looking forward beyond Phase 7, the substrate program's architectural
-roadmap rests on four open questions whose answers are on Phase 8+
-horizons:
+Four of the open problems would change the conclusions most.
 
 \begin{enumerate}
-\item \textbf{Is the substrate's predictive register complete at the
-  Lean-formalisation scope?} The current state (\axiomcount{}
-  project-local axioms, $\sorrycount$ \texttt{sorry}) is consistent
-  with completeness, but the
-  open-under-tracked-hypothesis register
-  (\S\ref{sec:substrate-register}) lists $\sim 10$ residual closure
-  targets. Each is bounded; the question is whether closure of all of
-  them produces qualitatively new content or only confirms the
-  current substrate-identity claim.
-\item \textbf{Does the experimental program (Bundle~E1 polariton
-  Paris--LKB and Bundle~E2 graphene Dean--Kim--Lucas) produce a
-  positive observation?} The substrate's predictions are quantitative;
-  the Tier-4 experimental letters give the device-parameter audit.
-  Phase 8 collaboration with the Paris--LKB and Dean--Kim--Lucas
-  groups is on the roadmap.
+\item \textbf{Can the ADW coefficient be calculated?} The induced Newton constant contains $\alpha_{\mathrm{ADW}}$.
+  Tests of general relativity do not measure it. The one-loop graviton two-point function would give it, and with it
+  the cutoff that corresponds to the observed $G_N$. The cancellation of the vacuum energy, which the linearised equations assume, is a
+  separate problem.
+\item \textbf{What theory describes the horizon?} The two results for the logarithm of the entropy disagree. A derivation of the
+  horizon theory from the model would decide whether the state count applies.
 \item \textbf{Does the gapped interface exist?} The lattice construction of chiral gauge
   theories by Thorngren, Preskill and Fidkowski needs a gapped symmetric interface in 4+1
   dimensions. \texttt{FreeCommutingInterface} states the general principle behind it. A proof would
@@ -1720,10 +1121,9 @@ horizons:
   the exponential and hyperbolic-tangent forms.
 \end{enumerate}
 
-The substrate program is at a coherent intermediate state. Its
-architectural commitment is to deliver the substrate's predictive
-register at quantitative precision across the four boundary-partition
-categories without rescoping in the face of negative results.
+The analog experiments need device measurements first. For polaritons these are a longer cavity lifetime, the transmission factor
+and the background noise. For graphene they are the velocity gradient at the horizon, the scattering length and the thermal background. For condensates
+the first need is a transonic flow at parameters where dissipation dominates.
 
 %% =====================================================================
 %% §12 — Conclusions
@@ -1731,85 +1131,31 @@ categories without rescoping in the face of negative results.
 \section{Conclusions}
 \label{sec:conclusions}
 
-\subsection{The substrate is one object}
+The programme reviewed here is a set of distinct studies that share formal methods. It does not
+establish one microscopic theory behind them.
 
-The synthesis claim of this flagship is structurally absent from any
-individual sibling bundle. Each sibling reports its own thread; this
-flagship reports the substrate as a single object across the
-program's sibling threads.
-The cross-thread identities listed in \S\ref{sec:strategic-frame} are
-the F-unique synthesis content:
+In the ADW model of gravity, one heat-kernel coefficient gives the induced Newton constant up to
+$\alpha_{\mathrm{ADW}}$. The critical mass, the leading entropy term and the torsion amplitude follow from it. No existing test
+distinguishes these results from those of similar models. The vacuum energy from the same expansion is too large by about $10^{122}$, as in other
+estimates of its kind. GW170817 leaves one proposed graviton only a narrow interval of its
+parameter. The logarithm of the horizon entropy disagrees with a loop calculation in pure gravity.
 
-\begin{itemize}
-\item The $N_f$ in
-  $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
-  (D3 \S\ref{sec:emergent-gravity}) and the number of generations in the modular argument (D2
-  \S\ref{sec:chirality-wall-modular} with L2) are related by the number of Weyl fields per generation if the species are the fermions of
-  the Standard Model, which is an assumption. They are not equal: the anomaly-side and Sakharov-side counts are $3$ and $24$
-  at Standard-Model content
-  (\texttt{SakharovGenerationBridge.sm\_counts\_differ}). If the framing
-  constraint holds and each generation has sixteen Weyl fields, it also limits the number of species
-  in the Sakharov coefficient.
-\item The SK--EFT axioms, KMS condition, and fluctuation-dissipation
-  relation that close the BEC analog Hawking spectrum (D1
-  \S\ref{sec:analog-hawking}) re-close on polariton (E1) and
-  graphene Dirac-fluid (E2) platforms with $\sim 93\%$ Lean-theorem
-  reuse: the substrate is platform-agnostic at the formal level.
-\item D3's entropy count and D4's results on topological entanglement entropy use the same
-  formal description of a horizon category, evaluated for different categories
-  (\S\ref{sec:topological-qc}).
-\item The heat-kernel expansion that gives the induced Newton constant ($a_2$) also gives the
-  estimate of the vacuum energy ($a_0$). Two fluids with a known microscopic theory show that this
-  estimate need not be the cosmological term (\S\ref{sec:f-two-fluids}).
-\end{itemize}
+The effective theory of analog horizons describes ordinary fluids. It gives the size of the leading corrections to the
+Hawking temperature under stated assumptions, and most of its theorems carry over from condensates to graphene. The conditions for a test in
+polaritons and graphene are not yet met.
 
-The substrate is one object; its faces are the sibling bundles'
-worth of predictive register.
+Two anomaly conditions restrict the number of generations. The framing condition gives a multiple of
+three with right-handed neutrinos, if Wang's reduction holds. Without them neither condition allows three
+generations, unless another sector contributes. Neither derives the number three.
 
-\subsection{Predictive register at the boundary partition}
+In quantum computation the density of Fibonacci braids in $\mathrm{SU}(2)$, with an explicit bound on their
+length, is a theorem about explicit matrices. For dark energy, the published comparisons that D5 collects do not prefer holographic or entropic models to
+$\Lambda$CDM. The $f(R)$ models that fit distances better predict a force that galaxies and clusters cannot suppress.
 
-The substrate's predictive register lives at the boundary partition
-of phenomenology: each prediction lands cleared, falsified,
-structurally blocked, or reproduced. This is what distinguishes
-substrate physics from speculative model-building: the substrate
-fails predictively at definite locations, and the substrate succeeds
-predictively at definite locations, and both kinds of result are
-load-bearing.
-
-The cleared register includes the torsion amplitude and the quadratic-curvature
-coefficients of D3, which lie far below the existing bounds. The
-polariton stimulated-Hawking-gain prediction of D1+E1 awaits a measurement. The falsified
-register includes the vestigial graviton at the endpoints of its assumed band
-(D3+L1). The structurally-blocked
-register includes the Gibbs--Duhem relation, the abelian horizon categories of D3 and
-electroweak baryogenesis in the Standard Model. The reproduced register includes the cosmological-constant
-problem at $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim
-10^{100}$ (rigorous Lean lower bound) or heuristically $\sim
-10^{122}$.
-
-\S\ref{sec:substrate-register} ships the consolidated table.
-
-\subsection{The architecture as a coherent submission package}
-
-Per the project's strategy frame~\cite{Roehm2026Strategy}, the
-bundles ship as a coherent submission package: the twelve Tier-1 deep
-papers (D1--D12) carry the full substantive content; the three Tier-2
-PRL splashes extract headline results from D3 (L1, L3) and D2 (L2);
-the two Tier-3 infrastructure papers describe the methodology (I1) and
-the verified-statistics software (I2); the two Tier-4 experimental letters carry per-platform
-companion content (E1 polariton, E2 graphene); and this Tier-0
-flagship review (Bundle~F) integrates the sibling threads
-into a single survey with substrate-identity synthesis claim. NO-GO results are reported as first-class predictive
-content rather than absences. All load-bearing claims ship with Lean
-4 modules at zero \texttt{sorry} and \axiomcount{} project-local
-axioms. The general principle behind the gapped-interface conjecture in 4+1
-dimensions is stated and not proved. The architecture is
-intentionally append-friendly: new
-Tier-2 PRL splashes can be added if a future Phase 6X wave produces
-a 4-page-PRL-shaped headline.
-
-The substrate is one object; the bundle architecture is its
-coherent description across SM-plus-GR phenomenology.
+The established relations between the subjects are few: a conditional ratio between species and
+generations, the reuse of one fluid theory, the common origin of the Newton constant and the
+vacuum-energy estimate, and a shared record for horizon categories. The theorems named in the text are
+checked by Lean. The physical assumptions listed with them are not.
 
 %% BUNDLE_APPEND_INSERT_HERE — bundle_append.py inserts new sections at
 %% this marker. To insert at a specific section, edit body manually after
@@ -1817,72 +1163,79 @@ coherent description across SM-plus-GR phenomenology.
 
 \begin{thebibliography}{99}
 
-%% F bibliography lifts external citations from sibling bundles +
-%% project self-cites. Inline thebibliography style (avoids the
-%% empty-.bib failure mode flagged as qi-bundle_skeleton_inline_bibliography).
-
-%% --- Sibling-bundle self-cites (in-prep) ---
-
-\bibitem{Roehm2026Strategy}
-J.~G.~Roehm,
-``SK--EFT Hawking publication architecture,''
-project paper-strategy frame, in preparation (2026).
-
 \bibitem{Roehm2026D1}
 J.~G.~Roehm,
-``Analog Hawking radiation across three platforms (Bundle D1),''
+``Formally Verified Analog Hawking Radiation Across Three Platforms,''
 in preparation (2026).
-
-\bibitem{GioiaThorngrenPRL2026}
-L.~Gioia and R.~Thorngren,
-\emph{Exact Chiral Symmetries of 3+1D Hamiltonian Lattice Fermions},
-Phys.~Rev.~Lett.~\textbf{136}, 061601 (2026), arXiv:2503.07708.
-
-\bibitem{TPF2026}
-R.~Thorngren, J.~Preskill, and L.~Fidkowski,
-\emph{Chiral Lattice Gauge Theories from Symmetry Disentanglers},
-arXiv:2601.04304 (2026).
 
 \bibitem{Roehm2026D2}
 J.~G.~Roehm,
-``Anomaly constraints on Standard Model particle content (Bundle D2),''
+``Anomaly Constraints on Standard-Model Particle Content: Two Constraints, Their Composition,
+and What a Proof Kernel Certifies,''
 in preparation (2026).
 
 \bibitem{Roehm2026D3}
 J.~G.~Roehm,
-``Emergent gravity through black-hole thermodynamics (Bundle D3),''
+``Emergent gravity through black-hole thermodynamics: what one heat-kernel coefficient is
+forced to do,''
 in preparation (2026).
 
 \bibitem{Roehm2026D4}
 J.~G.~Roehm,
-``Machine-checked universality of the Fibonacci braid representation, with a graded verification
-of the surrounding modular-tensor-category apparatus
-(Bundle D4),''
+``Machine-checked universality of the Fibonacci braid representation, with a graded
+verification of the surrounding modular-tensor-category apparatus,''
 in preparation (2026).
 
 \bibitem{Roehm2026D5}
 J.~G.~Roehm,
-``Dark sector under substrate constraints (Bundle D5),''
+``Dark Matter and Dark Energy in Emergent Gravity: Machine-Verified Constraints and Comparison
+with Data,''
+in preparation (2026).
+
+\bibitem{RoehmD6FaultTolerant}
+J.~G.~Roehm,
+``Minimal Hypotheses for the Aliferis--Gottesman--Preskill Threshold Recursion, Machine-Checked
+in Lean 4,''
+in preparation (2026).
+
+\bibitem{RoehmD8Compilation}
+J.~G.~Roehm,
+``Kernel-Verified Universal Quantum Gate Compilation: Alphabet-Agnostic Solovay--Kitaev across
+Dimensions,''
+in preparation (2026).
+
+\bibitem{RoehmD9Certification}
+J.~G.~Roehm,
+``Kernel-Verified Quantum-Network and Device-Characterization Certification Substrate,''
 in preparation (2026).
 
 \bibitem{Roehm2026E1}
 J.~G.~Roehm,
-``Polariton stimulated-Hawking gain at modest probe-photon counts
-(Bundle E1 letter),''
+``Cavity Lifetime Gates Analog Hawking Detection in Exciton-Polariton Microcavities,''
 in preparation (2026).
 
 \bibitem{Roehm2026E2}
 J.~G.~Roehm,
-``Graphene Dirac-fluid analog Hawking radiation: device-parameter
-audit (Bundle E2 letter),''
+``Analog Hawking Radiation in a Bilayer-Graphene de~Laval Nozzle,''
 in preparation (2026).
 
 \bibitem{Roehm2026Modular}
 J.~G.~Roehm,
-``Three Standard Model fermion generations from modular invariance,''
-in preparation (2026), Bundle L2 splash.
+``A Framing-Anomaly Condition on the Number of Standard-Model Generations: Machine-Checked
+Arithmetic for Wang's Proposal,''
+in preparation (2026).
 
-%% --- External citations (alphabetical) ---
+\bibitem{Roehm2026I1}
+J.~G.~Roehm,
+``Continuous Verification for Computational Physics Research: A Three-Layer Pipeline with
+Worked Cases from Schwinger--Keldysh Effective Field Theory, Algebraic General Relativity, and
+Topological Quantum Field Theory,''
+in preparation (2026).
+
+\bibitem{Roehm2026I2}
+J.~G.~Roehm,
+``Modular data of $\mathrm{SU}(2)_k$ at every level in Lean 4,''
+in preparation (2026).
 
 \bibitem{Abbott2017GW170817}
 B.~P.~Abbott \emph{et al.} (LIGO+Virgo+EM partners),
@@ -1902,12 +1255,6 @@ K.~Akama,
 ``An attempt at pregeometry: gravity with composite metric,''
 Prog.\ Theor.\ Phys.\ \textbf{60}, 1900 (1978).
 
-\bibitem{AlfordRajagopalWilczek1999}
-M.~G.~Alford, K.~Rajagopal, and F.~Wilczek,
-``Color-flavor locking and chiral symmetry breaking in high density QCD,''
-Nucl.\ Phys.\ B \textbf{537}, 443 (1999),
-arXiv:hep-ph/9804403.
-
 \bibitem{ArnoldMcLerran1987}
 P.~Arnold and L.~McLerran,
 ``Sphalerons, small fluctuations, and baryon-number violation in
@@ -1925,11 +1272,16 @@ J.~M.~Bardeen, B.~Carter, and S.~W.~Hawking,
 ``The four laws of black hole mechanics,''
 Commun.\ Math.\ Phys.\ \textbf{31}, 161 (1973).
 
-\bibitem{ChristensenDuff1978}
-S.~M.~Christensen and M.~J.~Duff,
-``Axial and conformal anomalies for arbitrary spin in gravity and
-supergravity,''
-Phys.\ Lett.\ B \textbf{76}, 571 (1978).
+\bibitem{CGL2017a}
+M.~Crossley, P.~Glorioso, and H.~Liu,
+``Effective field theory of dissipative fluids,''
+JHEP \textbf{09}, 095 (2017), arXiv:1511.03646.
+
+\bibitem{CsikorFodorHeitger1999}
+F.~Csikor, Z.~Fodor, and J.~Heitger,
+\emph{Endpoint of the hot electroweak phase transition},
+Phys.~Rev.~Lett.~\textbf{82}, 21 (1999); arXiv:hep-ph/9809291;
+DOI:~\href{https://doi.org/10.1103/PhysRevLett.82.21}{10.1103/PhysRevLett.82.21}.
 
 \bibitem{deNova2019}
 J.~R.~M.~de~Nova \emph{et al.},
@@ -1942,11 +1294,36 @@ D.~Diakonov,
 ``Towards lattice-regularized quantum gravity,''
 arXiv:1109.0091 (2011).
 
+\bibitem{Falque2025}
+K.~Falque \emph{et al.},
+``Polariton Fluids as Quantum Field Theory Simulators on Tailored Curved Spacetimes,''
+Phys.\ Rev.\ Lett.\ \textbf{135}, 023401 (2025), arXiv:2311.01392.
+
 \bibitem{FreedmanLarsenWang2002}
 M.~H.~Freedman, M.~J.~Larsen, and Z.~Wang,
 ``A modular functor which is universal for quantum computation,''
 Commun.\ Math.\ Phys.\ \textbf{227}, 605 (2002),
 arXiv:quant-ph/0001108.
+
+\bibitem{FrolovFursaevZelnikov1997}
+V.~P.~Frolov, D.~V.~Fursaev, and A.~I.~Zelnikov,
+``Statistical origin of black hole entropy in induced gravity,''
+Nucl.\ Phys.\ B \textbf{486}, 339 (1997), arXiv:hep-th/9607104.
+
+\bibitem{GarciaEtxebarria2019}
+I.~Garc\'ia-Etxebarria and M.~Montero,
+\emph{Dai-Freed anomalies in particle physics},
+JHEP \textbf{08}, 003 (2019), arXiv:1808.00009.
+
+\bibitem{Geurs2025}
+J.~Geurs \emph{et al.},
+``Supersonic flow and hydraulic jump in an electronic de~Laval nozzle,''
+arXiv:2509.16321 (2025).
+
+\bibitem{GioiaThorngrenPRL2026}
+L.~Gioia and R.~Thorngren,
+\emph{Exact Chiral Symmetries of 3+1D Hamiltonian Lattice Fermions},
+Phys.~Rev.~Lett.~\textbf{136}, 061601 (2026), arXiv:2503.07708.
 
 \bibitem{GloriosoLiu2018}
 P.~Glorioso and H.~Liu,
@@ -1963,17 +1340,6 @@ arXiv:1807.01689.
 S.~W.~Hawking,
 ``Particle creation by black holes,''
 Commun.\ Math.\ Phys.\ \textbf{43}, 199 (1975).
-
-\bibitem{Wang2024}
-J.~Wang,
-\emph{Family Puzzle, Framing Topology, $c_- = 24$ and $3(E_8)_1$
-Conformal Field Theories: $48/16 = 45/15 = 24/8 = 3$},
-arXiv:2312.14928 (2023).
-
-\bibitem{GarciaEtxebarria2019}
-I.~Garc\'ia-Etxebarria and M.~Montero,
-\emph{Dai-Freed anomalies in particle physics},
-JHEP \textbf{08}, 003 (2019), arXiv:1808.00009.
 
 \bibitem{HaydenPreskill2007}
 P.~Hayden and J.~Preskill,
@@ -2015,12 +1381,6 @@ A.~Kitaev,
 Ann.\ Phys.\ \textbf{303}, 2 (2003),
 arXiv:quant-ph/9707021.
 
-\bibitem{CsikorFodorHeitger1999}
-F.~Csikor, Z.~Fodor, and J.~Heitger,
-\emph{Endpoint of the hot electroweak phase transition},
-Phys.~Rev.~Lett.~\textbf{82}, 21 (1999); arXiv:hep-ph/9809291;
-DOI:~\href{https://doi.org/10.1103/PhysRevLett.82.21}{10.1103/PhysRevLett.82.21}.
-
 \bibitem{KlinkhamerManton1984}
 F.~R.~Klinkhamer and N.~S.~Manton,
 ``A saddle-point solution in the Weinberg-Salam theory,''
@@ -2038,18 +1398,10 @@ V.~A.~Kosteleck\'y, N.~Russell, and J.~D.~Tasson,
 Phys.\ Rev.\ Lett.\ \textbf{100}, 111102 (2008),
 arXiv:0712.4393.
 
-\bibitem{KSS2005}
-P.~Kovtun, D.~T.~Son, and A.~O.~Starinets,
-``Viscosity in strongly interacting quantum field theories from black hole
-physics,''
-Phys.\ Rev.\ Lett.\ \textbf{94}, 111601 (2005),
-arXiv:hep-th/0405231.
-
-\bibitem{Maldacena1997}
-J.~M.~Maldacena,
-``The large-$N$ limit of superconformal field theories and supergravity,''
-Adv.\ Theor.\ Math.\ Phys.\ \textbf{2}, 231 (1998),
-arXiv:hep-th/9711200.
+\bibitem{Majumdar2025}
+A.~Majumdar \emph{et al.},
+``Universality in quantum critical flow of charge and heat in ultra-clean graphene,''
+Nature Phys.\ \textbf{21}, 1374 (2025), arXiv:2501.03193.
 
 \bibitem{NayakSimonSternFreedmanDasSarma2008}
 C.~Nayak, S.~H.~Simon, A.~Stern, M.~Freedman, and S.~Das~Sarma,
@@ -2068,12 +1420,6 @@ arXiv:1503.06237.
 A.~M.~Polyakov,
 ``Thermal properties of gauge fields and quark liberation,''
 Phys.\ Lett.\ B \textbf{72}, 477 (1978).
-
-\bibitem{PretkoRadzihovsky2018}
-M.~Pretko and L.~Radzihovsky,
-``Fracton-elasticity duality,''
-Phys.\ Rev.\ Lett.\ \textbf{120}, 195301 (2018),
-arXiv:1711.11044.
 
 \bibitem{ReshetikhinTuraev1991}
 N.~Reshetikhin and V.~G.~Turaev,
@@ -2104,22 +1450,26 @@ B.~Svetitsky and L.~G.~Yaffe,
 ``Critical behavior at finite-temperature confinement transitions,''
 Nucl.\ Phys.\ B \textbf{210}, 423 (1982).
 
+\bibitem{TPF2026}
+R.~Thorngren, J.~Preskill, and L.~Fidkowski,
+\emph{Chiral Lattice Gauge Theories from Symmetry Disentanglers},
+arXiv:2601.04304 (2026).
+
 \bibitem{Vassilevich2003}
 D.~V.~Vassilevich,
 ``Heat kernel expansion: user's manual,''
 Phys.\ Rep.\ \textbf{388}, 279 (2003),
 arXiv:hep-th/0306138.
 
-\bibitem{Volovik2024Vestigial}
+\bibitem{Volovik2024VacuumDecay}
 G.~E.~Volovik,
-``Fermionic quartet and vestigial gravity,''
-JETP Lett.\ \textbf{119}, 330 (2024).
+``From Landau two-fluid model to de Sitter Universe,''
+arXiv:2410.04392 (2024).
 
-\bibitem{WalkerWang2012}
-K.~Walker and Z.~Wang,
-``(3+1)-TQFTs and topological insulators,''
-Front.\ Phys.\ \textbf{7}, 150 (2012),
-arXiv:1104.2632.
+\bibitem{Volovik2026SecondSound}
+G.~E.~Volovik,
+``Massless graviton in de Sitter as second sound,''
+arXiv:2601.00639 (2026).
 
 \bibitem{Wang2017}
 Y.-H.~Wang, T.~Jacobson, M.~Edwards, and C.~W.~Clark,
@@ -2127,6 +1477,12 @@ Y.-H.~Wang, T.~Jacobson, M.~Edwards, and C.~W.~Clark,
 Bose-Einstein condensate,''
 Phys.\ Rev.\ A \textbf{96}, 023616 (2017),
 arXiv:1605.01027.
+
+\bibitem{Wang2024}
+J.~Wang,
+\emph{Family Puzzle, Framing Topology, $c_- = 24$ and $3(E_8)_1$
+Conformal Field Theories: $48/16 = 45/15 = 24/8 = 3$},
+arXiv:2312.14928 (2023).
 
 \bibitem{Weinberg1989}
 S.~Weinberg,

@@ -224,7 +224,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 
 | bundle | tier | apexes | title |
 |---|---:|---:|---|
-| `F` | 0 | 27 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
+| `F` | 0 | 33 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 58 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 89 | Emergent gravity through BH thermodynamics |

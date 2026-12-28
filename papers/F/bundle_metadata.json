@@ -8,13 +8,13 @@
     },
     {
       "name": "SKEFTHawking.GaugeErasure.u1_survival",
-      "claims": "§3 — only U(1) survives the fluid-cell coarse-graining as a continuous one-form",
-      "declared": "2026-08-07"
+      "claims": "§3: an Abelian continuous gauge group keeps its hydrodynamic mode",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.SKDoubling.firstOrder_KMS_optimal",
-      "claims": "§4.1 — the fluctuation-dissipation relation as the unique consequence of the three SK-EFT axioms at first order; the formal anchor of the platform-agnosticism claim",
-      "declared": "2026-08-07"
+      "claims": "§4.1: for couplings that satisfy the first-order KMS relations, positivity holds exactly when the two noise coefficients are not negative",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.HeatKernelExpansion.inv_G_N_from_a2_eq_half_cutoff_sq_a2",
@@ -43,18 +43,18 @@
     },
     {
       "name": "SKEFTHawking.GravitationalWaves.ligo_window_width_lt_natural_range_width_by_1e14",
-      "claims": "§6.2 — the fine-tuning quantified: the compatible window is narrower than the natural range by more than 14 orders of magnitude",
-      "declared": "2026-08-14"
+      "claims": "§6.2: the compatible window is narrower than the assumed band by more than 14 orders of magnitude",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.GravitationalWaves.vestigial_natural_range_violates_ligo",
-      "claims": "§6.2 — the violation stated directly",
-      "declared": "2026-08-07"
+      "claims": "§6.2: the violation at the ends of the assumed band, stated directly",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.GravitationalWaves.natural_endpoints_violate_ligo_for_every_c",
-      "claims": "ABSTRACT + §6.2 + §10 — the frame-independent endpoint falsifier: neither natural-range endpoint admits a GW170817-compatible deviation at any c. F's headline register entry, shared character-for-character with L1",
-      "declared": "2026-08-07"
+      "claims": "§6.2 and §10.2: neither end of the assumed band gives a GW170817-compatible deviation, whatever the value of c",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.EvaporationTurnoverNoGo.heating_above_critical_iff",
@@ -68,13 +68,13 @@
     },
     {
       "name": "SKEFTHawking.BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition",
-      "claims": "ABSTRACT + §6.5 + §10 — the abelian-MTC falsifier: it is what structurally SELECTS SU(2)_k rather than leaving the MTC a phenomenological choice, and so what makes the Kaul-Majumdar -3/2 log A correction a derivation rather than a fiat",
-      "declared": "2026-08-07"
+      "claims": "§6.5 and §10.4: every abelian category fails the horizon boundary condition, because the condition requires a quantum dimension above one. It does not select a non-abelian category",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.MicroscopicCoefficientMatch.lambdaEmergMicroscopic_at_planck_natural_far_exceeds_observed",
-      "claims": "ABSTRACT + §6.6 + §10 — the REPRODUCED-register entry: the emergent Lambda overshoots the observed value by >= 10^100. This is the rigorous Lean lower bound; the ~10^122 the abstract also quotes is heuristic, and the draft distinguishes them",
-      "declared": "2026-08-07"
+      "claims": "ABSTRACT, §6.6 and §10.3: the vacuum energy from a_0 exceeds the observed value by more than 10^100. This is the proved bound; the evaluated figure of about 10^122 is not part of the theorem",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.EinsteinCartanExtension.torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky",
@@ -83,58 +83,88 @@
     },
     {
       "name": "SKEFTHawking.BundleRiemann.bundleRiemannAux_first_bianchi_torsionfree_of_isCovariantDerivativeOn",
-      "claims": "§6.8 + §9.6 — the algebraic first Bianchi identity; one of the two Mathlib-upstream targets F names",
-      "declared": "2026-08-07"
+      "claims": "§6.8: the algebraic first Bianchi identity for a torsion-free covariant derivative",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.PenroseSingularity.correctness_push_biconditional_under_applicable",
-      "claims": "§6.8 — the Penrose singularity hypothesis bundle with the Riccati-focusing core",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.NoHairTheorem.noHairTheorem_statement",
-      "claims": "§6.8 + §9.6 — the Kerr-family no-hair theorem; the other Mathlib-upstream target",
-      "declared": "2026-08-07"
+      "claims": "§6.8: under the geometric hypotheses the Penrose hypothesis reduces to the null energy condition, by unfolding definitions. It is not a singularity theorem",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.QECHolographyBridge.HPCode.code_distance_scaling_matches_anyonic_fusion_iff_fusion_in_admissible_class",
-      "claims": "§7.1 Face 3 — the Hayden-Preskill code-distance/anyonic-fusion biconditional on the horizon MTC. The cross-bridge that makes 'one MTC, four faces' a claim rather than a slogan",
-      "declared": "2026-08-07"
+      "claims": "§7.4: the logarithm of the largest quantum dimension is positive exactly when that dimension exceeds one. No error-correcting code is constructed",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.QECHolographyBridge.fibonacci_HPCode_codeDistance_lt_log_two",
-      "claims": "§7.2 — the Fibonacci-anyon quantitative benchmark on that code",
-      "declared": "2026-08-07"
+      "claims": "§7.4: for the Fibonacci category that logarithm is below log 2",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.IsingBraiding.trefoil_eq_neg_sqrt2",
-      "claims": "§7.2 Face 2 — the closed-form trefoil invariant = -sqrt 2, the load-bearing WRT check",
-      "declared": "2026-08-07"
+      "claims": "§7.2: the closed-form trefoil value of the Ising category",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_trace_neg_one",
-      "claims": "§7.2 Face 2 — the figure-eight knot invariant, shipped at zero sorry",
-      "declared": "2026-08-07"
+      "claims": "§7.2: the trace of the figure-eight knot in the Ising category, by compiled evaluation",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_normalized",
-      "claims": "§7.2 — the normalized figure-eight invariant. The draft annotates this '(native_decide)' and that annotation is CORRECT (FigureEightKnot.lean:122; the declaration carries a ._native.native_decide marker in axiom_deps_project). Disclosed exactly as a referee should see it",
-      "declared": "2026-08-07"
+      "claims": "§7.2: the normalised figure-eight value, by compiled evaluation (native_decide)",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.FermiHubbardDimer.dark_state_in_kernel",
-      "claims": "§7.3 — the doublon-SWAP dark-state kernel structure. F is explicit that the full Berry-phase / SWAP-equivalence layer is DEFERRED, not shipped",
-      "declared": "2026-08-07"
+      "claims": "§7.3: the dark state of the two-site Fermi-Hubbard model has zero energy for all couplings. Adiabatic transport is not proved",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.HolographicDarkEnergy.Universe.crossing_is_downward",
-      "claims": "Holographic dark energy: w can cross -1 only from above to below",
+      "claims": "§8.4: Holographic dark energy: w can cross -1 only from above to below",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FRScreening.not_canScreen",
-      "claims": "f(R): no body of potential up to 0.01 suppresses the extra force at those fits",
+      "claims": "§8.5: f(R): no body of potential up to 0.01 suppresses the extra force at those fits",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.GaugeErasure.erasure_dichotomy",
+      "claims": "§3: a continuous gauge group without matter keeps a hydrodynamic mode exactly when it is Abelian",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.SakharovGenerationBridge.generation_constraint_transfers_iff",
+      "claims": "§1.4 and §5.5: a divisibility constraint on generations transfers to the species count of the induced Newton constant",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.gaussianSaddleAsymptotic",
+      "claims": "§6.5: the state count without a level gives the -3/2 logarithm with an error of order 1/A",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.su2k_kaulMajumdar_horizonBC",
+      "claims": "§6.5: SU(2)_k with k at least two and the Kaul-Majumdar entropy satisfies the horizon boundary condition",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.HorizonLevelGrowth.log_spinHalfCount_iff",
+      "claims": "§6.5: at a finite level the -3/2 logarithm holds with a bounded remainder exactly when the level grows at least as the square root of the puncture number",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.fibonacci_density_F21_unconditional",
+      "claims": "§7.1: the three-strand Fibonacci representation is dense in SU(2)",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibonacciNet.fibonacci_word_length",
+      "claims": "§7.1: a braid word within epsilon of any target, with an explicit bound on its length",
+      "declared": "2026-12-28"
     }
   ],
   "tier": 0,
@@ -170,7 +200,7 @@
     "ceiling": 150,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 21,
+  "compiled_pages": 16,
   "compile_gate_ok": true,
   "critical_open": 3
 }
