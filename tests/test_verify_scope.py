@@ -201,6 +201,116 @@ def _constants_branch(repo):
     return path
 
 
+_WITNESS_ROW = "{'status': 'anchored', 'witness': 'x', 'claims': 'c', 'proves': 'p'}"
+_WITNESS_BASE = _BASE + ("EXISTENTIAL_WITNESS_REGISTRY: dict[str, dict[str, str]] = "
+                         "{'first': " + _WITNESS_ROW + ", 'last': " + _WITNESS_ROW + "}\n")
+_WITNESS_ADDED = _WITNESS_BASE.replace("EXISTENTIAL_WITNESS_REGISTRY: dict[str, dict[str, str]] = {'first':",
+    "EXISTENTIAL_WITNESS_REGISTRY: dict[str, dict[str, str]] = {'new': " + _WITNESS_ROW + ", 'first':")
+
+
+def _witness_branch(repo):
+    path = repo / "src/core/constants.py"
+    path.parent.mkdir(parents=True)
+    path.write_text(_WITNESS_BASE)
+    git(repo, "add", str(path.relative_to(repo)))
+    git(repo, "commit", "-qm", "witness baseline")
+    git(repo, "switch", "-qc", "witness")
+    return path
+
+
+def test_literal_witness_addition_has_precise_measured_route(repo, capsys):
+    path = _witness_branch(repo)
+    path.write_text(_WITNESS_ADDED)
+    git(repo, "commit", "-qam", "anchored witness")
+    assert verify_scope._proof_constants_only(["src/core/constants.py"], "main", "HEAD") == "existential"
+    assert verify_scope.main(["--merge-gate", "--since", "main", "--plan"]) == 0
+    out = capsys.readouterr().out
+    for needed in ("existential_witness_disclosure", "--require-measured", "--no-memo",
+                   "TestExistentialWitnessDisclosure", "test_d5_mutation_obligation.py",
+                   "test_ratchets_have_zero_headroom.py", "--counts", "--atlas", "atlas_integrity",
+                   "native_decide_regression", "formula_grounding", "placeholder_not_cited",
+                   "chain_backing_targets_resolve", "tracked_hypothesis_ledger",
+                   "tracked_hypotheses_fresh", "architecture_inventory_fresh", "module_census_fresh"):
+        assert needed in out
+    for unwanted in ("tests/e2e", "notebook_exec", "paper_latex_compiles", "scripts/slotctl.py build"):
+        assert unwanted not in out
+
+
+@pytest.mark.parametrize("new", [
+    _WITNESS_ADDED.replace("'first': " + _WITNESS_ROW, "'first': " + _WITNESS_ROW.replace("'x'", "'y'")),
+    _WITNESS_ADDED.replace("'first': " + _WITNESS_ROW + ", ", ""),
+    _WITNESS_ADDED.replace("'new':", "'first':"),
+    _WITNESS_ADDED.replace("'new':", "dynamic_key:"),
+    _WITNESS_ADDED.replace("'new': " + _WITNESS_ROW, "'new': make_row()"),
+    _WITNESS_ADDED.replace("'new': " + _WITNESS_ROW, "'new': " + _WITNESS_ROW.replace("'witness':", "'status': 'anchored', 'witness':")),
+    _WITNESS_ADDED.replace("'new': " + _WITNESS_ROW, "'new': " + _WITNESS_ROW.replace("'anchored'", "'escape'")),
+    _WITNESS_ADDED.replace("'first': " + _WITNESS_ROW + ", 'last': " + _WITNESS_ROW,
+                           "'last': " + _WITNESS_ROW + ", 'first': " + _WITNESS_ROW),
+    _WITNESS_ADDED + "EXISTENTIAL_WITNESS_REGISTRY = {}\n",
+    _WITNESS_ADDED + "EXISTENTIAL_WITNESS_REGISTRY.update({})\n",
+    _WITNESS_ADDED.replace("SCIENTIFIC = 42", "SCIENTIFIC = 43"),
+    _WITNESS_ADDED.replace("= 5", "= 4"),
+])
+def test_ambiguous_or_mixed_witness_edits_keep_broad_route(repo, capsys, new):
+    path = _witness_branch(repo)
+    path.write_text(new)
+    git(repo, "commit", "-qam", "ambiguous witness change")
+    assert verify_scope._proof_constants_only(["src/core/constants.py"], "main", "HEAD") is None
+    assert verify_scope.main(["--merge-gate", "--since", "main", "--plan"]) == 0
+    out = capsys.readouterr().out
+    assert all(value in out for value in ("tests/e2e", "notebook_exec", "paper_latex_compiles"))
+
+
+def test_witness_staged_append_undone_in_worktree_is_not_narrow(repo):
+    path = _witness_branch(repo)
+    path.write_text(_WITNESS_ADDED)
+    git(repo, "add", str(path.relative_to(repo)))
+    path.write_text(_WITNESS_BASE)
+    assert verify_scope._proof_constants_only(["src/core/constants.py"], "main") is None
+
+
+def test_witness_staged_executable_change_hidden_by_worktree_is_not_narrow(repo):
+    path = _witness_branch(repo)
+    path.write_text(_WITNESS_ADDED.replace("SCIENTIFIC = 42", "SCIENTIFIC = 43"))
+    git(repo, "add", str(path.relative_to(repo)))
+    path.write_text(_WITNESS_ADDED)
+    assert verify_scope._proof_constants_only(["src/core/constants.py"], "main") is None
+
+
+def test_new_production_witness_consumer_forces_broad_route(repo):
+    path = _witness_branch(repo)
+    git(repo, "switch", "-q", "main")
+    consumer = path.parent / "new_consumer.py"
+    consumer.write_text("from src.core.constants import EXISTENTIAL_WITNESS_REGISTRY\n")
+    git(repo, "add", str(consumer.relative_to(repo)))
+    git(repo, "commit", "-qm", "new consumer")
+    git(repo, "switch", "-qc", "consumer-witness")
+    path.write_text(_WITNESS_ADDED)
+    git(repo, "commit", "-qam", "add witness")
+    assert verify_scope._proof_constants_only(["src/core/constants.py"], "main", "HEAD") is None
+
+
+def test_staged_new_production_witness_consumer_forces_broad_route(repo):
+    path = _witness_branch(repo)
+    path.write_text(_WITNESS_ADDED)
+    consumer = path.parent / "new_consumer.py"
+    consumer.write_text("from src.core.constants import EXISTENTIAL_WITNESS_REGISTRY\n")
+    git(repo, "add", ".")
+    assert verify_scope._proof_constants_only(["src/core/constants.py"], "main") is None
+
+
+def test_witness_addition_retains_independent_formula_workflows(repo, capsys):
+    path = _witness_branch(repo)
+    path.write_text(_WITNESS_ADDED)
+    (path.parent / "formulas.py").write_text('"""Formula"""\n')
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "metadata plus formula")
+    assert verify_scope.main(["--merge-gate", "--since", "main", "--plan"]) == 0
+    out = capsys.readouterr().out
+    assert all(value in out for value in ("tests/e2e", "notebook_exec", "paper_latex_compiles"))
+    assert sum("--check existential_witness_disclosure" in line for line in out.splitlines()) == 1
+
+
 @pytest.mark.parametrize("new", [_ADDED, _BASE.replace("= 5", "= 4"), _ADDED.replace("= 5", "= 4")])
 def test_proof_metadata_keeps_real_consumers(repo, capsys, new):
     path = _constants_branch(repo)

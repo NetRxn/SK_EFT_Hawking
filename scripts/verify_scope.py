@@ -103,8 +103,86 @@ def _proof_metadata(source: bytes):
     return ast.dump(tree), registry, ceiling, hypotheses
 
 
+def _existential_witness_metadata(source: bytes):
+    """Mask the unique literal registry, preserving row ASTs and all other syntax."""
+    name = "EXISTENTIAL_WITNESS_REGISTRY"
+    tree = ast.parse(source)
+    refs = [node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id == name]
+    assignments = [node for node in tree.body if isinstance(node, ast.AnnAssign)
+                   and isinstance(node.target, ast.Name) and node.target.id == name]
+    if len(assignments) != 1 or refs != [assignments[0].target]:
+        raise ValueError("Missing, duplicate or referenced witness registry")
+    assignment = assignments[0]
+    if not isinstance(assignment.value, ast.Dict):
+        raise ValueError("Expected literal witness registry")
+
+    def literal_fields(record):
+        if not isinstance(record, ast.Dict):
+            raise ValueError("Expected literal witness record")
+        values = {}
+        for key, value in zip(record.keys, record.values):
+            if (not isinstance(key, ast.Constant) or type(key.value) is not str
+                    or key.value in values or not isinstance(value, ast.Constant)
+                    or type(value.value) is not str or not value.value.strip()):
+                raise ValueError("Duplicate, nonliteral or empty witness field")
+            values[key.value] = value.value
+        if (set(values) != {"status", "witness", "claims", "proves"}
+                or values["status"] not in {"anchored", "escape", "misnamed"}):
+            raise ValueError("Unknown witness record shape")
+        return values
+
+    records = []
+    seen = set()
+    for key, row in zip(assignment.value.keys, assignment.value.values):
+        if (not isinstance(key, ast.Constant) or type(key.value) is not str
+                or not key.value.strip() or key.value in seen):
+            raise ValueError("Duplicate or nonliteral witness key")
+        seen.add(key.value)
+        records.append((key.value, ast.dump(row), literal_fields(row)["status"]))
+    assignment.value = ast.Constant(None)
+    return ast.dump(tree), records
+
+
+def _existential_witness_add_only(before: bytes, revisions: list[bytes]) -> bool:
+    """Allow only anchored key additions with every old row/order and all other AST unchanged."""
+    try:
+        syntax, records = _existential_witness_metadata(before)
+        initial = len(records)
+        for source in revisions:
+            if source == before:
+                continue
+            other, newer = _existential_witness_metadata(source)
+            old_keys = {key for key, _, _ in records}
+            if (other != syntax or [row for row in newer if row[0] in old_keys] != records
+                    or any(status != "anchored" for key, _, status in newer if key not in old_keys)):
+                return False
+            before, records = source, newer
+        return len(records) > initial
+    except (TypeError, ValueError, SyntaxError, RecursionError):
+        return False
+
+
+def _existential_witness_consumers_known(base: str, head: str | None) -> bool:
+    """Reject a narrow route if a new direct production consumer has appeared."""
+    known = {"src/core/constants.py", "scripts/validation/checks/lean_statements.py",
+             "scripts/verify_scope.py"}  # The last is this selector's own static observer.
+    pattern = ("-l", "-e", "EXISTENTIAL_WITNESS_REGISTRY")
+    def paths(output: bytes, revision: bool) -> set[str]:
+        return {line.split(":", 1)[1] if revision else line
+                for line in output.decode().splitlines()}
+    observations = [paths(_git("grep", *pattern, base, "--", "src", "scripts"), True)]
+    if head is not None:
+        observations.append(paths(_git("grep", *pattern, head, "--", "src", "scripts"), True))
+    else:
+        observations.extend((paths(_git("grep", *pattern, "HEAD", "--", "src", "scripts"), True),
+                             paths(_git("grep", "--cached", *pattern, "--", "src", "scripts"), False),
+                             paths(_git("grep", *pattern, "--", "src", "scripts"), False)))
+    return all(all(path in known or path.startswith("scripts/tests/") for path in found)
+               for found in observations)
+
+
 def _proof_constants_only(paths, base, head=None) -> str | None:
-    """Appended no-gos, hypothesis records under unchanged keys and a non-increasing ceiling."""
+    """Narrow literal proof metadata changes, with broad fallback for ambiguity."""
     path = "src/core/constants.py"
     if path not in paths:
         return None
@@ -116,6 +194,9 @@ def _proof_constants_only(paths, base, head=None) -> str | None:
                          (REPO / path).read_bytes()]
         else:
             revisions = [_git("show", f"{head}:{path}")]
+        if (_existential_witness_add_only(before, revisions)
+                and _existential_witness_consumers_known(base, head)):
+            return "existential"
         syntax, records, limit, hypotheses = _proof_metadata(before)
         initial_size, initial_limit, initial_hypotheses = len(records), limit, hypotheses
         for source in revisions:
