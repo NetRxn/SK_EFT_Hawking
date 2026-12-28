@@ -10,7 +10,7 @@ The ADW mechanism (Akama 1978, Diakonov 2011, Wetterich 2005) is a 45-year-old i
 
 No competing group has this combination: explicit gap equation + Lean formalization + production MC code + formally verified statistical estimators. The VEV curve, phase boundary, and vestigial window width are all computable predictions. Publication value is present regardless of outcome (positive confirmation or quantitative no-go).
 
-### Polariton Analog Hawking: First Mover Advantage
+### Polariton Analog Hawking: Predictions Ready for Experiment
 
 The 2025 LKB Paris demonstration of programmable horizons eliminates all experimental prerequisites except the measurement itself. Our reservoir-corrected predictions (Paper 12) are the only ones incorporating: (a) the c_s correction from actual measurements rather than theoretical projections, (b) the stimulated detection pathway quantified with SNR estimates, and (c) full provenance tracking through a verified pipeline.
 
