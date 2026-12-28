@@ -30,7 +30,7 @@ Machine-Verified Constraints and Comparison with Data}
 
 \begin{abstract}
 We compare dark-matter and dark-energy candidates of emergent gravity with
-published data, and prove the statements that decide each case in Lean~4.
+published data, and prove the statements that decide some of the cases in Lean~4.
 For dark matter, (i)~without right-handed neutrinos, $\mathbb{Z}_{16}$ anomaly
 cancellation forces a hidden sector of index $+3 \bmod 16$ if the $\mathbb{Z}_4$
 symmetry is exact. Three sterile neutrinos supply it, topological
@@ -343,8 +343,8 @@ difference in standard errors.}
 
 Table~\ref{tab:dark-matter-candidates} collects five candidates: the three hidden
 sectors above, a superfluid of fractons with conserved dipole
-moment~\cite{Pretko2017,Glodkowski2024}, and torsion loops that carry lepton number
-(FG)~\cite{FangGu2021}. We compute the anomaly index of S-0 and C-1. The torsion loops fail because an exactly traceless
+moment~\cite{Pretko2017,Glodkowski2024}, and the torsion loops of Fang and Gu
+(FG)~\cite{FangGu2021}, which are loops of the tetrad field. We compute the anomaly index of S-0 and C-1. The torsion loops fail because an exactly traceless
 perfect fluid has $w=1/3$, whereas cold dark matter is not traceless
 (\texttt{fg\_cdm\_obstruction}). No calculation of ours decides whether the fracton
 superfluid is allowed. The extra radiation is discussed in \S\ref{sec:paper29}.
@@ -384,10 +384,14 @@ speed the superfluid cores should pass through each other with little dissipatio
 which the authors expect for the Bullet Cluster~\cite{Berezhiani2015}. Far above it,
 the collision reduces to the scattering of single particles~\cite{BK2025}. The five
 mergers lie between these limits, at $1.4$ to $2.4$ times the sound speed of the
-sub-cluster. That review limits the sound speed to about $10^{-3}$ of the speed of light, or
-$300$~km/s, from the pressure that the fluid would have when matter and radiation were equally
-dense. If this limit holds here, all five mergers are far above the sound speed and no front
-forms. The rest of this section assumes that a steady plane front forms.
+sub-cluster. That review limits the sound speed in halos to about $10^{-3}$ of the speed of
+light, or $300$~km/s, for a condensate with two-body interactions, because its pressure must stay
+small when matter and radiation were equally dense. For $P\propto\rho^3$ with fixed parameters the
+same condition is much stronger and gives less than $1$~km/s. The authors of
+Ref.~\cite{Berezhiani2015} avoid it by making the scale $\Lambda$ in
+$P=\rho^3/(12\Lambda^2m^6)$ thousands of times larger in the early universe than in galaxies. The
+sound speeds above rely on such a change. Without it, all five mergers are far above the sound
+speed and no front forms. The rest of this section assumes that a steady plane front forms.
 
 \paragraph{Compression.} Let the front set the condensate into motion at speed
 $w$. For the adiabatic ratio of index $3$, mass, momentum and energy conservation
@@ -501,7 +505,7 @@ equation has one solution with $H\neq0$
 (\texttt{deSitter\_selfconsistent\_iff}),
 \begin{equation}
  \rho_{\rm DE}=c_H^2\,\frac{8\pi}{3}\,
- \frac{\Lambda_{\rm QCD}^6}{M_P^2}.
+ \frac{\Lambda_{\rm QCD}^6}{M_P^2},
  \label{eq:d5-topological-density}
 \end{equation}
 where $M_P=G^{-1/2}$. This is the de~Sitter density of Ref.~\cite{VanWaerbeke2025}. The authors expect the
@@ -713,9 +717,10 @@ histories have $\chi^2<20$, about one in $65\,000$ of those that completed.
 
 With $3000$ steps the completed fractions at $\alpha=0.005$, $0.01$ and $0.012$ are
 $100\%$, $32\%$ and $5\%$, close to the published $99.9\%$, $32.3\%$ and
-$5.4\%$~\cite{DasNasiriYazdi2023}. Only the first is independent of the step. Our steps are
-equal in the logarithm of the scale factor and those of the source in the scale factor
-itself, so the agreement of the other two is not a test. At
+$5.4\%$~\cite{DasNasiriYazdi2023}. Only the first is independent of the number of steps, so the
+agreement of the other two is not a test. Our steps are equal in the logarithm of the scale
+factor. The source describes equal steps in the scale factor and also tried other kinds, but
+does not say which kind or how many steps gave these values. At
 $\alpha=0.01$ the fraction is $37\%$, $32\%$ and $26\%$ for $1000$, $3000$ and $10^4$
 steps and falls further with finer steps. The source reports that it rises with finer steps
 and then levels off. We have not explained this difference.

@@ -79,8 +79,8 @@ class TestLambdaMagnitude:
         """The withdrawn claim set T_dS ~ meV. H0 = 67.4 km/s/Mpc is 1.44e-33 eV."""
         hbar_eV_s, metres_per_Mpc = 6.582119569e-16, 3.0856775814913673e22
         H0_eV = 67.4e3 / metres_per_Mpc * hbar_eV_s
-        assert H0_eV == pytest.approx(1.438e-33, rel=1e-3)
-        assert de_sitter_temperature_volovik(H0_eV) / 2.3e-3 == pytest.approx(1.99e-31, rel=1e-2)
+        assert H0_eV == pytest.approx(1.438e-33, rel=1e-3, abs=0)
+        assert de_sitter_temperature_volovik(H0_eV) / 2.3e-3 == pytest.approx(1.99e-31, rel=1e-2, abs=0)
 
     @pytest.mark.parametrize("scales", [
         (math.nan, 2.3), (2.3, math.nan), (math.inf, 2.3), (2.3, math.inf),

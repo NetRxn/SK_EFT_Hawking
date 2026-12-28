@@ -665,6 +665,7 @@ import SKEFTHawking.TetradGapEquation
 import SKEFTHawking.TetradGapNumericalBridge
 import SKEFTHawking.ScalarRungInterpretation
 import SKEFTHawking.BHLGaugeEmbedding
+import SKEFTHawking.LeptonNumberPairing
 import SKEFTHawking.MajoranaRung
 import SKEFTHawking.NeutrinoMixing
 import SKEFTHawking.MajoranaRungDecoupling
@@ -675,6 +676,8 @@ import SKEFTHawking.LightQuarkHierarchyFallthrough
 import SKEFTHawking.CKMApexSubstrateConstraint
 import SKEFTHawking.CPPhaseSubstrate
 import SKEFTHawking.EWPhaseTransition
+import SKEFTHawking.ElectroweakTransitionStrength
+import SKEFTHawking.SphaleronEquilibrium
 import SKEFTHawking.EWBaryogenesisChiralityWall
 import SKEFTHawking.QSqrt2
 import SKEFTHawking.QSqrt5
@@ -702,6 +705,8 @@ import SKEFTHawking.FigureEightKnot
 import SKEFTHawking.IsingHopfTrace
 import SKEFTHawking.EmergentGravityBounds
 import SKEFTHawking.SPTClassification
+import SKEFTHawking.GappedInterfaceStatement
+import SKEFTHawking.HypothesisAudit
 import SKEFTHawking.GaugingStep
 import SKEFTHawking.FermiPointTopology
 import SKEFTHawking.PolyQuotQ
@@ -1804,6 +1809,8 @@ import SKEFTHawking.JacobsonThermoGRDarkEnergy
 import SKEFTHawking.DarkSectorClassificationExtension
 import SKEFTHawking.LinearizedEFE
 import SKEFTHawking.HeatKernelExpansion
+import SKEFTHawking.CondensationGravityRatio
+import SKEFTHawking.InducedNewtonConstant
 import SKEFTHawking.HigherCurvatureStructure
 import SKEFTHawking.NonlinearDiffInvariance
 import SKEFTHawking.NonlinearEFE

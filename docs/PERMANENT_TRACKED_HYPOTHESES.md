@@ -4,7 +4,7 @@
 
 **Purpose.** Catalogue the project's load-bearing tracked-hypothesis Props — Lean predicates consumed by substantive theorems but NOT independently derived. Each is a *constructive* alternative to a global `axiom`: the claim is packaged as a `def … : Prop` and taken as an explicit hypothesis, making the project's assumption surface visible at the type-signature level (Pipeline Invariant #15/#16).
 
-**Count.** 48 tracked hypotheses 4 headline, 14 external_boundary, 23 discharge_future, 7 local.
+**Count.** 49 tracked hypotheses 4 headline, 15 external_boundary, 23 discharge_future, 7 local.
 
 ---
 
@@ -74,7 +74,7 @@
 
 ### `H_KLRS_SM_Crossover`
 
-**Statement.** The full thermal-resummed SM electroweak phase transition is a crossover (not first-order) at the physical Higgs mass m_H = 125.20 GeV. Equivalently: the strict-LO smBenchmarkParams cubic coefficient E = 0.01 is driven below the crossover threshold by full thermal corrections at m_H ≫ KLRS endpoint 72.4 GeV.
+**Statement.** The cubic coefficient of the leading-order finite-temperature potential p is zero. The Higgs mass does not occur in the predicate, and it fails for smBenchmarkParams (E = 0.01). The lattice result about the full theory, with the Higgs mass, is EWBaryogenesisChiralityWall.H_LatticeEndpoint.
 
 - status `active` · eliminability `hard` · module `EWBaryogenesisChiralityWall`
 - **Discharge path.** Requires formalizing finite-temperature lattice thermodynamics infrastructure (Wilson-flow gradient + dimensional reduction at T ≳ T_c + lattice artifact extrapolation) to derive the KLRS 1996 / CFH 1999 endpoint at m_H = 72.4 ± 1.7 GeV from continuum perturbation theory. Out of scope for the Lean library; replication is the standard validation path. The quantitative anchor sm_klrs_overshoot_ratio_gt_threshold (1.5 < 125.20/72.4 ≈ 1.73) provides a falsifiable physical-input lever: if a future lattice study revises the endpoint upward to m_H > 83.5 GeV, the overshoot would drop below 1.5 and the hypothesis would weaken.
@@ -82,6 +82,17 @@
 - **Risk.** Extremely low — KLRS / CFH are well-established lattice results, replicated by independent groups (Aoki et al., Bödeker et al.) and consistent with continuum dimensional-reduction analyses. The crossover verdict at m_H = 125.20 GeV is universally accepted in the EWBG community.
 - **Circularity.** None. The hypothesis is a downstream lattice result that takes the SM gauge + Higgs sector as input and produces a thermodynamic verdict; no logical dependency on theorems within the project.
 - **Consumers.** `SKEFTHawking.EWBaryogenesisChiralityWall.sm_with_3nu_R_ewbg_forbidden_under_klrs`, `SKEFTHawking.EWBaryogenesisChiralityWall.sm_no_nu_R_ewbg_doubly_forbidden`
+
+### `H_LatticeEndpoint`
+
+**Statement.** The first-order jump of the Standard Model electroweak transition, as a function of the Higgs mass, is zero above the lattice endpoint of 72.4 GeV.
+
+- status `active` · eliminability `hard` · module `EWBaryogenesisChiralityWall`
+- **Discharge path.** Needs a rigorous continuum limit of the lattice electroweak theory at finite temperature. Out of scope for the Lean library.
+- **Source.** Csikor, Fodor, Heitger, PRL 82, 21 (1999), arXiv:hep-ph/9809291: endpoint 72.4 ± 1.7 GeV. First evidence for the endpoint: Kajantie, Laine, Rummukainen, Shaposhnikov, PRL 77, 2887 (1996), arXiv:hep-ph/9605288.
+- **Risk.** Low. The observed Higgs mass of 125.20 GeV is about 31 standard deviations of the lattice result above the endpoint.
+- **Circularity.** None. The hypothesis is a published lattice result and does not use a theorem of this library.
+- **Consumers.** `SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint`
 
 ### `H_RT_Formula_Valid`
 
@@ -105,13 +116,13 @@
 
 ### `H_Sakharov`
 
-**Statement.** Sakharov induction condition: the physical Newton constant is fully induced by N_f Dirac fermion loops (no bare gravitational action), G_N = G_N_from_a2 = 3π/(N_f Λ²). Consumed by the Frolov–Fursaev induced-gravity 1/4 conditional (Phase 6a Wave 9, frolov_fursaev_quarter_coefficient).
+**Statement.** Sakharov induction condition: the physical Newton constant is fully induced by N_f Dirac fermion loops (no bare gravitational action), G_N = G_N_from_a2 = 6π/(N_f Λ²). Consumed by the Frolov–Fursaev induced-gravity 1/4 conditional (Phase 6a Wave 9, frolov_fursaev_quarter_coefficient).
 
 - status `active` · eliminability `hard` · module `InducedGravityEntropy`
 - **Posture.** The fully-induced-G_N condition consumed by frolov_fursaev_quarter_coefficient to derive κ = 1/(4 G_N) (Gate A.2). Witnessed (Dirac, frolov_fursaev_dirac_witness) and falsified (wrong heat-kernel coefficient, frolov_fursaev_falsifier_wrong_coeff).
 - **Source.** Sakharov 1967 induced gravity; Adler 1982; Frolov–Fursaev–Zelnikov, Nucl. Phys. B 486 (1997), hep-th/9607104.
 - **Risk.** Standard induced-gravity premise (no bare action); equivalent to α_ADW = 1 (δG = 0) via matchResidual_eq_zero_iff_alpha_unity (bridge H_Sakharov_iff_alpha_unity). Independent of the BH-entropy normalization — does NOT assume S = A/4G.
-- **Circularity.** None — Sakharov induction (G_N from loops) is independent of demanding S = A/4G; bridged to α_ADW = 1, and the 1/4 emerges from the shared Seeley–DeWitt a₂ ratio (48:12), not a tuning.
+- **Circularity.** None — Sakharov induction (G_N from loops) is independent of demanding S = A/4G; bridged to α_ADW = 1, and the 1/4 emerges from the shared Seeley–DeWitt a₂ ratio (24:6), not a tuning.
 
 ### `H_VergelesPositivity`
 
@@ -209,23 +220,24 @@
 - **Source.** DESI DR2 CPL best-fit; ADW multi-scalar mechanism (FLRWDynamics).
 - **Risk.** Derivable in principle within the substrate; not yet executed. 3 falsifiers establish non-vacuity (ΛCDM CPL gap 0.162 > 0.1).
 
-### `H_MR_FromADWSubstrate_BCS_LNV`
+### `H_GapFromSMG`
 
-**Statement.** The BCS-exponential M_R form derived from the projected Majorana-channel NJL gap equation, conditional on H_LeptonNumberViolated G_LV (G_LV=0 ⟹ G_M≡0).
-
-- status `active` · eliminability `hard` · module `MajoranaRung`
-- **Posture.** BCS M_R form for the Majorana rung, gated on lepton-number violation.
-- **Source.** WAVE2-OPEN-1b; projected Majorana-channel NJL gap equation.
-- **Risk.** Conditional on explicit substrate-L violation; tracked.
-
-### `H_MR_FromSMGGap`
-
-**Statement.** The per-generation Majorana mass M_R i arises from the substrate SMG gap scale via M_R i = c_i · Λ_SMG for c_i ∈ (0,1] (no lepton-number-violation precondition).
+**Statement.** Each generation of right-handed neutrinos has a symmetric gap c_i · Λ_SMG with c_i ∈ (0,1]. For Λ_SMG > 0 this says that each gap is positive and at most Λ_SMG (gapFromSMG_iff). The gap is not a Majorana mass.
 
 - status `active` · eliminability `hard` · module `MajoranaRungSMG`
-- **Posture.** M_R from the SMG gap scale; the unconditional companion to H_MR_FromADWSubstrate_BCS_LNV.
-- **Source.** WAVE4-OPEN-2; substrate SMG gap.
-- **Risk.** Tracked seesaw-scale hypothesis.
+- **Posture.** The size of the symmetric gap of the right-handed neutrinos.
+- **Source.** Symmetric mass generation.
+- **Risk.** A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses. Three right-handed neutrinos have ℤ₁₆ class 3, so a phase that gaps only them and keeps ℤ₄ needs a symmetric topological sector of odd class, which is excluded (arXiv:1912.13069). A phase that keeps B−L is excluded by its cubic anomaly. The hypothesis needs further fermions or a broken symmetry.
+
+### `H_MR_FromPairingGap`
+
+**Statement.** Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. Each mass determines its coupling (MR_pairing_iff), and each coupling determines at most one mass (TetradGapEquation.positive_fixed_unique). Every set of masses has couplings that produce it (exists_pairing_couplings).
+
+- status `active` · eliminability `hard` · module `MajoranaRung`
+- **Posture.** The heavy Majorana masses come from pairing that breaks lepton number spontaneously.
+- **Discharge path.** Compute the coupling of the ν_R pairing channel for each generation from the microscopic interaction.
+- **Source.** Gap equation of TetradGapEquation in the ν_R pairing channel; symmetry conditions in LeptonNumberPairing.
+- **Risk.** Predicts no mass until the three couplings are computed.
 
 ### `H_ScalarChannelIsTetradBifurcationOutput`
 
@@ -243,7 +255,7 @@
 **Statement.** The substrate parameters sit in the seesaw-restricted SMG window AND Λ_SMG = c_SMG·Λ_UV with c_SMG ∈ [10⁻¹⁰, 10⁻⁴] (NJL-derived band).
 
 - status `active` · eliminability `hard` · module `MajoranaRungSMG`
-- **Posture.** Substrate-near-SMG-fixed-point window for the Majorana-rung seesaw.
+- **Posture.** Window for the scale of the symmetric gap.
 - **Source.** WAVE4-OPEN-1; NJL seesaw-restricted band.
 - **Risk.** Tracked window hypothesis.
 

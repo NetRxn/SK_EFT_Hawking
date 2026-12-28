@@ -253,11 +253,10 @@ The order of the electroweak phase transition (first-order vs crossover) is a mi
   - **Quantitative anchor (Hasenfratz-Witzel scaling):** `theorem smg_window_predicts_M_R_in_seesaw_band` — under `H_SubstrateNearSMGFixedPoint` with Hasenfratz-Witzel-band `c_SMG ∈ [0.1, 1.0]` and `Λ_UV = M_Pl`, the predicted `Λ_SMG ∈ [10^9, 10^15]` GeV — exactly the Type-I seesaw `M_R` band. `norm_num`-backed.
   - **Falsifiability witness:** `theorem not_isObservedSeesawMatch_under_SMG_below_band` — if a substrate's predicted `Λ_SMG < 10^9` GeV (below the lower seesaw band), `seesawNeutrinoMass` exceeds the NuFit-6.0 m_ν band → SMG-route falsified at that parameter point.
   - **IR-equivalence cross-bridge:** `theorem smg_amplitude_difference_satisfies_AC_bound` — calls `MajoranaRungDecoupling.H_DecouplingBoundDim6_consistent` to show SMG-route Embedding III predictions satisfy the same Appelquist-Carazzone bound vs Embedding I that the BCS-route does.
-  - `def Wave4OpenManifest (m : MajoranaRungData) : Prop` — non-vacuous parametric bundle of OPEN-W4-{1,2,3} (analogous to Wave 2's `Wave2OpenManifest`):
+  - Open questions for this wave:
     - OPEN-W4-1: `H_SubstrateNearSMGFixedPoint` (substrate sits in SMG window — open until lattice MC of ADW substrate near Hasenfratz-Witzel parameters)
     - OPEN-W4-2: `H_GapFromSMG` (gap coefficient `c_i` per generation — open until Catterall-mirror-decoupling geometry computed for ADW substrate)
     - OPEN-W4-3: Catterall-Pati-Salam structure on ADW substrate (lattice MC verification)
-  - `theorem wave4_open_manifest_consistent` — non-vacuity construction at archetype `c_SMG = 0.5`, `Λ_UV = 10^16` GeV, `Λ_SMG = 5·10^15` GeV
 - Target: **10–14 substantive theorems**, 0 sorry, 0 new axioms
 
 **Python side:**

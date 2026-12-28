@@ -210,8 +210,8 @@
 - `src/qec_holography/`: 3 modules (`__init__.py`, `code_distance.py`, `scrambling_time.py`) + 30 pytest cases.
 - `papers/paper35_qec_holography/paper_draft.tex`: short formalization paper, compiles clean.
 - `fig_code_distance_vs_fusion_spectrum` + companion `Phase6c4_QECHolography_Technical.ipynb` / `_Stakeholder.ipynb`.
-- HPCode structure on top of W3 `HorizonMTCBC` substrate; correctness-push biconditional `code_distance_scaling_matches_anyonic_fusion_iff_fusion_in_admissible_class` ($d_C > 0 \iff d_{\max} > 1$) plus forward implication ($d_C > 0 \Rightarrow t_{\rm scr} > 0$ via $D^2 \geq d_{\max}^2$).
-- Universal recovery theorem `recovery_at_scrambling_bound` (substrate-side threshold inequality; Yoshida-Kitaev decoder construction explicitly out-of-scope).
+- `HPCode` structure on top of W3 `HorizonMTCBC` substrate. Its `codeDistance` is `log d_max`, not the minimum weight of a logical operator. Correctness-push biconditional `code_distance_scaling_matches_anyonic_fusion_iff_fusion_in_admissible_class` ($d_C > 0 \iff d_{\max} > 1$) plus forward implication ($d_C > 0 \Rightarrow t_{\rm scr} > 0$ via $D^2 \geq d_{\max}^2$).
+- `recovery_at_scrambling_bound` proves a threshold inequality between the encoded quantum dimension and the global dimension. It does not construct a recovery channel.
 - Cross-bridge `horizon_BC_implies_HP_admissible` consumes the W3 hypothesis bundle's `areaLeading` field.
 - Concrete substrates: Fibonacci ($d_{\max} = \varphi$, $D^2 \approx 3.618$), Ising ($d_{\max} = \sqrt{2}$, $D^2 = 4$), SU(3)$_{k=2}$ Fibonacci sub-sector, trivial-abelian (falsifier).
 - Stakeholder + Technical notebooks honestly disclose: "minimal" claim is universal-QC-sense per Nayak-Simon-Stern-Freedman-Das Sarma 2008 §3 (Ising actually has smaller $d_C$); "SU(3)$_{k=2}$" label is a 2-element Fibonacci sub-sector, not the full 6-object MTC.

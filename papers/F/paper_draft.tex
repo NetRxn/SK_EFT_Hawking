@@ -172,9 +172,9 @@ four categories.
 \item \textbf{Cleared.} The substrate produces a quantitative
   prediction agreeing with observation within the published
   experimental band. Examples include the four cleared decision gates
-  E.1--E.4 of the emergent-gravity content (D3 \S\ref{sec:emergent-gravity}),
-  and the polariton stimulated-Hawking-gain prediction $G\ge0.5$ for $\omega/\kappa\le\ln3/(2\pi)\approx0.175$ (D1 with E1), which
-  awaits a measurement.
+  E.1--E.4 of the emergent-gravity content (D3 \S\ref{sec:emergent-gravity}).
+  The polariton stimulated-Hawking-gain prediction, $G\ge0.5$ for
+  $\omega/\kappa\le\ln3/(2\pi)\approx0.175$ (D1 with E1), awaits a measurement.
 \item \textbf{Falsified.} The substrate produces a quantitative
   prediction in tension with observation at $\geq 5\sigma$ or
   Bayes-factor $|\log\mathcal{B}| \geq 5$ (Jeffreys-decisive). Examples
@@ -196,14 +196,14 @@ four categories.
   prediction that matches observation at the structural level (sign,
   scale, or qualitative behaviour) but fails to solve the corresponding
   fine-tuning problem. The leading example is the cosmological-constant
-  problem: the Sakharov coefficient predicts an effective $\Lambda$
+  problem: the heat-kernel coefficient $a_0$ predicts an effective $\Lambda$
   that overshoots the observed value by
   $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
   (rigorous Lean lower bound) or heuristically $\sim 10^{122}$. The
   substrate inherits the $a_0$ coefficient's universality across
   emergent-gravity proposals at one-loop. The estimate assumes that the zero-point energy
-  of the emergent fields gravitates, which does not hold in two fluids with a known
-  microscopic theory (\S\ref{sec:f-two-fluids}).
+  of the emergent fields gives the cosmological term, which it does not in two fluids
+  with a known microscopic theory (\S\ref{sec:f-two-fluids}).
 \end{enumerate}
 
 The substrate's predictive register is the union of these four
@@ -583,13 +583,12 @@ quantitative predictions.
 
 \subsection{Polariton platform: stimulated Hawking gain}
 
-On the polariton platform, the substrate predicts a stimulated-Hawking
-gain $G$ that scales with frequency relative to the surface gravity
+On the polariton platform, the substrate predicts a stimulated-Hawking gain $G$ that scales with frequency relative to the surface gravity
 $\kappa$. The substrate-canonical prediction (computed via
 \texttt{stimulated\_hawking\_gain} in \texttt{src/core/formulas.py},
 the canonical formula registry) is
 \begin{equation}
-  G(\omega/\kappa = \ln 3 / (2\pi)) > 0.5,
+  G(\omega/\kappa) \ge 0.5 \quad\text{for}\quad \omega/\kappa \le \ln 3 / (2\pi),
   \qquad N_{\mathrm{probe}} = 100\ \text{photons per mode}
 \end{equation}
 for a $5\sigma$ detection at $\omega/\kappa \approx 0.175$. The
@@ -792,17 +791,17 @@ D3 deep-paper submission per the strategy frame~\cite{Roehm2026Strategy}.
 The substrate's emergent-gravity content propagates across six
 observables through a \emph{single} closed-form coefficient
 \begin{equation}
-  G_N^{a_2} \;=\; \frac{3\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
+  G_N^{a_2} \;=\; \frac{6\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
 \end{equation}
-derived from the heat-kernel $a_2$ coefficient of an $N_f$-flavour
-Dirac fermion bundle on the substrate~\cite{Sakharov1968,Adler1980,
-Vassilevich2003} (D3 \S 17;
-\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_quarter\_G\_N\_sakharov}).
-This is exactly one quarter of the Sakharov--Adler
-$G_N^{\mathrm{Sak}} = 12\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$ that Phase
-6a.1 states independently; the factor is the Dirac index trace
-$\operatorname{tr}_V\mathbb{1} = 4$ carried by Vassilevich Eq.~(4.27),
-and the named theorem is the exact ratio rather than an equality. The
+derived from the heat-kernel $a_2$ coefficient of $N_f$ Dirac fields on
+the substrate~\cite{Sakharov1968,Adler1980,Vassilevich2003} (D3 \S 17;
+\texttt{HeatKernelExpansion.inv\_G\_N\_from\_a2\_eq\_half\_cutoff\_sq\_a2}).
+The Sakharov--Adler form $12\pi/(N\Lambda_{\mathrm{UV}}^{2})$ counts
+two-component fermions or real scalars, and a Dirac field counts twice
+(\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_G\_N\_sakharov\_two\_mul}).
+The value follows from the Dirac index trace
+$\operatorname{tr}_V\mathbb{1} = 4$ carried by Vassilevich Eq.~(4.27)
+and the one half of $\ln\det(\gamma\cdot D) = \tfrac12\ln\det D^2$. The
 same coefficient propagates without an additional dial across the six
 observables of D3 (the BCH four
 laws regime-partition mass; the Bekenstein--Hawking entropy
@@ -994,8 +993,7 @@ both the entropy count of D3 \S 7 and the QEC structure of D4 \S 7.
 
 \subsection{Cosmological constant: reproduced, not solved}
 
-The substrate's Sakharov-coefficient calibration produces an
-effective $\Lambda$ at the natural microscopic point that overshoots
+The heat-kernel coefficient $a_0$ produces an effective $\Lambda$ at the natural microscopic point that overshoots
 the observed value by
 \begin{equation}
   \Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \;\gtrsim\; 10^{100}
@@ -1010,14 +1008,10 @@ constants).
 
 The substrate inherits the heat-kernel $a_0$ coefficient's
 universality across emergent-gravity proposals at one-loop
-\cite{ChristensenDuff1978}; emergent gravity does not shelter from
-the cosmological-constant problem. \emph{The substrate reproduces
-the CC problem at quantitative precision but does not solve it.}
-The reproduction is itself a substrate prediction: the substrate's
-Sakharov-coefficient calibration produces the canonical Weinberg
-overshoot at the natural microscopic point, ruling out a
-substrate-internal CC-cancellation mechanism without an external
-cancellation principle.
+\cite{ChristensenDuff1978}. The estimate assumes that the zero-point energy of the emergent
+fields gives the cosmological term, which it does not in two fluids with a known microscopic
+theory (\S\ref{sec:f-two-fluids}). It therefore reproduces the cosmological-constant problem and
+does not rule out a cancellation within the substrate.
 
 \subsection{Einstein--Cartan torsion at the cosmological background}
 
@@ -1298,8 +1292,8 @@ excludes a density of the observed size (D5). How $\Lambda$ varies in space is n
 Published comparisons differ in the horizon that sets the density, in the data and in
 the statistic. None that we collected prefers these models to $\Lambda$CDM. For
 densities set by the future event horizon the preference for $\Lambda$CDM is
-between inconclusive and decisive and changes with the supernova sample. Among densities set by the event horizon,
-the Hubble length or the apparent horizon, the largest values
+between inconclusive and decisive and changes with the supernova sample. Among models without a coupling to matter whose
+density is set by the event horizon, the Hubble length or the apparent horizon, the largest values
 occur for a modified entropy of the apparent horizon.
 
 The direction in which $w$ changes can be proved. In a flat universe, take $\rho\propto R^{-k}$
@@ -1543,15 +1537,6 @@ locations:
   \texttt{NonlinearEFE.precessionRatio\_eq\_one\_iff\_alpha\_unity}
   closes the multi-channel PPN comparison against
   Will~2014~\cite{Will2014} (D3 \S 20).
-\item \textbf{Polariton stimulated-Hawking gain.} $G > 0.5$ at
-  $\omega/\kappa = \ln 3 / (2\pi) \approx 0.175$ with
-  $N_{\mathrm{probe}} = 100$ probe photons per mode for $5\sigma$
-  detection. Bundle~D1 (\S\ref{sec:analog-hawking}) plus Bundle~E1
-  experimental letter for the Paris--LKB platform.
-\item \textbf{Graphene Dirac-fluid analog Hawking.} $T_H \approx 2.4\,$K,
-  $\delta_{\mathrm{disp}} \approx -2.8\%$, Wiedemann--Franz violation
-  $L/L_0 > 200$. Bundle~D1 plus Bundle~E2 experimental letter for the
-  Dean--Kim--Lucas platform.
 \item \textbf{Einstein--Cartan torsion at the cosmological background.}
   $|T_{\mathrm{EC}}| \approx 2.05\times 10^{-77}\,\mathrm{GeV}$, which
   is $\sim 46$ orders below the
@@ -1561,6 +1546,18 @@ locations:
   predicted contributions to the Stelle $(\alpha,\beta,\gamma)$
   coefficients sit safely below the LIGO + pulsar-timing-array +
   binary-BH-inspiral observational ceilings (D3 \S 18).
+\end{itemize}
+Two predictions await a measurement:
+\begin{itemize}
+\item \textbf{Polariton stimulated-Hawking gain.} $G\ge0.5$ for
+  $\omega/\kappa\le\ln3/(2\pi)\approx0.175$, with
+  $N_{\mathrm{probe}} = 100$ probe photons per mode for $5\sigma$
+  detection. Bundle~D1 (\S\ref{sec:analog-hawking}) plus Bundle~E1
+  experimental letter for the Paris--LKB platform.
+\item \textbf{Graphene Dirac-fluid analog Hawking.} $T_H \approx 2.4\,$K,
+  $\delta_{\mathrm{disp}} \approx -2.8\%$, Wiedemann--Franz violation
+  $L/L_0 > 200$. Bundle~D1 plus Bundle~E2 experimental letter for the
+  Dean--Kim--Lucas platform.
 \end{itemize}
 
 \subsection{Falsified register}
@@ -1639,15 +1636,14 @@ structural level but failing to solve the corresponding fine-tuning
 problem at the following locations:
 
 \begin{itemize}
-\item \textbf{Cosmological-constant problem}~\cite{Weinberg1989}\textbf{.} The substrate's
-  Sakharov coefficient predicts an effective $\Lambda$ that
-  overshoots the observed value by
+\item \textbf{Cosmological-constant problem}~\cite{Weinberg1989}\textbf{.} The heat-kernel
+  coefficient $a_0$ predicts an effective $\Lambda$ that overshoots the observed value by
   $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
   (rigorous Lean lower bound; heuristically $\sim 10^{122}$).
   D3 \S 21. The substrate inherits the $a_0$ heat-kernel
   coefficient's universality across emergent-gravity proposals at
   one-loop. The estimate assumes that the zero-point energy of the emergent fields
-  gravitates (\S\ref{sec:f-two-fluids}).
+  gives the cosmological term (\S\ref{sec:f-two-fluids}).
 \end{itemize}
 
 \subsection{Open under tracked hypothesis}

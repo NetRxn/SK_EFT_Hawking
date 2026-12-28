@@ -29,7 +29,7 @@ Lean formalization:
 
 References:
     - Corley-Jacobson, PRD 54, 1568 (1996) — dispersive WKB
-    - Coutant-Parentani, PRD 89, 124004 (2014) — broadened horizon
+    - Coutant-Parentani, PRD 90, 121501(R) (2014) — broadened horizon
     - Macher-Parentani, PRD 79, 124008 (2009) — numerical scattering matrix
     - Unruh, PRD 51, 2827 (1995) — sonic analog Hawking radiation
 """

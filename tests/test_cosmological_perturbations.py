@@ -51,7 +51,7 @@ class TestFormulaCorrectness:
         ω_J²(c_s²=-1/3, k) = -k²/3."""
         for k in (0.05, 0.1, 1.0):
             assert formulas.jeans_frequency_sq(-1.0 / 3.0, k) == pytest.approx(
-                -(k * k) / 3.0
+                -(k * k) / 3.0, rel=1e-6, abs=0
             )
 
     def test_jeans_frequency_sign_tracks_cs_sq(self) -> None:
@@ -256,7 +256,7 @@ class TestPlanckComparison:
     def test_planck_reference_defaults(self) -> None:
         ref = PlanckReference()
         assert ref.n_s == pytest.approx(0.9649)
-        assert ref.A_s == pytest.approx(2.10e-9)
+        assert ref.A_s == pytest.approx(2.10e-9, rel=1e-6, abs=0)
         assert ref.sigma_8 == pytest.approx(0.8120)
         assert ref.ell_pivot_for_falsification == 1500
         assert ref.fractional_tolerance == pytest.approx(0.01)
@@ -299,7 +299,7 @@ class TestAntiPatternAudit:
             assert formulas.jeans_frequency_sq(-1.0 / 3.0, k) < 0
             # Strict quantitative content: -k²/3, not just any negative.
             assert formulas.jeans_frequency_sq(-1.0 / 3.0, k) == pytest.approx(
-                -(k * k) / 3.0
+                -(k * k) / 3.0, rel=1e-6, abs=0
             )
 
     def test_vestigial_admissibility_not_vacuous(self) -> None:
