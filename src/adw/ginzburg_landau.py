@@ -40,7 +40,7 @@ Phase classification:
       Analogous to He-3 A (Anderson-Brinkman-Morel state)
     - "Polar" phase: one direction condensed, three gapped
 
-Lean: ADWMechanism.lean (gl_expansion_structure, phase_classification)
+No Lean theorem covers this module.
 """
 
 from dataclasses import dataclass, field
@@ -300,8 +300,6 @@ def invariant_polynomials() -> list[InvariantPolynomial]:
     reduce to three (I_2 = I_3, I_1 = I_5 for real fields). We keep
     all five for structural comparison with the He-3 complex case.
 
-    Lean: gl_invariant_count
-
     Returns:
         List of 5 InvariantPolynomial objects with values for B and A phases.
     """
@@ -379,8 +377,6 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
 
     V_eff(C) is a function of one number. The distribution below over the five
     invariants is a convention for general tetrads, not a derivation.
-
-    Lean: gl_alpha_sign_change, gl_beta_from_cw
 
     Args:
         G: ADW coupling constant
@@ -487,8 +483,6 @@ def classify_gl_phases(coefficients: GLCoefficients) -> list[PhaseClassification
     the lowest whenever V_eff has a negative minimum. This is an input of the
     model, not a comparison derived from an interaction.
 
-    Lean: gl_b_phase_ground_state
-
     Args:
         coefficients: GL coefficients from compute_gl_coefficients
 
@@ -582,8 +576,6 @@ def compute_phase_diagram(Lambda: float, N_f: int,
     For G > G_c, the B-phase (isotropic) is the lowest by the assumed rule of
     `_full_cw_free_energy`.
 
-    Lean: gl_phase_diagram_structure
-
     Args:
         Lambda: UV cutoff
         N_f: Number of Dirac fermion species
@@ -657,8 +649,6 @@ def he3_comparison() -> list[He3Comparison]:
       ADW has only mean-field (no lattice Monte Carlo yet)
     - He-3 A-phase is stabilized by strong-coupling feedback (spin fluctuations);
       no analogous mechanism identified for ADW
-
-    Lean: he3_structural_comparison
 
     Returns:
         List of He3Comparison entries.
@@ -855,8 +845,6 @@ def compute_fluctuation_corrections(
     Result: A-phase remains unstabilized. The structural mismatch between
     ADW and He-3 is fundamental, not an artifact of mean-field approximation.
 
-    Lean: gl_fluctuation_no_a_stabilization
-
     Args:
         coefficients: GL coefficients from compute_gl_coefficients
 
@@ -1038,8 +1026,6 @@ def independent_invariant_count_real() -> int:
 
     For real e^a_mu: I_1 = I_5 and I_2 = I_3, giving 3 independent.
     For complex e: all 5 are independent (He-3 case).
-
-    Lean: gl_real_invariant_count
 
     Returns:
         3 (for real tetrad)
