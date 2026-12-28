@@ -123,7 +123,7 @@ class TestRTKaulMajumdarGap:
 
 
 # ---------------------------------------------------------------------------
-# §4 — Sen 4D non-universality witness
+# §4 — Sen's coefficient in one variable
 # ---------------------------------------------------------------------------
 
 

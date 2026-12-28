@@ -15,6 +15,7 @@ from src.core.formulas import (
     log_correction_coefficient_su2k,
     mtc_area_law_kappa,
     horizon_category_conditions,
+    immirzi_from_counting,
     log_area_to_log_radius_coefficient,
     verlinde_dim_horizon,
 )
@@ -218,7 +219,16 @@ class TestLogCorrectionPerMTC:
     def test_large_level_count_is_a_catalan_number(self):
         from math import comb
         assert su2_log_count_minus_leading(20, 20) == pytest.approx(
-            np.log(comb(20, 10) // 11) - 20 * np.log(2), abs=1e-10)
+            np.log(comb(20, 10) // 11) - 20 * np.log(2 * np.cos(np.pi / 22)), abs=1e-10)
+
+    def test_many_punctures_at_a_fixed_level(self):
+        for k in (2, 30):
+            assert su2_log_count_minus_leading(k, 10 ** 6) == pytest.approx(
+                np.log(4 / (k + 2) * np.sin(np.pi / (k + 2)) ** 2))
+
+    def test_odd_number_of_dimension_three_objects_has_no_state(self):
+        S = ds3_S_matrix()
+        assert np.sum(S[3] ** 5 / S[0] ** 3) == pytest.approx(0.0, abs=1e-9)
 
     def test_unknown_category_raises(self):
         with pytest.raises(KeyError, match="Unknown MTC"):
@@ -270,40 +280,27 @@ class TestKaulMajumdarClosedForm:
 
 
 class TestImmirziTuning:
-    """The 1/4 leading coefficient as an Immirzi γ tuning (NOT a derivation)."""
+    """The 1/4 is a choice of the Immirzi parameter."""
 
-    def test_leading_coefficient_at_DL_gamma_equals_quarter(self):
-        """At γ = γ_DL, the leading coefficient equals 1/4 by construction."""
-        γ_DL = BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI"]
-        κ = bh_entropy_leading_coefficient(γ_DL)
-        assert κ == pytest.approx(0.25, abs=1e-12)
+    def test_values_solve_their_counting_equations(self):
+        # Meissner, gr-qc/0407052, Eq. (8), and Mitra, arXiv:1406.5524, Eq. (23)
+        two = immirzi_from_counting(lambda k: 2)
+        every = immirzi_from_counting(lambda k: k + 1)
+        assert two == pytest.approx(0.23753295796592, abs=1e-13)
+        assert every == pytest.approx(0.274, abs=5e-4)
+        assert BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_TWO_STATES"] == pytest.approx(two, abs=1e-13)
+        assert BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_ALL_STATES"] == pytest.approx(every, abs=1e-13)
+        assert np.log(2) / np.pi < two < np.log(3) / np.pi
 
-    def test_leading_coefficient_at_meissner_gamma_off_quarter(self):
-        """At γ = γ_Meissner, κ ≠ 1/4 (witnessing the tuning).
+    def test_coefficient_is_a_quarter_at_the_value_of_the_count(self):
+        for g0 in (0.23753295796592, 0.27406685823283):
+            assert bh_entropy_leading_coefficient(g0, g0) == pytest.approx(0.25)
+        assert bh_entropy_leading_coefficient(0.27406685823283) == pytest.approx(0.21668, abs=1e-5)
 
-        Specifically κ_Meissner = γ_DL / γ_Meissner · 1/4 ≈ 0.2167.
-        This is the 'tuning' anti-falsifier of F4: different γ choices give
-        different leading coefficients, with both 'matching' 1/4 only under
-        their own counting prescription.
-        """
-        γ_M = BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_MEISSNER"]
-        γ_DL = BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI"]
-        κ = bh_entropy_leading_coefficient(γ_M)
-        # κ = (γ_DL / γ_M) * 0.25
-        assert κ == pytest.approx(γ_DL / γ_M * 0.25, abs=1e-12)
-        assert κ != pytest.approx(0.25)
-        # Within wave-3 tolerance (10%): yes, but not at exactly 1/4.
-        tol = BH_ENTROPY_PARAMS["BH_ENTROPY_COEFFICIENT_MATCH_TOLERANCE"]
-        assert abs(κ - 0.25) < tol
-
-    def test_leading_coefficient_scan_includes_quarter_locus(self):
-        """The κ(γ) scan crosses 1/4 at γ = γ_DL (sanity check on the tuning)."""
-        γs, κs, anchors = leading_coefficient_vs_immirzi()
-        # At γ = γ_DL, κ = 1/4
-        idx_DL = int(np.argmin(np.abs(γs - anchors["DL"])))
-        # The minimum |κ - 1/4| on the grid should be very close to 0
-        min_dist = np.min(np.abs(κs - 0.25))
-        assert min_dist < 0.01, f"κ scan does not cross 1/4 (min dist = {min_dist})"
+    def test_scan_crosses_a_quarter_at_each_value(self):
+        gammas, curves = leading_coefficient_vs_immirzi(0.1, 1.0, 2001)
+        for g0, y in curves.values():
+            assert np.interp(g0, gammas, y) == pytest.approx(0.25, abs=1e-4)
 
 
 class TestSenNonUniversality:
@@ -346,6 +343,34 @@ class TestCategoryConditions:
         """Lean: su2k_kaulMajumdar_horizonBC (k >= 2) and su2k_not_anomalyMatch."""
         assert su2k_instance(k).conditions == {
             "nonabelian": k >= 2, "nondegenerate": True, "eight_divides_c_minus": False}
+
+    @pytest.mark.parametrize("instance,c", [
+        (fibonacci_instance(), 14 / 5), (ising_instance(), 1 / 2), (ds3_instance(), 0),
+        (toric_code_instance(), 0), (su2k_instance(1), 1), (su2k_instance(3), 9 / 5)])
+    def test_central_charge_from_the_gauss_sum(self, instance, c):
+        """sum_a d_a^2 theta_a = D exp(2 pi i c/8)."""
+        twists = {
+            "Fibonacci": [1, np.exp(4j * np.pi / 5)], "ToricCode": [1, 1, 1, -1],
+            "Ising": [1, -1, np.exp(1j * np.pi / 8)],
+            "DS3": [1, 1, 1, 1, -1, 1, np.exp(2j * np.pi / 3), np.exp(-2j * np.pi / 3)],
+            "SU(2)_1": [1, 1j], "SU(2)_3": np.exp(2j * np.pi * np.arange(4) * np.arange(2, 6) / 20)}
+        dims = {"Fibonacci": [1, (1 + np.sqrt(5)) / 2], "ToricCode": [1] * 4,
+                "Ising": [1, 1, np.sqrt(2)], "DS3": [1, 1, 2, 3, 3, 2, 2, 2],
+                "SU(2)_1": [1, 1], "SU(2)_3": list(su2k_quantum_dimensions(3))}[instance.name]
+        gauss = np.sum(np.square(dims) * np.array(twists[instance.name]))
+        assert instance.c_minus == pytest.approx(c)
+        assert gauss / np.sqrt(np.sum(np.square(dims))) == pytest.approx(np.exp(2j * np.pi * c / 8))
+
+    def test_ds3_modular_relation(self):
+        """(S T)^3 = S^2 for c = 0, which fixes the complex conjugations in S."""
+        w = np.exp(2j * np.pi / 3)
+        S, T = ds3_S_matrix(), np.diag([1, 1, 1, 1, -1, 1, w, w ** 2])
+        assert np.allclose(np.linalg.matrix_power(S @ T, 3), S @ S, atol=1e-12)
+
+    @pytest.mark.parametrize("c", [1, 2, 4, 12])
+    def test_only_multiples_of_eight_pass(self, c):
+        assert not horizon_category_conditions(su2k_S_matrix(1), c)["eight_divides_c_minus"]
+        assert horizon_category_conditions(su2k_S_matrix(1), 8 * c)["eight_divides_c_minus"]
 
     def test_degenerate_matrix_and_central_charge_eight(self):
         conditions = horizon_category_conditions(np.full((2, 2), 0.5), 8.0)
@@ -454,27 +479,11 @@ class TestLeanWitnesses:
         """Lean: `H_HorizonBoundaryCondition_implies_nonabelian_envelope`.
         Bundle consistency requires (i) ∃ d_a > 1 (non-abelian MTC, derived
         from `0 < log d_max`) and (ii) a monotone non-negative entropy
-        envelope. Cross-checked numerically via Fibonacci witness
-        (log d_max = log φ > 0) + abelian falsifier (log d_max = 0)."""
-        # Fibonacci satisfies F1+F3 and is non-abelian: log d_max = log φ > 0,
-        # so by the Lean theorem there exists a quantum dim > 1 (which is φ).
+        envelope. Cross-checked numerically for Fibonacci
+        (log d_max = log φ > 0) and the toric code (log d_max = 0)."""
         fib = fibonacci_instance()
         assert fib.log_d_max > 0
         assert mtc_area_law_kappa(fib.log_d_max) > 0
-        # Toric code is abelian: log d_max = 0, so no quantum dim exceeds 1.
-        # The bundle's areaLeading conjunct is then false, falsifying the bundle.
         toric = toric_code_instance()
         assert toric.log_d_max == 0
         assert mtc_area_law_kappa(toric.log_d_max) == 0
-
-
-class TestImmirziValues:
-    """Two counting prescriptions, two values of the Immirzi parameter."""
-
-    def test_immirzi_tuning_is_explicit(self):
-        """Two distinct γ values (DL ≠ Meissner) both 'tune' to 1/4."""
-        γ_DL = BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI"]
-        γ_M = BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_MEISSNER"]
-        assert γ_DL != γ_M
-        # Both yield 1/4 under their own counting (here, only γ_DL by construction)
-        assert bh_entropy_leading_coefficient(γ_DL) == pytest.approx(0.25)

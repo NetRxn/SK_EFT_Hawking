@@ -180,12 +180,13 @@ def log_count_minus_leading(S: np.ndarray, label: int, p: int) -> float:
 
 
 def su2_log_count_minus_leading(k: int, p: int) -> float:
-    """ln N - p ln 2 for p spin-1/2 punctures at level k.
+    """ln N - p ln d for p spin-1/2 punctures at level k, with d = 2 cos(pi/(k+2)) and p even.
 
     Lean: HorizonLevelGrowth.spinHalfCount_eq
     """
     theta = np.arange(1, k + 2) * np.pi / (k + 2)
-    return float(np.log(np.sum(2.0 / (k + 2) * np.sin(theta) ** 2 * np.cos(theta) ** p)))
+    ratio = np.cos(theta) / np.cos(theta[0])
+    return float(np.log(np.sum(2.0 / (k + 2) * np.sin(theta) ** 2 * ratio ** p)))
 
 
 def mtc_global_dim_squared(mtc_name: str) -> float:

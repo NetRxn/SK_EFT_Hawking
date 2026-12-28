@@ -251,7 +251,7 @@ FLRW follows as a symmetry reduction — once linearized EFE are proved, the Fri
 - Two figures: `fig_entropy_coefficient_vs_spectrum` (leading coefficient against the Immirzi parameter) and `fig_log_correction_signature` (exact counts: no logarithm in a fixed category, slope −3/2 when the level grows).
 - **Conditions on the horizon category** `H_HorizonBoundaryCondition`: positivity, a non-abelian category, an area law, monotonicity from a stated area on, and a non-degenerate S-matrix. Divisibility of c₋ by 8 is a separate requirement.
 - **Outcome-2 sub-corollary** specialized to SU(2)_k: Kaul-Majumdar closed form derived under `gaussianSaddleAsymptotic` axiom + Immirzi `γ_immirzi` tuning hypothesis.
-- **Three structural results.** (1) `kaul_majumdar_log_decomposition`: -3/2 = (-1/2 Gaussian saddle) + (-1 SU(2) singlet projection); (2) Immirzi γ as TUNING (Domagala-Lewandowski 0.2375 vs Meissner 0.2739 yield same -3/2); (3) Sen (1205.0971) finds +(212/45−3) ln a for 4D Schwarzschild, where the loop-gravity count gives −2 ln a in the same ensemble.
+- **Three structural results.** (1) `kaul_majumdar_log_decomposition`: -3/2 = (-1/2 Gaussian saddle) + (-1 SU(2) singlet projection); (2) the 1/4 is a choice of the Immirzi γ: 0.2375 for two states per puncture (Domagala-Lewandowski, Meissner; logarithm −1/2), 0.2741 for 2j+1 states (Mitra); (3) Sen (1205.0971) finds +(212/45−3) ln a for 4D Schwarzschild, where the loop-gravity count gives −2 ln a in the same ensemble.
 - **Named categories.** SU(2)_k with k ≥ 2 meets the conditions with the Kaul-Majumdar entropy (`su2k_kaulMajumdar_horizonBC`). In a fixed category the count has no logarithm. The toric code is abelian and has no area law.
 - 15 new bibkeys (KaulMajumdar2000, Kaul2012Review, DomagalaLewandowski2004, Meissner2004, EngleNouiPerez2010, Carlip2000HorizonCFT, Sen2013Schwarzschild, Solodukhin2011LivingRev, WalkerWang2012, BombelliKoulLeeSorkin1986, JacobsonInducedGravity1994, KitaevHonest2006, Mitra2014LogVanish, McGoughVerlinde2013, GovindarajanKaulSuneeta2001) — all `doi_verified: None`; awaiting WebFetch round.
 - Validate.py 22/22 PASS in 1006s.
@@ -539,7 +539,7 @@ remains:*
 
 **The 1/4 survives both A and B as a γ-tuning.** A makes the consistency conditions real; B
 derives the *form* from a genuine count — but the *coefficient* of A is still the Immirzi γ
-(Meissner value) chosen to land on 1/4. Only C touches the number itself, and only honestly as
+chosen to land on 1/4. Only C touches the number itself, and only honestly as
 a conditional.
 
 ---

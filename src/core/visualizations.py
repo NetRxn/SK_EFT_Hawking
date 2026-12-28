@@ -8566,54 +8566,59 @@ def fig_c_GW_vs_ligo_constraint():
     return fig
 
 
+def _horizon_axes(xtitle, ytitle, **xaxis):
+    """Axes of the two horizon figures, legible at the width of one journal column."""
+    line = dict(showline=True, linecolor="black", linewidth=1.5, ticks="outside", tickwidth=1.5,
+                ticklen=7, tickfont=dict(size=26), showgrid=False, zeroline=False)
+    return dict(xaxis=dict(title=dict(text=xtitle, font=dict(size=28)), **line, **xaxis),
+                yaxis=dict(title=dict(text=ytitle, font=dict(size=28)), **line),
+                title=None, width=800, height=600, margin=dict(l=105, r=20, t=20, b=95))
+
+
 def fig_entropy_coefficient_vs_spectrum():
     """Leading coefficient of the horizon entropy against the Immirzi parameter.
 
-    The two marked values solve different counting prescriptions, and each gives
-    1/4 in its own normalization. The curve uses the first one.
+    Two counts of the states of a puncture, each of which gives 1/4 at its own parameter.
 
     Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi
-    Source: Domagala-Lewandowski gr-qc/0407051; Meissner gr-qc/0407052
+    Source: Domagala-Lewandowski gr-qc/0407051; Meissner gr-qc/0407052; Mitra arXiv:1406.5524
     viz-ref: paper 26, Sec. "The 1/4"
     """
     import plotly.graph_objects as go
     from src.bh_entropy import leading_coefficient_vs_immirzi
 
-    gammas, kappas, anchors = leading_coefficient_vs_immirzi(0.1, 1.0, 300)
+    gammas, curves = leading_coefficient_vs_immirzi(0.1, 0.6, 300)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=gammas, y=kappas, mode="lines", showlegend=False,
-                             line=dict(color=COLORS["steel_blue"], width=3, simplify=False)))
     fig.add_hline(y=0.25, line=dict(color="black", width=1.5, dash="dot"))
-    fig.add_annotation(x=1.0, y=0.25, text="1/4", showarrow=False, xanchor="right",
-                       yanchor="bottom", font=dict(size=20))
-    for name, key, color, y, ax, ay in (
-            ("Domagala and Lewandowski", "DL", COLORS["amber"], 0.25, 60, -70),
-            ("Meissner", "Meissner", COLORS["steel_blue"],
-             0.25 * anchors["DL"] / anchors["Meissner"], 170, 12)):
-        fig.add_trace(go.Scatter(x=[anchors[key]], y=[y], mode="markers", showlegend=False,
-                                 marker=dict(size=13, color=color, line=dict(width=1.5, color="white"))))
-        fig.add_annotation(x=anchors[key], y=y, text=f"{name}<br>γ = {anchors[key]:.4f}",
-                           ax=ax, ay=ay, arrowhead=0, arrowwidth=1, arrowcolor="black",
-                           font=dict(size=20), align="left", xanchor="left")
-    apply_layout(fig,
-                 xaxis=dict(title=dict(text="Immirzi parameter γ", font=dict(size=22)),
-                            tickfont=dict(size=20), range=[0.08, 1.02]),
-                 yaxis=dict(title=dict(text="Entropy per A/G", font=dict(size=22)),
-                            tickfont=dict(size=20), range=[0, 0.62]),
-                 title=None, width=800, height=560, margin=dict(l=85, r=20, t=20, b=75))
+    fig.add_annotation(x=0.6, y=0.25, text="1/4", showarrow=False, xanchor="right",
+                       yanchor="bottom", font=dict(size=26, color="black"))
+    for key, color, label, y0, ax, ay in (
+            ("all_states", COLORS["amber"], "2j + 1 states", 0.25, 60, -95),
+            ("two_states", COLORS["steel_blue"], "2 states", 0.25, -30, 110)):
+        g0, y = curves[key]
+        fig.add_trace(go.Scatter(x=gammas, y=y, mode="lines", showlegend=False, name=label,
+                                 line=dict(color=color, width=4, simplify=False)))
+        fig.add_trace(go.Scatter(x=[g0], y=[y0], mode="markers", showlegend=False, name=label,
+                                 marker=dict(size=15, color=color, line=dict(width=2, color="white"))))
+        fig.add_annotation(x=g0, y=y0, text=f"{label}<br>γ = {g0:.4f}", ax=ax, ay=ay, arrowhead=0,
+                           arrowwidth=1.5, arrowcolor="black", align="left",
+                           xanchor="left" if ax > 0 else "center",
+                           font=dict(size=26, color="black"))
+    apply_layout(fig, **_horizon_axes("Immirzi parameter γ", "S / (A/G)", range=[0.09, 0.61]))
+    fig.update_yaxes(range=[0, 0.72])
     return fig
 
 
 def fig_log_correction_signature():
-    """Part of ln N that is not linear in the number of punctures p.
+    """ln N - p ln d for an even number p of equal punctures.
 
-    In one fixed category it tends to a constant, so there is no logarithm. For
-    SU(2) with a level equal to p it falls like -(3/2) ln p. At a fixed level it
-    follows the same line until p is of the order of the square of the level.
+    d is the quantum dimension of the puncture. In one fixed category the quantity tends to
+    a constant, so there is no logarithm. For SU(2) with a level equal to p it falls like
+    -(3/2) ln p.
 
     Lean: HorizonFixedLevelCount.log_levelCount_coefficients,
         HorizonLevelGrowth.log_spinHalfCount_iff
-    Source: Verlinde formula, evaluated exactly in floating point
+    Source: Verlinde formula, evaluated in floating point
     viz-ref: paper 26, Sec. "The logarithm needs a growing level"
     """
     import plotly.graph_objects as go
@@ -8621,36 +8626,28 @@ def fig_log_correction_signature():
                                 su2_log_count_minus_leading, su2k_S_matrix)
 
     p = np.unique(2 * np.round(np.logspace(np.log10(2), 4, 90)).astype(int))
-    fixed = [("Fibonacci", fibonacci_S_matrix(), 1, "dot"), ("Ising", su2k_S_matrix(2), 1, "dash"),
-             ("D(S₃)", ds3_S_matrix(), 3, "longdashdot")]
     grey, blue, amber = "#5B6470", COLORS["steel_blue"], COLORS["amber"]
-    ends = []
+    curves = [
+        ("Ising", grey, "dash", [log_count_minus_leading(su2k_S_matrix(2), 1, n) for n in p]),
+        ("Fibonacci", grey, "dot", [log_count_minus_leading(fibonacci_S_matrix(), 1, n) for n in p]),
+        ("D(S<sub>3</sub>)", grey, "longdashdot",
+         [log_count_minus_leading(ds3_S_matrix(), 3, n) for n in p]),
+        ("level 30", amber, "solid", [su2_log_count_minus_leading(30, n) for n in p]),
+        ("level p", blue, "solid", [su2_log_count_minus_leading(n, n) for n in p]),
+    ]
+    shift = {"Ising": 0.35, "Fibonacci": -0.45}
     fig = go.Figure()
-    for name, S, label, dash in fixed:
-        y = [log_count_minus_leading(S, label, n) for n in p]
+    for name, color, dash, y in curves:
         fig.add_trace(go.Scatter(x=p, y=y, mode="lines", showlegend=False, name=name,
-                                 line=dict(color=grey, width=2.5, dash=dash)))
-        ends.append((name, y[-1]))
-    for name, level, color, dash in (("SU(2), level 30", lambda n: 30, amber, "solid"),
-                                     ("SU(2), level p", lambda n: n, blue, "solid")):
-        y = [su2_log_count_minus_leading(level(n), n) - n * np.log(np.cos(np.pi / (level(n) + 2)))
-             for n in p]
-        fig.add_trace(go.Scatter(x=p, y=y, mode="lines", showlegend=False, name=name,
-                                 line=dict(color=color, width=3, dash=dash, simplify=False)))
-        ends.append((name, y[-1]))
-    shift = {"Ising": 0.25, "Fibonacci": -0.25}
-    for name, y in ends:
-        fig.add_annotation(x=np.log10(p[-1]) + 0.05, y=y + shift.get(name, 0), text=name, showarrow=False,
-                           xanchor="left", font=dict(size=20, color="black"))
-    fig.add_annotation(x=2.6, y=-1.5 * np.log(10 ** 2.6) + 0.5, text="slope −3/2",
-                       showarrow=False, xanchor="right", yanchor="top", font=dict(size=20))
-    apply_layout(fig,
-                 xaxis=dict(title=dict(text="Number of punctures p", font=dict(size=22)), type="log",
-                            tickvals=[10, 100, 1000, 10000], ticktext=["10", "10²", "10³", "10⁴"],
-                            tickfont=dict(size=20), range=[0.55, 5.5]),
-                 yaxis=dict(title=dict(text="ln N − p ln d", font=dict(size=22)),
-                            tickfont=dict(size=20)),
-                 title=None, width=800, height=560, margin=dict(l=85, r=20, t=20, b=75))
+                                 line=dict(color=color, width=4, dash=dash, simplify=False)))
+        fig.add_annotation(x=np.log10(p[-1]) + 0.05, y=y[-1] + shift.get(name, 0), text=name,
+                           showarrow=False, xanchor="left", font=dict(size=26, color="black"))
+    fig.add_annotation(x=2.6, y=-1.5 * np.log(10 ** 2.6) + 0.3, text="slope −3/2",
+                       showarrow=False, xanchor="right", yanchor="top",
+                       font=dict(size=26, color="black"))
+    apply_layout(fig, **_horizon_axes(
+        "Number of punctures p", "ln N − p ln d", type="log", tickvals=[10, 100, 1000, 10000],
+        ticktext=["10", "10<sup>2</sup>", "10<sup>3</sup>", "10<sup>4</sup>"], range=[0.55, 5.45]))
     return fig
 
 

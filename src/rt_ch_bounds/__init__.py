@@ -18,7 +18,7 @@ Out of scope (deferred per Phase 6c roadmap §A):
 
 Cross-references:
 - `lean/SKEFTHawking/BHEntropyMicroscopic.lean`: Kaul-Majumdar entropy
-  + Sen 4D non-universality witness.
+  and Sen's coefficient for 4D Schwarzschild.
 - `lean/SKEFTHawking/QECHolographyBridge.lean` (W4): shared MTC substrate.
 
 Primary references:

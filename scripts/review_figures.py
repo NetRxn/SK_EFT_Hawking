@@ -1334,25 +1334,28 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_entropy_coefficient_vs_spectrum",
         function="fig_entropy_coefficient_vs_spectrum",
         caption=(
-            "Entropy per A/G against the Immirzi parameter in the count of Domagala and "
-            "Lewandowski (gr-qc/0407051). Their value 0.2375 gives 1/4. Meissner's value "
-            "0.2739 (gr-qc/0407052) solves a different count, in which it gives 1/4, and lies "
-            "at 0.217 on this curve. Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi."
+            "Entropy per A/G against the Immirzi parameter for two counts of the states of a "
+            "puncture. With two states per puncture (Domagala and Lewandowski, gr-qc/0407051; "
+            "Meissner, gr-qc/0407052) the coefficient is 1/4 at 0.2375. With 2j+1 states for "
+            "spin j (Mitra, arXiv:1406.5524) it is 1/4 at 0.2741. "
+            "Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi."
         ),
-        needs_experiments=False, expected_traces=3,
-        expected_axes={"xaxis": "γ", "yaxis": "Entropy per A/G"},
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "γ", "yaxis": "S / (A/G)"},
         physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
         name="fig_log_correction_signature",
         function="fig_log_correction_signature",
         caption=(
-            "Part of ln N that is not linear in the number p of equal punctures, from the "
-            "Verlinde formula. In the Fibonacci, Ising and D(S₃) categories it tends to a "
-            "constant, so there is no logarithm. For spin-1/2 punctures of SU(2) with level p it "
-            "falls with slope −3/2 in ln p. At level 30 it leaves this line and becomes "
-            "constant. Lean: HorizonFixedLevelCount.log_levelCount_coefficients, "
-            "HorizonLevelGrowth.log_spinHalfCount_iff (both for SU(2))."
+            "ln N − p ln d for an even number p of equal punctures with quantum dimension d, from "
+            "the Verlinde formula. Grey: the σ object of the Ising category, the τ object of the "
+            "Fibonacci category and an object of dimension 3 in D(S₃). Colour: spin-1/2 "
+            "punctures of SU(2), d = 2cos(π/(k+2)), at level k = 30 and at k = p. In a fixed "
+            "category the curve tends to a constant, at level 30 beyond p ≈ 400. For k = p it "
+            "falls with slope −3/2 in ln p. Lean: "
+            "HorizonFixedLevelCount.log_levelCount_coefficients, "
+            "HorizonLevelGrowth.log_spinHalfCount_iff (both for spin 1/2)."
         ),
         needs_experiments=False, expected_traces=5,
         expected_axes={"xaxis": "Number of punctures p", "yaxis": "ln N − p ln d"},

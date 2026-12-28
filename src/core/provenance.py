@@ -3074,47 +3074,39 @@ PARAMETER_PROVENANCE = {
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
         'notes': 'Encoded in Lean as `BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi`.',
     },
-    'BH.IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI': {
+    'BH.IMMIRZI_GAMMA_TWO_STATES': {
         'value': 0.23753295796592,
         'unit': 'dimensionless',
         'tier': 'EXTRACTED',
-        'source': 'Domagala-Lewandowski, CQG 21, 5233 (2004), arXiv:gr-qc/0407051',
-        'detail': 'Immirzi parameter chosen so the Verlinde-counted leading coefficient '
-                  'equals 1/4. Distinct counting prescription from Meissner; same −3/2 '
-                  'log coefficient.',
-        'doi': '10.1088/0264-9381/21/22/014',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Standard LQG literature value; arXiv:1201.6102 Table 2.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Wave 3 ships both DL and Meissner γ; chooses Meissner as default.',
-    },
-    'BH.IMMIRZI_GAMMA_MEISSNER': {
-        'value': 0.27392803876474,
-        'unit': 'dimensionless',
-        'tier': 'EXTRACTED',
-        'source': 'Meissner, CQG 21, 5245 (2004), arXiv:gr-qc/0407052',
-        'detail': 'Immirzi parameter from Meissner counting prescription. Recent LQG '
-                  'literature default. Same −3/2 log coefficient as Domagala-Lewandowski.',
+        'source': 'Meissner, CQG 21, 5245 (2004), arXiv:gr-qc/0407052, Eqs. (7)-(11)',
+        'detail': 'Immirzi parameter at which the count of Domagala and Lewandowski, with two '
+                  'states per puncture, gives 1/4. They state the bounds ln 2/π and ln 3/π and '
+                  'refer to Meissner for the value. The logarithm of this count is −1/2 ln A '
+                  '(their Eq. (5)).',
         'doi': '10.1088/0264-9381/21/22/015',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Verified via arXiv:1201.6102 Table 2.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Default Wave 3 value.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in both papers and recomputed with '
+                              'formulas.immirzi_from_counting.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in fig_entropy_coefficient_vs_spectrum.',
     },
-    'BH.IMMIRZI_GAMMA_DEFAULT': {
-        'value': 0.27392803876474,
+    'BH.IMMIRZI_GAMMA_ALL_STATES': {
+        'value': 0.27406685823283,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
-        'source': 'Alias for BH.IMMIRZI_GAMMA_MEISSNER',
-        'detail': 'Default Immirzi γ used by Wave 3 numerics.',
-        'doi': '10.1088/0264-9381/21/22/015',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Convention alias.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Convention alias.',
+        'source': 'Mitra, Nucl. Phys. B Proc. Suppl. 251-252, 87 (2014), arXiv:1406.5524, '
+                  'Eqs. (21)-(23)',
+        'detail': 'Immirzi parameter at which a count of all 2j+1 states of a puncture of spin j '
+                  'gives 1/4. The paper prints 0.274. The digits are from '
+                  'formulas.immirzi_from_counting. Meissner remarks on the same count and '
+                  'prints 0.273985635, which does not solve the equation (residual 7e-4).',
+        'doi': '10.1016/j.nuclphysbps.2014.04.016',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in both papers and recomputed.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in fig_entropy_coefficient_vs_spectrum.',
     },
     'BH.LOG_CORRECTION_KAUL_MAJUMDAR_SU2K': {
         'value': -1.5,
@@ -3134,7 +3126,7 @@ PARAMETER_PROVENANCE = {
                               'gives same coefficient via independent Cardy-CFT route.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Encoded in Lean as `BHEntropyMicroscopic.kaulMajumdarLogCoefficient`.',
+        'notes': 'Lean: BHEntropyMicroscopic.kaul_majumdar_log_coefficient.',
     },
     'BH.LOG_CORRECTION_GAUSSIAN_SADDLE': {
         'value': -0.5,
@@ -3183,7 +3175,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Verified via deep-research return §4 Table.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'NOT used in core Wave 3 derivation; used as a falsifiability anchor.',
+        'notes': 'Compared with the loop-gravity count in bh_entropy.sen_disagreement_witness.',
     },
     'BH.FIBONACCI_PHI': {
         'value': 1.6180339887498948,
@@ -3197,7 +3189,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Fibonacci falsifier-instance check.',
+        'notes': 'Fibonacci category data.',
     },
     'BH.FIBONACCI_GLOBAL_DIM_SQ': {
         'value': 3.6180339887498949,
@@ -3211,7 +3203,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Fibonacci falsifier-instance check.',
+        'notes': 'Fibonacci category data.',
     },
     'BH.FIBONACCI_LOG_D_MAX': {
         'value': 0.4812118250596034,
@@ -3225,7 +3217,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Fibonacci falsifier-instance F2 check.',
+        'notes': 'Fibonacci category data.',
     },
     'BH.ISING_GLOBAL_DIM_SQ': {
         'value': 4.0,
@@ -3238,7 +3230,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Ising falsifier-instance check.',
+        'notes': 'Ising category data.',
     },
     'BH.ISING_D_SIGMA': {
         'value': 1.4142135623730951,
@@ -3251,7 +3243,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Ising falsifier-instance check.',
+        'notes': 'Ising category data.',
     },
     'BH.ISING_LOG_D_MAX': {
         'value': 0.34657359027997264,
@@ -3264,48 +3256,48 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Ising F2 check.',
+        'notes': 'Ising category data.',
     },
     'BH.ISING_EDGE_C_MOD8': {
         'value': 0.5,
         'unit': 'dimensionless (mod 8)',
         'tier': 'EXTRACTED',
         'source': 'Standard Ising MTC chiral central charge c_- = 1/2',
-        'detail': 'Boundary chiral central charge for the Ising MTC. Used in F5 '
-                  'anomaly-match falsifier.',
+        'detail': 'Boundary chiral central charge for the Ising MTC. It is not '
+                  'a multiple of 8.',
         'doi': None,
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Standard reference: Kitaev cond-mat/0506438.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in F5 anomaly-match falsifier.',
+        'notes': 'Ising category data.',
     },
     'BH.TORIC_CODE_GLOBAL_DIM_SQ': {
         'value': 4.0,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
         'source': 'D² = |G|² for D(Z₂); 4 anyons {1, e, m, ψ} all d_a = 1',
-        'detail': 'Toric code is abelian: all d_a = 1. log d_max = 0 ⇒ no area-law in '
-                  'the Kitaev counting ansatz. Used as a F2 (area-law) falsifier instance.',
+        'detail': 'Toric code is abelian: all d_a = 1. a fixed label '
+                  'contributes at most one state.',
         'doi': None,
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Standard.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Abelian-MTC F2 falsifier.',
+        'notes': 'Toric code data.',
     },
     'BH.TORIC_CODE_LOG_D_MAX': {
         'value': 0.0,
         'unit': 'dimensionless (log)',
         'tier': 'DERIVED',
         'source': 'log 1 = 0 (all anyons d_a = 1)',
-        'detail': 'Triggers F2 falsifier: abelian MTC cannot source non-trivial area law.',
+        'detail': 'The conditions on the horizon category require log d_max > 0.',
         'doi': None,
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Algebraic.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'F2 falsifier.',
+        'notes': 'Toric code data.',
     },
     'BH.DS3_GLOBAL_DIM_SQ': {
         'value': 36.0,
@@ -3318,7 +3310,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Verified in S3CenterAnyons.lean (proven, zero sorry).',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in S3 falsifier-instance check.',
+        'notes': 'D(S₃) category data.',
     },
     'BH.DS3_LOG_D_MAX': {
         'value': 1.0986122886681098,
@@ -3331,49 +3323,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Algebraic.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in D(S₃) F2 check.',
-    },
-    'BH.AREA_LAW_KAPPA_MIN_POSITIVE': {
-        'value': 1.0e-12,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Numerical positivity threshold for the F2 falsifier',
-        'detail': 'Below this κ value the area-law leading scaling is treated as '
-                  'numerically zero (F2 falsifier triggered).',
-        'doi': None,
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Convention; consistent with double-precision noise floor.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Convention.',
-    },
-    'BH.BH_ENTROPY_COEFFICIENT_MATCH_TOLERANCE': {
-        'value': 0.10,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Wave 3 correctness-push tolerance (Immirzi tuning O(1) ambiguity)',
-        'detail': '±10% on the leading coefficient absorbs the Domagala-Lewandowski vs '
-                  'Meissner γ ambiguity (γ ∈ [0.237, 0.274]).',
-        'doi': None,
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Set wide enough to cover the published γ range.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Used in Wave 3 coefficient cross-check tests.',
-    },
-    'BH.LOG_CORRECTION_MATCH_TOLERANCE': {
-        'value': 0.01,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Wave 3 correctness-push tolerance (structural coefficient)',
-        'detail': 'Tighter than the leading-coefficient tolerance because c_log is '
-                  'structural (½ Gaussian + 1 singlet projection) and not γ-dependent.',
-        'doi': None,
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Convention.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Used in Wave 3 log-correction cross-check tests.',
+        'notes': 'D(S₃) category data.',
     },
     'BH.HORIZON_AREA_LOG_LOWER': {
         'value': 10.0,
@@ -4409,8 +4359,9 @@ PAPER_DEPENDENCIES = {
                 'monotonicity from a stated area on, and a non-degenerate S-matrix',
             'SU(2)_k with the Kaul-Majumdar entropy meets the five conditions for k ≥ 2 (Lean: '
                 'su2k_kaulMajumdar_horizonBC). The toric code is abelian and does not',
-            'At a fixed level the count has no logarithm (Lean: log_levelCount_coefficients). '
-                'The −3/2 needs √n = O(k(n)) (Lean: log_spinHalfCount_iff)',
+            'Spin-1/2 punctures at a fixed level: no logarithm (Lean: '
+                'log_levelCount_coefficients). For a level k(n) and 2n punctures, −3/2 with a '
+                'bounded remainder holds iff √n = O(k(n)) (Lean: log_spinHalfCount_iff)',
             'Divisibility of c_- by 8 is a separate requirement. SU(2)_k, Fibonacci and Ising '
                 'do not meet it',
             'Bridge to Wave 1 G_N^emerg: the immirziTuning hypothesis discharges to '

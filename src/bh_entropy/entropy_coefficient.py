@@ -63,38 +63,26 @@ def kaul_majumdar_entropy_grid(
     return log_A, S
 
 
-def leading_coefficient_vs_immirzi(
-    gamma_lower: float = 0.05,
-    gamma_upper: float = 1.0,
-    n_points: int = 200,
-):
-    """Leading coefficient κ_leading(γ) = γ_DL/γ · 1/4 across the Immirzi range.
+def leading_coefficient_vs_immirzi(gamma_lower=0.05, gamma_upper=1.0, n_points=200):
+    """Leading coefficient S/(A/G_N) against the Immirzi parameter for two counts.
 
-    Demonstrates that κ_leading = 1/4 only at γ = γ_DL ≈ 0.2375 (Domagala-
-    Lewandowski) and γ = γ_M ≈ 0.2739 (Meissner) under their respective
-    counting prescriptions. The 1/4 prefactor is structurally a TUNING.
-
-    Parameters
-    ----------
-    gamma_lower, gamma_upper : float
-        Immirzi γ scan bounds.
-    n_points : int
-        Grid size.
+    'two_states' counts two states per puncture (Domagala, Lewandowski, Meissner), and
+    'all_states' counts 2j+1 states for spin j. Each reaches 1/4 at its own parameter.
 
     Returns
     -------
-    tuple of (np.ndarray, np.ndarray, dict)
-        (γ array, κ_leading(γ) array, anchors dict with γ_DL and γ_Meissner).
+    tuple of (np.ndarray, dict)
+        (gamma array, {name: (gamma at which the coefficient is 1/4, coefficient array)}).
     """
     gammas = np.linspace(gamma_lower, gamma_upper, n_points)
-    kappas = np.array(
-        [bh_entropy_leading_coefficient(g) for g in gammas]
-    )
-    anchors = {
-        "DL": BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI"],
-        "Meissner": BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_MEISSNER"],
+    counts = {
+        "two_states": BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_TWO_STATES"],
+        "all_states": BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_ALL_STATES"],
     }
-    return gammas, kappas, anchors
+    return gammas, {
+        name: (g0, np.array([bh_entropy_leading_coefficient(g, g0) for g in gammas]))
+        for name, g0 in counts.items()
+    }
 
 
 def log_correction_zoo() -> dict:

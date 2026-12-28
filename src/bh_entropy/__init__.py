@@ -5,9 +5,11 @@ Numerical companion to ``BHEntropyMicroscopic.lean``, ``HorizonModularWitness.le
 
 1. The count of SU(2) singlets gives S = A/(4 G_N) - (3/2) ln(A/(4 G_N)) + c_0.
    The 1/4 is fixed by the choice of the Immirzi parameter.
-2. In one fixed category the count has no logarithm. The -3/2 needs a level that
-   grows with the area, at least like its square root.
-3. An abelian category has no area law.
+2. In one fixed category the count has no logarithm. For spin-1/2 punctures the
+   -3/2 with a bounded remainder needs a level that grows at least like the
+   square root of the number of punctures.
+3. A fixed abelian label gives at most one state. The conditions on the horizon
+   category exclude abelian categories by definition.
 4. Sen's Euclidean calculation gives a logarithm of the opposite sign. Compare
    the two as coefficients of the same logarithm (`sen_disagreement_witness`).
 """

@@ -9049,43 +9049,47 @@ def bh_entropy_kaul_majumdar(area, G_N=None, c0=0.0):
     return leading - 1.5 * np.log(leading) + float(c0)
 
 
-def bh_entropy_leading_coefficient(gamma_immirzi=0.27392803876474):
-    """Leading 1/4 coefficient as a function of the Immirzi γ tuning.
+def immirzi_from_counting(states_per_spin):
+    """Immirzi parameter at which a count of punctures gives S = A/(4 G_N) + O(ln A).
 
-    In the Kaul-Majumdar derivation, the leading coefficient is
+    Solves sum_k g_k exp(-pi gamma sqrt(k(k+2))) = 1 over the spins k/2, k >= 1, where g_k
+    is the number of states that a puncture of spin k/2 contributes. Not formalized.
 
-        κ_leading(γ) = γ_DL / γ · (1/4)
+    Source: Meissner, gr-qc/0407052, Eqs. (7)-(11), for g_k = 2, which is also the count of
+        Domagala and Lewandowski, gr-qc/0407051; Mitra, arXiv:1406.5524, Eqs. (21)-(23),
+        for g_k = k + 1.
 
-    where γ_DL ≈ 0.2375 is the Domagala-Lewandowski reference. By
-    construction κ_leading(γ_DL) = 1/4 and κ_leading(γ_Meissner) = 1/4
-    when γ is set by demanding match to A/(4 G_N). The function exposes
-    the tuning explicitly: feeding any other γ produces a deviation
-    from 1/4 in proportion to γ_DL/γ.
+    Parameters
+    ----------
+    states_per_spin : callable
+        g_k as a function of an integer array k.
+    """
+    k = np.arange(1, 400)
+    weight, root = states_per_spin(k) * np.ones(len(k)), np.pi * np.sqrt(k * (k + 2.0))
+    lo, hi = 0.05, 2.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if np.sum(weight * np.exp(-mid * root)) > 1.0 else (lo, mid)
+    return float(0.5 * (lo + hi))
 
-    Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi (structure field).
-          The 1/4-tuning hypothesis is documented at the prose level (Wave 3
-          paper §4) but is NOT yet a Lean predicate — there is no
-          `IsHorizonBC.immirziTuned` discharge in the shipped module. The
-          structural anchor consumed by Wave 3 is
-          `kaul_majumdar_leading_matches_G_N_emerg`, which bundles
-          `LinearizedEFE.G_N_emerg_pos` with `kaulMajumdar_S_at_4GN`.
-    Aristotle: pending
-    Source: Kaul SIGMA 8, 005 (2012) Table 2; Domagala-Lewandowski
-            CQG 21, 5233-5244 (2004) gr-qc/0407051; Meissner CQG 21,
-            5245-5252 (2004) gr-qc/0407052.
+
+def bh_entropy_leading_coefficient(gamma_immirzi, gamma_count=0.23753295796592):
+    """Leading coefficient of S/(A/G_N) at a given Immirzi parameter: gamma_count/(4 gamma).
+
+    gamma_count is the value that a count of states requires for 1/4, see
+    ``immirzi_from_counting``. The 1/4 is a choice of gamma and not a result.
+
+    Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi (structure field)
+    Source: Meissner, gr-qc/0407052, Eq. (10)
 
     Parameters
     ----------
     gamma_immirzi : float
-        Immirzi parameter (default Meissner ≈ 0.2739).
-
-    Returns
-    -------
-    float
-        Leading coefficient κ_leading(γ).
+        Immirzi parameter.
+    gamma_count : float
+        Value of the count. The default is that of Domagala, Lewandowski and Meissner.
     """
-    GAMMA_DL = 0.23753295796592
-    return float(GAMMA_DL / float(gamma_immirzi)) * 0.25
+    return 0.25 * float(gamma_count) / float(gamma_immirzi)
 
 
 def log_correction_coefficient_su2k():
@@ -9117,16 +9121,20 @@ def log_correction_coefficient_su2k():
 def log_correction_coefficient_per_mtc(mtc_name):
     """Coefficient of ln(A) in the logarithm of a horizon state count.
 
-    For p equal punctures in one fixed modular category the Verlinde formula is
-    a finite sum of p-th powers, so ln N = p ln d + O(1) and the coefficient is 0.
-    The Kaul-Majumdar value -3/2 needs a level that grows with the area, at least
-    like its square root.
+    For p equal punctures in one fixed modular category the Verlinde formula is a
+    finite sum of p-th powers. The terms of largest modulus are periodic in p up to
+    the factor d^p, so ln N = p ln d + O(1) at every p with N > 0, and the
+    coefficient is 0. For spin-1/2 punctures of SU(2) at level k(p),
+    ln N = p ln 2 - (3/2) ln p + O(1) holds exactly when k grows at least like the
+    square root of p.
 
-    Lean: HorizonFixedLevelCount.log_levelCount_coefficients (SU(2)_k, spin 1/2,
-          fixed k), HorizonLevelGrowth.log_spinHalfCount_iff (growing k)
+    Lean: HorizonFixedLevelCount.log_levelCount_coefficients (SU(2) at fixed level,
+          spin 1/2, even p), HorizonLevelGrowth.log_spinHalfCount_iff (growing level,
+          spin 1/2, even p). The other categories are not formalized.
     Aristotle: manual
-    Source: Verlinde, Nucl. Phys. B 300, 360 (1988); Kaul-Majumdar,
-            arXiv:gr-qc/0002040
+    Source: Mitra, arXiv:1406.5524, Eqs. (85)-(86), for SU(2) with and without a
+            growing level; Kaul-Majumdar, arXiv:gr-qc/0002040; Verlinde, Nucl. Phys.
+            B 300, 360 (1988)
 
     Parameters
     ----------
@@ -9137,14 +9145,14 @@ def log_correction_coefficient_per_mtc(mtc_name):
     Returns
     -------
     dict
-        {'value': float, 'count': 'growing level' / 'fixed category' / 'no area law'}.
+        {'value': float, 'count': 'growing level' / 'fixed category' / 'one state'}.
     """
     table = {
         'SU2k': {'value': log_correction_coefficient_su2k(), 'count': 'growing level'},
         'Fibonacci': {'value': 0.0, 'count': 'fixed category'},
         'Ising': {'value': 0.0, 'count': 'fixed category'},
         'DS3': {'value': 0.0, 'count': 'fixed category'},
-        'ToricCode': {'value': 0.0, 'count': 'no area law'},
+        'ToricCode': {'value': 0.0, 'count': 'one state'},
     }
     if mtc_name not in table:
         raise KeyError(f"Unknown MTC: {mtc_name!r}; expected one of {list(table)}")
@@ -9181,8 +9189,8 @@ def mtc_area_law_kappa(log_d_max, prefactor=1.0):
     area coefficient for an MTC scales with the largest-quantum-dimension
     anyon as κ_C = c · log d_max for some O(1) constant c (model-dependent).
 
-    Abelian MTCs (toric code, D(Z_n), all d_a = 1) give κ_C = 0, so they have
-    no area law.
+    Abelian MTCs (toric code, D(Z_n), all d_a = 1) give κ_C = 0: a fixed
+    label contributes at most one state.
 
     Lean: BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition
     Aristotle: pending
