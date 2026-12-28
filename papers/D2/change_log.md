@@ -144,3 +144,11 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - Stage-13 redo required: no (no content changed — this records a dependency the
   draft already does not have)
 - Rationale: The rewritten draft cites no declaration that reaches these modules. The Ext section uses the graded minimal resolution instead of the A1 modules, and the text no longer uses the Schellekens list or the Niemeier lattices.
+
+## 2026-12-28: The enumeration theorems and the AI-use statement
+
+- The paragraph on the enumeration theorems uses their present names, says that the first is vacuous and
+  names the theorem that shows it, and states what the second assumes (#547).
+- The disclosure says that the prose was checked in separate AI review passes. No human review is recorded.
+- The apex list no longer names `sixteen_convergence_full`, which is the vacuous theorem, and it names the
+  second enumeration theorem as `sixteen_enumeration_given_two_dvd`.
