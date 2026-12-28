@@ -30,7 +30,7 @@
 - `RokhlinBridge.lean` (Phase 5b) — Rokhlin ↔ ℤ_16 convergence; instanton-related topological invariants.
 - `CenterSymmetryConfinement.lean` (Phase 6d.1) — confinement = ℤ_N 1-form center unbreaking; θ-vacuum dynamics couple naturally to center-symmetry sector.
 - `ChiralSSB_QCD.lean` (Phase 6d.2) — quark-condensate substrate channel (relevant for θ-rotation by chiral redefinition).
-- `InstantonZeroModes.lean` (Phase 5s) — instanton zero-mode counting infrastructure (4D index theorem bypass via Cl(4) decomposition).
+- `InstantonZeroModes.lean` (Phase 5s) — arithmetic of the Abelian instanton zero-mode count, which is an input from arXiv:2406.13738 (#605).
 
 **Thesis.** The SK-EFT substrate's ℤ_16 anomaly framework + the lattice ADW tetrad-channel structure together provide a natural setting for *deriving* (rather than postulating) why θ̄ is small. Three classical proposals exist in the literature:
 1. **Peccei-Quinn solution** (PQ symmetry → axion → dynamical relaxation to θ̄ = 0).
@@ -238,13 +238,13 @@ The SK-EFT substrate offers a possible *fourth* route: **θ̄ smallness from sub
 
 **Chiral suppression structural identity:** `chi_top_LS_strictly_below_WV` (full < quenched).
 
-**Multi-instanton zero modes:** `n_zero_modes_per_flavor (q : ℤ) := 2 |q|` Weyl. `zero_modes_phase5s_consistency` calls Phase 5s's `adw_vertex_fermion_count` (q=1, N_f=4 → 8 Weyl modes). `multi_instanton_vertex_legs` generalizes: q-instanton vertex has 2N_f|q| legs.
+**Multi-instanton zero modes:** `n_zero_modes_per_flavor (q : ℤ) := 2 |q|` Weyl. `zero_modes_phase5s_consistency` compares two integers, both 8. The Abelian case of Phase 5s has 2|qn| legs for each flavor and gives 8 only for |qn| = 1 (#605). `multi_instanton_vertex_legs` generalizes: q-instanton vertex has 2N_f|q| legs.
 
 **ρ_DE Zhitnitsky-form arithmetic:** `rho_DE_Zhitnitsky_eV4 = H₀ · Λ_QCD³ ≈ 1.2 × 10⁻⁸ eV⁴` — DIMENSIONALLY CONSISTENT (unlike schematic `χ_top/M_P²` which has dimension [energy]² not [energy]⁴, flagged in dossier §2.b.4). Cross-bridge to Phase 6c.1: `phase6c1_zhitnitsky_consistency` invokes `zhitnitsky_DE_at_lambda_qcd_within_3_orders`.
 
 **Original wave plan (now closed):**
 
-**Goal.** Derive the instanton spectrum on the lattice ADW substrate; cross-validate against Phase 5s `InstantonZeroModes.lean` zero-mode counting (which already proves 2|qn| = 4 zero modes per flavor for N_f=4, machine-checked via Cl(4) ≅ Cl(2) ⊗̂ Cl(2)). Wave 3 extends to: (a) instanton density spectrum (1-instanton, 2-instanton, ..., n-instanton sectors); (b) θ-vacuum susceptibility `χ_top = ⟨θ̄⟩/V`; (c) cross-bridge to Phase 6c.1 Zhitnitsky topological DE (Zhitnitsky uses `χ_top` as the load-bearing quantity).
+**Goal.** Derive the instanton spectrum on the lattice ADW substrate; cross-validate against Phase 5s `InstantonZeroModes.lean` zero-mode counting (arithmetic only, see #605). Wave 3 extends to: (a) instanton density spectrum (1-instanton, 2-instanton, ..., n-instanton sectors); (b) θ-vacuum susceptibility `χ_top = ⟨θ̄⟩/V`; (c) cross-bridge to Phase 6c.1 Zhitnitsky topological DE (Zhitnitsky uses `χ_top` as the load-bearing quantity).
 
 **Prerequisites:**
 - Phase 5s `InstantonZeroModes.lean` shipped.
@@ -260,7 +260,7 @@ The SK-EFT substrate offers a possible *fourth* route: **θ̄ smallness from sub
 1. `instanton_density_substrate_form` — `n_inst(ρ) = e^{−8π²/g²(ρ)} · f(ρ)` with substrate-channel correction `f(ρ)`.
 2. `topological_susceptibility_substrate` — `χ_top = ⟨Q²⟩/V` derived from substrate; falsifiable against lattice QCD `χ_top^lat ≈ (76 MeV)⁴`.
 3. `chi_top_consistent_with_zhitnitsky_DE` — cross-bridge: `χ_top` from Wave 3 substrate matches `χ_top` consumed by Phase 6c.1's Zhitnitsky absorption (`ρ ~ Λ_QCD⁶/M_P²`), validating the coupling.
-4. `instanton_zero_modes_consistent_with_phase5s` — cross-bridge: zero-mode count from Wave 3 matches Phase 5s `InstantonZeroModes.lean` 2|qn|=4 result.
+4. `instanton_zero_modes_consistent_with_phase5s` — cross-bridge: zero-mode count from Wave 3 compared with the Phase 5s arithmetic.
 
 **Strengthening checklist:**
 - (Quantitative): `χ_top^substrate ≈ (76 MeV)⁴` PDG-anchored.

@@ -195,7 +195,7 @@ Recently completed (Phase 5p, April 8 2026):
 - Gauge erasure: only U(1)_EM survives passage through a fluid layer. SU(2) and SU(3) produce domain walls, not Goldstone modes. Universal structural theorem, machine-proved. Implication: non-Abelian gauge forces cannot emerge from fluid dynamics but CAN originate from topological order (via the quantum group route in Chain 3).
 
 **What's open:**
-- Abelian instantons (Csaki et al. 2024) generate unsuppressed 8-fermion vertices for N_f=4 — a non-perturbative mechanism that could bridge the coupling deficit. **Zero-mode counting NOW MACHINE-CHECKED** (InstantonZeroModes.lean, 9 theorems): the 4D index theorem is entirely bypassed via separation of variables (Clifford Cl(4) ≅ Cl(2) ⊗̂ Cl(2)) + 2D angular counting (6×6 diagonal ℤ matrix) + polynomial space dimension. Result: 2|qn| = 4 zero modes per flavor → 16 total for N_f=4 → 8-fermion ADW vertex. Previously RED, now GREEN. The O(1) amplitude (Schwinger model exact) remains physics, but the combinatorial input is machine-checked.
+- Abelian instantons of a Dirac monopole and a vortex (Csáki et al., arXiv:2406.13738) could give a fermion vertex that perturbation theory does not. In the source each flavor has 2|qn| zero modes, and the vertex has 2|qn| legs for each flavor. Eight legs with N_f=4 therefore need |qn| = 1, and |qn| = 2 gives 16. The count is an input from the source. `InstantonZeroModes.lean` contains the arithmetic of the count and defines no Dirac operator (issue #605). The size of the vertex is not computed.
 - Volovik's vestigial gravity (metric without tetrad): no calculation shows yet that the phase exists. Mean-field theory for the tetrad alone has one transition. The lattice model studied so far cannot show tetrad order, and its invariant quantities show no sign of order (Paper 6, issue #474).
 - Fermi-point |N|=2 gauge emergence: formalized with explicit rigor tracking (theorem/heuristic/speculative per step). Theorem-level through step 2 only. SU(3) more speculative than SU(2) (proved). Could bypass the spin-connection gap but introduces its own unsolved chirality problem (vector coupling, not chiral).
 - The spin-connection gap (U(1) to SO(3,1)) has no known path. This is the true showstopper for the Wen-ADW route.
@@ -570,7 +570,7 @@ The project's axiom count is **0**. The last load-bearing axiom, `gapped_interfa
 
 **Layer 2 — Solid structural results with known gaps:**
 - Chirality-wall three-pillar analysis (gaps clearly identified, rigor-tracked)
-- ADW gap equation (solution exists, G_c proved, coupling deficit quantified, instanton zero-mode counting machine-checked)
+- ADW gap equation (solution exists, G_c proved, coupling deficit quantified, instanton zero-mode count taken from the source)
 - Fermi-point |N|=2 → SU(2) gauge emergence (rigor tracked: theorem/heuristic/speculative per step)
 - Paper provenance / readiness state machine (Phase 5v infrastructure; 11 gates, PG+AGE-backed knowledge graph)
 

@@ -890,8 +890,8 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 - Pretko, "Emergent gravity of fractons," arXiv:1702.07613, PRD 96 (2017)
 - Pretko, "Fracton-elasticity duality," PRB 98-2 (2018)
 - Adler et al., "Observation of fracton subdiffusion," Nature (2024)
-- Krishna, Bridgeman, Bartlett, "Gapped fracton phases at finite T: 3D no-go," arXiv:2407.09625 (2024)
-- Bidussi, Doshi, Hofman, Stremoukhov, "Fractons as dust," arXiv:2503.14496 (2025)
+- No paper was found for the entry "Gapped fracton phases at finite T: 3D no-go" (Krishna, Bridgeman, Bartlett). arXiv:2407.09625, given for it, is about path planning for a drone. The no-go result is Shen et al. (2022).
+- Liang, Melia, "Relativistic Fractons and their Dust," arXiv:2503.14496 (2025)
 - Oman et al., "The unexpected diversity of dwarf galaxy rotation curves," MNRAS 452 (2015) — core-cusp
 - ⚡**Drilldown:**
 - Kapustin, Spodyneiko, "Hohenberg-Mermin-Wagner-type theorems for systems with continuous symmetries and dipole symmetry," PRB 106, 245125 (2022) — dipole SSB allowed in d≥3
