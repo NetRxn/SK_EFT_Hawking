@@ -69,7 +69,7 @@ first-class predictive content rather than absences: GW170817
 confines the vestigial-second-sound graviton to a narrow interval of its
 susceptibility parameter; the
 Kaul--Majumdar $-3/2 \log A$ correction to the Bekenstein--Hawking entropy is derived with an
-$O(1/A)$ rate from an $\mathrm{SU}(2)$ state count, the limit of $\mathrm{SU}(2)_k$ in which the level grows with the area, and a separate condition on the horizon
+$O(1/A)$ rate from an $\mathrm{SU}(2)$ state count, the limit of $\mathrm{SU}(2)_k$ in which the level grows in proportion to the area, and a separate condition on the horizon
 excludes every abelian category; holographic and entropic dark energy is not preferred to
 $\Lambda$CDM in any published comparison that we collected, at a strength that
 depends on the horizon and on the supernova sample.
@@ -935,9 +935,10 @@ The substrate's Bekenstein--Hawking entropy ships in closed form as
   S \;=\; \frac{A}{4 G_N} \;-\; \frac{3}{2}\,\log\!\frac{A}{4 G_N} \;+\; O(1)\,,
 \end{equation}
 where the $-3/2 \log A$ logarithmic correction is the Kaul--Majumdar
-SU(2)$_k$ Chern--Simons coefficient~\cite{KaulMajumdar2000}, valid when the level $k$ grows with
-the area. At a fixed level the count of spin-$1/2$ punctures has no logarithm at large area. The
-$O(1)$ constant depends on the horizon category, which is not known. In four-dimensional
+SU(2)$_k$ Chern--Simons coefficient~\cite{KaulMajumdar2000}, valid when the level $k$ grows
+at least as fast as the square root of the area. At a fixed level the count of spin-$1/2$ punctures
+has no logarithm at large area. The logarithm and the $O(1)$ constant therefore both depend on the
+horizon theory, which is not known. In four-dimensional
 pure gravity Sen obtains $(212/45-3)\log a$ for the Schwarzschild
 rotation-singlet ensemble and compares it with $-2\log a$ after
 converting the loop-gravity result to the same variable and ensemble
@@ -950,7 +951,7 @@ positive area-law coefficient
 It also requires a chiral central charge $c_-$ that is a multiple of $8$. For $\mathrm{SU}(2)_k$ the
 central charge is $3k/(k+2)$, which lies between $0$ and $3$, so no level satisfies this
 requirement. The Fibonacci category, with $c_-=14/5$, fails it as well
-(\texttt{fibonacci\_chiral\_violates\_mod8}). The entropy count takes $\mathrm{SU}(2)_k$ as an input
+(\texttt{fibonacci\_chiral\_violates\_mod8}). The entropy count takes $\mathrm{SU}(2)_k$, with a level that grows in proportion to the area, as an input
 and does not use the boundary condition. Which category describes the horizon is open.
 
 \subsection{Cosmological constant: reproduced, not solved}
@@ -1071,8 +1072,9 @@ identifies them.
   partition function on $S^{2}\times S^{1}$ and $S^{3}$~\cite{ReshetikhinTuraev1991,Witten1989} are
   fixed by definition, and their invariance is not proved.
 \item \textbf{$\mathrm{SU}(2)_k$ and the Fibonacci category.} Fibonacci is the even part of
-  $\mathrm{SU}(2)_3$. The $\mathrm{SU}(2)$ Chern--Simons count of horizon states gives the
-  logarithmic correction to the black-hole entropy (D3 \S 5).
+  $\mathrm{SU}(2)_3$. The $\mathrm{SU}(2)_k$ Chern--Simons count of
+  horizon states gives the logarithmic correction to the black-hole entropy when $k$ grows in
+  proportion to the area, and gives none at fixed $k$ (D3 \S 5).
 \end{itemize}
 
 One result and one definition apply to any horizon category. Its topological entanglement entropy depends on the
