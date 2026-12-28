@@ -9,7 +9,7 @@ no work directly on the sensor. Referred to input power its density is `L ((1 - 
 
 * `harmonicBalance_load_inputReferred`, `load_inputReferred_sq`: the transfer of the load's voltage.
 * `resolution_variance_ge_with_load`: every linear unbiased filter has variance at least
-  `τ √((B + L) (A + B + L (1 - ℒ)²))`, and `resolution_with_load_attained`: some filter reaches it.
+  `τ √((B + L) (A + B + L (1 - ℒ)²))`, and `resolution_with_load_attained`: a non-causal filter reaches it.
 * `ETFModel.energy_resolution_floor_with_load`: the bound in terms of the sensor's parameters. This is the
   variance in Irwin and Hilton, *Transition-Edge Sensors* (2005), Eq. (99), for noise factor `ξ = 1`; they
   quote the full width at half maximum.
@@ -118,7 +118,7 @@ theorem resolution_variance_ge_with_load {A B L c τ : ℝ} {S : ℝ → ℝ} {H
   rw [show (B + L) * P = P ^ 2 * ((B + L) / P) by field_simp, Real.sqrt_mul (sq_nonneg P),
     Real.sqrt_sq hP.le, mul_comm]
 
-/-- **The limit with load noise is attained.** -/
+/-- **The limit with load noise is attained** by a non-causal filter. -/
 theorem resolution_with_load_attained {A B L c τ : ℝ} (hA : 0 ≤ A) (hB : 0 < B) (hL : 0 ≤ L) (hτ : 0 < τ) :
     ∃ H : ℝ → ℂ, Measurable H ∧ coloredSignal H (fun _ => 1) = 1 ∧
       IntegrableOn (fun f => ‖H f‖ ^ 2 *
