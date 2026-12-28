@@ -374,7 +374,7 @@ Nothing else belongs here.
 | `scripts/view_vestigial_mc.py` | Interactive viewer for vestigial MC results. |
 | `scripts/wave2_flip_provenance.py` | Phase 6i Wave 2 — bulk-flip human_verified_date for PARAMETER_PROVENANCE. |
 | `notebooks/D11_TopologicalBandTheory_Technical.ipynb` | D11 — Kernel-Verified Topological Band Theory & Metamaterial Substrate (Technical) — Companion to `papers/D11/paper_draft.tex`. |
-| `notebooks/D12_DetectorReadoutMetrology_Technical.ipynb` | D12 — Kernel-Verified Detector & Readout Metrology (Technical) — Companion to `papers/D12/paper_draft.tex`. |
+| `notebooks/D12_DetectorReadoutMetrology_Technical.ipynb` | D12: error floors of calorimetric qubit readout (technical notebook) — Companion to `papers/D12/paper_draft.tex`. The statements named below are proved in Lean 4. The Python values check `src/core/formulas.py` against closed forms and are not independent evidence. Whether an instrument satisfies the hypotheses is a question about the instrument; Section 2 of the paper lists them. |
 | `notebooks/Phase1_Stakeholder.ipynb` | Can We Hear a Black Hole Hiss? Measuring Friction in Artificial Hawking Radiation — *A stakeholder guide to the SK-EFT Hawking Paper* |
 | `notebooks/Phase1_Technical.ipynb` | Dissipative EFT Corrections to Analog Hawking Radiation in BEC Sonic Black Holes — **Authors:** John Roehm **Date:** March 2026 **Status:** Phase 1 COMPLETE — All 12 Lean proofs verified |
 | `notebooks/Phase2_Stakeholder.ipynb` | Does the Black Hole's Hiss Have a Melody? — *A stakeholder guide to Phase 2: when friction gives Hawking radiation a frequency-dependent twist* |

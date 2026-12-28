@@ -1,35 +1,15 @@
-"""Scalar specs for the D12 bundle (derived-numeral provenance).
+"""Scalar and table specs for the D12 bundle (derived-numeral provenance).
 
-D12 ships no tabular data. What it ships is a large surface of *derived
-numerals* quoted inline in the prose: the folklore-floor undershoot factor and
-its crossover, the Gaussian-tail fractions, and the whole thermal-link gradient
-factor convention argument of §3.2. Every one of them is a value of a
-`src/core/formulas.py` function evaluated at a stated operating point, and
-before this file existed not one of them was reachable from any freshness or
-provenance gate: `count_literals`, `numerical_literals`, `counts_fresh`,
-`tables_fresh` and `paper_provenance` all evaluated **green and vacuous** for
-D12 (Stage-13 rounds 8-12, finding 7.1, five consecutive reproductions).
-
-Each SCALARS entry renders to `papers/D12/tables/<id>.tex`, a one-line snippet
-the draft pulls in as `\\input{tables/<id>.tex}\\unskip`. A change to the
-backing formula therefore changes the typeset numeral, and `tables_fresh`
-regenerates on any `formulas.py` / `constants.py` / spec mtime bump. That is
-the guard round 7's `23`, round 8's `21.5` derivation and round 9's `0.4651`
-each needed and did not have.
-
-Regenerate after any change to formulas or to this spec:
+Every derived numeral quoted in `papers/D12/paper_draft.tex` is a value of a
+`src/core/formulas.py` function at a stated operating point. Each SCALARS entry
+renders to `papers/D12/tables/<id>.tex`, which the draft pulls in as
+`\\input{tables/<id>.tex}\\unskip`. Regenerate after any change to formulas,
+constants or this spec:
 
     uv run python scripts/render_paper_tables.py --paper D12
 
-⚠️ Every value line ends in a literal `%` so that TeX swallows the file's
-trailing newline; without it `\\input` injects a space before the following
-token. `\\unskip` at the call site is belt-and-braces for the same hazard.
-
-⚠️ Rationals that come from a Lean theorem *statement* (22/25, 3/25, the Mills
-fractions 1/2 and 4/5, the certified 148-fold and 1000-fold factors) are NOT
-here. They are exact constants of kernel-checked statements, not evaluations of
-a Python formula, and binding them to a Python re-derivation would assert a
-freshness relation that does not exist.
+Every value line ends in a literal `%` so that TeX swallows the file's trailing
+newline; `\\unskip` at the call site guards against the same space.
 """
 
 from __future__ import annotations
@@ -41,34 +21,26 @@ from scripts.paper_tables import Col
 from src.core.constants import (
     OPTICAL_TES_BATH_TEMPERATURE,
     OPTICAL_TES_DEVICES,
+    OPTICAL_TES_PHOTON_ENERGY,
+    OPTICAL_TES_SHUNT_RESISTANCE,
     WALTER2017_READOUT,
 )
 from src.core.formulas import (
     calorimeter_energy_variance_floor,
+    decayed_average_error,
+    energy_variance_floor_with_load,
     folklore_gap_exponent,
     folklore_miss_floor,
     gaussian_q,
-    gaussian_tail_birnbaum_lower,
-    gaussian_tail_mills_upper,
     link_factor_long_mean_free_path,
     phonon_psd_gradient_factor,
     poisson_avg_error_floor,
 )
 
-# ── Operating points quoted in the draft ────────────────────────────────────
-_NB_FIG1, _NA_FIG1 = 5.0, 10.0        # §2.2 false-strict witness
-_NB_BRIGHT, _NA_BRIGHT = 50.0, 60.0   # §2.2 fail-open witness, Fig. 1(C)
-_R_WORKED, _N_INDEX = 2.0, 4.0        # §3.2 worked gradient-factor point
-
 
 def _bisect(f: Callable[[float], float], lo: float, hi: float,
             tol: float = 1e-12) -> float:
-    """Plain bisection root-find; keeps this spec scipy-free.
-
-    `f(lo)` and `f(hi)` must straddle zero. Used for the two roots the draft
-    quotes that have no closed form: the fail-open crossover in `N_a`, and the
-    bolometer-to-bath ratio at which the PSD reduction is exactly 30 %.
-    """
+    """Root of `f` by bisection; `f(lo)` and `f(hi)` must straddle zero."""
     flo = f(lo)
     if flo == 0.0:
         return lo
@@ -90,200 +62,129 @@ def _fmt(x: float, places: int) -> str:
     return f'{x:.{places}f}%'
 
 
-# ── §2.2 the folklore floor ─────────────────────────────────────────────────
+# ── Decay before detection ──────────────────────────────────────────────────
 
-def _undershoot_exact() -> str:
-    """e^{N_b}: the factor by which the ideal unit-threshold counter undershoots
-    the folklore value, i.e. folklore / exp(-N_a) at the Fig. 1(A) point."""
-    return _fmt(folklore_miss_floor(_NA_FIG1, _NB_FIG1) / math.exp(-_NA_FIG1), 2)
-
-
-def _fail_open_crossover() -> str:
-    """N_a at which the exact exponent gap 2*sqrt(N_b)(sqrt(N_a)-sqrt(N_b))
-    reaches log 4, at the Fig. 1(B) baseline N_b = 50."""
-    root = _bisect(
-        lambda na: folklore_gap_exponent(na, _NB_BRIGHT) - math.log(4.0),
-        _NB_BRIGHT + 1e-9, 4.0 * _NB_BRIGHT)
-    return _fmt(root, 2)
-
-
-def _bright_ratio() -> str:
-    """True Le Cam floor / folklore value at (N_b, N_a) = (50, 60)."""
-    return _fmt(poisson_avg_error_floor(_NA_BRIGHT, _NB_BRIGHT)
-                / folklore_miss_floor(_NA_BRIGHT, _NB_BRIGHT), 2)
-
-
-# ── §2.3 / §4 the Gaussian tail ─────────────────────────────────────────────
-
-def _q_one() -> str:
-    return _fmt(gaussian_q(1.0), 5)
-
-
-def _birnbaum_fraction(z: float) -> str:
-    """Birnbaum-Feller lower bound as a percentage of the true Q(z)."""
-    return _fmt(100.0 * gaussian_tail_birnbaum_lower(z) / gaussian_q(z), 0)
-
-
-def _mills_vacuity_root() -> str:
-    """z below which the Mills upper bound phi(z)/z exceeds 1 and is vacuous."""
-    return _fmt(_bisect(lambda z: gaussian_tail_mills_upper(z) - 1.0, 0.05, 2.0), 2)
-
-
-def _relaxation_crossover(places: int) -> str:
-    """x = t/T_1 solving x/(2(1+x)) = Q(1), i.e. 2Q(1)/(1-2Q(1))."""
-    q = gaussian_q(1.0)
-    return _fmt(2.0 * q / (1.0 - 2.0 * q), places)
-
-
-# ── §3.2 the thermal-link gradient factor ───────────────────────────────────
-
-def _gamma() -> float:
-    return phonon_psd_gradient_factor(_R_WORKED, _N_INDEX)
-
-
-def _gamma_limit() -> float:
-    """lim_{r->inf} gamma = n/(2n+1)."""
-    return _N_INDEX / (2.0 * _N_INDEX + 1.0)
-
-
-def _r_at_psd_reduction(target: float) -> float:
-    return _bisect(
-        lambda r: (1.0 - phonon_psd_gradient_factor(r, _N_INDEX)) - target,
-        1.0 + 1e-9, 10.0)
-
+_Q1 = gaussian_q(1.0)
+_P_EQUAL = 2.0 * _Q1   # p / 2 = Q(1)
 
 SCALARS = {
-    # §2.2
-    'folklore_undershoot_exact': {
-        'description': 'D12 §2.2: exp(N_b) = the exact factor by which the ideal '
-                       'unit-threshold counter undershoots the folklore miss floor '
-                       'at (N_b, N_a) = (5, 10); the 148-fold Lean certificate is '
-                       'the rational bound below it.',
-        'value': _undershoot_exact,
+    'decay_equal_probability': {
+        'description': 'D12: decay probability p at which p/2 equals the detector error Q(1).',
+        'value': lambda: _fmt(_P_EQUAL, 3),
     },
-    'folklore_fail_open_crossover': {
-        'description': 'D12 §2.2 and Fig. 1(B): the N_a at which the folklore '
-                       'value crosses below the true Le Cam floor, at baseline '
-                       'N_b = 50 (solves the exponent gap = log 4).',
-        'value': _fail_open_crossover,
+    'decay_equal_time': {
+        'description': 'D12: t/T1 at which (1 - exp(-t/T1))/2 = Q(1).',
+        'value': lambda: _fmt(-math.log1p(-_P_EQUAL), 3),
     },
-    'folklore_bright_ratio': {
-        'description': 'D12 §2.2: true Le Cam floor / folklore value at '
-                       '(N_b, N_a) = (50, 60); the certified factor-1000 theorem '
-                       'is the rational bound below it.',
-        'value': _bright_ratio,
+    'decay_equal_error': {
+        'description': 'D12: average error p/2 + (1 - p) Q(1) at p = 2 Q(1).',
+        'value': lambda: _fmt(decayed_average_error(_P_EQUAL, _Q1), 3),
     },
-    # §2.3 / §4
-    'gaussian_q_one': {
-        'description': 'D12 §4: Q(1), the true upper standard-normal tail against '
-                       'which the rational enclosure Q(1) >= 3/25 is calibrated.',
-        'value': _q_one,
+    'decay_equal_max': {
+        'description': 'D12: the larger of p/2 and Q(1) at p = 2 Q(1).',
+        'value': lambda: _fmt(max(0.5 * _P_EQUAL, _Q1), 3),
     },
-    'birnbaum_fraction_z1': {
-        'description': 'D12 §4: Birnbaum-Feller lower bound as a percentage of '
-                       'Q(1).',
-        'value': lambda: _birnbaum_fraction(1.0),
+    'walter_average_error': {
+        'description': 'D12: average error (1 - F)/2 of the readout of Walter et al., in units of 1e-3.',
+        'value': lambda: _fmt(1e3 * (1.0 - WALTER2017_READOUT['fidelity']) / 2.0, 1),
     },
-    'birnbaum_fraction_z2': {
-        'description': 'D12 §4: Birnbaum-Feller lower bound as a percentage of '
-                       'Q(2); the bound loosens as z falls.',
-        'value': lambda: _birnbaum_fraction(2.0),
-    },
-    'mills_vacuity_root': {
-        'description': 'D12 Fig. 2 caption: the z below which the Mills upper '
-                       'bound phi(z)/z exceeds 1 and is therefore vacuous.',
-        'value': _mills_vacuity_root,
-    },
-    'relaxation_crossover': {
-        'description': 'D12 §4: t/T_1 above which the discarded relaxation term '
-                       'exceeds the detection term, to four places.',
-        'value': lambda: _relaxation_crossover(4),
-    },
-    'relaxation_crossover_exact': {
-        'description': 'D12: x = t/T_1 at which (1 - exp(-x))/2 = Q(1), the crossover '
-                       'of the relaxation floor in its exponential form.',
-        'value': lambda: _fmt(-math.log(1.0 - 2.0 * gaussian_q(1.0)), 3),
-    },
-    'relaxation_crossover_precise': {
-        'description': 'D12 §4: the same crossover x = 2Q(1)/(1-2Q(1)) to five '
-                       'places.',
-        'value': lambda: _relaxation_crossover(5),
-    },
-    # §3.2
-    'gamma_worked': {
-        'description': 'D12 §3.2: gamma(r = 2, n = 4), the worked value of the '
-                       'thermal-link gradient factor, below the commonly quoted '
-                       'F_link band [1/2, 1].',
-        'value': lambda: _fmt(_gamma(), 4),
-    },
-    'gamma_psd_reduction_pct': {
-        'description': 'D12 §3.2: 1 - gamma(2, 4) as a percentage, the PSD-domain '
-                       'reading of the reduction (rounded to the point).',
-        'value': lambda: _fmt(100.0 * (1.0 - _gamma()), 0),
-    },
-    'gamma_amp_reduction_pct': {
-        'description': 'D12 §3.2: 1 - sqrt(gamma(2, 4)) as a percentage, the '
-                       'amplitude-domain reading (rounded to the point).',
-        'value': lambda: _fmt(100.0 * (1.0 - math.sqrt(_gamma())), 0),
-    },
-    'gamma_psd_reduction_pct_exact': {
-        'description': 'D12 §3.2: the PSD reading to one decimal, one half of the '
-                       'convention gap.',
-        'value': lambda: _fmt(100.0 * (1.0 - _gamma()), 1),
-    },
-    'gamma_amp_reduction_pct_exact': {
-        'description': 'D12 §3.2: the amplitude reading to one decimal, the other '
-                       'half of the convention gap.',
-        'value': lambda: _fmt(100.0 * (1.0 - math.sqrt(_gamma())), 1),
-    },
-    'gamma_convention_gap_points': {
-        'description': 'D12 §3.2: the gap in percentage points between the PSD and '
-                       'amplitude readings at the worked point. This is the numeral '
-                       'PARAMETER_PROVENANCE[MATHER_1982_GRADIENT_REDUCTION] pins '
-                       'the convention ambiguity on.',
-        'value': lambda: _fmt(100.0 * (math.sqrt(_gamma()) - _gamma()), 1),
-    },
-    'gamma_sup_psd_reduction_pct': {
-        'description': 'D12 §3.2: the supremum PSD reduction 1 - n/(2n+1) at n = 4, '
-                       'approached as r -> infinity and never attained.',
-        'value': lambda: _fmt(100.0 * (1.0 - _gamma_limit()), 0),
-    },
-    'gamma_sup_amp_reduction_pct': {
-        'description': 'D12 §3.2: the supremum amplitude reduction '
-                       '1 - sqrt(n/(2n+1)) at n = 4.',
-        'value': lambda: _fmt(100.0 * (1.0 - math.sqrt(_gamma_limit())), 0),
-    },
-    'gamma_limit_decimal': {
-        'description': 'D12 §3.2: n/(2n+1) = 4/9 at n = 4 as a decimal, the limit '
-                       'gamma decreases to, which is not 1/2.',
-        'value': lambda: _fmt(_gamma_limit(), 3),
-    },
-    'gamma_r_at_30pct': {
-        'description': 'D12 §3.2: the bolometer-to-bath ratio r at which the PSD '
-                       'reduction is exactly 30 %, the figure Mather quotes.',
-        'value': lambda: _fmt(_r_at_psd_reduction(0.30), 5),
-    },
-    'gamma_psd_reduction_at_r119_pct': {
-        'description': 'D12 §3.2: the PSD reduction at r = 1.19, showing a value '
-                       'near 30 % is attained and so the available range settles '
-                       'the convention neither way.',
-        'value': lambda: _fmt(100.0 * (1.0 - phonon_psd_gradient_factor(1.19, _N_INDEX)), 2),
+    'walter_relaxation_floor': {
+        'description': 'D12: (1 - exp(-t/T1))/2 with t set to the integration time, in units of 1e-3.',
+        'value': lambda: _fmt(-0.5e3 * math.expm1(
+            -WALTER2017_READOUT['t_integration'] / WALTER2017_READOUT['T1']), 1),
     },
 }
 
+
+def _composite_rows() -> list[dict[str, str]]:
+    rows = []
+    for z in (1.0, 2.0, 3.0):
+        q = gaussian_q(z)
+        for p in (0.01, 0.1, 0.3):
+            rows.append({
+                'z': f'{z:.0f}', 'p': f'{p:.2f}', 'det': f'{q:.4f}',
+                'err': f'{decayed_average_error(p, q):.4f}',
+                'max': f'{max(0.5 * p, q):.4f}',
+            })
+    return rows
+
+
+# ── Photon counting ─────────────────────────────────────────────────────────
+
+_NB_BRIGHT, _NA_BRIGHT = 50.0, 60.0
+
+
+def _ook(n_a: float, n_b: float) -> float:
+    """exp(-(N_a - N_b)) / 2: average error of the click counter at N_b = 0."""
+    return 0.5 * folklore_miss_floor(n_a, n_b)
+
+
+SCALARS['vacuum_form_crossover'] = {
+    'description': 'D12: N_a at which exp(-(N_a - N_b))/2 falls below the proved average-error '
+                   'floor, at N_b = 50 (the exponent gap equals log 2).',
+    'value': lambda: _fmt(_bisect(
+        lambda na: folklore_gap_exponent(na, _NB_BRIGHT) - math.log(2.0),
+        _NB_BRIGHT + 1e-9, 4.0 * _NB_BRIGHT), 2),
+}
+SCALARS['vacuum_form_ratio'] = {
+    'description': 'D12: proved average-error floor over exp(-(N_a - N_b))/2 at (N_b, N_a) = (50, 60).',
+    'value': lambda: _fmt(poisson_avg_error_floor(_NA_BRIGHT, _NB_BRIGHT)
+                          / _ook(_NA_BRIGHT, _NB_BRIGHT), 0),
+}
+
+# ── Thermal-link factor for a diffusive link ────────────────────────────────
+
+_R_WORKED, _N_INDEX = 2.0, 4.0
+
+SCALARS['gamma_worked'] = {
+    'description': 'D12: diffusive-link factor gamma(r = 2, n = 4).',
+    'value': lambda: _fmt(phonon_psd_gradient_factor(_R_WORKED, _N_INDEX), 2),
+}
+SCALARS['gamma_limit_decimal'] = {
+    'description': 'D12: n/(2n+1) at n = 4, the limit of the diffusive-link factor as r grows.',
+    'value': lambda: _fmt(_N_INDEX / (2.0 * _N_INDEX + 1.0), 2),
+}
 
 # ── Energy resolution of published optical sensors ──────────────────────────
 
 _K_B = 1.380649e-23          # J/K, exact in the SI
 _E_CHARGE = 1.602176634e-19  # C, exact in the SI
+_FWHM = 2.0 * math.sqrt(2.0 * math.log(2.0))
 
 
-def _fwhm_mev(device: dict, xi: float) -> float:
-    gamma = link_factor_long_mean_free_path(
-        device['T'] / OPTICAL_TES_BATH_TEMPERATURE, device['n'])
+def _link(d: dict) -> float:
+    return link_factor_long_mean_free_path(d['T'] / OPTICAL_TES_BATH_TEMPERATURE, d['n'])
+
+
+def _sigma_mev(d: dict, xi: float) -> float:
     var = calorimeter_energy_variance_floor(
-        _K_B, device['T'], device['C'], gamma, device['alpha'], device['loop_gain'], xi)
-    return 2.0 * math.sqrt(2.0 * math.log(2.0) * var) / _E_CHARGE * 1e3
+        _K_B, d['T'], d['C'], _link(d), d['alpha'], d['loop_gain'], xi)
+    return math.sqrt(var) / _E_CHARGE * 1e3
+
+
+def _fwhm_mev(d: dict, xi: float) -> float:
+    return _FWHM * _sigma_mev(d, xi)
+
+
+def _load_width_ratio(d: dict) -> float:
+    """Width with the Johnson noise of the shunt over the width without it, at
+    xi = 1 and with the shunt at the bath temperature. The conductance G cancels."""
+    johnson = 1.0 / (d['alpha'] * d['loop_gain'])
+    load = johnson * (OPTICAL_TES_BATH_TEMPERATURE * OPTICAL_TES_SHUNT_RESISTANCE
+                      / (d['T'] * d['R_normal'] * d['bias_fraction']))
+    args = (_link(d), johnson)
+    return math.sqrt(energy_variance_floor_with_load(*args, load, d['loop_gain'], 1.0)
+                     / energy_variance_floor_with_load(*args, 0.0, d['loop_gain'], 1.0))
+
+
+def _saturation_ev(d: dict) -> float:
+    """C T (1 + beta) / alpha in eV, the energy scale of the linear regime."""
+    return d['C'] * d['T'] * (1.0 + d['beta']) / d['alpha'] / _E_CHARGE
+
+
+def _energy_for_error(d: dict, error: float) -> float:
+    """Least deposited energy in meV for which Q(E / (2 sigma_E)) <= error."""
+    return 2.0 * _sigma_mev(d, 1.0) * _bisect(lambda z: gaussian_q(z) - error, 0.0, 10.0)
 
 
 def _resolution_rows() -> list[dict[str, str]]:
@@ -294,6 +195,18 @@ def _resolution_rows() -> list[dict[str, str]]:
         'model': f"{d['fwhm_device_model']:.0f}",
         'noise': f"{d['fwhm_from_noise']:.0f}",
         'measured': f"{d['fwhm_measured']:.0f}",
+    } for name, d in OPTICAL_TES_DEVICES.items()]
+
+
+def _regime_rows() -> list[dict[str, str]]:
+    return [{
+        'device': name.removeprefix('TES_'),
+        'sigma': f"{_sigma_mev(d, 1.0):.1f}",
+        'e2': f"{_energy_for_error(d, 1e-2):.0f}",
+        'e4': f"{_energy_for_error(d, 1e-4):.0f}",
+        'load': f"{100.0 * (_load_width_ratio(d) - 1.0):.2f}",
+        'esat': f"{_saturation_ev(d):.2f}",
+        'fraction': f"{OPTICAL_TES_PHOTON_ENERGY / _saturation_ev(d):.2f}",
     } for name, d in OPTICAL_TES_DEVICES.items()]
 
 
@@ -311,19 +224,18 @@ for _name in OPTICAL_TES_DEVICES:
             'value': lambda n=_name, b=_beta: _ratio(n, b),
         }
 
-# ── Relaxation floor against a published readout ────────────────────────────
-
-SCALARS['walter_average_error'] = {
-    'description': 'D12: average error (1 - F)/2 of the readout of Walter et al., in units of 1e-3.',
-    'value': lambda: _fmt(1e3 * (1.0 - WALTER2017_READOUT['fidelity']) / 2.0, 1),
-}
-SCALARS['walter_relaxation_floor'] = {
-    'description': 'D12: (1 - exp(-t/T1))/2 with t set to the integration time, in units of 1e-3.',
-    'value': lambda: _fmt(-0.5e3 * math.expm1(
-        -WALTER2017_READOUT['t_integration'] / WALTER2017_READOUT['T1']), 1),
-}
-
 TABLES = {
+    'decay_and_noise': {
+        'description': 'D12: average error with decay before detection, against the larger single term',
+        'columns': [
+            Col('z', r'$E/2\sigma_E$', align='r'),
+            Col('p', '$p$', align='r'),
+            Col('det', r'$P_{\rm det}$', align='r'),
+            Col('err', r'$P_e$', align='r'),
+            Col('max', r'$\max(p/2,P_{\rm det})$', align='r'),
+        ],
+        'rows': _composite_rows,
+    },
     'energy_resolution': {
         'description': 'D12: energy-resolution limit against published optical sensors',
         'columns': [
@@ -335,5 +247,18 @@ TABLES = {
             Col('measured', 'Pulses', align='r'),
         ],
         'rows': _resolution_rows,
+    },
+    'sensor_regime': {
+        'description': 'D12: decision energies, load contribution and linear range of the same sensors',
+        'columns': [
+            Col('device', 'Sensor', align='l'),
+            Col('sigma', r'$\sigma_E$ (meV)', align='r'),
+            Col('e2', r'$E_{0.01}$ (meV)', align='r'),
+            Col('e4', r'$E_{0.0001}$ (meV)', align='r'),
+            Col('load', r'Load (\%)', align='r'),
+            Col('esat', r'$E_{\rm sat}$ (eV)', align='r'),
+            Col('fraction', r'$0.8\,\mathrm{eV}/E_{\rm sat}$', align='r'),
+        ],
+        'rows': _regime_rows,
     },
 }

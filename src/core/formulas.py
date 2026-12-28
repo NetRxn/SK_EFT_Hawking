@@ -12202,14 +12202,54 @@ def calorimeter_energy_variance_floor(
 
     with A = 4 gamma k_B T^2 G, B = xi * 4 k_B T P_J / L^2, P_J = L G T / alpha and
     tau = C / G. alpha and the loop gain are taken at constant current; xi is the
-    Johnson-noise factor (1 for beta = 0, 1 + 2 beta in the linear approximation).
+    Johnson-noise factor: 1 in the linear approximation of Irwin and Hilton (2005),
+    1 + 2 beta in their quadratic approximation.
 
     Lean: resolution_variance_ge, resolution_variance_attained
           (Detection/ColoredMatchedFilter.lean),
-          energy_resolution_floor (Electrothermal/EnergyResolution.lean)
+          energy_resolution_floor (Electrothermal/EnergyResolution.lean),
+          resolution_closed_form (Detection/TwoStepReadout.lean; xi = 1)
     """
     x = xi / (alpha * loop_gain)
     return 4.0 * k_B * temperature ** 2 * heat_capacity * float(np.sqrt(x * (gamma + x)))
+
+
+def energy_variance_floor_with_load(
+    link_psd: float, johnson_psd: float, load_psd: float,
+    loop_gain: float, time_constant: float,
+) -> float:
+    """
+    Least variance of an unbiased linear estimate of an instantaneous energy
+    deposit with the noise of a series load resistance:
+
+        tau sqrt((B + L) (A + B + L (1 - loop_gain)^2))
+
+    for the input-referred noise density
+    A + B (1 + (omega tau)^2) + L ((1 - loop_gain)^2 + (omega tau)^2).
+
+    Source: Irwin and Hilton (2005), Eq. (99), as a variance and at zero current
+    sensitivity.
+    Lean: resolution_variance_ge_with_load, resolution_with_load_attained,
+          energy_resolution_floor_with_load (Electrothermal/LoadResolution.lean)
+    """
+    return time_constant * float(np.sqrt(
+        (johnson_psd + load_psd)
+        * (link_psd + johnson_psd + load_psd * (1.0 - loop_gain) ** 2)))
+
+
+def decayed_average_error(decay_probability: float, detector_error: float) -> float:
+    """
+    Average assignment error, at equal priors, of a readout whose excited state
+    decays with probability p before the detector records anything:
+
+        P_e = p / 2 + (1 - p) P_det
+
+    P_det is the average error of the same detector without decay.
+
+    Lean: avgError_decayedLaw, avgError_decayedMiss, max_le_decayed_error
+          (Detection/TwoStepReadout.lean)
+    """
+    return 0.5 * decay_probability + (1.0 - decay_probability) * detector_error
 
 
 def johnson_nep_correction_factor(loop_gain: float) -> float:

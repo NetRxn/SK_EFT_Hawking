@@ -170,7 +170,8 @@ def check_bundle_figure_integrity() -> CheckResult:
         "D12": [("d12_fig1_poisson_floor_vs_folklore", "fig_d12_poisson_floor_vs_folklore"),
                 ("d12_fig2_enbw_matched_filter", "fig_d12_enbw_matched_filter"),
                 ("d12_fig3_etf_stability", "fig_d12_etf_stability"),
-                ("d12_fig4_energy_resolution", "fig_d12_energy_resolution")],
+                ("d12_fig4_energy_resolution", "fig_d12_energy_resolution"),
+                ("d12_fig5_decay_and_noise", "fig_d12_decay_and_noise")],
     }
 
     from PIL import Image

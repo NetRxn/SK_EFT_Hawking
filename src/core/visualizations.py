@@ -13703,15 +13703,16 @@ def _d12_layout(fig, title, height=560, width=1080, legend_y=-0.30, bottom=170):
 
 
 def fig_d12_poisson_floor_vs_folklore() -> go.Figure:
-    """D12 (photon counting): where exp(-(N_a - N_b)) stands against proved bounds.
+    """D12 (photon counting): the vacuum-baseline exponential against proved bounds.
 
     (A) Miss probability against false-alarm probability at (N_b, N_a) = (5, 10):
     the optimal randomized threshold rule, the two proved floors, and the
     unit-threshold counter, which lies on the floor (1 - alpha) exp(-(N_a - N_b))
     and below exp(-(N_a - N_b)).
 
-    (B) Average error at N_b = 50: beyond the crossover the exponential lies below
-    the proved average-error floor, so it is not the binding bound there."""
+    (B) Average error at N_b = 50: beyond the crossover exp(-(N_a - N_b))/2, the
+    average error of the click counter at N_b = 0, lies below the proved
+    average-error floor."""
     from scipy.stats import poisson
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
@@ -13740,7 +13741,7 @@ def fig_d12_poisson_floor_vs_folklore() -> go.Figure:
     fig.add_trace(go.Scatter(
         x=[0.0, 1.0], y=[F.folklore_miss_floor(na, nb)] * 2, mode="lines",
         line=dict(color=amber, width=2.5, dash="longdash"),
-        name="(A, B) exp[−(N<sub>a</sub>−N<sub>b</sub>)]"), row=1, col=1)
+        name="(A) exp[−(N<sub>a</sub>−N<sub>b</sub>)]"), row=1, col=1)
     a_unit = 1.0 - float(np.exp(-nb))
     fig.add_trace(go.Scatter(
         x=[a_unit], y=[F.poisson_dark_baseline_miss_optimum(na)], mode="markers",
@@ -13754,9 +13755,9 @@ def fig_d12_poisson_floor_vs_folklore() -> go.Figure:
     nb = 50.0
     n_a = np.linspace(50.0, 75.0, 500)
     floor = np.array([F.poisson_avg_error_floor(x, nb) for x in n_a])
-    expo = np.array([F.folklore_miss_floor(x, nb) for x in n_a])
-    # analytic crossover: gap exponent equals log 4
-    xover = float(((np.log(4.0) / (2.0 * np.sqrt(nb))) + np.sqrt(nb)) ** 2)
+    expo = np.array([0.5 * F.folklore_miss_floor(x, nb) for x in n_a])
+    # analytic crossover: gap exponent equals log 2
+    xover = float(((np.log(2.0) / (2.0 * np.sqrt(nb))) + np.sqrt(nb)) ** 2)
     m = n_a >= xover
     fig.add_trace(go.Scatter(
         x=np.concatenate([n_a[m], n_a[m][::-1]]),
@@ -13768,8 +13769,8 @@ def fig_d12_poisson_floor_vs_folklore() -> go.Figure:
         x=n_a, y=floor, mode="lines", line=dict(color=blue, width=3, dash="dashdot"),
         name="(B) floor ¼ exp[−(√N<sub>a</sub>−√N<sub>b</sub>)²]"), row=1, col=2)
     fig.add_trace(go.Scatter(
-        x=n_a, y=expo, mode="lines", line=dict(color=amber, width=2.5, dash="longdash"),
-        showlegend=False), row=1, col=2)
+        x=n_a, y=expo, mode="lines", line=dict(color=amber, width=2.5, dash="dot"),
+        name="(B) ½ exp[−(N<sub>a</sub>−N<sub>b</sub>)]"), row=1, col=2)
     fig.add_vline(x=xover, line=dict(color=carmine, width=1.5, dash="dot"),
                   annotation_text=f"crossover {xover:.2f}",
                   annotation_position="bottom right", row=1, col=2)
@@ -13923,6 +13924,38 @@ def fig_d12_etf_stability() -> go.Figure:
 # ============================================================
 # D11 — Topological band theory & metamaterials (6CA/6CB/6CD/6CE/6ED)
 # ============================================================
+
+
+def fig_d12_decay_and_noise() -> go.Figure:
+    """D12 (composite): average error p/2 + (1 - p) Q(z) against t/T1, with
+    p = 1 - exp(-t/T1), for three ratios z = E / (2 sigma_E). The thin dashed
+    curves are the larger of p/2 and Q(z) alone. The marked point is z = 1 with
+    p/2 = Q(1)."""
+    from src.core import formulas as F
+    colors = (COLORS["carmine"], COLORS["amber"], COLORS["steel_blue"])
+    x = np.linspace(0.0, 1.0, 201)
+    p = -np.expm1(-x)
+    fig = go.Figure()
+    for z, color in zip((1.0, 2.0, 3.0), colors):
+        q = F.gaussian_q(z)
+        fig.add_trace(go.Scatter(
+            x=x, y=[F.decayed_average_error(a, q) for a in p], mode="lines",
+            line=dict(color=color, width=3.5), name=f"E/2σ = {z:.0f}"))
+    for z, color in zip((1.0, 2.0, 3.0), colors):
+        fig.add_trace(go.Scatter(
+            x=x, y=np.maximum(0.5 * p, F.gaussian_q(z)), mode="lines",
+            line=dict(color=color, width=1.8, dash="dash"),
+            name="larger single term", showlegend=(z == 3.0)))
+    q1 = F.gaussian_q(1.0)
+    fig.add_trace(go.Scatter(
+        x=[-np.log1p(-2.0 * q1)] * 2, y=[q1, F.decayed_average_error(2.0 * q1, q1)],
+        mode="markers+lines", line=dict(color=COLORS["carmine"], width=1.5, dash="dot"),
+        marker=dict(color=COLORS["carmine"], size=11, symbol="diamond"),
+        name="p/2 = Q(1)"))
+    fig.update_xaxes(title_text="delay before detection t/T<sub>1</sub>", range=[0.0, 1.0])
+    fig.update_yaxes(title_text="average error", range=[0.0, 0.45])
+    return _bundle_layout(fig, "Decay and detector noise combined",
+                          width=430, height=420, legend_y=-0.22, bottom=145)
 
 
 def fig_d12_energy_resolution() -> go.Figure:

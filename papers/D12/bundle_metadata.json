@@ -1,16 +1,16 @@
 {
   "bundle_target": "D12",
   "tier": 1,
-  "title": "Kernel-Verified Detector & Readout Metrology — From Photon Statistics to Composite Fidelity Ceilings",
-  "target_journal": "PRX Quantum | Quantum | Phys. Rev. Applied",
+  "title": "Error Floors of Calorimetric Qubit Readout, Formalized in Lean 4",
+  "target_journal": "Journal of Automated Reasoning",
   "phase7_subphase": "6EA-EE",
   "stage9_status": "pending-redo",
   "stage10_status": "pending-redo",
   "stage13_status": "pending-redo",
   "stage13_redo_required": true,
   "freshness_stale": false,
-  "source_manifest_last_regen": "2026-12-28T09:05:36Z",
-  "last_lift": "2026-12-28T09:05:21Z",
+  "source_manifest_last_regen": "2026-12-28T14:27:34Z",
+  "last_lift": "2026-12-28T14:27:34Z",
   "last_stage9_review": "2026-07-31T04:10:00Z",
   "last_stage10_review": "2026-07-30T21:00:00Z",
   "last_stage13_review": "2026-07-31",
@@ -30,64 +30,89 @@
   "readiness_last_computed": "2026-08-15",
   "apex_theorems": [
     {
-      "name": "SKEFTHawking.Detection.avgError_ge_affinity_sq",
-      "claims": "Abstract and Sec. on photon counting: the average error of every randomized count rule is at least a quarter of the squared affinity of the two count distributions",
-      "declared": "2026-08-06"
-    },
-    {
-      "name": "SKEFTHawking.Detection.poisson_miss_ge",
-      "claims": "Abstract and Sec. on photon counting: every randomized count rule misses with probability at least the correct-rejection probability times exp(-(N_a - N_b)), for N_b at most N_a",
+      "name": "SKEFTHawking.Detection.decayed_pulse_decision_floor",
+      "claims": "Abstract and Sec. on the combined floor: decay before detection together with thermal and Johnson noise bounds the average error of a linear filter with a threshold from below",
       "declared": "2026-12-28"
     },
     {
-      "name": "SKEFTHawking.Detection.folklore_avgFloor_unsound_of_bright",
-      "claims": "Sec. on photon counting: over a bright baseline exp(-(N_a - N_b)) is no lower bound on the average error",
-      "declared": "2026-08-06"
+      "name": "SKEFTHawking.Detection.avgError_decayedLaw",
+      "claims": "Abstract and Sec. on decay: for every decision set the average error is p/2 + (1 - p) times the average error without decay",
+      "declared": "2026-12-28"
     },
     {
-      "name": "SKEFTHawking.Detection.avgError_ge_gaussianQ_sharp",
-      "claims": "Abstract: for two Gaussians of equal width the average error is at least Q(separation / 2 sigma) for every threshold, attained at the midpoint",
-      "declared": "2026-08-06"
+      "name": "SKEFTHawking.Detection.max_le_decayed_error",
+      "claims": "Abstract and Sec. on decay: the larger of the two separate error terms is a lower bound on the combined error if the detector is no worse than guessing",
+      "declared": "2026-12-28"
     },
     {
-      "name": "SKEFTHawking.Detection.enbw_mul_window_isLeast",
-      "claims": "Abstract and Sec. on filtered readout: the noise bandwidth times the window has least value one half",
-      "declared": "2026-08-06"
+      "name": "SKEFTHawking.Detection.decay_le_decayedMiss_iff",
+      "claims": "Sec. on decay: the exact condition under which the excited-state error is at least the decay probability",
+      "declared": "2026-12-28"
     },
     {
-      "name": "SKEFTHawking.Detection.matchedFilter_isGreatest",
-      "claims": "Sec. on filtered readout: the matched filter attains the greatest filtered signal-to-noise ratio",
-      "declared": "2026-08-06"
+      "name": "SKEFTHawking.Detection.colored_error_floor",
+      "claims": "Abstract and Sec. on frequency-dependent noise: for every positive noise density a linear filter with a threshold errs with at least the Gaussian tail at half the matched-filter budget",
+      "declared": "2026-12-28"
     },
     {
-      "name": "SKEFTHawking.Detection.filteredSNR_eq_budget_iff",
-      "claims": "Abstract and Sec. on filtered readout: the signed ratio reaches its maximum exactly when the filter agrees almost everywhere with a strictly positive multiple of the template",
-      "declared": "2026-08-06"
+      "name": "SKEFTHawking.Detection.deposit_decision_floor_attained",
+      "claims": "Sec. on frequency-dependent noise: an instantaneous deposit reaches the decision floor",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.Electrothermal.ETFModel.energy_resolution_floor_with_load",
+      "claims": "Abstract and Sec. on the thermal sensor: the classical limit on the variance of every unbiased linear energy estimate, with the Johnson noise of a series load",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.Electrothermal.resolution_with_load_attained",
+      "claims": "Sec. on the thermal sensor: the limit with load noise is attained by some filter",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.Electrothermal.ETFModel.resolution_closed_form",
+      "claims": "Sec. on the thermal sensor: the resolution limit in device parameters, which generates the table of published sensors",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.Electrothermal.ETFModel.johnson_inputReferred_sq",
+      "claims": "Abstract and Sec. on the thermal sensor: the Johnson noise of the sensor referred to absorbed power follows from the linearized circuit and heat balance",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.Electrothermal.ETFModel.load_inputReferred_sq",
+      "claims": "Sec. on the thermal sensor: the same for the Johnson noise of a series load",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.Electrothermal.ETFModel.etf_stable_iff",
-      "claims": "Abstract and Sec. on the electrothermal model: under ideal voltage bias a bias point is stable exactly when the signed loop gain exceeds -1",
+      "claims": "Sec. on the thermal sensor: without inductance a bias point is stable exactly when the signed loop gain exceeds -1",
       "declared": "2026-08-06"
     },
     {
       "name": "SKEFTHawking.Electrothermal.ETFModel.inductive_stable_iff",
-      "claims": "Abstract and Sec. on the electrothermal model: with inductance, series resistance and a current-dependent resistance, stability is equivalent to two explicit inequalities",
+      "claims": "Sec. on the thermal sensor: with inductance, series resistance and a current-dependent resistance, stability is equivalent to two explicit inequalities",
       "declared": "2026-12-28"
     },
     {
-      "name": "SKEFTHawking.Electrothermal.ETFModel.magnitudeOnly_criterion_unsound",
-      "claims": "Abstract and Sec. on the electrothermal model: an unstable model with positive heat capacity, conductance and resistance becomes stable when the sign of its loop gain is dropped",
-      "declared": "2026-12-28"
-    },
-    {
-      "name": "SKEFTHawking.Electrothermal.ETFModel.energy_resolution_floor",
-      "claims": "Abstract and Sec. on energy resolution: the classical limit on the variance of every unbiased linear energy estimate",
-      "declared": "2026-12-28"
-    },
-    {
-      "name": "SKEFTHawking.Control.relaxation_detector_chain_ceiling",
-      "claims": "Sec. on composite ceilings: the error floors give an upper bound on assignment fidelity across the chain, including relaxation",
+      "name": "SKEFTHawking.Detection.filteredSNR_eq_budget_iff",
+      "claims": "Sec. on white noise: the signed signal-to-noise ratio reaches its maximum exactly when the filter agrees almost everywhere with a strictly positive multiple of the pulse shape",
       "declared": "2026-08-06"
+    },
+    {
+      "name": "SKEFTHawking.Electrothermal.ETFModel.load_error_floor_gamma_attained",
+      "claims": "Sec. on white noise: the hypotheses of the white-noise floor with link, sensor and load noise are consistent and the floor is attained",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.Detection.poisson_avgError_floor",
+      "claims": "Sec. on photon counting: the average error of every randomized count rule is bounded below by the two-point bound",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.Detection.poisson_miss_ge",
+      "claims": "Sec. on photon counting: every randomized count rule misses with probability at least the correct-rejection probability times exp(-(N_a - N_b)), for N_b at most N_a",
+      "declared": "2026-12-28"
     }
   ],
   "length_target": {

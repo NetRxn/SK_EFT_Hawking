@@ -185,9 +185,9 @@ A fifth thread joined 2026-07-27: (v) **graphene electronic structure** (Phase 6
 
 Sources: Phases 6CA, 6CB, 6CD, 6CE (+ 6CC reframe → D2 or here), authorized 2026-06-29; Phase 6ED (graphene electronic structure), **authorized into this bundle 2026-07-27**. All Lean substrate, kernel-pure. **On-disk scaffolding executes at first content-lift** per `BUNDLE_LIFT_PROCEDURE`.
 
-**Paper D12: Kernel-Verified Detector & Readout Metrology — From Photon Statistics to Composite Fidelity Ceilings**
+**Paper D12: Error Floors of Calorimetric Qubit Readout, Formalized in Lean 4**
 
-Target: *PRX Quantum* / *Quantum* / *Physical Review Applied*. Length: ~35pp. **Authorized 2026-07-27** per Pipeline Invariant #14.
+Target: *Journal of Automated Reasoning*. Length: ~35pp. **Authorized 2026-07-27** per Pipeline Invariant #14.
 
 Audience: quantum-device instrumentation, precision measurement, single-photon/cryogenic detector communities, readout engineering, formal verification (systems-flavor).
 
@@ -403,7 +403,7 @@ Two lessons are worth keeping over the number itself. First, the note aged into 
 | 1 | D9 | QN + device-characterization certification substrate (diamond program + entropy corpus + network/readout envelopes) | PRX-Q/Quantum | ~40pp | Month 6–10 | Phases 6AA–6AL + 6AM/6AN/6AP/6AQ ship (all complete) |
 | 1 | D10 | Comp-chem & open-system foundations (NEGF + Hohenberg–Kohn DFT + Lindblad) | PRD/PRX-Q | ~40pp | (after phase exec) | Phases 6BA/6BB/6BC; **authorized 2026-06-29**, scaffolding at first-lift |
 | 1 | D11 | Topological & metamaterial band theory (**certified FHS Chern numbers, lattice and continuum, for the Haldane model** + phononic gaps + non-Herm/EP + Maxwell–Garnett + graphene band structure) | PRD/PRX-Q/PRB | ~40pp | (after phase exec) | Phases 6CA/6CB/6CD/6CE (+6CC→D2 or here); **authorized 2026-06-29**; +6ED (graphene/Haldane) **2026-07-27**; scaffolding at first-lift |
-| 1 | D12 | Detector & readout metrology (Poisson/Gaussian floors + ENBW/NEP/matched filter + electrothermal + control + composite ceilings) | PRX-Q/Quantum/PRApplied | ~35pp | (after phase exec) | Phases 6EA/6EB/6EC/6EE; **authorized 2026-07-27**, scaffolding at first-lift |
+| 1 | D12 | Detector & readout metrology (Poisson/Gaussian floors + ENBW/NEP/matched filter + electrothermal + control + composite ceilings) | J. Autom. Reasoning | ~35pp | (after phase exec) | Phases 6EA/6EB/6EC/6EE; **authorized 2026-07-27**, scaffolding at first-lift |
 | 3 | I1 | Methodology | CPC/Phys Rep | ~25pp | Month 4–6 | (none) |
 | 3 | I2 | Modular data of SU(2)_k at every level | JOSS/CPC | ~15pp | Month 4–6 | Phase 5o W5 |
 | 3 | I3 | Retired as a paper (#429); Lean modules stay | none | n/a | n/a | n/a |
