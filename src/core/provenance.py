@@ -1636,9 +1636,9 @@ PARAMETER_PROVENANCE = {
         'value': 1.0e14,
         'unit': 'GeV',
         'tier': 'PROJECTED',
-        'source': 'Type-I seesaw central scale (Mohapatra & Smirnov, Annu. Rev. Nucl. Part. Sci. 56, 569 (2006), hep-ph/0603118)',
+        'source': 'Reference value (a choice). Mohapatra and Smirnov, Annu. Rev. Nucl. Part. Sci. 56, 569 (2006), hep-ph/0603118, estimate about 5 × 10¹⁴ GeV in Eq. (76)',
         'detail': 'Reference value of the heavy Majorana mass. With m_ν = y² v²/M_R and v = 174.1 '
-                  'GeV, y = 1 and m_ν = 0.050 eV give M_R = 6.0 × 10¹⁴ GeV, and y = 1 with M_R = 10¹⁴'
+                  'GeV, y = 1 and m_ν = 0.050 eV give M_R = 6.1 × 10¹⁴ GeV, and y = 1 with M_R = 10¹⁴'
                   ' GeV gives m_ν = 0.30 eV.',
         'doi': '10.1146/annurev.nucl.56.080805.140534',
         'llm_verified_date': '2026-12-28',
@@ -1668,7 +1668,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'PROJECTED',
         'source': 'Upper end of the scan in M_R',
         'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this mass needs y = 1.3. For y = 1 the mass is'
-                  ' 6.0 × 10¹⁴ GeV.',
+                  ' 6.1 × 10¹⁴ GeV.',
         'doi': None,
         'llm_verified_date': '2026-12-28',
         'llm_verified_notes': 'A choice, recomputed with formulas.seesaw_m_r_from_observed.',
@@ -1852,7 +1852,7 @@ PARAMETER_PROVENANCE = {
         'unit': 'dimensionless',
         'tier': 'PROJECTED',
         'source': 'Lower end of the scan in the Yukawa coupling',
-        'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this coupling needs M_R = 6.0 × 10⁸ GeV. The '
+        'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this coupling needs M_R = 6.1 × 10⁸ GeV. The '
                   'electron Yukawa coupling is about 3 × 10⁻⁶.',
         'doi': None,
         'llm_verified_date': '2026-12-28',
@@ -1866,7 +1866,7 @@ PARAMETER_PROVENANCE = {
         'unit': 'dimensionless',
         'tier': 'PROJECTED',
         'source': 'Upper end of the scan in the Yukawa coupling',
-        'detail': 'Close to the top-quark Yukawa coupling. At m_ν = 0.050 eV it needs M_R = 6.0 × '
+        'detail': 'Close to the top-quark Yukawa coupling. At m_ν = 0.050 eV it needs M_R = 6.1 × '
                   '10¹⁴ GeV.',
         'doi': None,
         'llm_verified_date': '2026-12-28',

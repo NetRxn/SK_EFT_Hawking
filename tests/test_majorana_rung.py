@@ -166,7 +166,6 @@ class TestEffectiveMajoranaMass:
     """0νββ amplitude m_ββ — embedding-agnostic algebraic content."""
 
     def test_m_bb_NO_with_massless_lightest(self):
-        # Below the LEGEND-1000 sensitivity for every choice of phases
         U = pmns_unitary_matrix(
             np.deg2rad(33.68), np.deg2rad(8.56), np.deg2rad(43.3),
             np.deg2rad(212),
@@ -177,6 +176,11 @@ class TestEffectiveMajoranaMass:
             MAJORANA_PARAMS['M_NU_HEAVIEST_EV'],
         ])
         assert 1.4e-3 < m_bb < 3.8e-3
+        # Below the LEGEND-1000 sensitivity for every choice of phases
+        _, hi = m_beta_beta_range(
+            np.sin(np.deg2rad(33.68)) ** 2, np.sin(np.deg2rad(8.56)) ** 2,
+            [0.0, MAJORANA_PARAMS['M_NU_NEXT_EV'], MAJORANA_PARAMS['M_NU_HEAVIEST_EV']])
+        assert m_bb < hi < 1e-3 * MAJORANA_PARAMS['M_BB_LEGEND_MEV_LOWER']
 
     def test_equal_masses_are_not_excluded_for_every_matrix_element(self):
         # At 0.2 eV the phases can lower m_ββ below the weakest KamLAND-Zen limit.
@@ -341,6 +345,17 @@ class TestMajoranaRungParametersConsistency:
                           ('THETA_13_IO_DEG', 0.02231), ('THETA_23_DEG', 0.470)]:
             assert math.sin(math.radians(MAJORANA_PARAMS[key])) ** 2 == pytest.approx(
                 sin2, rel=3e-3)
+
+    @pytest.mark.parametrize('key, value', [
+        # NuFit-6.0, Table 1, IC24 with SK atmospheric data
+        ('DELTA_M_SQ_21_EV2', 7.49e-5), ('DELTA_M_SQ_31_EV2', 2.513e-3),
+        ('DELTA_M_SQ_32_IO_EV2', 2.484e-3), ('DELTA_CP_DEG', 212),
+        # KamLAND-Zen, arXiv:2406.11438, and LEGEND-1000, arXiv:2107.11462
+        ('M_BB_KAMLAND_ZEN_MEV_LOWER', 28), ('M_BB_KAMLAND_ZEN_MEV_UPPER', 122),
+        ('M_BB_LEGEND_MEV_LOWER', 9), ('M_BB_LEGEND_MEV_UPPER', 21),
+    ])
+    def test_values_equal_the_published_ones(self, key, value):
+        assert MAJORANA_PARAMS[key] == pytest.approx(value, rel=1e-9, abs=0)
 
     def test_kamland_zen_bound_brackets_legend_reach(self):
         # KamLAND-Zen current bound is above LEGEND-1000 projected reach

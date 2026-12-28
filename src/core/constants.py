@@ -5914,10 +5914,10 @@ EW_PARAMS = {
 # ════════════════════════════════════════════════════════════════════
 # Phase 5z Wave 2: Majorana Rung — Sterile-Neutrino + PMNS parameters
 #
-# Embedding III (Hybrid) per Lit-Search/Phase-5z O.3 verdict:
-# fundamental Lean ν_R : SterileNeutrino with M_R as a Z₁₆-invariant
-# condensate scale; Λ_ADW → M_R derivation flagged as a tracked
-# hypothesis (open in primary literature).
+# The right-handed neutrino is a fundamental field and M_R is an input.
+# A Majorana mass breaks the ℤ₄ symmetry behind the count modulo 16. That
+# M_R comes from pairing in the substrate is the hypothesis
+# H_MR_FromPairingGap.
 #
 # Oscillation parameters: NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216,
 # arXiv:2410.05380), Table 1, the variant that includes the IceCube and
@@ -5925,8 +5925,8 @@ EW_PARAMS = {
 # 0νββ bounds: KamLAND-Zen 800 (arXiv:2406.11438), LEGEND-1000 PCDR
 # (arXiv:2107.11462).
 #
-# Phase 5z Wave 2 (MajoranaRung.lean, NeutrinoMixing.lean) consumes
-# these via src/majorana_rung/.
+# Used by the seesaw and mixing functions in src/core/formulas.py, which
+# mirror MajoranaRung.lean and NeutrinoMixing.lean.
 # ════════════════════════════════════════════════════════════════════
 
 MAJORANA_PARAMS = {

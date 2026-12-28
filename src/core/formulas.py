@@ -7497,8 +7497,8 @@ def pagels_stokar_vev_sq(n_c, m_t, lambda_uv):
 # Phase 5z Wave 2: Majorana-rung interpretation (MajoranaRung.lean +
 #                  NeutrinoMixing.lean)
 # ════════════════════════════════════════════════════════════════════
-# Embedding III per Lit-Search/Phase-5z O.3 verdict: fundamental ν_R,
-# M_R as Z₁₆-invariant condensate scale (open derivation flagged).
+# The right-handed neutrino is a fundamental field and M_R is an input.
+# A Majorana mass breaks the ℤ₄ symmetry behind the count modulo 16.
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -7601,7 +7601,7 @@ def pmns_unitary_matrix(theta_12, theta_13, theta_23, delta_cp,
     """PMNS matrix in PDG standard parameterization (radians input).
 
     Returns the 3×3 complex unitary matrix
-        U = R₂₃(θ₂₃) · diag(1, 1, e^{−iδ_CP}) · R₁₃(θ₁₃) · diag(1, 1, e^{iδ_CP})
+        U = R₂₃(θ₂₃) · diag(1, 1, e^{iδ_CP}) · R₁₃(θ₁₃) · diag(1, 1, e^{−iδ_CP})
             · R₁₂(θ₁₂) · diag(e^{iα₁/2}, e^{iα₂/2}, 1)
     in the canonical PDG factorization. Charged-lepton phase shifts are
     not absorbed here (they would act as left-multiplication by another
@@ -7818,7 +7818,7 @@ def majorana_rung_z16_compatibility_index(n_nu_r):
     Each ν_R Weyl fermion counts +1. Three of them cancel the index of the
     45 other fermions of the Standard Model, since 45 + 3 = 48 ≡ 0 mod 16.
     The index is an obstruction only if the Z₄ symmetry with charge
-    X = 5(B − L) − 4Y is imposed as an exact symmetry that may be gauged.
+    X = 5(B − L) − 4Y (with Q = T₃ + Y) is imposed as an exact symmetry that may be gauged.
     A Majorana mass for ν_R breaks this symmetry.
 
     Lean: MajoranaRung.majorana_rung_compatible_with_hidden_singlet (Z₁₆ bridge)
