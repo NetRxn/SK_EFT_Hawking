@@ -147,25 +147,20 @@ theorem bogoliubov_superluminal (cs cutoff : ℝ) (hcs : 0 < cs) (hcut : 0 < cut
 
 The key assumption for Hawking universality: the wavelength of the
 Hawking quanta changes slowly compared to the scale over which the
-background varies. Quantified by the adiabaticity parameter:
+background varies. Quantified here by the expansion parameter
 
-  D = κ L / Λ
+  D = κ/(c_s · Λ),
 
-where L is the length scale of the background variation and Λ is the
-EFT cutoff. When D ≫ 1, the WKB approximation is valid and the
-Hawking result is robust.
-
-Equivalently: T_H/T_max = κ/(c_s · Λ) ≪ 1, which is 0.02–0.04
-in current BEC experiments.
+equal to κξ/c_s for Λ = 1/ξ. The Hawking result is controlled when D ≪ 1.
+This is not the D = κL/Λ of Finazzi and Parentani; see the file header.
 -/
 
 /-- The adiabaticity parameter D = κ / (c_s · Λ) = T_H / T_max.
     When D ≪ 1, the Hawking calculation is within the EFT regime.
 
-    Physical values:
-    - Steinhauer's ⁸⁷Rb BEC: D ≈ 0.02–0.04
-    - Projected Heidelberg K-39: D ≈ 0.01–0.03 (tunable via Feshbach)
-    - Spin-sonic (Trento): D could be O(1) due to c_spin ≪ c_density -/
+    The model profiles in `src/core/transonic_background.py` give D ≈ 0.012–0.015 for
+    density sound. For the slower spin sound of a two-component condensate D is larger
+    by `(c_density/c_spin)²` at the same κ; see `KappaScaling.adiabaticity_enhancement`. -/
 noncomputable def adiabaticityParam (kappa cs cutoff : ℝ) : ℝ :=
   kappa / (cs * cutoff)
 
@@ -401,37 +396,6 @@ theorem hawking_universality
   ring
 
 /-!
-## Scaling Estimates for Experiments
-
-Concrete predictions for current and planned BEC experiments.
-These are the numbers that go into the paper's discussion section.
--/
-
-/-- **Steinhauer ⁸⁷Rb parameters.**
-
-    - Healing length: ξ ≈ 0.4 μm
-    - Sound speed: c_s ≈ 0.5 mm/s
-    - Surface gravity: κ ≈ 5 × 10³ s⁻¹
-    - Adiabaticity: D = κξ/c_s ≈ 0.04
-    - Hawking temp: T_H ≈ 0.35 nK (measured!)
-    - Beliaev damping: γ_B ~ (na³)^{1/2} ω²/c_s
-    - Dispersive correction: δ_disp ~ D² ~ 1.6 × 10⁻³
-    - Dissipative correction: δ_diss ~ 10⁻⁶ to 10⁻⁴
-    - Experimental precision: ~10-30% → corrections unresolvable -/
-noncomputable def steinhauer_adiabaticity : ℝ := 0.04
-
-/-- **Trento spin-sonic parameters (projected).**
-
-    In a two-component BEC with spin-sonic horizon (Berti et al. 2025):
-    - c_spin ≪ c_density (tunable)
-    - T_H/T_max can be enhanced by orders of magnitude
-    - δ_diss could become O(10⁻² to 10⁻¹) → experimentally accessible!
-
-    This is the key experimental motivation for computing δ_diss. -/
-noncomputable def trento_spin_sonic_enhancement : ℝ := 100
-  -- Enhancement factor: (c_density/c_spin)² relative to single-component
-
-/-!
 ## Phase 3 Enhancements (1E)
 
 ### κ-Scaling Crossing Prediction
@@ -440,9 +404,9 @@ The dispersive and dissipative corrections scale differently with surface gravit
   δ_disp = -(π/6)·D² = -(π/6)·(κξ/c_s)²  ∝ κ²
   δ_diss = Γ_H/κ                            ∝ κ
 
-Since dispersive grows as κ² and dissipative falls as 1/κ (via Γ_H/κ
-with Γ_H ∝ κ² giving δ_diss ∝ κ), there exists a crossing surface
-gravity κ* where |δ_disp| = δ_diss.
+The damping rate Γ_H grows as κ², so δ_diss = Γ_H/κ grows as κ. The dispersive
+correction grows as κ², so there is a crossing surface gravity κ* where
+|δ_disp| = δ_diss.
 
 Below κ*, dissipation dominates (δ_diss > |δ_disp|).
 Above κ*, dispersion dominates (|δ_disp| > δ_diss).
@@ -502,15 +466,21 @@ theorem kappa_crossing_is_crossing (p : KappaCrossingParams) :
 /-!
 ### Spin-Sonic Enhancement Theorem
 
-In a two-component BEC, spin waves propagate at c_spin ≪ c_density.
-The dissipative correction δ_diss scales as (c_density/c_spin)² relative
-to a single-component system. This enhancement is exact at leading order
-in the EFT.
+In a two-component BEC, spin waves propagate at c_spin ≪ c_density. At fixed κ and
+fixed transport coefficients, δ_diss = (γ₁+γ₂)κ/c² is larger by (c_density/c_spin)²
+for the spin mode. The adiabaticity D = κξ/c grows by the same factor. It stays below
+a chosen D_max for an enhancement up to D_max/D
+(`KappaScaling.adiabaticity_le_iff_enhancement_le`), and the expansion needs D ≪ 1.
+At given transport coefficients the largest dissipative correction with D ≤ D_max does
+not depend on the speed of sound (`KappaScaling.dissipative_le_of_adiabaticity_le`).
+The transport coefficients of the spin mode are not known to equal those of density
+sound. A damping rate ∝ k^p is enhanced by (c_density/c_spin)^p
+(`KappaScaling.powerLaw_enhancement`).
 -/
 
-/-- Spin-sonic enhancement factor: the dissipative correction is enhanced
-    by the square of the velocity ratio when operating with spin sound
-    rather than density sound. -/
+/-- The square of the ratio of the two speeds of sound: the factor between the
+    dissipative corrections of the two modes at equal κ and equal transport
+    coefficients. -/
 noncomputable def spinSonicEnhancement (c_density c_spin : ℝ) : ℝ :=
   (c_density / c_spin) ^ 2
 
@@ -520,8 +490,10 @@ theorem spinSonicEnhancement_pos (c_d c_s : ℝ) (hd : 0 < c_d) (hs : 0 < c_s) :
   unfold spinSonicEnhancement
   positivity
 
-/-- The spin-sonic enhancement is exact at leading order:
-    δ_diss(spin) = (c_density/c_spin)² · δ_diss(density).
+/-- Ratio of the dissipative corrections of two modes with the same κ and the same
+    transport coefficients: δ_diss(spin) = (c_density/c_spin)² · δ_diss(density).
+    This is an identity between the two formulas. It does not say that the spin mode
+    stays inside the expansion or has the damping of the density mode.
 
     Proof: δ_diss = Γ_H/κ with Γ_H = (γ₁+γ₂)·k_H² and k_H = κ/c_s.
     Replacing c_s → c_spin while keeping γᵢ and κ fixed:
