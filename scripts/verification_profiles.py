@@ -5,6 +5,11 @@ from __future__ import annotations
 from fnmatch import fnmatchcase
 from pathlib import Path
 
+if __package__:
+    from .bundle_registry import BUNDLE_CODES
+else:
+    from bundle_registry import BUNDLE_CODES
+
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("lean", "lean-deep", "papers", "notebooks", "frontend", "ratchets", "python", "plugin")
 PLUGIN_TESTS = ".claude/plugins/skeft-qa/tests"
@@ -229,6 +234,16 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                 continue
             if path in _GRAPH_DATA - {"lean/lean_deps.json"}:
                 continue
+            parts = path.split("/")
+            if (len(parts) == 3 and parts[0] == "papers" and parts[1] in BUNDLE_CODES
+                    and parts[2] == "bundle_counts.tex"):
+                target = ROOT / path
+                if target.is_file() and not any(p.is_symlink() for p in
+                                                (target, target.parent, target.parent.parent)):
+                    # Only an existing canonical count artifact has a dedicated
+                    # full-file freshness check. Other paths keep their normal route.
+                    checks.add("bundle_counts_fresh")
+                    continue
             if path in _EXTRACTOR:
                 active.add("lean-deep")
                 tests.add("tests/test_extraction_scope_hash.py::TestExtractionScopeHash")
@@ -339,6 +354,9 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                                              "scripts/validation/_config.py", "scripts/validate_helpers.py"}:
             checks.update(("formula_grounding", "native_decide_regression", "placeholder_not_cited",
                            "existential_witness_disclosure"))
+        if active & {"lean-deep", "papers"} or "scripts/validation/checks/freshness.py" in paths:
+            # Either side can move a paper's own theorem count without touching the file.
+            checks.add("bundle_counts_fresh")
         if "papers" in active:
             checks.add("placeholder_not_cited")
         if "src/core/constants.py" in paths:
@@ -392,8 +410,8 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     if checks:
         # Keep the normal paper compilation cache and notebook content cache for iteration.
         # The chain and axiom checks require a fresh verdict from their real inputs.
-        fresh = {"counts_fresh", "chain_backing_targets_resolve", "axiom_closure_allowlist",
-                 "nogo_substrate_integrity",
+        fresh = {"counts_fresh", "bundle_counts_fresh", "chain_backing_targets_resolve",
+                 "axiom_closure_allowlist", "nogo_substrate_integrity",
                  "vacuous_statement_audit", "existential_witness_disclosure", "lean_zero_sorry"}
         ordinary = checks - fresh
         for selected, flags in ((ordinary, []), (checks & fresh, ["--no-memo"])):

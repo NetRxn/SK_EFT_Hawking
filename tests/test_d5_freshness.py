@@ -986,6 +986,22 @@ class TestBundleCountsFresh:
         r = fr.check_bundle_counts_fresh()
         assert r.passed and any(d.name == "undeclared" for d in r.details)
 
+    @pytest.mark.parametrize("other_body", [None, "\\newcommand{\\bundleTheorems}{7}\n"])
+    def test_existing_unmeasurable_bundle_file_is_not_fresh(self, tmp_path, monkeypatch, other_body):
+        import render_bundle_counts as rbc
+        monkeypatch.setattr(rbc, "build", lambda: {"D1": None, "D2": other_body})
+        papers = tmp_path / "papers"
+        (papers / "D1").mkdir(parents=True)
+        (papers / "D1" / "bundle_counts.tex").write_text("\\newcommand{\\bundleTheorems}{999}\n")
+        if other_body is not None:
+            (papers / "D2").mkdir(parents=True)
+            (papers / "D2" / "bundle_counts.tex").write_text(other_body)
+        monkeypatch.setattr(_H, "PAPERS_DIR", papers)
+        r = fr.check_bundle_counts_fresh()
+        assert not r.passed and any(d.name == "unmeasurable:D1" and not d.passed
+                                    and not d.measured for d in r.details)
+        assert r.measured is (other_body is not None)
+
     def test_an_empty_population_is_UNVERIFIED_not_fresh(self, tmp_path, monkeypatch):
         import render_bundle_counts as rbc
         monkeypatch.setattr(rbc, "build", lambda: {"D1": None})
