@@ -1,6 +1,6 @@
 # Phase 6AC — Verified Quantum-Network Substrate III (secret-key rate + multipartite + teleportation)
 
-**Status:** OPEN (2026-06-01). Bundle-target **D6 §6**. Builds on **Phase 6AA** (DONE, Stage-13 GREEN) and **Phase 6AB** (DONE, Stage-13 GREEN). Extends the fidelity-envelope substrate with the *operational* network metrics: the BB84 secret-key rate, the multipartite (GHZ-vs-W) distillation comparison, and the Horodecki teleportation fidelity.
+**Status:** COMPLETE (2026-06-01; see "PHASE 6AC DONE" below). Bundle-target **D6 §6**. Builds on **Phase 6AA** (DONE, Stage-13 GREEN) and **Phase 6AB** (DONE, Stage-13 GREEN). Extends the fidelity-envelope substrate with the *operational* network metrics: the BB84 secret-key rate, the multipartite (GHZ-vs-W) distillation comparison, and the Horodecki teleportation fidelity.
 
 **Inherited (do NOT re-litigate):** pin v4.29.1/5e932f97; native-build on bare Mathlib (no LQI/native_decide/LeanCert); Bell-diagonal/Werner real-parameter representation (no density matrices/traceNorm/diamond-norm); model-independent FIDELITY target; Pauli-error basis; dB-primitive attenuation. **Stage-9 wiring (root import + counts regen) is part of shipping each wave.**
 

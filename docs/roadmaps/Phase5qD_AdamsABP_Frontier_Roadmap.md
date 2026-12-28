@@ -13,8 +13,9 @@ NOT an active wave. PUBLIC repo; same invariants as all phases (kernel-pure; no 
 ## Status: DEFERRED. Do not open without a trigger (below).
 
 **Three reasons it is deferred (per ADR-003), all of which must be weighed before activation:**
-1. **Off the `16 ∣ σ` critical path.** Phase 5q.B already delivers `16 ∣ σ` unconditionally via the
-   spectra-free classification route. Leg D's *only* payoff is upgrading the Ext-over-A(1) computation from
+1. **Off the `16 ∣ σ` critical path.** Phase 5q.B delivers `8 ∣ σ` via the spectra-free classification route.
+   The remaining factor of 2 (Rokhlin's theorem) is not proved; see
+   [#511](https://github.com/NetRxn/SK_EFT_Hawking/issues/511). Leg D's *only* payoff is upgrading the Ext-over-A(1) computation from
    "honest standalone algebra" to a *wired* "Ext = E₂ page of the Adams SS for ko ⟹ `Ω^Spin_4 ≅ ℤ`" theorem —
    a narrative/prestige gain, not a new load-bearing fact.
 2. **Bottom-row cost (ADR-003 LOE table).** The entire stack is Mathlib-absent and partly research-grade —
@@ -96,7 +97,7 @@ spectra-free framing (Phase 5q.B/5q.C) already satisfies honestly.
 
 ## Relationship to the other phases
 
-- **Phase 5q.B** already makes `16 ∣ σ` unconditional **without** this frontier (the reason D is optional).
+- **Phase 5q.B** proves `8 ∣ σ` without this frontier. It does not prove `16 ∣ σ` (corrected 2026-12-28).
 - **Phase 5q.C** ~~sharpens the one irreducible topological residue (`Arf(q̄)=0`) on the spectra-free side.~~
   **⛔ CORRECTION (2026-06-13):** the 5q.C Phase-1 Arf-bridge is a NO-GO — `σ/8 ≡ Arf(q̄) mod 2` is FALSE
   (lattice `Arf(q̄) ≡ 0` on even unimodular forms; E₈: Arf=0, σ/8=1; refuted in `RokhlinArfNoGo.lean`). The

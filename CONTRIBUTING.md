@@ -1,6 +1,6 @@
 # Contributing to SK-EFT Hawking
 
-Thanks for your interest. This project accepts contributions from any toolchain: a
+Thanks for your interest. This project is set up for work from any toolchain: a
 person with an editor, Claude Code with the in-repo harness, or your own agent setup.
 What decides is the Lean build and the validation checks, not the tool that produced
 the proof.
@@ -9,6 +9,16 @@ New here? Start with the [quickstart](docs/onboarding/QUICKSTART.md). It takes y
 `git clone` to checking a theorem yourself. The
 [toolchain guide](docs/onboarding/BYO_TOOLCHAIN.md) covers editors and agents, and
 [NetRxn.com](https://netrxn.com) is the program's home.
+
+## What we can accept today
+
+The terms for outside code are not set yet, so we can't merge code, proofs or text from
+outside contributors for now. [ATTRIBUTION.md](ATTRIBUTION.md) has the current licence notes.
+
+Issues are welcome: corrections, wrong or unclear statements, missing sources, failed
+routes, and questions. If you have a proof or a fix, describe it in an issue first, and we
+will tell you there when code can be taken. The rest of this guide explains how that will
+work.
 
 ## Choose a contribution
 
@@ -38,12 +48,11 @@ The atlas is derived from the dependency graph of the library
 
 **Claiming work.** Open an [issue](https://github.com/NetRxn/SK_EFT_Hawking/issues) that
 names the assumption you are taking. Claims are first come, and you work at your own pace.
-If someone else has an open claim, pick another or coordinate with them. A small
-self-contained lemma needs no claim, so just open the pull request. Please discuss a
+If someone else has an open claim, pick another or coordinate with them. Please discuss a
 substantial change in an issue before you invest much time in it.
 
-**Sending it.** Fork the repository on GitHub, push a branch to your fork and open a pull
-request against `main`.
+**Sending it, once outside code can be taken.** Fork the repository on GitHub, push a
+branch to your fork and open a pull request against `main`.
 
 ## What a proof needs
 

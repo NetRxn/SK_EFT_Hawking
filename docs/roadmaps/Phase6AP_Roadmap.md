@@ -1,6 +1,6 @@
 # Phase 6AP — QuantumNetwork substrate completions (textbook-math origination + diamond AKN bound)
 
-**Status: OPEN 2026-06-10.** Successor to 6AO (closed 2026-06-10). Scope: five small-to-medium
+**Status: COMPLETE (2026-06-10; see "PHASE 6AP CLOSED" below).** Successor to 6AO (closed 2026-06-10). Scope: five small-to-medium
 waves completing the QuantumNetwork substrate where textbook/published math is still missing or
 only worked-instance-level, plus one documentation-verification wave. Textbook/published
 math is formalized at full strength, first try.
