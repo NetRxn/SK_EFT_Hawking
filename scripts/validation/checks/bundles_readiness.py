@@ -3419,7 +3419,7 @@ def check_apex_theorem_claims_grounded() -> CheckResult:
        reader nothing they did not have. Compared on alphanumerics only, so
        `"Critical coupling pos."` is caught too.
     3. **Numerals appear in the statement** (RATCHETED at
-       `APEX_CLAIM_NUMERAL_CEILING`; live population 29). See that constant for what an
+       `APEX_CLAIM_NUMERAL_CEILING`; live population 28). See that constant for what an
        entry does and does not prove.
 
     Legs 1 and 2 are hard rather than ratcheted precisely BECAUSE their live population
