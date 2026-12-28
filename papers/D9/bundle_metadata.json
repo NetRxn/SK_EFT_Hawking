@@ -9,8 +9,8 @@
   "stage13_status": "pending",
   "stage13_redo_required": true,
   "freshness_stale": false,
-  "source_manifest_last_regen": "2026-12-27T09:49:52Z",
-  "last_lift": "2026-12-27T09:49:52Z",
+  "source_manifest_last_regen": "2026-12-28T11:13:37Z",
+  "last_lift": "2026-12-28T11:13:36Z",
   "last_stage9_review": "2026-06-10T20:00:00Z",
   "last_stage10_review": null,
   "last_stage13_review": "2026-06-10T20:00:00Z",
@@ -248,6 +248,26 @@
       "name": "SKEFTHawking.LDP.hasLDP_linearResponse",
       "claims": "§8 — the linear-response function is the rate function of averages of independent Gaussian works, for positive variance",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.fdt_noise_floor_amplifier",
+      "claims": "§1 — under the high-gain Caves bound, a hypothesis, the source-plus-amplifier noise density exceeds the classical density plus 2ħωσ, and exceeds 4ħωσ",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.LinearAmplifier.added_noise_ge_haus_caves",
+      "claims": "§1 — the added noise of a linear phase-preserving amplifier is at least |1 − 1/G|/2 quanta in every pure state, for G > 0",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.idealAmplifier_addedQuanta",
+      "claims": "§1 — a two-mode amplifier in the vacuum adds exactly (1 − 1/G)/2 quanta, for G ≥ 1",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.fdt_noise_floor_amplifier_gain",
+      "claims": "§1 — the amplifier noise floor at gain G ≥ 1, without the Caves bound as a hypothesis",
+      "declared": "2026-12-28"
     }
   ],
   "length_target": {
