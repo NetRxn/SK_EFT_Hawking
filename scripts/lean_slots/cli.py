@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .controller import Controller
+from .freshness import check as check_freshness, launch_agent, managed as managed_workspace
 from .dispatch import launch, load_packet, validate_packet
 from .proxy import serve
 from .state import Inventory, SlotError
@@ -64,6 +65,16 @@ def parser() -> argparse.ArgumentParser:
     acquire.add_argument("--repo-role")
     acquire.add_argument("--client", choices=("codex", "claude"), required=True)
     acquire.add_argument("--base-ref", required=True)
+    acquire.add_argument("--allow-pinned", action="store_true",
+                         help="explicitly permit a verified local snapshot when upstream refresh is deferred")
+
+    freshness = commands.add_parser("freshness", help="check upstream and optionally refresh clean idle primaries")
+    freshness.add_argument("--refresh", action="store_true")
+    freshness.add_argument("--force-fetch", action="store_true")
+    freshness.add_argument("--quiet", action="store_true", help="suppress unchanged periodic receipts; local receipt remains complete")
+    freshness.add_argument("--launch-agent", action="store_true",
+                           help="emit a launchd one-shot periodic refresh plist; do not install")
+    freshness.add_argument("--interval-seconds", type=int, default=600)
 
     for name, help_text in (
         ("prepare", "reset and rewarm an acquired slot"),
@@ -139,6 +150,20 @@ def parser() -> argparse.ArgumentParser:
     return result
 
 
+def _freshness_boundary(controller: Controller) -> None:
+    if not managed_workspace(controller):
+        return
+    try:
+        value = check_freshness(controller, refresh=True)
+        if value["disposition"] not in {"current", "source-equivalent-pinned", "refreshed"}:
+            print(f"slotctl: freshness boundary deferred: "
+                  f"{value.get('reason', value['disposition'])}", file=sys.stderr)
+    except (SlotError, OSError, ValueError) as exc:
+        # Integration/release already completed. Report the separate refresh
+        # outcome without misrepresenting owner handback as a failure.
+        print(f"slotctl: freshness boundary unavailable: {exc}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
@@ -166,6 +191,20 @@ def main(argv: list[str] | None = None) -> int:
             value = controller.doctor()
             _json(value) if args.as_json else _doctor_human(value)
             return 0 if value["ok"] else 1
+        elif args.command == "freshness":
+            if args.launch_agent:
+                if args.refresh or args.force_fetch:
+                    raise SlotError("launch-agent generation cannot also refresh")
+                print(launch_agent(controller, interval_seconds=args.interval_seconds).decode(), end="")
+                return 0
+            value = check_freshness(controller, refresh=args.refresh, force_fetch=args.force_fetch)
+            ok = value["disposition"] in {"current", "source-equivalent-pinned", "refreshed"}
+            if not args.quiet:
+                _json(value)
+            elif value["builds"] or not ok:
+                print(f"slotctl freshness: {value['disposition']}; "
+                      f"{value.get('reason', 'authoritative epoch updated')}")
+            return 0 if ok else 1
         elif args.command == "acquire":
             if args.repo_role and args.repo_role != inventory.repo_role:
                 raise SlotError(
@@ -176,6 +215,7 @@ def main(argv: list[str] | None = None) -> int:
                     args.slot,
                     client=args.client,
                     base_ref=args.base_ref,
+                    allow_pinned=args.allow_pinned,
                 )
             )
         elif args.command == "prepare":
@@ -186,9 +226,11 @@ def main(argv: list[str] | None = None) -> int:
             _json(controller.heartbeat(args.slot))
         elif args.command == "absorb":
             _json(controller.absorb(args.slot))
+            _freshness_boundary(controller)
         elif args.command == "release":
             controller.release(args.slot)
             print(f"wt{args.slot}: FREE")
+            _freshness_boundary(controller)
         elif args.command == "reclaim":
             controller.reclaim(args.slot, confirm_owner_gone=args.confirm_owner_gone)
             print(f"wt{args.slot}: FREE")
