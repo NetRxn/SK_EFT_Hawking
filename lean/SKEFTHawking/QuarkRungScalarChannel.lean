@@ -34,8 +34,8 @@ three primary-source-anchored UV completions:
 PDG 2024 anchor: `m_t = 172.57 ± 0.29 GeV` (S. Navas et al., PRD 110:030001).
 
 The first two values are predictions. The last two are fits: Hill's bilocal model takes the Yukawa
-coupling `g_Y ≈ 1` as an input and predicts the mass of the binding boson, and the topcolor coupling is
-adjusted to the measured top mass.
+coupling `g_Y ≈ 1` as an input and predicts the mass of the binding boson, and the topcolor coupling
+is adjusted to the measured top mass.
 
 ## Verdicts encoded in this module
 

@@ -255,26 +255,14 @@ theorem transition_order_unfolds_to_cubic_sign (p : EWFiniteTParams) :
   · unfold IsFirstOrderEW; rfl
   · unfold IsCrossoverEW; rfl
 
-/-! ## 6. Bridge to Wave 1b (BHL embedding) -/
+/-! ## 6. Two values of the potential -/
 
-/-- Bridge theorem: a `EWFiniteTParams` produced by the Wave 1b BHL
-embedding (with quartic `lam` matching the BHL-corrected Higgs sector)
-generates a finite-T potential whose mass-squared has the standard
-form. This certifies that Wave 3 is a strict refinement of Wave 1b:
-the BHL-class scalar rung carries the finite-T thermal corrections
-without abandoning the substrate identification. -/
-theorem ew_finite_T_built_on_bhl
-    (p : EWFiniteTParams) (T : ℝ) :
-    finiteTPotential p 0 T = 0 := by
+/-- The potential is normalized to zero at zero field, for every temperature. -/
+theorem finiteTPotential_zero_field (p : EWFiniteTParams) (T : ℝ) : finiteTPotential p 0 T = 0 := by
   unfold finiteTPotential
   ring
 
-/-- BHL Higgs mass at zero temperature is preserved as the
-zero-temperature limit of the finite-T potential's broken-phase
-mass-squared coefficient. This is a key compatibility witness:
-at `T = 0`, the finite-T potential reduces to the Mexican hat,
-whose stiffness around the broken minimum gives the (squared)
-Higgs mass. -/
+/-- At zero temperature the potential is the usual quartic one. -/
 theorem zero_temperature_recovers_zero_T_potential
     (p : EWFiniteTParams) (φ : ℝ) :
     finiteTPotential p φ 0 = -(1/2) * p.mu_sq * φ^2 + (1/4) * p.lam * φ^4 := by

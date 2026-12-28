@@ -8,20 +8,23 @@ In top-quark condensation the Higgs field is a bound state of the quark doublet 
 right-handed top quark `t_R`. This file proves the kinematic statements that this needs, and one
 estimate from the quark-loop approximation.
 
-1. **Fermion bilinears.** The bilinears of two-component fields, `n_L` left-handed and `n_R`
-   right-handed, form a space of dimension `(2 n_L + 2 n_R)²`. It splits into
-   vectors for equal chiralities, and scalars and tensors for opposite ones. One quark doublet and one singlet without colour give 36.
+1. **Fermion bilinears.** The bilinears `ψ̄Mψ` of two-component fields, `n_L` left-handed and `n_R`
+   right-handed, form a space of dimension `(2 n_L + 2 n_R)²`. One quark doublet and one singlet
+   without colour give 36. Pairs `ψψ` are not counted.
 2. **Quantum numbers.** With `Q = T₃ + Y` the bilinear `t̄_R ψ_L` has hypercharge `-1/2`. Its
-   conjugate `iσ₂(t̄_R ψ_L)*` transforms as the Higgs doublet, with hypercharge `+1/2`. The bilinear of
-   the right-handed bottom quark has `+1/2` without a conjugation.
+   conjugate `iσ₂(t̄_R ψ_L)*` transforms as the Higgs doublet, with hypercharge `+1/2`. The
+   bilinear of the right-handed bottom quark has `+1/2` without a conjugation. The transformations
+   are global, and the components of the fields are commuting numbers.
 3. **Cutoff.** In the quark-loop approximation the formula of Pagels and Stokar connects the top
    mass, the electroweak scale and the cutoff. The observed values need a cutoff above `10¹³` GeV.
 
-In the same approximation the scalar bound state has twice the mass of the top quark
-(`ScalarBubble.inverseProp_of_gap`). With the full one-loop running of the couplings,
-Bardeen, Hill and Lindner find 218 GeV and 239 GeV at a cutoff of `10¹⁹` GeV, as quoted in Table I of
-Cvetič's review. Both values are above the measured ones, so the pointlike model is excluded. The
-running is not formalized.
+In the same approximation the scalar bound state has twice the mass of the top quark, for a
+regulator that is invariant under shifts of the loop momentum. `ScalarBubble` proves the factor
+`p² + 4m²` in the inverse propagator (`inverseProp_of_gap_of_shift`). The continuation to the pole
+is not proved. With the full one-loop running of the couplings, Bardeen, Hill and Lindner find a top
+mass of 218 GeV and a Higgs mass of 239 GeV at a cutoff of `10¹⁹` GeV, as quoted in Table I of
+Cvetič's review. A lower cutoff gives larger masses in that table. All of them are above the
+measured ones, so the pointlike model is excluded. The running is not formalized.
 
 Hill's extended bound state (arXiv:2503.21518) takes the Higgs mass and the Yukawa coupling as
 inputs. Its output is the mass of the binding boson. It is not formalized.
@@ -83,10 +86,10 @@ theorem bhlBilinearBasisDim_eq (cfg : BHLConfig) :
     Fintype.card_prod, Fintype.card_fin]
   ring
 
-/-- The blocks of the space of bilinears. For equal chiralities only the four vector structures are
-independent, because an axial vector of chiral fields is a vector up to a sign. For opposite
-chiralities there are one scalar and the three components of a tensor of definite duality, once for
-`L̄R` and once for `R̄L`. -/
+/-- The count by blocks: four components for each pair of fields of equal chirality, and `1 + 3` for
+each pair of opposite chirality, once for `L̄R` and once for `R̄L`. In the usual basis these are a
+vector, and a scalar with a tensor of definite duality. The theorem proves only the count, not the
+Lorentz types. -/
 theorem bhlBilinearBasisDim_blocks (cfg : BHLConfig) :
     bhlBilinearBasisDim cfg = 4 * leftFields cfg ^ 2 + 4 * rightFields cfg ^ 2
       + 2 * ((1 + 3) * (leftFields cfg * rightFields cfg)) := by
@@ -182,9 +185,10 @@ theorem conjugateDoublet_mulVec {U : Matrix (Fin 2) (Fin 2) ℂ}
       cons_val_one, star_add, star_mul', h₀, h₁]
     ring
 
-/-- **The conjugate top bilinear is a Higgs doublet.** Let the quark doublet and the right-handed top
-quark transform with an SU(2) matrix `U` and with the phases of their hypercharges. Then
-`iσ₂(t̄_R ψ_L)*` transforms with `U` and with the phase of hypercharge `+1/2`. -/
+/-- **The conjugate top bilinear is a Higgs doublet.** Let the quark doublet transform with an SU(2)
+matrix `U` and the phase of its hypercharge, and the right-handed top quark, a singlet, with the
+phase of its own. Then `iσ₂(t̄_R ψ_L)*` transforms with `U` and with the phase of hypercharge
+`+1/2`. -/
 theorem conjugate_topBilinear_isHiggsDoublet {U : Matrix (Fin 2) (Fin 2) ℂ}
     (hU : U ∈ specialUnitaryGroup (Fin 2) ℂ) (θ : ℝ) (t : ℂ) (ψ : Fin 2 → ℂ) :
     conjugateDoublet (topBilinear (hyperchargePhase topSingletHypercharge θ * t)
@@ -206,6 +210,20 @@ theorem conjugate_topBilinear_isHiggsDoublet {U : Matrix (Fin 2) (Fin 2) ℂ}
     congr 1
     ring
   rw [hB, hsmul, hY, conjugateDoublet_mulVec hU]
+
+/-- The same law for a sum over the spinor and colour components. -/
+theorem conjugate_sum_topBilinear_isHiggsDoublet {ι : Type*} (s : Finset ι)
+    {U : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ specialUnitaryGroup (Fin 2) ℂ) (θ : ℝ) (t : ι → ℂ)
+    (ψ : ι → Fin 2 → ℂ) :
+    conjugateDoublet (∑ i ∈ s, topBilinear (hyperchargePhase topSingletHypercharge θ * t i)
+        (hyperchargePhase quarkDoubletHypercharge θ • U *ᵥ ψ i)) =
+      hyperchargePhase (1 / 2) θ • U *ᵥ conjugateDoublet (∑ i ∈ s, topBilinear (t i) (ψ i)) := by
+  have hsum (Φ : ι → Fin 2 → ℂ) :
+      conjugateDoublet (∑ i ∈ s, Φ i) = ∑ i ∈ s, conjugateDoublet (Φ i) := by
+    ext a
+    fin_cases a <;> simp [conjugateDoublet, Finset.sum_apply]
+  rw [hsum, hsum, mulVec_sum, Finset.smul_sum]
+  exact Finset.sum_congr rfl fun i _ => conjugate_topBilinear_isHiggsDoublet hU θ (t i) (ψ i)
 
 /-! ## 3. The electroweak scale in the quark-loop approximation -/
 

@@ -129,13 +129,13 @@ theorem kaul_majumdar_log_decomposition :
 pure gravity (arXiv:1205.0971, Eq. (1.5)). It counts the singlet states per unit of mass. -/
 noncomputable def senFourDimSchwarzschildLogCoeff : ℝ := (212 : ℝ) / 45 - 3
 
-/-- The coefficient of `ln a` per unit of mass that follows from a coefficient `c` of `ln A` per unit
-of area. With `A ∝ a²` the logarithm gives `2c`. The mass is proportional to `a`, so
+/-- The coefficient of `ln a` per unit of mass that follows from a coefficient `c` of `ln A` per
+unit of area. With `A ∝ a²` the logarithm gives `2c`. The mass is proportional to `a`, so
 `dA/dM ∝ a` adds `1` (arXiv:1205.0971, Eqs. (4.1) to (4.3)). -/
 def logCoeffPerMass (c : ℝ) : ℝ := 2 * c + 1
 
-/-- The change of variables behind `logCoeffPerMass`: a density of states `A^c` per unit of area, with
-`A = κa²` and `a = βM`, is a density proportional to `a^(2c+1)` per unit of mass. -/
+/-- The change of variables behind `logCoeffPerMass`: a density of states `A^c` per unit of area,
+with `A = κa²` and `a = βM`, is a density proportional to `a^(2c+1)` per unit of mass. -/
 theorem density_per_mass {c κ β M : ℝ} (hκ : 0 < κ) (hβ : 0 < β) (hM : 0 < M) :
     (κ * (β * M) ^ 2) ^ c * deriv (fun m => κ * (β * m) ^ 2) M =
       (2 * κ ^ (c + 1) * β) * (β * M) ^ logCoeffPerMass c := by
@@ -150,11 +150,32 @@ theorem density_per_mass {c κ β M : ℝ} (hκ : 0 < κ) (hβ : 0 < β) (hM : 0
   push_cast
   ring
 
-/-- The loop-gravity coefficient in Sen's variable, from the `−3/2` of `kaul_majumdar_log_coefficient`. -/
+/-- The loop-gravity coefficient in Sen's variable, from the `−3/2` of the Kaul–Majumdar entropy.
+`kaulMajumdar_density_per_mass` derives it from `kaulMajumdarS`. -/
 noncomputable def loopGravityLogCoeffPerMass : ℝ := logCoeffPerMass (-3 / 2)
 
 theorem loopGravityLogCoeffPerMass_eq : loopGravityLogCoeffPerMass = -2 := by
   norm_num [loopGravityLogCoeffPerMass, logCoeffPerMass]
+
+/-- **The loop-gravity density of states per unit of mass.** Take the Kaul–Majumdar entropy for the
+area `A = κa²` with `a = βM`. The density `exp S(A) dA/dM` is `exp(A/(4G))` times
+`a ^ loopGravityLogCoeffPerMass`, up to a constant. -/
+theorem kaulMajumdar_density_per_mass {G_N c0 κ β M : ℝ} (hG : 0 < G_N) (hκ : 0 < κ) (hβ : 0 < β)
+    (hM : 0 < M) :
+    Real.exp (kaulMajumdarS (κ * (β * M) ^ 2) G_N c0) * deriv (fun m => κ * (β * m) ^ 2) M =
+      (Real.exp c0 * (4 * G_N) ^ (3 / 2 : ℝ) * (2 * κ ^ (-3 / 2 + 1 : ℝ) * β)) *
+        (Real.exp (κ * (β * M) ^ 2 / (4 * G_N)) * (β * M) ^ loopGravityLogCoeffPerMass) := by
+  have hA : 0 < κ * (β * M) ^ 2 := by positivity
+  have hS : Real.exp (kaulMajumdarS (κ * (β * M) ^ 2) G_N c0) =
+      Real.exp (κ * (β * M) ^ 2 / (4 * G_N)) * Real.exp c0 * (4 * G_N) ^ (3 / 2 : ℝ) *
+        (κ * (β * M) ^ 2) ^ (-3 / 2 : ℝ) := by
+    rw [Real.rpow_def_of_pos hA, Real.rpow_def_of_pos (by positivity : 0 < 4 * G_N),
+      ← Real.exp_add, ← Real.exp_add, ← Real.exp_add, kaulMajumdarS,
+      Real.log_div hA.ne' (by positivity)]
+    congr 1
+    ring
+  rw [hS, mul_assoc, density_per_mass hκ hβ hM, loopGravityLogCoeffPerMass]
+  ring
 
 /-- The heat-kernel and the loop-gravity logarithms differ, in the same variable and ensemble. -/
 theorem sen_4d_disagrees_with_kaul_majumdar :
@@ -658,7 +679,8 @@ theorem kaulMajumdar_S_pos_at_e_squared (G_N : ℝ) (hG : 0 < G_N) :
 /--
 **Fibonacci-shape `HorizonMTCBC` instance.** A `HorizonMTCBC` carrying
 two simple objects (vacuum + dominant), with quantum dimensions
-`d_0 = 1`, `d_1 = (1 + √5)/2 = φ`, `d_max = φ`, and the Immirzi parameter of the count of `2j+1` states.
+`d_0 = 1`, `d_1 = (1 + √5)/2 = φ`, `d_max = φ`, and the Immirzi parameter of the count of `2j+1`
+states.
 
 The real-Fibonacci F-symbols and modular-S data are formalized in
 `FibonacciMTC.lean` (proven, zero sorry, decide over `ℚ(√5)`);
@@ -780,7 +802,7 @@ tracked-hypothesis bundle for the general MTC case at the horizon:
 - `kaul_majumdar_log_decomposition` — −3/2 = (−1/2) + (−1) (Gaussian + singlet).
 - `gaussianSaddleAsymptotic` — the genuine per-`G_N` `O(1/A)` saddle-point rate (Wave 7C; no longer an axiom).
 - `senFourDimSchwarzschildLogCoeff` + `sen_4d_disagrees_with_kaul_majumdar`
-  — non-universality witness against −3/2.
+  — it differs from the loop-gravity `−2` in the same variable (`kaulMajumdar_density_per_mass`).
 - `HorizonMTCBC` — abstract MTC data carrier (positive quantum dims,
   unit object, attainable d_max, Immirzi γ).
 - `HorizonModularData` + `chiralAnomalyVanishesMod8` (§3.7, Wave 8) — companion
