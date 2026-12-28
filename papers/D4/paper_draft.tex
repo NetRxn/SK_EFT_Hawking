@@ -73,7 +73,7 @@ Because these layers were verified to different standards, we grade
 them: each section states the strength of its own results, a summary
 table appears in Sec.~\ref{sec:intro}, and a trust-base note records the
 axiom set, the eighteen results discharged by compiler-level evaluation
-rather than by the kernel, and the two hypotheses that remain assumed.
+rather than by the kernel, and the one hypothesis that remains assumed.
 The layers are independent developments about a common subject rather
 than a single derivation; we say where each stands and do not claim a
 chain that the formalisation does not contain.
@@ -676,8 +676,9 @@ this is the section in which that phrase is discharged. Here the modular
 data is exhibited as an explicit object and non-trivial properties are
 proved of it: the $\mathrm{SU}(2)_k$ modular $S$-matrix is unitary and
 non-degenerate, and it diagonalises the fusion rules, at every level $k$.
-For $k \le 5$ the same facts are also proved from exact algebraic forms of
-the matrix. The theorems are quantified over the level and not over a
+Unitarity and non-degeneracy for $1 \le k \le 5$, and the Verlinde formula
+for $k = 3, 4, 5$, are also proved from exact algebraic forms of the
+matrix. These theorems are quantified over the level and not over a
 general modular tensor category. \emph{Grade: Theorem} for the family
 $\mathrm{SU}(2)_k$.
 
@@ -697,8 +698,8 @@ $\mathbb{Q}(\varphi) = \mathbb{Q}(\sqrt5)$ and reduces under
 $\varphi^2 = \varphi + 1$. The corresponding fields are
 $\mathbb{Q}(\sqrt2)$ at $k = 2$, $\mathbb{Q}(\sqrt3)$ at $k = 4$, and the
 totally real cubic subfield $\mathbb{Q}(2\cos(\pi/7))$ of
-$\mathbb{Q}(\zeta_7)$ at $k = 5$, whose minimal polynomial is proved
-rather than assumed. This is what makes the statements checkable by the
+$\mathbb{Q}(\zeta_7)$ at $k = 5$, where the relation
+$c^3 = c^2 + 2c - 1$ for $c = 2\cos(\pi/7)$ is proved rather than assumed. This is what makes the statements checkable by the
 kernel without numerical evaluation. That the algebraic definition still
 describes the intended matrix is proved separately: the quantum-dimension
 row satisfies $S_{0b} = \sqrt{2/5}\,\sin\bigl((b+1)\pi/5\bigr)$ for every
@@ -741,7 +742,8 @@ and then uses the orthogonality of the rows. In Lean this is
 % location.
 
 At $k = 3$, $4$ and $5$ the algebraic forms give a second proof that does
-not use trigonometric functions. At $k = 3$ there are $4^3 = 64$
+not use the sums of sines. At $k = 5$ its only trigonometric input consists
+of identities and signs for the angle $\pi/7$. At $k = 3$ there are $4^3 = 64$
 identities, and one reduction lemma serves all of them. Every column
 quotient in Eq.~\eqref{eq:verlinde} carries exactly two powers of the overall
 scale, so the sum collapses to $\tfrac{1}{10}(3-\varphi)$ times a
@@ -1257,7 +1259,8 @@ with the entropy of Kaul and Majumdar~\cite{KaulMajumdar2000},
 \[
 S(A) = x - \tfrac32 \ln x + c_0, \qquad x = \frac{A}{4 G_N},
 \]
-where $c_0$ is the constant of the count of singlets, and with
+where $c_0 = \tfrac32 \ln(2 \ln 2) - \tfrac12 \ln \pi \approx -0.082$ is
+the constant of the count of singlets without a level, and with
 $A_0 = 6 G_N$. The Fibonacci category and its double satisfy it with an
 entropy proportional to the area. The two results on
 $\mathrm{SU}(2)_k$ and the double are
@@ -1422,17 +1425,18 @@ The principal results of Secs.~\ref{sec:density}, \ref{sec:sk},
 and the compilation theorem) carry no evaluation axiom.
 
 \paragraph{Assumed hypotheses.}
-Two hypotheses are assumed rather than proved, and both are stated where
-they are used rather than absorbed into definitions. The horizon
-boundary condition of Sec.~\ref{sec:entropy} is a predicate with five
+One hypothesis is assumed rather than proved, and it is stated where it is
+used rather than absorbed into a definition. The Casini--Huerta hypothesis
+package assumes that the entropy functional takes the
+Holzhey--Larsen--Wilczek form on an interval. Results that assume it are
+graded \emph{Conditional}.
+
+The horizon boundary condition of Sec.~\ref{sec:entropy} is a predicate, and
+no result stated in this paper assumes it. It has five
 requirements (a non-negative entropy, a non-abelian category, an area law,
 monotonicity at large area, and a non-degenerate $S$-matrix). It holds for
 $\mathrm{SU}(2)_k$ with $k \ge 2$ and the Kaul--Majumdar entropy, and it
 fails for every abelian category. The entropy function in it is an input.
-These statements about the condition are unconditional.
-The Casini--Huerta hypothesis package assumes that the entropy functional takes the
-Holzhey--Larsen--Wilczek form on an interval. Results that assume either
-are graded \emph{Conditional}.
 
 \paragraph{Incomplete proofs.}
 There are no \texttt{sorry} placeholders in the results reported here.

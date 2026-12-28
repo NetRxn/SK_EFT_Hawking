@@ -153,7 +153,7 @@
     },
     {
       "name": "SKEFTHawking.wrt_S2xS1_eq_rank",
-      "claims": "§5.1 — Z_WRT(S^2 x S^1) = rk(C). ⚠️ DEFINITIONAL ENCODING: the draft states this is an `rfl` sanity-check on the definitional unfolding, NOT a proof of the Verlinde-formula chain, which it says is deferred pending Mathlib",
+      "claims": "§5.1 — Z_WRT(S^2 x S^1) = rk(C). ⚠️ DEFINITIONAL ENCODING: the draft states this is an `rfl` sanity-check on the definitional unfolding",
       "declared": "2026-08-07"
     },
     {
