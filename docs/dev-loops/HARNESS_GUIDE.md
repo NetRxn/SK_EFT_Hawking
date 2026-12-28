@@ -3,7 +3,7 @@
 **Audience:** you (the human driving the loop) and any future session that needs to *use* the harness rather than build it. This is the forward-facing "how do I actually run this" manual. The design rationale lives in the harness design spec (kept on the private design side); this guide is operations only. (A private sibling plugin mirrors this same model for the private repo and has its own guide there; everything below is the public `skeft-qa` side.)
 
 > **TL;DR**
-> 1. **Launch Claude Code from inside `SK_EFT_Hawking/`** (the normal case — a standalone clone of this repo). The plugin resolves its repo from your cwd, so it Just Works. *(If you run the optional multi-repo setup where lean-lsp's `.mcp.json` sits at a workspace root one level up, launch from that root instead so lean-lsp loads — the harness resolves `SK_EFT_Hawking` from there too. Either launch point is fine.)*
+> 1. **Launch Claude Code from inside `SK_EFT_Hawking/`** (the normal case — a standalone clone of this repo). The plugin resolves its repo from your cwd, so it Just Works. *(For ordinary non-Lean research, a workspace launch or assigned provider worktree can also resolve the project; verify the actual assigned root. Managed Lean roles instead require the operator-selected native role root and matching registration, as specified in §2.)*
 > 2. Arm a loop: **`/skeft-qa:goal-prompt <what the loop should achieve>`**. It prints a `/goal <condition>` — paste that to start the native loop.
 > 3. The harness re-grounds the loop after every compaction and intercepts blocking questions automatically. You're hands-off until the goal is met.
 
@@ -75,7 +75,7 @@ stale registration or missing role; do not start another Lean instance.
 | **orient** | command | you | A ≤200-word compass from the marker + roadmap/notebook: Goal / Done / Next / Guardrails. |
 | **goal-guard `<on\|off>`** | command | you (user-only) | Toggle the AskUserQuestion guard. **off** = let the loop ask you a question; **on** = resume autonomous redirect. Default on in goal mode. |
 | **goal-end** | command | you (user-only) | Disarm the loop — remove this session's marker. The explicit teardown for a mid-session `/goal clear` (the platform fires no event there). |
-| **reset-slot `<N>`** | command | you **or** the loop | Reset worktree slot `wtN` to `main` the guardrail-safe way (`checkout -B`; **refuses if the slot has commits not on `main`**). Replaces hand-typed `git reset --hard` (which the auto-mode classifier denies). |
+| **reset-slot `<N>`** | legacy command | operator, unmanaged slots only | Reset an unmanaged, unleased worktree slot `wtN` to `main` the guardrail-safe way (`checkout -B`; **refuses if the slot has commits not on `main`**). Never use this command for managed slots; the lead uses the selected controller and `slotctl prepare --slot N` instead. |
 | **sync** | skill | you **or** the loop | Run the mechanical Stage-12 sync (counts/tables/deps/citation cache) in one command. Idempotent, regen-lock-serialized. |
 | **wave-close `<wave-id>`** | skill | you **or** the loop | Deterministic per-wave close: gate prereqs → dispatch the fresh-context adversarial review (zero BLOCKERs) → write `<wave>_close.md`. The loop runs this itself to satisfy its acceptance criteria. |
 | **harvest** | skill | scheduled task / second-terminal `/loop` — **never the goal session** | Off-hot-loop System-2 harvest: Haiku extract → **register-aware Opus consolidate** (reads the standing register; stacks a recurrence onto an open finding, **re-opens** a recurring closed one, **groups** semi-related via `--group`, files real wins → **Process Wins** (capped at agent-reviewed; never injected — they reach the loop via `/debrief` → human-reviewed → harness integration), and **drops** noise (the harvest never writes `## Misfiled` — that is `/debrief`'s human sweep bucket). Self-aborts if run inside a managed loop. |
@@ -190,7 +190,8 @@ Ordinary provider research worktrees are deliberately separate: verify the assig
 For a `lead` orchestrating **independent** Lean sub-chains, fan out to the fixed slot-specific project
 agent (`skeft-qa:lean-worker-wtN`, in `.claude/plugins/skeft-qa/agents/`), one per **persistent worktree slot** (`wt1/2/3`). Each slot has
 its **own** build-isolated Lean LSP behind a shared loopback endpoint (`mcp__skeft_wt1/2/3__*`, generated
-into the workspace `.mcp.json`), so up to 3 workers run **fully in parallel with no coordination**.
+into the workspace `.mcp.json`), so up to 3 admitted workers can run in parallel, subject to the shared
+paired slot capacity and controller admission, freshness and integration coordination.
 
 **Why persistent static slots** (not inline per-subagent MCP): inline `mcpServers` in subagent
 frontmatter **do not surface** via the Agent tool here (verified) — only **inherited** `.mcp.json`
@@ -216,8 +217,9 @@ fast-forwards (never cherry-picks), runs the authoritative gate under an integra
 epoch, rewarms and releases. The slot **stays** for the next task — don't delete. **Fan out only when the
 proof DAG has genuinely branched**, and only to slots `slotctl status` reports FREE.
 Do not use the legacy reset command to prepare or repair a managed slot; the lead uses the selected controller only.
-⚠️ Run `slotctl` from the primary checkout: it resolves its inventory and lease directory from the cwd,
-so invoking it inside a slot addresses a different control plane and reports every slot FREE.
+⚠️ Run managed `slotctl` commands from the operator-selected coordinator primary for the correct
+repository role. A managed worker, non-selected primary or wrong-role root is not an alternate
+controller; the canonical entrypoint refuses that context. Stop and correct the launch root.
 
 **Cost, measured.** A slot's Lean server (`lake serve` + `lean --server` + `lean --worker`) is spawned
 lazily on the first tool call and previously measured ~4.4 GB per active slot;
