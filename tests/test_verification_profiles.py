@@ -205,7 +205,8 @@ def test_explicit_notebooks_and_data_changes_force_execution(paths, named):
 
 
 def test_lean_slot_operator_guide_routes_to_controller_observers():
-    commands, _, _ = _selection(["docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md"], merge=True)
+    steps, _ = profiles.plan(["docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md"], merge=True)
+    commands = [argv for _, argv in steps]
     assert any("tests/test_lean_slots.py" in argv and
                "tests/test_lean_version_check.py" in argv for argv in commands)
     assert not any("scripts/slotctl.py" in argv and "build" in argv for argv in commands)
