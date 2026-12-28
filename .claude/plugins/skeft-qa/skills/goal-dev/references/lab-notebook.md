@@ -54,9 +54,10 @@ go stale.
    `HEAD=<sha>` so `notebook check` can flag drift.
 2. **DELIVERABLES CHECKLIST** — GFM checkboxes (`- [x]`/`- [ ]`) synced to present state. Flip a row the
    moment its deliverable lands. (`new` seeds these from the roadmap's acceptance criteria.)
-3. **DECISIONS & DEAD-ENDS** — **append-only; never sharded.** One line per settled fork or kernel-checked
-   no-go: `DATE — claim → CHOSEN/REJECTED/NO-GO: why [lemma|commit]`. **This is the antidote to
-   re-attempting a known-wrong path.** When you settle a fork or prove a no-go, **promote it out of the
+3. **DECISIONS & DEAD-ENDS** — **append-only; never sharded.** One line per accepted scoped negative result,
+   settled fork or kernel-checked no-go:
+   `DATE — fork ID — scoped claim → verdict [evidence class; exact record/review] — escape/reopen condition`.
+   **This is the antidote to re-attempting a known-wrong path.** When you settle a fork or prove a no-go, **promote it out of the
    transient FRONTIER into here** — the FRONTIER gets overwritten next brick, so a decision left only in
    FRONTIER evaporates (exactly how the "re-explored a dead-end" failure happens).
 4. **SHARD INDEX** — one line per shard, **newest first**, each **topic-tagged** (which deliverable / wave
@@ -69,7 +70,10 @@ After each brick, in the SAME turn it is committed (so the frontier never drifts
 - **Append the long detail bullet** to the active `LAB_NOTEBOOK.md` under **its own heading**
   (`### <date> — <brick>`), **terse** — one tight paragraph, *not* a 1 KB single line. Heading-per-brick
   is what keeps the shard splittable; a single un-headed mega-section can't be sharded (only `roll`-ed).
-- **If you settled a fork / hit a no-go**, append one line to **DECISIONS & DEAD-ENDS**.
+- **If you settled a fork / hit a no-go**, append one line to **DECISIONS & DEAD-ENDS** and link the
+  existing owning roadmap/issue's accepted scoped record and review. Candidate/inconclusive evidence
+  goes in the brick and owning record without a settled-no-go label. See PRE_DECISIONS.md, Full,
+  “Negative results: record, reuse, and reopen.”
 - Run `notebook sync` to refresh the mechanical scaffold (shard rows; ensures the DECISIONS block exists)
   and surface any staleness.
 
