@@ -4,7 +4,7 @@ Regenerate with ``uv run python scripts/render_paper_tables.py --paper paper20_s
 Each inline value ends in ``%`` so that TeX drops the newline at the end of the file.
 """
 
-import numpy as np
+from math import log10
 
 from scripts.paper_tables import Col
 from src.scalar_rung import required_excess_coupling
@@ -13,8 +13,8 @@ _CUTOFFS_GEV = (1e3, 1e4, 1e8, 1e16, 1e19)
 
 
 def _sci(value: float) -> str:
-    exponent = int(np.floor(np.log10(value)))
-    return rf"{value / 10.0 ** exponent:.1f}\times10^{{{exponent}}}"
+    mantissa, exponent = f"{value:.1e}".split("e")
+    return rf"{mantissa}\times10^{{{int(exponent)}}}"
 
 
 def _excess(cutoff: float) -> str:
@@ -22,7 +22,7 @@ def _excess(cutoff: float) -> str:
 
 
 def _tuning_rows() -> list[dict]:
-    return [{"cutoff": rf"$10^{{{round(np.log10(c))}}}$", "excess": f"${_excess(c)}$"}
+    return [{"cutoff": rf"$10^{{{round(log10(c))}}}$", "excess": f"${_excess(c)}$"}
             for c in _CUTOFFS_GEV]
 
 

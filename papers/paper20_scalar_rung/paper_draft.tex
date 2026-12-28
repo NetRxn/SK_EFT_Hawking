@@ -2,12 +2,7 @@
 
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{siunitx}
 \usepackage{hyperref}
-
-% Canonical counts pipeline (Phase 5v: freshness gate).
-\input{../../docs/counts.tex}
 
 \newcommand{\HiggsField}{\Phi}
 \newcommand{\YukawaCoupling}{y}
@@ -22,18 +17,19 @@ Formal Statements and the Tuning of the Higgs Mass}
 \date{\today}
 
 \begin{abstract}
-We ask what follows if the Higgs boson is the scalar condensate of a four-fermion interaction, the same
-interaction whose other channels are used for emergent gravity. In mean-field theory with a sharp cutoff
-the scalar has twice the mass of the fermion, up to logarithmic corrections, and the gap equation fixes
-the coupling at which this mass is $125.2$~GeV. The coupling must exceed its critical value by a relative
+We ask what follows if the Higgs boson is the scalar condensate of a four-fermion interaction, and if this
+interaction comes from the same theory as emergent gravity. In mean-field theory with a sharp cutoff
+$\Lambda$ the scalar has twice the mass $m$ of the fermion, up to corrections of relative order
+$1/\ln(\Lambda^2/m^2)$, and the gap equation fixes
+the coupling at which the scalar mass is $125.2$~GeV. The coupling must exceed its critical value by a relative
 $\input{tables/excess_1tev.tex}$ at a cutoff of 1~TeV, by $\input{tables/excess_10tev.tex}$ at 10~TeV, and by $\input{tables/excess_gut.tex}$ at
 $10^{16}$~GeV. The observed mass is therefore tuned and not predicted. The fermion in the loop would have
 63~GeV, which is the mass of no known fermion. Models in which the Higgs boson is a top-quark condensate do
-not remove the problem: with a pointlike bound state the published masses are too large at every cutoff,
-and with an extended bound state the Higgs mass is an input. The critical coupling, the
-factor $p^2+4m^2$ of the inverse scalar propagator, two bounds on the coupling, and the tree-level $W$ and $Z$
-masses are proved in Lean~4. That the
-Higgs bilinear is the scalar channel is an assumption of the paper.
+not remove the problem. With a pointlike bound state the masses from one-loop running are too large at all
+cutoffs from $10^4$ to $10^{19}$~GeV. An extended bound state weakens the tuning to about $1\%$ at 6~TeV, but
+takes the Higgs mass as an input. The critical coupling, the factor $p^2+4m^2$ of the inverse scalar
+propagator, two bounds on the coupling, and the ratio of the tree-level $W$ and $Z$ masses are proved in
+Lean~4. That the Higgs bilinear is the scalar channel is an assumption of the paper.
 \end{abstract}
 
 \maketitle
@@ -43,16 +39,16 @@ Higgs bilinear is the scalar channel is an assumption of the paper.
 \label{sec:intro}
 
 Several proposals for emergent gravity obtain the tetrad or the metric as a condensate of
-fermions~\cite{ADW,WetterichSpinor2013,WetterichSpinor2022,Volovik2024}. The interaction that binds these
-condensates also has a scalar channel. If the scalar channel condenses as well, its condensate has the
+fermions~\cite{ADW,WetterichSpinor2013,Volovik2024}. If a theory of this kind also contains a four-fermion
+interaction with an attractive scalar channel, a scalar condensate can form. It has the
 properties of a Higgs field: a vacuum value, a massive excitation, and couplings to the fermions that it is
 made of. This paper examines that possibility and asks one quantitative question. How finely must the
 four-fermion coupling be chosen to give the observed Higgs mass?
 
 The answer follows from the gap equation of Nambu and Jona-Lasinio~\cite{NJL61}. The coupling has to agree
 with its critical value to a precision of order $m_H^2/\Lambda^2$, up to a logarithm, where $\Lambda$ is the
-cutoff. This is the usual hierarchy problem of a scalar mass. The formal result is that no solution avoids
-it: the gap equation has a solution with a given mass at exactly one coupling.
+cutoff. This is the usual hierarchy problem of a scalar mass. Within the gap equation it cannot be avoided, because
+each mass belongs to exactly one coupling.
 
 Section~\ref{sec:scalar-channel} states the identification and the potential.
 Sections~\ref{sec:ew-mass-matrix} and~\ref{sec:yukawa-overlap} treat the gauge-boson masses and the Yukawa
@@ -64,15 +60,18 @@ in Sec.~\ref{sec:formal-verification}.
 \section{The Scalar Channel and the Higgs Bilinear}
 \label{sec:scalar-channel}
 
-A four-fermion interaction~\cite{WetterichNJL} between neighbouring sites can be decomposed as
+We assume a four-fermion interaction between neighbouring lattice sites,
 \begin{equation}
 \label{eq:njl}
-S_{\rm NJL} = \sum_{\langle xy\rangle} g \sum_\alpha c_\alpha\,
+S_{\rm int} = \sum_{\langle xy\rangle} \sum_\alpha c_\alpha\,
 (\bar\psi_x \Gamma_\alpha \psi_y)(\bar\psi_y \Gamma_\alpha \psi_x),
 \end{equation}
 with $\Gamma_\alpha\in\{\mathbf{1},\gamma_5,\gamma_\mu,\gamma_\mu\gamma_5,
 \sigma_{\mu\nu}\}$~\cite{Fierz}. These are $1 + 1 + 4 + 4 + 6 = 16$ matrices, a basis of the
 $4\times4$ matrices. We take the scalar channel, $\Gamma_\alpha = \mathbf{1}$, to be attractive.
+Equation~(\ref{eq:njl}) is the model of this paper. Lattice spinor gravity~\cite{WetterichNJL} places
+fermions on a lattice in a similar way, but its action is a product of twelve spinors. How it would generate
+Eq.~(\ref{eq:njl}) at low energy is not known to us.
 
 We identify the condensate of this channel with the Higgs bilinear. This is an assumption. In the simplest
 version the scalar carries no electroweak charge. Section~\ref{sec:bhl-extension} describes the version with a
@@ -90,11 +89,6 @@ the condensate, which we have not computed. With $\lambda = 0.129$ and $v = 246.
 $m_H = 125.06$~GeV. This is a consistency check, because $\lambda$ is obtained from the measured mass,
 $125.20 \pm 0.11$~GeV~\cite{PDG2024}.
 
-Two further statements are used as definitions. A scalar channel is called a candidate for the Higgs bilinear
-if its vacuum value lies within a stated tolerance of the measured one. A condensate of the theory below the
-cutoff must satisfy $v \le \Lambda$. The second statement is an assumption about the potential
-in Eq.~(\ref{eq:mexican-hat}) and does not refer to the gap equation.
-
 %% ================================================================
 \section{The $W$ and $Z$ Masses}
 \label{sec:ew-mass-matrix}
@@ -111,8 +105,10 @@ where $g$ and $g'$ are the $SU(2)_L$ and $U(1)_Y$ couplings. Their ratio is
 \end{equation}
 so $M_Z \ge M_W$, with a strict inequality for $g' > 0$.
 
-With $g = 0.6536$, $g' = 0.3489$ and $v = 246.22$~GeV these formulas give $M_W = 80.46$~GeV and
-$M_Z = 91.21$~GeV. The measured values are $80.37$ and $91.19$~GeV~\cite{PDG2024}. The agreement tests the
+The couplings at the scale $M_Z$ in the $\overline{\rm MS}$ scheme are $g = 0.6517$ and
+$g' = 0.3575$~\cite{PDG2024}. With $v = 246.22$~GeV the formulas give $M_W = 80.23$~GeV and
+$M_Z = 91.51$~GeV. The measured values are $80.37$ and $91.19$~GeV~\cite{PDG2024}. They agree within $0.4\%$,
+which is the size of radiative corrections. This tests the
 tree-level relations of the Standard Model. It does not test the origin of $v$.
 
 %% ================================================================
@@ -122,9 +118,9 @@ tree-level relations of the Standard Model. It does not test the origin of $v$.
 If the fermions are localized modes, the Yukawa coupling of two of them is the overlap of their wave functions
 with the condensate. We have not computed such an overlap. The formal model contains only the product
 \begin{equation}
-\YukawaCoupling = \rho\,N
+\YukawaCoupling = \rho\,\mathcal{N}
 \end{equation}
-of a number $\rho$, which stands for the overlap, and a normalization $N$. It is linear in $\rho$, and it
+of a number $\rho$, which stands for the overlap, and a normalization $\mathcal{N}$. It is linear in $\rho$, and it
 vanishes exactly if $\rho$ vanishes. Any overlap integral has these two properties. They do not constrain the
 measured couplings, and we draw no conclusion about the top quark or the fermion hierarchy.
 
@@ -132,8 +128,14 @@ measured couplings, and we draw no conclusion about the top quark or the fermion
 \section{The Tuning of the Higgs Mass}
 \label{sec:falsifiability}
 
-For $N$ two-component fermions, a coupling $G$ and a sharp cutoff $\Lambda$, the gap equation has a
-solution with fermion mass $m > 0$ exactly if
+Let the scalar channel give a mass $m$ to $N$ two-component fermions. We normalize its coupling $G$ so that the
+condensate costs the energy density $m^2/(2G)$. It is proportional to the scalar coefficient $c_\alpha$ in
+Eq.~(\ref{eq:njl}). A solution with $m > 0$ then satisfies the gap equation
+\begin{equation}
+\label{eq:gap-integral}
+\frac1G = 2N\!\int^{\Lambda}\!\frac{d^4k}{(2\pi)^4}\,\frac{1}{k^2+m^2} .
+\end{equation}
+With a sharp cutoff $\Lambda$ on the Euclidean momentum this becomes
 \begin{equation}
 \label{eq:gap}
 \frac{G_c}{G} = 1 - z\ln\!\left(1+\frac1z\right), \qquad z = \frac{m^2}{\Lambda^2}, \qquad
@@ -146,8 +148,8 @@ mass belongs to one coupling. For $m \ll \Lambda$,
 \frac{G - G_c}{G_c} \simeq \frac{m^2}{\Lambda^2}\ln\frac{\Lambda^2}{m^2} .
 \end{equation}
 
-On a solution of the gap equation the inverse propagator of the scalar is $p^2 + 4m^2$ times a positive loop
-integral, provided that the regulator allows a shift of the loop momentum. Its zero at $p^2 = -4m^2$ gives the
+On a solution of the gap equation the inverse propagator of the scalar at Euclidean momentum $p$ is
+$p^2 + 4m^2$ times a loop integral that is positive for real $p$, provided that the regulator allows a shift of the loop momentum. Its zero at $p^2 = -4m^2$ gives the
 relation of Nambu and Jona-Lasinio,
 \begin{equation}
 m_H = 2m .
@@ -161,6 +163,8 @@ the momentum is routed. It is $4\%$ at 1~TeV and $0.4\%$ at $10^{16}$~GeV, and w
 $m_H = 2m$ equals $125.20$~GeV.}
 \label{tab:tuning}
 \centering
+\vspace{4pt}
+\renewcommand{\arraystretch}{1.25}
 \input{tables/tuning.tex}
 \end{table}
 
@@ -192,15 +196,16 @@ running of the Yukawa coupling are left out. The next section includes them for 
 Miransky, Tanabashi and Yamawaki~\cite{MiranskyTanabashiYamawaki1989} and Bardeen, Hill and
 Lindner~\cite{BardeenHillLindner} proposed that the Higgs field is a bound state of top quarks. The bilinear
 \begin{equation}
-H^i \sim \bar\psi_R\,\psi_L^i
+\tilde H^i \sim \bar t_R\,\psi_L^i
 \end{equation}
-of a left-handed doublet and a right-handed singlet is a doublet of $SU(2)_L$ with hypercharge $1/2$, as
-the Higgs field is. The interaction in Eq.~(\ref{eq:njl}) has no gauge indices. They have to be added by hand,
+of the left-handed quark doublet and the right-handed top quark is a doublet of $SU(2)_L$ with hypercharge
+$1/6 - 2/3 = -1/2$. Its conjugate $H = i\sigma_2\tilde H^*$ has hypercharge $+1/2$, as
+the Higgs field has. The interaction in Eq.~(\ref{eq:njl}) has no gauge indices. They have to be added by hand,
 and the interaction that binds the tetrad does not explain them.
 
 \subsection{Pointlike bound state}
 
-In the minimal model the bound state is pointlike. The Yukawa coupling $g_t$ and the quartic coupling diverge at
+In the minimal model the bound state is pointlike. The Yukawa coupling and the quartic coupling diverge at
 the cutoff, and their running to low energy fixes both masses. If only the top-quark loop is kept, the result
 is $m_H \simeq 2m_t$, as in the previous section. With the full one-loop running, Bardeen, Hill and Lindner obtain
 $m_t = 218$~GeV and $m_H = 239$~GeV at $\Lambda = 10^{19}$~GeV, as quoted in Ref.~\cite{Cvetic1999}. We repeated
@@ -214,7 +219,8 @@ at every cutoff in this range, the Higgs mass by a factor of at least $1.9$. The
 \subsection{Extended bound state}
 
 Hill~\cite{Hill2025Redux} replaces the pointlike state by one with an internal wave function $\phi(r)$ in the
-Yukawa potential of a heavy boson of mass $M_0$. Near the critical coupling the wave function spreads over a
+Yukawa potential of a heavy boson of mass $M_0$ and coupling $g_0$. A bound state exists for $g_0$ above a
+critical value $g_c$. Near the critical coupling the wave function spreads over a
 distance $1/|\mu|$, where $|\mu| = m_H/\sqrt2 = 88$~GeV, and its value at the origin falls as
 $\sqrt{|\mu|/M_0}$. The Yukawa coupling $g_Y$ is proportional to this value.
 
@@ -224,17 +230,21 @@ the bound-state equation numerically and find
 g_Y \simeq 8.2\,\sqrt{\frac{|\mu|}{M_0}}, \qquad
 \frac{g_0^2 - g_c^2}{g_c^2} \simeq 0.67\,\frac{|\mu|}{M_0} ,
 \end{equation}
-hence $M_0 = 6.0$~TeV and a tuning of $1\%$. This confirms the values in Ref.~\cite{Hill2025Redux}. The tuning is
+hence $M_0 = 6.0$~TeV and a tuning of $1.0\%$ for $g_Y = 1$. Hill quotes 5 to 6~TeV and a tuning of about $1\%$ to a few
+percent. His own numerical solution, with a fitted wave function, gives 5.23~TeV. The tuning is
 linear in $|\mu|/M_0$, and in the pointlike model it is quadratic. At 6~TeV it is weaker by a factor of ten
-(Fig.~\ref{fig:top_condensation}, right).
+(Fig.~\ref{fig:top_condensation}, right). The Yukawa coupling of the Standard Model decreases with energy and is about
+$0.8$ at this scale. With that value the scale rises to 9.5~TeV.
 
 The Higgs mass is an input of this calculation. An independent test is the quartic coupling, here in the
 normalization $V \supset \tfrac12\lambda_H(H^\dagger H)^2$, in which the measured masses give $\lambda_H = 0.26$.
+In Eq.~(\ref{eq:mexican-hat}) this is $\lambda_H = 2\lambda$.
 Hill assumes that it vanishes at $M_0$ and is generated by the top-quark loop below. His estimate is
-$\lambda_H \simeq 0.23$, with a constant $g_Y = 1$ and without gauge couplings. We included both effects at one
-loop. The Higgs mass is then 98~GeV for a running top-quark mass of 163~GeV and 110~GeV if the Yukawa coupling is
-taken from the measured mass at tree level. The difference between these values shows the size of
-the terms beyond one loop. In both cases the mass is below the measured one.
+$\lambda_H \simeq 0.23$, in one step from $M_0$, with a constant $g_Y = 1$ and without gauge couplings. We integrated
+the one-loop equations with the running Yukawa coupling and the gauge couplings of Ref.~\cite{BardeenHillLindner}, from
+$M_0 = 6$~TeV and at fixed $v$. The Higgs mass is then about 99~GeV for the running top-quark mass of
+163~GeV~\cite{PDG2024}, below the measured one. Taking the Yukawa coupling from the pole mass at tree level gives
+110~GeV instead, which indicates the size of the terms beyond one loop.
 
 \begin{figure*}[htbp]
 \centering
@@ -254,25 +264,28 @@ point marks the scale at which the bound state has a Yukawa coupling of one.}
 The following statements are proved in Lean~4~\cite{Lean4} with the library Mathlib~\cite{Mathlib}. The proofs
 contain no \texttt{sorry} and use no axioms beyond those of Lean.
 \begin{itemize}
-\item Eq.~(\ref{eq:gap}) is equivalent to the gap equation for $m > 0$
+\item For $m > 0$ the gap equation is equivalent to Eq.~(\ref{eq:gap})
 (\texttt{LeptonNumberPairing.\allowbreak gap\_iff\_coupling}), and a solution needs $G > G_c$
-(\texttt{LeptonNumberPairing.\allowbreak critical\_lt\_of\_gap}).
-\item On a solution of the gap equation the inverse scalar propagator is $p^2+4m^2$ times the loop integral plus
-a remainder that vanishes for a shift-invariant regulator
+(\texttt{LeptonNumberPairing.\allowbreak critical\_lt\_of\_gap}). The integral in
+Eq.~(\ref{eq:gap-integral}) enters in its closed form.
+\item If a coupling satisfies the gap equation, the inverse scalar propagator is $p^2+4m^2$ times the loop
+integral plus a remainder that vanishes for a shift-invariant regulator
 (\texttt{ScalarBubble.\allowbreak inverseProp\_of\_gap},
-\texttt{ScalarBubble.\allowbreak inverseProp\_of\_gap\_of\_shift}). The continuation to
+\texttt{ScalarBubble.\allowbreak inverseProp\_of\_gap\_of\_shift}). The propagator is defined by its loop
+formula, and the integral is an arbitrary linear functional. The continuation to
 $p^2=-4m^2$, which turns the factor into a mass, and the remainder for the sharp cutoff are not formalized.
-\item For a fermion mass of 62.6~GeV, upper bounds on the coupling at cutoffs of 1~TeV and $10^{16}$~GeV
+\item For a fermion mass of 62.6~GeV, $G < 1.025\,G_c$ at a cutoff of 1~TeV and
+$G < (1 + 2.6/10^{27})\,G_c$ at $10^{16}$~GeV
 (\texttt{ScalarBubble.\allowbreak coupling\_lt\_at\_TeV\_cutoff},
 \texttt{ScalarBubble.\allowbreak coupling\_lt\_at\_GUT\_cutoff}).
-\item The vacuum value and the mass of the potential in Eq.~(\ref{eq:mexican-hat}), and the masses in
-Sec.~\ref{sec:ew-mass-matrix}
-(\texttt{ScalarRungInterpretation.\allowbreak mexicanHatVev\_sq},
-\texttt{ScalarRungInterpretation.\allowbreak higgsMassSq\_eq\_two\_lam\_vev\_sq},
+\item With the vacuum value, the scalar mass and the gauge-boson masses entered as definitions, the relations
+$m_H^2 = 2\lambda v^2$ and $M_W/M_Z = \cos\theta_W$
+(\texttt{ScalarRungInterpretation.\allowbreak higgsMassSq\_eq\_two\_lam\_vev\_sq},
 \texttt{ScalarRungInterpretation.\allowbreak wMass\_div\_zMass}).
 \end{itemize}
 The numbers in Table~\ref{tab:tuning} and all results of Sec.~\ref{sec:bhl-extension} are numerical and are not
-formalized. We know of no earlier formalization of the Higgs field as a fermion condensate.
+formalized. Other work formalizes the Higgs field as a fundamental field. We know of no earlier formalization in
+which it is a fermion condensate.
 
 %% ================================================================
 \section{Conclusion}
@@ -285,7 +298,8 @@ quadratic to linear, and this gain requires a new interaction at a few TeV.
 
 If gravity and the Higgs field come from the same interaction at a very high scale, something other than the
 gap equation has to keep the scalar light. A symmetry or a strong coupling at an intermediate scale could do so.
-Three quantities are missing for a quantitative model: the Ginzburg--Landau coefficients of the scalar channel, an
+The tetrad condensate could also change the scalar mass, and we have not computed this effect.
+Three further quantities are missing for a quantitative model: the Ginzburg--Landau coefficients of the scalar channel, an
 origin of the electroweak indices, and the overlap integrals for the Yukawa couplings.
 
 %% ================================================================
@@ -301,11 +315,6 @@ Prog.~Theor.~Phys.~\textbf{60}, 1900 (1978).
 C.~Wetterich,
 \emph{Spinor gravity and diffeomorphism invariance on the lattice},
 Lect.~Notes~Phys.~\textbf{863}, 67 (2013); arXiv:1201.2871.
-
-\bibitem{WetterichSpinor2022}
-C.~Wetterich,
-\emph{Pregeometry and spontaneous time-space asymmetry},
-JHEP~\textbf{06}, 069 (2022); arXiv:2101.11519.
 
 \bibitem{Volovik2024}
 G.~E.~Volovik,
