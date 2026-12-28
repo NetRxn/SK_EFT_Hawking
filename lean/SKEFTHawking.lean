@@ -1830,6 +1830,7 @@ import SKEFTHawking.DeSitterHorizonEntropy
 import SKEFTHawking.AlcockPaczynskiBound
 import SKEFTHawking.ADWEffectivePotential
 import SKEFTHawking.KineticTetradPotential
+import SKEFTHawking.ADW.UniformTetradCovariance
 import SKEFTHawking.ADWDoubledLogPotential
 import SKEFTHawking.VacuumMagnitudeRoutes
 import SKEFTHawking.GravitationalWaves
@@ -4234,6 +4235,7 @@ import SKEFTHawking.QuantumNetwork.DiamondCertificateExamples
 import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
 import SKEFTHawking.QuantumNetwork.PauliStringDiamond
 import SKEFTHawking.QuantumNetwork.AncillaNecessity
+import SKEFTHawking.QuantumNetwork.AverageToWorstCase
 import SKEFTHawking.QuantumNetwork.UnitaryDiamondExact
 import SKEFTHawking.QuantumNetwork.DiamondPureAttainment
 import SKEFTHawking.QuantumNetwork.DiamondKrausCount
