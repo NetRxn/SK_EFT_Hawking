@@ -3,8 +3,9 @@
 import numpy as np
 import pytest
 
-from src.dark_sector.everpresent_lambda import (BATCH, PUBLISHED_COMPLETED, RESULTS, STEP_CHECK, STEPS,
-                                                bao_chi_squared, bao_redshifts, simulate)
+from src.dark_sector.everpresent_lambda import (BATCH, CONFORMAL_BATCHES, CONFORMAL_COMPLETED,
+                                                CONFORMAL_STEPS, PUBLISHED_COMPLETED, RESULTS, STEP_CHECK,
+                                                STEPS, bao_chi_squared, bao_redshifts, simulate)
 
 LCDM_CHI2 = 10.539
 
@@ -63,3 +64,28 @@ def test_the_share_of_good_fits_does_not_depend_on_the_step():
         errors = [s.below_100 ** 0.5 / s.completed for s in group]
         assert max(shares) - min(shares) < 3 * max(errors)
         assert group[0].completed > group[1].completed > group[2].completed
+
+
+@pytest.mark.parametrize("alpha", sorted(PUBLISHED_COMPLETED))
+def test_ten_thousand_conformal_steps_give_the_published_fraction(alpha):
+    column, started = CONFORMAL_STEPS.index(10000), CONFORMAL_BATCHES * BATCH
+    fraction, published = CONFORMAL_COMPLETED[alpha][column] / started, PUBLISHED_COMPLETED[alpha]
+    error = (published * (1 - published) * (1 / 10000 + 1 / started)) ** 0.5
+    assert abs(fraction - published) < 2 * error
+
+
+def test_the_fraction_with_conformal_steps_rises_and_then_falls():
+    for alpha in (0.01, 0.012):
+        row = CONFORMAL_COMPLETED[alpha]
+        assert row[0] < row[1] and row[2] > row[3] > row[4]
+    assert [round(100 * n / (CONFORMAL_BATCHES * BATCH)) for n in CONFORMAL_COMPLETED[0.01]] == [16, 28, 32, 29, 25]
+    logarithmic = [s for s in STEP_CHECK if s.alpha == 0.01]
+    assert [round(100 * s.completed / (BATCH * s.batches)) for s in logarithmic] == [37, 32, 26]
+
+
+def test_one_conformal_batch_is_reproduced():
+    i, j = list(CONFORMAL_COMPLETED).index(0.012), 0
+    count = simulate(0.012, BATCH, np.random.default_rng([300 + 10 * i + j, 0]), (), CONFORMAL_STEPS[j],
+                     conformal_steps=True).completed
+    expected = CONFORMAL_COMPLETED[0.012][j] / (CONFORMAL_BATCHES * BATCH)
+    assert count / BATCH == pytest.approx(expected, abs=0.006)

@@ -8,10 +8,14 @@ ends without result when its squared expansion rate turns negative.
 
 The logarithm of the scale factor advances in equal steps. Equal steps in the scale factor itself
 are too coarse at early times: the volume of the light cone grows many times over in one step, and
-too many histories end there. With 3000 logarithmic steps the completed fractions are close to the
-published ones (`PUBLISHED_COMPLETED`), but above an amplitude of about 0.009 they still fall with
-finer steps, so they belong to this step size. The share of completed histories that fit does not
-change with the step (`STEP_CHECK`).
+too many histories end there. Steps of equal conformal time are an option.
+
+The completed fraction depends on the kind and number of steps. The published fractions
+(`PUBLISHED_COMPLETED`) are reproduced by 3000 logarithmic steps and also by 10000 conformal ones
+(`CONFORMAL_COMPLETED`), so neither agreement is a test. Above an amplitude of about 0.009 the
+fraction falls with finer logarithmic steps. With conformal steps it rises, levels off near 10000
+steps and then falls slowly. The share of completed histories that fit does not change with the
+step (`STEP_CHECK`).
 
 Rates are in units of 100 km/s/Mpc. The comparison uses the shape of the distances only: one
 scale is fitted for each history.
@@ -202,6 +206,19 @@ STEP_CHECK = (
     Series(0.009, 1000, 203, 15, 179664, 11.2239, 0, 3, 12, 629),
     Series(0.009, 3000, 204, 15, 170087, 16.9195, 0, 3, 14, 569),
     Series(0.009, 10000, 205, 15, 153681, 12.3418, 0, 5, 16, 531),
+    Series(0.01, 1000, 206, 15, 109917, 23.9522, 0, 0, 4, 333),
+    Series(0.01, 3000, 207, 15, 96413, 15.271, 0, 2, 9, 325),
+    Series(0.01, 10000, 208, 15, 78842, 18.6904, 0, 1, 4, 237),
 )
 """Two amplitudes with 1000, 3000 and 10000 steps. Finer steps end more histories, but the share
 of the completed ones that fit does not change within the counting error."""
+
+CONFORMAL_STEPS = (1000, 3000, 10000, 30000, 100000)
+CONFORMAL_BATCHES = 5
+CONFORMAL_COMPLETED = {
+    0.005: (80724, 98671, 99887, 99951, 99953),
+    0.01: (15525, 28463, 32211, 29429, 24959),
+    0.012: (3666, 5829, 5444, 3912, 2451),
+}
+"""Completed histories out of `CONFORMAL_BATCHES * BATCH` with `CONFORMAL_STEPS` steps of equal
+conformal time. Batch `b` at position `i, j` of the table uses `default_rng([300 + 10 * i + j, b])`."""
