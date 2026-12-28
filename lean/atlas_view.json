@@ -116404,7 +116404,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 12
+      "frontier_impact": 15
     },
     {
       "fqn": "SKEFTHawking.KappaScaling.MaterialParams.gamma_1_nonneg",
@@ -116431,7 +116431,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 12
     },
     {
       "fqn": "SKEFTHawking.KappaScaling.adiabaticity_enhancement",
@@ -116449,7 +116449,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.KappaScaling.adiabaticity_gt_one_of_hundredfold",
@@ -116461,7 +116461,25 @@
       "frontier_impact": 0
     },
     {
-      "fqn": "SKEFTHawking.KappaScaling.adiabaticity_le_one_iff_enhancement_le",
+      "fqn": "SKEFTHawking.KappaScaling.adiabaticity_le_iff_enhancement_le",
+      "module": "SKEFTHawking.KappaScaling",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KappaScaling.beliaev_ratio_eq",
+      "module": "SKEFTHawking.KappaScaling",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.KappaScaling.beliaev_ratio_le",
       "module": "SKEFTHawking.KappaScaling",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -116551,6 +116569,15 @@
       "frontier_impact": 3
     },
     {
+      "fqn": "SKEFTHawking.KappaScaling.dissipativeCorrection_eq_powerLaw",
+      "module": "SKEFTHawking.KappaScaling",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KappaScaling.dissipative_correction_existence",
       "module": "SKEFTHawking.KappaScaling",
       "atlas_kind": "TRUE",
@@ -116615,6 +116642,24 @@
     },
     {
       "fqn": "SKEFTHawking.KappaScaling.kappa_scaling_dissipative_linear",
+      "module": "SKEFTHawking.KappaScaling",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KappaScaling.landau_ratio_eq",
+      "module": "SKEFTHawking.KappaScaling",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KappaScaling.powerLaw_enhancement",
       "module": "SKEFTHawking.KappaScaling",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -308039,7 +308084,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33322,
+    "theorem_nodes": 33327,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -308050,7 +308095,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 625,
-      "TRUE:PROVED": 32697,
+      "TRUE:PROVED": 32702,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 21,
