@@ -1,34 +1,26 @@
-"""Phase 6a Wave 3: Bekenstein-Hawking entropy from MTC state counting.
+"""Horizon entropy from state counting in modular categories.
 
-Numerical companion to ``lean/SKEFTHawking/BHEntropyMicroscopic.lean``.
-All core formulas live in ``src.core.formulas``; this package provides:
+Numerical companion to ``BHEntropyMicroscopic.lean``, ``HorizonModularWitness.lean``,
+``HorizonFixedLevelCount.lean`` and ``HorizonLevelGrowth.lean``.
 
-- MTC state counting at the horizon (Verlinde formula numerics).
-- Entropy coefficient + log-correction structural evaluation across a
-  zoo of named MTCs (Fibonacci, Ising, D(S₃), toric code, SU(2)_k for
-  k ∈ {2, ..., 10}).
-- Horizon spectrum + falsifier-instance status check for each MTC.
-
-**Wave 3 main physics content** (per the Lit-Search/Phase-6a deep-research
-return, 2026-04-25):
-
-1. The Kaul-Majumdar SU(2)_k Verlinde derivation gives the unique
-   equation-level closed form S = A/(4 G_N) − (3/2) log(A/(4 G_N)) + c_0
-   with γ-tuned 1/4 prefactor.
-2. The −3/2 log coefficient is structurally ½ (Gaussian saddle) +
-   1 (singlet projection); falsifies the toy-model −1/2 ansatz.
-3. The 1/4 prefactor is a Sakharov-style tuning, not a derivation —
-   encoded as the Immirzi γ field on the Lean structure.
-4. The general MTC case ships in Outcome-3 (tracked-hypothesis) mode
-   with five falsifier theorems and per-MTC instance status reports.
-5. Abelian MTCs (toric code, D(Z_n)) are immediately falsified by F2
-   (area-law leading scaling) since log d_max = 0.
+1. The count of SU(2) singlets gives S = A/(4 G_N) - (3/2) ln(A/(4 G_N)) + c_0.
+   The 1/4 is fixed by the choice of the Immirzi parameter.
+2. In one fixed category the count has no logarithm. The -3/2 needs a level that
+   grows with the area, at least like its square root.
+3. An abelian category has no area law.
+4. Sen's Euclidean calculation gives a logarithm of the opposite sign. Compare
+   the two as coefficients of the same logarithm (`sen_disagreement_witness`).
 """
 
 from src.bh_entropy.mtc_state_counting import (
     verlinde_dim_at_horizon,
     su2k_quantum_dimensions,
     su2k_S_matrix,
+    fibonacci_S_matrix,
+    toric_code_S_matrix,
+    ds3_S_matrix,
+    log_count_minus_leading,
+    su2_log_count_minus_leading,
     mtc_global_dim_squared,
 )
 from src.bh_entropy.entropy_coefficient import (
@@ -44,7 +36,7 @@ from src.bh_entropy.horizon_spectrum import (
     toric_code_instance,
     ds3_instance,
     su2k_instance,
-    falsifier_status_table,
+    category_condition_table,
 )
 
 __all__ = [
@@ -52,18 +44,23 @@ __all__ = [
     "verlinde_dim_at_horizon",
     "su2k_quantum_dimensions",
     "su2k_S_matrix",
+    "fibonacci_S_matrix",
+    "toric_code_S_matrix",
+    "ds3_S_matrix",
+    "log_count_minus_leading",
+    "su2_log_count_minus_leading",
     "mtc_global_dim_squared",
-    # Entropy coefficient + log corrections
+    # Leading coefficient and logarithm
     "kaul_majumdar_entropy_grid",
     "leading_coefficient_vs_immirzi",
     "log_correction_zoo",
     "sen_disagreement_witness",
-    # Horizon spectrum + falsifier status
+    # Categories at the horizon
     "HorizonMTCInstance",
     "fibonacci_instance",
     "ising_instance",
     "toric_code_instance",
     "ds3_instance",
     "su2k_instance",
-    "falsifier_status_table",
+    "category_condition_table",
 ]

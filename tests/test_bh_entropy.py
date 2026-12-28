@@ -1,16 +1,5 @@
-"""Phase 6a Wave 3 tests: Bekenstein-Hawking entropy from MTC state counting.
-
-Cross-validation between Lean theorems in
-`lean/SKEFTHawking/BHEntropyMicroscopic.lean` and Python numerics in
-`src/bh_entropy/`. Covers:
-
-- Verlinde-formula numerics for SU(2)_k k ∈ {2, 3, 4, 10}.
-- Kaul-Majumdar closed form S = A/(4G) − (3/2) log(A/(4G)) + c0.
-- Log-correction structural decomposition (-3/2 = -1/2 + -1).
-- Sen 4D Schwarzschild non-universality witness.
-- Per-MTC falsifier-instance status (F1-F5) for the zoo:
-  Fibonacci, Ising, ToricCode (abelian falsifier), DS3, SU(2)_k.
-- Lean cross-checks for `verlindeEntropy_SU2k` opaque function asymptotic.
+"""Tests of the horizon entropy: Verlinde counts, the logarithm, and the
+conditions on the category.
 """
 
 from __future__ import annotations
@@ -25,18 +14,24 @@ from src.core.formulas import (
     log_correction_coefficient_per_mtc,
     log_correction_coefficient_su2k,
     mtc_area_law_kappa,
-    mtc_horizon_falsifier_status,
+    horizon_category_conditions,
+    log_area_to_log_radius_coefficient,
     verlinde_dim_horizon,
 )
 from src.bh_entropy import (
     HorizonMTCInstance,
     ds3_instance,
-    falsifier_status_table,
+    category_condition_table,
+    ds3_S_matrix,
+    fibonacci_S_matrix,
     fibonacci_instance,
     ising_instance,
     kaul_majumdar_entropy_grid,
     leading_coefficient_vs_immirzi,
     log_correction_zoo,
+    log_count_minus_leading,
+    su2_log_count_minus_leading,
+    toric_code_S_matrix,
     mtc_global_dim_squared,
     sen_disagreement_witness,
     su2k_instance,
@@ -177,52 +172,55 @@ class TestVerlindeFormula:
 
 
 class TestLogCorrectionPerMTC:
-    """Per-MTC log-correction coefficient table: golden-identity coverage
-    addressing adversarial-review REQUIRED 7.1 (auto-graph: previously
-    'no tests')."""
+    """The logarithm of the count, from the exact Verlinde formula."""
 
-    def test_log_correction_per_mtc_su2k_known_minus_three_halves(self):
-        """SU(2)_k case is the only `status: known` MTC entry; value = -3/2."""
+    @pytest.mark.parametrize("S", [fibonacci_S_matrix(), toric_code_S_matrix(), ds3_S_matrix(),
+                                   su2k_S_matrix(2), su2k_S_matrix(5)])
+    def test_S_matrices_are_symmetric_and_unitary(self, S):
+        assert np.allclose(S, S.T, atol=1e-12)
+        assert np.allclose(S @ S.T, np.eye(len(S)), atol=1e-12)
+
+    def test_ds3_quantum_dimensions_and_fusion(self):
+        S = ds3_S_matrix()
+        assert np.allclose(S[0] / S[0, 0], [1, 1, 2, 3, 3, 2, 2, 2])
+        N = np.einsum("ac,bc,dc,c->abd", S, S, S, 1 / S[0])
+        assert np.allclose(N, np.round(N), atol=1e-10) and N.min() > -1e-10
+
+    @pytest.mark.parametrize("name,S,label", [
+        ("Fibonacci", fibonacci_S_matrix(), 1), ("Ising", su2k_S_matrix(2), 1),
+        ("DS3", ds3_S_matrix(), 3), ("ToricCode", toric_code_S_matrix(), 1)])
+    def test_fixed_category_has_no_logarithm(self, name, S, label):
+        """ln N - p ln d is constant from p = 100 to p = 10000."""
+        slope = (log_count_minus_leading(S, label, 10000)
+                 - log_count_minus_leading(S, label, 100)) / np.log(100)
+        assert slope == pytest.approx(0.0, abs=1e-9)
+        assert log_correction_coefficient_per_mtc(name)["value"] == 0.0
+
+    def test_counts_against_direct_fusion(self):
+        """Fibonacci numbers, and 2^(p/2 - 1) for Ising."""
+        phi = (1 + np.sqrt(5)) / 2
+        fib = [1, 1]
+        while len(fib) < 12:
+            fib.append(fib[-1] + fib[-2])
+        for p in (4, 7, 12):
+            count = np.exp(log_count_minus_leading(fibonacci_S_matrix(), 1, p)) * phi ** p
+            assert count == pytest.approx(fib[p - 2], rel=1e-10)
+        ising = np.exp(log_count_minus_leading(su2k_S_matrix(2), 1, 10)) * 2 ** 5
+        assert ising == pytest.approx(2 ** 4, rel=1e-10)
+
+    def test_level_growing_with_the_punctures_gives_minus_three_halves(self):
+        slope = (su2_log_count_minus_leading(10000, 10000)
+                 - su2_log_count_minus_leading(100, 100)) / np.log(100)
+        assert slope == pytest.approx(-1.5, abs=0.01)
         entry = log_correction_coefficient_per_mtc("SU2k")
-        assert entry["value"] == -1.5
-        assert entry["status"] == "known"
-        assert entry["source"] == "KaulMajumdar2000"
+        assert entry == {"value": -1.5, "count": "growing level"}
 
-    def test_log_correction_per_mtc_sen_4d_known_212_over_45_minus_3(self):
-        """Sen 4D Schwarzschild: c_log = 212/45 - 3 ≈ 1.711, classified known."""
-        entry = log_correction_coefficient_per_mtc("Sen4DSchwarzschild")
-        # 212/45 - 3 = (212 - 135)/45 = 77/45 ≈ 1.71111
-        assert entry["value"] == pytest.approx(77.0 / 45.0, abs=1e-5)
-        assert entry["status"] == "known"
-        assert entry["source"] == "Sen2013Schwarzschild"
+    def test_large_level_count_is_a_catalan_number(self):
+        from math import comb
+        assert su2_log_count_minus_leading(20, 20) == pytest.approx(
+            np.log(comb(20, 10) // 11) - 20 * np.log(2), abs=1e-10)
 
-    def test_log_correction_per_mtc_fibonacci_conjectural(self):
-        """Fibonacci has no published derivation per Wave 3 deep-research."""
-        entry = log_correction_coefficient_per_mtc("Fibonacci")
-        assert entry["value"] is None
-        assert entry["status"] == "conjectural"
-
-    def test_log_correction_per_mtc_ising_conjectural(self):
-        """Ising has no published derivation."""
-        entry = log_correction_coefficient_per_mtc("Ising")
-        assert entry["value"] is None
-        assert entry["status"] == "conjectural"
-
-    def test_log_correction_per_mtc_ds3_conjectural(self):
-        """D(S₃) has no published derivation."""
-        entry = log_correction_coefficient_per_mtc("DS3")
-        assert entry["value"] is None
-        assert entry["status"] == "conjectural"
-
-    def test_log_correction_per_mtc_toric_code_falsifier(self):
-        """Toric code triggers F2 falsifier (abelian: log d_max = 0)."""
-        entry = log_correction_coefficient_per_mtc("ToricCode")
-        assert entry["value"] is None
-        assert entry["status"] == "falsifier"
-        assert "Abelian" in entry["source"]
-
-    def test_log_correction_per_mtc_unknown_raises(self):
-        """Unknown MTC name raises KeyError with explanatory message."""
+    def test_unknown_category_raises(self):
         with pytest.raises(KeyError, match="Unknown MTC"):
             log_correction_coefficient_per_mtc("FantasyMTC")
 
@@ -309,63 +307,55 @@ class TestImmirziTuning:
 
 
 class TestSenNonUniversality:
-    """Sen 2013 heat-kernel result disagrees with Kaul-Majumdar −3/2."""
+    """Sen's logarithm against the loop-gravity count, in one variable and ensemble."""
 
-    def test_sen_4d_log_coeff_value(self):
-        """c_log(Sen 4D) = 212/45 − 3 = 77/45 ≈ 1.711."""
-        c_sen = BH_ENTROPY_PARAMS["LOG_CORRECTION_SEN_4D_SCHWARZSCHILD"]
-        assert c_sen == pytest.approx(77 / 45, abs=1e-6)
+    def test_conversion_reproduces_sen_eqs_4_1_and_4_3(self):
+        """-(3/2) ln A = -3 ln a per unit of area, -2 ln a per unit of mass."""
+        assert log_area_to_log_radius_coefficient(-1.5, per_mass=False) == -3.0
+        assert log_area_to_log_radius_coefficient(-1.5) == -2.0
 
-    def test_sen_disagrees_with_kaul_majumdar(self):
-        """Sen +1.71 ≠ Kaul-Majumdar −3/2 (universality fails)."""
+    def test_u1_count_has_no_logarithm_per_unit_mass(self):
+        """Sen Eq. (4.4): -(1/2) ln A becomes 0."""
+        assert log_area_to_log_radius_coefficient(-0.5) == 0.0
+
+    def test_difference(self):
         witness = sen_disagreement_witness()
-        assert witness.c_log_kaul_majumdar == -1.5
-        assert witness.c_log_sen_4d > 0
-        assert witness.is_disagreement
-        # |1.71 − (−1.5)| = 3.21 > tolerance 0.01
-        assert abs(witness.disagreement) > 3.0
+        assert witness.loop_gravity == -2.0
+        assert witness.euclidean_gravity == pytest.approx(77 / 45, abs=1e-6)
+        assert witness.difference == pytest.approx(167 / 45, abs=1e-6)
 
-    def test_log_correction_zoo_status(self):
-        """SU2k = known/-1.5; Fib/Ising/DS3 = conjectural; Toric = falsifier."""
+    def test_zoo_lists_the_categories(self):
         zoo = log_correction_zoo()
-        assert zoo["SU2k"]["status"] == "known"
         assert zoo["SU2k"]["value"] == -1.5
-        assert zoo["Sen4DSchwarzschild"]["status"] == "known"
-        for name in ("Fibonacci", "Ising", "DS3"):
-            assert zoo[name]["status"] == "conjectural"
-            assert zoo[name]["value"] is None
-        assert zoo["ToricCode"]["status"] == "falsifier"
+        assert {zoo[n]["value"] for n in ("Fibonacci", "Ising", "DS3", "ToricCode")} == {0.0}
 
 
-class TestMTCFalsifierInstances:
-    """Per-MTC F1-F5 falsifier-instance status checks."""
+class TestCategoryConditions:
+    """Conditions of H_HorizonBoundaryCondition on the category, and 8 | c."""
 
-    def test_fibonacci_falsifier_passes_F1_F2_F3_F4(self):
-        inst = fibonacci_instance()
-        assert "passes" in inst.falsifier_status["F1_positivity"]
-        assert "passes" in inst.falsifier_status["F2_areaLeading"]
-        assert "passes" in inst.falsifier_status["F3_secondLaw"]
-        assert "passes" in inst.falsifier_status["F4_modularInvariance"]
-        assert "conjectural" in inst.falsifier_status["F5_anomalyMatch"]
+    @pytest.mark.parametrize("instance,nonabelian,eight", [
+        (fibonacci_instance(), True, False), (ising_instance(), True, False),
+        (ds3_instance(), True, True), (toric_code_instance(), False, True)])
+    def test_named_categories(self, instance, nonabelian, eight):
+        assert instance.conditions == {
+            "nonabelian": nonabelian, "nondegenerate": True, "eight_divides_c_minus": eight}
+        assert instance.is_abelian is not nonabelian
 
-    def test_ising_falsifier_passes_F1_F2_F3_F4(self):
-        inst = ising_instance()
-        assert "passes" in inst.falsifier_status["F1_positivity"]
-        assert "passes" in inst.falsifier_status["F2_areaLeading"]
-        assert "passes" in inst.falsifier_status["F4_modularInvariance"]
+    @pytest.mark.parametrize("k", [1, 2, 3, 7, 50])
+    def test_su2k(self, k):
+        """Lean: su2k_kaulMajumdar_horizonBC (k >= 2) and su2k_not_anomalyMatch."""
+        assert su2k_instance(k).conditions == {
+            "nonabelian": k >= 2, "nondegenerate": True, "eight_divides_c_minus": False}
 
-    def test_toric_code_FAILS_F2_areaLeading(self):
-        """Abelian MTC ⇒ log d_max = 0 ⇒ κ = 0 ⇒ F2 falsifier triggered."""
-        inst = toric_code_instance()
-        assert "FAILS" in inst.falsifier_status["F2_areaLeading"]
-        assert inst.is_abelian
-        assert inst.log_d_max == 0.0
+    def test_degenerate_matrix_and_central_charge_eight(self):
+        conditions = horizon_category_conditions(np.full((2, 2), 0.5), 8.0)
+        assert conditions == {
+            "nonabelian": False, "nondegenerate": False, "eight_divides_c_minus": True}
 
-    def test_ds3_falsifier_passes_F1_F2_F3(self):
+    def test_ds3_dimensions(self):
         inst = ds3_instance()
         assert inst.num_objects == 8
         assert inst.global_dim_squared == 36.0
-        assert not inst.is_abelian
         assert inst.log_d_max == pytest.approx(np.log(3), abs=1e-12)
 
     def test_su2k_2_instance_matches_ising(self):
@@ -381,15 +371,10 @@ class TestMTCFalsifierInstances:
         phi = (1 + np.sqrt(5)) / 2
         assert inst.log_d_max == pytest.approx(np.log(phi), abs=1e-12)
 
-    def test_falsifier_status_table_covers_zoo(self):
-        """Falsifier status table covers the full Wave 3 MTC zoo."""
-        table = falsifier_status_table()
-        for name in ("Fibonacci", "Ising", "ToricCode", "DS3"):
-            assert name in table
-        assert "SU(2)_2" in table
-        assert "SU(2)_3" in table
-        assert "SU(2)_4" in table
-        assert "SU(2)_10" in table
+    def test_condition_table_covers_the_examples(self):
+        assert set(category_condition_table()) == {
+            "Fibonacci", "Ising", "ToricCode", "DS3",
+            "SU(2)_2", "SU(2)_3", "SU(2)_4", "SU(2)_10"}
 
     def test_global_dim_squared_zoo(self):
         """Lookup of D² for the named-MTC zoo."""
@@ -403,7 +388,7 @@ class TestAreaLawKappa:
     """Area-law leading coefficient κ_C ∝ log d_max."""
 
     def test_area_law_kappa_zero_for_abelian(self):
-        """log d_max = 0 (all d_a = 1) ⇒ κ = 0 (F2 falsifier)."""
+        """log d_max = 0 (all d_a = 1) ⇒ κ = 0 ."""
         assert mtc_area_law_kappa(0.0) == 0.0
 
     def test_area_law_kappa_positive_for_fibonacci(self):
@@ -438,13 +423,6 @@ class TestLeanCrossChecks:
         c_singlet = BH_ENTROPY_PARAMS["LOG_CORRECTION_SINGLET_PROJECTION"]
         assert c_gauss + c_singlet == -1.5
 
-    def test_sen_disagreement_lean_anchor(self):
-        """Lean: `sen_4d_disagrees_with_kaul_majumdar`: 212/45 − 3 ≠ −3/2."""
-        c_sen = 212 / 45 - 3
-        assert c_sen != pytest.approx(-1.5)
-        # Lean: `sen_4d_log_coeff_pos`: 0 < c_sen
-        assert c_sen > 0
-
     def test_areaLawKappa_nonneg_lean_anchor(self):
         """Lean: `HorizonMTCBC.areaLawKappa_nonneg`: κ ≥ 0 for all instances."""
         for inst in (fibonacci_instance(), ising_instance(),
@@ -452,23 +430,15 @@ class TestLeanCrossChecks:
             assert mtc_area_law_kappa(inst.log_d_max) >= 0
 
 
-class TestStrengtheningPass:
-    """Wave 3 post-Stage-12 strengthening pass cross-checks (3-pattern audit)."""
+class TestLeanWitnesses:
+    """Numerical counterparts of the Lean witnesses."""
 
-    def test_lean_strengthening_abelian_falsifier_anchored(self):
-        """Lean: `abelian_MTC_falsifies_H_HorizonBoundaryCondition`. The abelian
-        toric-code instance has all d_a = 1, hence d_max = 1, hence
-        log d_max = 0, hence κ_C = 0, hence F2 falsifier triggers."""
+    def test_abelian_category_has_no_area_law(self):
+        """Lean: `abelian_MTC_falsifies_H_HorizonBoundaryCondition`."""
         inst = toric_code_instance()
-        # All quantum dims are 1
         assert all(d == 1.0 for d in inst.quantum_dimensions)
-        # log d_max = 0
-        assert inst.log_d_max == 0.0
-        # κ_C = log d_max = 0
-        kappa = mtc_area_law_kappa(inst.log_d_max)
-        assert kappa == 0.0
-        # F2 falsifier triggered
-        assert "FAILS" in inst.falsifier_status["F2_areaLeading"]
+        assert mtc_area_law_kappa(inst.log_d_max) == 0.0
+        assert not inst.conditions["nonabelian"]
 
     def test_lean_strengthening_fibonacci_witness_kappa_pos(self):
         """Lean: `fibonacci_horizon_areaLawKappa_pos`. Fibonacci has
@@ -479,16 +449,6 @@ class TestStrengtheningPass:
         # log φ ≈ 0.481
         phi = (1 + np.sqrt(5)) / 2
         assert kappa == pytest.approx(np.log(phi), abs=1e-12)
-
-    def test_lean_strengthening_sen_quantitative_bound(self):
-        """Lean: `sen_4d_quantitative_disagreement_bound`. Sen 4D Schwarzschild
-        c_log differs from Kaul-Majumdar -3/2 by more than 3."""
-        c_sen = BH_ENTROPY_PARAMS["LOG_CORRECTION_SEN_4D_SCHWARZSCHILD"]
-        c_km = BH_ENTROPY_PARAMS["LOG_CORRECTION_KAUL_MAJUMDAR_SU2K"]
-        diff = c_sen - c_km
-        # 212/45 - 3 - (-3/2) = 289/90 ≈ 3.211
-        assert diff == pytest.approx(289 / 90, abs=1e-6)
-        assert diff > 3.0
 
     def test_implies_nonabelian_envelope_anchor(self):
         """Lean: `H_HorizonBoundaryCondition_implies_nonabelian_envelope`.
@@ -508,28 +468,8 @@ class TestStrengtheningPass:
         assert mtc_area_law_kappa(toric.log_d_max) == 0
 
 
-class TestNoveltyFlags:
-    """Wave 3 novelty-flag claims (per deep-research §7)."""
-
-    def test_no_published_4D_ADW_MTC_synthesis(self):
-        """The 4D + ADW + MTC synthesis is novel-research-flagged.
-
-        This is a documentation-level test: the deep-research return
-        surveyed the literature and found no published derivation of
-        any specific MTC at the horizon for an ADW substrate. We encode
-        this as a status check on the conjectural-class entries.
-        """
-        zoo = log_correction_zoo()
-        # All non-LQG MTCs are conjectural or falsifier — none are 'known'
-        # outside SU(2)_k (Kaul-Majumdar) and Sen heat-kernel 4D.
-        for name in ("Fibonacci", "Ising", "DS3"):
-            assert zoo[name]["status"] == "conjectural"
-
-    def test_walker_wang_inflow_is_conjectural_for_all_MTCs(self):
-        """F5 (anomaly match) is conjectural across the MTC zoo."""
-        for inst in (fibonacci_instance(), ising_instance(),
-                     toric_code_instance(), ds3_instance()):
-            assert "conjectural" in inst.falsifier_status["F5_anomalyMatch"]
+class TestImmirziValues:
+    """Two counting prescriptions, two values of the Immirzi parameter."""
 
     def test_immirzi_tuning_is_explicit(self):
         """Two distinct γ values (DL ≠ Meissner) both 'tune' to 1/4."""

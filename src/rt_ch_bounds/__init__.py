@@ -30,6 +30,7 @@ from .rt_comparison import (
     classical_rt_entropy,
     kaul_majumdar_entropy,
     rt_kaul_majumdar_gap,
+    kaul_majumdar_log_coeff_radius,
     sen_4d_log_coeff,
     SEN_KAUL_MAJUMDAR_COEFF_GAP,
 )
@@ -44,6 +45,7 @@ __all__ = [
     "classical_rt_entropy",
     "kaul_majumdar_entropy",
     "rt_kaul_majumdar_gap",
+    "kaul_majumdar_log_coeff_radius",
     "sen_4d_log_coeff",
     "SEN_KAUL_MAJUMDAR_COEFF_GAP",
     "saturated_ch_entropy",

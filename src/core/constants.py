@@ -6365,12 +6365,14 @@ BH_ENTROPY_PARAMS = {
     # ── Log-correction structural coefficient ────────────────────────
     # c_log = −1/2 (Gaussian saddle) − 1 (SU(2) singlet projection from
     # I_0 − I_1 cancellation) = −3/2. Universal within the Cardy-saddle
-    # / single-CFT / microcanonical / A-independent-c family. Sen 2013
-    # (arXiv:1205.0971) heat-kernel result for 4D Schwarzschild gives
-    # +(212/45 − 3) ln a ≈ +1.71 ln a — explicit disagreement.
+    # / single-CFT / microcanonical / A-independent-c family. These are
+    # coefficients of ln(A).
     'LOG_CORRECTION_KAUL_MAJUMDAR_SU2K': -1.5,
     'LOG_CORRECTION_GAUSSIAN_SADDLE': -0.5,
     'LOG_CORRECTION_SINGLET_PROJECTION': -1.0,
+    # Sen (arXiv:1205.0971), 4D Schwarzschild: coefficient of ln(a) with A ∝ a²,
+    # singlet states per unit of mass. The loop-gravity value in this variable
+    # and ensemble is −2.
     'LOG_CORRECTION_SEN_4D_SCHWARZSCHILD': 1.7111111,        # 212/45 - 3
     # ── MTC zoo (formalized in SU2kFusion / IsingBraiding / ...) ─────
     # Quantum dimensions + global dim D² used by the area-law leading

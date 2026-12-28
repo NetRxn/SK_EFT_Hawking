@@ -3124,8 +3124,9 @@ PARAMETER_PROVENANCE = {
         'detail': 'c_log = −1/2 (Gaussian saddle) + (−1) (SU(2)-singlet projection from '
                   'the I₀ − I₁ cancellation that removes the constant-Fourier-mode) = −3/2. '
                   'Universal within the Cardy-saddle / single-CFT / microcanonical / '
-                  'A-independent-c family. Sen 2013 (arXiv:1205.0971) heat-kernel result '
-                  'for 4D Schwarzschild pure gravity DISAGREES (gives +(212/45 − 3) ln a).',
+                  'A-independent-c family. Coefficient of ln(A) per unit of area. In Sen\'s '
+                  'variable and ensemble (arXiv:1205.0971, Eq. (4.3)) it is −2 ln(a), against '
+                  'his +(212/45 − 3) ln(a) for 4D Schwarzschild.',
         'doi': '10.1103/PhysRevLett.84.5255',
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Reproduced in arXiv:1201.6102, Engle-Noui-Perez '
@@ -3173,10 +3174,10 @@ PARAMETER_PROVENANCE = {
         'unit': 'dimensionless',
         'tier': 'EXTRACTED',
         'source': 'Sen, JHEP 04, 156 (2013), arXiv:1205.0971',
-        'detail': '212/45 − 3 ≈ +1.711 from heat-kernel computation for 4D Schwarzschild '
-                  'pure gravity. Explicitly disagrees with the Cardy-saddle / Kaul-Majumdar '
-                  '−3/2. Sen flags the LQG disagreement in §1 of the cited paper. '
-                  'Wave 3 documents this as a non-universality witness in the paper.',
+        'detail': '212/45 − 3 ≈ +1.711 for 4D Schwarzschild in pure gravity, Eq. (1.5). It '
+                  'multiplies ln(a), where the horizon area is proportional to a², and counts '
+                  'singlet states per unit of mass. The loop-gravity count gives −2 in the same '
+                  'variable and ensemble, Eq. (4.3), so the difference is 167/45.',
         'doi': '10.1007/JHEP04(2013)156',
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Verified via deep-research return §4 Table.',
@@ -4372,15 +4373,11 @@ PAPER_DEPENDENCIES = {
         ],
     },
     'paper26_bh_entropy': {
-        'title': 'Paper 26: Bekenstein-Hawking Entropy from MTC State Counting — '
-                 'Kaul-Majumdar SU(2)_k Closed Form, Tracked-Hypothesis Bundle for '
-                 'the General MTC, and Walker-Wang Anomaly Match for ADW Substrates',
+        'title': 'Paper 26: Bekenstein-Hawking Entropy from MTC State Counting',
         'topic': 'S = A/(4 G_N) − (3/2) log(A/(4 G_N)) + c_0 closed form under SU(2)_k '
-                 'specialization (Kaul-Majumdar gr-qc/0002040), Outcome-3 tracked-'
-                 'hypothesis bundle H_HorizonBoundaryCondition with five falsifier '
-                 'theorems for the general MTC case, falsifier-instance status table '
-                 'for FibonacciMTC + IsingBraiding + S3CenterAnyons + Toric code, '
-                 'novelty flagging for the Walker-Wang anomaly-match conjecture',
+                 'specialization (Kaul-Majumdar gr-qc/0002040), conditions on a general '
+                 'category at the horizon, and the growth of the level that the '
+                 'logarithm needs',
         'formulas': [
             'verlinde_dim_horizon',
             'bh_entropy_kaul_majumdar',
@@ -4404,24 +4401,22 @@ PAPER_DEPENDENCIES = {
                 'gaussianSaddleAsymptotic theorem post-Wave 6a.7) + −1 (singlet '
                 'projection, Lean: kaul_majumdar_log_decomposition) = −3/2 total. '
                 'Universal within the Cardy-saddle subfamily (Carlip gr-qc/0005017, '
-                'Engle-Noui-Perez 0905.3168), DISAGREES with Sen 4D Schwarzschild '
-                'heat-kernel arXiv:1205.0971 (+1.71 ln a)',
+                'Engle-Noui-Perez 0905.3168). Sen (arXiv:1205.0971) finds +1.71 ln(a) for '
+                '4D Schwarzschild, where the loop-gravity count gives −2 ln(a)',
             'Leading 1/4 coefficient is a TUNING (Immirzi γ), not a derivation. Lean '
                 'encodes via `HorizonMTCBC.γ_immirzi` field + `immirziTuned` discharge',
-            'Tracked-hypothesis bundle H_HorizonBoundaryCondition: positivity ∧ areaLeading '
-                '∧ secondLaw ∧ modularInvariant ∧ anomalyMatch. Five falsifier '
-                'theorems (Lean: H_HorizonBoundaryCondition.falsifier_*).',
-            'Falsifier-instance status: Fibonacci passes F1/F3/F4 (positivity, monotonicity, '
-                'modular invariance via formalized F-symbols); F2 (area-law κ_F = c·log φ) '
-                'is conjectural — no published derivation. Ising same. S3 same. Toric code '
-                'FAILS F2 (abelian: log d_max = 0)',
-            'Walker-Wang anomaly match: bulk Z₂ time-reversal of ADW substrate ↔ boundary '
-                'chiral c_- mod 8 of horizon MTC. Anomaly-inflow conjecture, novelty-flagged',
+            'H_HorizonBoundaryCondition: positivity, a non-abelian category, an area law, '
+                'monotonicity from a stated area on, and a non-degenerate S-matrix',
+            'SU(2)_k with the Kaul-Majumdar entropy meets the five conditions for k ≥ 2 (Lean: '
+                'su2k_kaulMajumdar_horizonBC). The toric code is abelian and does not',
+            'At a fixed level the count has no logarithm (Lean: log_levelCount_coefficients). '
+                'The −3/2 needs √n = O(k(n)) (Lean: log_spinHalfCount_iff)',
+            'Divisibility of c_- by 8 is a separate requirement. SU(2)_k, Fibonacci and Ising '
+                'do not meet it',
             'Bridge to Wave 1 G_N^emerg: the immirziTuning hypothesis discharges to '
                 '`leadingCoeff = 1/(4 G_N^emerg)` via the Wave 1 Sakharov-Adler closed form',
             'Quantitative MTC zoo: D²(Fib) ≈ 3.618, D²(Ising) = 4, D²(D(S₃)) = 36 '
-                '(formalized in Lean modules). Per-MTC log d_max sets the κ_C predicted '
-                'value if F2 ever discharges',
+                '(formalized in Lean modules)',
         ],
     },
 }

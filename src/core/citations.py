@@ -3979,10 +3979,10 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Sen2013Schwarzschild.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex',
                     'papers/D3/paper_draft.tex', 'papers/F/paper_draft.tex'],
-        'provides': ['Heat-kernel result for 4D Schwarzschild: c_log = +(212/45 − 3) ≈ +1.71',
-                     'Explicit disagreement with the Cardy-saddle/Kaul-Majumdar −3/2'],
-        'notes': 'Falsifiability anchor — establishes that −3/2 is NOT universal. '
-                 'Wave 3 cites this as the witness against universal applicability.',
+        'provides': ['4D Schwarzschild, singlet states per unit of mass: +(212/45 − 3) ln(a), A ∝ a²',
+                     'Loop-gravity count in the same variable and ensemble: −2 ln(a)'],
+        'notes': 'Eqs. (1.5), (4.1)-(4.5) and footnote 3. The −3/2 of Kaul and Majumdar multiplies '
+                 'ln(A), so convert before comparing.',
     },
     'Solodukhin2011LivingRev': {
         'authors': 'Solodukhin, S. N.',

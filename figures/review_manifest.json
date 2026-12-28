@@ -2596,13 +2596,13 @@
     {
       "name": "fig_entropy_coefficient_vs_spectrum",
       "function": "fig_entropy_coefficient_vs_spectrum",
-      "caption": "Phase 6a Wave 3 \u2014 Bekenstein-Hawking leading-coefficient \u03ba_leading(\u03b3) as a function of the Immirzi tuning \u03b3. The 1/4 prefactor in S = A/(4G_N) is structurally a TUNING (not a derivation): distinct counting prescriptions produce distinct \u03b3 values that 'tune' to 1/4 under their own normalizations. Domagala-Lewandowski \u03b3 \u2248 0.2375 (gr-qc/0407051) and Meissner \u03b3 \u2248 0.2739 (gr-qc/0407052) are both shown. The MTC zoo in the right panel records log d_max for Fibonacci, Ising, D(S\u2083), and toric code (the abelian falsifier with log d_max = 0 \u21d2 F2 fail). Lean: BHEntropyMicroscopic.HorizonMTCBC.\u03b3_immirzi field; BHEntropyMicroscopic.kaul_majumdar_log_coefficient.",
+      "caption": "Entropy per A/G against the Immirzi parameter in the count of Domagala and Lewandowski (gr-qc/0407051). Their value 0.2375 gives 1/4. Meissner's value 0.2739 (gr-qc/0407052) solves a different count, in which it gives 1/4, and lies at 0.217 on this curve. Lean: BHEntropyMicroscopic.HorizonMTCBC.\u03b3_immirzi.",
       "png_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_entropy_coefficient_vs_spectrum.png",
       "html_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_entropy_coefficient_vs_spectrum.html",
       "expected_traces": 3,
       "expected_axes": {
         "xaxis": "\u03b3",
-        "yaxis": "\u03ba_leading"
+        "yaxis": "Entropy per A/G"
       },
       "physics_checks": [],
       "color_keys": [
@@ -2622,13 +2622,13 @@
     {
       "name": "fig_log_correction_signature",
       "function": "fig_log_correction_signature",
-      "caption": "Phase 6a Wave 3 \u2014 log-correction coefficient signature across schemes. The Kaul-Majumdar SU(2)_k value c_log = \u22123/2 decomposes structurally as (\u22121/2 from the Gaussian saddle) + (\u22121 from the SU(2)-singlet projection via the I\u2080 \u2212 I\u2081 cancellation, Kaul-Majumdar Eq. (15)). The Sen 4D Schwarzschild heat-kernel result (arXiv:1205.0971) gives c_log = +(212/45 \u2212 3) \u2248 +1.71, explicitly DISAGREEING with the \u22123/2 anchor \u2014 universality fails outside the Cardy-saddle subfamily. Per the Wave 3 deep-research return, no published derivation pins c_log for Fibonacci, Ising, or D(S\u2083) (Outcome-3 conjectural). Toric code fails F2 (abelian, log d_max = 0). Lean: BHEntropyMicroscopic.sen_4d_disagrees_with_kaul_majumdar; BHEntropyMicroscopic.kaul_majumdar_log_decomposition.",
+      "caption": "Part of ln N that is not linear in the number p of equal punctures, from the Verlinde formula. In the Fibonacci, Ising and D(S\u2083) categories it tends to a constant, so there is no logarithm. For spin-1/2 punctures of SU(2) with level p it falls with slope \u22123/2 in ln p. At level 30 it leaves this line and becomes constant. Lean: HorizonFixedLevelCount.log_levelCount_coefficients, HorizonLevelGrowth.log_spinHalfCount_iff (both for SU(2)).",
       "png_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_log_correction_signature.png",
       "html_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_log_correction_signature.html",
-      "expected_traces": 1,
+      "expected_traces": 5,
       "expected_axes": {
-        "xaxis": "scheme",
-        "yaxis": "c_log"
+        "xaxis": "Number of punctures p",
+        "yaxis": "ln N \u2212 p ln d"
       },
       "physics_checks": [],
       "color_keys": [
