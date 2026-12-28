@@ -77,5 +77,3 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 ## 2026-12-28: Title of the closing section
 
 - The closing section is titled "Conclusion and deciding measurements". Its text is unchanged.
-- The disclosure says how the prose was checked: separate AI review passes. It no longer states a human
-  review, because none is recorded.
