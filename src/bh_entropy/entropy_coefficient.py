@@ -1,14 +1,12 @@
-"""Entropy coefficient + log-correction numerical evaluation.
+"""Leading coefficient and logarithm of the horizon entropy.
 
-Wraps ``src.core.formulas`` Wave 3 functions for grid-based plotting and
-zoo-tabulation. Used by the Wave 3 figures (`fig_entropy_coefficient_vs_spectrum`,
-`fig_log_correction_signature`).
+Used by `fig_entropy_coefficient_vs_spectrum` and `fig_log_correction_signature`.
 
 Lean cross-references:
 - `BHEntropyMicroscopic.kaulMajumdarS` (closed form)
 - `BHEntropyMicroscopic.kaul_majumdar_log_coefficient` (extracts c_log = -3/2)
 - `BHEntropyMicroscopic.kaul_majumdar_log_decomposition` (-1/2 + -1 = -3/2)
-- `BHEntropyMicroscopic.sen_4d_disagrees_with_kaul_majumdar` (non-universality)
+- `HorizonLevelGrowth.log_spinHalfCount_iff` (level growth that -3/2 needs)
 
 Source: Kaul-Majumdar gr-qc/0002040; Kaul SIGMA arXiv:1201.6102; Sen
         arXiv:1205.0971 (non-universality).
@@ -24,6 +22,7 @@ from src.core.constants import BH_ENTROPY_PARAMS
 from src.core.formulas import (
     bh_entropy_kaul_majumdar,
     bh_entropy_leading_coefficient,
+    log_area_to_log_radius_coefficient,
     log_correction_coefficient_per_mtc,
     log_correction_coefficient_su2k,
 )
@@ -64,80 +63,56 @@ def kaul_majumdar_entropy_grid(
     return log_A, S
 
 
-def leading_coefficient_vs_immirzi(
-    gamma_lower: float = 0.05,
-    gamma_upper: float = 1.0,
-    n_points: int = 200,
-):
-    """Leading coefficient κ_leading(γ) = γ_DL/γ · 1/4 across the Immirzi range.
+def leading_coefficient_vs_immirzi(gamma_lower=0.05, gamma_upper=1.0, n_points=200):
+    """Leading coefficient S/(A/G_N) against the Immirzi parameter for two counts.
 
-    Demonstrates that κ_leading = 1/4 only at γ = γ_DL ≈ 0.2375 (Domagala-
-    Lewandowski) and γ = γ_M ≈ 0.2739 (Meissner) under their respective
-    counting prescriptions. The 1/4 prefactor is structurally a TUNING.
-
-    Parameters
-    ----------
-    gamma_lower, gamma_upper : float
-        Immirzi γ scan bounds.
-    n_points : int
-        Grid size.
+    'two_states' counts two states per puncture (Domagala, Lewandowski, Meissner), and
+    'all_states' counts 2j+1 states for spin j. Each reaches 1/4 at its own parameter.
 
     Returns
     -------
-    tuple of (np.ndarray, np.ndarray, dict)
-        (γ array, κ_leading(γ) array, anchors dict with γ_DL and γ_Meissner).
+    tuple of (np.ndarray, dict)
+        (gamma array, {name: (gamma at which the coefficient is 1/4, coefficient array)}).
     """
     gammas = np.linspace(gamma_lower, gamma_upper, n_points)
-    kappas = np.array(
-        [bh_entropy_leading_coefficient(g) for g in gammas]
-    )
-    anchors = {
-        "DL": BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI"],
-        "Meissner": BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_MEISSNER"],
+    counts = {
+        "two_states": BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_TWO_STATES"],
+        "all_states": BH_ENTROPY_PARAMS["IMMIRZI_GAMMA_ALL_STATES"],
     }
-    return gammas, kappas, anchors
+    return gammas, {
+        name: (g0, np.array([bh_entropy_leading_coefficient(g, g0) for g in gammas]))
+        for name, g0 in counts.items()
+    }
 
 
 def log_correction_zoo() -> dict:
-    """Per-MTC log-correction coefficients zoo.
+    """Coefficient of ln(A) for each named category.
 
     Returns
     -------
     dict
-        {mtc_name: {value, status, source}} for the named MTC zoo.
+        {name: {value, count}}, see `log_correction_coefficient_per_mtc`.
     """
-    names = ["SU2k", "Sen4DSchwarzschild", "Fibonacci", "Ising", "DS3", "ToricCode"]
+    names = ["SU2k", "Fibonacci", "Ising", "DS3", "ToricCode"]
     return {n: log_correction_coefficient_per_mtc(n) for n in names}
 
 
 @dataclass(frozen=True)
 class SenDisagreementWitness:
-    """Numerical witness against −3/2 log-coefficient universality.
+    """Sen's Euclidean-gravity logarithm against the loop-gravity count.
 
-    Sen (arXiv:1205.0971) heat-kernel result for 4D Schwarzschild gives
-    c_log = +(212/45 - 3) ≈ +1.711, disagreeing with Kaul-Majumdar's −3/2.
+    Both numbers are coefficients of ln(a), where the horizon area is
+    proportional to a^2, for singlet states of a 4D Schwarzschild black hole per
+    unit of mass (arXiv:1205.0971, Eqs. (1.5) and (4.3)).
     """
 
-    c_log_kaul_majumdar: float
-    c_log_sen_4d: float
-    disagreement: float
-    is_disagreement: bool
+    loop_gravity: float
+    euclidean_gravity: float
+    difference: float
 
 
 def sen_disagreement_witness() -> SenDisagreementWitness:
-    """Construct the numerical witness against universality.
-
-    Returns
-    -------
-    SenDisagreementWitness
-        Frozen dataclass with the two coefficients and their difference.
-    """
-    c_km = log_correction_coefficient_su2k()
-    c_sen = BH_ENTROPY_PARAMS["LOG_CORRECTION_SEN_4D_SCHWARZSCHILD"]
-    diff = c_sen - c_km
-    return SenDisagreementWitness(
-        c_log_kaul_majumdar=c_km,
-        c_log_sen_4d=c_sen,
-        disagreement=diff,
-        is_disagreement=(abs(diff) > BH_ENTROPY_PARAMS["LOG_CORRECTION_MATCH_TOLERANCE"]),
-    )
+    """Coefficients of ln(a) in the two calculations and their difference."""
+    loop = log_area_to_log_radius_coefficient(log_correction_coefficient_su2k())
+    euclidean = BH_ENTROPY_PARAMS["LOG_CORRECTION_SEN_4D_SCHWARZSCHILD"]
+    return SenDisagreementWitness(loop, euclidean, euclidean - loop)

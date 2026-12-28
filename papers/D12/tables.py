@@ -37,12 +37,20 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+from scripts.paper_tables import Col
+from src.core.constants import (
+    OPTICAL_TES_BATH_TEMPERATURE,
+    OPTICAL_TES_DEVICES,
+    WALTER2017_READOUT,
+)
 from src.core.formulas import (
+    calorimeter_energy_variance_floor,
     folklore_gap_exponent,
     folklore_miss_floor,
     gaussian_q,
     gaussian_tail_birnbaum_lower,
     gaussian_tail_mills_upper,
+    link_factor_long_mean_free_path,
     phonon_psd_gradient_factor,
     poisson_avg_error_floor,
 )
@@ -191,6 +199,11 @@ SCALARS = {
                        'exceeds the detection term, to four places.',
         'value': lambda: _relaxation_crossover(4),
     },
+    'relaxation_crossover_exact': {
+        'description': 'D12: x = t/T_1 at which (1 - exp(-x))/2 = Q(1), the crossover '
+                       'of the relaxation floor in its exponential form.',
+        'value': lambda: _fmt(-math.log(1.0 - 2.0 * gaussian_q(1.0)), 3),
+    },
     'relaxation_crossover_precise': {
         'description': 'D12 §4: the same crossover x = 2Q(1)/(1-2Q(1)) to five '
                        'places.',
@@ -255,5 +268,72 @@ SCALARS = {
                        'near 30 % is attained and so the available range settles '
                        'the convention neither way.',
         'value': lambda: _fmt(100.0 * (1.0 - phonon_psd_gradient_factor(1.19, _N_INDEX)), 2),
+    },
+}
+
+
+# ── Energy resolution of published optical sensors ──────────────────────────
+
+_K_B = 1.380649e-23          # J/K, exact in the SI
+_E_CHARGE = 1.602176634e-19  # C, exact in the SI
+
+
+def _fwhm_mev(device: dict, xi: float) -> float:
+    gamma = link_factor_long_mean_free_path(
+        device['T'] / OPTICAL_TES_BATH_TEMPERATURE, device['n'])
+    var = calorimeter_energy_variance_floor(
+        _K_B, device['T'], device['C'], gamma, device['alpha'], device['loop_gain'], xi)
+    return 2.0 * math.sqrt(2.0 * math.log(2.0) * var) / _E_CHARGE * 1e3
+
+
+def _resolution_rows() -> list[dict[str, str]]:
+    return [{
+        'device': name.removeprefix('TES_'),
+        'floor': f"{_fwhm_mev(d, 1.0):.1f}",
+        'floor_beta': f"{_fwhm_mev(d, 1.0 + 2.0 * d['beta']):.1f}",
+        'model': f"{d['fwhm_device_model']:.0f}",
+        'noise': f"{d['fwhm_from_noise']:.0f}",
+        'measured': f"{d['fwhm_measured']:.0f}",
+    } for name, d in OPTICAL_TES_DEVICES.items()]
+
+
+def _ratio(name: str, with_beta: bool) -> str:
+    d = OPTICAL_TES_DEVICES[name]
+    xi = 1.0 + 2.0 * d['beta'] if with_beta else 1.0
+    return _fmt(d['fwhm_measured'] / _fwhm_mev(d, xi), 1)
+
+
+for _name in OPTICAL_TES_DEVICES:
+    for _tag, _beta in (('proved', False), ('beta', True)):
+        SCALARS[f'resolution_ratio_{_tag}_{_name.removeprefix("TES_").lower()}'] = {
+            'description': f'D12: measured width of sensor {_name} over the limit at '
+                           + ('xi = 1 + 2 beta.' if _beta else 'xi = 1.'),
+            'value': lambda n=_name, b=_beta: _ratio(n, b),
+        }
+
+# ── Relaxation floor against a published readout ────────────────────────────
+
+SCALARS['walter_average_error'] = {
+    'description': 'D12: average error (1 - F)/2 of the readout of Walter et al., in units of 1e-3.',
+    'value': lambda: _fmt(1e3 * (1.0 - WALTER2017_READOUT['fidelity']) / 2.0, 1),
+}
+SCALARS['walter_relaxation_floor'] = {
+    'description': 'D12: (1 - exp(-t/T1))/2 with t set to the integration time, in units of 1e-3.',
+    'value': lambda: _fmt(-0.5e3 * math.expm1(
+        -WALTER2017_READOUT['t_integration'] / WALTER2017_READOUT['T1']), 1),
+}
+
+TABLES = {
+    'energy_resolution': {
+        'description': 'D12: energy-resolution limit against published optical sensors',
+        'columns': [
+            Col('device', 'Sensor', align='l'),
+            Col('floor', r'$\xi=1$', align='r'),
+            Col('floor_beta', r'$\xi=1+2\beta$', align='r'),
+            Col('model', 'Model', align='r'),
+            Col('noise', 'Noise', align='r'),
+            Col('measured', 'Pulses', align='r'),
+        ],
+        'rows': _resolution_rows,
     },
 }

@@ -144,3 +144,18 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
 - The finite-gain Caves bound is listed under Class 2 instead of Class 1. The community physics library
   has the bosonic commutator it follows from.
 - The Class 4 example, the bridge paragraph, the introduction and the Discussion match the new statement.
+
+## 2026-12-28 — The finite-gain amplifier bound is proved (#467)
+
+- Sec. `sec:intro` states the finite-gain Caves bound, the amplifier that attains it, and the noise
+  floor at gain G without the hypothesis of `thm:caves`.
+- Class 2 lists the bound as closed.
+- Four amplifier theorems are added to the declared results.
+
+## 2026-12-28 — Register-lean-modules (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Register-lean-modules
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: The finite-gain amplifier passage in Sec. sec:intro states theorems of this module (#467).

@@ -188,6 +188,32 @@ amplifiers: it shows the bound as a hypothesis in the statement, neither
 assumed silently nor carried as an axiom. The floors and ceilings in
 Sec.~\ref{sec:params} follow the same rule.
 
+The finite-gain bound is a theorem of the corpus. The amplifier is an
+output mode $b = g\,a + F$, where $a$ and $b$ are bosonic modes and the
+noise operator $F$ commutes with $a$ and $a^{\dagger}$. The commutators
+then fix $[F,F^{\dagger}] = 1-G$ with $G=|g|^2$. For $G>0$ the added
+noise is the symmetrized variance
+$\tfrac12\langle\{\Delta F,\Delta F^{\dagger}\}\rangle$ divided by $G$,
+which refers it to the input. It is at least $\tfrac12|1-1/G|$ quanta in
+every pure state in the common domain of the operators
+(\lean{added\_noise\_ge\_haus\_caves}). Mixed states are not treated. The
+argument is that of Caves~\cite{Caves1982}. The bound is attained for
+every $G\ge1$ by a two-mode amplifier in the vacuum
+(\lean{idealAmplifier\_addedQuanta}). The high-gain form
+$h_{\mathrm{Caves}}$ is therefore false for that amplifier at every finite
+gain $G\ge1$ (\lean{not\_half\_le\_idealAmplifier\_addedQuanta}). With the bound proved, the floor
+\begin{equation*}
+4k_BT\sigma + 2\hbar\omega\sigma\,(1-1/G)
+  < 4\sigma\,(\langle E\rangle + \hbar\omega\,n_{\mathrm{add}})
+\end{equation*}
+for an amplifier that adds $n_{\mathrm{add}}$ quanta at gain $G\ge1$ does
+not need $h_{\mathrm{Caves}}$ (\lean{fdt\_noise\_floor\_amplifier\_gain}).
+The theorem takes $\hbar\omega$, $\sigma$ and $T$ positive, the mode
+relation above, and a pure state of the amplifier, which it does not tie
+to the thermal source. Reading the right-hand side as a noise density
+makes the same three assumptions as in Theorem~\ref{thm:caves}, with
+$A=\hbar\omega\,n_{\mathrm{add}}$.
+
 \paragraph*{Scope of the survey claims.} Statements in this paper about
 what other formalizations do or do not contain are survey statements. The
 scope searched is the Lean~4 and Mathlib ecosystem including its
@@ -1317,12 +1343,10 @@ certificate fails, the failure has an address.
 
 \paragraph*{Class 2: library gap. Closed by work.} A step is provable
 but this corpus does not yet contain it. Max-flow/min-cut was of this
-class and is now closed. The finite-gain form of the
-bound in Theorem~\ref{thm:caves} is of this class. It follows from the
-bosonic commutators of the signal and output modes when the added-noise
-operator commutes with the signal mode, and the community physics library
-has $[a,a^{\dagger}]=1$ for the harmonic oscillator. The hypothesis
-$h_{\mathrm{Caves}}$ is its high-gain limit. LOCC is of this class and is open: the corpus
+class and is now closed. So was the finite-gain Caves bound of
+Sec.~\ref{sec:intro}. It is proved from the bosonic commutators, and the
+attaining amplifier is built from two modes of the community physics
+library's harmonic oscillator. LOCC is of this class and is open: the corpus
 has no LOCC development, so its entanglement monotonicity results, the
 one-shot distillation no-go (\lean{no\_local\_distillation\_to\_bellPair},
 that a state with $\trnorm{\rho^{\Gamma}} < 2$ cannot be mapped to a Bell

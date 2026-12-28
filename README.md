@@ -1,5 +1,8 @@
 # SK-EFT Hawking
 
+> **[NetRxn.com](https://netrxn.com) is the program's home.** This repository is the
+> research itself: the Lean library, the numerical code and the working papers.
+
 SK-EFT Hawking is an open research project on analog horizons, effective field
 theory, and the mathematics that connects condensed matter, gravity, and quantum
 information. It began with Schwinger–Keldysh effective field theory for
@@ -12,6 +15,38 @@ theorem against its stated hypotheses. Python and Rust support numerical and
 computational work. Physical modeling, experimental identification, and
 manuscript review have their own evidence requirements.
 
+## Where to start, depending on who you are
+
+| If you are a… | Start here |
+| :--- | :--- |
+| Curious visitor, journalist or non-specialist | The plain-language [Educational Companion Guide](docs/stakeholder/companion_guide.md). It assumes no physics or formal-methods background. |
+| Physicist interested in analog-horizon experiments | [E1](papers/E1/) on polaritons and [E2](papers/E2/) on graphene, then [D1](papers/D1/) on all three analog platforms. |
+| Particle physicist | [D2](papers/D2/) on what anomalies require of the Standard Model's particle content, and [what is proved, assumed and refuted](docs/SIXTEEN_CONVERGENCE_STATUS.md) about the recurring number 16. |
+| Gravity or cosmology researcher | [D3](papers/D3/) on emergent gravity and [D5](papers/D5/) on the dark sector. The [predictive scope](docs/ARCHITECTURE_SCOPE.md) says what the program does not cover. |
+| Quantum computing researcher | [D8](papers/D8/) on gate synthesis, [D6](papers/D6/) on fault tolerance and [D4](papers/D4/) on topological quantum computation. |
+| Quantum information or networks researcher | [D9](papers/D9/) on certified bounds for networks and devices. |
+| Chemistry or materials researcher | [D10](papers/D10/) on the molecular Hamiltonian and open systems, and [D11](papers/D11/) on band theory and metamaterials. |
+| Lean or formal-methods researcher | [What "checked" means here](#what-checked-means-here), the [quickstart](docs/onboarding/QUICKSTART.md) and the [Lean library](lean/SKEFTHawking/). |
+| Contributor who wants to prove something this weekend | The [quickstart](docs/onboarding/QUICKSTART.md), the [contributor guide](CONTRIBUTING.md) and the [ranked open assumptions](docs/ATLAS_HEATMAP.md). |
+
+## What "checked" means here
+
+The library adds no axioms of its own and contains no unfinished proofs (`sorry`). Nearly
+all of it rests only on Lean's three standard axioms, `propext`, `Classical.choice` and
+`Quot.sound`. A small set of results also trusts Lean's compiler through `native_decide`.
+That set is capped, and a check fails if it grows
+([policy](docs/adrs/ADR-002-native-decide-policy.md)). Current totals are in
+[`docs/counts.json`](docs/counts.json).
+
+You don't have to take this on trust. The [quickstart](docs/onboarding/QUICKSTART.md)
+shows how to check one theorem and list its axioms from a fresh clone, without building
+the whole library.
+
+When a result needs an assumption that is not yet proved, the assumption is written into
+the theorem's statement and [tracked](docs/PERMANENT_TRACKED_HYPOTHESES.md). When Lean can
+prove that a proposed route is false, we aim to keep that refutation as a theorem too.
+Other abandoned routes are recorded in [settled forks](docs/dev-loops/SETTLED_FORKS.md).
+
 ## Research areas
 
 | Area | Where to look |
@@ -21,8 +56,6 @@ manuscript review have their own evidence requirements.
 | Topological phases and quantum computation | [D4](papers/D4/), [D6](papers/D6/), [D7](papers/D7/), and [D8](papers/D8/) cover related work on topological quantum computation, fault tolerance, classical simulability, and gate synthesis. |
 | Formal methods and reproducibility | The [Lean library](lean/SKEFTHawking/), [tracked hypotheses](docs/PERMANENT_TRACKED_HYPOTHESES.md), and [provenance graph](docs/KNOWLEDGE_GRAPH.md) connect formal statements, code, sources, and draft claims. |
 
-For a nontechnical introduction, start with the
-[Educational Companion Guide](docs/stakeholder/companion_guide.md).
 For the full paper roster and scope of each bundle, see the
 [bundle summary](docs/PAPER_STRATEGY.md#6-summary-table).
 
@@ -129,21 +162,20 @@ PYTHON
 
 ## Work with the repository
 
-The [contributor guide](CONTRIBUTING.md) shows how to inspect a checked theorem
-and find work in the proof atlas, numerics, or manuscripts.
+Contributions are welcome from any toolchain. The [quickstart](docs/onboarding/QUICKSTART.md)
+sets up Lean alone or the full stack, the [contributor guide](CONTRIBUTING.md) says how to
+choose work and what a proof needs, and the
+[toolchain guide](docs/onboarding/BYO_TOOLCHAIN.md) covers editors and coding agents.
 
-Use Python 3.14 or later with `uv`, and install the Lean toolchain pinned
-in [`lean/lean-toolchain`](lean/lean-toolchain).
+For the Python side, use Python 3.14 or later with `uv`. A Rust toolchain is also needed,
+because `uv sync` builds a small Monte Carlo extension.
 
 ```sh
 uv sync
 uv run python scripts/verify_scope.py          # choose checks for this change
 uv run python scripts/verify_scope.py --plan   # inspect selection
-uv run python -m pytest -q                     # deterministic default Python suite
-(cd lean && lake build SKEFTHawking.ExtractDeps)
-uv run python scripts/provenance_dashboard.py
 ```
 
-- [Contributor guidance](AGENTS.md) and the [wave execution pipeline](docs/WAVE_EXECUTION_PIPELINE.md)
+- The maintainers' [wave execution pipeline](docs/WAVE_EXECUTION_PIPELINE.md)
 - [Current library and code counts](docs/counts.json) and the [module census](docs/MODULE_CENSUS.md)
 - [Research roadmaps](docs/roadmaps/) and [attribution](ATTRIBUTION.md)

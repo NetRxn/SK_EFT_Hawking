@@ -149,9 +149,9 @@ Surface the nine Mathlib-PR-quality lemmas (listed under Audience 4) to Mathlib4
 
 When D4 (Topological Quantum Computation) is finalized in Phase 7 absorption, §9.3–§9.5 will be lifted from the Phase 6t Wave 8 prose; §9.6–§9.8 will additionally include Phase 6u's multi-alphabet showcase (Fibonacci + Clifford+T as two demonstrating instances of the universal statement).
 
-### Long-term: Industry Partnerships
+### Long-term: Verified Baselines
 
-The kernel-verified Fibonacci-specific quantitative Solovay-Kitaev compiler is positioned as a candidate for direct industry engagement once the D4 bundle is publication-ready. The Lean specification could serve as a verifiable baseline for production-grade quantum-compiler toolchains targeting topological hybrid architectures.
+The Lean specification of the kernel-verified Fibonacci-specific quantitative Solovay-Kitaev compiler could serve as a verifiable baseline for production-grade quantum-compiler toolchains targeting topological hybrid architectures.
 
 ---
 

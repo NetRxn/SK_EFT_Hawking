@@ -404,3 +404,11 @@ AttributionContentSweep I1 visit).
 - Stage-13 redo required: no (no content changed — this records a dependency the
   draft already does not have)
 - Rationale: Retire the unused planned names from the active I1 roster. They correspond to the registered Curvature, KerrSchild, ExactSolutions and TetradFormalism modules respectively. The original Phase 6f record remains in the append log, and the draft cites the shipped sources.
+
+## 2026-12-27: Rewrite of Worked Case 3 (issue 515)
+
+- Source: `ElectroweakTransitionStrength`, `EWBaryogenesisChiralityWall`, `HypothesisAudit`, `GappedInterfaceStatement`
+- Lift action: Section-rewrite
+- Insertion point: §5, with matching sentences in the abstract, §6 and §9
+- Stage-13 redo required: yes, for §5
+- Notes: The former section presented `sm_no_nu_R_ewbg_doubly_forbidden` as a Standard Model exclusion and its decomposition as the result. The definition of viability compared a pure number with an energy, `H_KLRS_SM_Crossover` is false at the Standard Model benchmark, and the anomaly is not a condition for baryogenesis. The former text also said that the biconditional needs an assumption about the sphaleron rate. It is propositional logic and needs none. The section now reports these faults, how they were found and the corrected theorems.

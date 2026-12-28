@@ -2,8 +2,8 @@
 
 **Status: OPEN 2026-06-10.** Successor to 6AO (closed 2026-06-10). Scope: five small-to-medium
 waves completing the QuantumNetwork substrate where textbook/published math is still missing or
-only worked-instance-level, plus one documentation-verification wave. Per the going-forward
-origination rule: textbook/published math lives HERE (defensive-pub), at full strength, first try.
+only worked-instance-level, plus one documentation-verification wave. Textbook/published
+math is formalized at full strength, first try.
 
 **Invariants (unchanged):** kernel-pure (`{propext, Classical.choice, Quot.sound}`), zero sorry,
 no project-local axioms (#15), no `maxHeartbeats` in proof bodies (#10), preemptive-strengthening
@@ -89,7 +89,7 @@ header: no vacuous/definitional-only deliverables; no effort-based deferral.
   (solvable ⟺ doubly-positive ∧ †-decomposable); §7.2 = ε-region eq. (14), with the constant
   question resolved by the Hypothesis-8.3 ↔ Selinger-1212.6253-Hyp-29 cross-identification
   (K+12 = ∀SU(2) slope vs K+4 z-rotation slope). W5 closure = the stale PARTIAL-VIABLE flags
-  annotated RESOLVED with pointers (6AM roadmap; private-consumer notes follow the same pointer).
+  annotated RESOLVED with pointers (6AM roadmap).
 
 ## Closure
 
@@ -103,6 +103,4 @@ header: no vacuous/definitional-only deliverables; no effort-based deferral.
   (`diamondDist_unitary_smul_phase`), the W3 telescope is the strictly-stronger contraction
   form, W4 carries the non-trivial cross-formula comparison (no definitional-only deliverable);
   the only `Prop`-shaped hypothesis-form statement (`MatrixNormBridge`) is deliberate interface
-  design, consumed non-vacuously by the W3b capstone. Private-side consumption shipped in the
-  same session (vcc diamond layer; re-points; P-R1 consolidation disposition — see the private
-  roadmap for those records).
+  design, consumed non-vacuously by the W3b capstone.
