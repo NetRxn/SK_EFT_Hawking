@@ -341,3 +341,11 @@ All recorded in `docs/review_finding_supersessions.json`. Post-remediation: D3 o
 - Figures: the gravitational-wave label gives 6 × 10⁻¹⁵, and the vacuum-energy figure has a neutral title.
 - After a recheck of these changes by the same reader: the curvature estimate is limited to α_ADW of order one, the vacuum-energy relation to the ungapped loop, and the null focusing bound to twist-free congruences that obey the null energy condition. The modular-invariance condition is recorded as arithmetic and not as a requirement on the horizon. The limit x ≤ 1.51 is removed, because the approximation behind it fails before M_c.
 - The closed-form Riccati solution is no longer called a derivation of focusing. That it solves the equation is not formalised.
+
+## 2026-12-28: Corrections after the third independent read
+
+- Torsion: α_EC = α_ADW holds for an Einstein–Cartan action. The fermion loop alone has R − (9/4) T² at order a₂ and gives α_EC = α_ADW/9. The quoted amplitude is the Einstein–Cartan value, the larger of the two.
+- The abstract states the conditions of the evaporation result and of β = 1, and calls the susceptibility range adopted.
+- The vacuum-energy conclusion is limited to a substrate of Dirac fields.
+- Section 9 says that its gauge-theory statements are not derived from the substrate.
+- The consistency of the Penrose hypotheses cites a witness on the real line.
