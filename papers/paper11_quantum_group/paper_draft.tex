@@ -233,7 +233,7 @@ relations $E_0^3 E_1 - [3]_q E_0^2 E_1 E_0 + \cdots = 0$.
 We define the Hopf structure on $U_q(\widehat{\mathfrak{sl}}_2)$
 following the same architecture as the finite type: coproduct, counit,
 and antipode on all 8 generators via \texttt{RingQuot.liftAlgHom}
-(\texttt{Uqsl2AffineHopf.lean}, 201 theorems, zero sorry). The
+(\texttt{Uqsl2AffineHopf.lean}, zero sorry). The
 \texttt{Bialgebra} and \texttt{HopfAlgebra} instances are fully wired:
 the coproduct $\Delta$, counit $\varepsilon$, and antipode $S$ have
 been proved compatible with all 11 Chevalley + Serre relations, and
@@ -260,7 +260,7 @@ historical note documenting the correction.
 \subsection{Coideal embedding}
 
 The $q$-Onsager algebra $O_q$ embeds into $U_q(\widehat{\mathfrak{sl}}_2)$
-as a \emph{right coideal subalgebra} via the generators
+as a \emph{left coideal subalgebra} via the generators
 $B_i = F_i + E_i K_i^{-1}$ ($i = 0,1$). The coideal property is:
 \begin{equation}
 \Delta(B_i) = B_i \otimes 1 + K_i^{-1} \otimes B_i,
@@ -268,7 +268,7 @@ $B_i = F_i + E_i K_i^{-1}$ ($i = 0,1$). The coideal property is:
 which shows $\Delta(O_q) \subseteq U_q(\widehat{\mathfrak{sl}}_2) \otimes O_q$.
 This is proved by expanding $\Delta(F_i + E_i K_i^{-1})$ using linearity of
 $\Delta$ and the relation $K_i K_i^{-1} = 1$ (\texttt{CoidealEmbedding.lean},
-6 theorems, zero sorry). The counit satisfies $\varepsilon(B_i) = 0$.
+zero sorry). The counit satisfies $\varepsilon(B_i) = 0$.
 
 This completes the chain Onsager $\to$ $O_q$ $\to$
 $U_q(\widehat{\mathfrak{sl}}_2)$ connecting the lattice integrable system
@@ -286,7 +286,7 @@ reproduces the SU(2)$_k$ fusion rules. We verify:
 \item Fusion rules match \texttt{su2kFusion} (structural equality)
 \end{itemize}
 The Peter-Weyl theorem $\sum_{j=0}^k (j+1)^2 = (k+1)(k+2)(2k+3)/6$
-is stated and proved (\texttt{RepUqFusion.lean}, 14 theorems, zero sorry).
+is stated and proved (\texttt{RepUqFusion.lean}, zero sorry).
 
 %% ══════════════════════════════════════════════════════════════════
 \section{SU(2)$_k$ Fusion Rules and Modularity}
@@ -408,7 +408,7 @@ relations ($E_i^2 E_j - [2]_q E_i E_j E_i + E_j E_i^2 = 0$) proved
 via \texttt{simp [map\_mul, map\_add, AlgHom.commutes] at h $\vdash$}, using
 the same RingQuot descent pattern as rank~1.
 
-\texttt{SU3kFusion.lean} (99~theorems, zero sorry) verifies SU(3)$_k$
+\texttt{SU3kFusion.lean} (zero sorry) verifies SU(3)$_k$
 fusion rules at $k=1$ (Z$_3$ cyclic, 3~objects) and $k=2$ (6~anyons with
 quantum dimensions $(1, \varphi, \varphi, 1, 1, \varphi)$). The $k=2$
 category contains a Fibonacci subcategory $\{1, \tau\}$ with
@@ -417,7 +417,7 @@ anyon emerges from the SU(3) color group. Commutativity and
 associativity verified by \texttt{native\_decide +revert} over all
 $6 \times 6 \times 6 \times 6$ input tuples.
 
-The Hopf structure (\texttt{Uqsl3Hopf.lean}, 189~theorems, zero sorry)
+The Hopf structure (\texttt{Uqsl3Hopf.lean}, zero sorry)
 follows the same \texttt{FreeAlgebra}$\to$\texttt{RingQuot.liftAlgHom}
 architecture as rank~1: all 21~coproduct/counit/antipode relation-respect
 proofs are machine-checked (including the 4~cubic q-Serre proofs via
@@ -596,7 +596,7 @@ quantum groups at any level, a program now fully operational in
 Lean~4/Mathlib.
 
 \begin{acknowledgments}
-Lean~4 proofs verified by \texttt{lake build} (v4.29.0, Mathlib \texttt{8850ed93}).
+Lean~4 proofs verified by \texttt{lake build} (v4.36.0, Mathlib \texttt{fc4f59e5}).
 Automated proofs by the Aristotle theorem prover (Harmonic).
 \end{acknowledgments}
 
@@ -611,8 +611,8 @@ M.~Jimbo, Lett.\ Math.\ Phys.\ \textbf{11}, 247 (1986).
 P.~Terwilliger, arXiv:math/0307016.
 
 \bibitem{Baseilhac2005}
-P.~Baseilhac and K.~Belliard,
-Nucl.\ Phys.\ B \textbf{873}, 550 (2013) [arXiv:0906.1215].
+P.~Baseilhac and S.~Belliard,
+Lett.\ Math.\ Phys.\ \textbf{93}, 213 (2010) [arXiv:0906.1215].
 
 \bibitem{Kolb2014}
 S.~Kolb, Adv.\ Math.\ \textbf{267}, 395 (2014) [arXiv:1207.6036].

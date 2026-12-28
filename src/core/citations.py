@@ -1242,6 +1242,7 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5d/primary-sources/LevinWen2006.pdf',
         'used_in': ['papers/paper5_adw_gap/paper_draft.tex',
+                    'papers/paper3_gauge_erasure/paper_draft.tex',
                     'src/adw/wen_model.py'],
         'provides': [],
         'notes': (
@@ -5926,12 +5927,12 @@ CITATION_REGISTRY = {
     },
 
     'Baseilhac2005': {
-        'authors': 'P.~Baseilhac and K.~Belliard, Nucl.\\ Phys.\\ B , 550 (2013) [arXiv:0906.1215]',
-        'title': '',
-        'journal': None,
-        'volume': 873,
-        'page': None,
-        'year': 2013,
+        'authors': 'Baseilhac, P. and Belliard, S.',
+        'title': 'Generalized q-Onsager algebras and boundary affine Toda field theories',
+        'journal': 'Lett. Math. Phys.',
+        'volume': 93,
+        'page': '213',
+        'year': 2010,
         'doi': None,
         'arxiv': '0906.1215',
         'doi_verified': False,
@@ -5939,7 +5940,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5c/primary-sources/Baseilhac2005.pdf',
         'used_in': ['papers/paper11_quantum_group/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper11_quantum_group/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Journal, volume, pages (213-228) and year from reference [BB10] of Kolb2014.',
     },
 
     'BeaudryCampbell': {
@@ -8713,12 +8714,9 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/TypeISeesawJHEP2024.abstract.txt',
-        'used_in': ['src/core/provenance.py'],
-        'provides': [
-            'MAJORANA.M_R_LOWER_BOUND_GEV (Type-I seesaw Yukawa-bounded)',
-            'MAJORANA.M_R_UPPER_BOUND_GEV (Type-I seesaw O(1) Yukawa)',
-        ],
-        'notes': 'Type-I seesaw RH-neutrino-mass bounds consumed by Phase 5z Wave 2/2b deep research blocks 2.2.',
+        'used_in': [],
+        'provides': [],
+        'notes': 'Not the source of the scan limits in M_R. Those are choices.',
     },
 
     'LucasFong2018Graphene': {
@@ -8768,7 +8766,7 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/WeiEtAl2016MajoranaJ2.pdf',
         'used_in': ['src/core/provenance.py'],
-        'provides': ['MAJORANA_J2 (second of the two anticommuting structures in Theorem 2)'],
+        'provides': ['MAJORANA_J2 (the real antisymmetric matrix S of Theorem 2, S² = -1)'],
         'notes': 'Theorem 2 gives a sufficient condition for a non-negative fermion weight.',
     },
 
@@ -8786,7 +8784,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/ZhaoEtAl2023BECNature.json',
         'used_in': ['src/core/provenance.py'],
         'provides': ['Monolayer_100nm.c_s (speed of the energy wave in the Dirac fluid)'],
-        'notes': 'The abstract gives v_F/sqrt(2) as the characteristic speed of the energy wave near charge neutrality. It gives no measured number.',
+        'notes': 'The abstract on the journal page gives v_F/sqrt(2) as the characteristic speed of the energy wave near charge neutrality and no measured number. The stored Crossref record has no abstract.',
     },
 
     'KnoopEtAl2011Na23': {
