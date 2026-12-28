@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 
 import atlas_heatmap
 import atlas_view
@@ -20,6 +20,7 @@ if __package__:
 else:
     import lean_dep_store as store
 import update_counts
+from lean_slots.state import HeavyChildInterrupted, heavy_lock, run_heavy
 from validation.checks.freshness import _mapping_row_drift
 
 
@@ -120,17 +121,27 @@ def _check_graph() -> None:
 
     # As in the extractor's cold-cache test, obtain the candidate's Lean search
     # path with Lake and then run in scratch so no persisted extraction cache is reused.
-    with TemporaryDirectory(prefix="skeft-graph-parity-") as scratch:
-        directory = Path(scratch)
-        (directory / entry.parent).mkdir()
-        for path in (entry, Path("lean-toolchain"), Path("lake-manifest.json"), Path("lakefile.toml")):
-            shutil.copyfile(root / path, directory / path)
-        result = subprocess.run(
-            ["lake", "env", sys.executable, "-c",
-             "import os, sys; os.chdir(sys.argv[1]); os.execvp('lean', ['lean', '--run', sys.argv[2]])",
-             str(directory), str(entry)],
-            cwd=root, capture_output=True, text=True, timeout=1800,
-        )
+    with heavy_lock():
+        directory = Path(mkdtemp(prefix="skeft-graph-parity-"))
+        preserve = False
+        try:
+            (directory / entry.parent).mkdir()
+            for path in (entry, Path("lean-toolchain"), Path("lake-manifest.json"), Path("lakefile.toml")):
+                shutil.copyfile(root / path, directory / path)
+            result = run_heavy(
+                ["lake", "env", sys.executable, "-c",
+                 "import os, sys; os.chdir(sys.argv[1]); os.execvp('lean', ['lean', '--run', sys.argv[2]])",
+                 str(directory), str(entry)],
+                cwd=root, capture_output=True, timeout=1800,
+            )
+        except (HeavyChildInterrupted, KeyboardInterrupt, SystemExit):
+            # A surviving original-group process may still use the scratch
+            # directory. Keep it for the same explicit recovery audit.
+            preserve = True
+            raise
+        finally:
+            if not preserve:
+                shutil.rmtree(directory)
     if result.returncode:
         error = (result.stderr.strip() or result.stdout.strip())[:500]
         raise ValueError(f"Lean dependency extraction failed ({result.returncode}): {error}")

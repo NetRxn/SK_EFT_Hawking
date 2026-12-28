@@ -10,7 +10,6 @@ import filecmp
 import json
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -24,6 +23,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from scripts.extract_lean_deps import load_lean_deps, compute_lean_hash
 from scripts import lean_dep_store as store
+from scripts.lean_slots.state import heavy_lock, run_heavy
 
 
 def test_persisted_cache_preserves_hygienic_dependencies(tmp_path):
@@ -37,13 +37,12 @@ def test_persisted_cache_preserves_hygienic_dependencies(tmp_path):
 
     def extract(filename):
         output = tmp_path / filename
-        with output.open("wb") as stream:
-            result = subprocess.run(
+        with heavy_lock(), output.open("wb") as stream:
+            result = run_heavy(
                 ["lake", "env", sys.executable, "-c",
                  "import os, sys; os.chdir(sys.argv[1]); os.execvp('lean', ['lean', '--run', sys.argv[2]])",
                  str(tmp_path), str(extractor)],
-                cwd=lean_root, stdout=stream, stderr=subprocess.PIPE, text=True,
-                timeout=1800, check=False,
+                cwd=lean_root, stdout_file=stream, capture_output=True, timeout=1800,
             )
         if result.returncode != 0:
             with output.open(errors="replace") as diagnostics:
@@ -91,10 +90,13 @@ class SmallProject:
         self.compile(TRAVERSAL)
 
     def lean(self, cwd, *args):
-        return subprocess.run(
-            ["lean", *map(str, args)], cwd=cwd, env=self.env, check=True,
-            capture_output=True, text=True, timeout=120,
-        )
+        with heavy_lock():
+            result = run_heavy(
+                ["lean", *map(str, args)], cwd=cwd, env=self.env,
+                capture_output=True, timeout=120,
+            )
+        result.check_returncode()
+        return result
 
     def compile(self, relative):
         self.lean(self.path, "-o", Path(relative).with_suffix(".olean"), relative)

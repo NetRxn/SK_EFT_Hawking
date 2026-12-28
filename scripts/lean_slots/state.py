@@ -14,7 +14,7 @@ import time
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, BinaryIO, Iterator
 
 
 SCHEMA_VERSION = 1
@@ -182,6 +182,7 @@ def heavy_lock():
 def run_heavy(
     command: list[str], *, cwd: Path | str | None = None,
     capture_output: bool = False, timeout: float | None = None,
+    env: dict[str, str] | None = None, stdout_file: BinaryIO | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """Run a foreground heavy command; caller holds heavy admission.
 
@@ -191,14 +192,20 @@ def run_heavy(
     before returning. Both setpgid (even in the same session) and setsid
     escape observation. This contract is cooperative. Do not assume a
     success return code proves work in the original group has stopped.
+    For a large scratch stream stdout_file preserves the bytes directly;
+    capture_output still captures stderr, and the result's stdout is None.
     """
+    if stdout_file is not None and not capture_output:
+        raise ValueError("stdout_file requires capture_output for stderr")
     with ExitStack() as stack:
         # Files (instead of pipes) allow observing leader exit without an orphan
         # retaining a pipe writer and making communicate() wait indefinitely.
-        stdout = stack.enter_context(tempfile.TemporaryFile(mode="w+t")) if capture_output else None
+        stdout = (stack.enter_context(tempfile.TemporaryFile(mode="w+t"))
+                  if capture_output and stdout_file is None else None)
         stderr = stack.enter_context(tempfile.TemporaryFile(mode="w+t")) if capture_output else None
-        child = subprocess.Popen(command, cwd=cwd, stdout=stdout, stderr=stderr,
-                                 start_new_session=True, text=True)
+        child = subprocess.Popen(command, cwd=cwd, env=env,
+                                 stdout=stdout_file if stdout_file is not None else stdout,
+                                 stderr=stderr, start_new_session=True, text=True)
         try:
             status = child.wait(timeout=timeout)
         except subprocess.TimeoutExpired as exc:
@@ -238,10 +245,13 @@ def run_heavy(
             raise HeavyChildInterrupted(
                 f"heavy process group {child.pid} remains after leader exit {status}"
             )
-        if stdout is not None:
-            stdout.seek(0)
+        if stderr is not None:
             stderr.seek(0)
-            return subprocess.CompletedProcess(command, status, stdout.read(), stderr.read())
+            if stdout is not None:
+                stdout.seek(0)
+            return subprocess.CompletedProcess(command, status,
+                                               stdout.read() if stdout is not None else None,
+                                               stderr.read())
         return subprocess.CompletedProcess(command, status)
 
 

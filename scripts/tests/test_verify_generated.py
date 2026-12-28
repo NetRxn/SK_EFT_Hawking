@@ -10,10 +10,12 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 import verify_generated as check  # noqa: E402
+from lean_slots import state  # noqa: E402
 
 
 @pytest.fixture
 def artifacts(tmp_path, monkeypatch):
+    monkeypatch.setattr(state, "heavy_lock_path", lambda: tmp_path / "heavy.lock")
     extract = check.extract_lean_deps
     counts = check.update_counts
     lean = tmp_path / "lean"
@@ -85,7 +87,7 @@ def artifacts(tmp_path, monkeypatch):
         assert (scratch / "lake-manifest.json").is_file()
         return subprocess.CompletedProcess(command, 0, "warning\n" + json.dumps(rows, separators=(",", ":")), "")
 
-    monkeypatch.setattr(check.subprocess, "run", run)
+    monkeypatch.setattr(check, "run_heavy", run)
     monkeypatch.setattr(check, "_mapping_row_drift", lambda: [])
     return rows
 
@@ -125,7 +127,7 @@ def test_graph_drift_names_declarations_and_fields_but_not_contents(artifacts, m
     stored = [{**artifacts[0], "name": name, "type": "secret"} for name in ("gone", "kept", *"abcdefghijk")]
     fresh = [{**row, "type": "True", "name_deps_project": ["hidden"]} for row in stored[1:]]
     check.extract_lean_deps.JSON_PATH.write_text(check.extract_lean_deps.serialize_deps(stored))
-    monkeypatch.setattr(check.subprocess, "run", lambda *args, **kwargs: subprocess.CompletedProcess(
+    monkeypatch.setattr(check, "run_heavy", lambda *args, **kwargs: subprocess.CompletedProcess(
         args, 0, json.dumps(fresh, separators=(",", ":")), ""))
     assert check.main(["--graph"]) == 1
     message = capsys.readouterr().err
@@ -184,7 +186,7 @@ def test_staleness_after_collection_fails_before_generation(monkeypatch, artifac
 
 
 def test_graph_fails_if_extraction_fails(monkeypatch, artifacts, capsys):
-    monkeypatch.setattr(check.subprocess, "run", lambda *args, **kwargs: subprocess.CompletedProcess(
+    monkeypatch.setattr(check, "run_heavy", lambda *args, **kwargs: subprocess.CompletedProcess(
         args, 1, "unavailable candidate build", ""))
     assert check.main(["--graph"]) == 1
     assert "unavailable candidate build" in capsys.readouterr().err
@@ -195,3 +197,63 @@ def test_counts_preserves_mapping_row_guard(monkeypatch, artifacts, capsys):
     monkeypatch.setattr(check, "_mapping_row_drift", lambda: [Detail("row", False, "drift")])
     assert check.main(["--counts"]) == 1
     assert "row: drift" in capsys.readouterr().err
+
+
+def test_graph_busy_neither_launches_nor_touches_snapshot(tmp_path, artifacts, monkeypatch, capsys):
+    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    def unexpected(*args, **kwargs):
+        pytest.fail("busy graph parity touched scratch or launched extraction")
+    monkeypatch.setattr(check, "mkdtemp", unexpected)
+    monkeypatch.setattr(check, "run_heavy", unexpected)
+    with state.heavy_lock():
+        assert check.main(["--graph"]) == 1
+        assert "machine-local heavy" in capsys.readouterr().err
+    assert before == {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("mode", ["ok", "ordinary_failure", "timeout"])
+def test_graph_actual_foreground_admission(tmp_path, artifacts, monkeypatch, capsys, mode):
+    import os
+    import shlex
+    root = check.extract_lean_deps.LEAN_ROOT
+    original = check.extract_lean_deps.JSON_PATH.read_bytes()
+    fingerprint = check.extract_lean_deps.HASH_PATH.read_bytes()
+    marker = tmp_path / "ran"
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    fake = bin_dir / "lake"
+    code = (
+        f"from pathlib import Path; import sys,time; Path({str(marker)!r}).touch(); "
+        + ("time.sleep(10)" if mode == "timeout" else
+           "sys.exit(7)" if mode == "ordinary_failure" else
+           f"print({json.dumps(artifacts, separators=(',', ':'))!r})")
+    )
+    fake.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-c", code]) + ' "$@"\n')
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bin_dir) + os.pathsep + os.environ["PATH"])
+    scratch = tmp_path / "fresh-scratch"
+    def make_scratch(**kwargs):
+        scratch.mkdir()
+        return str(scratch)
+    monkeypatch.setattr(check, "mkdtemp", make_scratch)
+    if mode == "timeout":
+        def quick(command, **kwargs):
+            kwargs["timeout"] = .25
+            return state.run_heavy(command, **kwargs)
+        monkeypatch.setattr(check, "run_heavy", quick)
+    else:
+        monkeypatch.setattr(check, "run_heavy", state.run_heavy)
+    assert check.main(["--graph"]) == (0 if mode == "ok" else 1)
+    assert marker.exists()
+    assert check.extract_lean_deps.JSON_PATH.read_bytes() == original
+    assert check.extract_lean_deps.HASH_PATH.read_bytes() == fingerprint
+    assert root.is_dir()
+    lock = state.heavy_lock_path()
+    if mode == "timeout":
+        assert lock.is_dir() and scratch.is_dir()
+        assert "timed out" in capsys.readouterr().err
+        # The fake is a direct child killed and waited on by the real runner.
+        (lock / "owner.json").unlink()
+        lock.rmdir()
+    else:
+        assert not lock.exists() and not scratch.exists()

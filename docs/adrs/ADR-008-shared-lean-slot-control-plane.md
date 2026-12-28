@@ -219,8 +219,13 @@ Any invariant failure -> QUARANTINED
   across both builds. All acquisitions remain fail-fast, including when repository
   locks are already held. Busy admission preserves the lease and existing epoch;
   ordinary proof LSP, status, acquire against an already-current snapshot, and
-  heartbeat do not take it. The actual dependency extraction takes the same lock
-  and fails rather than reporting a stale extraction as success when busy.
+  heartbeat do not take it. The actual dependency extraction, independent
+  generated graph parity extraction, and direct validation build and axiom
+  audit launches take the same lock; busy or uncertain admission is non-green,
+  and validation marks such a result unmeasured. Independent cold-extraction
+  and small-project regression commands take admission per subprocess, not per
+  test process. The parity check still compares an independent fresh extraction
+  to the stored graph; no stale snapshot substitutes for the measurement.
   Foreground raw build or assembly commands can explicitly use the cooperative
   `scripts/lean_heavy.py -- COMMAND ARG...` wrapper; do not wrap an already guarded
   command or an entire verification scope. Unwrapped Lake, assembly and hooks
