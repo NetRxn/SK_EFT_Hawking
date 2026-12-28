@@ -1093,8 +1093,9 @@ _AMBIGUOUS_MODULE_BASENAMES = frozenset({
 #: The count is now COMPARABLE ONLY TO ITSELF: do not diff it against a pre-08-11 figure.
 #: 2026-11-22: 146 after reconciling D4 empty lifts and adding exact proof
 #: provenance to D4, D8 and D9. The predicate is unchanged.
-#: 2026-12-27: 145, the live count. The predicate is unchanged.
-LEAN_MODULE_ABSENT_CEILING = 145
+#: 2026-12-27: 137 after D5 dropped the modules that its rewritten draft does not use.
+#: 2026-12-27: 136, the live count. The predicate is unchanged.
+LEAN_MODULE_ABSENT_CEILING = 136
 
 
 def _deregistered_detail(dropped: dict[str, list[str]]) -> Detail:
@@ -3588,7 +3589,9 @@ _APEX_VACUITY_DISCLOSURE_RE = re.compile(
 #: by withdrawing the apex; never by adding a name anywhere.
 #: 20 -> 19 on 2026-11-21. The E2 redraft (327e33bb3) withdrew its disclosed
 #: definitional temperature apex. Current measurement retains 15 undisclosed rows.
-APEX_VACUITY_CEILING = 19
+#: 19 -> 9 on 2026-12-27. The D5 rewrite withdrew nine flagged apexes and F withdrew one,
+#: from the draft and the claims list alike. The predicate is unchanged.
+APEX_VACUITY_CEILING = 9
 
 #: …of which the bundle's own `claims` string does not SAY the declaration is thin.
 #: **A RATCHET — it may only fall.**
@@ -3600,7 +3603,8 @@ APEX_VACUITY_CEILING = 19
 #: ceiling and NOT out of `APEX_VACUITY_CEILING` — so being honest is never room to add
 #: another. Remediation is per bundle and needs the draft read beside the metadata:
 #: `papers/AutomatedReviews/2026-08-15-apex-claims-unbacked/infra.md`.
-APEX_UNDISCLOSED_VACUITY_CEILING = 15
+#: 15 -> 5 on 2026-12-27: all ten withdrawn rows (D5 9, F 1) were undisclosed.
+APEX_UNDISCLOSED_VACUITY_CEILING = 5
 
 
 @register_check(

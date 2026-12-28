@@ -177,7 +177,7 @@ BUNDLES: tuple[Bundle, ...] = (
     ),
     Bundle(
         "I2", 3,
-        "Verified statistical estimators + lean-tensor-categories",
+        "Modular data of SU(2)_k at every level in Lean 4",
         "JOSS", "7a",
     ),
     Bundle(

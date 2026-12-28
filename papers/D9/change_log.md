@@ -97,3 +97,50 @@ narrate the correction; this entry is the record):
 certification against published transmon parameters, the results the formalization owns, the
 failure taxonomy, and related formalizations. Cut: the five-layer framing, the QEC interface
 subsection, the library-contribution appendix. Compiles clean at 14 pages (advisory floor 24).
+
+## 2026-12-27 — Distinguishability layer matched to the current Lean statements
+
+- Theorem `thm:sdp` is stated for channels from dimension n to dimension k with any two Kraus
+  counts, with both optima attained (`isLeast_rectDual`, `isGreatest_rectPrimal`). The text
+  states the pure-input, ancilla and trace-annihilating forms and the counterexample that
+  shows the trace condition is needed.
+- Amplitude damping is reported at its exact value (`diamondDist_ampDamp_eq`), in the text and
+  in `tab:exact`.
+- Added: distance between two mixtures over one unitary error basis, distance between two
+  unitary channels, and the rational certificate checker, each with its limits.
+- The proof description separates Hahn--Banach (strong duality) from compactness (attainment);
+  a lower-bound certificate is the pair (X, sigma), not a single matrix.
+- The coherent-error argument cites the exact unitary distance; the operator-norm upper bound
+  it cited before does not bound the distance from below.
+- Related work cites the independent Lean formalizations of the program and of the sharp
+  Fannes--Audenaert inequality. The "first machine-checked" claim for the latter is withdrawn.
+- `quantum_fannes_audenaert_sharp` is described with its range T <= 1 - 1/d; the word
+  "unconditional" is dropped for it.
+- Section `sec:owned` is retitled; it lists obstructions cleared, not results owned.
+
+## 2026-12-27 — A fourth Class 4 example, with its repair (#479, #429)
+
+- Sec. `sec:breaks`: the class `IsLDPRateFunction` as a kernel-checked statement whose name
+  promises more than its definition, with the theorem that for nonzero beta no member
+  differentiable at 0 is a rate function, and the measure-level definition of one.
+- The Discussion sentence on the large-deviation companion, its citation and its two listed
+  theorems are removed.
+- The amplitude-damping passage names the Lean definition of the channel, `ampDampKraus`.
+
+## 2026-12-27 — Deregister-lean-modules
+
+- Modules deregistered: `FDTNoiseFloor`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The draft used this module only for the large-deviation tail bound fdt_rare_event_tail, cited in the Discussion sentence on the companion paper. That sentence is removed. The amplifier-floor theorem the draft states is in QuantumFDTFloor, which stays registered.
+
+## 2026-12-27 — The amplifier theorem as proved (#467)
+
+- `thm:caves` states `fdt_noise_floor_amplifier`: two inequalities between current-noise densities.
+  The printed statement added an energy to a density.
+- The text names the assumptions of the density reading, credits the derived mean energy, and says that
+  the Caves hypothesis is the high-gain limit, which a quantum-limited amplifier of finite gain does not
+  satisfy.
+- The finite-gain Caves bound is listed under Class 2 instead of Class 1. The community physics library
+  has the bosonic commutator it follows from.
+- The Class 4 example, the bridge paragraph, the introduction and the Discussion match the new statement.

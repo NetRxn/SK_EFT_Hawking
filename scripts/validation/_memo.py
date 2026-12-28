@@ -81,6 +81,7 @@ from typing import Callable, Iterable
 
 import validate_helpers as _H
 import lean_dep_store as store
+from extract_lean_deps import IMPORTED_LIBRARIES
 from validation import _config as _cfg
 from validation._registry import CheckResult, Detail
 
@@ -213,11 +214,15 @@ def lean_source_fingerprint() -> str:
     it entirely (verified: ~2,040 files matched, the root file not among them).
     Adding or removing an `import SKEFTHawking.Foo` therefore changed the verified
     surface without moving the key. It is hashed explicitly below.
+
+    The in-repository libraries SKEFTHawking imports are hashed too: an axiom added
+    there reaches the closures `AxiomAudit` judges.
     """
     lean = _H.PROJECT_ROOT / "lean"
+    libraries = ("SKEFTHawking", *IMPORTED_LIBRARIES)
     return memo_key(
-        tree_fingerprint(lean / "SKEFTHawking", "**/*.lean"),
-        files_fingerprint([lean / "SKEFTHawking.lean"]),
+        *(tree_fingerprint(lean / library, "**/*.lean") for library in libraries),
+        files_fingerprint([lean / f"{library}.lean" for library in libraries]),
     )
 
 
