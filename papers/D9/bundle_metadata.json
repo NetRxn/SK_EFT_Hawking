@@ -9,8 +9,8 @@
   "stage13_status": "pending",
   "stage13_redo_required": true,
   "freshness_stale": false,
-  "source_manifest_last_regen": "2026-12-27T09:49:52Z",
-  "last_lift": "2026-12-27T09:49:52Z",
+  "source_manifest_last_regen": "2026-12-28T11:13:37Z",
+  "last_lift": "2026-12-28T11:13:36Z",
   "last_stage9_review": "2026-06-10T20:00:00Z",
   "last_stage10_review": null,
   "last_stage13_review": "2026-06-10T20:00:00Z",
@@ -251,7 +251,7 @@
     },
     {
       "name": "SKEFTHawking.QuantumNetwork.fdt_noise_floor_amplifier",
-      "claims": "§1 — a noise density with the high-gain Caves bound as a hypothesis exceeds the classical density plus 2ħωσ, and 4ħωσ",
+      "claims": "§1 — under the high-gain Caves bound, a hypothesis, the source-plus-amplifier noise density exceeds the classical density plus 2ħωσ, and exceeds 4ħωσ",
       "declared": "2026-12-28"
     },
     {

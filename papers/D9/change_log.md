@@ -154,5 +154,13 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
 
 ## 2026-12-28 — How the prose was checked (#411)
 
-- The tools disclosure says that the prose was checked in separate AI review passes and that no human
-  review of it is on record. It said that the prose was human-reviewed.
+- The tools disclosure says that parts of the prose were checked in separate AI review passes and
+  that no human review of it is on record. It said that the prose was human-reviewed.
+
+## 2026-12-28 — Register-lean-modules (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Register-lean-modules
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: The finite-gain amplifier passage in Sec. sec:intro states theorems of this module (#467).

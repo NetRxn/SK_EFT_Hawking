@@ -192,13 +192,16 @@ The finite-gain bound is a theorem of the corpus. The amplifier is an
 output mode $b = g\,a + F$, where $a$ and $b$ are bosonic modes and the
 noise operator $F$ commutes with $a$ and $a^{\dagger}$. The commutators
 then fix $[F,F^{\dagger}] = 1-G$ with $G=|g|^2$. For $G>0$ the added
-noise, which is the symmetrized variance of $F$ divided by $G$, is at
-least $\tfrac12|1-1/G|$ quanta in every pure state
+noise is the symmetrized variance
+$\tfrac12\langle\{\Delta F,\Delta F^{\dagger}\}\rangle$ divided by $G$,
+which refers it to the input. It is at least $\tfrac12|1-1/G|$ quanta in
+every pure state in the common domain of the operators
 (\lean{added\_noise\_ge\_haus\_caves}). Mixed states are not treated. The
-argument is that of Caves~\cite{Caves1982}. The bound is attained for every $G\ge1$ by a
-two-mode amplifier in the vacuum (\lean{idealAmplifier\_addedQuanta}), so
-the high-gain form $h_{\mathrm{Caves}}$ is false for that amplifier at
-every finite gain $G\ge1$. With the bound proved, the floor
+argument is that of Caves~\cite{Caves1982}. The bound is attained for
+every $G\ge1$ by a two-mode amplifier in the vacuum
+(\lean{idealAmplifier\_addedQuanta}). The high-gain form
+$h_{\mathrm{Caves}}$ is therefore false for that amplifier at every finite
+gain $G\ge1$ (\lean{not\_half\_le\_idealAmplifier\_addedQuanta}). With the bound proved, the floor
 \begin{equation*}
 4k_BT\sigma + 2\hbar\omega\sigma\,(1-1/G)
   < 4\sigma\,(\langle E\rangle + \hbar\omega\,n_{\mathrm{add}})
@@ -1591,8 +1594,8 @@ agents (Anthropic Claude-family models) operating under the project's
 staged validation pipeline. Every proof is ultimately certified by the
 Lean~4 kernel via \texttt{lake build} on the public repository,
 independently of any AI tool. Manuscript prose was drafted with AI
-assistance and checked in separate AI review passes; no human review of
-it is on record. The repository's public validation suite reports, for
+assistance, and parts of it were checked in separate AI review passes; no
+human review of it is on record. The repository's public validation suite reports, for
 every draft, any numerical value written inline in prose rather than
 sourced from a generated table; that report is the authority on this
 manuscript's numerical provenance.
