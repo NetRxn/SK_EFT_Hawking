@@ -65,6 +65,16 @@ class TestFrequencyPrediction:
         for pred in table.predictions:
             assert pred.dominant_correction in valid_corrections
 
+    @pytest.mark.parametrize('factory, before, after, low', [
+        (steinhauer_platform, 2.3, 2.4, 'dispersive'),
+        (heidelberg_platform, 0.9, 1.0, 'dissipative'),
+        (trento_platform, 3.1, 3.2, 'dispersive'),
+    ])
+    def test_noise_floor_takeover(self, factory, before, after, low):
+        """The noise floor becomes the largest change of n at these frequencies."""
+        table = compute_prediction_table(factory(), omegas_over_T_H=[before, after])
+        assert [p.dominant_correction for p in table.predictions] == [low, 'noise_floor']
+
 
 class TestPredictionTable:
     """Tests for complete prediction tables."""
@@ -242,11 +252,9 @@ class TestKappaScaling:
         # Expected: alpha_disp ≈ 2.0
         assert abs(pred.scaling_exponent_disp - 2.0) < 0.3
 
-    def test_dissipative_scaling_flat(self):
-        """Dissipative correction should be approximately constant in D."""
+    def test_dissipative_scaling_linear(self):
+        """At fixed transport coefficients the dissipative correction is linear in D."""
         pred = kappa_scaling_prediction(n_points=10)
-        # Expected: alpha_diss ≈ 0 (constant)
-        # Allow larger tolerance since the scaling is approximate
         assert pred.scaling_exponent_diss == pytest.approx(1.0, abs=0.01)
 
     def test_T_eff_ratio_near_unity(self):

@@ -58,8 +58,9 @@ FDR-mandated noise floor.
 
 \begin{table*}[t]
 \caption{Spectral predictions at representative frequencies, computed
-from the exact WKB connection formula (Paper~4). The largest effect compares
-$|\delta_\text{disp}|$, $\delta_\text{diss}$ and $n_\text{noise}/n_\text{Planck}$.}
+from the exact WKB connection formula (Paper~4). The largest effect is the one that
+changes $n$ most. A temperature shift $\delta$ changes $n$ by the relative amount
+$(\omega/T_H)(1+n)\delta$, and the noise floor by $n_\text{noise}/n_\text{Planck}$.}
 \label{tab:spectral}
 \input{tables/table2_spectrum.tex}
 \end{table*}
@@ -111,7 +112,9 @@ This is formally verified in Lean~4 (\texttt{KappaScaling.lean}):
 
 \begin{table}[h]
 \caption{Kappa-scaling regime classification. $\kappa_\text{nom}$ is the
-nominal surface gravity from the transonic background solver.}
+nominal surface gravity from the transonic background solver. The ratio uses the
+speed of sound of the upstream condensate, and $\delta_\text{disp}$ in
+Table~\ref{tab:spectral} the speed at the horizon, which makes it 20 to 25\% larger.}
 \label{tab:kappa_scaling}
 \input{tables/table3_kappa_scaling.tex}
 \end{table}
@@ -136,8 +139,8 @@ Crosses: crossover $\kappa_\text{cross}$ where corrections balance.}
 \section{Polariton Platform Extension (Tier 1)}
 
 Polariton condensates offer an alternative platform with dramatically
-higher Hawking temperatures ($T_H \sim 0.06$\,K vs.~$\sim 0.35$\,nK
-for BEC) due to the light effective polariton mass
+higher Hawking temperatures ($T_H \sim 0.06$\,K, against $0.006$ to $0.12$\,nK
+for the three condensates above) due to the light effective polariton mass
 ($m^* = 7.0 \times 10^{-35}$\,kg). The Hawking temperature formula
 $T_H = \hbar\kappa/(2\pi k_B)$ is unchanged in the driven-dissipative
 setting~\cite{Grisins2016}.
@@ -162,10 +165,12 @@ Ultra-long & 300\,ps & 0.067 & perturbative & yes \\
 \end{ruledtabular}
 \end{table}
 
-The spectral degeneracy between polariton decay (flat $\Gamma_\text{pol}$)
-and EFT phonon dissipation ($\propto \omega^n$, $n \geq 2$) can be broken
-by frequency-resolved measurements: the EFT correction has a distinct
-spectral shape that the uniform cavity decay cannot mimic.
+The first-order correction $\delta_\text{diss}$ does not depend on the
+frequency, and neither does the cavity decay $\Gamma_\text{pol}$. A
+frequency-resolved measurement alone therefore does not separate the two. Their
+dependence on $\kappa$ does: $\delta_\text{diss} \propto \kappa$, while
+$\Gamma_\text{pol}/\kappa \propto 1/\kappa$. Corrections of higher order depend on
+the frequency and can be told apart from a uniform decay by their spectral shape.
 
 Ultra-long-lifetime cavities ($\tau > 300$\,ps, achieved with
 Snoke/Pfeiffer samples) place $\Gamma_\text{pol}/\kappa$ in the
@@ -185,9 +190,9 @@ Measurement & Best Platform \\
 \hline
 Initial EFT detection & Heidelberg \\
 FDR noise floor & Heidelberg \\
-UV spectral range & Trento \\
+UV spectral range & Heidelberg \\
 Kappa scaling & Heidelberg \\
-Dispersive precision & Steinhauer \\
+Largest dispersive correction & Trento \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}

@@ -192,12 +192,18 @@ CURRENT_PRECISION = 0.30
 CURRENT_SHOTS = 7000
 
 
-def _dominant_correction(delta_disp: float, delta_diss: float,
-                         n_noise: float, n_planck: float) -> str:
-    """Identify which correction dominates at a given frequency."""
+def _dominant_correction(omega_over_T_H: float, delta_disp: float,
+                         delta_diss: float, n_noise: float, n_planck: float) -> str:
+    """Identify which effect changes the occupation number most.
+
+    A relative temperature shift delta changes the Planck occupation by the
+    relative amount x (1 + n) delta with x = omega/T_H, so the shifts are
+    compared with the noise floor in the occupation number.
+    """
+    response = omega_over_T_H * (1.0 + n_planck)
     corrections = {
-        'dispersive': abs(delta_disp),
-        'dissipative': abs(delta_diss),
+        'dispersive': response * abs(delta_disp),
+        'dissipative': response * abs(delta_diss),
         'noise_floor': n_noise / max(n_planck, 1e-30),
     }
     return max(corrections, key=corrections.get)
@@ -249,7 +255,7 @@ def compute_prediction_table(
         point = spectrum_point(platform, omega_ratio * T_H)
 
         dominant = _dominant_correction(
-            point.delta_disp, point.delta_diss,
+            omega_ratio, point.delta_disp, point.delta_diss,
             point.n_noise, point.n_planck,
         )
         snr = _snr_per_shot(point.relative_deviation, point.n_total)
