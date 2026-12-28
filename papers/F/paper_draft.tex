@@ -392,7 +392,7 @@ that the hydrodynamic layer \emph{erases} non-Abelian one-form gauge
 symmetry: only $U(1)$ survives the fluid-cell coarse-graining as a
 continuous one-form. Non-Abelian gauge fields survive only as discrete
 centre symmetries that re-enter through the deconfinement transition
-(Bundle~D3 \S 14). The erasure
+(Bundle~D3 \S 2). The erasure
 theorem (\texttt{GaugeErasure.gauge\_erasure},
 \texttt{GaugeErasure.u1\_survival}) is the first of three results that narrow
 the alternatives to tetrad condensation. The other two are the comparison with
@@ -429,8 +429,8 @@ $\mathcal{N}=4$ super-Yang--Mills hydrodynamic
 limit~\cite{Maldacena1997} all share the same erasure selection
 rule. Domain walls, not Goldstone bosons, carry the residual
 non-Abelian information. This links forward to the Polyakov-loop
-confinement order parameter in Bundle~D3 \S 14 and to the colour-flavour
-locked diquark condensate in D3 \S 16 with~\cite{AlfordRajagopalWilczek1999}.
+confinement order parameter in Bundle~D3 \S 9 and to the colour-flavour
+locked diquark condensate in D3 \S 9 with~\cite{AlfordRajagopalWilczek1999}.
 
 The platform-universality of erasure is what turns the substrate's
 SK--EFT analog Hawking content of D1 (BEC, polariton, graphene Dirac
@@ -743,7 +743,7 @@ $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$ from the literat
 The substrate-identity synthesis claim of this flagship leans on the
 observation that the number of generations in D2 and the $N_f$ in the heat-kernel coefficient
 $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$ derived
-in D3 \S 17 (heat-kernel calibration on the substrate's Dirac-fermion
+in D3 \S 2 (heat-kernel calibration on the substrate's Dirac-fermion
 bundle) are related by a fixed factor if both describe the fermions of the Standard Model. This is an
 assumption about the species in the heat-kernel expansion. The two are not the same number:
 \texttt{SakharovGenerationBridge.sm\_counts\_differ} proves that at
@@ -786,7 +786,7 @@ The induced Newton constant has one closed-form coefficient,
   G_N^{a_2} \;=\; \frac{6\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
 \end{equation}
 derived from the heat-kernel $a_2$ coefficient of $N_f$ Dirac fields on
-the substrate~\cite{Sakharov1968,Adler1980,Vassilevich2003} (D3 \S 17;
+the substrate~\cite{Sakharov1968,Adler1980,Vassilevich2003} (D3 \S 2;
 \texttt{HeatKernelExpansion.inv\_G\_N\_from\_a2\_eq\_half\_cutoff\_sq\_a2}).
 The Sakharov--Adler form $12\pi/(N\Lambda_{\mathrm{UV}}^{2})$ counts
 two-component fermions or real scalars, and a Dirac field counts twice
@@ -811,13 +811,13 @@ first is structural, the second holds within one model of the tetrad, and the
 third confines a parameter. Together they do not prove that tetrad condensation
 is the only route.
 
-\paragraph{Limit 1: Higher-form-symmetry erasure (D3 \S 3).} Only
+\paragraph{Limit 1: Higher-form-symmetry erasure (D3 \S 2).} Only
 $U(1)$ survives the fluid layer; non-Abelian one-form gauge fields
 are erased by hydrodynamic coarse-graining. This rules out the
 non-Abelian-emergent-gauge channel structurally. See
 \S\ref{sec:gauge-erasure}.
 
-\paragraph{Limit 2: The coupling induced by Wen's construction (D3 \S 4).}
+\paragraph{Limit 2: The coupling induced by Wen's construction (D3 \S 2).}
 Wen~\cite{Wen2003} obtains massless Dirac fermions coupled to a $U(1)$ photon
 from a bosonic lattice model. By power counting, the one-loop box diagram gives a
 four-fermion coupling $G_{4f}=\kappa\,\alpha^2/\Lambda^2$. The coefficient $\kappa$ in
@@ -840,7 +840,7 @@ minimum at every positive coupling. The ratio compares two four-fermion
 couplings and is not a prediction for Newton's constant.
 
 \paragraph{Limit 3: GW170817 vestigial-graviton constraint (D3
-\S 6 with Bundle~L1).} The Volovik vestigial-second-sound
+\S 4 with Bundle~L1).} The Volovik vestigial-second-sound
 mode~\cite{Volovik2024Vestigial} is a candidate for the substrate's
 graviton. Carried onto our substrate, the identification makes the
 propagation speed depend on the natural-range parameter band
@@ -1016,13 +1016,13 @@ D3 cross-bridges back to three sibling bundles in the substrate-identity
 network:
 
 \begin{itemize}
-\item \textbf{D3 \S 6 $\leftrightarrow$ L1 (GW170817).} D3 and L1 use the same
+\item \textbf{D3 \S 4 $\leftrightarrow$ L1 (GW170817).} D3 and L1 use the same
   bound on the vestigial graviton, the same assumed parameter band and the same
   Lean theorems.
-\item \textbf{D3 \S 8 $\leftrightarrow$ L3 (critical mass).} D3 and L3 use the
-  same critical mass $M_c$. D3 \S 8 derives the first-order temperature law
+\item \textbf{D3 \S 6 $\leftrightarrow$ L3 (critical mass).} D3 and L3 use the
+  same critical mass $M_c$. D3 \S 6 derives the first-order temperature law
   that applies above it.
-\item \textbf{D3 \S 7, 9 $\leftrightarrow$ D4 \S 7 (horizon
+\item \textbf{D3 \S 5 $\leftrightarrow$ D4 \S 7 (horizon
   boundary condition).} The $H\_HorizonBoundaryCondition$ Prop record is
   defined in D3's \texttt{BHEntropyMicroscopic.lean} and used by D4.
 \end{itemize}
@@ -1071,7 +1071,7 @@ identifies them.
   fixed by definition, and their invariance is not proved.
 \item \textbf{$\mathrm{SU}(2)_k$ and the Fibonacci category.} Fibonacci is the even part of
   $\mathrm{SU}(2)_3$. The $\mathrm{SU}(2)$ Chern--Simons count of horizon states gives the
-  logarithmic correction to the black-hole entropy (D3 \S 7).
+  logarithmic correction to the black-hole entropy (D3 \S 5).
 \end{itemize}
 
 One result and one definition apply to any horizon category. Its topological entanglement entropy depends on the
@@ -1114,7 +1114,7 @@ D4 introduces no project-local axioms. Some of its identities are checked by com
 \texttt{H\_HorizonBoundaryCondition} structure is a
 proposition with five requirements: a non-negative entropy, a positive area-law coefficient, an
 entropy that does not decrease with the area, a non-degenerate $S$-matrix, and a chiral central charge
-that is a multiple of $8$. It is not an axiom. It is defined for D3 \S 7 and used in D4 \S 7. The doublon-SWAP gate's Berry-phase signature is
+that is a multiple of $8$. It is not an axiom. It is defined for D3 \S 5 and used in D4 \S 7. The doublon-SWAP gate's Berry-phase signature is
 documented via \texttt{FermiHubbardDimer.lean} (\texttt{darkVec},
 \texttt{dark\_state\_in\_kernel}, $U_{\rm SWAP}\cdot\mathrm{darkVec} =
 -\mathrm{darkVec}$); the Berry-phase / SWAP-equivalence layer is
@@ -1128,11 +1128,11 @@ network:
 \begin{itemize}
 \item \textbf{D4 $\leftrightarrow$ D2 (toric code).} Both use the Drinfeld centre
   $\mathcal{Z}(\mathrm{Vec}_{\mathbb{Z}_2})$. D4 also treats the group $S_3$.
-\item \textbf{D4 \S 7 $\leftrightarrow$ D3 \S 7, \S 9 (horizon
+\item \textbf{D4 \S 7 $\leftrightarrow$ D3 \S 5 (horizon
   boundary condition).} D4 uses D3's \texttt{H\_HorizonBoundaryCondition}. The five requirements can
   be met together, but the example combines the $S$-matrix of the Fibonacci category with a central
   charge that is not its own.
-\item \textbf{D4 \S 8 $\leftrightarrow$ D3 \S 7 (Casini--Huerta bound).}
+\item \textbf{D4 \S 8 $\leftrightarrow$ D3 \S 5 (Casini--Huerta bound).}
   For an assumed form of the entropy, D4 proves that the bound is saturated exactly when the
   total quantum dimension is one, that is, for the trivial category.
 \end{itemize}
@@ -1417,7 +1417,7 @@ the intended close-out state, not the achieved one.
 
 Bundle~I1 \S 10 is the primary contribution for the
 substrate's algebraic-Lorentzian-geometry backbone (Phase 6f / 6g).
-Bundle~D3 \S 22.5 is the supplement that consumes these on the
+Bundle~D3 Appendix~A is the supplement that consumes these on the
 substrate side: D3 cites the I1 formalisation primary while
 D3 extends the construction to the singularity, area, and no-hair
 theorems on the substrate-specific Lorentzian-metric typeclass.
@@ -1478,11 +1478,11 @@ locations:
   $|T_{\mathrm{EC}}| \approx 1.03\times 10^{-76}\,\mathrm{GeV}$ for a spin density
   $T_{\mathrm{CMB}}^{3}$, which is $\sim 45$ orders below the
   Kosteleck\'y--Russell--Tasson~\cite{KosteleckyRussellTasson2008}
-  experimental bound (D3 \S 22).
+  experimental bound (D3 \S 7).
 \item \textbf{Stelle higher-curvature ceilings.} The substrate's
   predicted contributions to the Stelle $(\alpha,\beta,\gamma)$
   coefficients sit safely below the LIGO + pulsar-timing-array +
-  binary-BH-inspiral observational ceilings (D3 \S 18).
+  binary-BH-inspiral observational ceilings (D3 \S 7).
 \end{itemize}
 Two predictions await a measurement:
 \begin{itemize}
@@ -1526,7 +1526,7 @@ quantity to be explained, at the following locations:
   the average of the coupled system can behave like matter instead (D5).
 \item \textbf{Higher-form-symmetry erasure.} Only $U(1)$ survives the
   fluid layer; non-Abelian one-form symmetries are structurally
-  erased by hydrodynamic coarse-graining (D3 \S 3 with
+  erased by hydrodynamic coarse-graining (D3 \S 2 with
   \S\ref{sec:gauge-erasure}).
 \item \textbf{Abelian horizon categories.} The horizon boundary condition of D3 needs a
   category with a positive area-law coefficient, which no abelian category has. This does not
@@ -1554,7 +1554,7 @@ problem at the following locations:
   coefficient $a_0$ predicts an effective $\Lambda$ that overshoots the observed value by
   $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
   (rigorous Lean lower bound; heuristically $\sim 10^{122}$).
-  D3 \S 21. The substrate inherits the $a_0$ heat-kernel
+  D3 \S 7. The substrate inherits the $a_0$ heat-kernel
   coefficient's universality across emergent-gravity proposals at
   one-loop. The estimate assumes that the zero-point energy of the emergent fields
   gives the cosmological term (\S\ref{sec:f-two-fluids}).
@@ -1568,14 +1568,14 @@ documented in each sibling bundle's Outlook section:
 
 \begin{itemize}\setlength{\itemsep}{0pt}
 \item The value of $\alpha_{\mathrm{ADW}}$ in the broken phase with fluctuations
-  included, from the one-loop graviton two-point function (D3 \S 2 + \S 5).
+  included, from the one-loop graviton two-point function (D3 \S 3).
 \item A lattice test of the vestigial metric phase with observables that are
   invariant under the local symmetry. The averaged tetrad is not one of them. The
   invariant metric components show no sign of order at $L=4$ with zero bare mass or at
   $L=8$ with bare mass $0.05$, and an excess of a few percent is not excluded (D3 \S 4).
 \item Higgs-mass back-reaction calculation
-  closing the BHL bilocal mechanism (D3 \S 11).
-\item PMNS structure on the Majorana rung (D3 \S 12).
+  closing the BHL bilocal mechanism. D3 does not treat it.
+\item PMNS structure on the Majorana rung. D3 does not treat it.
 \item Full WRT surgery formula for arbitrary closed orientable
   3-manifolds (D4 \S 5; partial coverage on $S^3$ via Lickorish
   surgery; trefoil and figure-eight knot invariants ship closed at
@@ -1664,7 +1664,7 @@ remain on the Phase 8 outlook roadmap:
   $\mathbb{Z}_{16}$ does not fix.
 \item \textbf{Phase 6f / 6g substrate roster algebraic-Lorentzian-geometry
   content.} Bundle~I1 \S 10 ships these as the primary contribution;
-  D3 \S 22.5 is the supplement on the substrate side.
+  D3 Appendix~A is the supplement on the substrate side.
 \end{itemize}
 
 \subsection{Mathlib upstream cycle}
