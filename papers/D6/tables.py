@@ -9,8 +9,8 @@ _COUNTS = (
     (r"$A_{\rm CNOT}$, depolarizing noise", 7_183, True),
     (r"$A_{\rm CNOT}$, no storage faults", 22_701, False),
     (r"$A_{\rm CNOT}$, Eq.~\eqref{eq:acnot}", 35_235, False),
-    (r"$A'_{\rm CNOT}$, cubic term absorbed", 36_108, True),
-    (r"$A''_{\rm CNOT}$, ancilla acceptance", 36_511, True),
+    (r"$A'_{\rm CNOT}$, cubic term absorbed", 36_108, False),
+    (r"$A''_{\rm CNOT}$, ancilla acceptance", 36_511, False),
 )
 
 
@@ -36,7 +36,7 @@ _MODULES_ROWS = (
     (r"\verb|Concatenation|", 'the level sequence'),
     (r"\verb|DoubleExp|", r"Eq.~\eqref{eq:double-exp}"),
     (r"\verb|ConcatenatedComposition|", r"Theorem~\ref{thm:levels}; the capstones"),
-    (r"\verb|AGP/Threshold|", r"Eqs.~\eqref{eq:threshold-def},~\eqref{eq:threshold-numeric}"),
+    (r"\verb|AGP/Threshold|", r"Eq.~\eqref{eq:threshold-numeric}"),
 )
 
 TABLES = {
