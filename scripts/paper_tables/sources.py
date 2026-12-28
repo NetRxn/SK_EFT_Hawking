@@ -777,3 +777,133 @@ def de_sitter_vacuum_rows() -> list[dict]:
          'interval': f"$<10^{{{round(log10(box['photon_fraction_max']))}}}$"},
     ]
     return [{'interval': '', **row} for row in rows]
+
+
+def distance_ratio_rows() -> list[dict]:
+    """D_M/D_H from DESI DR2 against the least value for matter-like expansion."""
+    from src.core.formulas import matter_like_distance_ratio
+    from src.dark_sector.bao_consistency import measured_distance_ratios
+
+    return [{'z': f'${z:.3f}$', 'measured': f'${ratio:.3f} \\pm {error:.3f}$',
+             'bound': f'${matter_like_distance_ratio(z):.3f}$',
+             'gap': f'${(matter_like_distance_ratio(z) - ratio) / error:.1f}$'}
+            for z, ratio, error in measured_distance_ratios()]
+
+
+def dark_energy_comparison_rows() -> list[dict]:
+    """Published comparisons of holographic and entropic dark energy with LambdaCDM (D5)."""
+    from src.dark_sector.dark_energy_comparisons import grouped
+
+    rows, last = [], None
+    for first, members in grouped():
+        for c in members:
+            head = (first.family, first.model, first.source)
+            rows.append({
+                'horizon': first.family if last is None or last[0] != first.family else '',
+                'model': first.model if head != last else '',
+                'data': c.data,
+                'statistic': c.statistic,
+                'value': f'${c.value:.1f}$',
+                'source': rf'\cite{{{first.source}}}' if head != last else '',
+            })
+            last = head
+    return rows
+
+
+def fr_comparison_rows() -> list[dict]:
+    """Published fits of f(R) models to distances, with the present deviation (D5)."""
+    from src.dark_sector.fr_comparisons import FITS, deviation
+
+    rows, last = [], None
+    for fit in FITS:
+        dev = deviation(fit)
+        rows.append({
+            'form': fit.form if fit.form != last else '',
+            'data': fit.data.replace('Pantheon+', 'Pantheon$+$'),
+            'b': f'${fit.b}$',
+            'deviation': f'${dev:.3f}$' if dev > 1e-3 else _format_sci(dev, 1),
+            'aic': f'${fit.delta_aic:+.1f}$',
+            'bic': f'${fit.delta_bic:+.1f}$',
+            'source': rf'\cite{{{fit.source}}}',
+        })
+        last = fit.form
+    return rows
+
+
+def everpresent_rows() -> list[dict]:
+    """Simulated causal-set histories against the DESI DR2 distances (D5)."""
+    from src.dark_sector.everpresent_lambda import BATCH, RESULTS
+
+    return [{'alpha': f'${r.alpha:.3f}$',
+             'completed': f'${100 * r.completed / (BATCH * r.batches):.0f}\\%$',
+             'best': f'${r.best:.1f}$', 'as_good': f'${r.as_good}$',
+             'below_20': f'${r.below_20}$', 'below_30': f'${r.below_30}$'}
+            for r in RESULTS]
+
+
+def free_fall_rows() -> list[dict]:
+    """Limits on a composition-dependent potential, by source of the field (D5, paper 34)."""
+    import math
+
+    from src.dark_sector.free_fall_limits import ILLUSTRATIVE_DIFFERENCE, TESTS
+
+    rows, last = [], None
+    for t in TESTS:
+        share = t.share_limit(ILLUSTRATIVE_DIFFERENCE)
+        rows.append({
+            'source': t.source_of_field if t.source_of_field != last else '',
+            'bodies': t.bodies,
+            'measured': rf'$({t.ratio}\pm{t.error:.1f})\times10^{{{round(math.log10(t.scale))}}}$',
+            'product': _format_sci(t.limit, 1),
+            'share': f'${share:.2f}$' if share > 0.01 else _format_sci(share, 1),
+            'reference': rf'\cite{{{t.reference}}}',
+        })
+        last = t.source_of_field
+    return rows
+
+
+def nuclear_energy_rows() -> list[dict]:
+    """Nuclear energies of titanium and platinum per unit rest energy (D5, paper 34)."""
+    from src.dark_sector.free_fall_limits import PLATINUM, TITANIUM, nuclear_energy_fractions
+
+    ti, pt = nuclear_energy_fractions(*TITANIUM), nuclear_energy_fractions(*PLATINUM)
+    return [{'term': k, 'ti': f'{1e3 * ti[k]:.1f}', 'pt': f'{1e3 * pt[k]:.1f}',
+             'difference': f'${1e3 * (pt[k] - ti[k]):+.1f}$'} for k in ti]
+
+
+def merger_cluster_rows() -> list[dict]:
+    """Merging clusters needed for 3 sigma, for each shape of the compressed region (D5)."""
+    from src.dark_sector.sfdm_merger_forecast import FEATURE_SHAPES, detection_requirements
+
+    needed = {(r.shape.label, r.survey): r for r in detection_requirements()}
+    surveys = list(dict.fromkeys(survey for _, survey in needed))
+    rows = []
+    for shape in FEATURE_SHAPES:
+        row = {'shape': shape.label[0].upper() + shape.label[1:]}
+        for key, survey in zip(('euclid', 'roman'), surveys, strict=True):
+            r = needed[shape.label, survey]
+            row[key] = f'${r.n_high_compression}$--${r.n_low_compression}$'
+        rows.append(row)
+    return rows
+
+
+def dark_matter_candidate_rows() -> list[dict]:
+    """Anomaly index and extra radiation of five dark-matter candidates (D5)."""
+    from src.bbn.candidate_checker import _DEFAULT_DELTA_N_EFF as extra
+    from src.bbn.candidate_checker import DMCandidate
+    from src.dark_sector.z16_hidden_sector import some_even_index_cancels_sm, weyl_index
+
+    assert not some_even_index_cancels_sm()
+    spec = (
+        (DMCandidate.Z16Singlet_S0, 'Sterile neutrinos (S-0)', 3 * weyl_index(5),
+         'If not thermal'),
+        (DMCandidate.Z16Topological_T0, 'Topological order (T-0)', 'even',
+         'Anomaly remains'),
+        (DMCandidate.Z16Mixed_C1, 'Eight fermions (C-1)', (7 * weyl_index(-1) + weyl_index(3)) % 16,
+         'Anomaly remains'),
+        (DMCandidate.FractonPWave, 'Fracton superfluid', '--', 'Not decided'),
+        (DMCandidate.FGTorsion, 'Torsion loops (FG)', '--', '$w=1/3$, not cold'),
+    )
+    return [{'candidate': name, 'index': f'${index}$' if isinstance(index, int) else index,
+             'radiation': f'${extra[key]:.0f}$', 'result': result}
+            for key, name, index, result in spec]

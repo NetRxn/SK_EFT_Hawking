@@ -139,7 +139,7 @@ Each mechanism gets a six-round probe (analog of Phase 5y rounds 1–6) returnin
 
 **Phase 5y relationship.** Phase 6m *extends* Phase 5y's methodology to three explicitly-deferred mechanism families. Phase 5y modules are not modified; Phase 6m adds new modules and extends `ClassificationTableDark.lean`. The closure verdict of Phase 5y on Volovik-family q-theory is preserved.
 
-**Phase 6c.1 relationship.** Phase 6c.1's Zhitnitsky topological-DE absorption is currently the project's only viable DE mechanism (within ≤3 orders of observed Λ, no free parameters). Phase 6m's three new mechanism families either (a) fail (NO-GO), preserving the single-DE-mechanism commitment from 6c.1, or (b) survive (PARTIAL-VIABLE), creating a multi-mechanism landscape that requires re-examination of 6c.1's combined-mechanism falsifier.
+**Phase 6c.1 relationship.** Phase 6c.1's Zhitnitsky topological-DE absorption has one coefficient, c_H, that has not been computed, so it does not predict the observed density. Phase 6m's three new mechanism families either (a) fail (NO-GO), preserving the single-DE-mechanism commitment from 6c.1, or (b) survive (PARTIAL-VIABLE), creating a multi-mechanism landscape that requires re-examination of 6c.1's combined-mechanism falsifier.
 
 ---
 

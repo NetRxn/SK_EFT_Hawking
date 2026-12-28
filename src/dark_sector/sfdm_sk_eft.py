@@ -25,7 +25,7 @@ Lean refs
 Source
 ------
 - Berezhiani, Khoury, *Theory of dark matter superfluidity*,
-  PRD 92, 103510 (2015), arXiv:1507.01614
+  PRD 92, 103510 (2015), arXiv:1507.01019
 - Berezhiani, Cintia, De Luca, Khoury,
   *Superfluid Dark Matter* (review), arXiv:2505.23900 (2025)
 - Visser, *Acoustic black holes*, CQG 15, 1767 (1998)
@@ -99,16 +99,21 @@ class HaloMassClass(str, Enum):
     MAIN_CLUSTER = "main_cluster"  # 10^15 M_sun
 
 
-#: BK fiducial sound speed in km/s per halo class (W1b §Block 2 Table). Lean
-#: mirrors these in ``c_s_galaxy_kms_fiducial`` etc.
+#: Central sound speed in km/s per halo class, arXiv:1507.01019, sections 9
+#: and 11. The group value follows from the sub-cluster one with
+#: ``c_s ~ M^(2/5)``. The main-cluster value holds only if a significant part of
+#: the halo is condensed, while ``CONDENSATE_FRACTION`` gives zero. Lean mirrors
+#: these in ``c_s_galaxy_kms_fiducial`` etc.
 C_S_KMS_FIDUCIAL: dict[HaloMassClass, float] = {
-    HaloMassClass.GALAXY: 242.0,
-    HaloMassClass.GROUP: 607.0,
-    HaloMassClass.SUBCLUSTER: 1525.0,
-    HaloMassClass.MAIN_CLUSTER: float("nan"),  # 0% superfluid → no phonon c_s
+    HaloMassClass.GALAXY: 220.0,
+    HaloMassClass.GROUP: 557.0,
+    HaloMassClass.SUBCLUSTER: 1400.0,
+    HaloMassClass.MAIN_CLUSTER: 3500.0,
 }
 
-#: Condensate fraction per halo class (BK Eq. 17 at m = 0.6 eV).
+#: Condensate fraction per halo class (arXiv:1507.01019, eqs. 17 and 18, at
+#: m = 0.6 eV and redshift zero, for masses in units of M_sun/h). Eq. 18 holds
+#: for free particles only.
 CONDENSATE_FRACTION: dict[HaloMassClass, float] = {
     HaloMassClass.GALAXY: 0.996,
     HaloMassClass.GROUP: 0.959,
@@ -190,8 +195,7 @@ def chemical_potential_ev(rho_g_cm3: float, m_ev: float, Lambda_mev: float) -> f
 def sound_speed_kms(halo_class: HaloMassClass) -> float:
     """Return the BK fiducial sound speed in km/s for a halo mass class.
 
-    Direct lookup into ``C_S_KMS_FIDUCIAL``. Returns ``NaN`` for the
-    main-cluster class (0% superfluid, no phonon sound speed).
+    Direct lookup into ``C_S_KMS_FIDUCIAL``.
     """
     return C_S_KMS_FIDUCIAL[halo_class]
 

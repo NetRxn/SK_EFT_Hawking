@@ -13,17 +13,7 @@
     },
     {
       "name": "SKEFTHawking.BeliefPropagation.bp_converges_on_ranked_acyclic",
-      "claims": "ABSTRACT HEADLINE + Sec. III -- synchronous BP from ANY initial message bundle reaches an IsBPFixedPoint after convergenceHorizon cert.rank sweeps and stays there. Conditional on a supplied BPRankCert; the draft states plainly that certificate existence is NOT derived from IsAcyclicFactorGraph",
-      "declared": "2026-08-17"
-    },
-    {
-      "name": "SKEFTHawking.BeliefPropagation.isFourCycleFree_of_bpRankCert",
-      "claims": "Sec. III -- a rank certificate forces four-cycle-freeness via a strict rank cycle over the naturals; the certificate is a genuine loop-freeness witness, not a vacuous carrier",
-      "declared": "2026-08-17"
-    },
-    {
-      "name": "SKEFTHawking.BeliefPropagation.bp_converges_on_star",
-      "claims": "Sec. III -- non-vacuity witness on a genuine 3-node tree. The draft states plainly that this instance discharges fac_gt non-vacuously but var_gt vacuously",
+      "claims": "Sec. III -- synchronous BP from any initial bundle is fixed after convergenceHorizon cert.rank sweeps, given a BPRankCert. A certificate exists exactly on forests (nonempty_bpRankCert_iff_acyclic)",
       "declared": "2026-08-17"
     },
     {
@@ -66,25 +56,90 @@
       "claims": "Sec. IV -- the worked kernel-checked value log(4/3) on the complete bipartite 2x2 factor graph, the concrete falsifiable anchor that the rate is not a {0,1} indicator",
       "declared": "2026-08-07"
     },
+    "SKEFTHawking.BeliefPropagation.fourCycleFree_of_pairwise_factors",
     {
-      "name": "SKEFTHawking.BPLDPSimulability.fourCycleFree_nonneg_iff_ldp_rate_zero",
-      "claims": "ABSTRACT + Sec. IV -- the structural biconditional: IsFourCycleFreeNonnegWeighted iff the loop-correction rate vanishes and the factor weights are non-negative",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.BeliefPropagation.nonempty_bpRankCert_iff_acyclic",
+      "claims": "Sec. III -- a finite factor graph admits a rank certificate exactly when its incidence graph is acyclic",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.AnalogHawkingDemarcation.analog_hawking_fourCycleFree_demarcation",
-      "claims": "Sec. V.D ANATOMY ONLY -- the combined structural biconditional is dissected, not advertised. The draft states that its second conjunct is c0+c1 = c0-c1, i.e. c1 = 0 restated through a linear evaluation at two points, and that the combined statement carries no content beyond its first conjunct",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.BeliefPropagation.bp_converges_on_forest",
+      "claims": "ABSTRACT HEADLINE + Sec. III -- on every finite forest synchronous BP is fixed after max(1, variables + factors) sweeps, from any initial bundle and for arbitrary real weights",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.AnalogHawkingDemarcation.analog_hawking_tree_simulable_demarcation",
-      "claims": "Sec. III scope -- the tree-side end-to-end statement. The draft states that its IsTreeFactorGraph hypothesis does no work the rank certificate does not already do",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.BeliefPropagation.Probability.bpFixedPoint_unique",
+      "claims": "Sec. III -- the fixed point is unique when a rank certificate exists",
+      "declared": "2026-12-27"
     },
-    "SKEFTHawking.BeliefPropagation.fourCycleFree_of_pairwise_factors"
+    {
+      "name": "SKEFTHawking.BeliefPropagation.fiveNodePath_not_fixed_at_four",
+      "claims": "Sec. III -- the diameter is not a horizon for the whole bundle, because non-incident coordinates are carried",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.incident_horizon_isLeast_diam",
+      "claims": "Sec. III -- on incident messages the diameter is the least number of sweeps that suffices for every model on a tree",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.Probability.normalized_variableBelief_eq_global_marginal",
+      "claims": "ABSTRACT + Sec. III -- exact normalized single-variable marginals on finite forests for scope-local real weights and nonzero partition sum",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.Probability.normalized_variableBelief_isProbability",
+      "claims": "Sec. III -- the normalized belief is a probability law for nonnegative weights and positive partition sum",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.Probability.nonlocalControl_counterexample",
+      "claims": "Sec. III -- scope locality cannot be dropped",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.BinaryTriangle.fixed_point_inexact",
+      "claims": "Sec. III -- a loopy fixed point whose pair probabilities are wrong",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.CycleRotation.exists_never_settles",
+      "claims": "ABSTRACT + Sec. III -- every finite graph with a cycle has a nonnegative model and positive start for which a normalized belief never converges. Worst case over factors; the factors contain zeros",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.CycleRotation.acyclic_iff_beliefs_converge",
+      "claims": "ABSTRACT HEADLINE + Sec. III -- all normalized beliefs converge for all nonnegative local binary models and positive starts exactly on forests",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.CycleRotation.fourCycleFree_never_settles",
+      "claims": "ABSTRACT + Sec. V -- a 4-cycle-free triangle on which BP can fail to settle",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.PositiveOscillation.screen_passes_and_never_settles",
+      "claims": "Sec. III + Sec. V -- one strictly positive pairwise model with zero rate whose iterates have period four",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.PositiveCycle.atMostOneCycle_iff_positive_beliefs_converge",
+      "claims": "for strictly positive binary factors, every belief converges for every choice of factors and starting messages exactly when each component has at most one cycle",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.PositiveCycle.AtMostOneCycle.beliefs_converge",
+      "claims": "convergence when each component has at most one cycle",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.PositiveCycle.exists_positive_oscillation",
+      "claims": "otherwise some strictly positive factors make a belief alternate forever",
+      "declared": "2026-12-27"
+    }
   ],
   "tier": 1,
-  "title": "A machine-checked finite-horizon convergence theorem for belief propagation, and why 4-cycle density does not screen for it",
+  "title": "When belief propagation must settle: a machine-checked characterization, and why 4-cycle density does not screen for it",
   "target_journal": "PRX Quantum or Physical Review X",
   "phase7_subphase": "7w (Phase 6w D7 spin-out)",
   "stage9_status": "not_started",
@@ -122,14 +177,21 @@
     "lean/SKEFTHawking/ChebyshevTN.lean",
     "lean/SKEFTHawking/AperiodicLattice.lean",
     "lean/SKEFTHawking/ChernBridge.lean",
-    "lean/SKEFTHawking/AnalogHawkingDemarcation.lean"
+    "lean/SKEFTHawking/AnalogHawkingDemarcation.lean",
+    "lean/SKEFTHawking/BeliefPropagationForest.lean",
+    "lean/SKEFTHawking/BeliefPropagationProbability.lean",
+    "lean/SKEFTHawking/BeliefPropagationTriangle.lean",
+    "lean/SKEFTHawking/BeliefPropagationCycle.lean",
+    "lean/SKEFTHawking/BeliefPropagationTreeHorizon.lean",
+    "lean/SKEFTHawking/BeliefPropagationPositiveOscillation.lean"
   ],
   "headline_theorems": [
-    "SKEFTHawking.BeliefPropagation.bp_converges_on_ranked_acyclic",
-    "SKEFTHawking.BeliefPropagation.bpStep_rankLocal",
-    "SKEFTHawking.BeliefPropagation.isFourCycleFree_of_bpRankCert",
-    "SKEFTHawking.BPLDPSimulability.loopCorrectionRate_eq_neg_log",
-    "SKEFTHawking.BPLDPSimulability.fourCycleFree_nonneg_iff_ldp_rate_zero"
+    "SKEFTHawking.BeliefPropagation.bp_converges_on_forest",
+    "SKEFTHawking.BeliefPropagation.Probability.normalized_variableBelief_eq_global_marginal",
+    "SKEFTHawking.BeliefPropagation.CycleRotation.exists_never_settles",
+    "SKEFTHawking.BeliefPropagation.CycleRotation.acyclic_iff_beliefs_converge",
+    "SKEFTHawking.BeliefPropagation.CycleRotation.fourCycleFree_never_settles",
+    "SKEFTHawking.BPLDPSimulability.loopCorrectionRate_eq_neg_log"
   ],
   "remediation_history": [
     {
@@ -195,7 +257,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 10,
+  "compiled_pages": 11,
   "compile_gate_ok": true,
   "critical_open": 0,
   "charter_mismatch_finding": "papers/AutomatedReviews/2026-08-17-d7-stage10-redraft/D7.md (D7-R1): target_journal PRX-Q/PRX and length_target 24-60pp are not supported by the substrate; retarget recommendation filed, deliberately NOT applied here so the mismatch stays gated."
