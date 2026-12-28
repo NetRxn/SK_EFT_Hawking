@@ -15,7 +15,7 @@ identification (Wave 1) extended by BHL gauge embedding (Wave 1b).
 
 Per O.2 verdict (Scenario A, strength 3/5): Wave 3 proceeds with
 *direct SU(2)-indexed finite-T potential* — i.e., the daughter Higgs
-doublet `H^i = ψ̄_R ψ_L^i` produced by the BHL transplant carries SM
+doublet, the conjugate of `t̄_R ψ_L` (`BHLGaugeEmbedding`), carries SM
 gauge structure, so the finite-T effective potential
 `V_T(H, T) = (1/2) μ²(T) |H|² + (1/4) λ |H|⁴ - (1/3) E |H|³ T`
 is well-defined as a function of `H = (h₁, h₂)` with H^† H = |H|².

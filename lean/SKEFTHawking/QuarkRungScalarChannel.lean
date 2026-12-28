@@ -24,7 +24,7 @@ ADW substrate. The Wave-1 dossier (`Lit-Search/Phase-6k/6k-Wave 1 — Quark
 Substrate-Channel Decomposition (Top Quark Identification).md`) catalogs
 three primary-source-anchored UV completions:
 
-| UV completion       | `m_t` prediction (GeV) | Reference                               |
+| UV completion       | `m_t` (GeV)            | Reference                               |
 |---------------------|------------------------|-----------------------------------------|
 | BHL pure, Λ ~ M_Pl  | ≈ 218                  | Bardeen-Hill-Lindner 1990, PRD 41 1647  |
 | Asymptotic safety   | ≈ 171                  | Domènech-Goodsell-Wetterich 2021, JHEP 01:180 |
@@ -32,6 +32,10 @@ three primary-source-anchored UV completions:
 | Topcolor low-scale  | ≈ 172                  | Hill 1991, PLB 266:419                  |
 
 PDG 2024 anchor: `m_t = 172.57 ± 0.29 GeV` (S. Navas et al., PRD 110:030001).
+
+The first two values are predictions. The last two are fits: Hill's bilocal model takes the Yukawa
+coupling `g_Y ≈ 1` as an input and predicts the mass of the binding boson, and the topcolor coupling is
+adjusted to the measured top mass.
 
 ## Verdicts encoded in this module
 
@@ -165,11 +169,10 @@ inductive UVCompletion : Type where
   /-- Asymptotic-safety completion (Eichhorn-Held / Domènech-Goodsell-
       Wetterich). Predicts `m_t ≈ 171 GeV`. Inside PDG band. -/
   | AsymptoticSafety
-  /-- Hill bilocal NJL with internal wave-function (Hill 2024 Entropy 26:146;
-      arXiv:2503.21518). Predicts `m_t ≈ 173 GeV`. Inside PDG band. -/
+  /-- Hill's bound state with an internal wave function (Entropy 26:146; arXiv:2503.21518). The top
+      mass is an input, through the Yukawa coupling. -/
   | BilocalNJL
-  /-- Topcolor low-scale (`Λ_UV ~ few TeV`, Hill 1991 PLB 266:419). Predicts
-      `m_t ≈ 172 GeV` post-fit. Inside PDG band. -/
+  /-- Topcolor at a low scale (Hill 1991, PLB 266:419). The top mass is fitted. -/
   | TopcolorLowScale
   deriving DecidableEq
 
@@ -184,11 +187,10 @@ PDG 2024: `m_t = 172.57 ± 0.29 GeV` (direct), `m_H = 125.20 GeV`,
 | Band                 | Lower | Upper | Justification                            |
 |----------------------|-------|-------|------------------------------------------|
 | `loose`              | 150   | 250   | covers all literature predictions        |
-| `central`            | 165   | 180   | AS + bilocal-NJL central with 5% padding |
-| `strict`             | 170   | 175   | AS + bilocal-NJL with ±2 GeV theory band |
+| `central`            | 165   | 180   | AS prediction with 5% padding            |
+| `strict`             | 170   | 175   | AS prediction and its theory band        |
 
-Any future measurement outside the loose band would falsify all four UV
-completions simultaneously.
+The loose band contains the four values.
 -/
 
 /-- PDG 2024 top-quark mass (direct measurement, GeV). -/
@@ -226,16 +228,14 @@ def bandStrictUpper : ℝ := 175
 
 /-- PDG observed top mass falsifiability anchor: lies in the strict band.
 This is the substantive correctness-push: any future measurement of `m_t`
-outside [170, 175] GeV would falsify the asymptotic-safety / bilocal-NJL
-substrate predictions to ≥ 2σ. -/
+outside [170, 175] GeV would falsify the asymptotic-safety prediction. -/
 theorem PDG_top_in_strict_band :
     bandStrictLower ≤ m_t_PDG ∧ m_t_PDG ≤ bandStrictUpper := by
   unfold bandStrictLower bandStrictUpper m_t_PDG
   refine ⟨?_, ?_⟩ <;> norm_num
 
 /-- The PDG top-quark mass lies in the central band — looser version of
-the strict-band membership above; used as a fallback under the bilocal-NJL
-or topcolor low-scale UV completion which are slightly less tight than AS. -/
+the strict-band membership above. -/
 theorem PDG_top_in_central_band :
     bandCentralLower ≤ m_t_PDG ∧ m_t_PDG ≤ bandCentralUpper := by
   unfold bandCentralLower bandCentralUpper m_t_PDG
@@ -252,13 +252,12 @@ theorem strict_band_subset_central_band :
 /-! ## 4. Top-mass prediction by UV completion -/
 
 /--
-Substrate top-mass prediction (GeV) as a function of UV completion. Values
-are dossier-derived literature anchors:
+The top mass (GeV) in the literature for each UV completion:
 
 * BHL pure with `Λ_UV = M_Pl`: 218 GeV (Bardeen-Hill-Lindner 1990).
 * Asymptotic safety: 171 GeV (Domènech-Goodsell-Wetterich 2021).
-* Bilocal NJL: 173 GeV (Hill 2024).
-* Topcolor low-scale: 172 GeV (Hill 1991).
+* Bilocal NJL: 173 GeV, an input (Hill 2024).
+* Topcolor low-scale: 172 GeV, a fit (Hill 1991).
 -/
 def m_t_substrate : UVCompletion → ℝ
   | .BHLpureMPl => 218
@@ -291,15 +290,6 @@ substrate-AS identification. -/
 theorem AS_in_strict_band :
     bandStrictLower ≤ m_t_substrate .AsymptoticSafety ∧
     m_t_substrate .AsymptoticSafety ≤ bandStrictUpper := by
-  unfold bandStrictLower bandStrictUpper m_t_substrate
-  refine ⟨?_, ?_⟩ <;> norm_num
-
-/-- **Theorem — bilocal NJL UV completion places `m_t` in the strict band.**
-The Hill 2024–2025 bilocal-NJL formulation gives `m_t ≈ 173 GeV`, also
-inside [170, 175]. -/
-theorem bilocalNJL_in_strict_band :
-    bandStrictLower ≤ m_t_substrate .BilocalNJL ∧
-    m_t_substrate .BilocalNJL ≤ bandStrictUpper := by
   unfold bandStrictLower bandStrictUpper m_t_substrate
   refine ⟨?_, ?_⟩ <;> norm_num
 

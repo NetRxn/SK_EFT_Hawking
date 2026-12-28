@@ -36,10 +36,10 @@ Bekenstein-Hawking entropy- a literature survey for Wave 3.md`,
    `I₀ − I₁` cancellation).
 3. **The leading 1/4 prefactor is a TUNING (Immirzi γ), not a
    derivation.** Encoded as the `γ_immirzi` field of `HorizonMTCBC`.
-4. **The −3/2 is NOT universal across method families.** Sen 2013
-   (arXiv:1205.0971) heat-kernel result for 4D Schwarzschild pure
-   gravity disagrees: c_log = +(212/45 − 3) ≈ +1.71. Documented as a
-   non-universality witness via `senFourDimSchwarzschildLogCoeff`.
+4. **The logarithm depends on the theory.** For a 4D Schwarzschild black hole of radius `a`, Sen
+   (arXiv:1205.0971) finds `+(212/45 − 3) ln a` from the heat kernel of pure gravity, per unit of
+   mass. In this variable and ensemble the loop-gravity count gives `−2 ln a`
+   (`loopGravityLogCoeffPerMass`). The two differ by `167/45`.
 
 ## Novelty Flags
 
@@ -57,7 +57,8 @@ Bekenstein-Hawking entropy- a literature survey for Wave 3.md`,
 - Kaul & Majumdar, PRL 84, 5255 (2000), arXiv:gr-qc/0002040 — primary.
 - Kaul, SIGMA 8, 005 (2012), arXiv:1201.6102 — comprehensive review.
 - Domagala & Lewandowski, CQG 21, 5233 (2004), arXiv:gr-qc/0407051 — γ_DL.
-- Meissner, CQG 21, 5245 (2004), arXiv:gr-qc/0407052 — γ_M (Wave 3 default).
+- Meissner, CQG 21, 5245 (2004), arXiv:gr-qc/0407052 — the same count, `γ = 0.2375`.
+- Mitra, arXiv:1406.5524 — the count of `2j+1` states, `γ = 0.2741`.
 - Engle-Noui-Perez, PRL 105, 031302 (2010), arXiv:0905.3168.
 - Carlip, CQG 17, 4175 (2000), arXiv:gr-qc/0005017 — Cardy-CFT route.
 - Sen, JHEP 04, 156 (2013), arXiv:1205.0971 — heat-kernel disagreement.
@@ -124,42 +125,59 @@ produces an extra inverse-Hessian factor `1/(−F''(0))`.
 theorem kaul_majumdar_log_decomposition :
     (-(1 : ℝ) / 2) + (-1 : ℝ) = -3 / 2 := by ring
 
-/--
-**Sen 2013 disagreement witness (non-universality).** Heat-kernel for
-4D Schwarzschild pure gravity gives `c_log = (212/45 − 3) ≈ +1.711`,
-disagreeing with the Kaul–Majumdar −3/2. Encoded as a numerical
-inequality theorem to make the disagreement machine-checked.
--/
+/-- Sen's coefficient of `ln a` in the entropy of a 4D Schwarzschild black hole of radius `a`, for
+pure gravity (arXiv:1205.0971, Eq. (1.5)). It counts the singlet states per unit of mass. -/
 noncomputable def senFourDimSchwarzschildLogCoeff : ℝ := (212 : ℝ) / 45 - 3
 
+/-- The coefficient of `ln a` per unit of mass that follows from a coefficient `c` of `ln A` per unit
+of area. With `A ∝ a²` the logarithm gives `2c`. The mass is proportional to `a`, so
+`dA/dM ∝ a` adds `1` (arXiv:1205.0971, Eqs. (4.1) to (4.3)). -/
+def logCoeffPerMass (c : ℝ) : ℝ := 2 * c + 1
+
+/-- The change of variables behind `logCoeffPerMass`: a density of states `A^c` per unit of area, with
+`A = κa²` and `a = βM`, is a density proportional to `a^(2c+1)` per unit of mass. -/
+theorem density_per_mass {c κ β M : ℝ} (hκ : 0 < κ) (hβ : 0 < β) (hM : 0 < M) :
+    (κ * (β * M) ^ 2) ^ c * deriv (fun m => κ * (β * m) ^ 2) M =
+      (2 * κ ^ (c + 1) * β) * (β * M) ^ logCoeffPerMass c := by
+  have ha : 0 < β * M := mul_pos hβ hM
+  have hd : deriv (fun m => κ * (β * m) ^ 2) M = 2 * κ * β * (β * M) := by
+    have h : HasDerivAt (fun m => κ * (β * m) ^ 2) (κ * (2 * (β * M) ^ 1 * (β * 1))) M :=
+      ((((hasDerivAt_id M).const_mul β).pow 2).const_mul κ)
+    rw [h.deriv]
+    ring
+  rw [hd, Real.mul_rpow hκ.le (by positivity), ← Real.rpow_natCast (β * M) 2, ← Real.rpow_mul ha.le,
+    logCoeffPerMass, Real.rpow_add hκ, Real.rpow_one, Real.rpow_add ha, Real.rpow_one]
+  push_cast
+  ring
+
+/-- The loop-gravity coefficient in Sen's variable, from the `−3/2` of `kaul_majumdar_log_coefficient`. -/
+noncomputable def loopGravityLogCoeffPerMass : ℝ := logCoeffPerMass (-3 / 2)
+
+theorem loopGravityLogCoeffPerMass_eq : loopGravityLogCoeffPerMass = -2 := by
+  norm_num [loopGravityLogCoeffPerMass, logCoeffPerMass]
+
+/-- The heat-kernel and the loop-gravity logarithms differ, in the same variable and ensemble. -/
 theorem sen_4d_disagrees_with_kaul_majumdar :
-    senFourDimSchwarzschildLogCoeff ≠ -3 / 2 := by
-  unfold senFourDimSchwarzschildLogCoeff
-  -- 212/45 - 3 = 77/45 ≈ 1.711, which is positive, hence ≠ −3/2.
-  have h : (212 : ℝ) / 45 - 3 = 77 / 45 := by norm_num
-  rw [h]
+    senFourDimSchwarzschildLogCoeff ≠ loopGravityLogCoeffPerMass := by
+  rw [loopGravityLogCoeffPerMass_eq, senFourDimSchwarzschildLogCoeff]
   norm_num
 
-/-- Sen's c_log is positive (further witness against −3/2 universality). -/
+/-- Sen's coefficient is positive. The loop-gravity one is negative. -/
 theorem sen_4d_log_coeff_pos : 0 < senFourDimSchwarzschildLogCoeff := by
   unfold senFourDimSchwarzschildLogCoeff
   norm_num
 
-/--
-**Quantitative Sen-vs-Kaul-Majumdar disagreement bound.** The Sen 4D
-Schwarzschild heat-kernel coefficient differs from the Kaul-Majumdar
-SU(2)_k value by at least 3 (in absolute value). Strengthens
-`sen_4d_disagrees_with_kaul_majumdar` from `≠` to `|·| > 3`, making
-the non-universality witness *quantitative* rather than merely
-qualitative.
--/
+/-- The difference of the two coefficients of `ln a` is `167/45`. -/
+theorem sen_4d_gap :
+    senFourDimSchwarzschildLogCoeff - loopGravityLogCoeffPerMass = 167 / 45 := by
+  rw [loopGravityLogCoeffPerMass_eq, senFourDimSchwarzschildLogCoeff]
+  norm_num
+
+/-- The difference is larger than 3. -/
 theorem sen_4d_quantitative_disagreement_bound :
-    3 < senFourDimSchwarzschildLogCoeff - (-3 / 2) := by
-  unfold senFourDimSchwarzschildLogCoeff
-  -- 212/45 - 3 - (-3/2) = 212/45 - 3 + 3/2 = 212/45 - 3/2
-  --                    = (424 - 135)/90 = 289/90 ≈ 3.21
-  have : (212 : ℝ) / 45 - 3 - (-3 / 2) = 289 / 90 := by norm_num
-  rw [this]; norm_num
+    3 < senFourDimSchwarzschildLogCoeff - loopGravityLogCoeffPerMass := by
+  rw [sen_4d_gap]
+  norm_num
 
 /-! ## §2 — Laplace-saddle limit of the Verlinde-counted entropy
                   (Wave 6a.7 — axiom retired) -/
@@ -640,7 +658,7 @@ theorem kaulMajumdar_S_pos_at_e_squared (G_N : ℝ) (hG : 0 < G_N) :
 /--
 **Fibonacci-shape `HorizonMTCBC` instance.** A `HorizonMTCBC` carrying
 two simple objects (vacuum + dominant), with quantum dimensions
-`d_0 = 1`, `d_1 = (1 + √5)/2 = φ`, `d_max = φ`, Immirzi γ = γ_M.
+`d_0 = 1`, `d_1 = (1 + √5)/2 = φ`, `d_max = φ`, and the Immirzi parameter of the count of `2j+1` states.
 
 The real-Fibonacci F-symbols and modular-S data are formalized in
 `FibonacciMTC.lean` (proven, zero sorry, decide over `ℚ(√5)`);
@@ -677,7 +695,7 @@ noncomputable def fibonacciHorizonBC : HorizonMTCBC where
       linarith
     · simp [h]
   dominant_obj := ⟨1, by decide⟩
-  γ_immirzi := 0.27392803876474
+  γ_immirzi := 0.27406685823283
   γ_pos := by norm_num
 
 /--

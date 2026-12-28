@@ -299571,28 +299571,6 @@
       "dependent_theorems": []
     },
     {
-      "id": "hyp:H_BilocalPointlikeLimit",
-      "atlas_kind": "UNKNOWN",
-      "atlas_status": "STATED",
-      "tier": "local",
-      "eliminability": "hard",
-      "module": "BHLGaugeEmbedding",
-      "is_apex": false,
-      "frontier_impact": 0,
-      "dependent_theorems": []
-    },
-    {
-      "id": "hyp:H_HSCovariantBosonisation",
-      "atlas_kind": "UNKNOWN",
-      "atlas_status": "STATED",
-      "tier": "local",
-      "eliminability": "hard",
-      "module": "BHLGaugeEmbedding",
-      "is_apex": false,
-      "frontier_impact": 0,
-      "dependent_theorems": []
-    },
-    {
       "id": "hyp:IsCurveTheoreticPenroseHypothesis",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "STATED",
@@ -300251,14 +300229,6 @@
       "is_apex": false
     },
     {
-      "id": "hyp:H_BilocalPointlikeLimit",
-      "frontier_impact": 0,
-      "status": "STATED",
-      "tier": "local",
-      "eliminability": "hard",
-      "is_apex": false
-    },
-    {
       "id": "hyp:H_CFZ2_sq_a",
       "frontier_impact": 0,
       "status": "STATED",
@@ -300303,14 +300273,6 @@
       "frontier_impact": 0,
       "status": "PLANNED",
       "tier": "discharge_future",
-      "eliminability": "hard",
-      "is_apex": false
-    },
-    {
-      "id": "hyp:H_HSCovariantBosonisation",
-      "frontier_impact": 0,
-      "status": "STATED",
-      "tier": "local",
       "eliminability": "hard",
       "is_apex": false
     },
@@ -307313,15 +307275,13 @@
       ]
     },
     "local": {
-      "open_count": 7,
+      "open_count": 5,
       "total_impact": 0,
       "apex_count": 0,
       "node_ids": [
-        "hyp:H_BilocalPointlikeLimit",
         "hyp:H_CFZ2_sq_a",
         "hyp:H_CFZ2_sq_e",
         "hyp:H_DecouplingBoundDim6",
-        "hyp:H_HSCovariantBosonisation",
         "hyp:H_MixedChannelZ16Cancels",
         "hyp:IsCurveTheoreticPenroseHypothesis"
       ]
@@ -307329,7 +307289,7 @@
   },
   "summary": {
     "theorem_nodes": 33240,
-    "unknown_nodes": 49,
+    "unknown_nodes": 47,
     "implies_edges": 73,
     "apex_nodes": 1,
     "apex_ids": [
@@ -307342,14 +307302,14 @@
       "TRUE:PROVED": 32615,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
-      "UNKNOWN:STATED": 21,
+      "UNKNOWN:STATED": 19,
       "UNKNOWN:SUPERSEDED": 5
     },
     "by_tier": {
       "discharge_future": 15,
       "external_boundary": 14,
       "headline": 1,
-      "local": 7
+      "local": 5
     }
   }
 }
