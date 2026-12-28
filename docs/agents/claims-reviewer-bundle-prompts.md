@@ -1,1109 +1,573 @@
-# Per-Bundle Stage-13 Review Anchor List
+# Per-bundle review guide
 
-**Purpose:** The Phase 6i Wave 7 bundle architecture requires the
-`skeft-qa:claims-reviewer` and `skeft-qa:figure-reviewer` agents to
-operate at the bundle level rather than the per-paper level. Each
-bundle has a different review profile (depth, scope, breadth, anchor
-list). This document is the canonical per-bundle anchor list — the
-specific load-bearing claims and citations the bundle's Stage-13 review
-must verify.
+**This guide says what to examine and where the truth is recorded. It never says what the
+answer is.** A result written here would be compared with the draft in place of the proof, so
+the next correction to the proof would be reported as an error in the paper. Read every answer
+at review time, from the sources in § Where the truth lives.
 
-**Companion to:** `docs/PAPER_STRATEGY.md` (canonical bundle
-architecture) and `docs/PAPER_DRAFT_MAPPING.md` (per-draft → per-bundle
-table).
+Read by `skeft-qa:claims-reviewer` and `skeft-qa:figure-reviewer` under a `bundle_target`, and
+listed in the Stage-13 brief from `scripts/review_runner.py`. `docs/PAPER_STRATEGY.md`,
+`docs/PAPER_DRAFT_MAPPING.md` and `docs/RESEARCH_STATUS_OVERVIEW.md` give scope, assignment and
+history. They also describe results, often in older wording. Never review a sentence against them.
 
-**Created:** 2026-04-29 (Phase 6i Wave 7.2).
+## Editing this guide
 
----
-
-## How agents consume this document
-
-The reviewer agents accept a `bundle_target` argument (one of the 17
-bundle codes: `F`, `D1`–`D8`, `L1`–`L3`, `I1`–`I3`, `E1`, `E2`). Given
-a bundle target, the agent:
-
-1. Resolves the bundle's lifted source material via
-   `scripts/bundle_clusters.py` and `docs/PAPER_DRAFT_MAPPING.md` §2
-   ("Per-bundle source map").
-2. Loads the bundle's per-section anchor list from this document.
-3. Executes the bundle-appropriate review depth:
-   - **Tier 2 (PRL splash):** stand-alone, single-paper depth.
-   - **Tier 1 (deep):** intra-bundle consistency + cross-bundle
-     consistency for cross-bridge claims.
-   - **Tier 0 (flagship):** review-paper style, against published Tier 1
-     bundles.
-   - **Tier 3 (infrastructure):** software/methodology paper style,
-     reproducibility-anchored.
-   - **Tier 4 (experimental):** lightweight + device-parameter audit.
-4. Produces a `papers/AutomatedReviews/<DATE>-bundle-stage13/<bundle>.md`
-   review document.
-
-The driver `scripts/review_runner.py --bundle <target>` orchestrates
-this; see `scripts/review_runner.py --help`.
+A bundle section holds what to examine, the kinds of mistake that recur there, and where to
+look. It holds no number, formula, sign, expected sentence, verdict or severity. When a review
+teaches something, add the question that would have found it, and record the answer in the
+theorem, the source, the paper or the issue. `tests/test_reviewer_instructions.py` fails on
+digits, mathematical relations and verdict words in the bundle sections, and on a path or Lean
+name that does not resolve. Cite a paper by its subject or author there, not by its number. The
+test cannot see a fact written in plain words, so read for those.
 
 ---
 
-## Tier 0 — Flagship
+## Where the truth lives
+
+Read in this order. A higher row wins over a lower one.
+
+| Question | Read | Do not rely on |
+|---|---|---|
+| What is proved, under which hypotheses | the statement of the declaration, with every definition and structure it mentions unfolded | its name, docstring, module header, the `claims` text in `bundle_metadata.json`, a strategy or status document, a roadmap, this guide |
+| What a source says | the source at the page or equation, from `Lit-Search/` in the workspace, or the arXiv copy if that is absent. Name the version, since equation numbers move | an abstract, a registry entry, another paper's account of it |
+| What a number is | the canonical function in `src/core/formulas.py`, run with the inputs the sentence names, and compared with the theorem behind it | a value in a figure, a review, a draft or an issue |
+| What was recently corrected, or is being corrected | the correction issues and pull requests that name the bundle, with their comments | silence: an issue you could not open is not an issue that does not exist |
+| What is settled as false | `KERNEL_NOGO_REGISTRY` in `src/core/constants.py`, and the theorem each entry names | the prose summary alone |
+| What was searched for prior art | the newest search, whether in `prior_art_novelty.md` or `first_claims.md` in the bundle directory or on a correction issue, then your own search | the draft, or a search file that a later search has overtaken |
+
+Print live statements for the declarations a bundle leans on. Start from `apex_theorems` in its
+`bundle_metadata.json` and every Lean name in its draft, then read the neighbours in the same
+modules, because a correction often arrives as a new declaration beside an old one, or in a new
+module. The pattern is matched against the module and the full name. A broad one prints a great deal:
+
+```bash
+uv run --no-sync python - 'REGEX' <<'PY'
+import re, sys
+from pathlib import Path
+from scripts.lean_dep_store import read
+hits = [d for d in read(Path("lean/lean_deps.json"))
+        if not d["autogen"] and re.search(sys.argv[1], f'{d["module"]} {d["name"]}')]
+for d in hits:
+    print(d["kind"], d["name"], "\n  ", d["type"], "\n   fields:", d["structure_fields"],
+          "\n   project axioms:", d["axiom_deps_project"])
+sys.exit(0 if hits else "No declaration or module matches. Check the pattern.")
+PY
+```
+
+The printed type names definitions without unfolding them. Open the `.lean` source for each
+definition, structure and class it mentions.
+
+Find corrections, open and closed. Start with the bundle's "make the bundle ready to submit" issue
+and its comments. Then search each bundle that shares the claim, and the subject as well, since an
+issue does not always name the bundle. An error from this command is not an empty result:
+
+```bash
+for kind in issue pull-request; do
+  gh api -X GET search/issues -f q="repo:NetRxn/SK_EFT_Hawking is:$kind \"<BUNDLE or subject>\"" \
+    -f per_page=100 --jq '.items[] | "\(.number) \(.state) \(.title)"'
+done
+gh api repos/NetRxn/SK_EFT_Hawking/issues/<N>
+gh api --paginate repos/NetRxn/SK_EFT_Hawking/issues/<N>/comments
+```
+
+**An issue tells you where to look. It is not a verdict.** Check its argument against the
+statement or the source yourself.
+
+- If the draft and the proof agree and an open issue disputes the proof, check the argument. If it
+  holds, the sentence is wrong even though it matches the proof. If you cannot settle it, report
+  the claim as contested. Agreement with a disputed theorem is not a pass.
+- If the draft is right but the proof it needs is in an open pull request, read the statement there
+  and report what must land first. If the proof is here and only other text is pending, the
+  sentence passes.
+- If you cannot reach GitHub, say that corrections were not checked.
+
+A finding that a claim is missing, underived or wrong follows
+`docs/WAVE_EXECUTION_PIPELINE.md` § Evidence for a finding against a manuscript claim.
+
+---
+
+## Mistakes to look for in every bundle
+
+Apply each question to every load-bearing sentence, in the abstract, body, captions and
+conclusion. Look for the error in both directions: a sentence that claims too much, and a
+sentence that withholds or hedges what is now proved. Do not flag wording for differing from
+an earlier draft.
+
+1. **Which object.** Several quantities often share a name: two noise sources, two operators, two
+   lengths, a lattice value and a continuum value, a model and a device. State which one the
+   sentence means and which one the theorem is about. A true theorem about the other object
+   does not back the sentence.
+2. **Assumed or derived.** Find where the conclusion enters. If it is a hypothesis, a structure
+   field, a definition or an adopted range, the sentence may not present it as derived,
+   predicted or explained. A theorem that returns its own hypothesis derives nothing.
+3. **Hypotheses, both ways.** List the hypotheses in the signature, including those inside
+   structures and definitions, and the physical content assumed before the formal statement
+   begins, such as what is held fixed or set to one. The sentence must state each one that matters. The reverse is also an error: calling
+   a theorem conditional when its signature no longer carries the condition.
+4. **Is the hypothesis or structure empty.** Ask whether anything satisfies it, and whether
+   everything does. Either makes the theorem say less than the sentence.
+5. **Reach.** Compare the parameter points, sizes, dimensions, models and regimes in the statement
+   with those the sentence implies. A result at named points is not a result on the range between
+   them.
+6. **Not determined, or refuted.** Failure to derive a claim does not show that it is false, and
+   a claim left open by the theorem may be neither asserted nor denied. Check which of the two
+   the theorem supports.
+7. **Existence, bound or value.** Distinguish an unspecified constant from a stated one, an
+   infimum from an attained minimum, a bound from an estimate, a bracket from an exact value, and
+   a bound on a planned quantity from a bound on what the construction actually outputs.
+8. **Conventions in a number.** Recompute it, naming what is counted, the regulator, the
+   normalisation, the sign and the one- or two-sided convention. Each occurrence must carry
+   enough of these to reproduce it. Two different numbers may both be right under different
+   counts; two equal ones may hide a mismatch.
+9. **Dropped factors and flattering comparisons.** For an estimate, find every coefficient in the
+   source formula, and whether the source computes it. Then compute the ratio to the observation
+   and see whether the words used for the agreement fit it.
+10. **Cause.** When the text says why something happens or fails, find the statement that shows
+    that cause. A true failure with the wrong reason is a wrong sentence. A theorem that joins two
+    facts does not show that one causes the other.
+11. **Cited or proved.** Split each chain into the steps Lean proves and the steps the literature
+    supplies. The text must not let a proved step lend its standing to a cited one.
+12. **Priority.** For every sentence that says or implies "first", "only" or "no prover has",
+    read the newest recorded search and its date, then search again, code repositories included. A library that has a
+    more general theorem counts. Failure to find is reported as the outcome of a dated search. A
+    result taken from another project is credited where it is used.
+    **Mandatory pre-submission checks.** Read the current bundle's prior-art record and
+    subsequent correction records. Independently of whether the draft makes a priority
+    claim, verify every still-open check explicitly required before submission. Do not
+    treat a check as resolved without evidence of its completion; if it remains open
+    or cannot be verified, report the unmet submission requirement. An unavailable
+    source is not evidence of absence.
+13. **Weight.** Ask whether an elementary fact is presented as a main result, and whether the
+    main result is the strongest one the substrate now holds.
+14. **Names.** Resolve every declaration, module and count. Check that each expansion of an
+    acronym and each attribution matches the source.
+15. **Shared claims.** Where two bundles state the same thing, compare the object, the
+    conventions and the hypotheses as well as the number. When they differ, establish which one
+    the proof supports. Matching wording is not a virtue if both are out of date.
+
+## Review depth
+
+| Tier | Depth |
+|---|---|
+| Flagship | Review-paper style. Check each cited claim against the current statement in the bundle it comes from |
+| Deep | Consistency inside the bundle, then across its bridges |
+| Letter | Stands alone. Do not penalise absent breadth |
+| Infrastructure | Software or methodology. Each worked case traces to a reproducible run or a pinned counterexample |
+| Experimental | Light review, with an audit of device parameters against the team's published values |
+
+Tiers are assigned in `scripts/bundle_registry.py`. In every bundle, check project axioms and
+`sorry` through `scripts/validate.py`, and take counts from `docs/counts.json`.
+
+---
+
+# Bundles
+
+Each section adds to the questions above and does not replace them. Module lists are entry
+points, not limits.
 
 ### F. Fluid-Based Approaches to Fundamental Physics — A Formally Verified Survey
 
-**Review profile:** review-paper style. Reviewer pulls published-version
-DOIs / arXiv IDs from the citation cache (Phase 6i Wave 1 infrastructure)
-and verifies each cited claim resolves correctly to the published Tier 1
-bundle.
+**Where to look:** the current draft and correction issues of every bundle F cites;
+`docs/ARCHITECTURE_SCOPE.md` for the text F takes from it.
 
-**Anchors (load-bearing, must verify):**
-- Every published L1/L2/L3 Tier 2 bundle's central claim cited
-  character-for-character.
-- Every D1–D5 Tier 1 bundle's main result statement cited
-  character-for-character.
-- `RESEARCH_STATUS_OVERVIEW.md` proven-chains list current at the
-  flagship-submission date.
-- `ARCHITECTURE_SCOPE.md` §2 + §10 lifted verbatim and consistent with
-  current state.
-- Theorem / module / paper counts current per `docs/counts.tex`
-  macros (no inline literals).
-
-**Stage-13 BLOCKERs:**
-- Any cited L*/D*/I*/E* claim drifts from its published form.
-- Any inline numerical literal (per `validate.py --check
-  numerical_literals` + `count_literals`).
-- Any flagship section that cites a bundle still in preparation
-  (`inprep: True` consistency must hold per the bundle's submission
-  state).
-
----
-
-## Tier 1 — Deep papers
+**Examine:**
+- Whether each claim taken from another bundle matches what that bundle's proof supports today.
+  F inherits errors, and keeps them after the source bundle is corrected.
+- Whether F states a hypothesis that the source bundle states, or drops it for brevity.
+- Whether each mechanism F calls a prediction of the substrate is derived in it.
+- Whether each no-go for a physical scenario rests on the reason given.
+- Whether F relies on a bundle that is still in preparation, and says so.
 
 ### D1. Analog Hawking across three platforms
 
-**Sources:** paper1, paper2, paper4, paper12 (BEC + polariton),
-paper16_graphene_sk_eft.
+**Where to look:** `lean/SKEFTHawking/WKBConnection.lean`, `lean/SKEFTHawking/SecondOrderSK.lean`,
+`lean/SKEFTHawking/AcousticMetric.lean`, `lean/SKEFTHawking/PolaritonTier1.lean`,
+`lean/SKEFTHawking/GrapheneNoiseFormula.lean`, `lean/SKEFTHawking/DiracFluidWKB.lean`;
+`EXPERIMENTS` in `src/core/constants.py`.
 
-**Anchors (load-bearing):**
-- BEC analog Hawking dissipative correction `δ_diss = (1 + ξ²)⁻¹` at the
-  fiducial parameters from `EXPERIMENTS['BEC_KIM_2014']`.
-- Exact-WKB connection formula with the three non-perturbative effects
-  (greybody factor, dispersive cut-off, sub-leading corrections).
-- Polariton platform shot-count feasibility result from
-  `feasibility.py:polariton_shot_count`.
-- Graphene Dirac-fluid 92% Lean-theorem-reuse claim (verified against
-  the Phase 5w cross-platform reuse counter).
+**Examine:**
+- The dissipative correction at the parameters the text names, recomputed, with its order in the
+  expansion stated.
+- Whether the connection formula in the text is the one in the theorem, and which corrections it
+  includes. "Exact" needs a theorem without an expansion.
+- Whether every platform uses the same dimensional convention for density.
+- The feasibility estimate: its inputs, and whether they are measured or assumed.
+- Any claim about how much of the formalisation is reused across platforms, recounted, with the
+  counting rule stated.
 
-**Stage-13 anchors specific to D1:**
-- Cross-section consistency: the same dimensional analysis (linear
-  density, [m⁻¹]) used across BEC, polariton, and graphene sections.
-- The exact-WKB connection formula in §4 must match the Lean theorem in
-  `WKBConnection.lean` (verified via `audit_paper_lean_refs.py`).
+**Bridges:** E1 for polariton device values, E2 for graphene device values, D12 for the noise
+spectral convention.
 
 ### D2. Anomaly constraints on SM particle content
 
-**Sources:** paper7, paper8, paper9 (anomaly portion), paper10 (full
-derivation as primary section).
+**Where to look:** `lean/SKEFTHawking/GenerationConstraint.lean`,
+`lean/SKEFTHawking/WangBridge.lean`, `lean/SKEFTHawking/ModularInvarianceConstraint.lean`,
+`lean/SKEFTHawking/Z16AnomalyComputation.lean`, `lean/SKEFTHawking/RokhlinBridge.lean`,
+`lean/SKEFTHawking/AlgebraicRokhlin.lean`, `lean/SKEFTHawking/RokhlinHMRankFour.lean`,
+`lean/SKEFTHawking/EvenUnimodularRanks.lean`, `lean/SKEFTHawking/SPTClassification.lean`,
+`lean/SKEFTHawking/TPFEvasion.lean`; `docs/SIXTEEN_CONVERGENCE_STATUS.md` and
+`docs/PERMANENT_TRACKED_HYPOTHESES.md`, both checked against the statements.
 
-**Anchors:**
-- Z16 anomaly chain `dai_freed_spin_z4 ↔ Ω_5^{Spin×Z_4} ≅ Z_16` (pre-
-  acknowledged Mathlib-bordism scope deferral; should be disclosed).
-- Three-pillar synthesis: GS (Green-Schwarz) evasion, TPF (topological
-  pivoting frame), modular generation `N_f ≡ 0 mod 3`.
-- Drinfeld center cross-bridge to D4 §4 (the two D2 §3 + D4 §4
-  occurrences must say the same thing).
-- Quaternionic-spinor structure framing as motivation, not as a proven
-  causal lemma.
+**Examine:**
+- For each condition on the generation count: which fermion content it assumes, and whether the
+  sentence names it. Rework the condition for the other content.
+- Whether each condition is imposed on a fermionic theory or on a bosonised one, and whether the
+  text compares two conditions on the same footing. Recompute any combined minimum.
+- For signature divisibility: for each factor, whether it is proved, cited or assumed, and for
+  which class of forms or manifolds.
+- Whether the bordism and Ext steps are computed, cited or posited. Unfold the carrier types, and
+  confirm that the Ext computation belongs to the group the text uses it for.
+- Whether the gapped-interface hypothesis has physical content as stated. Try to prove it.
+- The names behind each evasion mechanism, against the source papers.
+- Whether a theorem derives anything from the spinor structure, or it only motivates.
 
-**Stage-13 anchors specific to D2:**
-- The `24 | c₋` chain claim (load-bearing for L2) must match between
-  D2 §2 and L2 (see L2 below).
-- "First quantum group / first rank-2 quantum group / first SU(3)
-  fusion category in Lean 4" first-claim verifications via
-  `qi-firstclaimverification` spot-check.
+**Bridges:** L2 for the generation condition, D4 for the Drinfeld centre.
 
 ### D3. Emergent gravity through BH thermodynamics
 
-**Sources:** paper3, paper5, paper6 (conditional), paper20–paper27 (gravity
-chain), paper35 (cross-bridge), paper36–paper38 (QCD), paper39–paper43
-(higher-curvature + nonlinear EFE + EC torsion).
+**Where to look:** `lean/SKEFTHawking/InducedNewtonConstant.lean`,
+`lean/SKEFTHawking/HeatKernelExpansion.lean`, `lean/SKEFTHawking/LinearizedEFE.lean`,
+`lean/SKEFTHawking/NonlinearEFE.lean`, `lean/SKEFTHawking/HigherCurvatureStructure.lean`,
+`lean/SKEFTHawking/ADWMechanism.lean`, `lean/SKEFTHawking/TetradGapEquation.lean`,
+`lean/SKEFTHawking/EinsteinCartanExtension.lean`, `lean/SKEFTHawking/GravitationalWaves.lean`,
+`lean/SKEFTHawking/BHThermodynamicsFourLaws.lean`,
+`lean/SKEFTHawking/EvaporationTurnoverNoGo.lean`,
+`lean/SKEFTHawking/BHEntropyMicroscopic.lean`, `lean/SKEFTHawking/HorizonWittBoundary.lean`.
 
-**Anchors:**
-- ADW gap equation + tetrad gap + bifurcation results.
-- Emergent G_N: G_N^Sak = 12π/(N_f Λ_UV²) per Vassilevich Eq. (4.37)
-  (already explicated in Wave 6 paper42b §3 expansion).
-- Decision-Gate-E.2/E.3/E.4 biconditionals.
-- Sakharov-Adler induced Newton constant ↔ heat-kernel a_2 coefficient.
-- Stelle (α, β, γ) basis change at order a_4.
-- Multi-channel PPN ratios (deflection α / precession (2α+1)/3 /
-  ringdown α).
-- Einstein-Cartan torsion |T_EC| ≃ 2.05×10⁻⁷⁷ GeV vs Kostelecky-
-  Russell-Tasson 10⁻³¹ GeV bound — **not** the older `1.3×10⁻¹¹⁴ GeV`
-  (Wave-6-fixed docstring drift).
-- BCH four laws by regime (cross-bridge to L3 splash; same content).
-- BH entropy from MTC counting + Kaul-Majumdar SU(2)_k -3/2 closed form.
+**Examine:**
+- Every form of the induced Newton constant: what kind of field is counted, how many components
+  it has, and which cutoff is used. Recompute the coefficient from those. Do the same for each
+  number derived from it.
+- The gap equation: which action and channel it comes from, whether a critical coupling is derived
+  or assumed, how species are counted in it, and what each bifurcation statement covers.
+- The torsion scale: the field count behind it, and the experimental bound at its source.
+- The black-hole regimes: where the sign on each side of the critical mass comes from, and what
+  the evaporation law determines at the order used.
+- The entropy terms: which logarithm comes from which calculation, and what is assumed about the
+  boundary theory.
+- The post-Newtonian ratios and the higher-curvature basis, re-derived in the stated convention.
+- Any use of the gravitational-wave speed, with the L1 questions.
 
-**Stage-13 anchors specific to D3:**
-- Cross-bridge to L1 (GW170817 / vestigial graviton) — D3 §6 + L1
-  must report the same numerical Δc/c constraint.
-- Cross-bridge to L3 (BCH four laws) — D3 §8 + L3 must agree.
-- Cross-bridge to D4 §7 (QEC-Holography) — D3 §9 cross-bridge claim
-  must match D4's framing.
+**Bridges:** L1, L3, D4 for the horizon category, D5 for the heat-kernel vacuum coefficient.
 
 ### D4. Topological quantum computation foundations
 
-**Sources:** paper9 (Drinfeld center), paper11 (primary kernel), paper14,
-paper16_wrt_tqft, paper18, paper35 (QEC), note_rt_ch_bounds.
+**Where to look:** `lean/SKEFTHawking/IsingBraiding.lean`, `lean/SKEFTHawking/Uqsl2.lean`,
+`lean/SKEFTHawking/S3CenterAnyons.lean`, `lean/SKEFTHawking/WRTInvariant.lean`,
+`lean/SKEFTHawking/FermiHubbardDimer.lean`, `lean/SKEFTHawking/QECHolographyBridge.lean`,
+`lean/SKEFTHawking/RTCasiniHuertaBounds.lean`,
+`lean/SKEFTHawking/FKLW/SolovayKitaevLengthBound.lean`,
+`lean/SKEFTHawking/FKLW/FibonacciBraidWordLength.lean`.
 
-**Anchors:**
-- First quantum-group formalization (`U_q(sl_2)`, `U_q(sl_3)`).
-- Ising MTC complete + trefoil = −1 + figure-eight knot invariants.
-- WRT TQFT partition functions + WRT surgery formula.
-- Doublon SWAP gate + Berry-phase + first symmetry-protected gate.
-- Hayden-Preskill structural QEC on horizon-MTC substrate.
-- RT / Casini-Huerta knife-edge biconditional + tracked Props.
+**Examine:**
+- The compile-length question under D8, for the Fibonacci theorems.
+- Knot invariants and modular data, recomputed with the framing and normalisation stated.
+- Which parts of the holographic and entropy-bound sections rest on a tracked hypothesis, read
+  from the signatures.
+- Priority claims for quantum groups and fusion categories.
 
-**Stage-13 anchors specific to D4:**
-- Cross-bridge to D2 §3 (Drinfeld center) — D2 + D4 must say the same
-  thing about the Drinfeld center construction.
-- D4 §8 (RT/CH) must reference the W3 `H_HorizonBoundaryCondition`
-  tracked Prop honestly.
+**Bridges:** D2 for the Drinfeld centre, D3 for the horizon category, D6 and D8 for compilation.
+A shared result has one home and is cited from the others.
 
 ### D5. Dark sector under substrate constraints
 
-**Sources:** paper17, paper29, paper32, paper34, paper42b (CC-channel
-secondary).
+**Where to look:** `lean/SKEFTHawking/StrongCPTopologicalDE.lean`,
+`lean/SKEFTHawking/DeSitterVacuumScale.lean`,
+`lean/SKEFTHawking/JacobsonThermoGRDarkEnergy.lean`,
+`lean/SKEFTHawking/DarkSectorClassificationExtension.lean`, `lean/SKEFTHawking/BBN.lean`,
+`lean/SKEFTHawking/SFDMMergerForecast.lean`, `lean/SKEFTHawking/EquivalencePrinciple.lean`; the source paper of each dark-energy mechanism.
 
-**Anchors:**
-- Six Phase-5x DM mechanism classification.
-- BBN classification (paper29) — N_eff bounds and BBN-conformant vs
-  -violator partition.
-- Zhitnitsky topological-DE absorption: ρ ~ Λ_QCD⁶/M_P² ≈ 6.71×10⁻⁹
-  eV⁴.
-- EP-violation matrix; vestigial-only verdict.
-- CC-channel constraint: heat-kernel a_0 does not produce Λ_obs
-  naturally.
+**Examine:**
+- For each dark-energy estimate: the complete source formula, every coefficient in it, and which
+  of them the source calculates. Compute the ratio to the observed density with the value and
+  data release named.
+- For each magnitude a mechanism is said to reproduce, what was put in and what came out.
+  Convert any temperature or energy scale to common units before accepting a comparison.
+- Whether two mechanisms are shown to exclude each other, or only not to add.
+- For each dark-matter mechanism: whether its classification follows from a computation or is
+  assigned, and which inputs the merger forecast uses.
+- The anomaly count of each hidden sector, redone.
+- The nucleosynthesis bounds at their source, and which mechanisms the partition assigns where.
 
-**Stage-13 anchors specific to D5:**
-- Cross-bridge to D3 §21 (paper42b CC reproduction) — D3 + D5 §7 must
-  use the same heat-kernel a_0 coefficient.
-- Cross-bridge to D2 (anomaly classification of DM candidates).
-
----
+**Bridges:** D3 for the vacuum coefficient, D2 for the anomaly classification.
 
 ### D6. Formally Verified Fault-Tolerant Quantum Computation Substrate
 
-(NEW BUNDLE — created 2026-05-26 at Phase 6v Wave 6v.1 ship.)
+**Where to look:** `lean/SKEFTHawking/FaultTolerance/AGP/Threshold.lean`,
+`lean/SKEFTHawking/FaultTolerance/ConcatenatedComposition.lean`,
+`lean/SKEFTHawking/FaultTolerance/MalignantUnionBound.lean`,
+`lean/SKEFTHawking/FaultTolerance/GaugingQEC.lean`,
+`lean/SKEFTHawking/FaultTolerance/ShorTGateCount.lean`; the threshold and gauging papers.
 
-**Sources:** Phase 6v Waves 6v.1, 6v.2, 6v.5, 6v.6; Phase 6t Solovay-Kitaev
-retroactive absorption.
+**Examine:**
+- Which recursion the threshold uses, compared term by term with the published one, and which
+  noise model and rectangle construction its hypotheses describe.
+- Whether an overhead is proved for a code or defined as a function and then bounded.
+- Whether a lower-bound or separation claim covers all schemes or one comparison function.
+- Resource counts: which circuit is counted, and the compile-length question under D8.
 
-**Anchors:**
-- **§3 Williamson-Yoder gauging-QEC overhead bound** (Wave 6v.1, the
-  bundle-creating wave): auxiliary-qubit overhead linear in operator
-  weight W up to a polylogarithmic factor; substrate-level encoding
-  `williamsonYoderAuxQubits W := W * (Nat.log 2 W + 1)`; falsifier
-  `quadraticOverhead_not_linear` proves the polylog factor is unavoidable
-  for any scheme that includes the W² baseline. Lean substrate:
-  `lean/SKEFTHawking/FaultTolerance/GaugingQEC.lean`; PRL primary:
-  `WilliamsonYoder2026GaugingLogicalOperators` (arXiv:2410.02213,
-  Nat. Phys. 22, 598-603 (2026), DOI 10.1038/s41567-026-03220-8).
-- **§2 Phase 6t Solovay-Kitaev tight-ε retroactive absorption**:
-  `solovayKitaev_dawson_nielsen_quantitative_fibonacci_strict_constructive_tight`
-  (FKLW/SolovayKitaevPathA.lean) as the canonical universal-compilation
-  primitive consumed by the remaining D6 sections.
-- **§4 APM-LDPC + hashing bound** (Wave 6v.5, pending): affine-permutation-
-  matrix LDPC code family over QCyc*.lean cyclotomic substrate +
-  Shannon-capacity hashing bound from LDP/Cramér.lean.
-- **§5 Shor T-gate counts** (Wave 6v.2, pending): T-gate compiler family
-  applied to ECDLP-secp256k1 + RSA-2048, building on §2.
-- **§6 W-state QFT decomposition in Q(ζ_N)** (Wave 6v.6, pending):
-  Kyoto-Hiroshima 2025-09 single-shot projective measurement.
-
-**Stage-13 anchors specific to D6:**
-- Cross-bridge to D4 (sibling — TQC foundations): D6 retains
-  fault-tolerant-computation focus; D4 retains Fibonacci/topological-
-  foundations. Verify no double-counting of Phase 6t SK content between
-  D4 §"Quantitative SK" appendix and D6 §2 (the retroactive absorption
-  must move, not duplicate, the SK headline).
-- Cross-bridge to I1 (verification methodology): the gauging-QEC
-  falsifier-pattern (`quadraticOverhead_not_linear` as a class-separation
-  witness) is methodology-class content that may sidebar into I1.
-- Verify no project-local axioms introduced across D6 contributions
-  (Pipeline Invariant #15); cross-check via `validate.py` axiom audit.
-
----
+**Bridges:** D8 for compilation, D4 for foundations, I1 for falsifier methodology.
 
 ### D7. Classical Simulability and Quantum Advantage via Tensor Networks: A Formally Verified Demarcation
 
-(NEW BUNDLE — created 2026-05-26 PM at Phase 6w Wave 6w.6/6w.7
-spin-out trigger per user conditional-authorization on the
-generality criterion.)
+**Where to look:** `lean/SKEFTHawking/BeliefPropagation.lean`,
+`lean/SKEFTHawking/BPLDPSimulability.lean`, `lean/SKEFTHawking/AnalogHawkingDemarcation.lean`,
+`lean/SKEFTHawking/ChernBridge.lean`, `lean/SKEFTHawking/KibbleZurekUnruh.lean`; the two
+tensor-network source papers.
 
-**Sources:** Phase 6w Waves 6w.1 through 6w.6; primary anchors
-Tindall-Sels Science 392, 868 (2026) and Antão-Sun-Fumega-Lado
-PRL 136, 156601 (2026).
+**Examine:**
+- Whether the headline equivalence says something in each direction, or unfolds a definition.
+- Whether the generality claimed is visible in the theorem's type parameters, or the statement
+  fixes a particular case.
+- What "converges" means in each theorem: which graphs, which potentials, how many sweeps, and
+  whether the limit is the exact marginal.
+- Whether the loop screen detects failure of convergence or only the presence of certain loops.
+- Whether simulability is a statement about an algorithm's cost or a name given to a condition.
+- Whether the Chern quantity here is the one the text says it is (see the bridge).
 
-**Anchors:**
-- **HEADLINE demarcation theorem** `analog_hawking_quantum_advantage_demarcation`
-  (Lean module `AnalogHawkingDemarcation.lean`): biconditional
-  characterization of classical simulability via vanishing of the
-  loop-correction rate function + Chern coefficient.
-- **BP-LDP biconditional** `bp_convergence_iff_ldp_rate_zero`
-  (Lean module `BPLDPSimulability.lean`, Wave 6w.3; review-2026-06-05
-  D7-EV3 upgrade): `loopCorrectionRate` is the Cramér/Legendre
-  transform at zero deviation of the Bernoulli loop-presence log-MGF
-  over the graph's 4-cycle density; closed form `-log(1-p)` proven via
-  IsLUB (`loopCorrectionRate_eq_neg_log`); zero-rate ⟺ tree proven,
-  not definitional (`loopCorrectionRate_eq_zero_iff_tree`); strict
-  positivity on loopy graphs, strict monotonicity in loop density,
-  exact finite-n Cramér identity, KL bridge to the LDP suite
-  (`loopCorrection_isCramerIIDUpperBound`), worked K_{2,2} value
-  `log(4/3)`.
-- **Categorical-Chern bridge** `categorical_chern_eq_real_space_chern_crystalline`
-  and `_quasicrystalline` (Lean module `ChernBridge.lean`, Wave
-  6w.5).
-- **BP substrate** 24 substantive theorems in
-  `BeliefPropagation.lean` (Wave 6w.2): factor graphs, BP messages,
-  variable + factor updates + beliefs, Shannon entropy, factor
-  energy, Bethe free energy, tree predicate.
-- **Chebyshev-TN substrate** 10 substantive theorems in
-  `ChebyshevTN.lean` (Wave 6w.4): first-kind Chebyshev polynomials
-  via canonical recurrence + boundary-value identities `T_n(1) = 1`,
-  `T_n(-1) = (-1)^n`, `T_{2k}(0) = (-1)^k`, `T_{2k+1}(0) = 0` +
-  truncated expansion evaluation.
-- **Aperiodic-lattice substrate** 7 substantive theorems in
-  `AperiodicLattice.lean` (Wave 6w.4): `IsPeriodic2D` /
-  `IsAperiodic2D` predicates, singleton-lattice aperiodicity,
-  translation-invariance closures.
-- **KZ-U application substrate** 8 substantive theorems in
-  `KibbleZurekUnruh.lean` (Wave 6w.1): KZM exponent bounds, bridge
-  identification, surface-gravity ↔ KZM-defect-rate strict
-  inequality.
-- Primary sources: Tindall-Mello-Fishman-Stoudenmire-Sels Science 392,
-  868 (2026, DOI 10.1126/science.adx2728, arXiv:2503.05693) + Antão-
-  Sun-Fumega-Lado PRL 136, 156601 (2026, DOI 10.1103/hhdf-xpwg,
-  arXiv:2506.05230) — both cached at `Lit-Search/Phase-6w/primary-sources/`.
-
-**Stage-13 anchors specific to D7:**
-- Verify the HEADLINE biconditional's two-axis decomposition is
-  substantively load-bearing in BOTH directions (forward and
-  reverse): no P5 (mere unfolding of definition) on either side.
-- Cross-bridge to D4 (TQC foundations sibling): D4 retains
-  Fibonacci/topological-foundations focus; D7 covers the
-  classical-simulability/tensor-network methodology. Verify no
-  double-counting of categorical-Chern content between D4 and D7
-  §"Chebyshev-TN Chern bridge".
-- Cross-bridge to D6 (FT-QC substrate sibling): D6 covers fault-
-  tolerant computation primitives; D7 covers classical-simulability
-  demarcation. Verify the two bundles cite each other cleanly without
-  overlap of the SK substrate.
-- Verify the analog-Hawking application section (§"Kibble-Zurek-Unruh
-  application") cites Phase 6w Wave 6w.1 substrate, NOT inserts new
-  substrate.
-- Verify no project-local axioms introduced across D7 contributions
-  (Pipeline Invariant #15); axiom-audit cross-check via `validate.py`.
-- Verify the substrate-generality claim (Phase 6w strategy synthesis
-  decision-rule condition) is verifiable at the type level: the
-  contributing Lean predicates take arbitrary type parameters.
-
----
+**Bridges:** D11 for the Chern objects, I3 for the large-deviation substrate.
 
 ### D8. Kernel-Verified Universal Quantum Gate Compilation — Alphabet-Agnostic Solovay-Kitaev across Dimensions
 
-(NEW BUNDLE — authorized 2026-05-31 per Pipeline Invariant #14;
-consolidates the verified-quantum-compilation corpus that had
-outgrown the D4 §9.x showcase container.)
+**Where to look:** `lean/SKEFTHawking/FKLW/CliffordTCompiler.lean`,
+`lean/SKEFTHawking/FKLW/CliffordTQuantitative.lean`,
+`lean/SKEFTHawking/FKLW/ConcreteWordLengthBound.lean`,
+`lean/SKEFTHawking/FKLW/FibonacciBraidWordLength.lean`,
+`lean/SKEFTHawking/FKLW/GenericSUdQuantitative.lean`,
+`lean/SKEFTHawking/FKLW/CliffordCCZSU8LiteralHeadline.lean`,
+`lean/SKEFTHawking/FKLW/MukhopadhyayToffoliUnconditional.lean`.
 
-**Sources:** Phase 6p (Fibonacci density), 6t (quantitative SK +
-reference-compiler skeleton), 6u (alphabet-agnostic substrate +
-Clifford+T), 6x (Read-Rezayi k5/k7 + alphabet substrates + Mathlib
-tracks), 6x′ (Mukhopadhyay channel-rep + Toffoli bounds), 6y (SU(d)
-lift + SU(4)/SU(8) instances), 6z (T-free CCZ-essential SU(8)
-density). All Lean-only / D.4-sourceless.
+**Examine:**
+- **The compile-length question.** Find the conjunct that bounds a length, and unfold the function
+  it bounds. Decide whether that function takes the compiled word or only the target accuracy.
+  Then find the theorem, if any, whose bound is on the word the compiler emits, and see whether
+  its constants are stated or only exist. Compare with what the sentence says is bounded.
+- The length exponent: which recursion gives it, and whether that recursion is the one proved.
+- The accuracy range in which each theorem speaks, in the dimension named.
+- For each higher-dimensional alphabet: which generators the density proof uses, and whether a
+  gate the text calls essential is needed by the route cited.
+- Whether a lower bound is conditional, read from its current signature, and whether minimality is
+  claimed beyond it.
+- Scope: implementation, tuning, certificate formats and other projects stay out of the draft.
 
-**Anchors:**
-- **Alphabet-agnostic substrate** — generic `GeneratingSet`-parametrized
-  quantitative Solovay-Kitaev (`GenericSolovayKitaevQuantitative.lean`);
-  Clifford+T instance `solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_constructive_tight_unconditional`
-  (`CliffordTQuantitative.lean`) + `cliffordT_density_unconditional`
-  via Niven obstruction (`CliffordTInfiniteOrder.lean`).
-- **SU(d) lift (HEADLINE)** `solovayKitaev_dawson_nielsen_quantitative_generic_sud_strict_constructive_tight`
-  (`GenericSUdQuantitative.lean` / `GenericSUdSkHeadlineCascadeConcrete.lean`) —
-  first kernel-verified quantitative SK at arbitrary dimension.
-- **Concrete-radius matrix logarithm** `matrixMercatorLog` /
-  `exp_matrixMercatorLog` (`GenericSUdMatrixMercatorLog.lean`) — the
-  construction that eliminated the existential-radius regime blocker;
-  Mathlib-PR-eligible.
-- **Five-alphabet survey** — Fibonacci (`FibSU2Density.lean`,
-  `SolovayKitaevQuantitative.lean`), Clifford+T, Read-Rezayi
-  `SU(2)_5`/`SU(2)_7` (`ReadRezayiK5Quantitative.lean` /
-  `ReadRezayiK7Quantitative.lean`), trapped-ion SU(4)
-  `trappedIonSU4_solovayKitaev_headline_unconditional`
-  (`TrappedIonSU4WitnessFull.lean`), Clifford+T SU(8)
-  `cliffordCCZSU8_solovayKitaev_headline_unconditional`.
-- **T-free CCZ-essential SU(8) density** `cliffordCCZLiteral_dense` +
-  `cliffordCCZLiteral_solovayKitaev_headline_unconditional`
-  (`CliffordCCZSU8LiteralHeadline.lean` /
-  `CliffordCCZSU8LiteralGeneratingSet.lean` /
-  `CliffordCCZSU8LiteralSeed.lean`).
-- **Mukhopadhyay resource theory** — unconditional Toffoli lower
-  bound `channelSde2_le_toffoliCost`
-  (`MukhopadhyayToffoliUnconditional.lean` /
-  `MukhopadhyayToffoliBound.lean`); dyadic-entry Lemma 3.10
-  `channelRep_interp_isRat` (`MukhopadhyayChannelRep.lean` /
-  `MukhopadhyayMatrixSde2.lean`); converse `cliffordOnly_not_dense`
-  (`MukhopadhyayCliffordNotDense.lean`).
-- Primary sources: Solovay-Kitaev; Dawson-Nielsen (arXiv:quant-ph/0505030);
-  Kuperberg 2009; Boykin-Mor-Pulver-Roychowdhury-Vatan
-  (arXiv:quant-ph/9906054); Read-Rezayi (arXiv:cond-mat/9809384);
-  Brylinski-Brylinski (arXiv:quant-ph/0108062); Aaronson-Gottesman
-  (arXiv:quant-ph/0406196); Mukhopadhyay (arXiv:2401.08950);
-  Kliuchnikov-Maslov-Mosca (arXiv:1206.5236); Ross-Selinger
-  (arXiv:1403.2975). Each must resolve to a primary-source cache file.
-
-**Stage-13 anchors specific to D8:**
-- **Honest scope — SU(8) duality (load-bearing).** The Phase 6y SU(8)
-  instance achieves density from the `{H,T,CNOT}` sub-alphabet with CCZ
-  **present-but-over-complete**; the Phase 6z literal instance is
-  **T-free and CCZ-essential**. Verify the draft never conflates the
-  two: CCZ-essentiality is a claim about the 6z literal route ONLY
-  (backed by `cliffordOnly_not_dense`), not the 6y over-complete route.
-- **Unconditional vs parametric Toffoli bound.** Verify the Toffoli
-  lower bound is stated as **unconditional** (`channelSde2_le_toffoliCost`,
-  with the `hC`/`hCCZ` hypotheses discharged in Phase 6x′), NOT the
-  older parametric form. Full Toffoli minimality (Mukhopadhyay
-  Conjecture 4.8) is explicitly OUT of scope — verify no overclaim.
-- **Length exponent honesty.** Verify the word-length exponent is the
-  honest `log 5 / log(3/2) ≈ 3.97`, NOT `log 5 / log 2 ≈ 2.32`
-  (the latter would require an unproven quadratic contraction). Anchor:
-  `skLengthExponent_sud` (`GenericSUdSkLengthExponent.lean`).
-- **Cross-bridge to D4 (Fibonacci/topological anchor).** D4 retains
-  the Fibonacci-universality + categorical-foundations focus; D8 cites
-  D4 for the Fibonacci anchor and generalizes the universality
-  machinery. Verify no double-counting of the Fibonacci density /
-  quantitative-SK content between D4 §9.x and D8 §1–§2.
-- **Cross-bridge to D6 (FT-QC substrate).** D6 *consumes* D8's
-  quantitative SK as its universal-compilation primitive. Verify the
-  two cite each other cleanly without duplicating the SK substrate
-  content; the relationship D6 previously assigned to the Phase 6t
-  Fibonacci headline is now served, more generally, by D8.
-- **Public/private seam.** Verify the draft's scope statement keeps
-  runtime-compiler implementation, vendor-specific tuning, certificate
-  formats, and length-optimality engineering explicitly OUT of scope
-  (D8 is the verified-existence / universality / lower-bound theory).
-  The draft must not reference any private repository or commercial
-  product.
-- **No project-local axioms** across D8 contributions (Pipeline
-  Invariant #15); axiom-audit cross-check via `validate.py`. All
-  headlines kernel-pure `{propext, Classical.choice, Quot.sound}`.
+**Bridges:** D4 for the Fibonacci anchor, D6 for fault tolerance, D9 for the channel-distance conversion.
 
 ### D9. Kernel-Verified Quantum-Network and Device-Characterization Certification Substrate
 
-(NEW BUNDLE — authorized 2026-06-10 per Pipeline Invariant #14, commit
-`edc18ce3`; consolidates the Phase 6AA–6AL QI-analytics/network corpus
-plus the 6AM/6AN/6AP/6AQ envelope waves that had no bundle home.
-Defensive-publication posture: textbook/published math at full
-strength, honestly attributed.)
+**Where to look:** `lean/SKEFTHawking/QuantumNetwork/`, in particular `DiamondSDPDuality`,
+`DiamondNormAttainment`, `GeneralizedAmpDamp`, `SharpFannesAudenaert`, `Envelope`,
+`QuantumFDTFloor`, `AmplifierNoiseLimit`, `SecretKeyRate`, `NetworkCapacityStrongDuality` and
+`CoherenceFidelity`.
 
-**Sources:** Phases 6AA–6AL (QI-analytics + network corpus), 6AM
-W1–W4 + W6 (PhysLib adoption + quantum-FDT floor + sharp
-Fannes–Audenaert), 6AN W2–W4 (NetworkCapacity, ComposedGateFidelity,
-FDTNoiseFloor), 6AP W1/W2/W4 (expNeg_enclosure, KroneckerOpNorm,
-ErasureRateBound), 6AQ (ReadoutRelaxationBound,
-ThermalAssignmentFloor). All Lean-only / §3b-sourceless; seed material
-`papers/phase6AA_qnetwork_preprint/preprint_draft.md` (verified
-against current Lean state at lift time, 2026-06-10).
+**Examine:**
+- For each channel distance: exact or bracketed, for which channels, and in which normalisation of
+  the diamond norm. Convert the literature value before comparing.
+- For each device statement: which part is a theorem about a model, and which part identifies the
+  device with the model. The text must keep them apart.
+- For the amplifier noise bound: which theorem the text relies on, whether that theorem derives the
+  bound or takes it as a hypothesis, for which amplifiers, states and gains it holds, and whether
+  its units are consistent. Before judging either way, run the lookup in "Where the truth lives" on
+  the subject, not only on the theorem the draft names.
+- The regime hypothesis of each entropy inequality.
+- Which results come from PhysLib, and whether they are described as used or as re-derived.
+- For each asymptotic, optimality or converse statement, whether it is proved, cited or open.
+- Whether a numerical threshold is proved or quoted.
 
-**Anchors (load-bearing):**
-- **Diamond-norm program** — both Fuchs–van de Graaf bounds
-  (`one_sub_sqrtFidelity_le_traceDist`, `FidelityBounds.lean`;
-  `traceDist_le_sqrt_one_sub_sqrtFidelity_sq`,
-  `FidelityUpperBound.lean`); the two-sided Choi sandwich
-  `(1/2n)‖J₁−J₂‖₁ ≤ diamondDist ≤ n‖J₁−J₂‖_∞`
-  (`diamondDist_ge_maxEntangled` / `diamondDist_ge_choi_traceNorm` /
-  `diamondDist_le_choi_opNorm`); the full Watrous SDP duality
-  `diamondDist_eq_choiSDP` (`DiamondSDPDuality.lean`) with primal
-  attainment `exists_diamondDist_eq` and dual attainment
-  `exists_choiDualValue_eq`; exact named-channel distances
-  (`diamondDist_dephasing_eq` = γ, `diamondDist_depolarizing_eq` = p,
-  `diamondDist_pauliKraus_eq` = 1−p₀,
-  `diamondDist_errorBasisKraus_eq`, `diamondDist_spamBitFlip_eq` = q)
-  vs honest two-sided BRACKETS for the non-covariant channels
-  (`diamondDist_ampDamp_ge`/`diamondDist_ampDamp_le`,
-  `diamondDist_genAmpDamp_bracket`) — verify the draft never claims
-  exactness for amplitude damping or its thermal generalization.
-- **Sharp Audenaert** `quantum_fannes_audenaert_sharp`
-  (`SharpFannesAudenaert.lean`): sharp constant `log(d−1)`,
-  UNCONDITIONAL for density operators on the monotone regime
-  `T ≤ 1 − 1/d` — verify the regime hypothesis `hTV` is stated, and
-  that the "first machine-checked discharge" claim is hedged with "to
-  our knowledge" (per Phase 6AM W6 roadmap status).
-- **Entropy corpus** — Klein (`relativeEntropy_nonneg`,
-  `QuantumKlein.lean`), subadditivity
-  (`vonNeumannEntropy_subadditive`), concavity
-  (`vonNeumannEntropy_concave`), Gibbs variational
-  (`vonNeumannEntropy_le_cross`), unconditional Mirsky
-  (`mirsky_unconditional`); PhysLib ADOPTION (not re-derivation) for
-  sandwiched-Rényi DPI / SSA via the faithful bridge
-  (`toMState`/`toCPTPMap`/`krausMap_sandwichedRenyi_DPI`,
-  `PhyslibBridge.lean`) — verify the bridge is described as an
-  identification and the PhysLib citation (arXiv:2510.08672) is
-  present.
-- **Negativity/PPT ladder** — Werner thresholds
-  (`negativityBellDiag_werner`: N = (2F−1)/2 for F ≥ ½;
-  `ppt_werner_iff`: PPT ⟺ F ≤ ½, matching the BBPSSW/DEJMPS cutoff);
-  trace-norm multiplicativity `traceNorm_kronecker`; log-negativity
-  additivity `logNegativity_add`; n-copy regularized rate
-  `logNegB_ncopy` + `logNegB_ncopy_localKraus_le`.
-- **Network envelopes** — `swapChain_fidelity_envelope`
-  (`Envelope.lean`, [¼,1] for k-swap Werner chains; "to our knowledge
-  the first formally verified protocol-level fidelity bound for
-  quantum networks" — hedged claim, verify hedge survives);
-  decay-inclusive `decayInclusive_fidelity_envelope`; unconditional
-  Horodecki teleportation
-  `teleportAvgFidelity_horodecki_unconditional` ((2F+1)/3, the Haar
-  integral `haarPauliZSqAverage_eq` PROVEN not assumed); BB84
-  crossover `bb84_crossover_exists` (IVT root, the ≈11% decimal is
-  NEVER asserted in the formal layer — verify the draft keeps this);
-  DEJMPS non-monotonicity witness `dejmps_single_step_can_decrease`
-  (Macchiavello asymptotics cited, NOT formalized); PLOB/erasure
-  two-layer posture (`plobBound`, `erasureBound`,
-  `erasureBound_le_plobBound` — formula layer Lean-verified, channel
-  converse literature-cited); MFMC strong duality `maxFlow_eq_minCut`
-  (`NetworkCapacityStrongDuality.lean`) — built in-project, Mathlib
-  has no max-flow/min-cut at the pin (verify this absence claim is
-  scoped to the pin).
-- **Device envelopes** — `avgGateFidelity_eq`
-  (F_avg = (dF_e+1)/(d+1), constructive sphere-moment proof);
-  coherence ceiling `avgGateFidelity_coherenceChannel`
-  (½ + ⅙e^{−t/T₁} + ⅓e^{−t/(2T₁)−t/T₂}, exact about the MODEL
-  channel); RB-style two-sided certificate
-  `avgGateFidelity_diamondDist_two_sided`; oscillator mean energy
-  `qho_meanEnergy` ((ℏω/2)·coth(βℏω/2), DERIVED from the PhysLib
-  canonical ensemble) and the quantum noise floor `quantumJohnsonPSD`
-  (4σ⟨E⟩, DEFINED by the Callen–Welton relation — verify the draft
-  calls only the energy derived); 6AQ
-  readout envelopes `readoutDecayProb` (range/strict-mono/antitone/
-  endpoints/`readoutDecayProb_enclosure`) and `thermalExcitedPop`
-  (DERIVED via `twoState_excited_probability` from PhysLib twoState;
-  StrictAnti; temperature/frequency monotonicity; rational
-  enclosures); uniform-prior prefactor ½ floors
-  (`avgAssignmentError_relaxation_floor`,
-  `avgAssignmentError_thermal_floor`) and the max-capstone
-  `avgAssignmentError_combined_floor`.
-- **Rational-enclosure technique** — `expNeg_enclosure`
-  (1−r ≤ e^{−r} ≤ 1/(1+r), `NumericalBounds.lean`) + degree-5 Taylor
-  squeeze `expNeg046_tight` (0.631 ≤ e^{−0.46} ≤ 0.632) — verify the
-  numerical bracket endpoints against the Lean statements.
-- Primary sources: Watrous (Theory of Quantum Information, CUP 2018);
-  Fuchs–van de Graaf (IEEE TIT 45, 1216 (1999)); Audenaert
-  (J. Phys. A 40, 8127 (2007)); Fannes (CMP 31, 291 (1973)); Mirsky
-  (Q. J. Math. 11, 50 (1960)); PLOB (Nat. Commun. 8, 15043 (2017));
-  Bennett–Brassard 1984; Shor–Preskill (PRL 85, 441 (2000)); Deutsch
-  et al. DEJMPS (PRL 77, 2818 (1996)); BBPSSW (PRL 76, 722 (1996));
-  BDCZ (PRL 81, 5932 (1998)); Horodecki³ (PRA 60, 1888 (1999));
-  Vidal–Werner (PRA 65, 032314 (2002)); Bennett–DiVincenzo–Smolin
-  (PRL 78, 3217 (1997)); Ford–Fulkerson (Canad. J. Math. 8, 399
-  (1956)); Nielsen (Phys. Lett. A 303, 249 (2002)); Magesan et al.
-  (PRL 106, 180504 (2011)); Gambetta et al. (PRA 76, 012325 (2007));
-  Walter et al. (PRApplied 7, 054020 (2017)); Geerlings et al.
-  (PRL 110, 120501 (2013)); Jin et al. (PRL 114, 240501 (2015));
-  Callen–Welton (Phys. Rev. 83, 34 (1951)); Caves (PRD 26, 1817
-  (1982)); Meiburg–Lessa–Soldati PhysLib (arXiv:2510.08672). Each
-  must resolve to a primary-source cache file.
-
-**Stage-13 anchors specific to D9:**
-- **The two-layer posture is load-bearing throughout.** Every floor /
-  ceiling theorem must keep the formula layer (Lean-verified) and the
-  device/channel-identification layer (literature-cited, explicit
-  hypothesis) separate. Spot-verify the four canonical instances: the
-  coherence ceiling (model-channel exactness vs physical-gate bound),
-  `plobBound`/`erasureBound` (formula vs CV channel converse), the
-  readout floors (decay-flips-outcome model hypothesis `he1`), and
-  the RB certificate (fidelity-to-diamond conversion verified; RB
-  model identification cited). Any sentence that reads a model
-  theorem as an unconditional device fact is a BLOCKER.
-- **The Caves wall ships as a HYPOTHESIS, never an axiom.** The
-  amplifier added-noise bound A ≥ ℏω/2 (high gain) is the explicit hypothesis
-  `hcaves` of `fdt_noise_floor_amplifier` (`QuantumFDTFloor.lean`); the
-  bosonic CCR ladder algebra is absent from PhysLib/Mathlib at the
-  pin (documented wall, Phase 6AM/6AN roadmaps). Verify the draft
-  says hypothesis-not-axiom, and that the zero-project-local-axiom
-  claim is consistent with it.
-- **Diamond convention.** The corpus uses the HALVED diamond norm
-  (diamondDist = ½‖·‖_◇, [0,1]-valued). Verify every numerical
-  diamond claim (γ, p, 1−p₀, q, brackets) is stated in this
-  convention and no factor-of-2 drift exists against the cited
-  literature values.
-- **Formalization-first claims are hedged and enumerated.** Only
-  four such claims are authorized, all "to our knowledge": the
-  swap-chain protocol-level envelope, the sharp-Audenaert discharge,
-  the in-project MFMC (a library-gap claim, not new mathematics),
-  and the constructive sphere-moment derivation of the gate-fidelity
-  identity being import-free. Any additional "first" is a BLOCKER.
-- **Open items honestly excluded.** DEJMPS asymptotic basin
-  (Macchiavello, cited); Fortescue–Lo asymptotic optimality (open
-  conjecture, NOT claimed — verify `fortescueLoYield_tendsto_one` is
-  not over-read); exact non-covariant diamond distances (brackets
-  only); CV capacities (cited).
-- **Cross-bridge to D8 (compiled-gate certificate).** D8 owns
-  `diamondDist_cliffordTCompile_le` and the AKN conversion narrative;
-  D9 owns the channel/measurement-certification layer and cites D8
-  as sibling without restating its content. Verify no duplication of
-  the compiled-gate chain (`UnitaryDiamond`/`MatrixNormBridge`
-  content appears in D9 only as the consumed substrate note).
-- **Cross-bridge to D6 (logical layer).** The QEC suppression
-  theorems (`logicalErrorBound_antitone_distance`,
-  `logicalErrorBound_tendsto_zero`) are D9's interface to D6's
-  logical layer; verify D9 does not develop code/measurement/gauging
-  content.
-- **Cross-bridge to I3 (LDP foundations).** The FDT rare-event tail
-  (`fdt_rare_event_tail`, `fdt_gallavotti_cohen`) consumes I3's
-  large-deviation substrate; verify the citation direction.
-- **Disclosure Variant B** (register-derived 2026-06-10): no
-  ARISTOTLE_THEOREMS entry resolves to a QuantumNetwork module (S1)
-  and the draft names no Aristotle-proved theorem (S2, whole-word
-  sweep). Verify the standard Variant B block is the only
-  manuscript-level disclosure (docs/DISCLOSURE_TEXT.md).
-- **No project-local axioms** across D9 contributions (Pipeline
-  Invariant #15); the QuantumNetwork corpus additionally carries no
-  `native_decide`, no `sorry`, and no `maxHeartbeats` overrides
-  (verified by source sweep 2026-06-10). All theorems kernel-pure
-  `{propext, Classical.choice, Quot.sound}`.
-
----
+**Bridges:** D8 for compiled gates, D6 for the logical layer, I3 for large deviations, D12 for the readout envelopes.
 
 ### D10. Kernel-Verified Foundations of Computational Quantum Chemistry & Open-System Dynamics
 
-(NEW BUNDLE — created 2026-06-30, first content-lift; authorized 2026-06-29
-per Pipeline Invariant #14. Sourceless synthesis from Phases 6BA + 6BB + 6BC.)
+**Where to look:** `lean/SKEFTHawking/MolecularHamiltonian.lean`,
+`lean/SKEFTHawking/MolecularHamiltonianCore.lean`,
+`lean/SKEFTHawking/MolecularSobolevDomain.lean`,
+`lean/SKEFTHawking/MolecularElectronSpace.lean`, `lean/SKEFTHawking/MolecularGroundState.lean`,
+`lean/SKEFTHawking/MolecularExplicitBound.lean`,
+`lean/SKEFTHawking/HohenbergKohnUniqueness.lean`,
+`lean/SKEFTHawking/LevyLiebFunctional.lean`, `lean/SKEFTHawking/LindbladGenerator.lean`,
+`lean/SKEFTHawking/LindbladSemigroup.lean`, `lean/SKEFTHawking/LindbladCPSemigroup.lean`,
+`lean/SKEFTHawking/NEGFTransportCertificate.lean`; `papers/D10/prior_art_novelty.md` and
+`ATTRIBUTION.md`.
 
-**Sources:** Phase 6BA (NEGF transport), 6BB (DFT foundations), 6BC
-(Lindblad/GKSL open systems). All Lean-only; each phase adversarially
-reviewed 0 BLOCKER / 0 MAJOR. Novelty backing: `papers/D10/prior_art_novelty.md`.
+**Examine:**
+- Each self-adjointness sentence: which operator, on which domain and Hilbert space, and whether
+  the theorem is about the operator itself or about its closure.
+- Which theorems carry analytic or channel hypotheses today. Read the signatures, not an earlier
+  list of disclosed inputs.
+- The energy bound: which interactions and symmetries it uses or discards, the units, and whether
+  the energy is shown to be attained.
+- Each statement about a domain: equality of subspaces, or equivalence of norms as well.
+- The density-functional layer: whether any instance of its structures exists, and what that does
+  to a statement about a molecule.
+- Positivity: whether it is shown for the dissipator, the generator or the semigroup.
+- Results shared with or taken from other Lean libraries, against the attribution file and the
+  libraries themselves.
 
-**Anchors (load-bearing, must verify):**
-- **§3 NEGF transport** (6BA): `spectralFn_eq_gR_broadening_gA` (A = G^R Γ G^A),
-  `spectralFn_posSemidef`, `transmission_isReal`/`transmission_nonneg`,
-  `landauer_conductance_def`, `fermiWindow_integral_eq_one`,
-  `landauerConductance_const_transmission'`, and the certificate
-  `channelConductance_le_quantum` / `conductance_quantization` /
-  `conductance_quantization_falsifier` / `two_channel_no_three_quanta` /
-  `channelConductance_eq_landauer`. Lean: `lean/SKEFTHawking/{NEGFGreenFunction,
-  LandauerConductance,NEGFTransportCertificate}.lean`.
-- **§4 DFT foundations** (6BB): `molecularHamiltonian_essSelfAdjoint`,
-  `molecularPotentialOperator_isSymmetric`, `hohenberg_kohn_uniqueness`,
-  `hohenberg_kohn_density_injective`, `hohenberg_kohn_variational`,
-  `levyLieb_functional`, `levyLieb_eq_HK_on_vrep`. Lean: `MolecularHamiltonian,
-  HohenbergKohnUniqueness, HohenbergKohnVariational, LevyLiebFunctional`.
-- **§5 open systems** (6BC, namespace `SKEFTHawking.OpenSystems`):
-  `lindblad_generator_CP` (CP asserted for the DISSIPATOR, not the full
-  generator — verify the prose makes this distinction), `gksl_trace_preserving`,
-  `gksl_canonical_form`, `lindblad_semigroup`, `lindblad_propagator_zero`,
-  `traceDist_lindblad_monotone`, `dampedTwoLevel_generator_decay_rate`,
-  `dampedTwoLevel_population_solves_rate`, `dampedTwoLevel_decay_envelope`.
-  Lean: `LindbladGenerator, GKSLStructure, LindbladSemigroup, DampedTwoLevel`.
-
-**Stage-13 anchors specific to D10:**
-- **Novelty-claim honesty (HIGH priority).** Three "first in a proof assistant"
-  claims. Verify each carries its mandated carve-out (per
-  `prior_art_novelty.md`): (a) the Lindblad claim MUST explicitly state that
-  CPTP/channels/Choi already exist in Lean PhysLib / Coq CoqQ / Isabelle, and
-  the novelty is the GKSL *generator + semigroup + dissipator-CP*; (b) the
-  self-adjointness claim must be scoped to the *molecular many-body Coulomb*
-  Hamiltonian, not "first Kato–Rellich". A blanket "first" without the carve-out
-  is a Stage-13 finding.
-- **Disclosed-Prop integrity.** The 6BC `traceDist_lindblad_monotone` carries a
-  disclosed CPTP-realization hypothesis (`hreal` + `IsKrausChannel`); the 6BB
-  self-adjointness apex carries disclosed analytic inputs (kinetic ess-s.a.,
-  Hardy). Verify these are presented as disclosed tracked Props with discharge
-  plans, NOT as proven-unconditional or as axioms.
-- **No project-local axioms (Pipeline Invariant #15).** All D10 theorems must be
-  kernel-pure `{propext, Classical.choice, Quot.sound}` with zero project-local
-  axioms; cross-check via `validate.py` axiom audit + `#print axioms`.
-- **Citation verifiability.** Every ITP-ecosystem reference (CoqQ, the survey,
-  Lean Stein's Lemma, Isabelle Complex Bounded Operators) must resolve to a
-  real arXiv ID — verify against `bibliography.bib` + `prior_art_novelty.md`.
-
----
+**Bridges:** D9 for channels and trace distance.
 
 ### D11. Kernel-Verified Topological Band Theory & Metamaterial Substrate
 
-(NEW BUNDLE — created 2026-07-30, first content-lift; authorized 2026-06-29
-per Pipeline Invariant #14, 6ED admitted 2026-07-27. Sourceless synthesis
-from Phases 6CA + 6CB + 6CD + 6CE + 6ED.)
+**Where to look:** `lean/SKEFTHawking/TopologicalBand/`, in particular `FHSLatticeGauge`,
+`HaldaneContinuumChern` and `HaldaneChernComparison`; `lean/SKEFTHawking/GrapheneBand/`, in
+particular `HaldaneWitness`;
+`lean/SKEFTHawking/PhononicBandGap.lean`, `lean/SKEFTHawking/ExceptionalPoint.lean`,
+`lean/SKEFTHawking/EffectiveMediumBounds.lean`; `papers/D11/prior_art_novelty.md`.
 
-**Sources:** 6CA (FHS lattice Chern), 6CB (acoustic/phononic band gap),
-6CD (non-Hermitian exceptional points), 6CE (effective-medium
-homogenization), 6ED (graphene band structure). 22 Lean modules, all
-Lean-only. Novelty backing: `papers/D11/prior_art_novelty.md`.
+**Examine:**
+- For each Chern number: lattice sum, Berry-curvature integral or bundle invariant. Where the text
+  equates two of them, find the theorem that does so, and list its models, parameters and meshes.
+- The sign, from the definition, with the parameters and grid that belong to it.
+- What a failed or coarse-grid value shows. If the text gives a reason, check it on the sampled
+  data against the admissibility condition in the source paper. The Lean frames and that paper may
+  use "admissible" for different conditions, so say which one the sentence means.
+- Whether a restriction on grids comes from the invariant or from one formula for the frame.
+- Whether a classification or phase boundary is claimed from isolated grid values.
+- What the refutation theorems establish, and whether part of it is elementary linear algebra.
+- Each structural condition on frames and charts, disclosed where it is used.
+- Any bulk-boundary statement: find the theorem.
 
-**Anchors (load-bearing, must verify):**
-- **Lattice topology** (6CA): `latticeChern` (`: ℤ` *by construction*),
-  `sum_plaquetteArg_eq_two_pi_mul_latticeChern` (unconditional
-  integrality), `latticeChern_gaugeInvariant`, `blochLatticeChern_integrality`,
-  `blochLatticeChern_rephase`, `latticeChern_Uwit` (`= 1`),
-  `latticeChern_trivial` (`= 0`), `blochLatticeChern_eq_zero_of_narrow_D`,
-  `blochPauli_sq`, `blochPauli_gap_pos`. Lean:
-  `TopologicalBand/{PrincipalBranch,FiniteTorus,FHSLatticeGauge,FHSExamples,
-  BlochFrame,BlochFHS,ArgSectors,BlochFrameOfD}.lean` + `BlochBundle.lean`.
-- **Phononic** (6CB, ns `SKEFTHawking.Phononic`): `DiatomicChain`,
-  `acousticBloch_spectrum`, `acousticBloch_eigenvalue_iff` (spectral
-  completeness), `acousticBloch_charpoly_factor`, `phononic_band_gap_exists`,
-  `band_gap_falsifier`, `branchMinus_at_pi` (`= 1`), `branchPlus_at_pi`
-  (`= 2`), `band_gap_rational_enclosure`, `sqrt_two_enclosure`.
-- **Non-Hermitian** (6CD, ns `SKEFTHawking.NonHermitian`): `ptBloch`,
-  `exceptional_point_defective`, `ptBlochEP_nilpotent`,
-  `ptBlochEP_kernel_line`, `pt_symmetric_real_spectrum_iff` (**sharp
-  biconditional**), `ep_order_two`, `ep_proximity_enclosure`,
-  `ep_splitting_at_ep`.
-- **Effective medium** (6CE, ns `SKEFTHawking.Metamaterial`):
-  `maxwellGarnett`, `maxwellGarnett_clausius_mossotti`,
-  `maxwellGarnett_host_recovery`, `effectiveMedium_constituent_bounds`,
-  `effectiveMedium_hashinShtrikman_enclosure`, `voigtModulus`,
-  `reussModulus`, `voigt_sub_reuss_eq` (**exact** AM–HM gap),
-  `effectiveModuli_enclosure`.
-- **Graphene** (6ED, ns `SKEFTHawking.GrapheneBand`): `structureFactor`,
-  `IsHoneycombChart`, `isHoneycombChart_of_neighbours`,
-  `structureFactor_eq_zero_iff`, `diracK'_ne_recip_translate_diracK`,
-  `honeycomb_band_secular`, `norm_exp_mul_I_sub_one_sub_id_le`,
-  `structureFactor_linear_expansion_global`, `quadForm_of_chart`,
-  `dispersion_slope_eq_hbar_fermiVelocity`, `dispersion_linear_enclosure`,
-  `gapped_dirac_gap_eq`, **`haldaneFrame_latticeChern_eq_neg_one`**,
-  `haldaneFrame_latticeChern_gauge_independent`,
-  `haldane_trivial_phase_chern_zero`,
-  `haldane_massInversion_not_sufficient_at_N4`, `coneBerryPhase_pi`,
-  `coneWinding_two_pi`, `flatLoopBerryPhase_zero`, `det_fin_four`,
-  `bernal_chirality_two`, `bernal_spectrum_not_determine_model`,
-  `bernal_mexicanHat`, `bernal_fullGapSq_eq`, `bernal_halfGapSq_isLeast`.
-
-**Stage-13 anchors specific to D11:**
-- **Scope honesty on thread (i) — HIGHEST priority.** `PAPER_STRATEGY.md`
-  advertised Berry curvature and a *conditional* bulk–boundary
-  correspondence until 2026-07-30. **Neither exists.** Any D11 prose
-  claiming Berry curvature, a continuum Chern integral
-  `C = (1/2π)∫F`, or a bulk–boundary result — conditional or otherwise —
-  is a **BLOCKER**. The shipped invariant is a *finite-lattice* FHS
-  Chern number on `ZMod N₁ × ZMod N₂`; `FHSLatticeGauge.lean`'s own scope
-  note disclaims equality to any continuum first Chern class. Verify the
-  draft says so.
-- **Chern sign and regime.** The certified value is **`−1`**, not `+1`
-  (`latticeChern := −∑ plaquetteBranch`), at `t = t₂ = 1`, `φ = π/2`,
-  `m = 1`, on a `4×4` torus. Any prose quoting `+1`, omitting the
-  parameter point, or implying generality beyond that grid is a finding.
-- **The retracted classification claim.** `haldane_chern_iff_mass_inversion`
-  was **deleted** 2026-07-29 as both false (the `4×4` invariant flips at
-  `|m| ≈ 3.3177`, strictly inside the analytic window `|m| < 3√3 ≈ 5.1962`)
-  and contentless. **No statement may be phrased as "exactly where the
-  masses invert" at fixed `N`.** Verify `haldane_massInversion_not_sufficient_at_N4`
-  is what carries this, and that the draft does not resurrect the old claim.
-- **Two kernel no-gos must be represented, not elided.**
-  `honeycomb_phase_chart_gl2z_invariant` (GL₂(ℤ) chart invariance REFUTED
-  by `structureFactor_zero_set_not_shear_invariant`) and
-  `spectrum_determines_multiband_model` (REFUTED by
-  `bernal_spectrum_not_determine_model`). The second carries the bundle's
-  strongest methodological result — a determinant-level gate cannot
-  certify a model's identification; every multi-band Hamiltonian needs an
-  *eigenvector-level* invariant. Cross-check against `KERNEL_NOGO_REGISTRY`
-  in `src/core/constants.py`.
-- **Structural-hypothesis disclosure.** D11 carries **zero tracked-Prop
-  hypotheses**, but three structural conditions are load-bearing and must
-  be disclosed, not buried: `AdmissibleBandFrame.overlap_ne` (nonzero NN
-  overlap is an explicit field — a gap does *not* imply it), the north-pole
-  condition `0 < ‖d‖ + d₃` in `blochFrameOfD` (a real coordinate
-  singularity), and `IsHoneycombChart`. Also the **`3 ∣ N` grid no-go**
-  (grids with `3 ∣ N` are inadmissible — `N = 3, 6, 12, 24, …` all fail).
-- **Novelty carve-outs.** "First acoustic Bloch/Floquet in any proof
-  assistant" and "no prover has a kernel-checked honeycomb band structure
-  / Haldane Chern number" are **repo-sweep-based, not multi-prover-search
-  based**, dated 2026-06-29 / 2026-07-27. Given the sibling precedent
-  (Phase 6BD's novelty refuted by QBlue, arXiv:2509.18583) and 6EA's own
-  refuted sweep, every such claim must be knowledge-hedged and scoped to
-  the checks actually performed. An unhedged "first in any prover" is a
-  finding.
-- **Counting convention.** Source-level declaration counts and
-  `lean_deps.json` extracted counts differ (the latter include generated
-  equation lemmas). The draft must state which convention it uses and not
-  mix them. Roadmap-quoted counts are stale against the live extract.
-- **Do not conflate `ChernBridge`.** `SKEFTHawking/ChernBridge.lean` is a
-  Chebyshev *marker* from Phase 6w, explicitly **not** a Bloch-band Chern
-  number. Citing it as one is a finding.
-- **No project-local axioms (Invariant #15).** 0 axioms / 0 `sorry` /
-  0 `native_decide` / 0 `maxHeartbeats`. `by decide` *is* used (kernel
-  decidability on `Fin`/`ZMod`) — that is safe and distinct from
-  `native_decide`; verify the draft does not blur them.
-
----
+**Bridges:** D7, whose Chern quantity must be compared by definition; D1 and E2, for the line
+between band structure and hydrodynamics.
 
 ### D12. Kernel-Verified Detector & Readout Metrology — From Photon Statistics to Composite Fidelity Ceilings
 
-(NEW BUNDLE — created 2026-07-30, first content-lift; authorized 2026-07-27
-per Pipeline Invariant #14. Sourceless synthesis from Phases 6EA + 6EB +
-6EC + 6EE.)
+**Where to look:** `lean/SKEFTHawking/Detection/`, `lean/SKEFTHawking/Electrothermal/`,
+`lean/SKEFTHawking/Control/`; the bolometer sources the draft cites;
+`papers/D12/prior_art_novelty.md`.
 
-**Sources:** 6EA (Poisson/Gaussian discrimination floors, shot noise),
-6EB (ENBW/NEP/matched filter), 6EC (electrothermal detector physics),
-6EE (two-level control + composite readout ceilings). 13 Lean modules,
-all Lean-only. Novelty backing: `papers/D12/prior_art_novelty.md`.
+**Examine:**
+- **The noise source.** For each Johnson-noise factor, identify the resistor that makes the noise:
+  the detector itself or something in series. Derive the current response of that source from the
+  coupled circuit and heat equations, with the bias stated, then compare the theorem, its name and
+  the sentence. Carry the result through every floor and worked ratio that uses it.
+- Sign and magnitude of feedback: which statements need stability, and what is lost when only a
+  magnitude is used.
+- Spectral conventions: one- or two-sided, and incident or absorbed power.
+- Definitions that contain physics, such as a noise theorem or flatness of a spectrum built into a
+  predicate, and whether the text says so.
+- Whether an identity between spectral densities is a derivation or a resemblance.
+- Each worked example: whether it has signal, and whether the ceiling it illustrates binds.
+- Any rule of thumb the text argues against: who holds it, whether a source shows that, and under
+  which conditions it fails.
+- Which composite ceilings consume which floors, read from the dependency data.
 
-**Anchors (load-bearing, must verify):**
-- **Discrimination floors** (6EA, ns `SKEFTHawking.Detection`):
-  `IsCountRule`, `falseAlarm`, `missProb`, `thresholdRule`, `affinity`,
-  `affinity_le_binaryAffinity`, `avgError_ge_affinity_sq`,
-  `poissonBhattacharyya_hasSum`, `poissonBhattacharyya_eq`,
-  **`poisson_avgError_floor`**, `poisson_avgError_equalRates_eq_half`,
-  `poisson_darkBaseline_miss_floor`, `poisson_darkBaseline_miss_optimum`,
-  `isCountRule_thresholdRule`, `darkBaseline_zeroFalseAlarm_load_bearing`.
-- **The folklore refutation pair** (first-class deliverable):
-  **`folklore_miss_floor_false`** (false-strict against the realizable
-  unit-threshold counter), **`folklore_missFloor_beaten_148fold`**,
-  `folkloreGap_split`, **`folklore_avgFloor_unsound_of_bright`**
-  (exponentially fail-open as an average-error screen), `brightGap_5060`,
-  `folklore_avg_floor_unsound`, `folklore_avgFloor_unsound_factor1000`.
-- **Gaussian threshold** (6EA W2): `gaussianQ`, `thrErr0`, `thrErr1`,
-  **`avgError_ge_gaussianQ_sharp`**, `gaussianQ_two_le_add`,
-  `gaussianTail_chernoff`, `gaussianTail_mills`, `gaussianTail_birnbaum`,
-  `gaussianTail_ge_window`, `gaussianPDF_moment_Ioi`,
-  `gaussianQ_eq_measure`, `thrErr0_eq_measure`, `thrErr1_eq_measure`,
-  `midpoint_threshold_symmetric`, `gaussianQ_two_le_rational` (`≤ 1/37`),
-  `gaussianQ_two_ge_rational` (`≥ 1/125`).
-- **Shot noise / quantum seam** (6EA W3): `diagonalPSD`, `psdSqrt_diagonal`,
-  `diagonalState_sqrtFidelity_eq_affinity`, `declareSignalPOVM`,
-  `isBinaryPOVM_declareSignal`,
-  `povmAvgError_diagonal_eq_avgAssignmentError`,
-  **`poissonFloor_le_diagonalQuantumBound`**, `shotPSD`,
-  `shotPSD_eq_hawkingNoisePSD`, `poisson_thinning`,
-  `shotPSD_thinnedMean_same_eta`, `IsShotFilteredMoments`,
-  `shotFilteredVariance_boxcar_eq_mean`, `shotFilteredVariance_ramp_gt_mean`.
-- **Filtered floors** (6EB W1): `enbw`, `boxcar`, `IsWhiteFilteredVariance`,
-  **`enbw_mul_window_ge_half`**, **`enbw_eq_half_iff_boxcar`**,
-  `enbw_boxcar`, **`enbw_mul_window_isLeast`**, `enbw_oneSided_ne_twoSided`,
-  `enbw_const_mul`, `variance_eq_psd_mul_enbw`,
-  `johnsonNyquist_filteredVariance_floor`,
-  `enbw_dcGain_hypothesis_load_bearing`, `enbw_ramp_gt_half`.
-- **NEP algebra** (6EB W2): `nepOfPSD`, `nepOfOutput`, `snrChain`,
-  `IsResponsivityChain`, `IsUncorrelatedAt`, `nepOfPSD_sq`,
-  `sigma_eq_responsivity_nep_sqrt_enbw`, `shot_nep_formula`,
-  `nep_thermal_johnsonNyquist`, `shotLimited_iff_psd_lt`,
-  `nep_incident_absorbed_transfer`, `nep_quadrature_two`,
-  `quadrature_uncorrelated_hypothesis_load_bearing`,
-  `sigma_conventionMix_ne`, **`snrChain_le_window_ceiling`**,
-  `snrChain_window_ceiling_attained`.
-- **Matched filter** (6EB W3): `IsAdmissibleFilter`, `filteredSNR`,
-  `matchedBudget`, **`filteredSNR_le_matchedBudget`**,
-  **`matchedFilter_isGreatest`**, **`filteredSNR_eq_budget_iff`**,
-  `filteredSNR_neg_matched_eq_neg_budget`,
-  `unsigned_saturation_characterization_false`,
-  `power_unsigned_characterization_false`, `matchedBudget_antitone_psd`,
-  `matchedBudget_half_eq`, `error_floor_from_budget`,
-  `matched_filter_of_boxcar_saturates_enbw_floor`.
-- **Electrothermal** (6EC, ns `SKEFTHawking.Electrothermal`): `ETFModel`,
-  `loopGain`, `effectiveConductance`, `effectiveTimeConstant`, `alphaTCR`,
-  `SolvesHeatBalance`, `PerturbationsDecay`, `biasPower_linearization`,
-  `linearizedSlope_eq_neg_effectiveConductance`, `loopGain_eq_irwinHilton`,
-  `effectiveConductance_pos_iff`, `solution_unique`, **`etf_stable_iff`**,
-  `etf_diverges_of_loopGain_lt_neg_one`,
-  `etf_marginal_of_loopGain_eq_neg_one`, `effectiveTimeConstant_eq_div`,
-  `magnitudeOnly_criterion_unsound`, `absLoopGain_criterion_unsound`;
-  `responsivity_etf_correction`, `hasDerivAt_responsivityETF`,
-  `responsivity_opposite_sign_of_unstable`, `marginalWitness_correction_fails`,
-  `responsivity_magnitudeOnly_loses_stability_information`,
-  `thermalResponseAmplitude_eq_singlePole`;
-  `phononPSD`, `johnsonCurrentPSD`, `johnsonTransfer`,
-  `johnsonCurrentPSD_eq_johnsonNyquist`, `johnson_transfer_eq`,
-  **`johnsonNEP_eq_abs_one_sub_loopGain_mul_naive`**,
-  `johnsonNEPNaive_lt_johnsonNEP_iff`,
-  `johnsonNEP_naive_overstates_at_unit_loopGain`,
-  `johnsonNEP_correction_magnitude_loses_stability_information`,
-  **`bolometer_error_floor`**, `phonon_floor_of_psd_ge`,
-  **`phonon_only_error_floor`**, `phononLimited_iff_psd_lt`.
-- **Control + composite ceilings** (6EE, ns `SKEFTHawking.Control`):
-  `interactionPicture_ode`, `interactionHamiltonian_decomp`,
-  `bsAntiderivative`, `rwa_propagator_difference_bound_physical`,
-  `rwaGenerator_sq`, `rwaPropagator_ode`, `rwaPropagator_unique`,
-  `norm_rwaPropagator_quarter_turn`, `diagonal_drive_propagator_bound`;
-  `calibrated_duration_transverse`, `trace_blind_to_rotation_direction`,
-  `rwaAxisPhasor`, `envelope_phase_alignment`, `kramers_degeneracy`;
-  `assignmentFidelity`, `combined_floor_max`, `combined_floor_add`,
-  `combined_ceiling_gap_witness`, `relaxation_ceiling`,
-  `relaxation_thermal_ceiling`, `photon_budget_ceiling`,
-  `filtered_readout_ceiling`, `detector_chain_ceiling`,
-  `relaxation_photon_ceiling`, `avgAssignmentError_mono`.
-
-**Stage-13 anchors specific to D12:**
-- **Novelty framing — HIGHEST priority; the original claim was REFUTED.**
-  6EA's "no theorem prover has a kernel-checked … family" was falsified by
-  a live sweep (2026-07-28) *inside our own dependency tree*: Mathlib
-  already kernel-checks a sub-Gaussian Chernoff bound
-  (`ProbabilityTheory.HasSubgaussianMGF.measure_ge_le`) at our own pin —
-  our `gaussianTail_chernoff` is a **factor-2 sharpening, a refinement not
-  a first** — and PhysLib already kernel-checks quantum hypothesis testing
-  (`OptimalHypothesisRate`) and carries a Bhattacharyya TODO in
-  `Distance/Fidelity.lean`. Only the knowledge-hedged narrowed form is
-  permitted. An unhedged "first" is a **BLOCKER**.
-- **Two blocking pre-submission prior-art checks.** (1)
-  `RemyDegenne/testing-lower-bounds` — a Bayes-binary-risk ↔ divergence
-  lower bound there would be substantially our Le Cam floor; **highest
-  prior-art risk in the bundle**. (2) Isabelle/AFP `Error_Function` +
-  `Probability`, and Coq `infotheo` — **wholly unassessed**, which is a
-  gap in evidence, not a finding of absence. Verify the draft does not
-  assert absence in these ecosystems.
-- **Do not claim hypothesis-testing consumption.** Kernel no-go
-  `6ea-optimalhypothesisrate-quantum-seam` (verdict `dead`, type-level
-  impossible two ways). Zero `Detection.*` declarations reference
-  `OptimalHypothesisRate`; the single occurrence is a docstring
-  disclaiming it. Also: the POVM layer consumed is the **project's own**
-  D9-family `QuantumNetwork/HelstromDiscrimination.lean`, not PhysLib.
-- **Wave 1's consumption, stated precisely** (⚠️ **corrected 2026-07-30** —
-  this bullet previously said Wave-1 declarations have "**0** in-tree
-  references outside their own module," which is **false** and was itself an
-  over-generalization of a roadmap claim scoped to 6EB/6EC only):
-  - 6EB and 6EC reference **zero** Wave-1 declarations. That part is true.
-  - `poisson_avgError_floor` **is** consumed, by 6EE:
-    `Control.photon_budget_ceiling`
-    (`CompositeReadoutCeilings.lean:252`) and
-    `Control.photon_budget_floor_attributed` (`:310`) both call it directly.
-    Prose stating that `photon_budget_ceiling` consumes the Poisson layer is
-    therefore **correct**, and marking it a finding would be wrong.
-  - `poisson_darkBaseline_miss_floor` **does** still have zero references
-    outside its own module.
-  What remains a finding is any prose implying the Poisson layer is the
-  *series' most-consumed* floor — that specific claim was verified FALSE and
-  retracted. 6EA's standing failure mode is *narrative inflation around
-  correct mathematics*, and this bullet's own earlier wording was an instance
-  of the mirror-image error: deflation past the point of accuracy.
-- **Stale names that resolve to nothing** — any occurrence is a finding:
-  `folklore_missFloor_beaten_sixfold` (now `_148fold`; the factor-6
-  constant was an `expNeg_enclosure` artefact 25× below truth),
-  `johnsonNEP_naive_understates_by_one_sub_loopGain` and
-  `johnsonNEP_bare_understates_by_one_plus_loopGain`,
-  `shot_variance_eq_mean` (a *claim* defect — its content is refuted by
-  its own file's theorems), `matched_filter_snr_optimal`,
-  `avg_error_ge_of_z_le`, `nep_def`, `enbw_def`, `snr_composition`,
-  `drivenBalance_eq_effectiveConductance_form`, `phonon_nep_floor`,
-  `johnson_nep_via_responsivity`, `avgError_ge_half_gaussianQ`.
-- **The Johnson factor is `|1 − ℒ|`, not `|1 + ℒ|`.** A post-review
-  physics BLOCKER (2026-07-29) found Wave 3 had modelled Johnson noise as
-  pure *output* noise, omitting a first-order ETF effect from the very
-  wave whose subject is electrothermal feedback. The two ETF effects
-  partially cancel; an ETF-unaware budget at `ℒ = 3` is **2× low, not 4×**.
-  Verify every occurrence.
-- **`phonon_psd_eq_johnsonNyquist_scaled` is a resemblance, NOT a
-  citation.** Its own docstring says so; the `4·k_B·T²·G` prefactor is
-  **asserted, not cited**, and the identity constrains nothing (it holds
-  for any `4·a·b²·c`) and is unit-incoherent as provenance. The original
-  "cited, not asserted" claim was corrected 2026-07-29. Same class:
-  `shotPSD_eq_hawkingNoisePSD` pins only the leading numeral `2` and the
-  monomial degree — nothing about slot identity.
-- **Tracked-Prop disclosure (11 of them).** `IsWhiteFilteredVariance`
-  (Parseval + PSD flatness live *in the definition*, not in
-  `variance_eq_psd_mul_enbw`), `IsShotFilteredMoments` (**Campbell's
-  theorem itself lives in the definition**), `IsResponsivityChain`,
-  `IsUncorrelatedAt`, `IsAdmissibleFilter`, `SolvesHeatBalance`,
-  `PerturbationsDecay`, `SolvesDrivenBalance`, `SolvesSinusoidalBalance`,
-  `IsThermalFluctuationLimited`, `IsCountRule`. Each must be presented as
-  a disclosed modelling hypothesis. Note the withdrawn claim: *"an
-  abbreviation cannot make a hypothesis stronger"* —
-  `IsThermalFluctuationLimited` does not let a consumer "state physics
-  rather than spectral algebra."
-- **Degenerate-witness disclosure.** The 6EB and 6EC BITES witnesses fire
-  at `matchedBudget = 0` (a signal-free readout). Honest but degenerate;
-  no non-degenerate biting point is bracketed for those two ceilings.
-  Verify the draft discloses this rather than implying general bite.
-- **6EE close-out qualification.** The stricter operator bar (zero
-  BLOCKER *and* MAJOR *and* IMPORTANT) was **not** reached across six
-  rounds (`1/7/6 → 1/3/5 → 0/3/5 → 0/2/5 → 0/2/4 → 0/3/5`). What is solid
-  is the substrate (191/191 kernel-pure, zero project axioms). The
-  roadmap's remediation tables are a **review log, not verified claims** —
-  three rows misdescribed their own fixes. Do not cite them as evidence.
-- **Two counting conventions.** Source-authored vs `lean_deps.json`
-  extracted counts differ materially (e.g. `ETFModel` 50 vs 68). Roadmap
-  tables are stale against the live extract. State the convention; never mix.
-- **No project-local axioms (Invariant #15).** Verified across all 13
-  modules from `lean_deps.json` axiom closures — not spot checks —
-  `axiom_deps_project` empty and `axiom_deps_core` exactly
-  `{propext, Classical.choice, Quot.sound}` for every declaration.
-
----
-
-## Tier 2 — PRL splashes
+**Bridges:** D9 for readout envelopes and binary measurement, D1 for the noise spectral convention.
 
 ### L1. GW170817 / vestigial-graviton
 
-**Source:** paper25.
+**Where to look:** `lean/SKEFTHawking/GravitationalWaves.lean`,
+`lean/SKEFTHawking/InducedTensorSpeed.lean`, `lean/SKEFTHawking/InducedPhotonSpeed.lean`,
+`lean/SKEFTHawking/VestigialSusceptibility.lean`;
+`docs/references/L1_TENSOR_PHOTON_PROPAGATION_CONTRACT_2026-11-07.md`; the observational paper.
 
-**Anchors:**
-- LIGO Δc/c bound from Abbott 2017 GW170817 detection paper.
-- Vestigial-graviton dispersion forecast at the project's natural χ_vest
-  range.
-- GW170817 falsification factor ~7×10¹⁴ in the natural range.
+**Examine:**
+- Where the relation between propagation speed and the substrate parameter comes from. Unfold the
+  definition, and look for a derivation from the dynamics.
+- Where the parameter's range comes from. A factor built on an adopted range inherits that status,
+  however large it is.
+- Whether the mode constrained is the mode that was observed.
+- The observational bound at its source, with its sign convention and assumptions, and the window
+  recomputed from it.
+- Whether a cancellation is exact, leading order or dependent on the regulator.
+- Which constructions the conclusion covers, including this project's own.
 
-**Stage-13 BLOCKERs:**
-- The numerical Δc/c bound must match D3 §6 character-for-character
-  (cross-bundle consistency check via Wave 7.3).
-- Abbott 2017 detection paper bibitem must be cached and `doi_verified:
-  True` (Wave 1+2 infrastructure).
+**Bridges:** D3 and F for the same speed.
 
 ### L2. Three generations from modular invariance
 
-**Source:** paper10.
+**Where to look:** `lean/SKEFTHawking/WangBridge.lean`,
+`lean/SKEFTHawking/GenerationConstraint.lean`,
+`lean/SKEFTHawking/EvenUnimodularRanks.lean`, `lean/SKEFTHawking/A1Ext.lean`,
+`lean/SKEFTHawking/A1ExtSubstantive.lean`; the proposal the framing condition is taken from.
 
-**Anchors:**
-- Modular generation constraint `N_f ≡ 0 mod 3` derived from the
-  generation-anomaly discriminant.
-- The `24 | c₋` chain claim load-bearing in the discriminant
-  computation.
-- Ext computation over Steenrod subalgebra A(1) (first-formalization
-  claim must be spot-checked against Agda/Coq registries).
+**Examine:**
+- The D2 questions on fermion content, on bosonisation and on signature divisibility.
+- Which step is an adopted physical condition, and whether the abstract and title present the
+  conclusion as conditional on it.
+- Whether the central-charge arithmetic follows from the content the text names.
+- Whether the Ext computation enters the argument, or stands beside it.
 
-**Stage-13 BLOCKERs:**
-- L2 + D2 §2 must use the same Ext-computation chain.
-- "First Ext computation over Steenrod subalgebra A(1)" first-claim
-  verification per `qi-firstclaimverification`.
+**Bridges:** D2.
 
 ### L3. BCH four laws by regime
 
-**Source:** paper27 (already submission-ready as of 2026-04-27).
+**Where to look:** `lean/SKEFTHawking/BHThermodynamicsFourLaws.lean`,
+`lean/SKEFTHawking/EvaporationTurnoverNoGo.lean`,
+`lean/SKEFTHawking/EvaporationCutoffTerm.lean`; the acoustic black-hole source and the
+Schwarzschild source. Take readiness from `docs/BUNDLE_READINESS_HEATMAP.md`.
 
-**Anchors:**
-- BCH four laws by regime partition (`H_RegimePartition` Prop bundle
-  with M_c_form_consistent witness).
-- Balbinot 2005 acoustic primary anchor (a sonic hole in a Laval nozzle
-  at constant sound speed, NOT a Bose-Einstein condensate) (NOT the older
-  3He-A heating analogy — `feedback_deep_research_analog_conflation.md`
-  applies).
-- Hawking 1975 Schwarzschild contrast as the secondary anchor.
+**Examine:**
+- Where the sign of the temperature change enters on each side of the critical mass: in the
+  classifier, in a hypothesis or in a derivation.
+- What the evaporation law fixes on each side at the order used, and what the next order adds.
+  Apply the question on "not determined, or refuted" to every sentence about cooling, remnants or
+  extremality.
+- The acoustic source: which fluid and geometry it treats, and which direction of temperature
+  change it finds. Keep it apart from other analog systems.
+- Whether a profile in the text is derived or chosen.
 
-**Stage-13 BLOCKERs:**
-- L3 + D3 §8 must agree on the regime-partition definition.
-- Balbinot 2005 must be cached and primary; not 3He-A heating.
-
----
-
-## Tier 3 — Infrastructure
+**Bridges:** D3 and F for the same regimes.
 
 ### I1. Verification methodology with worked cases
 
-**Source:** paper15 (substantially expanded) + worked-case curated set.
+**Where to look:** `lean/SKEFTHawking/SKDoubling.lean`,
+`lean/SKEFTHawking/TetradGapEquation.lean`,
+`lean/SKEFTHawking/EWBaryogenesisChiralityWall.lean`, `lean/SKEFTHawking/GaugingStep.lean`;
+`docs/WAVE_EXECUTION_PIPELINE.md`; `docs/review_finding_supersessions.json`.
 
-**Anchors:**
-- FirstOrderKMS Aristotle counterexample case (Phase 1).
-- Gap-solution-bounded counterexample case (Phase 5d).
-- Chirality-wall axiom decomposition case (Phase 5h).
-- The 14-stage Wave Execution Pipeline.
-- The supersession ledger pattern + Pipeline Invariant #13 (Wave 6).
-
-**Stage-13 profile:** software/methodology paper style; each worked
-case must trace to a reproducible Aristotle run ID OR commit-pinned
-counterexample.
+**Examine:**
+- For each worked case: what was claimed first, what the counterexample or proof showed, and the
+  run or commit that shows it.
+- The physics of each worked case, not only the method. For the baryogenesis case, check each
+  condition the scenario needs against its source, and find which symmetry the anomaly concerns. Read whether
+  the theorem derives the conclusion or takes it into a definition.
+- Whether the pipeline described is the one in use.
 
 ### I2. Verified statistical estimators + lean-tensor-categories
 
-**Sources:** Phase 5c VerifiedJackknife; Phase 5o Wave 4
-lean-tensor-categories.
+**Where to look:** `lean/SKEFTHawking/VerifiedJackknife.lean`,
+`lean/SKEFTHawking/SU2kSMatrix.lean`, `lean/SKEFTHawking/FibonacciBraiding.lean`,
+`lean/SKEFTHawking/FibonacciMTC.lean`.
 
-**Anchors:**
-- VerifiedJackknife test suite cross-references.
-- lean-tensor-categories Mathlib upstream cycle (when a PR is in
-  review).
+**Examine:**
+- Whether each software claim traces to a passing test, and each formal claim to a statement.
+- Whether modular data is proved at every level or at listed levels.
+- The state of any upstream contribution, from the upstream repository.
 
-**Stage-13 profile:** software paper style; each function must trace
-to a passing test.
+### I3. Verified Stochastic Calculus for Mathlib4 — Stochastic Integral, Quadratic Variation, Itô's Lemma, and Large-Deviation Foundations
 
-### I3. Verified Stochastic Calculus for Mathlib4
+**Where to look:** `lean/SKEFTHawking/Itô/`, `lean/SKEFTHawking/LDP/`; the Mathlib source at the
+pin in `lean/lakefile.toml`.
 
-**Sources:** Phase 6o.ζ Lean module synthesis (no per-paper substrate;
-analogous to I2's lean-tensor-categories framing). See
-`temporary/working-docs/phase6n/i3_bundle_scoping.md` for the bundle
-scoping document.
+**Examine:**
+- For each named theorem of stochastic calculus: which integrands, processes and time sets it
+  covers, compared with the textbook theorem of that name.
+- Whether the rate-function predicate and the compatibility class are satisfied by the examples
+  the text has in mind.
+- Which results are Mathlib's, with authors checked at the source.
+- Claimed uses in other bundles, traced to a declaration that uses the class.
+- Claims of coordination with maintainers, traced to a public record.
 
-**Anchors:**
-
-1. **First-of-its-kind formalization claims.** Each "first
-   formalization in any proof assistant" claim (stochastic integral,
-   quadratic variation, Itô's lemma, Novikov, Cramér, Sanov, Varadhan)
-   must be supported by a literature search showing no prior
-   Lean/Coq/Isabelle/HOL Light/Mizar formalization exists.
-2. **Mathlib substrate consumed.** Claims about consuming Brownian
-   motion (Degenne–Ledvinka–Marion–Pfaffelhuber, "Formalization of
-   Brownian motion in Lean", arXiv:2511.20118, 2025), Doob martingales
-   (Ying-Degenne 2022), Markov kernels (Degenne, "Markov kernels in
-   Mathlib's probability library", arXiv:2510.04070, 2025;
-   primary-source verified Phase 7 absorption Session 5
-   2026-05-08 — supersedes carry-forward "Marion 2025"
-   misattribution), sub-Gaussian variables, must trace to the named
-   upstream Mathlib commits.
-3. **Reproducibility.** Each Lean module must build (no sorry, except
-   documented stubs registered in `SORRY_GAPS`); the Mathlib upstream
-   coordination memo's PR list must be live and cite-able.
-4. **`LDPCompatibleSKEFT` typeclass cross-bridge.** Claims about D3 /
-   D5 / E1 downstream consumers must trace to specific Lean theorems
-   in those modules that explicitly invoke the typeclass.
-5. **Mathlib upstream coordination integrity.** Claims about
-   coordination with Degenne et al. (Brownian motion authors:
-   Degenne, Ledvinka, Marion, Pfaffelhuber) or any Mathlib maintainer
-   must trace to actual Zulip / GitHub coordination artifacts (not
-   unilateral assertions).
-
-**Stage-13 profile:** software/methodology paper style (Tier 3 — same
-profile as I1 / I2). Each first-of-its-kind claim must trace to a
-reproducible Aristotle run ID OR commit-pinned counterexample where
-applicable.
-
----
-
-## Tier 4 — Experimental letters
+**Bridges:** D7 and D9.
 
 ### E1. Paris-LKB polariton letter
 
-**Source:** paper12 (companion content) + Phase 5u Wave 21 cover letter.
+**Where to look:** `lean/SKEFTHawking/PolaritonTier1.lean`; the team's published device values;
+`PARAMETER_PROVENANCE` in `src/core/provenance.py`.
 
-**Anchors:**
-- Polariton platform shot-count feasibility.
-- LKB-specific device parameters (per the experimental team's published
-  device specs).
+**Examine:**
+- Each device value at its table, figure or equation, with units and the sample it belongs to.
+- The feasibility estimate, recomputed from those values, with assumed inputs named.
 
-**Stage-13 profile:** lightweight letter review + device-parameter
-audit pass.
+**Bridges:** D1.
 
 ### E2. Dean-Kim-Lucas graphene letter
 
-**Source:** paper16_graphene_sk_eft (companion content).
+**Where to look:** `lean/SKEFTHawking/DiracFluidMetric.lean`,
+`lean/SKEFTHawking/DiracFluidWKB.lean`, `lean/SKEFTHawking/GrapheneHawking.lean`,
+`lean/SKEFTHawking/GrapheneNoiseFormula.lean`; the team's published device values.
 
-**Anchors:**
-- Graphene Dirac-fluid SK-EFT prediction.
-- Dean-Kim-Lucas device parameters.
+**Examine:**
+- Each device value, as for E1.
+- Which transport regime the prediction needs, and whether the device is in it.
 
-**Stage-13 profile:** lightweight letter review + device-parameter
-audit pass.
-
----
-
-## Cross-bundle anchor summary table
-
-| Cross-bridge | From | To | Anchor |
-|---|---|---|---|
-| GW170817 Δc/c | L1 | D3 §6 | Same numerical bound |
-| BCH four laws | L3 | D3 §8 | Same regime partition |
-| Modular generation | L2 | D2 §2 | Same Ext + 24 \| c₋ chain |
-| Drinfeld center | D2 §3 | D4 §4 | Same construction |
-| QEC ↔ horizon-MTC | D3 §9 | D4 §7 | Same cross-bridge |
-| CC channel | D3 §21 | D5 §7 | Same heat-kernel a_0 |
-| Polariton companion | D1 §6 | E1 | Same LKB device specs |
-| Graphene companion | D1 §7 | E2 | Same Dean-Kim-Lucas specs |
-| Readout envelopes ↓ physical floors | D9 | D12 | D12 **consumes** D9's relaxation/thermal readout-window envelopes (`readoutDecayProb`, `thermalExcitedPop`, `avgAssignmentError_rational_floor`) as cited floors; consumption-only, no re-proof. D9 must not claim the physical detection layer. |
-| Helstrom/POVM seam | D9 | D12 §quantum seam | Same `IsBinaryPOVM` / `quarter_sqrtFidelity_sq_le_povmAvgError` from `QuantumNetwork/HelstromDiscrimination.lean`. Project-side, **not** PhysLib. |
-| Johnson–Nyquist PSD | D1 (`GrapheneNoiseFormula`) | D12 §6EB, §6EC | Same `johnsonNyquistPSD`; the `4·k_B·T·σ_Q` prefactor is convention-pinned end-to-end through `johnsonNyquist_filteredVariance_floor`. |
-| Lattice Chern machinery | D11 §6CA | D11 §6ED | The Haldane witness *instantiates* the FHS adapter (`blochFrameOfD` → `linkOfFrame` → `latticeChern`); nothing at the adapter layer is rebuilt. Intra-bundle, must stay consistent on the sign convention (`C = −1`). |
-| Graphene band vs Dirac fluid | D11 §6ED | D1 / E2 | **Disjoint by design**: D11 is single-particle band structure (`GrapheneBand/`); D1/E2 are hydrodynamic/transport (`GrapheneHawking`, `GrapheneNoiseFormula`, `DiracFluidWKB`). A claim crossing this line is a finding. |
-| Chern marker vs Chern number | D7 (`ChernBridge`) | D11 | **Different objects.** `ChernBridge` is a categorical↔real-space Chebyshev *marker*; D11's is a Bloch-band lattice Chern *number*. Conflation is a finding. |
-
-The Wave 7.3 `validate.py --check bundle_consistency` walks each
-cluster in `cluster_bundle_index.json` (built by Wave 7.1
-`bundle_clusters.py`) and flags any `cross_bundle: true` cluster whose
-member sentences disagree on the cross-bridge's numerical content.
-
----
-
-*Document created 2026-04-29 (Phase 6i Wave 7.2). Companion to
-`PAPER_STRATEGY.md` and `PAPER_DRAFT_MAPPING.md`. Loaded by
-`skeft-qa:claims-reviewer` and `skeft-qa:figure-reviewer` when
-invoked with `bundle_target=<target>`.*
+**Bridges:** D1, and D11 for the line between hydrodynamics and band structure.

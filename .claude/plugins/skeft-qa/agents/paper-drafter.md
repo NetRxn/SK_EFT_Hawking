@@ -150,28 +150,16 @@ Before you cite any declaration as support:
 
 ## ⚠️ …but a "stronger" theorem can be weaker. UNFOLD THE CARRIER TYPES.
 
-**This is the trap that caught the lead on 2026-08-15, and it is worth more to you than the
-rule above.**
+**This matters more to you than the rule above.** While looking for stronger backing you may find a
+theorem whose statement reads as serious mathematics, whose axioms are `{propext, Classical.choice,
+Quot.sound}`, which is unconditional and which no paper cites. It can still be nearly empty: its
+types may be project posits, such as a one-field structure around a number, a field-less `Prop`
+class, or a quotient by a hand-written relation that already contains the answer. The theorem then
+proves something about the posit, under a name from the literature.
 
-Hunting for stronger backing, the lead found `sixteen_convergence_common_origin_substrate` and
-`sixteen_convergence_finite_discharge_substrate`. Their statements read as serious topology —
-the Kitaev class maps to the Pin⁺ bordism generator, its signature mod 16 is 1, it has exact
-order 16, `Nonempty (Ω₄^{Pin⁺} ≃+ ZMod 16)`. `lean_verify` returned `{propext,
-Classical.choice, Quot.sound}`: kernel-pure. Unconditional, instantiated at concrete terms.
-Cited by no paper. It looked like a large free upgrade.
-
-**It was not.** `Omega4PinPlusBordism` is `Quotient PinPlusBordism4Setoid`, where
-`PinPlusManifold4` is a **one-field structure `⟨signature : ℤ⟩`**, the setoid relation is
-`16 ∣ (M.signature − N.signature)`, `PinPlusStructure` is a **field-less `Prop` class**, and
-`pinPlusRP4 := ⟨1⟩` is a hand-chosen integer. So `Nonempty (Ω₄^{Pin⁺} ≃+ ZMod 16)` is
-`ZMod 16 ≃+ ZMod 16` wearing a physics name, and `addOrderOf [pinPlusRP4] = 16` is
-`addOrderOf (1 : ZMod 16) = 16`.
-
-It would have been **worse to cite than the enumeration it was meant to replace** — an
-enumeration is transparently an enumeration, while this reads like Kirby–Taylor 1990. The
-project already knew: `docs/SIXTEEN_CONVERGENCE_STATUS.md` records that the carrier is "a
-posited `ℤ/16ℤ` … **not** the smooth bordism group", and the defining module's own later
-section retires those forms as "posit-based".
+Citing it is **worse than citing the plain statement it was meant to replace**, which is at least
+open about what it says. The project often knows already: look for a `docs/*_STATUS.md` on the
+claim, and for a later section of the module that retires the form.
 
 **So the check has four levels, and passing three of them means nothing:**
 

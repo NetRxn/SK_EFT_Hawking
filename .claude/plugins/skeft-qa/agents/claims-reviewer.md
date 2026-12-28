@@ -79,17 +79,17 @@ mirrored by `scripts/sentence_state.py::_VALID_BUNDLE_TARGETS`. Read it; do not
 work from a list written into this prompt, which goes stale on every
 authorization), additionally read:
 
-8. `docs/PAPER_STRATEGY.md` — canonical bundle architecture
-9. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment
-10. `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle Stage-13 anchor list (load-bearing claims and citations the bundle's review must verify)
+8. `docs/PAPER_STRATEGY.md` — canonical bundle architecture. Scope only: its descriptions of results can be older than the proofs, so never review a sentence against them
+9. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment, under the same limit
+10. `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle review guide: what to examine, the mistakes that recur, and where the truth is recorded. It states no answers. Read each answer from the source it names, including the correction issues
 11. `papers/cluster_bundle_index.json` — cross-bundle cluster index built by `scripts/bundle_clusters.py`
 
-In bundle-aware mode, the reviewer walks every source paper assigned to the bundle (per `PAPER_DRAFT_MAPPING.md` §2 "Per-bundle source map") rather than a single paper. Each emitted sentence record acquires the schema fields `bundle_destination`, `bundle_section_hint`, and `lift_action` (see `scripts/sentence_state.py:_VALID_BUNDLE_TARGETS`, `_VALID_LIFT_ACTIONS`). For cross-bridge claims (e.g., L1's Δc/c ↔ D3 §6 — see the cross-bundle anchor summary table at the bottom of `claims-reviewer-bundle-prompts.md`), check cross-bundle consistency via `cluster_bundle_index.json` and emit any `cross_bundle: true` cluster mismatch as a `BundleConsistencyMismatch` finding.
+In bundle-aware mode, the reviewer walks every source paper assigned to the bundle (per `PAPER_DRAFT_MAPPING.md` §2 "Per-bundle source map") rather than a single paper. Each emitted sentence record acquires the schema fields `bundle_destination`, `bundle_section_hint`, and `lift_action` (see `scripts/sentence_state.py:_VALID_BUNDLE_TARGETS`, `_VALID_LIFT_ACTIONS`). For cross-bridge claims (e.g., L1's Δc/c ↔ D3 §6 — see the **Bridges** line of each bundle in `claims-reviewer-bundle-prompts.md`), check cross-bundle consistency via `cluster_bundle_index.json` and emit any `cross_bundle: true` cluster mismatch as a `BundleConsistencyMismatch` finding.
 
 Bundle-aware review profile per tier:
-- **Tier 0 (F):** review-paper style — verify cited published L*/D* claims against the citation cache.
+- **Tier 0 (F):** review-paper style — verify each claim taken from another bundle against that bundle's current text and the current theorem statement or source behind it.
 - **Tier 1 (the `D*` codes):** intra-bundle consistency across lifted sections + cross-bundle cross-bridge checks.
-- **Tier 2 (L1–L3):** stand-alone PRL depth; do not penalize absent broader scope; carry the bundle-specific anchor.
+- **Tier 2 (L1–L3):** stand-alone PRL depth; do not penalize absent broader scope; apply the bundle's section of the review guide.
 - **Tier 3 (the `I*` codes):** software/methodology review — each worked case must trace to a reproducible Aristotle run ID or commit-pinned counterexample.
 - **Tier 4 (E1, E2):** lightweight letter review + device-parameter audit pass against the experimental team's published device specs.
 
@@ -120,7 +120,7 @@ Do NOT walk:
 **Lazy sub-unit splitting — finer guidance.** If a sentence carries multiple claims whose verdicts would diverge, split into sub-units `id:_a` / `id:_b` with one record each. **Specific cases to split eagerly:**
 - **Long table captions mixing finding-classes** (e.g., a caption that has a label-drift Class SD finding AND distinct numeric claims). Split into one sub-unit per claim so each finding_class lands on the right anchor.
 - **Itemized list items where verdicts diverge across items** — each `\item` whose claim resolves differently from siblings becomes its own sub-unit. If all `\item`s share the same type AND same verdict, keep as one record (the item structure is presentational).
-- **Multi-clause numeric sentences** like "G_c = 8π²/(N_f Λ²) [numeric] is NLO-exact [formal-claim]" — split into `_a` (numeric) + `_b` (formal-claim).
+- **Multi-clause numeric sentences** like "X = <value> [numeric] holds to all orders [formal-claim]" — split into `_a` (numeric) + `_b` (formal-claim).
 
 **Cases NOT to split:** sub-clauses sharing same type AND same verdict; methodology prose with embedded but qualitatively-equivalent statements; transitions with embedded reference like "as shown in Eq. (3) above" (one TRANSITION record).
 
@@ -383,22 +383,11 @@ None of them asks *"is it the best we have?"* So a paper can be fully backed, fu
 and fully green while understating its own result — and the understatement is invisible
 precisely because every check passes.
 
-**Measured instance, 2026-08-15.** `wang_sixteen_convergence`, a *declared apex* whose
-docstring says it records the convergence of four independent sixteens, is
-`(∑_f components f = 16) ∧ ((16 : ZMod 16) = 0)`.
-
-⚠️ **And the obvious replacement is a trap — this is the half of the lesson that costs money.**
-The lead went looking for a stronger form and found
-`sixteen_convergence_common_origin_substrate`: the Kitaev class maps to the Pin⁺ bordism
-generator, signature mod 16 equal to 1, exact order 16, `Nonempty (Ω₄^{Pin⁺} ≃+ ZMod 16)`,
-kernel-pure, unconditional, uncited portfolio-wide. **Its carrier is a posit.**
-`Omega4PinPlusBordism` is a `Quotient` of a one-field structure `⟨signature : ℤ⟩` by
-`16 ∣ (difference)`, `PinPlusStructure` is a field-less `Prop`, and `pinPlusRP4 := ⟨1⟩`. The
-theorem is `ZMod 16 ≃+ ZMod 16` in costume, and citing it would be **worse** than citing the
-enumeration, which is at least transparent about being one.
-
-`docs/SIXTEEN_CONVERGENCE_STATUS.md` says so explicitly, and the defining module's own later
-section retires those forms as "posit-based". **Both documents existed before the mistake.**
+⚠️ **The obvious replacement can be a trap.** A nearby declaration may read as a much stronger
+result, be kernel-pure, unconditional and cited nowhere, and still say less, because the types it
+quantifies over are project posits. Citing it would be worse than citing the weak theorem, which
+is at least open about what it is. Steps 5 and 6 below exist for this case, and the project's own
+status document for a claim (`docs/*_STATUS.md`) often records it.
 
 **Procedure.**
 1. For each sentence whose chain-of-backing resolves to a Lean declaration, look for stronger
@@ -435,7 +424,7 @@ a paper; it never blocks one. Emit it so the lead can route a cheap upgrade.
 **Output.**
 ```json
 "finding_classes": ["SB"],
-"agent_notes": "SB: §4.2 cites wang_sixteen_convergence ((Σ components = 16) ∧ (16 : ZMod 16) = 0) for the common-origin claim. CommonOrigin.sixteen_convergence_common_origin_substrate proves the Kitaev-class → Pin⁺-generator map, signatureMod16 = 1, and exact order 16; kernel-pure, unconditional, uncited portfolio-wide. INFO — upgrade available, sentence not false."
+"agent_notes": "SB: §<n> cites <Module>.<weak> for <claim>. <Module>.<strong> implies it: <the statement, as read>. Project axioms: <list>. Carrier types unfolded to: <Mathlib or construction>. Not retired later in its module or in a status document. INFO — upgrade available, sentence not false."
 ```
 
 Maps to no gate. It is advisory by construction: a bundle is never held back for being

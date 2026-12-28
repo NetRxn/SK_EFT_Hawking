@@ -89,17 +89,12 @@ exist; the commit that renamed or superseded a theorem usually says why in its m
 
 ### ⚠️ The third direction, and the one that will fool you: STRONG IN APPEARANCE ONLY
 
-Measured 2026-08-15, and it caught the lead. `sixteen_convergence_common_origin_substrate`
-states that the Kitaev class maps to the Pin⁺ bordism generator, that its signature mod 16 is
-1, that it has exact order 16, and — in a sibling — `Nonempty (Ω₄^{Pin⁺} ≃+ ZMod 16)`. It is
-kernel-pure (`{propext, Classical.choice, Quot.sound}`), unconditional, and cited by no paper.
-Every check you would normally run says "genuine, uncited, upgrade available."
-
-**Its carrier is a posit.** `Omega4PinPlusBordism` is a `Quotient` of a one-field structure
-`⟨signature : ℤ⟩` by `16 ∣ (difference)`; `PinPlusStructure` is a field-less `Prop` class;
-`pinPlusRP4 := ⟨1⟩` is a chosen integer. The theorem is `ZMod 16 ≃+ ZMod 16` in costume, and
-citing it would have been **worse** than the enumeration it was meant to replace — an
-enumeration is transparently an enumeration; this reads like Kirby–Taylor 1990.
+A theorem can state something that reads as serious mathematics, be kernel-pure
+(`{propext, Classical.choice, Quot.sound}`), unconditional and cited by no paper, and still be
+nearly empty, because **its carrier is a posit**: a one-field wrapper around a number, a
+field-less `Prop` class, or a `Quotient` by a hand-written relation that already contains the
+answer. Every check you would normally run says "genuine, uncited, upgrade available." Citing it
+would be **worse** than citing an open enumeration.
 
 **So your check has four levels, and three of them passing means nothing:** the declaration
 exists; its *statement* carries content; its *axioms* are the standard three; and — the one
@@ -108,9 +103,8 @@ structure, quotient and class a statement mentions until you reach Mathlib or a 
 construction.
 
 Then read the defining module's **later sections** and any `docs/*_STATUS.md` for the claim.
-Here both already said so: the status document records the carrier as "a posited `ℤ/16ℤ` …
-**not** the smooth bordism group", and the module retires those forms as "posit-based" in its
-own §6. The information was on disk the whole time.
+Modules retire their own early forms further down the file, and a status document often states the
+limitation in plain words.
 
 **A theorem that is strong in appearance only is a BLOCKER-class finding when a paper cites
 it** — it manufactures unearned confidence in every reader who takes the name at face value.

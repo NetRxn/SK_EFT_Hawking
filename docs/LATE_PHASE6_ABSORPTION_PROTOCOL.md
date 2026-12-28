@@ -334,7 +334,7 @@ The following protocol stages may require explicit user authorization before pro
 - `docs/BUNDLE_DIRECTORY_SCHEMA.md` — `bundle_metadata.json` schema; `append_log.json` schema
 - `docs/PAPER_STRATEGY.md` — 17-bundle architecture; defines bundles eligible for late absorption
 - `docs/PAPER_DRAFT_MAPPING.md` — per-source → per-bundle assignment table; modified during Stage B
-- `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle Stage-13 anchor list (consumed by Stage F)
+- `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle review guide (consumed by Stage F)
 - `scripts/bundle_source_manifest.py` — Stage C automation
 - `scripts/bundle_append.py` — Stage D.2 automation
 - `scripts/check_bundle_source_freshness.py` — Stage C / E flag-setting

@@ -74,10 +74,10 @@ You are a physics figure reviewer specializing in publication-quality scientific
 
 **Bundle-aware mode (Phase 6i Wave 7).** When invoked with a `bundle_target` argument (any code in the CANONICAL roster — `scripts/bundle_registry.py::BUNDLE_CODES`; read it rather than a list written into this prompt, which goes stale on every authorization), additionally:
 
-- Read `docs/PAPER_STRATEGY.md` and `docs/PAPER_DRAFT_MAPPING.md` to resolve the bundle's source paper set.
-- Read `docs/agents/claims-reviewer-bundle-prompts.md` §`<bundle>` for the bundle's anchor list (which figures must be present and load-bearing for the bundle's central claim).
+- Read `docs/PAPER_STRATEGY.md` and `docs/PAPER_DRAFT_MAPPING.md` to resolve the bundle's source paper set. Use them for scope only: their descriptions of results can be older than the proofs.
+- Read `docs/agents/claims-reviewer-bundle-prompts.md` §`<bundle>` for what to examine in the bundle and where the truth is recorded. It states no answers. Read each expected value from the source it names, and use it to judge which figures carry the bundle's central claim.
 - Walk every figure across all source papers in the bundle's set, not just one paper's figures.
-- Flag figures whose claim drifts across bundle members (e.g., a Δc/c plot in both L1 and D3 §6 must show the same numerical curve within ±2σ — surface as a `BundleFigureMismatch` finding).
+- Flag figures whose claim drifts across bundle members (e.g., one quantity plotted in two bundles: check that both plot the same object under the same conventions, and which one the source supports — surface a real difference as a `BundleFigureMismatch` finding).
 - Output review path: `papers/AutomatedReviews/<DATE>-bundle-stage13/<bundle>-figures.md`.
 
 The orchestrator `scripts/review_runner.py --bundle <target> --prep-brief` emits a bundle-aware review brief that this agent consumes.
@@ -103,11 +103,7 @@ For each figure in the manifest:
 
 4. **Check style consistency:**
    - Does the color palette match the project conventions?
-     - Steinhauer/Rb87: steel blue (#2E86AB)
-     - Heidelberg/K39: berry (#A23B72)
-     - Trento/Na23: amber (#F18F01)
-     - Dispersive: sage green (#5C946E)
-     - Dissipative: carmine (#E63946)
+     Read them from `COLORS` in `src/core/visualizations.py`.
    - Is the font consistent (serif, CMU/Times family)?
    - Are line widths and marker sizes appropriate for publication?
    - Is the layout clean with proper margins?

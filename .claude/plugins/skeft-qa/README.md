@@ -25,7 +25,7 @@ notebook is finalized.
 | `paper-drafter` | **The drafting counterpart to the four reviewers, and the only agent that produces manuscript prose.** It RETURNS a section and the lead places it — a bundle is one monolithic draft, so parallel drafters must not write it; it holds no `Write`/`Edit`. Drafts ONE assigned bundle section at Stage 10 against a lead-authored brief, with `paper-authoring` loaded. Dispatch several in parallel over DISJOINT sections; the lead owns the outline, the argument's spine, and integration. Its governing rule: a section that cites must be written against the cited work read IN FULL for that portion — misrepresented prior art is the one class no layer beneath it can catch, since every layer checks a source resolves, never that the prose is faithful to it. |
 
 `adversarial-reviewer` and `claims-reviewer` accept a `bundle_target` argument for
-bundle-aware Stage-13 review (anchors in `docs/agents/claims-reviewer-bundle-prompts.md`).
+bundle-aware Stage-13 review (review guide: `docs/agents/claims-reviewer-bundle-prompts.md`).
 
 ## Harness agents (dispatched by the loop, not by you)
 

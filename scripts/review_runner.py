@@ -5,7 +5,7 @@ review_runner.py — Phase 6i Wave 7.2 bundle-aware review orchestrator
 
 Orchestrates a bundle-level Stage-13 review by walking the lifted
 source material (per `docs/PAPER_DRAFT_MAPPING.md` §2 + the per-bundle
-anchor list at `docs/agents/claims-reviewer-bundle-prompts.md`) and
+review guide at `docs/agents/claims-reviewer-bundle-prompts.md`) and
 producing a per-bundle review document at
 `papers/AutomatedReviews/<DATE>-bundle-stage13/<bundle>.md`.
 
@@ -15,18 +15,18 @@ which accept a `bundle_target` argument. This script is the thin
 orchestration layer that:
 
   1. Resolves a bundle's lifted source set from `PAPER_DRAFT_MAPPING.md`.
-  2. Looks up the bundle's anchor list from
+  2. Looks up the bundle's section of the review guide,
      `docs/agents/claims-reviewer-bundle-prompts.md`.
   3. Emits a per-bundle review-prep brief that the agent consumes.
   4. After the agent runs, validates the produced review document
-     against the bundle anchor list (anchor coverage check).
+     for its sources and bundle code.
 
 Usage
 -----
     uv run python scripts/review_runner.py --list-bundles
     uv run python scripts/review_runner.py --bundle L1 --prep-brief
     uv run python scripts/review_runner.py --bundle L1 --review-doc <path>
-                                              # validates anchor coverage
+                                              # checks sources are mentioned
 """
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def list_bundles() -> dict[str, dict]:
 
 def emit_prep_brief(bundle: str) -> str:
     """Emit a markdown review-prep brief for the given bundle: tier,
-    sources, anchor list pointer, scope guidance."""
+    sources, review-guide pointer, scope guidance."""
     if bundle not in _VALID_BUNDLE_TARGETS:
         raise ValueError(
             f"unknown bundle {bundle!r}; must be one of "
@@ -93,17 +93,17 @@ def emit_prep_brief(bundle: str) -> str:
 
     profile_per_tier = {
         0: ("Tier 0 — Flagship (review-paper style)",
-            "Independent reviewer-anchored against ARCHITECTURE_SCOPE.md, "
-            "RESEARCH_STATUS_OVERVIEW.md, and shipped Tier 1 bundle "
-            "published versions."),
+            "Independent review against the current statements and sources "
+            "that the review guide leads to, and "
+            "against the current text of the Tier 1 bundles it cites."),
         1: ("Tier 1 — Deep paper (bundle-level review)",
             "Intra-bundle consistency across lifted sections + "
             "cross-bundle consistency for cross-bridge claims + "
             "architectural-scope sidebar correctly slice-restricted."),
         2: ("Tier 2 — PRL splash (single-paper depth, stand-alone)",
             "Stand-alone review; reviewer does NOT penalize the absence "
-            "of broader-scope content. Carry the bundle-specific "
-            "Stage-13 anchor."),
+            "of broader-scope content. Apply the bundle's section of "
+            "the review guide."),
         3: ("Tier 3 — Infrastructure (software / methodology paper)",
             "Software-paper review pattern; reproducibility checks; "
             "each worked case traces to a reproducible Aristotle run ID "
@@ -129,19 +129,22 @@ def emit_prep_brief(bundle: str) -> str:
         lines.append(f"- `papers/{src}/paper_draft.tex`")
     lines.extend([
         "",
-        "**Anchor list:** see `docs/agents/claims-reviewer-bundle-prompts.md`"
+        "**Review guide:** see `docs/agents/claims-reviewer-bundle-prompts.md`"
         f" §`{bundle}`.",
         "",
         "**Required reads (in order):**",
         "1. `CLAUDE.md` — project conventions",
-        "2. `docs/PAPER_STRATEGY.md` — bundle architecture",
-        "3. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment",
+        "2. `docs/PAPER_STRATEGY.md` — bundle architecture. Scope only: its "
+        "descriptions of results can be older than the proofs",
+        "3. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment. "
+        "Scope only, as above",
         "4. `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle "
-        "anchor list",
+        "review guide: what to examine and where the truth is recorded. "
+        "It states no answers",
         "5. `docs/WAVE_EXECUTION_PIPELINE.md` Stage 13 — adversarial review",
         "",
-        "**Cross-bundle consistency:** for any anchor cited as a"
-        " cross-bridge in `claims-reviewer-bundle-prompts.md`, run"
+        "**Cross-bundle consistency:** for any bundle listed under"
+        " Bridges in `claims-reviewer-bundle-prompts.md`, run"
         " `validate.py --check bundle_consistency` (Wave 7.3) to confirm"
         " the cross-bridge claim agrees across bundle boundaries.",
         "",
@@ -152,9 +155,8 @@ def emit_prep_brief(bundle: str) -> str:
 
 
 def validate_review_doc(bundle: str, doc_path: Path) -> tuple[bool, list[str]]:
-    """Validate that a bundle review document exists and references all
-    of the bundle's anchor list items at least once. Returns (ok,
-    issues)."""
+    """Validate that a bundle review document exists and names every
+    source paper and the bundle code. Returns (ok, issues)."""
     if not doc_path.exists():
         return (False, [f"review document not found: {doc_path}"])
     text = doc_path.read_text()

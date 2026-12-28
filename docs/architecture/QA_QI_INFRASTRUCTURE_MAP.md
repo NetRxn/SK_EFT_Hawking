@@ -118,6 +118,17 @@ something checkable to land on.
 Sections are **disjoint per agent**. The lead owns the outline, the argument's spine, and
 integration — the properties no per-section agent can see.
 
+**Reviewer instructions say how to check. They never say what the answer is.** An agent file, or
+the per-bundle guide
+[`claims-reviewer-bundle-prompts.md`](../agents/claims-reviewer-bundle-prompts.md), names what to
+examine, the kinds of mistake that recur, and where the truth is recorded: the theorem statement
+with its hypotheses, the source at the page, the canonical formula, the correction issues. The
+reviewer reads those at review time. A result copied into an instruction becomes a second record
+that no proof updates, and after a correction the reviewer reports the corrected paper as wrong.
+`tests/test_reviewer_instructions.py` enforces the form of the per-bundle guide: no digits,
+mathematical relations or verdict words in a bundle section, every bundle present, and every path
+and Lean name resolving. A fact written in plain words passes it, so an editor still has to look.
+
 ⚠️ **`prose-reviewer` deliberately does not reach plane ④'s finding pipeline.** It runs earliest
 of the four — `BUNDLE_LIFT_PROCEDURE.md` §7.5, before Stage 9 — and returns a restructuring
 instruction rather than a finding list, so it mints no `ReviewFinding` node and gates nothing.

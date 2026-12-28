@@ -79,11 +79,9 @@ The paths below are written relative to those two roots; prepend the absolute pr
    with the weaker one, **the argument is in the wrong order**, and reordering it is exactly
    the kind of instruction this review exists to give.
 
-   ⚠️ **The converse costs more, so hold the bar in both directions.** On 2026-08-15 the lead
-   found what looked like a large free upgrade — a kernel-pure, unconditional, uncited theorem
-   about the Pin⁺ bordism group — and it turned out to be `ZMod 16 ≃+ ZMod 16` wearing a
-   physics name, because its carrier is a one-field `⟨signature : ℤ⟩` structure quotiented by
-   `16 ∣ difference`. A paper respined onto it would have looked *stronger* and been *less
+   ⚠️ **The converse costs more, so hold the bar in both directions.** What looks like a
+   free upgrade, a kernel-pure, unconditional and uncited theorem, can be nearly empty because the
+   type it is about is a project posit. A paper respined onto it would look *stronger* and be *less
    honest*. If a draft's caution matches a `docs/*_STATUS.md` or a module's own later
    retirement note, **that caution is the finding's absence, not its presence** — say so
    rather than instructing a restructure toward a result the project has already disowned.

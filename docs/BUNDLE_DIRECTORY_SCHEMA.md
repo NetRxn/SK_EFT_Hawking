@@ -293,7 +293,7 @@ Phase 7b sub-wave 7b.1.1: Lift paper17 SFDM cluster-merger content into D5 §2-�
 - `docs/LATE_PHASE6_ABSORPTION_PROTOCOL.md` — robustness protocol (Stages A-G)
 - `docs/PAPER_STRATEGY.md` — bundle architecture; §6 is the human-authoritative roster
 - `docs/PAPER_DRAFT_MAPPING.md` — per-source → per-bundle assignment table
-- `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle Stage-13 anchor list
+- `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle review guide
 - **`scripts/bundle_registry.py` — THE source of truth for bundle code + tier + title + target journal + subphase.** Authorizing a bundle means one row in `PAPER_STRATEGY.md` §6 and one `Bundle(...)` record here; every other module derives from it, and `validate.py --check bundle_registry_consistency` fails the suite if one re-hardcodes the roster or drifts from the strategy doc.
 - `scripts/sentence_state.py` — `_VALID_BUNDLE_TARGETS`, a back-compat alias re-exported from `bundle_registry` (it was the *nominal* source of truth until 2026-07-30, but six other modules kept their own copies)
 - Pipeline Invariant #14 (`WAVE_EXECUTION_PIPELINE.md`) — bundle assignment mandatory at Stage 1
