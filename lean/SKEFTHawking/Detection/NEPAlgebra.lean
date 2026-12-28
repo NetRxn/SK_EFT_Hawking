@@ -162,8 +162,9 @@ def IsResponsivityChain (Vout Vin : (ℝ → ℝ) → ℝ) (R : ℝ) : Prop :=
 hypothesis:** the total output variance is the *sum* of the member variances (all cross-terms
 vanish).
 
-This is the entire content of "independent sources add in quadrature", and it is a physical
-assumption about the sources — never derivable from the algebra. It is stated over a `Finset`
+This is the content of "independent sources add in quadrature", and it is a physical assumption about the
+sources. For sources given as random variables it follows from pairwise zero covariance
+(`isUncorrelatedAt_of_covariance_eq_zero`). It is stated over a `Finset`
 family and consumed by `nep_quadrature_add`; that it cannot be dropped is witnessed by
 `quadrature_uncorrelated_hypothesis_load_bearing`, where a fully-correlated pair has total PSD
 `4·S` against the quadrature rule's `2·S`. -/
