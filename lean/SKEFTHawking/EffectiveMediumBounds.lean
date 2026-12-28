@@ -40,7 +40,7 @@ which was the same misnomer one file away.)
 * `effectiveMedium_constituent_bounds` — `εₕ ≤ ε_eff ≤ εᵢ` for `0 < εₕ ≤ εᵢ`, `0 ≤ f ≤ 1`.
 * `effectiveMedium_constituent_bounds_strict` — `εₕ < ε_eff < εᵢ` for `εₕ < εᵢ`, `0 < f < 1`; the
   general statement that the non-strict bracket is attained only at the degenerate endpoints.
-* `effectiveMedium_hashinShtrikman_enclosure` — a concrete `norm_num`-backed rational value:
+* `maxwellGarnett_one_four_half_eq_two` — a concrete rational value:
   for `εₕ = 1, εᵢ = 4, f = 1/2`, `ε_eff = 2`; `effectiveMedium_worked_point_strict` instantiates the
   strict bracket there.
 
@@ -118,27 +118,13 @@ theorem effectiveMedium_constituent_bounds_strict (εh εi f : ℝ) (hh : 0 < ε
   ⟨maxwellGarnett_gt_host εh εi f hh ho hf0 (le_of_lt hf1),
    maxwellGarnett_lt_inclusion εh εi f hh ho (le_of_lt hf0) hf1⟩
 
-/-- **Certified rational enclosure (Phase 6CE W2).** A concrete composite (`εₕ = 1`, `εᵢ = 4`,
-half-filled `f = 1/2`) has effective permittivity exactly `ε_eff = 2`. All values rational;
-`norm_num`-checkable, no floating point.
+/-- **Worked value.** The Maxwell–Garnett formula at `εₕ = 1`, `εᵢ = 4`, `f = 1/2` equals `2`.
 
-Reduced to the value alone on 2026-07-31 (D11 Stage-13 round-7 finding 3.2, first raised in round 3).
-Two earlier versions bundled order facts alongside the value: originally `1 ≤ ε_eff ≤ 4`, then
-`1 < ε_eff < 4`. Neither is an instance of `effectiveMedium_constituent_bounds`, but **both are
-derivable from the value by `norm_num`** — which is what made them redundant, so the round-6 attempt
-fixed the wrong entailment. The non-derivable content is the *general* strict statement, which now
-lives in `effectiveMedium_constituent_bounds_strict`; the interiority of this point is an instance of
-it (`effectiveMedium_worked_point_strict`) rather than a restatement of `= 2`.
-
-⚠️ **The NAME is a misnomer and this docstring must say so** (D11 Stage-13 rounds 12–14, finding
-5.2, raised three times). Nothing here is a Hashin–Shtrikman result: this is one evaluated value of
-the Maxwell–Garnett mixing rule. The module header retracts the naming at length, but a reader who
-arrives by jump-to-definition or hover sees only this docstring, and every previous remediation
-corrected the header, the paper, the roadmap or `formulas.py` while leaving the docstring on the
-declaration that carries the wrong name. The name is retained solely because downstream artifacts
-cite it; it is not evidence of what is proved. See `EffectiveMediumBounds.lean`'s header for the
-Wiener and Hashin–Shtrikman families, neither of which is formalized in this development. -/
-theorem effectiveMedium_hashinShtrikman_enclosure :
+This evaluates the mixing formula at one point. It is not a bound, and in particular not a
+Hashin–Shtrikman or Wiener bound; neither family is formalized in this development. That the value
+lies strictly between the constituents is `effectiveMedium_worked_point_strict`, an instance of
+`effectiveMedium_constituent_bounds_strict`. -/
+theorem maxwellGarnett_one_four_half_eq_two :
     maxwellGarnett 1 4 (1 / 2) = 2 := by
   unfold maxwellGarnett; norm_num
 
