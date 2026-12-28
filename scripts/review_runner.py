@@ -93,9 +93,9 @@ def emit_prep_brief(bundle: str) -> str:
 
     profile_per_tier = {
         0: ("Tier 0 — Flagship (review-paper style)",
-            "Independent reviewer-anchored against ARCHITECTURE_SCOPE.md, "
-            "RESEARCH_STATUS_OVERVIEW.md, and shipped Tier 1 bundle "
-            "published versions."),
+            "Independent review against the current statements and sources "
+            "that the bundle's section of the review guide names, and "
+            "against the current text of the Tier 1 bundles it cites."),
         1: ("Tier 1 — Deep paper (bundle-level review)",
             "Intra-bundle consistency across lifted sections + "
             "cross-bundle consistency for cross-bridge claims + "
@@ -136,7 +136,8 @@ def emit_prep_brief(bundle: str) -> str:
         "1. `CLAUDE.md` — project conventions",
         "2. `docs/PAPER_STRATEGY.md` — bundle architecture. Scope only: its "
         "descriptions of results can be older than the proofs",
-        "3. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment",
+        "3. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment. "
+        "Scope only, as above",
         "4. `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle "
         "review guide: what to examine and where the truth is recorded. "
         "It states no answers",

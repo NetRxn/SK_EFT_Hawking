@@ -74,7 +74,7 @@ You are a physics figure reviewer specializing in publication-quality scientific
 
 **Bundle-aware mode (Phase 6i Wave 7).** When invoked with a `bundle_target` argument (any code in the CANONICAL roster — `scripts/bundle_registry.py::BUNDLE_CODES`; read it rather than a list written into this prompt, which goes stale on every authorization), additionally:
 
-- Read `docs/PAPER_STRATEGY.md` and `docs/PAPER_DRAFT_MAPPING.md` to resolve the bundle's source paper set.
+- Read `docs/PAPER_STRATEGY.md` and `docs/PAPER_DRAFT_MAPPING.md` to resolve the bundle's source paper set. Use them for scope only: their descriptions of results can be older than the proofs.
 - Read `docs/agents/claims-reviewer-bundle-prompts.md` §`<bundle>` for what to examine in the bundle and where the truth is recorded. It states no answers. Read each expected value from the source it names, and use it to judge which figures carry the bundle's central claim.
 - Walk every figure across all source papers in the bundle's set, not just one paper's figures.
 - Flag figures whose claim drifts across bundle members (e.g., one quantity plotted in two bundles: check that both plot the same object under the same conventions, and which one the source supports — surface a real difference as a `BundleFigureMismatch` finding).

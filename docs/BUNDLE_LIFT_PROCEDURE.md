@@ -383,7 +383,7 @@ off the author's rules would pass anything the author produced.
 **Auto-pickup:** `scripts/build_graph.extract_review_finding_nodes` → `ReviewFinding` graph nodes with `FLAGS` edges to bundle. `BLOCKER` findings flip the affected `ReadinessGate` to `blocked`.
 
 **Per-bundle profile (`docs/agents/claims-reviewer-bundle-prompts.md`):**
-- Tier 0 (F): review-paper style — verify cited published L*/D* claims against citation cache.
+- Tier 0 (F): review-paper style — verify each claim taken from another bundle against that bundle's current text and the current theorem statement or source behind it.
 - Tier 1 (D1–D5): intra-bundle consistency across lifted sections + cross-bundle cross-bridge checks.
 - Tier 2 (L1–L3): stand-alone PRL depth; apply the bundle's section of the review guide.
 - Tier 3 (I1, I2): software/methodology review — each worked case must trace to a reproducible Aristotle run ID or commit-pinned counterexample.

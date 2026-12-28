@@ -87,7 +87,7 @@ authorization), additionally read:
 In bundle-aware mode, the reviewer walks every source paper assigned to the bundle (per `PAPER_DRAFT_MAPPING.md` §2 "Per-bundle source map") rather than a single paper. Each emitted sentence record acquires the schema fields `bundle_destination`, `bundle_section_hint`, and `lift_action` (see `scripts/sentence_state.py:_VALID_BUNDLE_TARGETS`, `_VALID_LIFT_ACTIONS`). For cross-bridge claims (e.g., L1's Δc/c ↔ D3 §6 — see the **Bridges** line of each bundle in `claims-reviewer-bundle-prompts.md`), check cross-bundle consistency via `cluster_bundle_index.json` and emit any `cross_bundle: true` cluster mismatch as a `BundleConsistencyMismatch` finding.
 
 Bundle-aware review profile per tier:
-- **Tier 0 (F):** review-paper style — verify cited published L*/D* claims against the citation cache.
+- **Tier 0 (F):** review-paper style — verify each claim taken from another bundle against that bundle's current text and the current theorem statement or source behind it.
 - **Tier 1 (the `D*` codes):** intra-bundle consistency across lifted sections + cross-bundle cross-bridge checks.
 - **Tier 2 (L1–L3):** stand-alone PRL depth; do not penalize absent broader scope; apply the bundle's section of the review guide.
 - **Tier 3 (the `I*` codes):** software/methodology review — each worked case must trace to a reproducible Aristotle run ID or commit-pinned counterexample.

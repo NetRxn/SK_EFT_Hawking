@@ -207,8 +207,8 @@ spectral convention.
   sentence names it. Rework the condition for the other content.
 - Whether each condition is imposed on a fermionic theory or on a bosonised one, and whether the
   text compares two conditions on the same footing. Recompute any combined minimum.
-- For signature divisibility: which factor is proved, for which class of forms, and which factor
-  is cited or assumed.
+- For signature divisibility: for each factor, whether it is proved, cited or assumed, and for
+  which class of forms or manifolds.
 - Whether the bordism and Ext steps are computed, cited or posited. Unfold the carrier types, and
   confirm that the Ext computation belongs to the group the text uses it for.
 - Whether the gapped-interface hypothesis has physical content as stated. Try to prove it.
@@ -311,6 +311,8 @@ tensor-network source papers.
 
 **Examine:**
 - Whether the headline equivalence says something in each direction, or unfolds a definition.
+- Whether the generality claimed is visible in the theorem's type parameters, or the statement
+  fixes a particular case.
 - What "converges" means in each theorem: which graphs, which potentials, how many sweeps, and
   whether the limit is the exact marginal.
 - Whether the loop screen detects failure of convergence or only the presence of certain loops.
@@ -506,8 +508,8 @@ Schwarzschild source. Take readiness from `docs/BUNDLE_READINESS_HEATMAP.md`.
 **Examine:**
 - For each worked case: what was claimed first, what the counterexample or proof showed, and the
   run or commit that shows it.
-- The physics of each worked case, not only the method. For the baryogenesis case, find which
-  condition fails in the standard scenario and which symmetry the anomaly concerns. Read whether
+- The physics of each worked case, not only the method. For the baryogenesis case, check each
+  condition the scenario needs against its source, and find which symmetry the anomaly concerns. Read whether
   the theorem derives the conclusion or takes it into a definition.
 - Whether the pipeline described is the one in use.
 
