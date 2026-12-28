@@ -26,9 +26,9 @@ Nothing else belongs here.
 | `src/bbn/__init__.py` | Phase 6b Wave 1 — BBN unified constraint framework. |
 | `src/bbn/abundances.py` | BBN observational constants — Phase 6b Wave 1. |
 | `src/bbn/candidate_checker.py` | Per-DM-candidate BBN-conformance evaluator — Phase 6b Wave 1. |
-| `src/bh_entropy/__init__.py` | Phase 6a Wave 3: Bekenstein-Hawking entropy from MTC state counting. |
-| `src/bh_entropy/entropy_coefficient.py` | Entropy coefficient + log-correction numerical evaluation. |
-| `src/bh_entropy/horizon_spectrum.py` | Horizon spectrum + falsifier-instance status reports. |
+| `src/bh_entropy/__init__.py` | Horizon entropy from state counting in modular categories. |
+| `src/bh_entropy/entropy_coefficient.py` | Leading coefficient and logarithm of the horizon entropy. |
+| `src/bh_entropy/horizon_spectrum.py` | Modular categories as candidates for the horizon. |
 | `src/bh_entropy/mtc_state_counting.py` | MTC state counting at the horizon — Verlinde-formula numerics. |
 | `src/bh_thermodynamics/__init__.py` | Phase 6a Wave 5 — BH thermodynamics four laws + regime partition. |
 | `src/bh_thermodynamics/acoustic_evolution.py` | Chosen exponential cooling and Schwarzschild temperature profiles. |

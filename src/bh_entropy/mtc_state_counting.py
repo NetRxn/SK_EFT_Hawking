@@ -11,6 +11,8 @@ Source: Verlinde, Nucl. Phys. B 300, 360 (1988); Kaul SIGMA 8, 005 (2012),
 
 from __future__ import annotations
 
+from itertools import permutations
+
 import numpy as np
 
 from src.core.constants import BH_ENTROPY_PARAMS
@@ -89,6 +91,102 @@ def verlinde_dim_at_horizon(k: int, p: int, labels) -> float:
     """
     S = su2k_S_matrix(k)
     return float(verlinde_dim_horizon(p, S, list(labels), vacuum_index=0))
+
+
+def fibonacci_S_matrix() -> np.ndarray:
+    """S-matrix of the Fibonacci category, order {1, tau}."""
+    phi = (1.0 + np.sqrt(5.0)) / 2.0
+    return np.array([[1.0, phi], [phi, -1.0]]) / np.sqrt(2.0 + phi)
+
+
+def toric_code_S_matrix() -> np.ndarray:
+    """S-matrix of the toric code, order {1, e, m, em}."""
+    return np.array([[1, 1, 1, 1], [1, 1, -1, -1], [1, -1, 1, -1], [1, -1, -1, 1]]) / 2.0
+
+
+def ds3_S_matrix() -> np.ndarray:
+    """S-matrix of the Drinfeld double of S_3, computed from the group.
+
+    The objects are pairs of a conjugacy class with representative a and an
+    irreducible character of the centralizer Z(a), and
+
+        S = 1/(|Z(a)| |Z(b)|) sum_g conj(chi(g b g^-1)) conj(psi(g^-1 a g)),
+
+    where g runs over the elements for which a commutes with g b g^-1. The order
+    of the objects gives the dimensions (1, 1, 2, 3, 3, 2, 2, 2).
+    """
+    group = list(permutations(range(3)))
+    e, swap, cycle = (0, 1, 2), (1, 0, 2), (1, 2, 0)
+
+    def mul(g, h):
+        return tuple(g[h[i]] for i in range(3))
+
+    def inv(g):
+        return tuple(g.index(i) for i in range(3))
+
+    def fixed(g):
+        return sum(g[i] == i for i in range(3))
+
+    sign = {g: (1 if fixed(g) != 1 else -1) for g in group}
+    power = {e: 0, cycle: 1, mul(cycle, cycle): 2}
+    omega = np.exp(2j * np.pi / 3.0)
+    objects = [
+        (e, lambda g: 1),
+        (e, lambda g: sign[g]),
+        (e, lambda g: fixed(g) - 1),
+        (swap, lambda g: 1),
+        (swap, lambda g: 1 if g == e else -1),
+        (cycle, lambda g: 1),
+        (cycle, lambda g: omega ** power[g]),
+        (cycle, lambda g: omega ** (2 * power[g])),
+    ]
+
+    def centralizer_order(a):
+        return sum(mul(a, g) == mul(g, a) for g in group)
+
+    S = np.zeros((8, 8), dtype=complex)
+    for i, (a, chi) in enumerate(objects):
+        for j, (b, psi) in enumerate(objects):
+            for g in group:
+                moved = mul(mul(g, b), inv(g))
+                if mul(a, moved) == mul(moved, a):
+                    S[i, j] += np.conj(chi(moved)) * np.conj(psi(mul(mul(inv(g), a), g)))
+            S[i, j] /= centralizer_order(a) * centralizer_order(b)
+    return S.real
+
+
+def log_count_minus_leading(S: np.ndarray, label: int, p: int) -> float:
+    """ln N - p ln d for p punctures with the same label on the sphere.
+
+    N = sum_c S_0c^2 (S_ac / S_0c)^p is the Verlinde count and d = S_a0 / S_00.
+    The powers are taken relative to d, so p can be large.
+
+    Parameters
+    ----------
+    S : np.ndarray
+        Real S-matrix with the unit object first.
+    label : int
+        Index of the object at every puncture.
+    p : int
+        Number of punctures. The count has to be nonzero.
+
+    Returns
+    -------
+    float
+        The part of ln N that is not linear in p.
+    """
+    ratio = (S[label] / S[0]) / (S[label, 0] / S[0, 0])
+    return float(np.log(np.sum(S[0] ** 2 * ratio ** p)))
+
+
+def su2_log_count_minus_leading(k: int, p: int) -> float:
+    """ln N - p ln d for p spin-1/2 punctures at level k, with d = 2 cos(pi/(k+2)) and p even.
+
+    Lean: HorizonLevelGrowth.spinHalfCount_eq
+    """
+    theta = np.arange(1, k + 2) * np.pi / (k + 2)
+    ratio = np.cos(theta) / np.cos(theta[0])
+    return float(np.log(np.sum(2.0 / (k + 2) * np.sin(theta) ** 2 * ratio ** p)))
 
 
 def mtc_global_dim_squared(mtc_name: str) -> float:

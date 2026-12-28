@@ -1317,40 +1317,31 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_entropy_coefficient_vs_spectrum",
         function="fig_entropy_coefficient_vs_spectrum",
         caption=(
-            "Phase 6a Wave 3 — Bekenstein-Hawking leading-coefficient κ_leading(γ) "
-            "as a function of the Immirzi tuning γ. The 1/4 prefactor in S = A/(4G_N) "
-            "is structurally a TUNING (not a derivation): distinct counting "
-            "prescriptions produce distinct γ values that 'tune' to 1/4 under their "
-            "own normalizations. Domagala-Lewandowski γ ≈ 0.2375 (gr-qc/0407051) "
-            "and Meissner γ ≈ 0.2739 (gr-qc/0407052) are both shown. The MTC zoo "
-            "in the right panel records log d_max for Fibonacci, Ising, D(S₃), "
-            "and toric code (the abelian falsifier with log d_max = 0 ⇒ F2 fail). "
-            "Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi field; "
-            "BHEntropyMicroscopic.kaul_majumdar_log_coefficient."
+            "Entropy per A/G against the Immirzi parameter for two counts of the states of a "
+            "puncture. With two states per puncture (Domagala and Lewandowski, gr-qc/0407051; "
+            "Meissner, gr-qc/0407052) the coefficient is 1/4 at 0.2375. With 2j+1 states for "
+            "spin j (Mitra, arXiv:1406.5524) it is 1/4 at 0.2741. "
+            "Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi."
         ),
-        needs_experiments=False, expected_traces=3,
-        expected_axes={"xaxis": "γ", "yaxis": "κ_leading"},
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "γ", "yaxis": "S / (A/G)"},
         physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
         name="fig_log_correction_signature",
         function="fig_log_correction_signature",
         caption=(
-            "Phase 6a Wave 3 — log-correction coefficient signature across "
-            "schemes. The Kaul-Majumdar SU(2)_k value c_log = −3/2 "
-            "decomposes structurally as (−1/2 from the Gaussian saddle) + "
-            "(−1 from the SU(2)-singlet projection via the I₀ − I₁ cancellation, "
-            "Kaul-Majumdar Eq. (15)). The Sen 4D Schwarzschild heat-kernel result "
-            "(arXiv:1205.0971) gives c_log = +(212/45 − 3) ≈ +1.71, explicitly "
-            "DISAGREEING with the −3/2 anchor — universality fails outside the "
-            "Cardy-saddle subfamily. Per the Wave 3 deep-research return, no "
-            "published derivation pins c_log for Fibonacci, Ising, or D(S₃) "
-            "(Outcome-3 conjectural). Toric code fails F2 (abelian, log d_max = 0). "
-            "Lean: BHEntropyMicroscopic.sen_4d_disagrees_with_kaul_majumdar; "
-            "BHEntropyMicroscopic.kaul_majumdar_log_decomposition."
+            "ln N − p ln d for an even number p of equal punctures with quantum dimension d, from "
+            "the Verlinde formula. Grey: the σ object of the Ising category, the τ object of the "
+            "Fibonacci category and an object of dimension 3 in D(S₃). Colour: spin-1/2 "
+            "punctures of SU(2), d = 2cos(π/(k+2)), at level k = 30 and at k = p. In a fixed "
+            "category the curve tends to a constant, at level 30 beyond p ≈ 400. For k = p it "
+            "falls with slope −3/2 in ln p. Lean: "
+            "HorizonFixedLevelCount.log_levelCount_coefficients, "
+            "HorizonLevelGrowth.log_spinHalfCount_iff (both for spin 1/2)."
         ),
-        needs_experiments=False, expected_traces=1,
-        expected_axes={"xaxis": "scheme", "yaxis": "c_log"},
+        needs_experiments=False, expected_traces=5,
+        expected_axes={"xaxis": "Number of punctures p", "yaxis": "ln N − p ln d"},
         physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(

@@ -8303,222 +8303,88 @@ def fig_c_GW_vs_ligo_constraint():
     return fig
 
 
+def _horizon_axes(xtitle, ytitle, **xaxis):
+    """Axes of the two horizon figures, legible at the width of one journal column."""
+    line = dict(showline=True, linecolor="black", linewidth=1.5, ticks="outside", tickwidth=1.5,
+                ticklen=7, tickfont=dict(size=26), showgrid=False, zeroline=False)
+    return dict(xaxis=dict(title=dict(text=xtitle, font=dict(size=28)), **line, **xaxis),
+                yaxis=dict(title=dict(text=ytitle, font=dict(size=28)), **line),
+                title=None, width=800, height=600, margin=dict(l=105, r=20, t=20, b=95))
+
+
 def fig_entropy_coefficient_vs_spectrum():
-    """Phase 6a Wave 3: BH-entropy leading coefficient over the Immirzi γ
-    scan + per-MTC d_max/anyon-spectrum overlay.
+    """Leading coefficient of the horizon entropy against the Immirzi parameter.
 
-    Demonstrates the Wave 3 deep-research verdict: the 1/4 prefactor is
-    a γ tuning, not a derivation. Distinct counting prescriptions
-    (Domagala-Lewandowski γ ≈ 0.237, Meissner γ ≈ 0.274) both 'tune' to 1/4
-    under their own normalizations; the universal piece is the −3/2 log
-    coefficient, NOT the 1/4 leading coefficient.
+    Two counts of the states of a puncture, each of which gives 1/4 at its own parameter.
 
-    Lean: BHEntropyMicroscopic.kaul_majumdar_log_coefficient
-    Source: Kaul SIGMA 8, 005 (2012), arXiv:1201.6102 §5.
-    viz-ref: Phase 6a Paper 26 §3
+    Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi
+    Source: Domagala-Lewandowski gr-qc/0407051; Meissner gr-qc/0407052; Mitra arXiv:1406.5524
+    viz-ref: paper 26, Sec. "The 1/4"
     """
     import plotly.graph_objects as go
-    from src.bh_entropy import (
-        falsifier_status_table,
-        leading_coefficient_vs_immirzi,
-    )
+    from src.bh_entropy import leading_coefficient_vs_immirzi
 
-    γs, κs, anchors = leading_coefficient_vs_immirzi(
-        gamma_lower=0.05, gamma_upper=1.0, n_points=300
-    )
-    table = falsifier_status_table()
-
+    gammas, curves = leading_coefficient_vs_immirzi(0.1, 0.6, 300)
     fig = go.Figure()
-
-    # Main κ(γ) curve
-    fig.add_trace(go.Scatter(
-        x=γs, y=κs,
-        mode="lines",
-        line=dict(color=COLORS["steel_blue"], width=3),
-        name="κ_leading(γ) = γ_DL/γ · 1/4",
-    ))
-
-    # 1/4 horizontal line
-    fig.add_shape(
-        type="line",
-        x0=γs[0], x1=γs[-1], y0=0.25, y1=0.25,
-        line=dict(color="black", width=1, dash="dot"),
-    )
-    fig.add_annotation(
-        x=γs[-1], y=0.25,
-        text="1/4 (Bekenstein-Hawking)",
-        showarrow=False, xanchor="right", yanchor="bottom",
-        font=dict(size=10),
-    )
-
-    # Domagala-Lewandowski + Meissner anchors
-    fig.add_trace(go.Scatter(
-        x=[anchors["DL"]],
-        y=[0.25],
-        mode="markers+text",
-        marker=dict(symbol="star", size=18,
-                    color=COLORS["amber"],
-                    line=dict(width=1, color="black")),
-        text=[f"γ_DL ≈ {anchors['DL']:.4f}"],
-        textposition="top center",
-        textfont=dict(size=10),
-        name="Domagala-Lewandowski",
-    ))
-    κ_M = 0.25 * anchors["DL"] / anchors["Meissner"]
-    fig.add_trace(go.Scatter(
-        x=[anchors["Meissner"]],
-        y=[κ_M],
-        mode="markers+text",
-        marker=dict(symbol="star", size=16,
-                    color=COLORS["steel_blue"],
-                    line=dict(width=1, color="black")),
-        text=[f"γ_M ≈ {anchors['Meissner']:.4f}<br>(κ ≈ {κ_M:.3f})"],
-        textposition="bottom right",
-        textfont=dict(size=9),
-        name="Meissner",
-    ))
-
-    # Annotate MTC zoo via right-side text (log d_max bar)
-    zoo_names = ["Fibonacci", "Ising", "DS3", "ToricCode"]
-    annotation_text = "<b>MTC zoo (log d_max):</b><br>" + "<br>".join(
-        f"  {name}: log d_max = {table[name]['log_d_max']:.3f}"
-        + (" (abelian — F2 falsifier)" if table[name]['is_abelian'] else "")
-        for name in zoo_names
-    )
-    fig.add_annotation(
-        x=0.98, y=0.05,
-        xref="paper", yref="paper",
-        text=annotation_text,
-        showarrow=False,
-        align="left",
-        bgcolor="rgba(255,255,255,0.85)",
-        bordercolor="black", borderwidth=1,
-        font=dict(size=9),
-    )
-
-    apply_layout(
-        fig,
-        xaxis=dict(title="Immirzi γ (dimensionless)"),
-        yaxis=dict(
-            title="κ_leading (BH-entropy leading coefficient)",
-            range=[0, max(κs.max() * 1.1, 0.6)],
-        ),
-        title=dict(
-            text=(
-                "Phase 6a Wave 3 — BH-entropy leading coefficient as Immirzi γ tuning<br>"
-                "<sub>The 1/4 prefactor is a TUNING, not a derivation; "
-                "DL & Meissner are distinct counting prescriptions; "
-                "Lean: <i>BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=620,
-        width=920,
-    )
+    fig.add_hline(y=0.25, line=dict(color="black", width=1.5, dash="dot"))
+    fig.add_annotation(x=0.6, y=0.25, text="1/4", showarrow=False, xanchor="right",
+                       yanchor="bottom", font=dict(size=26, color="black"))
+    for key, color, label, y0, ax, ay in (
+            ("all_states", COLORS["amber"], "2j + 1 states", 0.25, 60, -95),
+            ("two_states", COLORS["steel_blue"], "2 states", 0.25, -30, 110)):
+        g0, y = curves[key]
+        fig.add_trace(go.Scatter(x=gammas, y=y, mode="lines", showlegend=False, name=label,
+                                 line=dict(color=color, width=4, simplify=False)))
+        fig.add_trace(go.Scatter(x=[g0], y=[y0], mode="markers", showlegend=False, name=label,
+                                 marker=dict(size=15, color=color, line=dict(width=2, color="white"))))
+        fig.add_annotation(x=g0, y=y0, text=f"{label}<br>γ = {g0:.4f}", ax=ax, ay=ay, arrowhead=0,
+                           arrowwidth=1.5, arrowcolor="black", align="left",
+                           xanchor="left" if ax > 0 else "center",
+                           font=dict(size=26, color="black"))
+    apply_layout(fig, **_horizon_axes("Immirzi parameter γ", "S / (A/G)", range=[0.09, 0.61]))
+    fig.update_yaxes(range=[0, 0.72])
     return fig
 
 
 def fig_log_correction_signature():
-    """Phase 6a Wave 3: −3/2 log-correction structural anchor + per-MTC zoo +
-    Sen 4D Schwarzschild non-universality witness.
+    """ln N - p ln d for an even number p of equal punctures.
 
-    Three structural facts displayed:
-    1. The Kaul-Majumdar SU(2)_k value: c_log = −3/2 (½ Gaussian + 1 singlet).
-    2. The Sen 4D heat-kernel disagreement: c_log = +1.71 (universality fails).
-    3. The per-MTC tracked-hypothesis status (Fib/Ising/DS3 = conjectural,
-       Toric code = F2 falsifier).
+    d is the quantum dimension of the puncture. In one fixed category the quantity tends to
+    a constant, so there is no logarithm. For SU(2) with a level equal to p it falls like
+    -(3/2) ln p.
 
-    Lean: BHEntropyMicroscopic.sen_4d_disagrees_with_kaul_majumdar
-    Source: Kaul-Majumdar gr-qc/0002040 + Sen 1205.0971 + deep-research §4.
-    viz-ref: Phase 6a Paper 26 §4
+    Lean: HorizonFixedLevelCount.log_levelCount_coefficients,
+        HorizonLevelGrowth.log_spinHalfCount_iff
+    Source: Verlinde formula, evaluated in floating point
+    viz-ref: paper 26, Sec. "The logarithm needs a growing level"
     """
     import plotly.graph_objects as go
-    from src.bh_entropy import log_correction_zoo, sen_disagreement_witness
+    from src.bh_entropy import (ds3_S_matrix, fibonacci_S_matrix, log_count_minus_leading,
+                                su2_log_count_minus_leading, su2k_S_matrix)
 
-    zoo = log_correction_zoo()
-    witness = sen_disagreement_witness()
-
-    # x-axis: ordered status categories
-    categories = [
-        ("SU2k", -1.5, "known\n(Kaul-Majumdar)"),
-        ("Sen4DSchwarzschild", witness.c_log_sen_4d, "known\n(Sen heat-kernel)"),
-        ("Fibonacci", 0.0, "conjectural"),
-        ("Ising", 0.0, "conjectural"),
-        ("DS3", 0.0, "conjectural"),
-        ("ToricCode", 0.0, "F2 falsifier\n(abelian)"),
+    p = np.unique(2 * np.round(np.logspace(np.log10(2), 4, 90)).astype(int))
+    grey, blue, amber = "#5B6470", COLORS["steel_blue"], COLORS["amber"]
+    curves = [
+        ("Ising", grey, "dash", [log_count_minus_leading(su2k_S_matrix(2), 1, n) for n in p]),
+        ("Fibonacci", grey, "dot", [log_count_minus_leading(fibonacci_S_matrix(), 1, n) for n in p]),
+        ("D(S<sub>3</sub>)", grey, "longdashdot",
+         [log_count_minus_leading(ds3_S_matrix(), 3, n) for n in p]),
+        ("level 30", amber, "solid", [su2_log_count_minus_leading(30, n) for n in p]),
+        ("level p", blue, "solid", [su2_log_count_minus_leading(n, n) for n in p]),
     ]
-    names = [c[0] for c in categories]
-    values = [c[1] for c in categories]
-    statuses = [c[2] for c in categories]
-    bar_colors = [
-        COLORS["steel_blue"],     # KM known
-        COLORS["amber"],          # Sen disagreement
-        "rgba(180,180,180,0.5)",  # Fib conj
-        "rgba(180,180,180,0.5)",  # Ising conj
-        "rgba(180,180,180,0.5)",  # DS3 conj
-        "rgba(90,90,90,0.6)",     # Toric F2 (abelian falsifier; palette-compliant dark grey, not red)
-    ]
-
+    shift = {"Ising": 0.35, "Fibonacci": -0.45}
     fig = go.Figure()
-    fig.add_trace(go.Bar(
-        x=names, y=values,
-        marker_color=bar_colors,
-        text=[
-            (f"{v:+.3f}" if statuses[i].startswith("known") else statuses[i])
-            for i, v in enumerate(values)
-        ],
-        textposition="outside",
-        showlegend=False,
-    ))
-
-    # −3/2 anchor line
-    fig.add_shape(
-        type="line",
-        x0=-0.5, x1=len(names) - 0.5,
-        y0=-1.5, y1=-1.5,
-        line=dict(color=COLORS["steel_blue"], width=1, dash="dash"),
-    )
-    fig.add_annotation(
-        x=len(names) - 0.5, y=-1.5,
-        text="−3/2 anchor (Kaul-Majumdar SU(2)_k)",
-        showarrow=False, xanchor="right", yanchor="bottom",
-        font=dict(size=10, color=COLORS["steel_blue"]),
-    )
-
-    # Sen disagreement annotation
-    fig.add_annotation(
-        x="Sen4DSchwarzschild", y=witness.c_log_sen_4d,
-        text=(
-            f"Disagrees with KM:<br>"
-            f"|Δc_log| = {abs(witness.disagreement):.2f}<br>"
-            f"⇒ universality fails"
-        ),
-        showarrow=True, arrowhead=2,
-        ax=80, ay=-40,
-        font=dict(size=9, color=COLORS["amber"]),
-        bgcolor="rgba(255,255,255,0.85)",
-        bordercolor=COLORS["amber"], borderwidth=1,
-    )
-
-    apply_layout(
-        fig,
-        xaxis=dict(title="MTC / counting scheme"),
-        yaxis=dict(title="c_log (log-A correction coefficient)",
-                   range=[-2.2, witness.c_log_sen_4d * 1.6]),
-        title=dict(
-            text=(
-                "Phase 6a Wave 3 — Log-correction signature: "
-                "Kaul-Majumdar −3/2 anchor + Sen 4D non-universality + MTC zoo<br>"
-                "<sub>−3/2 = (−1/2 Gaussian saddle) + (−1 SU(2) singlet projection); "
-                "Sen 1205.0971 disagrees; "
-                "Fib/Ising/DS3 conjectural; toric-code F2 falsifier; "
-                "Lean: <i>sen_4d_disagrees_with_kaul_majumdar</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=600,
-        width=900,
-    )
+    for name, color, dash, y in curves:
+        fig.add_trace(go.Scatter(x=p, y=y, mode="lines", showlegend=False, name=name,
+                                 line=dict(color=color, width=4, dash=dash, simplify=False)))
+        fig.add_annotation(x=np.log10(p[-1]) + 0.05, y=y[-1] + shift.get(name, 0), text=name,
+                           showarrow=False, xanchor="left", font=dict(size=26, color="black"))
+    fig.add_annotation(x=2.6, y=-1.5 * np.log(10 ** 2.6) + 0.3, text="slope −3/2",
+                       showarrow=False, xanchor="right", yanchor="top",
+                       font=dict(size=26, color="black"))
+    apply_layout(fig, **_horizon_axes(
+        "Number of punctures p", "ln N − p ln d", type="log", tickvals=[10, 100, 1000, 10000],
+        ticktext=["10", "10<sup>2</sup>", "10<sup>3</sup>", "10<sup>4</sup>"], range=[0.55, 5.45]))
     return fig
 
 

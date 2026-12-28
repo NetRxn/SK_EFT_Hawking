@@ -1515,7 +1515,7 @@ LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 87
 #: the signal — I1 finding 2.1 added three well-sourced entries and the honest response
 #: under the old resolver was to raise the limit. Read a forced raise as evidence about
 #: the instrument before accepting it as evidence about the corpus.
-PROVENANCE_UNRESOLVABLE_CEILING = 55
+PROVENANCE_UNRESOLVABLE_CEILING = 51
 
 #: Population FLOOR for `seed_residue_absent`'s corpus scan: the number of
 #: `papers/AutomatedReviews/*/*.md` documents it must reach before a "no residue" verdict
@@ -6294,8 +6294,7 @@ GW_PARAMS = {
 # closed form yielding the −3/2 log coefficient (½ Gaussian saddle +
 # 1 SU(2)-singlet projection); the leading 1/4 prefactor is a tuning
 # (Immirzi parameter γ), not a derivation. Sen 2013 (arXiv:1205.0971)
-# explicitly disagrees with −3/2 for 4D Schwarzschild pure gravity, so
-# −3/2 universality is restricted to the Cardy-saddle subfamily.
+# finds a logarithm of the opposite sign for 4D Schwarzschild in pure gravity.
 #
 # Phase 6a Wave 3 (BHEntropyMicroscopic.lean) consumes these via
 # src/bh_entropy/.
@@ -6327,21 +6326,21 @@ BH_ENTROPY_PARAMS = {
     # NOT as a derived theorem.
     'BH_ENTROPY_LEADING_COEFFICIENT': 0.25,
     # ── Immirzi parameter values (Kaul-Majumdar / LQG literature) ────
-    # Distinct counting prescriptions yield distinct γ with the same
-    # −3/2 log coefficient. Per arXiv:1201.6102 §5 the −3/2 is structural
-    # while γ is scheme-dependent.
-    'IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI': 0.23753295796592,  # gr-qc/0407051
-    'IMMIRZI_GAMMA_MEISSNER': 0.27392803876474,              # gr-qc/0407052
-    'IMMIRZI_GAMMA_DEFAULT': 0.27392803876474,               # Meissner (recent)
+    # Value at which S = A/(4 G_N) + O(ln A). It depends on how many states a
+    # puncture contributes, see formulas.immirzi_from_counting.
+    'IMMIRZI_GAMMA_TWO_STATES': 0.23753295796592,  # Meissner, gr-qc/0407052, Eq. (8)
+    'IMMIRZI_GAMMA_ALL_STATES': 0.27406685823283,  # 2j+1 states, arXiv:1406.5524, Eq. (23)
     # ── Log-correction structural coefficient ────────────────────────
     # c_log = −1/2 (Gaussian saddle) − 1 (SU(2) singlet projection from
     # I_0 − I_1 cancellation) = −3/2. Universal within the Cardy-saddle
-    # / single-CFT / microcanonical / A-independent-c family. Sen 2013
-    # (arXiv:1205.0971) heat-kernel result for 4D Schwarzschild gives
-    # +(212/45 − 3) ln a ≈ +1.71 ln a — explicit disagreement.
+    # / single-CFT / microcanonical / A-independent-c family. These are
+    # coefficients of ln(A).
     'LOG_CORRECTION_KAUL_MAJUMDAR_SU2K': -1.5,
     'LOG_CORRECTION_GAUSSIAN_SADDLE': -0.5,
     'LOG_CORRECTION_SINGLET_PROJECTION': -1.0,
+    # Sen (arXiv:1205.0971), 4D Schwarzschild: coefficient of ln(a) with A ∝ a²,
+    # singlet states per unit of mass. The loop-gravity value in this variable
+    # and ensemble is −2.
     'LOG_CORRECTION_SEN_4D_SCHWARZSCHILD': 1.7111111,        # 212/45 - 3
     # ── MTC zoo (formalized in SU2kFusion / IsingBraiding / ...) ─────
     # Quantum dimensions + global dim D² used by the area-law leading
@@ -6355,7 +6354,7 @@ BH_ENTROPY_PARAMS = {
     'ISING_D_SIGMA': 1.4142135623730951,                     # √2
     'ISING_LOG_D_MAX': 0.34657359027997264,                  # (1/2) log 2
     'ISING_EDGE_C_MOD8': 0.5,                                # chiral c_-
-    # Toric code (abelian — falsifier instance: d_a = 1 ∀a)
+    # Toric code (abelian: d_a = 1 ∀a)
     'TORIC_CODE_GLOBAL_DIM_SQ': 4.0,
     'TORIC_CODE_LOG_D_MAX': 0.0,                             # all d_a = 1
     # D(S₃) (S3CenterAnyons.lean): 8 anyons, d = 1,1,2,3,3,2,2,2; D² = 36
@@ -6363,20 +6362,6 @@ BH_ENTROPY_PARAMS = {
     'DS3_LOG_D_MAX': 1.0986122886681098,                     # log 3
     # SU(2)_k for k ∈ {2, 3, 4} — k=2 reproduces Ising via SU(2)/Z₂.
     # D²(SU(2)_k) = (k+2)/(2 sin²(π/(k+2))). Computed inline in tests.
-    # ── Falsifier thresholds ─────────────────────────────────────────
-    # F2 (area-law leading scaling): κ > 0 required. Abelian MTCs all
-    # have d_max = 1 ⇒ log d_max = 0 ⇒ κ = 0 ⇒ F2 falsifies.
-    'AREA_LAW_KAPPA_MIN_POSITIVE': 1.0e-12,                  # numerical pos cap
-    # F4 (modular invariance): horizon S, T must satisfy (ST)³ = S² and
-    # S² = (charge conjugation). Tested per-MTC via SU2kFusion.
-    # F5 (anomaly-match mod 8): bulk-Z₂ → boundary chiral c_- mod 8.
-    # ── Correctness-push tolerance ───────────────────────────────────
-    # Coefficient match: |κ_leading − 1/(4 G_N^emerg)| / [1/(4 G_N)] < tol.
-    # 0.10 = ±10% to absorb Immirzi-tuning O(1) ambiguity (DL vs Meissner).
-    'BH_ENTROPY_COEFFICIENT_MATCH_TOLERANCE': 0.10,
-    # Log-correction match: tolerance on c_log against −3/2 anchor.
-    # Tighter (0.01) because c_log is structural, not tuned.
-    'LOG_CORRECTION_MATCH_TOLERANCE': 0.01,
     # ── Horizon-area natural anchors (for the asymptotic regime) ─────
     # A/(4 ℓ_P²) ≫ 1 is required for the Kaul-Majumdar saddle to apply.
     # Solar-mass Schwarzschild: r_s = 2.95 km, A ≈ 1.09e8 m², A/(4 ℓ_P²) ≈ 1.04e77.

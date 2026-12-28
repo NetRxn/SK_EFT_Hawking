@@ -3912,8 +3912,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Kaul2012Review.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex'],
         'provides': ['Detailed equations for the Kaul-Majumdar SU(2)_k saddle-point',
-                     'Eq. (31) magnetic-quantum-number form of the Verlinde sum',
-                     'Table 2: Domagala-Lewandowski + Meissner γ values'],
+                     'Eq. (31) magnetic-quantum-number form of the Verlinde sum'],
         'notes': 'Comprehensive review with all equations needed for the Wave 3 '
                  'closed-form sub-corollary. Cross-referenced with Kaul-Majumdar 2000.',
     },
@@ -3930,8 +3929,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/DomagalaLewandowski2004.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex'],
-        'provides': ['Immirzi γ ≈ 0.2375 from one counting prescription'],
-        'notes': 'Distinct counting from Meissner; same −3/2 log coefficient.',
+        'provides': ['Corrected count of horizon states, with ln 2/π ≤ γ ≤ ln 3/π'],
+        'notes': 'Refers to Meissner for the value γ = 0.2375. The logarithm is −1/2 ln A, Eq. (5).',
     },
     'Meissner2004': {
         'authors': 'Meissner, K. A.',
@@ -3946,8 +3945,9 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Meissner2004.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex'],
-        'provides': ['Immirzi γ ≈ 0.2739 (Wave 3 default)'],
-        'notes': 'Recent LQG default. Same −3/2 log coefficient as Domagala-Lewandowski.',
+        'provides': ['Immirzi γ = 0.23753295796592, Eqs. (7)-(11)'],
+        'notes': 'Same count as Domagala-Lewandowski, with logarithm −1/2 ln A, Eq. (39). The value '
+                 '0.273985635 is a remark on a different count, with 2j+1 states for spin j.',
     },
     'EngleNouiPerez2010': {
         'authors': 'Engle, J. and Noui, K. and Perez, A.',
@@ -3998,10 +3998,10 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Sen2013Schwarzschild.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex',
                     'papers/D3/paper_draft.tex', 'papers/F/paper_draft.tex'],
-        'provides': ['Heat-kernel result for 4D Schwarzschild: c_log = +(212/45 − 3) ≈ +1.71',
-                     'Explicit disagreement with the Cardy-saddle/Kaul-Majumdar −3/2'],
-        'notes': 'Falsifiability anchor — establishes that −3/2 is NOT universal. '
-                 'Wave 3 cites this as the witness against universal applicability.',
+        'provides': ['4D Schwarzschild, singlet states per unit of mass: +(212/45 − 3) ln(a), A ∝ a²',
+                     'Loop-gravity count in the same variable and ensemble: −2 ln(a)'],
+        'notes': 'Eqs. (1.5), (4.1)-(4.5) and footnote 3. The −3/2 of Kaul and Majumdar multiplies '
+                 'ln(A), so convert before comparing.',
     },
     'Solodukhin2011LivingRev': {
         'authors': 'Solodukhin, S. N.',
@@ -4091,9 +4091,11 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Mitra2014LogVanish.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex'],
-        'provides': ['Negative result: log correction can vanish in certain LQG counting'],
-        'notes': 'Cited as a non-universality witness alongside Sen 2013. '
-                 'Title and venue verified via arXiv.org fresh-fetch 2026-04-26 '
+        'provides': ['SU(2) count: −3/2 ln A for level k → ∞, Eq. (85), and no logarithm for a '
+                     'fixed level and large area, Eq. (86)',
+                     'Immirzi γ ≈ 0.274 for 2j+1 states per puncture, Eqs. (21)-(23)'],
+        'notes': 'Earlier statement of the result that HorizonFixedLevelCount.lean proves for '
+                 'spin 1/2. Title and venue verified via arXiv.org fresh-fetch 2026-04-26 '
                  '(adversarial-review BLOCKER 1.2 fix).',
     },
     'McGoughVerlinde2013': {

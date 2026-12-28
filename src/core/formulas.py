@@ -9197,43 +9197,47 @@ def bh_entropy_kaul_majumdar(area, G_N=None, c0=0.0):
     return leading - 1.5 * np.log(leading) + float(c0)
 
 
-def bh_entropy_leading_coefficient(gamma_immirzi=0.27392803876474):
-    """Leading 1/4 coefficient as a function of the Immirzi γ tuning.
+def immirzi_from_counting(states_per_spin):
+    """Immirzi parameter at which a count of punctures gives S = A/(4 G_N) + O(ln A).
 
-    In the Kaul-Majumdar derivation, the leading coefficient is
+    Solves sum_k g_k exp(-pi gamma sqrt(k(k+2))) = 1 over the spins k/2, k >= 1, where g_k
+    is the number of states that a puncture of spin k/2 contributes. Not formalized.
 
-        κ_leading(γ) = γ_DL / γ · (1/4)
+    Source: Meissner, gr-qc/0407052, Eqs. (7)-(11), for g_k = 2, which is also the count of
+        Domagala and Lewandowski, gr-qc/0407051; Mitra, arXiv:1406.5524, Eqs. (21)-(23),
+        for g_k = k + 1.
 
-    where γ_DL ≈ 0.2375 is the Domagala-Lewandowski reference. By
-    construction κ_leading(γ_DL) = 1/4 and κ_leading(γ_Meissner) = 1/4
-    when γ is set by demanding match to A/(4 G_N). The function exposes
-    the tuning explicitly: feeding any other γ produces a deviation
-    from 1/4 in proportion to γ_DL/γ.
+    Parameters
+    ----------
+    states_per_spin : callable
+        g_k as a function of an integer array k.
+    """
+    k = np.arange(1, 400)
+    weight, root = states_per_spin(k) * np.ones(len(k)), np.pi * np.sqrt(k * (k + 2.0))
+    lo, hi = 0.05, 2.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if np.sum(weight * np.exp(-mid * root)) > 1.0 else (lo, mid)
+    return float(0.5 * (lo + hi))
 
-    Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi (structure field).
-          The 1/4-tuning hypothesis is documented at the prose level (Wave 3
-          paper §4) but is NOT yet a Lean predicate — there is no
-          `IsHorizonBC.immirziTuned` discharge in the shipped module. The
-          structural anchor consumed by Wave 3 is
-          `kaul_majumdar_leading_matches_G_N_emerg`, which bundles
-          `LinearizedEFE.G_N_emerg_pos` with `kaulMajumdar_S_at_4GN`.
-    Aristotle: pending
-    Source: Kaul SIGMA 8, 005 (2012) Table 2; Domagala-Lewandowski
-            CQG 21, 5233-5244 (2004) gr-qc/0407051; Meissner CQG 21,
-            5245-5252 (2004) gr-qc/0407052.
+
+def bh_entropy_leading_coefficient(gamma_immirzi, gamma_count=0.23753295796592):
+    """Leading coefficient of S/(A/G_N) at a given Immirzi parameter: gamma_count/(4 gamma).
+
+    gamma_count is the value that a count of states requires for 1/4, see
+    ``immirzi_from_counting``. The 1/4 is a choice of gamma and not a result.
+
+    Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi (structure field)
+    Source: Meissner, gr-qc/0407052, Eq. (10)
 
     Parameters
     ----------
     gamma_immirzi : float
-        Immirzi parameter (default Meissner ≈ 0.2739).
-
-    Returns
-    -------
-    float
-        Leading coefficient κ_leading(γ).
+        Immirzi parameter.
+    gamma_count : float
+        Value of the count. The default is that of Domagala, Lewandowski and Meissner.
     """
-    GAMMA_DL = 0.23753295796592
-    return float(GAMMA_DL / float(gamma_immirzi)) * 0.25
+    return 0.25 * float(gamma_count) / float(gamma_immirzi)
 
 
 def log_correction_coefficient_su2k():
@@ -9263,47 +9267,67 @@ def log_correction_coefficient_su2k():
 
 
 def log_correction_coefficient_per_mtc(mtc_name):
-    """Per-MTC log-correction coefficient — known values + open conjectures.
+    """Coefficient of ln(A) in the logarithm of a horizon state count.
 
-    Returns the published log-A coefficient for a named MTC if known,
-    else None (with a status string indicating "conjectural" / "no public
-    derivation"). For SU(2)_k, the value is −3/2 (Kaul-Majumdar). For
-    Fibonacci, Ising, D(S₃), no published derivation pins the coefficient,
-    per the Wave 3 deep-research return. Wave 3 ships these as Outcome-3
-    tracked-hypothesis instances.
+    For p equal punctures in one fixed modular category the Verlinde formula is a
+    finite sum of p-th powers. The terms of largest modulus are periodic in p up to
+    the factor d^p, so ln N = p ln d + O(1) at every p with N > 0, and the
+    coefficient is 0. For spin-1/2 punctures of SU(2) at level k(p),
+    ln N = p ln 2 - (3/2) ln p + O(1) holds exactly when k grows at least like the
+    square root of p.
 
-    Lean: (no current grounding theorem — FormulaRefSweep DROP 2026-06-13) (per-instance)
-    Aristotle: pending
-    Source: Wave 3 deep-research return §4 Table; arXiv:1201.6102 §6.
+    Lean: HorizonFixedLevelCount.log_levelCount_coefficients (SU(2) at fixed level,
+          spin 1/2, even p), HorizonLevelGrowth.log_spinHalfCount_iff (growing level,
+          spin 1/2, even p). The other categories are not formalized.
+    Aristotle: manual
+    Source: Mitra, arXiv:1406.5524, Eqs. (85)-(86), for SU(2) with and without a
+            growing level; Kaul-Majumdar, arXiv:gr-qc/0002040; Verlinde, Nucl. Phys.
+            B 300, 360 (1988)
 
     Parameters
     ----------
     mtc_name : str
-        One of {'SU2k', 'Fibonacci', 'Ising', 'DS3', 'ToricCode',
-                'Sen4DSchwarzschild'}.
+        One of {'SU2k', 'Fibonacci', 'Ising', 'DS3', 'ToricCode'}. 'SU2k' stands
+        for a level that grows with the number of punctures.
 
     Returns
     -------
     dict
-        {'value': float or None, 'status': 'known' / 'conjectural' / 'falsifier',
-         'source': citation key}.
+        {'value': float, 'count': 'growing level' / 'fixed category' / 'one state'}.
     """
     table = {
-        'SU2k': {'value': -1.5, 'status': 'known', 'source': 'KaulMajumdar2000'},
-        'Sen4DSchwarzschild': {'value': 1.7111111, 'status': 'known',
-                               'source': 'Sen2013Schwarzschild'},
-        'Fibonacci': {'value': None, 'status': 'conjectural',
-                      'source': 'Wave 3 deep-research §4: no public derivation'},
-        'Ising': {'value': None, 'status': 'conjectural',
-                  'source': 'Wave 3 deep-research §4: no public derivation'},
-        'DS3': {'value': None, 'status': 'conjectural',
-                'source': 'Wave 3 deep-research §4: no public derivation'},
-        'ToricCode': {'value': None, 'status': 'falsifier',
-                      'source': 'Abelian MTC ⇒ log d_max = 0 ⇒ F2 falsifier'},
+        'SU2k': {'value': log_correction_coefficient_su2k(), 'count': 'growing level'},
+        'Fibonacci': {'value': 0.0, 'count': 'fixed category'},
+        'Ising': {'value': 0.0, 'count': 'fixed category'},
+        'DS3': {'value': 0.0, 'count': 'fixed category'},
+        'ToricCode': {'value': 0.0, 'count': 'one state'},
     }
     if mtc_name not in table:
         raise KeyError(f"Unknown MTC: {mtc_name!r}; expected one of {list(table)}")
     return table[mtc_name]
+
+
+def log_area_to_log_radius_coefficient(c_area, per_mass=True):
+    """Coefficient of ln(a) that corresponds to c_area ln(A), with A proportional to a^2.
+
+    A count of states per unit of area becomes a count per unit of mass after
+    multiplication by dA/dM, which is proportional to a. This adds one.
+
+    Source: Sen, arXiv:1205.0971, footnote 3 and Eqs. (4.1)-(4.3)
+
+    Parameters
+    ----------
+    c_area : float
+        Coefficient of ln(A) in a count of states per unit of area.
+    per_mass : bool
+        Convert to the number of states per unit of mass.
+
+    Returns
+    -------
+    float
+        2 c_area, plus 1 if per_mass.
+    """
+    return 2.0 * float(c_area) + (1.0 if per_mass else 0.0)
 
 
 def mtc_area_law_kappa(log_d_max, prefactor=1.0):
@@ -9313,8 +9337,8 @@ def mtc_area_law_kappa(log_d_max, prefactor=1.0):
     area coefficient for an MTC scales with the largest-quantum-dimension
     anyon as κ_C = c · log d_max for some O(1) constant c (model-dependent).
 
-    Abelian MTCs (toric code, D(Z_n), all d_a = 1) give κ_C = 0 and fail
-    F2 (area-law leading scaling) — Wave 3 falsifier-instance check.
+    Abelian MTCs (toric code, D(Z_n), all d_a = 1) give κ_C = 0: a fixed
+    label contributes at most one state.
 
     Lean: BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition
     Aristotle: pending
@@ -9335,68 +9359,40 @@ def mtc_area_law_kappa(log_d_max, prefactor=1.0):
     return float(prefactor) * float(log_d_max)
 
 
-def mtc_horizon_falsifier_status(mtc_name, log_d_max=None,
-                                  area_law_kappa_min=1.0e-12):
-    """Falsifier-instance status check for the H_HorizonBoundaryCondition bundle.
+def horizon_category_conditions(s_matrix, c_minus, tol=1.0e-9):
+    """Conditions on a modular category at the horizon, computed from its data.
 
-    Returns the F1-F5 pass/fail/conjectural status for a named MTC at the
-    horizon. Implements the Wave 3 tracked-hypothesis falsifier checks:
+    The first two belong to ``H_HorizonBoundaryCondition``. Its other conditions
+    concern the entropy function. The divisibility of the central charge is a
+    separate requirement.
 
-      F1 (positivity)         — universal: passes by construction
-      F2 (area-law κ > 0)     — fails if MTC is abelian (log d_max = 0)
-      F3 (2nd-law monotonicity) — universal under non-decreasing area
-      F4 (modular invariance) — testable via formalized S, T matrices
-                                (passes for Fib, Ising, SU(2)_k)
-      F5 (anomaly match mod 8) — conjectural across all MTCs (ADW bulk)
-
-    Lean: BHEntropyMicroscopic.H_HorizonBoundaryCondition.falsifier_*
-    Aristotle: pending
-    Source: Wave 3 deep-research §7.
+    Lean: BHEntropyMicroscopic.H_HorizonBoundaryCondition,
+          BHEntropyMicroscopic.chiralAnomalyVanishesMod8,
+          HorizonModularWitness.su2k_not_anomalyMatch
+    Aristotle: manual
+    Source: Kitaev, Annals of Physics 321, 2 (2006), arXiv:cond-mat/0506438
 
     Parameters
     ----------
-    mtc_name : str
-        MTC tag.
-    log_d_max : float, optional
-        Override log d_max. If None, looked up from constants.
-    area_law_kappa_min : float
-        Threshold for F2 (numerical positivity floor).
+    s_matrix : array_like
+        S-matrix with the unit object first.
+    c_minus : float
+        Chiral central charge.
+    tol : float
+        Numerical tolerance.
 
     Returns
     -------
     dict
-        Status per falsifier {'F1': str, ..., 'F5': str}.
+        {'nonabelian', 'nondegenerate', 'eight_divides_c_minus'}, all bool.
     """
-    table = {
-        'SU2k': {'log_d_max': None, 'F4': 'passes (Verlinde S-matrix)',
-                 'F5': 'conjectural (anomaly inflow not formalized)'},
-        'Fibonacci': {'log_d_max': 0.4812118250596034,
-                      'F4': 'passes (FibonacciMTC.lean)',
-                      'F5': 'conjectural'},
-        'Ising': {'log_d_max': 0.34657359027997264,
-                  'F4': 'passes (IsingBraiding.lean)',
-                  'F5': 'conjectural'},
-        'DS3': {'log_d_max': 1.0986122886681098,
-                'F4': 'passes (S3CenterAnyons.lean)',
-                'F5': 'conjectural'},
-        'ToricCode': {'log_d_max': 0.0,
-                      'F4': 'passes (abelian DZ2)',
-                      'F5': 'conjectural'},
-    }
-    if mtc_name not in table:
-        raise KeyError(f"Unknown MTC: {mtc_name!r}; expected one of {list(table)}")
-    entry = table[mtc_name]
-    log_d = entry['log_d_max'] if log_d_max is None else float(log_d_max)
-    kappa = float('nan') if log_d is None else mtc_area_law_kappa(log_d)
-    f2 = ('passes' if (log_d is not None and kappa > area_law_kappa_min)
-          else ('FAILS (abelian / log d_max = 0)' if log_d == 0.0
-                else 'free input (SU2_k k-dependent)'))
+    S = np.asarray(s_matrix)
+    dims = np.real(S[0] / S[0, 0])
+    remainder = float(c_minus) % 8.0
     return {
-        'F1_positivity': 'passes (universal)',
-        'F2_areaLeading': f2,
-        'F3_secondLaw': 'passes (monotonicity in A)',
-        'F4_modularInvariance': entry['F4'],
-        'F5_anomalyMatch': entry['F5'],
+        'nonabelian': bool(dims.max() > 1.0 + tol),
+        'nondegenerate': bool(abs(np.linalg.det(S)) > tol),
+        'eight_divides_c_minus': bool(min(remainder, 8.0 - remainder) < tol),
     }
 
 
