@@ -238,3 +238,87 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 - §5 (combined-mechanism falsifier) described the Lean threshold as the observed density and the added term as QCD-topological. The threshold in `H_BothActiveGivesInconsistency` is the Zhitnitsky estimate at 0.1 GeV, about 240 times the observed density, and the added term is the q-theory contribution. The text now says this, and the subsection is no longer titled as a falsifier.
 - The figure caption no longer says that self-tuning absorbs the gap-equation condensate energy. No cited source derives that.
 - `stage13_redo_required` stays true. No review stage is claimed as passed.
+
+## 2026-12-26: One effective potential, the horizon entropy relation and a DESI distance test
+
+- The text, the figure, `formulas.py` and the captions of D5 and paper 17 now use one mean-field potential, `V(C) = C^2/(2G) - (N_f/32 pi^2)[Lambda^2 C^2 + Lambda^4 ln(1 + C^2/Lambda^2) - C^4 ln(1 + Lambda^2/C^2)]`, which is `adw_effective_potential`. This is the complete one-loop integral, and its minimum is the solution of the gap equation (issue 471). `adw_effective_potential` formerly replaced the `Lambda^4` term by its small-field value, which put the minimum at `2 G_c` near 0.40 Lambda instead of 0.63. The former text of paper 17 gave `(C^4/4) ln(C/Lambda) - C^4/16`, which neither the code nor the figure uses. The D5 caption placed the minimum at `C/Lambda = 0.45`. The correction starts from the text of pull request 91. The minimum is proved in `ADWEffectivePotential.lean`.
+- §2.2 states the de Sitter horizon entropy relation that follows from the double-Hawking temperature, proved in `DeSitterHorizonEntropy.lean`.
+- §2.2 compares a matter-like vacuum-energy expansion with the DESI DR2 distance ratios `D_M/D_H` (arXiv:2503.14738, Table IV). The ratio does not depend on the sound horizon or the Hubble constant. `AlcockPaczynskiBound.lean` proves the exclusion at z = 0.934. The table `tables/distance_ratios.tex` is generated.
+- `stage13_redo_required` stays true. No review stage is claimed as passed.
+
+## 2026-12-26: The QCD topological density has an uncomputed coefficient
+
+- §5 gives the self-consistent density `c_H^2 (8 pi/3) Lambda_QCD^6/M_P^2`, Eq. (2) of arXiv:2506.14182, and proves it from the flat Friedmann equation (`deSitter_selfconsistent_iff`). The former text used the bare scale `Lambda_QCD^6/M_P^2` and called it a prediction without free parameters. The coefficient `c_H` is not computed in the source.
+- Observation requires `0.021 < c_H < 0.022` at `Lambda_QCD = 0.1 GeV`. The suggested quark-mass factor 0.05 gives five to six times the observed density.
+- The observed density is 2.55e-11 eV^4, from the Planck 2018 fit. The former value was 2.8e-11.
+- The bound on a combined topological and q-theory density no longer reads as an exclusion of the pair. The figure and its caption show the dependence on `c_H`.
+- `stage13_redo_required` stays true. No review stage is claimed as passed.
+
+## 2026-12-27: Two hidden sectors do not cancel the anomaly
+
+- The abstract, §2.1, the viability matrix and the BBN text listed three hidden sectors that cancel the `Z_16` anomaly of three generations without right-handed neutrinos. Only S-0, three sterile neutrinos, does (issue 489). C-1 has the wrong index (`c1_not_cancels`), and topological order alone has an even index, so T-0 cannot give 3 (`topological_order_alone_not_cancels`). That a gapped sector has an even index is cited, not proved.
+- The text names two other sectors that cancel the index and the `U(1)` conditions, with five and seven fermions. It also states that mass terms among the hidden fermions leave at least three of them massless (`three_le_finrank_ker`). No mass, abundance or signal is computed for them.
+- The viability matrix now has two of five candidates that pass. The figure is regenerated from the computed index.
+- BBN: the three candidates that pass do so for an assumed `Delta N_eff = 0`. The bound on direct detection does not decide this, and the text no longer says so.
+- Bibliography: `Wan2019` is removed. `WanWang2020`, `Garcia-Etxebarria2019`, `Hsieh2018`, `WanWang2025`, `CordovaOhmori2020`, `CostaDobrescuFox2019` and `AllanachGripaiosToobySmith2020` are added. `Wang2020` and `Wang2021` named DOIs of unrelated papers and are corrected.
+- `stage13_redo_required` stays true. No review stage is claimed as passed.
+- §Vacuum energy: added the Lean bounds on the size of three published or modelled estimates (matter-like expansion at the measured age, electroweak remnant, condensation energy of the tetrad potential), from `VacuumMagnitudeRoutes.lean` (#403).
+
+## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Vacuum-energy section states the effective potential and the size of the published density estimates (issue 403).
+
+## 2026-12-27 — Deregister-lean-modules
+
+- Modules deregistered: `HiddenSectorMixedCharge`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The hidden-sector section now states the index of odd-charge sectors, which is proved in MixedChargeAnomalyIndex. The eight-fermion set of HiddenSectorMixedCharge has index 8 and does not cancel the anomaly, so the draft no longer rests on that module.
+
+## 2026-12-27: Changes from the independent review
+
+- The statement that topological order alone cannot cancel the index is limited to symmetric topological field theories, which is what the cited sources show. A gapped fracton phase with an odd index is known (arXiv:2512.25038).
+- The tetrad potential in the text, the figure and `formulas.py` is the cutoff potential proved in `ADWEffectivePotential.lean`. The earlier expression had twice the correct coefficient of the `C^4 log` term (issue 471). The corrected derivation follows pull request 91 (Astra).
+- The viability figure is redrawn at column proportions, with the internal labels removed.
+- `stage13_redo_required` stays true.
+
+## 2026-12-27 — Deregister-lean-modules
+
+- Modules deregistered: `BBNUnified`, `CausalSetDarkEnergy`, `CosmologicalConstantEmergent`, `DarkSectorClassificationExtension`, `EntropicGravityDarkEnergy`, `EquivalencePrincipleClassification`, `FractonDarkMatter`, `HeatKernelExpansion`, `JacobsonThermoGRDarkEnergy`, `QuantumCrooks.ConcreteComplex`, `QuantumCrooks.HigherDimensional`, `QuantumCrooks.SKEFTConnection`, `ThetaVacuumFiniteT`, `VestigialPhaseEPViolation`, `Z16AnomalyForcesThetaBar`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The rewritten draft no longer rests on them. Their dark-energy theorems compared typed-in constants or assigned verdicts, and the draft now cites HolographicDarkEnergy, FRScreening, EmergentVacuumEnergy and VestigialFreeFall instead (issue 419). Four of the names were never built.
+
+## 2026-12-27: Dark-sector comparisons redone (issues 403, 419)
+
+- Mergers: the former forecast used the density jump of an ideal gas with index 2 and a signal-to-noise that was set equal to a target table. The new estimate uses index 3, which follows from the published pressure, and computes the signal from the density, the size of the compressed region and shape noise. The result depends mainly on that size. No source shows that a front forms.
+- Causal sets: assigned verdicts and typed-in constants are replaced by a simulation of Model 1 (8 million histories started, 4,807,385 completed). Its completed fractions agree with the published ones.
+- Holographic and entropic dark energy: the count of eight excluded candidates is removed. The published comparisons are tabulated with their data and statistic, and the direction of the crossing of w = -1 is proved.
+- f(R): the fits are tabulated with the deviation 1 - f'(R). The former text called the exponential and arctanh forms the strongest survivors. All fits that improve on LambdaCDM are unscreened in galaxies and clusters.
+- Two quantum fluids: the four-condition criterion is removed. The vacuum energy of 3He-A and of a dilute condensate is stated from the sources, with the properties proved in Lean.
+- Equivalence principle: the former text assigned an Eotvos ratio of 1 to the vestigial phase. The new text derives the ratio for a given difference of the two potentials and states that its size in vestigial gravity is not known. Limits for the Galaxy and its dark matter as the source are added from supernova 1987A and from torsion balances. The completed fractions of the causal-set histories are stated to depend on the step size, against the published statement that they level off.
+- The paragraph on operator growth in polaritons is removed. It did not concern the dark sector.
+- The title names the subject instead of the project.
+- Extra radiation: the allowed excess is 0.28. The former text used the upper error bar, 0.34.
+- The viability matrix, the nucleosynthesis matrix, the equivalence-principle matrix and the scan of the emergent vacuum energy are replaced by one table and by text.
+- Apex theorems follow the new text. 68 entries are removed and 23 are added.
+- `stage13_redo_required` stays true. No review stage is claimed as passed.
+
+## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Dark-energy, equivalence-principle and merger sections rewritten (issues 403 and 419).
+
+## 2026-12-28 — Deregister-lean-modules
+
+- Modules deregistered: `Z16AnomalyComputation`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The hidden-sector section takes the index of the Standard Model generations from MixedChargeAnomalyIndex.smGeneration_index and cites no theorem of this module.

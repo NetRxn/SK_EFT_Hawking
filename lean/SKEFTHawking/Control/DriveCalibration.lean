@@ -489,12 +489,8 @@ theorem transverseElement_strictly_suppressed :
 
 /-! ## 5. Kramers degeneracy
 
-Built from first principles. The repo's `MajoranaKramers` module has NO `Θ`-algebra to reuse:
-its `kramers_anticommutation` is a one-line `linarith` on two REALS (`a + b = 0 → a = -b`), and its
-`kramers_pfaffian_definite_sign` is a `positivity` discharge of `pf₁ ≥ 0 → pf₂ ≥ 0 → pf₁·pf₂ ≥ 0`
-carrying a self-admitted placeholder hypothesis (`∀ a : ℝ, a = a`). Both are true theorems whose
-names and docstrings claim matrix/Pfaffian content they do not state. Nothing here is cited as
-reused from them.
+Built from first principles. `MajoranaKramers` treats real 8 × 8 matrices and the sign of a lattice
+fermion determinant. It has no antiunitary operator, so nothing here is reused from it.
 
 An antiunitary `Θ` is characterised by `⟪Θ x, Θ y⟫ = ⟪y, x⟫` (conjugating the inner product) — note
 this already forces `Θ` to be isometric, since `‖Θ x‖² = ⟪Θx,Θx⟫ = ⟪x,x⟫ = ‖x‖²`. Time reversal for

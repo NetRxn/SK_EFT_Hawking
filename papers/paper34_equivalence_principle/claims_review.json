@@ -1,1013 +1,167 @@
 {
   "paper": "paper34_equivalence_principle",
-  "review_date": "2026-04-27T23:30:00Z",
+  "review_date": "2026-12-28T08:22:19Z",
   "reviewer_version": "claims-reviewer-v2",
-  "reviewer_model": "claude-opus-4-7-1m",
-  "reviewer_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
+  "reviewer_model": "independent-reviewer",
+  "reviewer_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
   "sentences": [
     {
-      "id": "sentence:paper34_equivalence_principle:abstract:cd95efbd",
+      "id": "sentence:paper34_equivalence_principle:abstract:f2d99d8a",
       "raw_id_parts": {
         "paper": "paper34_equivalence_principle",
         "section_slug": "abstract",
-        "quote_hash": "cd95efbd",
+        "quote_hash": "f2d99d8a",
         "hash_algorithm": "sha256_first_8"
       },
       "section": "abstract",
       "section_ordinal": 1,
-      "tex_line_start": 27,
-      "tex_line_end": 29,
-      "quote": "Dark-sector mechanisms in candidate emergent-gravity scenarios have historically been discussed in prose without explicit commitment to their equivalence-principle (EP) status.",
-      "quote_normalized": "dark-sector mechanisms in candidate emergent-gravity scenarios have historically been discussed in prose without explicit commitment to their equivalence-principle (ep) status.",
-      "type": "qualitative",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [],
-        "completeness": "none"
-      },
-      "agent_verdict": "INFO",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:abstract:ef870149",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "abstract",
-        "quote_hash": "ef870149",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "abstract",
-      "section_ordinal": 1,
-      "tex_line_start": 29,
-      "tex_line_end": 34,
-      "quote": "This paper makes that commitment formal: we classify six distinct mechanisms relevant to a recent emergent-gravity Anderson-Higgs-type Wilsonian (ADW) program by which level of the equivalence principle they violate, encode the classification as decidable predicates in Lean~4, and prove the structural consequences.",
-      "quote_normalized": "this paper makes that commitment formal: we classify six distinct mechanisms relevant to a recent emergent-gravity anderson-higgs-type wilsonian (adw) program by which level of the equivalence principle they violate, encode the classification as decidable predicates in lean~4, and prove the structural consequences.",
-      "type": "metaclaim",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:abstract:6bf571da",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "abstract",
-        "quote_hash": "6bf571da",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "abstract",
-      "section_ordinal": 1,
-      "tex_line_start": 34,
-      "tex_line_end": 42,
-      "quote": "Two mechanisms violate the weak EP and hence all three levels: vestigial differential coupling, in which the metric and tetrad fields acquire different vacuum expectation values so that bosons and fermions couple to gravity through different effective geometries (giving the maximal $\\eta = 1$, already excluded by current satellite tests~\\cite{Touboul2017}); and vestigial relics, which predict a residual $\\eta \\sim 10^{-18}$ from defect remnants in a full-tetrad phase, sub-MICROSCOPE but within reach of next-generation satellite EP tests.",
-      "quote_normalized": "two mechanisms violate the weak ep and hence all three levels: vestigial differential coupling, in which the metric and tetrad fields acquire different vacuum expectation values so that bosons and fermions couple to gravity through different effective geometries (giving the maximal $\\eta = 1$, already excluded by current satellite tests~); and vestigial relics, which predict a residual $\\eta \\sim 10^{-18}$ from defect remnants in a full-tetrad phase, sub-microscope but within reach of next-generation satellite ep tests.",
-      "type": "numeric",
+      "tex_line_start": 19,
+      "tex_line_end": 20,
+      "quote": "In vestigial gravity fermions couple to one part of the metric and bosons to all of it, so bodies of different composition can fall differently.",
+      "quote_normalized": "in vestigial gravity fermions couple to one part of the metric and bosons to all of it, so bodies of different composition can fall differently.",
+      "type": "citation",
       "finding_classes": [],
       "chain_proposed": {
         "links": [
           {
             "kind": "citation",
-            "target": "Touboul2017"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigial_phase_eta_violates_microscope_bound"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigial_relics_below_microscope_bound"
+            "target": "Volovik2024Vestigial"
           }
         ],
         "completeness": "full"
       },
       "agent_verdict": "PASS",
       "delta_pct": null,
-      "agent_notes": "Touboul2017 in registry. Numerical claims: η_max=1 (matches VESTIGIAL_PHASE_ETA_MAX), 10^{-18} for relics (matches VESTIGIAL_RELICS_ETA).",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
+      "agent_notes": "arXiv:2312.09435 section III after eqs. (21)-(22) says fermions interact with the tetradic part and bosons with the full metric. Read in the source.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:abstract:418cc680",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "abstract",
+        "quote_hash": "418cc680",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "abstract",
+      "section_ordinal": 2,
+      "tex_line_start": 20,
+      "tex_line_end": 21,
+      "quote": "We relate the size of the effect to the difference $\\delta$ between the potentials that the two kinds feel.",
+      "quote_normalized": "we relate the size of the effect to the difference $\\delta$ between the potentials that the two kinds feel.",
+      "type": "metaclaim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:abstract:920be192",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "abstract",
+        "quote_hash": "920be192",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "abstract",
+      "section_ordinal": 3,
+      "tex_line_start": 21,
+      "tex_line_end": 23,
+      "quote": "If fermions fall no faster than bosons, two bodies whose energies are in fermions to the fractions $s_1$ and $s_2$ have an E\\\"otv\\\"os ratio of at least $\\delta\\,|s_1-s_2|$ in size.",
+      "quote_normalized": "if fermions fall no faster than bosons, two bodies whose energies are in fermions to the fractions $s_1$ and $s_2$ have an e\\\"otv\\\"os ratio of at least $\\delta\\,|s_1-s_2|$ in size.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.le_abs_eotvos"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "States the sign and the size. The remaining condition delta (s1+s2) < 2 is in the body.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": "sentence:paper34_equivalence_principle:abstract:0bf7a12a",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:abstract:623ea18d",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "abstract",
+        "quote_hash": "623ea18d",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "abstract",
+      "section_ordinal": 4,
+      "tex_line_start": 23,
+      "tex_line_end": 25,
+      "quote": "The final MICROSCOPE result then requires $\\delta\\le10^{-11}$ for ordinary matter as the source of the field, if the fractions differ by an assumed $10^{-3}$.",
+      "quote_normalized": "the final microscope result then requires $\\delta\\le10^{-11}$ for ordinary matter as the source of the field, if the fractions differ by an assumed $10^{-3}$.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_le_microscope"
+          },
+          {
+            "kind": "citation",
+            "target": "Touboul2022"
+          },
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.TESTS"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Recomputed: 1.5 + 2 hypot(2.3,1.5) = 6.99, so 7.0e-15/1e-3 = 7.0e-12, below 1e-11. Values read in Touboul et al. (arXiv:2209.15487).",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
       "gates_invoked": [
         "Gate1_CitationIntegrity",
+        "Gate4_ComputationCorrectness",
         "Gate5_LeanProofSubstance"
       ],
       "rewrite_of": null,
       "tombstone": false
     },
     {
-      "id": "sentence:paper34_equivalence_principle:abstract:aa4ce420",
+      "id": "sentence:paper34_equivalence_principle:abstract:641b9a12",
       "raw_id_parts": {
         "paper": "paper34_equivalence_principle",
         "section_slug": "abstract",
-        "quote_hash": "aa4ce420",
+        "quote_hash": "641b9a12",
         "hash_algorithm": "sha256_first_8"
       },
       "section": "abstract",
-      "section_ordinal": 1,
-      "tex_line_start": 42,
-      "tex_line_end": 46,
-      "quote": "The remaining four mechanisms --- Einstein--Cartan torsion-trace coupling, fracton subdiffusion~\\cite{Pretko2017}, Berezhiani--Khoury Thomas--Fermi superfluid dark matter~\\cite{Berezhiani2015}, and hidden-sector $\\mathbb{Z}_{16}$ singlets --- satisfy all three EP levels.",
-      "quote_normalized": "the remaining four mechanisms --- einstein--cartan torsion-trace coupling, fracton subdiffusion~, berezhiani--khoury thomas--fermi superfluid dark matter~, and hidden-sector $\\mathbb{z}_{16}$ singlets --- satisfy all three ep levels.",
-      "type": "citation",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "citation",
-            "target": "Pretko2017"
-          },
-          {
-            "kind": "citation",
-            "target": "Berezhiani2015"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:abstract:8b2daec4",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "abstract",
-        "quote_hash": "8b2daec4",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "abstract",
-      "section_ordinal": 1,
-      "tex_line_start": 46,
-      "tex_line_end": 50,
-      "quote": "The structural conclusion is that EP violation in this substrate is vestigial-only: any positive EP-violation result implies vestigial physics, and any null result at sub-$10^{-19}$ precision excludes vestigial gravity.",
-      "quote_normalized": "the structural conclusion is that ep violation in this substrate is vestigial-only: any positive ep-violation result implies vestigial physics, and any null result at sub-$10^{-19}$ precision excludes vestigial gravity.",
-      "type": "formal-claim",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.ep_violation_is_vestigial_only"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:abstract:c86c4903",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "abstract",
-        "quote_hash": "c86c4903",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "abstract",
-      "section_ordinal": 1,
-      "tex_line_start": 50,
-      "tex_line_end": 53,
-      "quote": "The classification ships in Lean~4 with $24$ substantive theorems, zero \\texttt{sorry} statements, and zero new axioms beyond the kernel's three.",
-      "quote_normalized": "the classification ships in lean~4 with $24$ substantive theorems, zero sorry statements, and zero new axioms beyond the kernel's three.",
-      "type": "numeric",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": 8.3,
-      "agent_notes": "Re-scan 2026-04-27T23:30:00Z: Paper now uses macro from counts.tex (\\epThms{} = 25, \\epTests{} = 38) which auto-tracks live grep counts on EquivalencePrinciple.lean. Drift resolved by macroization. Prior IA blocker auto-closed.",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [
-        "Gate9_NumericalFreshness"
-      ],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:introduction:5eb54ec0",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "introduction",
-        "quote_hash": "5eb54ec0",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "introduction",
-      "section_ordinal": 2,
-      "tex_line_start": 60,
-      "tex_line_end": 61,
-      "quote": "The equivalence principle is the foundational symmetry of classical general relativity~\\cite{Will2018}.",
-      "quote_normalized": "the equivalence principle is the foundational symmetry of classical general relativity~.",
-      "type": "citation",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "citation",
-            "target": "Will2018"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:introduction:0515b033",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "introduction",
-        "quote_hash": "0515b033",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "introduction",
-      "section_ordinal": 2,
-      "tex_line_start": 64,
-      "tex_line_end": 68,
-      "quote": "Weak EP (WEP): test masses follow the same trajectory in a gravitational field, regardless of internal composition. The violation parameter is $\\eta = (a_1 - a_2)/\\frac{1}{2}(a_1 + a_2)$. The MICROSCOPE satellite mission~\\cite{Touboul2017} sets $|\\eta| < 1.0 \\times 10^{-15}$, the strongest current bound.",
-      "quote_normalized": "weak ep (wep): test masses follow the same trajectory in a gravitational field, regardless of internal composition. the violation parameter is $\\eta = (a_1 - a_2)/\\frac{1}{2}(a_1 + a_2)$. the microscope satellite mission~ sets $|\\eta| < 1.0 \\times 10^{-15}$, the strongest current bound.",
-      "type": "numeric",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "citation",
-            "target": "Touboul2017"
-          },
-          {
-            "kind": "parameter",
-            "target": "MICROSCOPE_BOUND"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "MICROSCOPE_BOUND = 1.0e-15 matches paper. Touboul2017 in registry.",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:introduction:537b7c28",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "introduction",
-        "quote_hash": "537b7c28",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "introduction",
-      "section_ordinal": 2,
-      "tex_line_start": 69,
-      "tex_line_end": 71,
-      "quote": "Einstein EP (EEP): WEP together with local Lorentz invariance and local position invariance.",
-      "quote_normalized": "einstein ep (eep): wep together with local lorentz invariance and local position invariance.",
-      "type": "qualitative",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [],
-        "completeness": "none"
-      },
-      "agent_verdict": "INFO",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:introduction:5f068f65",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "introduction",
-        "quote_hash": "5f068f65",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "introduction",
-      "section_ordinal": 2,
-      "tex_line_start": 71,
-      "tex_line_end": 74,
-      "quote": "Strong EP (SEP): EEP extended to gravitational self-energy (Nordtvedt parameter $\\eta_N$), tested by lunar laser ranging.",
-      "quote_normalized": "strong ep (sep): eep extended to gravitational self-energy (nordtvedt parameter $\\eta_n$), tested by lunar laser ranging.",
-      "type": "qualitative",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [],
-        "completeness": "none"
-      },
-      "agent_verdict": "INFO",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:introduction:8457363a",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "introduction",
-        "quote_hash": "8457363a",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "introduction",
-      "section_ordinal": 2,
-      "tex_line_start": 76,
-      "tex_line_end": 77,
-      "quote": "A mechanism that violates WEP thereby violates EEP and SEP.",
-      "quote_normalized": "a mechanism that violates wep thereby violates eep and sep.",
-      "type": "formal-claim",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.violatesAt_mono"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:introduction:c41be7f7",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "introduction",
-        "quote_hash": "c41be7f7",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "introduction",
-      "section_ordinal": 2,
-      "tex_line_start": 91,
-      "tex_line_end": 94,
-      "quote": "The 6x3 classification matrix is the substantive output: it surfaces both the vestigial-only character of the project's EP-violation surface and the eta-scale separations relevant to near-term satellite EP tests.",
-      "quote_normalized": "the 6x3 classification matrix is the substantive output: it surfaces both the vestigial-only character of the project's ep-violation surface and the eta-scale separations relevant to near-term satellite ep tests.",
-      "type": "metaclaim",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [],
-        "completeness": "none"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "6 mechanisms x 3 EP levels matches Lean enumeration.",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:mechanism-enumeration:3d81d0fd",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "mechanism-enumeration",
-        "quote_hash": "3d81d0fd",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "mechanism-enumeration",
-      "section_ordinal": 3,
-      "tex_line_start": 101,
-      "tex_line_end": 109,
-      "quote": "Vestigial differential coupling. In a phase where the metric correlator is non-zero but the tetrad VEV vanishes, bosons couple minimally to the metric, while fermions require a non-zero tetrad VEV to couple to gravity. The differential coupling parameter takes the maximal value 1 in this phase. The corresponding eta_max = 1 is already incompatible with any current EP precision.",
-      "quote_normalized": "vestigial differential coupling. in a phase where the metric correlator is non-zero but the tetrad vev vanishes, bosons couple minimally to the metric, while fermions require a non-zero tetrad vev to couple to gravity. the differential coupling parameter takes the maximal value 1 in this phase. the corresponding eta_max = 1 is already incompatible with any current ep precision.",
-      "type": "qualitative",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigialDifferentialCoupling_violates_WEP"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:mechanism-enumeration:5aae29fb",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "mechanism-enumeration",
-        "quote_hash": "5aae29fb",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "mechanism-enumeration",
-      "section_ordinal": 3,
-      "tex_line_start": 111,
-      "tex_line_end": 115,
-      "quote": "Vestigial relics. In the full-tetrad phase, residual differential coupling from topological-defect remnants gives $\\eta \\sim 10^{-18}$. This is sub-MICROSCOPE but within reach of next-generation satellite tests (STEP-class, eta ~ 10^{-18} target).",
-      "quote_normalized": "vestigial relics. in the full-tetrad phase, residual differential coupling from topological-defect remnants gives $\\eta \\sim 10^{-18}$. this is sub-microscope but within reach of next-generation satellite tests (step-class, eta ~ 10^{-18} target).",
-      "type": "numeric",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "parameter",
-            "target": "VESTIGIAL_RELICS_ETA"
-          },
-          {
-            "kind": "parameter",
-            "target": "STEP_TARGET"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "VESTIGIAL_RELICS_ETA = 1.0e-18, STEP_TARGET = 1.0e-18 — matches.",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:mechanism-enumeration:6ce4967c",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "mechanism-enumeration",
-        "quote_hash": "6ce4967c",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "mechanism-enumeration",
-      "section_ordinal": 3,
-      "tex_line_start": 117,
-      "tex_line_end": 123,
-      "quote": "Einstein--Cartan torsion-trace coupling. A torsion-loop dark-matter mechanism in Einstein--Cartan gravity. Its failure mode as a cold-dark-matter candidate is kinematic --- the equation of state is $w = 1/3$ rather than $w = 0$ --- not an EP violation. The torsion-trace loop coupling is universal across charged species, so no species-dependent acceleration arises at tree level.",
-      "quote_normalized": "einstein--cartan torsion-trace coupling. a torsion-loop dark-matter mechanism in einstein--cartan gravity. its failure mode as a cold-dark-matter candidate is kinematic --- the equation of state is $w = 1/3$ rather than $w = 0$ --- not an ep violation. the torsion-trace loop coupling is universal across charged species, so no species-dependent acceleration arises at tree level.",
-      "type": "formal-claim",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.fangGuTorsionTrace_satisfies_all_EP"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.fangGu_failure_mode_is_kinematic_not_ep"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:mechanism-enumeration:af8383ea",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "mechanism-enumeration",
-        "quote_hash": "af8383ea",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "mechanism-enumeration",
-      "section_ordinal": 3,
-      "tex_line_start": 125,
-      "tex_line_end": 129,
-      "quote": "Fracton subdiffusion. Pretko-style dipole-conservation enforces universal mobility decay across all matter species~\\cite{Pretko2017}. The subdiffusion rate is identical for all species (the underlying constraint is a charge-conservation relation), so no WEP violation arises.",
-      "quote_normalized": "fracton subdiffusion. pretko-style dipole-conservation enforces universal mobility decay across all matter species~. the subdiffusion rate is identical for all species (the underlying constraint is a charge-conservation relation), so no wep violation arises.",
-      "type": "citation",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "citation",
-            "target": "Pretko2017"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.fractonSubdiffusion_satisfies_all_EP"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:mechanism-enumeration:406132c7",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "mechanism-enumeration",
-        "quote_hash": "406132c7",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "mechanism-enumeration",
-      "section_ordinal": 3,
-      "tex_line_start": 131,
-      "tex_line_end": 135,
-      "quote": "Thomas--Fermi superfluid dark matter. Berezhiani--Khoury single-field condensate dark matter~\\cite{Berezhiani2015} with uniform coupling to gravity. The Thomas--Fermi profile is composition-independent; phenomenology appears in galactic merger sonic-boom signatures, not in EP tests.",
-      "quote_normalized": "thomas--fermi superfluid dark matter. berezhiani--khoury single-field condensate dark matter~ with uniform coupling to gravity. the thomas--fermi profile is composition-independent; phenomenology appears in galactic merger sonic-boom signatures, not in ep tests.",
-      "type": "citation",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "citation",
-            "target": "Berezhiani2015"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.sfdmThomasFermi_satisfies_all_EP"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:mechanism-enumeration:7c333516",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "mechanism-enumeration",
-        "quote_hash": "7c333516",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "mechanism-enumeration",
-      "section_ordinal": 3,
-      "tex_line_start": 137,
-      "tex_line_end": 140,
-      "quote": "Hidden-sector Z_16 singlets. Standard-Model-singlet dark-matter candidates carrying the Z_16 topological charge but no Standard-Model gauge charge. Decoupled from visible-sector EP tests by construction.",
-      "quote_normalized": "hidden-sector z_16 singlets. standard-model-singlet dark-matter candidates carrying the z_16 topological charge but no standard-model gauge charge. decoupled from visible-sector ep tests by construction.",
-      "type": "qualitative",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.hiddenSectorZ16Singlet_satisfies_all_EP"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:984516f9",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "984516f9",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 144,
-      "tex_line_end": 158,
-      "quote": "The classification ships as a Lean~4 formalization in \\texttt{lean/SKEFTHawking/EquivalencePrinciple.lean}. Three EP levels \\texttt{WEP}, \\texttt{EEP}, \\texttt{SEP} are encoded as an inductive type with a numerical-order projection. Six mechanisms form a second inductive enumeration. The function \\texttt{violationLevel} assigns each mechanism its weakest violated level, or \\texttt{none}. Decidable predicates \\texttt{violatesAt} and \\texttt{satisfiesAt} implement the level propagation: a WEP-violator violates WEP, EEP, and SEP via the order projection.",
-      "quote_normalized": "the classification ships as a lean~4 formalization in lean/skefthawking/equivalenceprinciple.lean. three ep levels wep, eep, sep are encoded as an inductive type with a numerical-order projection. six mechanisms form a second inductive enumeration. the function violationlevel assigns each mechanism its weakest violated level, or none. decidable predicates violatesat and satisfiesat implement the level propagation: a wep-violator violates wep, eep, and sep via the order projection.",
-      "type": "theorem-ref",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.violationLevel"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.violatesAt"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.satisfiesAt"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "EquivalencePrinciple.violationLevel + violatesAt + satisfiesAt all exist in lean_deps.",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:2816c02a",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "2816c02a",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 162,
-      "tex_line_end": 164,
-      "quote": "Six per-mechanism classifications (*_violates_WEP for the two vestigial mechanisms, *_satisfies_all_EP for the remaining four).",
-      "quote_normalized": "six per-mechanism classifications (*_violates_wep for the two vestigial mechanisms, *_satisfies_all_ep for the remaining four).",
-      "type": "theorem-ref",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigialDifferentialCoupling_violates_WEP"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigialReliscSTEPClass_violates_WEP"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:5d9d603c",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "5d9d603c",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 165,
-      "tex_line_end": 167,
-      "quote": "A central structural statement \\texttt{ep\\_violation\\_is\\_vestigial\\_only}: among the six mechanisms, exactly the two vestigial-phase phenomena violate WEP.",
-      "quote_normalized": "a central structural statement ep\\_violation\\_is\\_vestigial\\_only: among the six mechanisms, exactly the two vestigial-phase phenomena violate wep.",
-      "type": "theorem-ref",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.ep_violation_is_vestigial_only"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:19de77ef",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "19de77ef",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 168,
-      "tex_line_end": 171,
-      "quote": "A consistency theorem \\texttt{vestigial\\_microscope\\_violation\\_consistent} pinning the classification's commitment for vestigial gravity to the project's companion module on dark-sector classification.",
-      "quote_normalized": "a consistency theorem vestigial\\_microscope\\_violation\\_consistent pinning the classification's commitment for vestigial gravity to the project's companion module on dark-sector classification.",
-      "type": "theorem-ref",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigial_microscope_violation_consistent"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:eae2c85c",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "eae2c85c",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 172,
-      "tex_line_end": 174,
-      "quote": "Distinguishability theorems \\texttt{vestigial\\_vs\\_fangGu\\_distinct\\_EP\\_profile} and \\texttt{distinct\\_violationLevel\\_implies\\_distinct\\_mechanism}.",
-      "quote_normalized": "distinguishability theorems vestigial\\_vs\\_fanggu\\_distinct\\_ep\\_profile and distinct\\_violationlevel\\_implies\\_distinct\\_mechanism.",
-      "type": "theorem-ref",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigial_vs_fangGu_distinct_EP_profile"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.distinct_violationLevel_implies_distinct_mechanism"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:067d2be9",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "067d2be9",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 175,
-      "tex_line_end": 176,
-      "quote": "A structural lemma \\texttt{violatesAt\\_mono} encoding the hierarchical subsumption of EP levels.",
-      "quote_normalized": "a structural lemma violatesat\\_mono encoding the hierarchical subsumption of ep levels.",
-      "type": "theorem-ref",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.violatesAt_mono"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:3bd954aa",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "3bd954aa",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 177,
-      "tex_line_end": 182,
-      "quote": "Quantitative anchors: vestigial_phase_eta_violates_microscope_bound (eta_max=1.0 > 10^{-15}, norm_num-backed), step_target_can_test_vestigial_relics, and vestigial_relics_below_microscope_bound.",
-      "quote_normalized": "quantitative anchors: vestigial_phase_eta_violates_microscope_bound (eta_max=1.0 > 10^{-15}, norm_num-backed), step_target_can_test_vestigial_relics, and vestigial_relics_below_microscope_bound.",
-      "type": "theorem-ref",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigial_phase_eta_violates_microscope_bound"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.step_target_can_test_vestigial_relics"
-          },
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.vestigial_relics_below_microscope_bound"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:a06e7309",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "a06e7309",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 183,
-      "tex_line_end": 187,
-      "quote": "A cross-module bridge \\texttt{fangGu\\_failure\\_mode\\_is\\_kinematic\\_not\\_ep}, which imports the Einstein--Cartan torsion module and invokes the torsion-trace obstruction theorem to confirm that the failure mode of that mechanism is kinematic rather than EP-related.",
-      "quote_normalized": "a cross-module bridge fanggu\\_failure\\_mode\\_is\\_kinematic\\_not\\_ep, which imports the einstein--cartan torsion module and invokes the torsion-trace obstruction theorem to confirm that the failure mode of that mechanism is kinematic rather than ep-related.",
-      "type": "theorem-ref",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.fangGu_failure_mode_is_kinematic_not_ep"
-          },
-          {
-            "kind": "theorem",
-            "target": "FangGuTorsionDM.fg_cdm_obstruction"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:formal-classification:c2d16e84",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "formal-classification",
-        "quote_hash": "c2d16e84",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "formal-classification",
-      "section_ordinal": 4,
-      "tex_line_start": 189,
-      "tex_line_end": 196,
-      "quote": "A Python mirror at \\texttt{src/equivalence\\_principle/} provides the identical classification as a dictionary lookup, $32$ \\texttt{pytest} cases pinning Python and Lean to numerical agreement, and four named numerical constants: MICROSCOPE_BOUND = 1.0e-15, STEP_TARGET = 1.0e-18, VESTIGIAL_PHASE_ETA_MAX = 1.0, VESTIGIAL_RELICS_ETA = 1.0e-18.",
-      "quote_normalized": "a python mirror at src/equivalence\\_principle/ provides the identical classification as a dictionary lookup, $32$ pytest cases pinning python and lean to numerical agreement, and four named numerical constants: microscope_bound = 1.0e-15, step_target = 1.0e-18, vestigial_phase_eta_max = 1.0, vestigial_relics_eta = 1.0e-18.",
-      "type": "numeric",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": 21.9,
-      "agent_notes": "Re-scan 2026-04-27T23:30:00Z: Paper now uses macro from counts.tex (\\epThms{} = 25, \\epTests{} = 38) which auto-tracks live grep counts on EquivalencePrinciple.lean. Drift resolved by macroization. Prior IA blocker auto-closed.",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [
-        "Gate9_NumericalFreshness"
-      ],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:figure-caption-matrix:2064243b",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "figure-caption-matrix",
-        "quote_hash": "2064243b",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "figure-caption-matrix",
       "section_ordinal": 5,
-      "tex_line_start": 201,
-      "tex_line_end": 209,
-      "quote": "Figure caption: Equivalence-principle violation matrix and eta-scale comparison. Two vestigial mechanisms violate all three EP levels; four non-vestigial mechanisms satisfy all three. Right panel locates eta_max=1, MICROSCOPE bound 10^{-15}, vestigial-relic 10^{-18}, STEP target 10^{-18}.",
-      "quote_normalized": "figure caption: equivalence-principle violation matrix and eta-scale comparison. two vestigial mechanisms violate all three ep levels; four non-vestigial mechanisms satisfy all three. right panel locates eta_max=1, microscope bound 10^{-15}, vestigial-relic 10^{-18}, step target 10^{-18}.",
-      "type": "qualitative",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "citation",
-            "target": "Touboul2017"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "fig_ep_violation_matrix.png file exists.",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:cross-mechanism-structure:61041b27",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "cross-mechanism-structure",
-        "quote_hash": "61041b27",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "cross-mechanism-structure",
-      "section_ordinal": 6,
-      "tex_line_start": 217,
-      "tex_line_end": 222,
-      "quote": "Vestigial-only violation surface. Among six mechanisms spanning four distinct dark-sector physics families, only the two vestigial-phase phenomena violate the equivalence principle. This is the load-bearing substantive content: any positive EP-violation result at $\\eta \\in [10^{-19}, 10^{-15}]$ implies vestigial physics within this dark-sector landscape.",
-      "quote_normalized": "vestigial-only violation surface. among six mechanisms spanning four distinct dark-sector physics families, only the two vestigial-phase phenomena violate the equivalence principle. this is the load-bearing substantive content: any positive ep-violation result at $\\eta \\in [10^{-19}, 10^{-15}]$ implies vestigial physics within this dark-sector landscape.",
-      "type": "formal-claim",
-      "finding_classes": [],
-      "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "EquivalencePrinciple.ep_violation_is_vestigial_only"
-          }
-        ],
-        "completeness": "full"
-      },
-      "agent_verdict": "PASS",
-      "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
-      "gates_invoked": [],
-      "rewrite_of": null,
-      "tombstone": false
-    },
-    {
-      "id": "sentence:paper34_equivalence_principle:cross-mechanism-structure:d4327cd7",
-      "raw_id_parts": {
-        "paper": "paper34_equivalence_principle",
-        "section_slug": "cross-mechanism-structure",
-        "quote_hash": "d4327cd7",
-        "hash_algorithm": "sha256_first_8"
-      },
-      "section": "cross-mechanism-structure",
-      "section_ordinal": 6,
-      "tex_line_start": 224,
-      "tex_line_end": 230,
-      "quote": "Two distinct vestigial $\\eta$ scales. Within the vestigial family, the in-phase mechanism (eta_max=1, already excluded) and the relic mechanism (eta ~ 10^{-18}, sub-MICROSCOPE) sit at very different scales. The MICROSCOPE bound separates them.",
-      "quote_normalized": "two distinct vestigial $\\eta$ scales. within the vestigial family, the in-phase mechanism (eta_max=1, already excluded) and the relic mechanism (eta ~ 10^{-18}, sub-microscope) sit at very different scales. the microscope bound separates them.",
+      "tex_line_start": 25,
+      "tex_line_end": 26,
+      "quote": "The limit extends to dark matter if one long-range field carries gravity.",
+      "quote_normalized": "the limit extends to dark matter if one long-range field carries gravity.",
       "type": "qualitative",
       "finding_classes": [],
       "chain_proposed": {
@@ -1016,59 +170,785 @@
       },
       "agent_verdict": "PASS",
       "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
+      "agent_notes": "With one field, delta is a ratio of couplings to that field and does not depend on the source. Physical argument, not a theorem. Agrees with D5 section on the bound from satellite tests.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
       "gates_invoked": [],
       "rewrite_of": null,
       "tombstone": false
     },
     {
-      "id": "sentence:paper34_equivalence_principle:cross-mechanism-structure:cb48ae43",
+      "id": "sentence:paper34_equivalence_principle:abstract:cda19be6",
       "raw_id_parts": {
         "paper": "paper34_equivalence_principle",
-        "section_slug": "cross-mechanism-structure",
-        "quote_hash": "cb48ae43",
+        "section_slug": "abstract",
+        "quote_hash": "cda19be6",
         "hash_algorithm": "sha256_first_8"
       },
-      "section": "cross-mechanism-structure",
+      "section": "abstract",
       "section_ordinal": 6,
-      "tex_line_start": 232,
-      "tex_line_end": 238,
-      "quote": "Cross-mechanism distinguishability. The four non-violating mechanisms are degenerate by EP status alone (all satisfy all three levels), so EP tests alone cannot distinguish them; distinguishability requires additional kinematic equation-of-state signatures.",
-      "quote_normalized": "cross-mechanism distinguishability. the four non-violating mechanisms are degenerate by ep status alone (all satisfy all three levels), so ep tests alone cannot distinguish them; distinguishability requires additional kinematic equation-of-state signatures.",
+      "tex_line_start": 26,
+      "tex_line_end": 27,
+      "quote": "If a second one does, dark matter has to be tested separately.",
+      "quote_normalized": "if a second one does, dark matter has to be tested separately.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Follows from the possible dependence of delta on the source. Agrees with D5.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:abstract:43e98528",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "abstract",
+        "quote_hash": "43e98528",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "abstract",
+      "section_ordinal": 7,
+      "tex_line_start": 27,
+      "tex_line_end": 29,
+      "quote": "The arrival of light and neutrinos from supernova 1987A then requires $|\\delta|\\le0.005$ for the field of the Galaxy, with no assumption about nuclei, if $\\delta$ is the same for the time and space parts of the metric.",
+      "quote_normalized": "the arrival of light and neutrinos from supernova 1987a then requires $|\\delta|\\le0.005$ for the field of the galaxy, with no assumption about nuclei, if $\\delta$ is the same for the time and space parts of the metric.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "KraussTremaine1988"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Checked against the abstract of Krauss and Tremaine: \"at least 0.5%\". The full text was not read. The assumption is stated.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": "sentence:paper34_equivalence_principle:abstract:1815289d",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:abstract:d6a58ec1",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "abstract",
+        "quote_hash": "d6a58ec1",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "abstract",
+      "section_ordinal": 8,
+      "tex_line_start": 29,
+      "tex_line_end": 31,
+      "quote": "We know of no theory that gives $\\delta$, so these limits do not exclude vestigial gravity, and no null result can show that $\\delta$ is zero.",
+      "quote_normalized": "we know of no theory that gives $\\delta$, so these limits do not exclude vestigial gravity, and no null result can show that $\\delta$ is zero.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.exists_share_below"
+          },
+          {
+            "kind": "citation",
+            "target": "Volovik2024Vestigial"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Scoped to what the author knows.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity",
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": "sentence:paper34_equivalence_principle:abstract:92b4249a",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:abstract:db354604",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "abstract",
+        "quote_hash": "db354604",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "abstract",
+      "section_ordinal": 9,
+      "tex_line_start": 31,
+      "tex_line_end": 32,
+      "quote": "The relations between $\\delta$ and the E\\\"otv\\\"os ratio are proved in Lean~4.",
+      "quote_normalized": "the relations between $\\delta$ and the e\\\"otv\\\"os ratio are proved in lean~4.",
       "type": "formal-claim",
       "finding_classes": [],
       "chain_proposed": {
         "links": [
           {
             "kind": "theorem",
-            "target": "EquivalencePrinciple.non_violators_share_violationLevel"
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_acceleration"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.le_abs_eotvos"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_le"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The theorems exist and use no project axioms. The acceleration g(1 - delta s) is a definition in Lean, derived in words in the text; the supernova relation is not in Lean and the sentence does not claim it.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:93def587",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "93def587",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 1,
+      "tex_line_start": 40,
+      "tex_line_end": 41,
+      "quote": "The weak equivalence principle states that all bodies fall alike in a gravitational field, whatever they are made of.",
+      "quote_normalized": "the weak equivalence principle states that all bodies fall alike in a gravitational field, whatever they are made of.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Standard statement.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:1bb9c5ab",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "1bb9c5ab",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 2,
+      "tex_line_start": 41,
+      "tex_line_end": 45,
+      "quote": "It is measured by the E\\\"otv\\\"os ratio \\begin{equation} \\eta=\\frac{2(a_1-a_2)}{a_1+a_2} \\end{equation} of the accelerations of two bodies.",
+      "quote_normalized": "it is measured by the e\\\"otv\\\"os ratio \\begin{equation} \\eta=\\frac{2(a_1-a_2)}{a_1+a_2} \\end{equation} of the accelerations of two bodies.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_le_two"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Matches the Lean definition eotvos and the usual convention.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:00f44c35",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "00f44c35",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 3,
+      "tex_line_start": 45,
+      "tex_line_end": 46,
+      "quote": "In space the ratio is zero within a few $10^{-15}$~\\cite{Touboul2022}.",
+      "quote_normalized": "in space the ratio is zero within a few $10^{-15}$~.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Touboul2022"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "-1.5 +- 2.7 in units of 1e-15 for titanium and platinum, read in Touboul et al. (arXiv:2209.15487).",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:54e12a25",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "54e12a25",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 4,
+      "tex_line_start": 48,
+      "tex_line_end": 49,
+      "quote": "Volovik's vestigial gravity~\\cite{Volovik2024Vestigial} gives a reason why it could differ from zero.",
+      "quote_normalized": "volovik's vestigial gravity~ gives a reason why it could differ from zero.",
+      "type": "citation",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Volovik2024Vestigial"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Read in the source.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:468ae1d1",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "468ae1d1",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 5,
+      "tex_line_start": 49,
+      "tex_line_end": 50,
+      "quote": "The metric is a pair correlation of a fluctuating tetrad $\\hat E$, and it can be nonzero before the tetrad itself has a mean value.",
+      "quote_normalized": "the metric is a pair correlation of a fluctuating tetrad $\\hat e$, and it can be nonzero before the tetrad itself has a mean value.",
+      "type": "citation",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Volovik2024Vestigial"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Eq. (19) of the source.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:85ae009a",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "85ae009a",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 6,
+      "tex_line_start": 50,
+      "tex_line_end": 56,
+      "quote": "With a mean tetrad $e=\\langle\\hat E\\rangle$ the metric is the sum \\begin{equation} g_{\\mu\\nu}=\\eta_{ab}\\,e^a_\\mu e^b_\\nu+\\tilde g_{\\mu\\nu}, \\label{eq:metric} \\end{equation} where $\\tilde g$ comes from the correlations.",
+      "quote_normalized": "with a mean tetrad $e=\\langle\\hat e\\rangle$ the metric is the sum \\begin{equation} g_{\\mu\\nu}=\\eta_{ab}\\,e^a_\\mu e^b_\\nu+\\tilde g_{\\mu\\nu}, \\end{equation} where $\\tilde g$ comes from the correlations.",
+      "type": "citation",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Volovik2024Vestigial"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Eqs. (21) and (22) of the source.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:d4d26f40",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "d4d26f40",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 7,
+      "tex_line_start": 56,
+      "tex_line_end": 57,
+      "quote": "Fermions couple to the first part and bosons to the sum.",
+      "quote_normalized": "fermions couple to the first part and bosons to the sum.",
+      "type": "citation",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Volovik2024Vestigial"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Verbatim content of the source after eq. (22).",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:8d848ed8",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "8d848ed8",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 8,
+      "tex_line_start": 57,
+      "tex_line_end": 58,
+      "quote": "The source concludes that the equivalence principle can be violated and gives no size.",
+      "quote_normalized": "the source concludes that the equivalence principle can be violated and gives no size.",
+      "type": "citation",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Volovik2024Vestigial"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The source says the principle \"can be violated\". The full text has no size.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:244878be",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "244878be",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 9,
+      "tex_line_start": 60,
+      "tex_line_end": 60,
+      "quote": "We ask what the tests of free fall say about this.",
+      "quote_normalized": "we ask what the tests of free fall say about this.",
+      "type": "transition",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:2fc487f7",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "2fc487f7",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 10,
+      "tex_line_start": 60,
+      "tex_line_end": 62,
+      "quote": "Section~\\ref{sec:fall} derives the E\\\"otv\\\"os ratio of composite bodies, Sec.~\\ref{sec:limits} applies it to the measurements, and Sec.~\\ref{sec:open} states what is missing for a prediction.",
+      "quote_normalized": "section~ derives the e\\\"otv\\\"os ratio of composite bodies, sec.~ applies it to the measurements, and sec.~ states what is missing for a prediction.",
+      "type": "transition",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "Section references are correct.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:introduction:88c589d7",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "introduction",
+        "quote_hash": "88c589d7",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "introduction",
+      "section_ordinal": 11,
+      "tex_line_start": 62,
+      "tex_line_end": 63,
+      "quote": "The theorems named in the text are in \\texttt{VestigialFreeFall.lean}.",
+      "quote_normalized": "the theorems named in the text are in vestigialfreefall.lean.",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_of_proportional"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_acceleration"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_eq_zero_iff"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.le_abs_eotvos"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_of_no_fermion_response"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_le_two"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_le"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_le_microscope"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.exists_share_below"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "All nine named theorems are in the module and in lean_deps_shards, with no project axioms.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:d1488377",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "d1488377",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 1,
+      "tex_line_start": 68,
+      "tex_line_end": 68,
+      "quote": "Consider a weak static field.",
+      "quote_normalized": "consider a weak static field.",
+      "type": "methodology",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:11f34599",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "11f34599",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 2,
+      "tex_line_start": 68,
+      "tex_line_end": 69,
+      "quote": "Each kind of particle responds to the potential of its own metric, relative to the background of that metric.",
+      "quote_normalized": "each kind of particle responds to the potential of its own metric, relative to the background of that metric.",
+      "type": "methodology",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "Model assumption, stated as such in the Lean docstring.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:5698e6ab",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "5698e6ab",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 3,
+      "tex_line_start": 69,
+      "tex_line_end": 70,
+      "quote": "Let the potential of the fermions be $(1-\\delta)$ times that of the bosons.",
+      "quote_normalized": "let the potential of the fermions be $(1-\\delta)$ times that of the bosons.",
+      "type": "methodology",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "Definition of delta; the Lean form is share.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:fa532df4",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "fa532df4",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 4,
+      "tex_line_start": 72,
+      "tex_line_end": 72,
+      "quote": "The size of $\\tilde g$ does not fix $\\delta$.",
+      "quote_normalized": "the size of $\\tilde g$ does not fix $\\delta$.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_of_proportional"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:b75bf232",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "b75bf232",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 5,
+      "tex_line_start": 72,
+      "tex_line_end": 74,
+      "quote": "If the tetrad part is a constant multiple of the full metric, then $\\delta=0$ however large $\\tilde g$ is (\\texttt{share\\_of\\_proportional}).",
+      "quote_normalized": "if the tetrad part is a constant multiple of the full metric, then $\\delta=0$ however large $\\tilde g$ is (share\\_of\\_proportional).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_of_proportional"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "States share(k h)(k c) h c = 0 for nonzero k, h, c, which is the sentence.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:3b3d6e97",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "3b3d6e97",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 6,
+      "tex_line_start": 74,
+      "tex_line_end": 75,
+      "quote": "Only a difference in how the two parts respond to a source makes $\\delta$ nonzero.",
+      "quote_normalized": "only a difference in how the two parts respond to a source makes $\\delta$ nonzero.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_of_proportional"
           }
         ],
         "completeness": "partial"
       },
       "agent_verdict": "PASS",
       "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
+      "agent_notes": "The theorem has one direction only. The converse is elementary: with tetrad share 1-f of the background, delta = f(y-x)/((1-f)x+fy) for the relative responses x of the tetrad part and y of the other part.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:adc43027",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "adc43027",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 7,
+      "tex_line_start": 77,
+      "tex_line_end": 78,
+      "quote": "Let $s$ be the relative change of the rest energy of a body per unit potential of the fermions.",
+      "quote_normalized": "let $s$ be the relative change of the rest energy of a body per unit potential of the fermions.",
+      "type": "methodology",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "Definition of s.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
       "gates_invoked": [],
       "rewrite_of": null,
       "tombstone": false
     },
     {
-      "id": "sentence:paper34_equivalence_principle:outlook:03429693",
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:e84c1068",
       "raw_id_parts": {
         "paper": "paper34_equivalence_principle",
-        "section_slug": "outlook",
-        "quote_hash": "03429693",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "e84c1068",
         "hash_algorithm": "sha256_first_8"
       },
-      "section": "outlook",
-      "section_ordinal": 7,
-      "tex_line_start": 243,
-      "tex_line_end": 248,
-      "quote": "A positive next-generation satellite-EP-test result at $\\eta \\sim 10^{-18}$ would corroborate the vestigial-relics mechanism and place a bound on the underlying defect-remnant density. A null result at $\\eta \\lesssim 10^{-19}$ excludes vestigial-relic-induced violations and forces a re-examination of which late-time emergent-gravity phase the substrate occupies.",
-      "quote_normalized": "a positive next-generation satellite-ep-test result at $\\eta \\sim 10^{-18}$ would corroborate the vestigial-relics mechanism and place a bound on the underlying defect-remnant density. a null result at $\\eta \\lesssim 10^{-19}$ excludes vestigial-relic-induced violations and forces a re-examination of which late-time emergent-gravity phase the substrate occupies.",
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 8,
+      "tex_line_start": 78,
+      "tex_line_end": 79,
+      "quote": "It is the fraction of the energy that is in fermions, up to factors of order one from internal stresses.",
+      "quote_normalized": "it is the fraction of the energy that is in fermions, up to factors of order one from internal stresses.",
       "type": "qualitative",
       "finding_classes": [],
       "chain_proposed": {
@@ -1077,26 +957,327 @@
       },
       "agent_verdict": "PASS",
       "delta_pct": null,
-      "agent_notes": "",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
+      "agent_notes": "Reasonable for a bound body. The next sentence fixes the range used.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
       "gates_invoked": [],
       "rewrite_of": null,
       "tombstone": false
     },
     {
-      "id": "sentence:paper34_equivalence_principle:outlook:a083dcfa",
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:5df22c3d",
       "raw_id_parts": {
         "paper": "paper34_equivalence_principle",
-        "section_slug": "outlook",
-        "quote_hash": "a083dcfa",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "5df22c3d",
         "hash_algorithm": "sha256_first_8"
       },
-      "section": "outlook",
-      "section_ordinal": 7,
-      "tex_line_start": 252,
-      "tex_line_end": 258,
-      "quote": "The next steps integrate this classification with cosmological perturbation constraints (different EP profiles produce distinct CMB-polarization signatures via differential coupling of photons versus neutrinos) and with energy-condition analyses, since mechanisms violating SEP may also violate the dominant energy condition on the relevant emergent stress-energy tensor.",
-      "quote_normalized": "the next steps integrate this classification with cosmological perturbation constraints (different ep profiles produce distinct cmb-polarization signatures via differential coupling of photons versus neutrinos) and with energy-condition analyses, since mechanisms violating sep may also violate the dominant energy condition on the relevant emergent stress-energy tensor.",
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 9,
+      "tex_line_start": 79,
+      "tex_line_end": 80,
+      "quote": "We take $0\\le s\\le1$ and $\\delta(s_1+s_2)<2$ for each pair of bodies.",
+      "quote_normalized": "we take $0\\le s\\le1$ and $\\delta(s_1+s_2)<2$ for each pair of bodies.",
+      "type": "methodology",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "New sentence. It supplies the hypotheses on s1, s2 and delta of eotvos_eq_zero_iff, le_abs_eotvos, share_le, share_le_microscope and exists_share_below. The case delta = 1 with s = 0 and s = 1 satisfies it.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [],
+      "rewrite_of": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:d0a8dde5",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:d0a8dde5",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "d0a8dde5",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 10,
+      "tex_line_start": 80,
+      "tex_line_end": 86,
+      "quote": "The body falls with acceleration $g\\,(1-\\delta s)$, and two bodies have the ratio \\begin{equation} \\eta=\\frac{2\\delta\\,(s_2-s_1)}{2-\\delta\\,(s_1+s_2)} \\label{eq:eotvos} \\end{equation} (\\texttt{eotvos\\_acceleration}).",
+      "quote_normalized": "the body falls with acceleration $g\\,(1-\\delta s)$, and two bodies have the ratio \\begin{equation} \\eta=\\frac{2\\delta\\,(s_2-s_1)}{2-\\delta\\,(s_1+s_2)} \\end{equation} (eotvos\\_acceleration).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_acceleration"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Recomputed by hand: 2(a1-a2)/(a1+a2) gives 2 delta (s2-s1)/(2 - delta(s1+s2)). The acceleration follows from s(1-delta)+(1-s) = 1 - delta s; in Lean it is a definition. Only g != 0 is needed.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:d0a8dde5",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:2fc0cc53",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "2fc0cc53",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 11,
+      "tex_line_start": 86,
+      "tex_line_end": 87,
+      "quote": "It vanishes exactly if $\\delta=0$ or the two fractions agree (\\texttt{eotvos\\_eq\\_zero\\_iff}).",
+      "quote_normalized": "it vanishes exactly if $\\delta=0$ or the two fractions agree (eotvos\\_eq\\_zero\\_iff).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_eq_zero_iff"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Covered by the conditions now stated in lines 79-80.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:db4bb929",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "db4bb929",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 12,
+      "tex_line_start": 87,
+      "tex_line_end": 92,
+      "quote": "For $\\delta\\ge0$, when fermions fall no faster than bosons, it obeys \\begin{equation} |\\eta|\\ge\\delta\\,|s_1-s_2| \\label{eq:lower} \\end{equation} (\\texttt{le\\_abs\\_eotvos}).",
+      "quote_normalized": "for $\\delta\\ge0$, when fermions fall no faster than bosons, it obeys \\begin{equation} |\\eta|\\ge\\delta\\,|s_1-s_2| \\end{equation} (le\\_abs\\_eotvos).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.le_abs_eotvos"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Covered by the conditions now stated in lines 79-80. delta >= 0 is in the sentence. D5 now states the same conditions.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:0794a95a",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "0794a95a",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 13,
+      "tex_line_start": 92,
+      "tex_line_end": 94,
+      "quote": "If fermions did not respond to the field at all, then $\\delta=1$, and a body of bosons and a body of fermions would have $\\eta=2$ (\\texttt{eotvos\\_of\\_no\\_fermion\\_response}).",
+      "quote_normalized": "if fermions did not respond to the field at all, then $\\delta=1$, and a body of bosons and a body of fermions would have $\\eta=2$ (eotvos\\_of\\_no\\_fermion\\_response).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_of_no_fermion_response"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:1bd177ca",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "1bd177ca",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 14,
+      "tex_line_start": 94,
+      "tex_line_end": 95,
+      "quote": "This is the largest value for two non-negative accelerations (\\texttt{eotvos\\_le\\_two}).",
+      "quote_normalized": "this is the largest value for two non-negative accelerations (eotvos\\_le\\_two).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.eotvos_le_two"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The theorem gives |eta| <= 2 for non-negative accelerations.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:a0fd9fb3",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "a0fd9fb3",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 15,
+      "tex_line_start": 97,
+      "tex_line_end": 97,
+      "quote": "The vestigial phase itself has $e=0$.",
+      "quote_normalized": "the vestigial phase itself has $e=0$.",
+      "type": "citation",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Volovik2024Vestigial"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Eq. (19) of the source.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:21f61222",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "21f61222",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 16,
+      "tex_line_start": 97,
+      "tex_line_end": 98,
+      "quote": "Fermions then have no metric to fall in, and Eq.~\\eqref{eq:eotvos} does not apply.",
+      "quote_normalized": "fermions then have no metric to fall in, and eq.~ does not apply.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Volovik2024Vestigial"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Consistent with D5.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:c1cd5f74",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "c1cd5f74",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 17,
+      "tex_line_start": 98,
+      "tex_line_end": 99,
+      "quote": "In particular the vestigial phase does not predict $\\delta=1$.",
+      "quote_normalized": "in particular the vestigial phase does not predict $\\delta=1$.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Matches the module docstring.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:3f4d4bc1",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "free-fall-of-composite-bodies",
+        "quote_hash": "3f4d4bc1",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "free-fall-of-composite-bodies",
+      "section_ordinal": 18,
+      "tex_line_start": 99,
+      "tex_line_end": 100,
+      "quote": "Its problem with observation is more basic, because ordinary matter contains fermions that do fall.",
+      "quote_normalized": "its problem with observation is more basic, because ordinary matter contains fermions that do fall.",
       "type": "qualitative",
       "finding_classes": [],
       "chain_proposed": {
@@ -1105,148 +1286,1472 @@
       },
       "agent_verdict": "INFO",
       "delta_pct": null,
-      "agent_notes": "Note: forward reference; actual CMB-polarization and energy-condition cross-modules not currently computed in EquivalencePrinciple.",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
+      "agent_notes": "Interpretive.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
       "gates_invoked": [],
       "rewrite_of": null,
       "tombstone": false
     },
     {
-      "id": "sentence:paper34_equivalence_principle:bibliography-meta:3ac64ee3",
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:9ebb0326",
       "raw_id_parts": {
         "paper": "paper34_equivalence_principle",
-        "section_slug": "bibliography-meta",
-        "quote_hash": "3ac64ee3",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "9ebb0326",
         "hash_algorithm": "sha256_first_8"
       },
-      "section": "bibliography-meta",
+      "section": "limits-from-measurements",
+      "section_ordinal": 1,
+      "tex_line_start": 105,
+      "tex_line_end": 106,
+      "quote": "By Eq.~\\eqref{eq:lower} a limit on $|\\eta|$ is a limit on $\\delta\\,|s_1-s_2|$ (\\texttt{share\\_le}).",
+      "quote_normalized": "by eq.~ a limit on $|\\eta|$ is a limit on $\\delta\\,|s_1-s_2|$ (share\\_le).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_le"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "share_le gives delta <= eps/|s1-s2| for s1 != s2. The other conditions are in lines 79-80 and at Eq. (4).",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:69bb0923",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "69bb0923",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 2,
+      "tex_line_start": 106,
+      "tex_line_end": 106,
+      "quote": "Table~\\ref{tab:limits} gives it for five measurements.",
+      "quote_normalized": "table~ gives it for five measurements.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.TESTS"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Five rows.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:8d4c1799",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "8d4c1799",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 3,
+      "tex_line_start": 106,
+      "tex_line_end": 107,
+      "quote": "For negative $\\delta$ the limits on its size are nearly the same.",
+      "quote_normalized": "for negative $\\delta$ the limits on its size are nearly the same.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "eotvos_acceleration"
+          }
+        ],
+        "completeness": "partial"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Not in Lean. By hand, |delta| <= e/(d - e(s1+s2)/2) with d the difference. For the Earth rows the change is below 1e-9. For the dark-matter rows it is at most 20% (0.17 becomes 0.20, 0.13 becomes 0.15), still inside \"between 0.1 and 0.2\".",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:8a030adf",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "8a030adf",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 4,
+      "tex_line_start": 110,
+      "tex_line_end": 111,
+      "quote": "Measured E\\\"otv\\\"os ratios and the limits they give at two standard deviations for $\\delta\\ge0$.",
+      "quote_normalized": "measured e\\\"otv\\\"os ratios and the limits they give at two standard deviations for $\\delta\\ge0$.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.TESTS"
+          },
+          {
+            "kind": "citation",
+            "target": "Touboul2022"
+          },
+          {
+            "kind": "citation",
+            "target": "Wagner2012"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "All ten limits recomputed as |eta| + 2 sigma: 7.0e-15, 3.9e-13, 3.3e-13, 1.66e-4, 1.28e-4 and the same over 1e-3. The 2.7 for MICROSCOPE is hypot(2.3,1.5) = 2.75; the caption could say that the two errors are added in quadrature. Values read in Touboul et al. and Wagner et al., Table 3.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity",
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:a8fc9440",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "a8fc9440",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 5,
+      "tex_line_start": 111,
+      "tex_line_end": 112,
+      "quote": "The fifth column assumes that the fermion fractions of the two bodies differ by $10^{-3}$.",
+      "quote_normalized": "the fifth column assumes that the fermion fractions of the two bodies differ by $10^{-3}$.",
+      "type": "methodology",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.ILLUSTRATIVE_DIFFERENCE"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The fifth column is delta.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:f77f0446",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "f77f0446",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 6,
+      "tex_line_start": 112,
+      "tex_line_end": 113,
+      "quote": "The rows for dark matter use an estimated acceleration of $5\\times10^{-11}$~m/s$^2$ toward the galactic dark matter~\\cite{Wagner2012}.",
+      "quote_normalized": "the rows for dark matter use an estimated acceleration of $5\\times10^{-11}$~m/s$^2$ toward the galactic dark matter~.",
+      "type": "parameter",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Wagner2012"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "5e-11 m/s^2 read in Wagner et al. (arXiv:1207.2442).",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:53c196ec",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "53c196ec",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 7,
+      "tex_line_start": 119,
+      "tex_line_end": 120,
+      "quote": "Estimated nuclear energies as parts of the rest energy, in units of $10^{-3}$, from the semi-empirical mass formula.",
+      "quote_normalized": "estimated nuclear energies as parts of the rest energy, in units of $10^{-3}$, from the semi-empirical mass formula.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.nuclear_energy_fractions"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Recomputed: Ti 2.03, 5.26, 0.17; Pt 4.05, 3.29, 1.02; differences +2.02, -1.97, +0.85. All entries round correctly. The coefficients (0.711, 17.8, 23.7 MeV) are given in the code and not in the paper, so a reader cannot repeat the table; adding them to the caption is recommended.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:a3be6d3f",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "a3be6d3f",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
       "section_ordinal": 8,
-      "tex_line_start": 283,
-      "tex_line_end": 286,
-      "quote": "\\bibitem{Hawking1975CMP} S. W. Hawking. Particle creation by black holes. Comm. Math. Phys. 43, 199 (1975).",
-      "quote_normalized": "\\bibitem{hawking1975cmp} s. w. hawking. particle creation by black holes. comm. math. phys. 43, 199 (1975).",
+      "tex_line_start": 125,
+      "tex_line_end": 126,
+      "quote": "In the field of the Earth the MICROSCOPE satellite compared titanium and platinum alloys~\\cite{Touboul2022}.",
+      "quote_normalized": "in the field of the earth the microscope satellite compared titanium and platinum alloys~.",
       "type": "citation",
       "finding_classes": [],
       "chain_proposed": {
         "links": [
           {
             "kind": "citation",
-            "target": "Hawking1975CMP"
+            "target": "Touboul2022"
           }
         ],
         "completeness": "full"
       },
-      "agent_verdict": "WARN",
+      "agent_verdict": "PASS",
       "delta_pct": null,
-      "agent_notes": "Bibitem present but never \\cite'd in body of paper34. Orphan citation (non-blocking).",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
+      "agent_notes": "Read in Touboul et al. (arXiv:2209.15487).",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:6c896e53",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "6c896e53",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 9,
+      "tex_line_start": 126,
+      "tex_line_end": 128,
+      "quote": "For an assumed difference $|s_1-s_2|\\ge10^{-3}$ and a ratio of at most $10^{-14}$, the limit is $\\delta\\le10^{-11}$ (\\texttt{share\\_le\\_microscope}).",
+      "quote_normalized": "for an assumed difference $|s_1-s_2|\\ge10^{-3}$ and a ratio of at most $10^{-14}$, the limit is $\\delta\\le10^{-11}$ (share\\_le\\_microscope).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_le_microscope"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "1e-14/1e-3 = 1e-11. The theorem needs delta >= 0, which the caption of the table states; negative delta is treated in lines 106-107. The measured limit is 7.0e-15.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:2166922a",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "2166922a",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 10,
+      "tex_line_start": 128,
+      "tex_line_end": 130,
+      "quote": "Either $\\tilde g$ is then a very small part of the metric in Eq.~\\eqref{eq:metric}, or its two parts respond to ordinary matter almost equally.",
+      "quote_normalized": "either $\\tilde g$ is then a very small part of the metric in eq.~, or its two parts respond to ordinary matter almost equally.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_of_proportional"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.share_le_microscope"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "By hand: delta = f(y-x)/((1-f)x+fy), with f the share of g-tilde and x, y the relative responses. A tiny delta needs a tiny f or nearly equal x and y. \"Its two parts\" means those of the metric; the word order allows g-tilde as well, but the introduction defines the two parts.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": "sentence:paper34_equivalence_principle:limits-from-measurements:eccf0d73",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:db7ab98a",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "db7ab98a",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 11,
+      "tex_line_start": 132,
+      "tex_line_end": 133,
+      "quote": "We know of no calculation of $|s_1-s_2|$ for these pairs.",
+      "quote_normalized": "we know of no calculation of $|s_1-s_2|$ for these pairs.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Scoped to what the author knows. D5 has the same wording.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [],
+      "rewrite_of": "sentence:paper34_equivalence_principle:limits-from-measurements:513ea8a3",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:80a94426",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "80a94426",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 12,
+      "tex_line_start": 133,
+      "tex_line_end": 134,
+      "quote": "Table~\\ref{tab:nuclear} shows the size of the nuclear energies on which it could depend.",
+      "quote_normalized": "table~ shows the size of the nuclear energies on which it could depend.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.nuclear_energy_fractions"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:62cbe8ae",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "62cbe8ae",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 13,
+      "tex_line_start": 134,
+      "tex_line_end": 135,
+      "quote": "The first two differences nearly cancel if they couple alike, so the assumed $10^{-3}$ is not a lower bound.",
+      "quote_normalized": "the first two differences nearly cancel if they couple alike, so the assumed $10^{-3}$ is not a lower bound.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.nuclear_energy_fractions"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "+2.02 and -1.97 leave 0.06 in units of 1e-3.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:17da267e",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "17da267e",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 14,
+      "tex_line_start": 135,
+      "tex_line_end": 137,
+      "quote": "The difference $|s_1-s_2|$ also depends on how the nuclear binding energy divides between fermions and bosons.",
+      "quote_normalized": "the difference $|s_1-s_2|$ also depends on how the nuclear binding energy divides between fermions and bosons.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The subject of the sentence is now clear. It states a dependence, not a value.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [],
+      "rewrite_of": "sentence:paper34_equivalence_principle:limits-from-measurements:6abcfc93",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:a2975592",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "a2975592",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 15,
+      "tex_line_start": 137,
+      "tex_line_end": 139,
+      "quote": "If the fractions of titanium and platinum agreed, the beryllium pairs would still give $3\\times10^{-10}$ to $4\\times10^{-10}$ for the field of the Earth under the same assumption.",
+      "quote_normalized": "if the fractions of titanium and platinum agreed, the beryllium pairs would still give $3\\times10^{-10}$ to $4\\times10^{-10}$ for the field of the earth under the same assumption.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.TESTS"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "3.3e-10 and 3.9e-10.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": "sentence:paper34_equivalence_principle:limits-from-measurements:5cf2c8f0",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:608b2b2f",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "608b2b2f",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 16,
+      "tex_line_start": 141,
+      "tex_line_end": 142,
+      "quote": "Regions left over from the vestigial phase could form dark matter.",
+      "quote_normalized": "regions left over from the vestigial phase could form dark matter.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "INFO",
+      "delta_pct": null,
+      "agent_notes": "Speculative and hedged. Volovik says only that the two states may occupy different regions of spacetime. No primary source for relics as dark matter is cited; paper 17 also labels them speculative.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
       "gates_invoked": [],
       "rewrite_of": null,
       "tombstone": false
     },
     {
-      "id": "sentence:paper34_equivalence_principle:bibliography-meta:0ceb8832",
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:3072b95a",
       "raw_id_parts": {
         "paper": "paper34_equivalence_principle",
-        "section_slug": "bibliography-meta",
-        "quote_hash": "0ceb8832",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "3072b95a",
         "hash_algorithm": "sha256_first_8"
       },
-      "section": "bibliography-meta",
-      "section_ordinal": 8,
-      "tex_line_start": 288,
-      "tex_line_end": 291,
-      "quote": "\\bibitem{Balbinot2005PRD} R. Balbinot, S. Fagnocchi, A. Fabbri. Quantum effects in acoustic black holes: the backreaction. Phys. Rev. D 71, 064019 (2005).",
-      "quote_normalized": "\\bibitem{balbinot2005prd} r. balbinot, s. fagnocchi, a. fabbri. quantum effects in acoustic black holes: the backreaction. phys. rev. d 71, 064019 (2005).",
+      "section": "limits-from-measurements",
+      "section_ordinal": 17,
+      "tex_line_start": 142,
+      "tex_line_end": 142,
+      "quote": "We do not estimate their abundance.",
+      "quote_normalized": "we do not estimate their abundance.",
+      "type": "methodology",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "TRANSITION",
+      "delta_pct": null,
+      "agent_notes": "",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:a28041cd",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "a28041cd",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 18,
+      "tex_line_start": 142,
+      "tex_line_end": 144,
+      "quote": "If one long-range field carries gravity, $\\delta$ is the same for every source, and the limit from the Earth applies to dark matter too.",
+      "quote_normalized": "if one long-range field carries gravity, $\\delta$ is the same for every source, and the limit from the earth applies to dark matter too.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Same argument as in the abstract. Agrees with D5.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:1c62049b",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "1c62049b",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 19,
+      "tex_line_start": 144,
+      "tex_line_end": 146,
+      "quote": "If the two parts of the metric have a second long-range field between them, $\\delta$ can depend on the source, and a test in the field of the Earth does not limit it for dark matter.",
+      "quote_normalized": "if the two parts of the metric have a second long-range field between them, $\\delta$ can depend on the source, and a test in the field of the earth does not limit it for dark matter.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Agrees with D5.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:0e01d8a1",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "0e01d8a1",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 20,
+      "tex_line_start": 148,
+      "tex_line_end": 148,
+      "quote": "A test in that case that needs no nuclear estimate uses light and neutrinos.",
+      "quote_normalized": "a test in that case that needs no nuclear estimate uses light and neutrinos.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "KraussTremaine1988"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The superlative is gone.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": "sentence:paper34_equivalence_principle:limits-from-measurements:f58be2d8",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:ed7638f8",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "ed7638f8",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 21,
+      "tex_line_start": 148,
+      "tex_line_end": 149,
+      "quote": "They are a boson and a fermion, so $|s_1-s_2|=1$ up to the small mass of the neutrino.",
+      "quote_normalized": "they are a boson and a fermion, so $|s_1-s_2|=1$ up to the small mass of the neutrino.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Photon s = 0, relativistic neutrino s = 1. Agrees with D5.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [],
+      "rewrite_of": "sentence:paper34_equivalence_principle:limits-from-measurements:64cc258c",
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:4eb60c3a",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "4eb60c3a",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 22,
+      "tex_line_start": 149,
+      "tex_line_end": 149,
+      "quote": "Both crossed the potential of the Galaxy on their way from supernova 1987A.",
+      "quote_normalized": "both crossed the potential of the galaxy on their way from supernova 1987a.",
       "type": "citation",
       "finding_classes": [],
       "chain_proposed": {
         "links": [
           {
             "kind": "citation",
-            "target": "Balbinot2005PRD"
+            "target": "KraussTremaine1988"
           }
         ],
         "completeness": "full"
       },
-      "agent_verdict": "WARN",
+      "agent_verdict": "PASS",
       "delta_pct": null,
-      "agent_notes": "Bibitem present but never \\cite'd in body of paper34. Orphan citation (non-blocking).",
-      "agent_run_id": "claims-reviewer-v2:2026-04-27T23:30:00Z",
+      "agent_notes": "Checked against the abstracts of Krauss and Tremaine and of Longo. The full texts were not read.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:489f5262",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "489f5262",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 23,
+      "tex_line_start": 149,
+      "tex_line_end": 152,
+      "quote": "If the same share $\\delta$ applies to the temporal and the spatial part of the metric perturbation, the gravitational delay of the neutrinos is $1-\\delta$ times that of the light.",
+      "quote_normalized": "if the same share $\\delta$ applies to the temporal and the spatial part of the metric perturbation, the gravitational delay of the neutrinos is $1-\\delta$ times that of the light.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "By hand: the delay is proportional to the sum of the time and space perturbations, so a common factor 1 - delta carries over. Not in Lean, and no theorem is claimed.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
       "gates_invoked": [],
       "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:cff5602f",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "cff5602f",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 24,
+      "tex_line_start": 152,
+      "tex_line_end": 153,
+      "quote": "The two delays agree to at least $0.5\\%$~\\cite{KraussTremaine1988}, or about $0.2\\%$ in another analysis~\\cite{Longo1988}.",
+      "quote_normalized": "the two delays agree to at least $0.5\\%$~, or about $0.2\\%$ in another analysis~.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "KraussTremaine1988"
+          },
+          {
+            "kind": "citation",
+            "target": "Longo1988"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "\"At least 0.5%\" and \"approximately 0.2%\" read in the publishers' abstracts. The full texts were not read.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:f7c1a813",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "f7c1a813",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 25,
+      "tex_line_start": 153,
+      "tex_line_end": 154,
+      "quote": "Hence $|\\delta|\\le0.005$ for the Galaxy as the source.",
+      "quote_normalized": "hence $|\\delta|\\le0.005$ for the galaxy as the source.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "KraussTremaine1988"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Uses the weaker of the two limits. Agrees with D5 and with the abstract.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:ecf029df",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "ecf029df",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 26,
+      "tex_line_start": 154,
+      "tex_line_end": 155,
+      "quote": "The delay depends on the poorly known mass in the outer Galaxy, most of which is dark matter.",
+      "quote_normalized": "the delay depends on the poorly known mass in the outer galaxy, most of which is dark matter.",
+      "type": "citation",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "KraussTremaine1988"
+          }
+        ],
+        "completeness": "partial"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The note on Krauss and Tremaine says the accuracy depends on the mass in the outer Galaxy. That most of it is dark matter is standard and uncited here; D5 says \"largely due to dark matter in its outer parts\".",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:db9ecf22",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "db9ecf22",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 27,
+      "tex_line_start": 155,
+      "tex_line_end": 156,
+      "quote": "If only dark matter had a nonzero $\\delta$, the limit would weaken by the inverse of its part in the delay.",
+      "quote_normalized": "if only dark matter had a nonzero $\\delta$, the limit would weaken by the inverse of its part in the delay.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "By hand: p delta_DM <= 0.005 gives delta_DM <= 0.005/p for a part p of the delay. D5 now has the same sentence.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:2ed9a02b",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "2ed9a02b",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 28,
+      "tex_line_start": 158,
+      "tex_line_end": 159,
+      "quote": "Torsion balances give an independent limit, because the direction to the galactic centre rotates with respect to the laboratory.",
+      "quote_normalized": "torsion balances give an independent limit, because the direction to the galactic centre rotates with respect to the laboratory.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "citation",
+            "target": "Wagner2012"
+          }
+        ],
+        "completeness": "partial"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The rotation is elementary. The sentence has no citation; \\cite{Wagner2012} would fit, because Wagner et al. measure the signal toward the galactic centre.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:b31ac22f",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "b31ac22f",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 29,
+      "tex_line_start": 159,
+      "tex_line_end": 160,
+      "quote": "It is between $0.1$ and $0.2$ for the assumed difference in composition.",
+      "quote_normalized": "it is between $0.1$ and $0.2$ for the assumed difference in composition.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "formula",
+            "target": "src.dark_sector.free_fall_limits.TESTS"
+          },
+          {
+            "kind": "citation",
+            "target": "Wagner2012"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "0.166 and 0.128 from the values in Wagner et al., Table 3. D5 gives the rounded limit 0.2, which agrees.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-28T08:22:19Z",
+      "gates_invoked": [
+        "Gate1_CitationIntegrity",
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:limits-from-measurements:762c1f15",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "limits-from-measurements",
+        "quote_hash": "762c1f15",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "limits-from-measurements",
+      "section_ordinal": 30,
+      "tex_line_start": 160,
+      "tex_line_end": 162,
+      "quote": "For $|s_1-s_2|$ above the value in the fourth column of Table~\\ref{tab:limits} and the estimated acceleration, these data alone exclude a field that acts on bosons only (\\texttt{le\\_abs\\_eotvos}).",
+      "quote_normalized": "for $|s_1-s_2|$ above the value in the fourth column of table~ and the estimated acceleration, these data alone exclude a field that acts on bosons only (le\\_abs\\_eotvos).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.le_abs_eotvos"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "With delta = 1 the ratio is at least |s1-s2|, so a difference above 1.7e-4 (Be, Ti) or 1.3e-4 (Be, Al) conflicts with the two-sigma limit. The fourth column is delta |s1-s2|, as stated. Needs s1+s2 < 2.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:what-a-prediction-needs:b32fd55c",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "what-a-prediction-needs",
+        "quote_hash": "b32fd55c",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "what-a-prediction-needs",
+      "section_ordinal": 1,
+      "tex_line_start": 167,
+      "tex_line_end": 167,
+      "quote": "No null result can show that $\\delta$ is zero.",
+      "quote_normalized": "no null result can show that $\\delta$ is zero.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.exists_share_below"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:what-a-prediction-needs:788b45b0",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "what-a-prediction-needs",
+        "quote_hash": "788b45b0",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "what-a-prediction-needs",
+      "section_ordinal": 2,
+      "tex_line_start": 167,
+      "tex_line_end": 168,
+      "quote": "For every positive limit on $|\\eta|$ some $\\delta>0$ stays below it for all pairs of bodies (\\texttt{exists\\_share\\_below}).",
+      "quote_normalized": "for every positive limit on $|\\eta|$ some $\\delta>0$ stays below it for all pairs of bodies (exists\\_share\\_below).",
+      "type": "theorem-ref",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.VestigialFreeFall.exists_share_below"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Order of quantifiers matches: one delta for all bodies. The condition 0 <= s <= 1 is stated in line 79.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:what-a-prediction-needs:beba8e82",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "what-a-prediction-needs",
+        "quote_hash": "beba8e82",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "what-a-prediction-needs",
+      "section_ordinal": 3,
+      "tex_line_start": 168,
+      "tex_line_end": 170,
+      "quote": "A measured violation would not single out vestigial gravity either, since other theories with composition-dependent couplings predict one.",
+      "quote_normalized": "a measured violation would not single out vestigial gravity either, since other theories with composition-dependent couplings predict one.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Standard (for example a light scalar with composition-dependent couplings), uncited. Same sentence in D5.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:what-a-prediction-needs:93cd6aa8",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "what-a-prediction-needs",
+        "quote_hash": "93cd6aa8",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "what-a-prediction-needs",
+      "section_ordinal": 4,
+      "tex_line_start": 172,
+      "tex_line_end": 172,
+      "quote": "Two calculations would turn the limits into a test.",
+      "quote_normalized": "two calculations would turn the limits into a test.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "INFO",
+      "delta_pct": null,
+      "agent_notes": "Outlook.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:what-a-prediction-needs:8761a4be",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "what-a-prediction-needs",
+        "quote_hash": "8761a4be",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "what-a-prediction-needs",
+      "section_ordinal": 5,
+      "tex_line_start": 172,
+      "tex_line_end": 173,
+      "quote": "The first is the linear response of the two parts of the metric to a source, which gives $\\delta$.",
+      "quote_normalized": "the first is the linear response of the two parts of the metric to a source, which gives $\\delta$.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Follows from the definition of delta.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:what-a-prediction-needs:af44160f",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "what-a-prediction-needs",
+        "quote_hash": "af44160f",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "what-a-prediction-needs",
+      "section_ordinal": 6,
+      "tex_line_start": 173,
+      "tex_line_end": 175,
+      "quote": "The equations of motion of the tetrad model should determine it, and a lattice simulation could measure it from the correlations of the metric with the energy of fermions and of bosons.",
+      "quote_normalized": "the equations of motion of the tetrad model should determine it, and a lattice simulation could measure it from the correlations of the metric with the energy of fermions and of bosons.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "INFO",
+      "delta_pct": null,
+      "agent_notes": "Outlook; hedged with \"should\" and \"could\".",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:what-a-prediction-needs:4e4bf431",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "what-a-prediction-needs",
+        "quote_hash": "4e4bf431",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "what-a-prediction-needs",
+      "section_ordinal": 7,
+      "tex_line_start": 175,
+      "tex_line_end": 176,
+      "quote": "The second is the fraction of the energy of a nucleus that couples to the tetrad, which gives $s_1-s_2$.",
+      "quote_normalized": "the second is the fraction of the energy of a nucleus that couples to the tetrad, which gives $s_1-s_2$.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "Follows from the definition of s.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T10:54:45Z",
+      "gates_invoked": [],
+      "rewrite_of": null,
+      "tombstone": false
+    },
+    {
+      "id": "sentence:paper34_equivalence_principle:what-a-prediction-needs:e4ad91e8",
+      "raw_id_parts": {
+        "paper": "paper34_equivalence_principle",
+        "section_slug": "what-a-prediction-needs",
+        "quote_hash": "e4ad91e8",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "what-a-prediction-needs",
+      "section_ordinal": 8,
+      "tex_line_start": 177,
+      "tex_line_end": 177,
+      "quote": "It needs an assumption about how gluons couple to the two parts.",
+      "quote_normalized": "it needs an assumption about how gluons couple to the two parts.",
+      "type": "qualitative",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [],
+        "completeness": "none"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "\"It\" is the second calculation. Gluons are bosons and carry part of the energy of a nucleus, so their coupling enters s. The statement on where most of the energy resides is gone.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T11:11:17Z",
+      "gates_invoked": [],
+      "rewrite_of": "sentence:paper34_equivalence_principle:what-a-prediction-needs:b07f3c29",
       "tombstone": false
     }
   ],
   "non_reproducing_prior_findings": [
     {
-      "prior_finding_id": "block:1",
-      "prior_run_date": "2026-04-27T22:00:00Z",
+      "prior_finding_id": "sentence:paper34_equivalence_principle:bibliography-meta:3ac64ee3",
+      "prior_run_date": "2026-04-27T23:30:00Z",
       "status": "superseded",
       "auto_closed": true,
-      "reason": "Paper now uses macro \\epThms{} from counts.tex which renders to 25 (matches live grep on EquivalencePrinciple.lean = 25).",
+      "reason": "The bibliography entry Hawking1975CMP without a citation is no longer in the paper. All five present entries are cited.",
       "deterministic_recheck": {
-        "kind": "lake_theorem_grep",
-        "module": "EquivalencePrinciple",
-        "prior_value": 24,
-        "current_value": 25,
-        "command": "grep -cE '^(theorem|lemma) ' lean/SKEFTHawking/EquivalencePrinciple.lean"
+        "kind": "orphan_bibitem_grep",
+        "prior_value": "orphan",
+        "current_value": "absent",
+        "command": "grep -c Hawking1975CMP papers/paper34_equivalence_principle/paper_draft.tex"
       }
     },
     {
-      "prior_finding_id": "block:2",
-      "prior_run_date": "2026-04-27T22:00:00Z",
+      "prior_finding_id": "sentence:paper34_equivalence_principle:bibliography-meta:0ceb8832",
+      "prior_run_date": "2026-04-27T23:30:00Z",
       "status": "superseded",
       "auto_closed": true,
-      "reason": "Paper now uses macro \\epTests{} from counts.tex which renders to 38 (matches live grep on test_equivalence_principle.py).",
+      "reason": "The bibliography entry Balbinot2005PRD without a citation is no longer in the paper. All five present entries are cited.",
       "deterministic_recheck": {
-        "kind": "test_method_grep",
-        "prior_value": 32,
-        "current_value": 38,
-        "command": "grep -cE '^def test_' tests/test_paper34_equivalence_principle.py"
+        "kind": "orphan_bibitem_grep",
+        "prior_value": "orphan",
+        "current_value": "absent",
+        "command": "grep -c Balbinot2005PRD papers/paper34_equivalence_principle/paper_draft.tex"
+      }
+    },
+    {
+      "prior_finding_id": "block:1",
+      "prior_run_date": "2026-12-27T10:54:45Z",
+      "status": "superseded",
+      "auto_closed": true,
+      "reason": "The text no longer infers an equal response. It names both possibilities: a very small part of the metric, or almost equal responses. Settled on request on the wording of the text; a person can still reopen it.",
+      "deterministic_recheck": {
+        "kind": "tex_grep",
+        "phrase": "must then respond to ordinary matter almost equally",
+        "prior_value": 1,
+        "current_value": 0,
+        "prior_commit": "79221440e^",
+        "command": "tr -s '[:space:]' ' ' < papers/paper34_equivalence_principle/paper_draft.tex | grep -oF -- 'must then respond to ordinary matter almost equally' | wc -l"
       }
     },
     {
       "prior_finding_id": "fu:1",
-      "prior_run_date": "2026-04-27T22:00:00Z",
+      "prior_run_date": "2026-12-27T10:54:45Z",
       "status": "superseded",
       "auto_closed": true,
-      "reason": "Orphan bibitem now cited (or removed) in paper body; orphan-bibitem grep returns empty for this paper.",
+      "reason": "The text now states 0 <= s <= 1, delta (s1+s2) < 2 and delta >= 0. These are the hypotheses of the theorems. Settled on request on the wording of the text; a person can still reopen it.",
       "deterministic_recheck": {
-        "kind": "orphan_bibitem_grep",
-        "prior_value": "orphan",
-        "current_value": "cited_or_removed",
-        "command": "for each bibitem, grep cite{} pattern; orphans in p32/34/note checked, none remain"
+        "kind": "tex_grep",
+        "phrase": "$\\delta(s_1+s_2)<2$ for each pair",
+        "prior_value": 0,
+        "current_value": 1,
+        "prior_commit": "79221440e^",
+        "command": "tr -s '[:space:]' ' ' < papers/paper34_equivalence_principle/paper_draft.tex | grep -oF -- '$\\delta(s_1+s_2)<2$ for each pair' | wc -l"
+      }
+    },
+    {
+      "prior_finding_id": "fu:2",
+      "prior_run_date": "2026-12-27T10:54:45Z",
+      "status": "superseded",
+      "auto_closed": true,
+      "reason": "The abstract now states the assumption on the time and space parts. Settled on request on the wording of the text; a person can still reopen it.",
+      "deterministic_recheck": {
+        "kind": "tex_grep",
+        "phrase": "$\\delta$ is the same for the time and space parts of the metric",
+        "prior_value": 0,
+        "current_value": 1,
+        "prior_commit": "79221440e^",
+        "command": "tr -s '[:space:]' ' ' < papers/paper34_equivalence_principle/paper_draft.tex | grep -oF -- '$\\delta$ is the same for the time and space parts of the metric' | wc -l"
+      }
+    },
+    {
+      "prior_finding_id": "fu:3",
+      "prior_run_date": "2026-12-27T10:54:45Z",
+      "status": "superseded",
+      "auto_closed": true,
+      "reason": "The absence claims now say \"we know of no\". Settled on request on the wording of the text; a person can still reopen it.",
+      "deterministic_recheck": {
+        "kind": "tex_grep",
+        "phrase": "has not been calculated",
+        "prior_value": 1,
+        "current_value": 0,
+        "prior_commit": "79221440e^",
+        "command": "tr -s '[:space:]' ' ' < papers/paper34_equivalence_principle/paper_draft.tex | grep -oF -- 'has not been calculated' | wc -l"
+      }
+    },
+    {
+      "prior_finding_id": "fu:4",
+      "prior_run_date": "2026-12-27T10:54:45Z",
+      "status": "superseded",
+      "auto_closed": true,
+      "reason": "The superlative is gone. Settled on request on the wording of the text; a person can still reopen it.",
+      "deterministic_recheck": {
+        "kind": "tex_grep",
+        "phrase": "The strongest test",
+        "prior_value": 1,
+        "current_value": 0,
+        "prior_commit": "79221440e^",
+        "command": "tr -s '[:space:]' ' ' < papers/paper34_equivalence_principle/paper_draft.tex | grep -oF -- 'The strongest test' | wc -l"
+      }
+    },
+    {
+      "prior_finding_id": "fu:5",
+      "prior_run_date": "2026-12-27T10:54:45Z",
+      "status": "superseded",
+      "auto_closed": true,
+      "reason": "The range from 3 to 4 x 10^-10 is given, as in the table (3.3 and 3.9). Settled on request on the wording of the text; a person can still reopen it.",
+      "deterministic_recheck": {
+        "kind": "tex_grep",
+        "phrase": "$3\\times10^{-10}$ to $4\\times10^{-10}$",
+        "prior_value": 0,
+        "current_value": 1,
+        "prior_commit": "79221440e^",
+        "command": "tr -s '[:space:]' ' ' < papers/paper34_equivalence_principle/paper_draft.tex | grep -oF -- '$3\\times10^{-10}$ to $4\\times10^{-10}$' | wc -l"
+      }
+    },
+    {
+      "prior_finding_id": "fu:6",
+      "prior_run_date": "2026-12-27T10:54:45Z",
+      "status": "superseded",
+      "auto_closed": true,
+      "reason": "The statement is gone. The text says only that an assumption on gluons is needed. Settled on request on the wording of the text; a person can still reopen it.",
+      "deterministic_recheck": {
+        "kind": "tex_grep",
+        "phrase": "Most of that energy is in the fields of the strong interaction",
+        "prior_value": 1,
+        "current_value": 0,
+        "prior_commit": "79221440e^",
+        "command": "tr -s '[:space:]' ' ' < papers/paper34_equivalence_principle/paper_draft.tex | grep -oF -- 'Most of that energy is in the fields of the strong interaction' | wc -l"
+      }
+    },
+    {
+      "prior_finding_id": "fu:8",
+      "prior_run_date": "2026-12-27T11:11:17Z",
+      "status": "superseded",
+      "auto_closed": true,
+      "reason": "The subject is now named.",
+      "deterministic_recheck": {
+        "kind": "tex_grep",
+        "phrase": "It also depends on how the nuclear",
+        "prior_value": 1,
+        "current_value": 0,
+        "prior_commit": "32a0cc01c",
+        "command": "tr -s '[:space:]' ' ' < papers/paper34_equivalence_principle/paper_draft.tex | grep -oF -- 'It also depends on how the nuclear' | wc -l"
       }
     }
   ],
   "summary": {
-    "total_sentences": 35,
+    "total_sentences": 76,
     "by_type": {
-      "qualitative": 9,
-      "metaclaim": 2,
-      "numeric": 5,
-      "citation": 6,
-      "formal-claim": 5,
-      "theorem-ref": 8
+      "citation": 10,
+      "metaclaim": 1,
+      "formal-claim": 10,
+      "numeric": 11,
+      "qualitative": 23,
+      "transition": 2,
+      "theorem-ref": 11,
+      "methodology": 7,
+      "parameter": 1
     },
     "by_verdict": {
+      "PASS": 63,
+      "FAIL": 0,
+      "WARN": 0,
       "INFO": 4,
-      "PASS": 29,
-      "WARN": 2
+      "UNGROUNDED": 0,
+      "TRANSITION": 9
     },
     "by_finding_class": {
       "IA": 0,
       "TP": 0,
       "SD": 0,
       "TN": 0,
-      "HD": 0
+      "HD": 0,
+      "PC": 0
     },
-    "non_reproducing_count": 3,
-    "non_reproducing_auto_closed": 3,
+    "non_reproducing_count": 10,
+    "non_reproducing_auto_closed": 10,
     "non_reproducing_candidates": 0,
-    "agent_text": "35 sentences | 29 PASS | 0 UNGROUNDED | 0 FAIL | 2 WARN | 0 prior findings candidate for supersession | 3 prior findings auto-closed via deterministic recheck"
+    "agent_text": "76 sentences | 63 PASS | 0 FAIL | 0 WARN | 4 INFO | 0 UNGROUNDED | 9 TRANSITION | 1 sentences new or changed since 27 December, 1 old entries removed"
   },
   "blocking_issues": [],
-  "non_blocking_followups": []
+  "non_blocking_followups": [
+    {
+      "id": "fu:9",
+      "summary": "Still open: PAPER_DEPENDENCIES has no entry for this paper. D5 and paper17_dark_sector have none either.",
+      "sentences": [],
+      "gate": "Gate1_CitationIntegrity",
+      "finding_class": null,
+      "lane": "pyrust",
+      "verify": ".venv/bin/python -c \"from src.core.provenance import PAPER_DEPENDENCIES as P; assert 'paper34_equivalence_principle' in P\""
+    },
+    {
+      "id": "fu:10",
+      "summary": "For Krauss and Tremaine 1988 and Longo 1988 only the abstracts were read. The full texts should be checked.",
+      "sentences": [
+        "sentence:paper34_equivalence_principle:limits-from-measurements:cff5602f"
+      ],
+      "gate": "Gate1_CitationIntegrity",
+      "finding_class": null,
+      "lane": "research"
+    },
+    {
+      "id": "fu:11",
+      "summary": "Lines 157-158: the sentence on the rotation of the galactic direction has no citation. \\cite{Wagner2012} would fit. Optional.",
+      "sentences": [
+        "sentence:paper34_equivalence_principle:limits-from-measurements:2ed9a02b"
+      ],
+      "gate": "Gate1_CitationIntegrity",
+      "finding_class": null,
+      "lane": "prose"
+    }
+  ]
 }

@@ -32,6 +32,8 @@ LEAN_DIR = PROJECT_ROOT / "lean" / "SKEFTHawking"
 LEAN_ROOT = PROJECT_ROOT / "lean"
 JSON_PATH = LEAN_ROOT / "lean_deps.json"
 HASH_PATH = LEAN_ROOT / "lean_deps.json.hash"
+# In-repository libraries that SKEFTHawking imports. Their axioms reach its records.
+IMPORTED_LIBRARIES = ("NavierStokes",)
 
 
 def serialize_deps(data: list) -> str:
@@ -63,6 +65,9 @@ def compute_lean_hash() -> str:
     earlier repair widened the walk from ``glob`` to ``rglob`` — it went *deeper*
     and never went *up*. Added 2026-08-06 after the end-to-end architecture map
     measured it (`docs/architecture/END_TO_END_MAP.md` §4).
+
+    ``IMPORTED_LIBRARIES`` are hashed as well: a new axiom in one of them changes the axiom
+    closure recorded for every SKEFTHawking declaration that depends on it.
     """
     hasher = hashlib.sha256()
     if LEAN_DIR.is_dir():
@@ -72,6 +77,10 @@ def compute_lean_hash() -> str:
     # hash too, or its deletion would read as "nothing changed".
     aggregate = LEAN_ROOT / "SKEFTHawking.lean"
     hasher.update(aggregate.read_bytes() if aggregate.is_file() else b"<absent>")
+    for library in IMPORTED_LIBRARIES:
+        for fp in [LEAN_ROOT / f"{library}.lean", *sorted((LEAN_ROOT / library).rglob("*.lean"))]:
+            if fp.is_file():
+                hasher.update(fp.read_bytes())
     return hasher.hexdigest()[:16]
 
 

@@ -6,6 +6,7 @@ import SKEFTHawking.ClassicalFlowForcedCompact
 import SKEFTHawking.SmoothCylinderExtent
 import SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
 import SKEFTHawking.ADW.FiniteGrassmannLinkSymmetry
+import SKEFTHawking.ADW.FiniteGrassmannAxisExchange
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialSource
@@ -44,6 +45,7 @@ import SKEFTHawking.ADW.FiniteGrassmannComplementaryMinor
 import SKEFTHawking.ADW.FiniteDeterminantSubsetDP
 import SKEFTHawking.ADW.FiniteDeterminantRawJet
 import SKEFTHawking.ADW.FiniteDiracExecutableAssembly
+import SKEFTHawking.ADW.FiniteDeterminantRankScreen
 import SKEFTHawking.ADW.FiniteDiracQuaternionSpecialization
 import SKEFTHawking.ADW.QuaternionSU2Sphere
 import SKEFTHawking.ADW.QuaternionSU2Haar
@@ -606,6 +608,8 @@ import SKEFTHawking.DrinfeldDouble
 import SKEFTHawking.GaugeEmergence
 import SKEFTHawking.SO4Weingarten
 import SKEFTHawking.WetterichNJL
+import SKEFTHawking.VestigialLatticeWeight
+import SKEFTHawking.VestigialOrderParameter
 import SKEFTHawking.VestigialSusceptibility
 import SKEFTHawking.QuaternionGauge
 import SKEFTHawking.GaugeFermionBag
@@ -666,6 +670,7 @@ import SKEFTHawking.TetradGapNumericalBridge
 import SKEFTHawking.ScalarRungInterpretation
 import SKEFTHawking.BHLGaugeEmbedding
 import SKEFTHawking.LeptonNumberPairing
+import SKEFTHawking.ScalarBubble
 import SKEFTHawking.MajoranaRung
 import SKEFTHawking.NeutrinoMixing
 import SKEFTHawking.MajoranaRungDecoupling
@@ -1587,6 +1592,7 @@ import SKEFTHawking.FGDualityNoGo
 import SKEFTHawking.SyntheticSmithNoGo
 import SKEFTHawking.SixteenDvdOfOrientationSpin
 import SKEFTHawking.BocksteinIntegralLift
+import SKEFTHawking.IntegralBockstein
 import SKEFTHawking.WuClass1Orientation
 import SKEFTHawking.PinPlusCertSpinSeam
 -- Phase 5q.H · N4 CLOSED: the σ÷16 legs (orientation+spin / carrier-certK) with the kron/hkron
@@ -1636,6 +1642,7 @@ import SKEFTHawking.RP4CupLadder
 import SKEFTHawking.RP4WuAssembly
 import SKEFTHawking.SingularBocksteinLeibniz
 import SKEFTHawking.RP4BocksteinAssembly
+import SKEFTHawking.RP4IntegralBockstein
 import SKEFTHawking.RP4Unconditional
 import SKEFTHawking.PinPlusGMWitness
 import SKEFTHawking.UnorientedThomCapstone
@@ -1810,6 +1817,7 @@ import SKEFTHawking.DarkSectorClassificationExtension
 import SKEFTHawking.LinearizedEFE
 import SKEFTHawking.HeatKernelExpansion
 import SKEFTHawking.CondensationGravityRatio
+import SKEFTHawking.GappedPhaseCoefficient
 import SKEFTHawking.InducedNewtonConstant
 import SKEFTHawking.HigherCurvatureStructure
 import SKEFTHawking.NonlinearDiffInvariance
@@ -1821,6 +1829,7 @@ import SKEFTHawking.DeSitterVacuumScale
 import SKEFTHawking.DeSitterHorizonEntropy
 import SKEFTHawking.AlcockPaczynskiBound
 import SKEFTHawking.ADWEffectivePotential
+import SKEFTHawking.KineticTetradPotential
 import SKEFTHawking.ADWDoubledLogPotential
 import SKEFTHawking.VacuumMagnitudeRoutes
 import SKEFTHawking.GravitationalWaves
@@ -1835,6 +1844,9 @@ import SKEFTHawking.MatrixHeatTrace
 import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
+import SKEFTHawking.HorizonFixedLevelCount
+import SKEFTHawking.HorizonLevelGrowth
+import SKEFTHawking.HorizonModularWitness
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
 import SKEFTHawking.ContinuumCatalan
@@ -4209,6 +4221,8 @@ import SKEFTHawking.QuantumNetwork.FDTNoiseFloor
 import SKEFTHawking.QuantumNetwork.FDTLDPBridge
 -- Phase 6AM W4 (2026-06-09): quantum (Callen–Welton) coth floor — QHO CanonicalEnsemble meanEnergy from PhysLib.
 import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
+-- The Haus–Caves limit from the mode commutators, an amplifier that attains it, and the noise floor at finite gain.
+import SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit
 -- One bosonic mode: canonical thermal excess equals the vacuum-scattering excess (issue 236).
 import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).
@@ -4572,6 +4586,8 @@ import SKEFTHawking.BeliefPropagationPositiveConvergence
 import SKEFTHawking.BPLDPSimulability
 import SKEFTHawking.BeliefPropagationTreeHorizon
 import SKEFTHawking.BeliefPropagationPositiveOscillation
+import SKEFTHawking.BeliefPropagationCertified
+import SKEFTHawking.BeliefPropagationCertifiedUpdate
 
 -- Phase 6w Wave 6w.4 substrate (Antão-Sun-Fumega-Lado, PRL 136, 156601
 -- (2026); DOI 10.1103/hhdf-xpwg; arXiv:2506.05230). First-kind Chebyshev
@@ -5564,6 +5580,9 @@ import SKEFTHawking.PinEnhancementTorsor
 -- relation (arXiv:2311.05674 eq. 87) on `Z4Quadratic` forms gives the T, CS and CCZ exponents, with
 -- the gate written in the Clifford+T matrices of FKLW/RossSelinger.
 import SKEFTHawking.BrownPumpGate
+-- The same gate exponent for a pump carried around a torus-bundle seam: an odd number of eighths
+-- exactly when the dual order-two class has self-linking 1/2.
+import SKEFTHawking.TorusBundlePump
 -- Phase 5q.H — the blueprint's [G2]/[Q1] MEMBRANE INDEX `D·F + O(D) + d(C)`, constructed from
 -- geometric data rather than declared as a field: the ambient Freedman-Kirby membrane, its three
 -- summands as computed quantities, and the pin-minus class extracted from the index.
@@ -5573,6 +5592,8 @@ import SKEFTHawking.MembraneIndex
 -- count rules, the dark-baseline zero-false-alarm optimum, and the two-sided refutation of the
 -- folklore `miss ≥ exp(−(N_a − N_b))` form.
 import SKEFTHawking.Detection.PoissonDiscrimination
+import SKEFTHawking.Detection.PoissonFalseAlarm
+import SKEFTHawking.Detection.ColoredMatchedFilter
 -- Phase 6EA Wave 2 — Gaussian threshold discrimination algebra: the project-local upper-tail
 -- `Q` (Mathlib carries no erf/erfc/Gaussian CDF at pin), its window/Birnbaum lower tails and
 -- Mills/Chernoff upper tails, rational enclosures of `Q(2)`, and the separation-budget error
@@ -5616,6 +5637,9 @@ import SKEFTHawking.Electrothermal.ETFResponsivity
 -- quadrature composition via 6EB's algebra with the equilibrium hypothesis declared, the
 -- phonon-limited `iff` screen, and `bolometer_error_floor` — 6EC ⊕ 6EB ⊕ 6EA.
 import SKEFTHawking.Electrothermal.BolometricFloors
+import SKEFTHawking.Electrothermal.GeneralLinkFloors
+import SKEFTHawking.Electrothermal.InductiveStability
+import SKEFTHawking.Electrothermal.EnergyResolution
 -- Phase 6ED Wave 1 — honeycomb tight-binding: the structure factor in Bloch-phase coordinates
 -- (NOT chart-independent — it is the honeycomb structure factor exactly for an `IsHoneycombChart`
 -- primitive pair and its six relabelings; `structureFactor_zero_set_not_shear_invariant` refutes
@@ -5725,6 +5749,13 @@ import SKEFTHawking.FaultTolerance.Malignant
 import SKEFTHawking.FaultTolerance.MalignantUnionBound
 import SKEFTHawking.FaultTolerance.ConcatenatedComposition
 import SKEFTHawking.FaultTolerance.LocalStochastic
+import SKEFTHawking.FaultTolerance.ConnectedSetCount
+import SKEFTHawking.FaultTolerance.MinWeightClusters
+import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
+import SKEFTHawking.FaultTolerance.ToricCodeThreshold
+import SKEFTHawking.FaultTolerance.RepeatedMeasurementThreshold
+import SKEFTHawking.FaultTolerance.SyndromeCircuit
+import SKEFTHawking.FaultTolerance.CircuitNoiseThreshold
 import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode
@@ -5745,6 +5776,7 @@ import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.SupertranslationBound
 import SKEFTHawking.EvenUnimodularRanks

@@ -1093,8 +1093,10 @@ _AMBIGUOUS_MODULE_BASENAMES = frozenset({
 #: The count is now COMPARABLE ONLY TO ITSELF: do not diff it against a pre-08-11 figure.
 #: 2026-11-22: 146 after reconciling D4 empty lifts and adding exact proof
 #: provenance to D4, D8 and D9. The predicate is unchanged.
-#: 2026-12-27: 145, the live count. The predicate is unchanged.
-LEAN_MODULE_ABSENT_CEILING = 145
+#: 2026-12-27: 137 after D5 dropped the modules that its rewritten draft does not use.
+#: 2026-12-28: 135, the live count. The predicate is unchanged.
+#: 2026-12-27: 134, the live count. The predicate is unchanged.
+LEAN_MODULE_ABSENT_CEILING = 134
 
 
 def _deregistered_detail(dropped: dict[str, list[str]]) -> Detail:
@@ -3331,7 +3333,7 @@ _CLAIM_NUMERAL_RE = re.compile(r"(?<![\w.^])(\d+\.\d+|\d{2,})(?![\w])")
 #: that no machine-readable statement in their chain carries, and that can only be
 #: strengthened. Lower it by restating the claim over what the theorem proves, or by
 #: proving the quantity; never by widening the noise list above.
-APEX_CLAIM_NUMERAL_CEILING = 30
+APEX_CLAIM_NUMERAL_CEILING = 28
 
 #: Down-only floor on how many apex claims this check actually SCORES.
 #:
@@ -3417,7 +3419,7 @@ def check_apex_theorem_claims_grounded() -> CheckResult:
        reader nothing they did not have. Compared on alphanumerics only, so
        `"Critical coupling pos."` is caught too.
     3. **Numerals appear in the statement** (RATCHETED at
-       `APEX_CLAIM_NUMERAL_CEILING`; live population 30). See that constant for what an
+       `APEX_CLAIM_NUMERAL_CEILING`; live population 28). See that constant for what an
        entry does and does not prove.
 
     Legs 1 and 2 are hard rather than ratcheted precisely BECAUSE their live population
@@ -3588,7 +3590,9 @@ _APEX_VACUITY_DISCLOSURE_RE = re.compile(
 #: by withdrawing the apex; never by adding a name anywhere.
 #: 20 -> 19 on 2026-11-21. The E2 redraft (327e33bb3) withdrew its disclosed
 #: definitional temperature apex. Current measurement retains 15 undisclosed rows.
-APEX_VACUITY_CEILING = 19
+#: 19 -> 9 on 2026-12-27. The D5 rewrite withdrew nine flagged apexes and F withdrew one,
+#: from the draft and the claims list alike. The predicate is unchanged.
+APEX_VACUITY_CEILING = 9
 
 #: …of which the bundle's own `claims` string does not SAY the declaration is thin.
 #: **A RATCHET — it may only fall.**
@@ -3600,7 +3604,8 @@ APEX_VACUITY_CEILING = 19
 #: ceiling and NOT out of `APEX_VACUITY_CEILING` — so being honest is never room to add
 #: another. Remediation is per bundle and needs the draft read beside the metadata:
 #: `papers/AutomatedReviews/2026-08-15-apex-claims-unbacked/infra.md`.
-APEX_UNDISCLOSED_VACUITY_CEILING = 15
+#: 15 -> 5 on 2026-12-27: all ten withdrawn rows (D5 9, F 1) were undisclosed.
+APEX_UNDISCLOSED_VACUITY_CEILING = 5
 
 
 @register_check(

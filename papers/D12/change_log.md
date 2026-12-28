@@ -21,3 +21,12 @@ _Initial bookkeeping created 2026-07-30T21:42:57Z by `scripts/bundle_source_mani
   previously split across §5 and §6. Scope: the Poisson floor is recorded as the classical
   Le Cam two-point bound at Poisson (Fuchs–van de Graaf 1999); novelty scoped to the
   kernel-verified statement and framing. Stage-F re-review required.
+
+- 2026-12-27 — **REVISION** of the Johnson-noise passage (§Electrothermal, Fig. 3, §Composite; issue #528).
+  The Johnson noise of the bias circuit is stated separately for its two resistances. The detector's
+  own noise has current transfer 1/(1+ℒ) and needs no input-referred correction; the factor |1−ℒ|
+  applies to a series load resistor. The composed floor names the detector's own channel, a third
+  channel carries the load, and the direction in which the attribution moves the error floor is
+  stated for each range of loop gain: down for ℒ > 2 or ℒ < 0, up for 0 < ℒ < 2, no change for the
+  phonon-only floor. No printed numeral changes: the 22/25 and 1/2 ceilings are conditional on the
+  matched budget. Citations deHaan2025 and DeLucia2024 added. Stage 9, 10 and 13 redo required.

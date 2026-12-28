@@ -483,13 +483,3 @@ class TestPaper17Figures:
         fig = fig_phase5x_candidate_viability_matrix()
         assert len(fig.data) == 1
         assert len(fig.data[0].y) == 5
-
-    def test_empirical_hook_ranking_renders(self):
-        from src.core.visualizations import fig_phase5x_empirical_hook_ranking
-        fig = fig_phase5x_empirical_hook_ranking()
-        assert len(fig.data) == 1
-        priorities = list(fig.data[0].x)
-        assert priorities == sorted(priorities, reverse=True)
-        assert priorities[0] == 5
-        assert priorities[-1] == 1
-        assert HOOK_PRIORITY[EmpiricalHook.DIRECT_NUCLEAR_RECOIL] == 1

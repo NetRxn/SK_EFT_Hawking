@@ -31,9 +31,9 @@ the Standard Model under \emph{two independent} obstructions:
 \textit{(ii)} the crossover nature of the SM electroweak phase
 transition. The first reflects the Wang $\Zsixteen$ anomaly
 classification~\cite{WangWanYou2022}: the SM-no-$\nu_R$ fermion content
-gives $3 \times 15 = 45 \equiv 13 \not\equiv 0 \pmod{16}$, blocking
-non-perturbative lattice gauging~\cite{Wang2020} and depriving the
-sphaleron rate of a first-principles regulator. The second is a
+gives $3 \times 15 = 45 \equiv 13 \not\equiv 0 \pmod{16}$, so the discrete
+$\mathbb{Z}_4$ symmetry behind this classification cannot be gauged without
+further fields~\cite{Wang2021}. The second is a
 lattice result: the resummed-thermal-corrections endpoint at
 $m_H = 72.4 \pm 1.7$~GeV (Csikor, Fodor, and
 Heitger~\cite{CsikorFodorHeitger1999}, refining
@@ -82,7 +82,7 @@ mass~\cite{KLRS1996,CsikorFodorHeitger1999}, leaving Sakharov's third
 condition (departure from thermal equilibrium) unrealized. We formalize
 these results and add a third obstruction (the
 \emph{chirality-wall obstruction} from non-perturbative
-$\Zsixteen$-anomaly classification~\cite{WangWanYou2022,Wang2020})
+$\Zsixteen$-anomaly classification~\cite{WangWanYou2022,Wang2021})
 inside a single Lean module that bridges the chirality-wall pillar
 (Phases 5a, 5e, 5p) and the phase-transition pillar (Phase 5z.3).
 
@@ -160,8 +160,8 @@ $E/(\lambda T_c) > c$ used by
 \label{sec:wall}
 
 The chirality wall is a non-perturbative obstruction at the gauging
-step: lattice formulations of chiral gauge theory require
-$\Zsixteen$-anomaly cancellation~\cite{WangWanYou2022,Wang2020}, an
+step: gauging the discrete $\mathbb{Z}_4$ symmetry requires
+$\Zsixteen$-anomaly cancellation~\cite{WangWanYou2022,Wang2021}, an
 anomaly-matching constraint formalized as
 \texttt{GaugingStep.gauging\_requires\_z16\_cancellation} in Phase 5p.
 We define
@@ -337,7 +337,7 @@ baryogenesis}: crossover blocks sphaleron decoupling.
 
 A Python companion \texttt{src/ew\_baryogenesis/} (3 modules, 23-test
 pytest suite, $100\%$ pass) wraps the canonical formulas
-\texttt{sphaleron\_suppression}, \texttt{chirality\_wall\_blocks\_ewbg},
+\texttt{sphaleron\_suppression}, \texttt{z16\_anomaly\_nonzero},
 and \texttt{ewbg\_viable} (in \texttt{src/core/formulas.py}) plus the
 structured \texttt{SMEWBGVerdict} dataclass; the Lean and Python
 predicate evaluations agree across all SM benchmarks. EWBG-related
@@ -383,15 +383,14 @@ the program's preferred baryogenesis mechanism.
 \begin{thebibliography}{99}
 
 \bibitem{WangWanYou2022}
-J.~Wang, X.-G.~Wen, and S.-T.~Yau,
-\emph{Anomaly and cobordism constraints beyond the Standard Model:
-Topological force},
-Phys.~Rev.~D~\textbf{106}, 045013 (2022); arXiv:2112.14765.
+J.~Wang, Z.~Wan, and Y.-Z.~You,
+\emph{Cobordism and deformation class of the standard model},
+Phys.~Rev.~D~\textbf{106}, L041701 (2022); arXiv:2112.14765.
 
-\bibitem{Wang2020}
+\bibitem{Wang2021}
 J.~Wang,
-\emph{Anomaly and Cobordism Constraints Beyond the Standard Model:
-Topological Force}, arXiv:2006.16996 (2020).
+\emph{Unified model beyond grand unification},
+Phys.~Rev.~D~\textbf{103}, 105024 (2021); arXiv:2012.15860.
 
 \bibitem{KLRS1996}
 K.~Kajantie, M.~Laine, K.~Rummukainen, and M.~Shaposhnikov,
