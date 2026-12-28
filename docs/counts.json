@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-27T23:45:23.239882",
+  "generated": "2026-12-28T02:20:18.050253",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59149,
-    "theorems_total": 33179,
-    "theorems_substantive": 33153,
+    "total_declarations": 59188,
+    "theorems_total": 33207,
+    "theorems_substantive": 33181,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33086,
+    "theorems_kernel_substantive": 33114,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2619,
+    "modules": 2621,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -936,6 +936,7 @@
       "SKEFTHawking.HohenbergKohnVariational",
       "SKEFTHawking.HolographicCFunctionMTC",
       "SKEFTHawking.HolographicDarkEnergy",
+      "SKEFTHawking.HorizonModularWitness",
       "SKEFTHawking.HorizonWittBoundary",
       "SKEFTHawking.HubbardStratonovichRHMC",
       "SKEFTHawking.HydrogenFormLowerBound",
@@ -1860,6 +1861,7 @@
       "SKEFTHawking.SU3k2SMatrix",
       "SKEFTHawking.SU3kFusion",
       "SKEFTHawking.SakharovGenerationBridge",
+      "SKEFTHawking.ScalarBubble",
       "SKEFTHawking.ScalarRungInterpretation",
       "SKEFTHawking.Schellekens.AnomalyPolynomial",
       "SKEFTHawking.Schellekens.Chain",
@@ -2637,7 +2639,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17632,
+    "definitions": 17643,
     "structures": 603,
     "instances": 1102,
     "inductives": 136,
@@ -2652,7 +2654,7 @@
   "python": {
     "python_modules": 143,
     "test_files": 237,
-    "pytest_cases": 8507,
+    "pytest_cases": 8523,
     "notebooks": 91,
     "papers": 42,
     "figures": 167
