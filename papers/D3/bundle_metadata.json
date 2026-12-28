@@ -188,7 +188,7 @@
     },
     {
       "name": "SKEFTHawking.BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition",
-      "claims": "ABSTRACT + §7.4 — the abelian-MTC falsifier: an abelian horizon MTC cannot reproduce the -3/2 coefficient, so SU(2)_k is structurally SELECTED rather than chosen",
+      "claims": "ABSTRACT + §7.4 — the abelian-MTC falsifier: no entropy function meets the horizon boundary condition on an abelian category; several non-abelian categories meet it, so it selects none",
       "declared": "2026-08-07"
     },
     {
