@@ -50,7 +50,7 @@ Phase 5 established the negative side of the chirality wall and built categorica
 - **Status:** Draft complete (Phase 5a)
 - **Target:** Computer Physics Communications or Reviews of Modern Physics
 - **Content:** Three-pillar formal verification survey with 5 figures
-- **Unique selling point:** First formal verification of a lattice chiral fermion construction
+- **Distinctive contribution:** First formal verification of a lattice chiral fermion construction
 
 ### Submission sequencing
 Option A: Submit Paper 7 first (narrower scope, faster review), then Paper 8 (broader survey, references Paper 7).

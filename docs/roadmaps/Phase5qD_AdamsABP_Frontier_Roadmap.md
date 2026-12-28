@@ -107,8 +107,7 @@ spectra-free framing (Phase 5q.B/5q.C) already satisfies honestly.
   `Phase5qC` roadmap §"Phase 2"; it is a *different* frontier (geometric topology, not stable homotopy) with
   its own triggers. D and Leg-C-geometric are independent; neither blocks the other.
 - **The 2026-06-09 Leg-C scouting spike** ([assessment](../assessments/LegC_GeometricResidue_ScoutingSpike.md))
-  re-confirmed this roadmap's absence list **for our pinned v4.29.1** (on the `lean-lsp-netrxn` server,
-  Mathlib + physlib in scope, `Thom`/`Cobordism`/`Bordism`/spectra all return ∅) **and** checked **live master**
+  re-confirmed this roadmap's absence list **for our pinned v4.29.1** (Mathlib + physlib in scope, `Thom`/`Cobordism`/`Bordism`/spectra all return ∅) **and** checked **live master**
   via `gh`. **Update — Leg-D is now EARLY-WARMING, not cold:** Mathlib master (`v4.31.0-rc2`, we pin `v4.29.1`)
   has shipped **`Geometry/Manifold/Bordism.lean`** (Rothgang — `SingularManifold`, the *first brick* of
   unoriented bordism; bordism *groups* + abelian structure are stated future PRs) and a concrete

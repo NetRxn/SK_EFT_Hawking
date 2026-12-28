@@ -52,8 +52,7 @@ completing the device-characterization envelope family where textbook/published 
 missing from the substrate. The family today bounds *gate* performance from coherence data
 (coherence-limited fidelity ceiling; composed-gate fidelity; n-qubit Pauli/thermal diamond
 distances); the missing member bounds *readout* performance from the same universally-stated
-parameters. Per the going-forward origination rule: textbook/published math lives HERE
-(defensive-pub), at full strength, first try.
+parameters. Textbook/published math is formalized at full strength, first try.
 
 **Invariants (unchanged):** kernel-pure (`{propext, Classical.choice, Quot.sound}`), zero sorry,
 no project-local axioms (#15), no `maxHeartbeats` in proof bodies (#10), preemptive-strengthening

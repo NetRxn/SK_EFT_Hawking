@@ -18,13 +18,13 @@ No other proof assistant, and no other formalization project in Lean, Coq/Rocq, 
 
 External submission prerequisites: arXiv voucher (first submission), Mathlib AI-content policy discussion (first PR). Both are tracked project-wide gates, not phase-specific.
 
-## IP and Priority
+## Scientific Priority
 
 The priority-sensitive claims in this arc are the "first in any proof assistant" items drawn from the allowed-firsts list. All are established in the repository by timestamp: Phase 5f Waves 1–2/7–8 (TQFT partition + figure-eight) April 2026; Phase 5k Waves 0–4 (Temperley–Lieb through WRT computation) completed 2026-04-15; Phase 5l Waves 1–3 (Ising Clifford gates, Fibonacci universality, StringNet) April 2026; Phase 5m Waves 1–4 (parameterized Hopf, instantiation, Kac–Walton, exceptionals) completed 2026-04-16; Phase 5p Waves 1–6 (FPdim, Müger center, bridge Direction 1, D²(Z(Vec_{S₃})) = 36) completed 2026-04-15. The code is public in-repo with commit history. The exposure is dual: (1) a competing Lean group could attempt overlapping formalizations, in which case timestamp decides priority, and (2) a competing Coq/Agda group could claim a parallel first in a different proof assistant — our claims are scoped to "in any proof assistant" specifically per `README.md`, which means any other proof-assistant first would partially erode the exclusivity of those lines. Papers 11, 14, and 16b are the primary vehicles for staking the claims externally; Mathlib PRs for the extracted `lean-tensor-categories` library stake them at the community-infrastructure level.
 
-## Consulting Applications
+## Methodology Transfer
 
-The verified-number-field + native_decide pattern used across Phases 5e–5p — construct the minimal algebraic number field with `DecidableEq`, verify braid/fusion/S-matrix identities by decision procedure over exact rationals — generalizes to any finite-dimensional verification task over algebraic data. That pattern has direct transfer value for safety-critical verified-numeric code (fixed-point / rational arithmetic certifications in aerospace and medical-device firmware) and for hardware verification of quantum-gate fidelity claims. The specific Ising → Clifford-group gate result (`IsingGates.lean`) is a line-item that quantum-hardware vendors pursuing topological qubits (Microsoft Majorana, Quantinuum D₄) could cite as an independent machine-checked certification of the mathematical foundation their gate library rests on. The same pattern extended to Fibonacci universality (`FibonacciUniversality.lean`) is the analog certification for any vendor pursuing Fibonacci-anyon platforms.
+The verified-number-field + native_decide pattern used across Phases 5e–5p — construct the minimal algebraic number field with `DecidableEq`, verify braid/fusion/S-matrix identities by decision procedure over exact rationals — generalizes to any finite-dimensional verification task over algebraic data. The Ising → Clifford-group gate result (`IsingGates.lean`) and its Fibonacci-universality extension (`FibonacciUniversality.lean`) apply it to the mathematical foundations of topological-qubit gate sets.
 
 ---
 

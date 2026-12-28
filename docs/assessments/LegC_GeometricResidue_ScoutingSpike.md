@@ -8,7 +8,7 @@ decomposition of the **leanest** route to discharge the one irreducible topologi
 `SmoothSpinManifold4` — `topo'` (post-5qC: `arfOfForm form = 0`, equivalently `2 ∣ σ/8`). It converts
 "Leg-C is hard" from an anchored guess into a fragment-level dependency graph, each link tagged
 Mathlib/physlib-have-vs-build and velocity-row. PUBLIC repo; planning artifact only — no `.lean` touched, no
-build run (safe alongside the concurrent 6AM/6AN public-side work).*
+build run (safe alongside the concurrent 6AM/6AN work).*
 
 ---
 
@@ -34,8 +34,8 @@ session *before* the spike, simply predates it — see §3d for the live-repo de
 ## 2. Method
 
 Per memory `feedback_lean_semantic_search_over_grep`: presence/absence claims established with **semantic
-search** (`lean_local_search`, `lean_leanfinder`), scope-calibrated, **not** grep. Searches ran on the
-`lean-lsp-netrxn` server, whose project scope indexes **Mathlib + physlib + (private) together** — so a single
+search** (`lean_local_search`, `lean_leanfinder`), scope-calibrated, **not** grep. Searches ran on a
+server whose project scope indexes **Mathlib + physlib together** — so a single
 search answers "is X in Mathlib *or* physlib?" Calibration: `CliffordAlgebra` (Mathlib) and `LorentzGroup` /
 `MState` (physlib) both resolve; `Spin`→only a `Hollom.SpinalMap` counterexample, confirming the index is warm
 and absence results are real. Mathlib pin = v4.29.1.

@@ -2,7 +2,7 @@
 
 **Status:** OPEN (2026-06-01). Bundle-target **D6 §6**. The deliberately-deferred "arbitrary-state certification" layer (out-of-scope through 6AD; demand-gated). Greenlit by the user with "build A then attempt B" and explicit acceptance of research risk. Builds the general density-matrix / quantum-channel substrate that the Bell-diagonal/Werner substrate (6AA–6AD) intentionally avoided.
 
-**Inherited:** pin v4.29.1/5e932f97; kernel-pure `{propext, Classical.choice, Quot.sound}`; **zero sorry, zero new project-local axioms** (deep theorems we cannot close are *documented as deferred*, never sorried or axiomatized); no `maxHeartbeats`; Stage-9 per wave; leak discipline.
+**Inherited:** pin v4.29.1/5e932f97; kernel-pure `{propext, Classical.choice, Quot.sound}`; **zero sorry, zero new project-local axioms** (deep theorems we cannot close are *documented as deferred*, never sorried or axiomatized); no `maxHeartbeats`; Stage-9 per wave.
 
 ## Route decision (from the 6AE scouting probe, 2026-06-01)
 Mathlib at pin **has**: `Matrix.IsHermitian.eigenvalues` + `spectral_theorem` + `trace_eq_sum_eigenvalues` (`Analysis/Matrix/Spectrum.lean`); `PosSemidef`/`PosDef` + `eigenvalues_nonneg` + `posSemidef_conjTranspose_mul_self` (`Analysis/Matrix/PosDef.lean`); `IsHermitian.cfc` operator functional calculus incl. sqrt (`HermitianFunctionalCalculus.lean`); `CompletelyPositiveMap`/`CStarMatrix`/`PositiveLinearMap`/GNS (`CStarAlgebra/`); Rayleigh/variational eigenvalues (`InnerProductSpace/Rayleigh.lean`); `Analysis/Convex/Cone/` duality.

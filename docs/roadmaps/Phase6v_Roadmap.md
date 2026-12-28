@@ -4,7 +4,7 @@
 
 *Prepared 2026-05-25, following the External Quantum Findings opportunity-scan synthesis. Approved 2026-05-25 PM.*
 
-**Trigger condition:** External opportunity-scan dispatch (April–May 2026 quantum-computing literature) surfaced 11 candidate research threads with strong overlap with the project's existing substrate. Pareto ranking selected 7 actionable waves for Phase 6v + 1 wave (former 6v.7) lifted into Phase 6w as a separate multi-wave program. Full synthesis lives in the private decision-record repo (cross-cutting public+private strategy artifact); this public roadmap is self-contained for Phase 6v public-side execution.
+**Trigger condition:** External opportunity-scan dispatch (April–May 2026 quantum-computing literature) surfaced 11 candidate research threads with strong overlap with the project's existing substrate. Pareto ranking selected 7 actionable waves for Phase 6v + 1 wave (former 6v.7) lifted into Phase 6w as a separate multi-wave program. This roadmap is self-contained for Phase 6v execution.
 
 **Headline goal:** ship the FT-QC frontier alignment (gauging QEC + Shor T-gate count + APM-LDPC + W-state QFT) under a **new bundle D6 — "Formally Verified Fault-Tolerant Quantum Computation Substrate"** (15th publication target), plus resolve the Phase 6q polariton open question, plus deliver an authoritative NbRe SOTA classification, plus add Penn TMD demarcation to E1.
 
@@ -171,7 +171,7 @@ All five sub-waves kernel-only `[propext, Classical.choice, Quot.sound]`. Projec
 
 ## Wave-by-wave detail
 
-Each wave's headline goal + bundle-target + key substrate is summarized below. Per-wave roadmaps (`docs/roadmaps/Phase6v/Wave_6v.<N>_Roadmap.md`) are created at each wave's Stage 1 and become the canonical compaction-survivability handoff. Full Pareto/synthesis rationale lives in the private cross-cutting decision-record repo.
+Each wave's headline goal + bundle-target + key substrate is summarized below. Per-wave roadmaps (`docs/roadmaps/Phase6v/Wave_6v.<N>_Roadmap.md`) are created at each wave's Stage 1 and become the canonical compaction-survivability handoff.
 
 ### Wave 6v.4 — Penn TMD polariton regime demarcation
 

@@ -11,7 +11,7 @@
 
 ## Standing rules
 - Correctness over expediency: REPLACE only when the new decl genuinely grounds the formula (verify the statement), else DROP honestly. Never rubber-stamp a name-similarity match.
-- No new axiom/native_decide/sorry; this is a docstring-only sweep (no Lean edits expected). Stage only own paths; never push unless asked. Don't reference the private RD repo (pre-commit hook).
+- No new axiom/native_decide/sorry; this is a docstring-only sweep (no Lean edits expected). Stage only own paths; never push unless asked.
 
 ## Status
 | Phase | Status |

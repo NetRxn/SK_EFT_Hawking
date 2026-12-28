@@ -2,7 +2,7 @@
 
 **Status:** ✅✅✅ **FULLY UNCONDITIONAL (2026-06-03)** — fidelity data processing PROVEN kernel-pure for
 **all density operators / any CPTP network**, every full-rank hypothesis removed (OUTCOME 3 below). No
-fence, no axiom. Public-only. Lifts the general-state network monotonicity from the trace-distance
+fence, no axiom. Lifts the general-state network monotonicity from the trace-distance
 domain (shipped: `traceDist_applyChain_le`) into the **fidelity** domain.
 
 **Closure summary (what to read):** mixed-unitary (OUTCOME, `7ac93fe0`) → general-CPTP + joint-concavity
@@ -55,8 +55,7 @@ subclass the chosen route supports.
 
 ## Wave 6AJ.2 — Chain corollary + symmetry with trace-distance
 `sqrtFidelity_applyChain_ge` mirroring `traceDist_applyChain_le`; note the monotone-direction duality
-(trace distance ↓, fidelity ↑) consistent with FvdG. Recommend (do not scope) the private chain cert
-gain a fidelity-domain branch.
+(trace distance ↓, fidelity ↑) consistent with FvdG.
 
 ## Wave 6AJ.3 — Consolidation
 Headline(s) + D6 §6 + preprint update; Stage-13.

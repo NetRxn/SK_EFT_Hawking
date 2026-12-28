@@ -145,7 +145,7 @@ Instantiate the Phase 6u substrate at the Quantinuum / IonQ native gate set: Mø
 
 ### Key distinction (clarified per 2026-05-26 PM retrospective)
 
-The original roadmap (above) presented T-A1.2 as a three-way decision: (a) 1Q-only-no-MS, (b) extend substrate to SU(4), (c) KAK decomposition. The retrospective reframing reads option (a) **NOT** as "ignore MS entirely" (commercially useless) but as **"1Q-compiled + MS-primitive"** — the production-aligned interpretation. The full SU(4) compilation (original options (b) + (c)) is academic-completeness work deferred to Phase 6y Track T-A1′.
+The original roadmap (above) presented T-A1.2 as a three-way decision: (a) 1Q-only-no-MS, (b) extend substrate to SU(4), (c) KAK decomposition. The retrospective reframing reads option (a) **NOT** as "ignore MS entirely" (not universal) but as **"1Q-compiled + MS-primitive"** — the production-aligned interpretation. The full SU(4) compilation (original options (b) + (c)) is academic-completeness work deferred to Phase 6y Track T-A1′.
 
 ### Sub-wave decomposition (lift/shift framing)
 
@@ -1042,7 +1042,7 @@ optional follow-ons. (Original status was: ⏳ QUEUED, sequenced after residual-
 **Item L**, to avoid a commit-prefix collision (`phase6x-residual-G` ≠ Tier-2 G).
 
 **Target.** Mukhopadhyay 2024 (arXiv:2401.08950) — Toffoli/CCZ-count-optimal **exact**
-synthesis for `{H, S, CNOT, CCZ}` on SU(8). Public deliverable = the **kernel-verified math
+synthesis for `{H, S, CNOT, CCZ}` on SU(8). Deliverable = the **kernel-verified math
 layer** (`SKEFTHawking.FKLW.*`): channel-representation algebra, the exact-correctness
 theorem, and (stretch) the CCZ-count-minimality theorem. Mirrors residual-F's exact-synthesis
 genre, one dimension up (SU(2) Clifford+T → SU(8) Clifford+CCZ).
@@ -1054,7 +1054,7 @@ genre, one dimension up (SU(2) Clifford+T → SU(8) Clifford+CCZ).
 - Reuses residual-F's exact-synthesis **methodology** (meet-in-the-middle / terminating
   fuel-bounded reduction, `exactly-representable ⟹ word` lemmas, the
   realizable/clearing/`native_decide` discipline).
-- ⚠️ **Honest head-start caveat (public-side assessment):** the reuse is *methodological*,
+- ⚠️ **Honest head-start caveat:** the reuse is *methodological*,
   not a drop-in. residual-F's concrete machinery — `ZOmegaSqrt2`, `kSO3`/Bloch homomorphism,
   the MA syllable strip — is SU(2)-specific. Item L needs a **new** channel representation
   (the SU(8) ring + number theory) and a new reduction. "Effort comparable to Ross–Selinger
@@ -1098,8 +1098,7 @@ moving foundation). DR verdict: original native-CCZ-*approximation* angles KILLE
 > (9944 thm). Full MITM minimality (Conjecture 4.8) stays permanently out of scope. The L.A/L.B/L.C plan
 > below is retained for provenance.
 
-The Item-L **MVP shipped 2026-05-30** (status block above). The fuller public math layer (§"Public
-deliverable": channel-representation algebra + the exact-correctness theorem + the stretch
+The Item-L **MVP shipped 2026-05-30** (status block above). The fuller math layer (§"Deliverable": channel-representation algebra + the exact-correctness theorem + the stretch
 minimality) has three remaining increments, gated on a deep-research dossier (DR task SUBMITTED
 2026-05-30: `Lit-Search/Tasks/submitted/20260530_phase6x_itemL_mukhopadhyay_channelrep_minimality.md`
 — the existing material (abstract + this brief) is insufficient for the channel-rep + reduction +
@@ -1247,11 +1246,11 @@ clean (8991 jobs); `counts_fresh` + `axiom_closure_allowlist` + `graph_integrity
   and is not cleanly/non-vacuously formalizable without the thesis-level proof detail — the telescoping
   `sde₂` bound is the cleaner, honestly-stated Lean-tractable lower bound and is what we ship.
 
-**Exit posture:** Item L's full PUBLIC math layer is closed at the achievable scope — channel-rep
+**Exit posture:** Item L's full mathematics layer is closed at the achievable scope — channel-rep
 characterization + structural re-base (L.A); dyadic `sde₂` + Lemma 3.16 core (L.B); the `sde₂` Toffoli
 lower bound (L.C). The per-generator channel-rep entry analyses (Lemma 3.10 / Theorem 3.8 / Fact 3.9
 converse) and full MITM minimality (Conjecture 4.8) are documented optional follow-ons, not required
-for Exit. The runnable/commercial compiler remains the private side (out of scope).
+for Exit. A runnable compiler for this gate set is outside Item L.
 
 > **Follow-on (scoped 2026-05-30): the per-generator channel-rep analyses are now a staged blueprint —
 > Phase 6x′** (`docs/roadmaps/Phase6x_prime_Roadmap.md`). It discharges Lemma 3.10 (dyadic entries),
