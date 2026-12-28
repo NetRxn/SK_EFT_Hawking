@@ -88,12 +88,12 @@
     },
     {
       "name": "SKEFTHawking.FRScreening.fitted_deviations",
-      "claims": "f(R): the deviation 1-f'(R) exceeds 7e-3 at the listed fits",
+      "claims": "f(R): the deviation 1-f'(R) exceeds 0.007 at the listed fits",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FRScreening.not_canScreen",
-      "claims": "f(R): no body of potential up to 1e-2 suppresses the extra force at those fits",
+      "claims": "f(R): no body of potential up to 0.01 suppresses the extra force at those fits",
       "declared": "2026-12-27"
     },
     {
