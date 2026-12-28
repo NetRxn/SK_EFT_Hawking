@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-27T23:19:18.461034",
+  "generated": "2026-12-27T23:59:21.363139",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59062,
-    "theorems_total": 33126,
-    "theorems_substantive": 33100,
+    "total_declarations": 59071,
+    "theorems_total": 33132,
+    "theorems_substantive": 33106,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33033,
+    "theorems_kernel_substantive": 33039,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2614,
+    "modules": 2615,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -877,6 +877,7 @@
       "SKEFTHawking.GTWeylDoublet",
       "SKEFTHawking.GammaStirling",
       "SKEFTHawking.GappedInterfaceStatement",
+      "SKEFTHawking.GappedPhaseCoefficient",
       "SKEFTHawking.GateCompilation",
       "SKEFTHawking.GaugeEmergence",
       "SKEFTHawking.GaugeErasure",
@@ -2632,7 +2633,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17612,
+    "definitions": 17614,
     "structures": 601,
     "instances": 1102,
     "inductives": 136,

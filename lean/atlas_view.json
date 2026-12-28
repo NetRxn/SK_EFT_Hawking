@@ -33217,7 +33217,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CondensationGravityRatio.gapMoment_zero",
@@ -33307,7 +33307,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CondensationGravityRatio.newtonG_eq_of_stationary",
@@ -33334,7 +33334,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.CondensationGravityRatio.potential_nonneg_iff",
@@ -104039,6 +104039,60 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.exists_isGroundState",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.gappedCoefficient_eq",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.not_criticalLimitCollapse",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.not_deepGapReducesToAdler",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.positivity",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.tendsto_threshold",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.GateCompilation.exists_bhsz_approximation",
@@ -306282,7 +306336,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33126,
+    "theorem_nodes": 33132,
     "unknown_nodes": 49,
     "implies_edges": 73,
     "apex_nodes": 1,
@@ -306293,7 +306347,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 623,
-      "TRUE:PROVED": 32503,
+      "TRUE:PROVED": 32509,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 21,
