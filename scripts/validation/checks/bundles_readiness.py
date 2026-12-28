@@ -1094,7 +1094,8 @@ _AMBIGUOUS_MODULE_BASENAMES = frozenset({
 #: 2026-11-22: 146 after reconciling D4 empty lifts and adding exact proof
 #: provenance to D4, D8 and D9. The predicate is unchanged.
 #: 2026-12-27: 137 after D5 dropped the modules that its rewritten draft does not use.
-LEAN_MODULE_ABSENT_CEILING = 137
+#: 2026-12-27: 136, the live count. The predicate is unchanged.
+LEAN_MODULE_ABSENT_CEILING = 136
 
 
 def _deregistered_detail(dropped: dict[str, list[str]]) -> Detail:
