@@ -64,7 +64,8 @@ the Wave 6 expression of Decision Gate E.2.
   (Sakharov-Adler calibration: `α_EC = 1`).
 - `Λ_obs`-style anchor values: `Λ_UV` benchmark = `M_Pl ≃ 12·10¹⁸ GeV`
   (matches Wave 5's `planckMassGeV` rational encoding); cosmic
-  `n_s = 13/10³⁹ GeV³` (matches `EINSTEIN_CARTAN_PARAMS["COSMOLOGICAL_SPIN_DENSITY_GEV3"]`);
+  `n_s = 13/10³⁹ GeV³` (the scale `T_CMB³`; Python counterpart
+  `EINSTEIN_CARTAN_PARAMS["COSMOLOGICAL_SPIN_DENSITY_GEV3"]`);
   Kostelecky bound = `1/10³¹ GeV`.
 
 ## References
@@ -313,7 +314,7 @@ theorem torsionBoundKostelecky_lt_hughesDrever :
 
 /-- **MAIN correctness-push: torsion at natural microscopic params is
 quantitatively below the Kostelecky bound.**  At `(Λ_UV, N_f, α_EC) =
-(planckMassGeV, 16, 1)` and the cosmological-bath spin density, the
+(planckMassGeV, 16, 1)` and the spin-density scale `T_CMB³`, the
 predicted torsion amplitude `|T_EC|` is strictly less than the
 Kostelecky-Russell-Tasson published bound `1/10³¹ GeV`.
 

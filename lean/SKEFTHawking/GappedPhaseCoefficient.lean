@@ -15,7 +15,10 @@ In the model of `CondensationGravityRatio`, where the gap is a mass, `α x = x` 
 (`not_criticalLimitCollapse`, `not_deepGapReducesToAdler`).
 
 Scope: that of `CondensationGravityRatio`. The gap is constant and fluctuations are neglected. The
-graviton two-point function of the full model is not computed, so its limits are not decided here.
+energy of the gap and the curvature term use the same proper-time regulator, and there is no bare
+Einstein-Hilbert term. For a sharp cutoff the gap reaches the cutoff at `x ≈ 6.7`, so the statement
+at large `x` is about the regulated model and depends on the regulator. The graviton two-point
+function of the full model is not computed, so its limits are not decided here.
 -/
 
 noncomputable section
