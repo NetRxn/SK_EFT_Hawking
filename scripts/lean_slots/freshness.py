@@ -246,11 +246,22 @@ def check(controller: Controller, *, refresh: bool = False,
                                     epoch = c._build_locked()
                                     result["builds"].append({"repo_role": c.inventory.repo_role,
                                                               "epoch_id": epoch["epoch_id"]})
-                            result["repositories"] = [_observe(c, result) for c in controllers]
-                            if not all(r["epoch_matches"] for r in result["repositories"]):
+                            # One post-build observation detects an upstream
+                            # burst that arrived while the frozen inputs built.
+                            # Do not chase it inside the same maintenance window.
+                            result["repositories"] = [_observe(c, result, True) for c in controllers]
+                            latest = result["repositories"]
+                            if not all(r["epoch_matches"] for r in latest):
                                 raise SlotError("successful current local epoch missing")
-                            result["disposition"] = ("refresh-needed" if _needs_refresh(result["repositories"])
-                                                     else "refreshed")
+                            blocked = _reason(latest)
+                            if blocked:
+                                result.update(disposition="blocked", reason=blocked)
+                            elif _needs_refresh(latest):
+                                result["disposition"] = "refresh-needed"
+                            elif any(r["behind"] for r in latest):
+                                result["disposition"] = "source-equivalent-pinned"
+                            else:
+                                result["disposition"] = "refreshed"
                 except (DirectoryLockBusy, FreshnessDeferred) as exc:
                     result.update(disposition="deferred", reason=str(exc))
                 except (SlotError, OSError, ValueError) as exc:

@@ -2536,3 +2536,73 @@ def test_freshness_managed_host_build_copy_or_unknown_defers(slot_repo, tmp_path
     assert receipt["disposition"] == "deferred"
     assert "cannot be established" in receipt["reason"]
     assert run(repo, "git", "rev-parse", "HEAD") == old
+
+
+def test_freshness_pair_remote_doc_burst_during_build_not_a_second_compile(downstream_repo, tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from scripts.lean_slots.freshness import check
+
+    downstream, public, downstream_repo_path, _ = downstream_repo
+    pub_writer = _fresh_upstream(public.repo, tmp_path, "public")
+    down_writer = _fresh_upstream(downstream_repo_path, tmp_path, "downstream")
+    frozen_downstream = run(downstream_repo_path, "git", "rev-parse", "HEAD")
+    public.build()
+    old_down_epoch = downstream.build()["epoch_id"]
+    target = _fresh_commit(pub_writer, "lean/Test.lean", "-- genuine source change\n")
+    began, finish = Event(), Event()
+    original = Controller._build_locked
+    builds = []
+
+    def during_build(self):
+        builds.append(self.inventory.repo_role)
+        if self.inventory.repo_role == "public":
+            began.set()
+            assert finish.wait(20)
+        return original(self)
+
+    monkeypatch.setattr(Controller, "_build_locked", during_build)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(check, public, refresh=True, force_fetch=True)
+        assert began.wait(20)
+        try:
+            _fresh_commit(down_writer, "experiments/a.md", "first")
+            latest = _fresh_commit(down_writer, "docs/b.md", "second")
+            concurrently = check(downstream, refresh=True, force_fetch=True)
+            assert concurrently["disposition"] == "deferred"
+            assert not concurrently["builds"]
+            assert run(downstream_repo_path, "git", "rev-parse", "HEAD") == frozen_downstream
+        finally:
+            finish.set()
+        completed = first.result(timeout=20)
+    assert completed["disposition"] == "source-equivalent-pinned"
+    assert builds == ["public", "downstream"]
+    receipt = completed["repositories"][1]
+    assert receipt["primary_sha"] == frozen_downstream
+    assert receipt["upstream_sha"] == latest
+    assert receipt["behind"] == 2 and receipt["source_equivalent"]
+    assert receipt["epoch_matches"] and receipt["epoch_id"] != old_down_epoch
+    assert read_json(downstream.inventory.epoch_path())["fingerprint"]["public_dependency_sha"] == target
+    repeat = check(downstream, refresh=True)
+    assert repeat["disposition"] == "source-equivalent-pinned"
+    assert repeat["repositories"][1]["upstream_sha"] == latest
+    assert not repeat["builds"]
+    assert builds == ["public", "downstream"]
+
+
+def test_freshness_non_lean_manifest_is_real_build_input(slot_repo, tmp_path):
+    from scripts.lean_slots.freshness import check
+    c, repo, _ = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    epoch = c.build()
+    target = _fresh_commit(writer, "lean/lake-manifest.json", '{"fixture":"changed dependency"}\n')
+    observed = check(c, refresh=False, force_fetch=True)
+    assert observed["disposition"] == "refresh-needed"
+    assert not observed["repositories"][0]["source_equivalent"]
+    result = check(c, refresh=True)
+    assert result["disposition"] == "refreshed"
+    assert result["repositories"][0]["primary_sha"] == target
+    assert len(result["builds"]) == 1
+    new_epoch = read_json(c.inventory.epoch_path())
+    assert new_epoch["epoch_id"] != epoch["epoch_id"]
+    assert new_epoch["fingerprint"]["files"]["lean/lake-manifest.json"] != epoch["fingerprint"]["files"]["lean/lake-manifest.json"]
