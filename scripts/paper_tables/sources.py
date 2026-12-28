@@ -161,6 +161,53 @@ def second_order_rows(platforms: list[str]) -> list[dict]:
     return rows
 
 
+_ATOM_LABELS = {
+    'Steinhauer': r'Steinhauer $^{87}$Rb',
+    'Heidelberg': r'Heidelberg $^{39}$K',
+    'Trento': r'Trento $^{23}$Na',
+}
+
+
+def spectral_prediction_rows(platforms: list[str]) -> list[dict]:
+    """Occupation numbers and corrections at the representative frequencies."""
+    import src.wkb.spectrum as spectrum
+    from src.experimental.predictions import compute_prediction_table
+
+    names = {'dispersive': 'dispersive', 'dissipative': 'dissipative', 'noise_floor': 'noise floor'}
+    rows = []
+    for p in platforms:
+        table = compute_prediction_table(getattr(spectrum, _WKB_PLATFORM_FACTORIES[p])())
+        for i, q in enumerate(table.predictions):
+            rows.append({
+                'platform': _ATOM_LABELS[p] if i == 0 else '',
+                'omega': f'{q.omega_over_T_H:.1f}',
+                'total': f'{q.n_total:.4f}',
+                'planck': f'{q.n_planck:.4f}',
+                'deviation': _format_sci(q.fractional_deviation),
+                'disp': _format_sci(q.delta_disp),
+                'diss': _format_sci(q.delta_diss),
+                'dominant': names[q.dominant_correction],
+            })
+    return rows
+
+
+def kappa_regime_rows(platforms: list[str]) -> list[dict]:
+    """Surface gravity over its crossover value, and the larger correction."""
+    from src.experimental.kappa_scaling import kappa_scaling_summary
+
+    summary = kappa_scaling_summary()
+    rows = []
+    for p in platforms:
+        ratio = summary[p]['kappa_ratio']
+        rows.append({
+            'platform': _ATOM_LABELS[p],
+            'ratio': f'{ratio:.1f}' if ratio >= 1 else f'{ratio:.2f}',
+            'regime': r'$\kappa > \kappa_\text{cross}$' if ratio > 1 else r'$\kappa < \kappa_\text{cross}$',
+            'dominant': summary[p]['regime'],
+        })
+    return rows
+
+
 def wkb_platform_rows(platforms: list[str]) -> list[dict]:
     """Per-quantity rows × per-platform columns in WKB natural units (c_s=1,
     κ=1). Uses the existing PlatformParams + SpectrumPoint machinery in

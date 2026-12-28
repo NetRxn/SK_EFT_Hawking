@@ -2259,13 +2259,12 @@ def fig_effective_surface_gravity() -> go.Figure:
 def fig_decoherence_and_noise() -> go.Figure:
     """Combined plot: decoherence parameter and FDR noise floor vs omega/T_H.
 
-    Shows delta_k and n_noise on a log scale for all 3 platforms, illustrating
-    the interplay between unitarity deficit and mandatory noise.
+    Shows delta_k and n_noise = delta_k/2 on a log scale for all 3 platforms. Both
+    are set by the damping rate at the horizon and do not depend on frequency.
     """
-    from src.wkb.spectrum import steinhauer_platform, heidelberg_platform, trento_platform
-    from src.core.formulas import damping_rate as dr
-    from src.core.formulas import decoherence_parameter as dp
-    from src.core.formulas import fdr_noise_floor as fnf
+    from src.wkb.spectrum import (
+        compute_spectrum, steinhauer_platform, heidelberg_platform, trento_platform,
+    )
 
     platforms = [
         ("Steinhauer", steinhauer_platform(), COLORS["Steinhauer"]),
@@ -2284,20 +2283,10 @@ def fig_decoherence_and_noise() -> go.Figure:
 
     for name, p, color in platforms:
         T_H = p.T_H
-        omega_arr = np.linspace(0.1 * T_H, 6.0 * T_H, 200)
-
-        dk_arr = []
-        noise_arr = []
-
-        for omega in omega_arr:
-            k_H = omega / p.c_s
-            Gamma_H = dr(k_H, omega, p.c_s,
-                         p.gamma_1, p.gamma_2,
-                         p.gamma_2_1, p.gamma_2_2)
-            dk = dp(Gamma_H, p.kappa)
-            nf = fnf(dk)
-            dk_arr.append(dk)
-            noise_arr.append(nf)
+        spectrum = compute_spectrum(p, omega_min=0.1, omega_max_factor=6.0)
+        omega_arr = spectrum.omega_array
+        dk_arr = [pt.delta_k for pt in spectrum.points]
+        noise_arr = [pt.n_noise for pt in spectrum.points]
 
         fig.add_trace(go.Scatter(
             x=omega_arr / T_H, y=dk_arr,
@@ -2320,6 +2309,10 @@ def fig_decoherence_and_noise() -> go.Figure:
     fig.update_xaxes(title_text="ω / T<sub>H</sub>", row=1, col=2)
     fig.update_yaxes(title_text="delta<sub>k</sub>", type="log", row=1, col=1)
     fig.update_yaxes(title_text="n<sub>noise</sub>", type="log", row=1, col=2)
+
+    fig.update_xaxes(showline=True, mirror=True, linecolor="black", linewidth=1, ticks="outside")
+    fig.update_yaxes(showline=True, mirror=True, linecolor="black", linewidth=1, ticks="outside")
+    fig.update_yaxes(exponentformat="power", dtick=1)
 
     apply_layout(fig,
         height=400, width=900,
@@ -2391,7 +2384,7 @@ def fig_hawking_spectrum_exact(stakeholder: bool = False) -> go.Figure:
         )
 
         for row, (name, p, color) in enumerate(platforms, 1):
-            spectrum = compute_spectrum(p, omega_min=0.1, omega_max_factor=5.0, n_points=80)
+            spectrum = compute_spectrum(p, omega_min=0.1, omega_max_factor=13.0, n_points=130)
             T_H = spectrum.T_H
 
             n_noise_arr = np.array([pt.n_noise for pt in spectrum.points])
@@ -2420,10 +2413,15 @@ def fig_hawking_spectrum_exact(stakeholder: bool = False) -> go.Figure:
                 showlegend=(row == 1),
             ), row=row, col=1)
 
-            fig.update_yaxes(type="log", row=row, col=1)
+            omega_cross = np.log(1.0 + 1.0 / n_noise_arr[0])
+            fig.add_vline(x=omega_cross, line=dict(color="#888", width=1, dash="dashdot"),
+                          annotation_text=f"{omega_cross:.1f}", annotation_position="top right",
+                          annotation_font=dict(size=11, color="#555"), row=row, col=1)
+            fig.update_yaxes(type="log", exponentformat="power", dtick=2, row=row, col=1)
 
-        for row in range(1, 4):
-            fig.update_xaxes(title_text="ω / T<sub>H</sub>", row=row, col=1)
+        fig.update_xaxes(showline=True, mirror=True, linecolor="black", linewidth=1, ticks="outside")
+        fig.update_yaxes(showline=True, mirror=True, linecolor="black", linewidth=1, ticks="outside")
+        fig.update_xaxes(title_text="ω / T<sub>H</sub>", row=3, col=1)
         fig.update_yaxes(title_text="n(ω)", row=2, col=1)
 
         apply_layout(fig,
@@ -2442,7 +2440,8 @@ def fig_hawking_spectrum_exact(stakeholder: bool = False) -> go.Figure:
 def fig_exact_vs_perturbative() -> go.Figure:
     """Fractional difference (n_exact - n_pert)/n_pert vs omega/T_H for all 3 platforms.
 
-    Shows where the exact WKB connection formula deviates from the
+    Logarithmic axis: the exact occupation is the larger one at every frequency
+    shown. Shows where the exact WKB connection formula deviates from the
     perturbative EFT treatment, highlighting the UV regime.
     """
     from src.wkb.spectrum import (
@@ -2460,7 +2459,7 @@ def fig_exact_vs_perturbative() -> go.Figure:
 
     for name, p, color in platforms:
         comparison = compare_exact_vs_perturbative(
-            p, omega_min=0.1, omega_max_factor=8.0, n_points=100,
+            p, omega_min=0.1, omega_max_factor=13.0, n_points=100,
         )
         T_H = p.T_H
 
@@ -2471,14 +2470,13 @@ def fig_exact_vs_perturbative() -> go.Figure:
             hovertemplate=f"{name}<br>omega/T_H=%{{x:.2f}}<br>frac_diff=%{{y:.4f}}<extra></extra>",
         ))
 
-    fig.add_hline(y=0, line=dict(color="rgba(0,0,0,0.3)", width=1))
-    fig.add_hline(y=0.01, line=dict(color=COLORS["sensitivity"], width=1, dash="dash"),
-                  annotation_text="1% level", annotation_position="right",
-                  annotation_font=dict(size=10, color="#888"))
-    fig.add_hline(y=-0.01, line=dict(color=COLORS["sensitivity"], width=1, dash="dash"))
+    fig.add_hline(y=0.01, line=dict(color=COLORS["sensitivity"], width=1, dash="dash"))
+    fig.add_annotation(xref="paper", yref="y", x=0.99, y=-2, yshift=-9, text="1% level",
+                       showarrow=False, xanchor="right", font=dict(size=11, color="#555"))
 
     fig.update_xaxes(title_text="ω / T<sub>H</sub>")
-    fig.update_yaxes(title_text="Fractional difference (n<sub>exact</sub> − n<sub>pert</sub>) / n<sub>pert</sub>")
+    fig.update_yaxes(title_text="Fractional difference (n<sub>exact</sub> − n<sub>pert</sub>) / n<sub>pert</sub>",
+                     type="log", exponentformat="power", dtick=2)
 
     apply_layout(fig,
         height=450, width=750,
@@ -2949,9 +2947,9 @@ def fig_detector_requirements():
 def fig_kappa_scaling_phase4():
     """Fig 37: Kappa-scaling test prediction for Heidelberg K-39.
 
-    Shows how dispersive (D^2) and dissipative corrections scale with
-    the adiabaticity parameter D, demonstrating the experimental handle
-    for separating the two effects.
+    Shows how the dispersive (D^2) and dissipative (D) corrections scale when
+    the surface gravity changes at fixed healing length, speed of sound and
+    transport coefficients.
     """
     from src.experimental.predictions import kappa_scaling_prediction
 
@@ -2991,16 +2989,11 @@ def fig_kappa_scaling_phase4():
     fig.update_xaxes(title_text="D = \u03ba\u03be/c<sub>s</sub>", row=1, col=1)
     fig.update_xaxes(title_text="D = \u03ba\u03be/c<sub>s</sub>", row=1, col=2)
     fig.update_yaxes(title_text="|\u03b4<sub>disp</sub>|", type="log", row=1, col=1)
-    # δ_diss is D-independent (~5e-5), so show actual scale
-    diss_max = max(abs(v) for v in pred.delta_diss_values) if any(pred.delta_diss_values) else 1e-4
-    fig.update_yaxes(title_text="\u03b4<sub>diss</sub>",
-                     range=[0, diss_max * 3], row=1, col=2)
-    fig.add_annotation(
-        text=f"\u03b4<sub>diss</sub> \u2248 {diss_max:.1e} (D-independent)",
-        xref="x2", yref="y2",
-        x=0.03, y=diss_max * 2, showarrow=False,
-        font=dict(size=11, color=COLORS['dissipative']),
-    )
+    fig.update_yaxes(title_text="\u03b4<sub>diss</sub>", type="log", row=1, col=2)
+    fig.update_xaxes(type="log", dtick="D2")
+    fig.update_yaxes(exponentformat="power")
+    fig.update_xaxes(showline=True, mirror=True, linecolor="black", linewidth=1, ticks="outside")
+    fig.update_yaxes(showline=True, mirror=True, linecolor="black", linewidth=1, ticks="outside")
 
     apply_layout(fig,
         height=400, width=850,

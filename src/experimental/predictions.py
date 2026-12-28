@@ -39,6 +39,7 @@ from src.wkb.spectrum import (
     HawkingSpectrum,
     SpectrumPoint,
     compute_spectrum,
+    spectrum_point,
     compare_exact_vs_perturbative,
     spectrum_summary,
     steinhauer_platform,
@@ -245,11 +246,7 @@ def compute_prediction_table(
     predictions = []
 
     for omega_ratio in omegas_over_T_H:
-        omega = omega_ratio * T_H
-
-        # Find the closest spectrum point
-        idx = int(np.argmin(np.abs(spectrum.omega_array - omega)))
-        point = spectrum.points[idx]
+        point = spectrum_point(platform, omega_ratio * T_H)
 
         dominant = _dominant_correction(
             point.delta_disp, point.delta_diss,
@@ -598,35 +595,30 @@ class KappaScalingPrediction:
 def kappa_scaling_prediction(
     n_points: int = 10,
     D_range: tuple[float, float] = (0.01, 0.05),
-    gamma_dim: float = 0.002,
 ) -> KappaScalingPrediction:
     """Compute the kappa-scaling prediction for Heidelberg K-39.
 
-    Varies the adiabaticity parameter D (proportional to kappa at fixed
-    xi, c_s) and tracks how corrections scale.
+    Varies the surface gravity kappa at fixed healing length, speed of sound and
+    transport coefficients. Then D = kappa*xi/c_s and gamma_dim = Gamma_H/kappa
+    are both proportional to kappa, so with D_0 and gamma_0 the values of the
+    Heidelberg configuration:
 
-    The key discriminant:
-        - delta_disp scales as D^2 ∝ kappa^2 (quadratic)
-        - delta_diss scales as kappa (linear, from formulas.kappa_scaling_dissipative)
+        - delta_disp = -(pi/6) D^2            (quadratic in kappa)
+        - delta_diss = gamma_0 * D / D_0      (linear in kappa)
 
-    NOTE: this function works in natural units with fixed kappa=1, varying D.
-    In this parameterization delta_diss appears approximately constant in D,
-    but the PHYSICAL scaling with kappa is linear. See kappa_scaling.py for
-    the correct physical-units analysis.
-
-    This difference in scaling provides an experimental handle to separate
-    dispersive from dissipative corrections.
+    kappa_scaling.py gives the same analysis in physical units.
 
     Args:
         n_points: Number of kappa values to evaluate.
         D_range: Range of adiabaticity parameter D.
-        gamma_dim: Dimensionless damping rate Gamma_Bel/kappa.
 
     Returns:
-        KappaScalingPrediction with scaling analysis.
+        KappaScalingPrediction with scaling analysis. kappa_values are in units
+        of the surface gravity of the Heidelberg configuration.
     """
+    nominal = heidelberg_platform()
     D_values = np.linspace(D_range[0], D_range[1], n_points)
-    kappa_values = np.ones(n_points)  # Natural units: kappa = 1
+    kappa_values = D_values / nominal.D
     T_eff_ratios = np.zeros(n_points)
     delta_disp_vals = np.zeros(n_points)
     delta_diss_vals = np.zeros(n_points)
@@ -635,12 +627,9 @@ def kappa_scaling_prediction(
         platform = PlatformParams(
             name=f"scan_D={D:.3f}",
             D=D,
-            gamma_dim=gamma_dim,
+            gamma_dim=nominal.gamma_dim * kappa_values[i],
         )
-        spectrum = compute_spectrum(platform, omega_min=0.8, omega_max_factor=1.2, n_points=5)
-        # Evaluate at omega ~ T_H
-        mid = len(spectrum.points) // 2
-        point = spectrum.points[mid]
+        point = spectrum_point(platform, platform.T_H)
 
         delta_disp_vals[i] = point.delta_disp
         delta_diss_vals[i] = point.delta_diss
@@ -663,7 +652,7 @@ def kappa_scaling_prediction(
         log_delta_d = np.log(np.abs(delta_diss_vals[valid_diss]))
         alpha_diss = np.polyfit(log_D_d, log_delta_d, 1)[0]
     else:
-        alpha_diss = 0.0  # Expected: D^0
+        alpha_diss = 1.0  # Expected: D^1
 
     return KappaScalingPrediction(
         kappa_values=kappa_values,

@@ -1012,10 +1012,10 @@ Matching across the shifted turning point gives the Bogoliubov ratio in
 the familiar form with a dressed surface gravity,
 \begin{equation}
 \left|\frac{\beta(\omega)}{\alpha(\omega)}\right|^2
-  = \exp\!\left(-\frac{2\pi\omega}{\kappa_{\rm eff}(\omega)}\right),
+  = \exp\!\left(-\frac{2\pi\omega}{\kappa_{\rm eff}}\right),
 \quad
-\kappa_{\rm eff}(\omega)
-  = \frac{\kappa}{1 + \delta_{\rm disp} + \delta_{\rm diss}(\omega)} ,
+\kappa_{\rm eff}
+  = \frac{\kappa}{1 + \delta_{\rm disp} + \delta_{\rm diss}} ,
 \label{eq:bogo-ratio}
 \end{equation}
 but it does not preserve the normalisation. A mode traversing the
@@ -1448,7 +1448,7 @@ bilayer near charge neutrality. That is a separate, empirical claim.
 
 The distinction matters because the two facts do different work. In a
 condensate the Bogoliubov branch
-$\omega^2 = c_s^2 k^2 (1 + k^2\xi^2)$ turns \emph{upward}: above
+$\omega^2 = c_s^2 k^2 (1 + k^2\xi^2/4)$, with $\xi = \hbar/(m c_s)$, turns \emph{upward}: above
 $k \sim 1/\xi$ the group velocity exceeds $c_s$, so a mode of high enough
 wavenumber outruns the flow and crosses the horizon from the inside. The
 outgoing Hawking mode, traced backwards, is then a mode of arbitrarily
@@ -2085,7 +2085,7 @@ attenuation results of Sec.~\ref{sec:pol-scope} are a patch, not a
 treatment. The gradient expansion assumes local dissipation, and
 phonon-mediated channels in a condensate and Coulomb-mediated channels
 in graphene both introduce non-local kernels whose effect on
-$\delta_{\rm diss}(\omega)$ is not known. And $\gamma_1$ and
+$\delta_{\rm diss}$ is not known. And $\gamma_1$ and
 $\gamma_2$ enter as inputs: Beliaev and Landau damping supply
 first-principles values for a condensate~\cite{Zaremba1999}, but the
 corresponding calculations for driven-dissipative polariton kinetics and

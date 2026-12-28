@@ -71,7 +71,7 @@ condition) mandates a minimum occupation number
 $n_\text{noise} = \delta_k/2 = \Gamma_H/\kappa$ independent of the
 Hawking process.
 
-\item \textbf{Spectral floor.} Above $\omega_\times = T_H\ln(1+1/\delta_\text{diss})$,
+\item \textbf{Spectral floor.} Above $\omega_\times \approx T_H\ln(1+1/\delta_\text{diss})$,
 the noise floor dominates over the exponentially suppressed Hawking
 radiation, creating a measurable spectral floor.
 \end{enumerate}
@@ -111,8 +111,9 @@ x_\text{tp} = x_H + i\,\delta x_\text{imag}\,,\qquad
 \label{eq:turning_point}
 \end{equation}
 where $\Gamma_H = (\gamma_1 + \gamma_2)(\kappa/c_s)^2$ is the first-order
-damping rate at the horizon wavenumber $k_H = \kappa/c_s$. It is a property
-of the horizon, so the shift does not depend on the frequency of the mode.
+damping rate at the scale set by the horizon, $k = \kappa/c_s$ and
+$\omega = \kappa$. In this approximation the first-order damping does not
+follow the frequency of the mode, and neither does the shift.
 The higher orders enter through a separate, frequency-dependent term
 $\delta_\text{higher}(\omega)$ in Eq.~\eqref{eq:kappa_eff}. The positivity and monotonicity
 of the shift are formally verified in Lean~4
@@ -211,8 +212,10 @@ $n_\text{Hawking} \sim e^{-\omega/T_H}$ is exponentially suppressed,
 while the noise floor $n_\text{noise} = \delta_\text{diss}$ is constant.
 The two are equal at the crossover frequency
 \begin{equation}
-\omega_\times = T_H \ln\!\left(1 + \frac{1}{\delta_\text{diss}}\right)\,.
+\omega_\times \approx T_H \ln\!\left(1 + \frac{1}{\delta_\text{diss}}\right)\,,
 \end{equation}
+up to relative corrections of order $\delta_\text{diss}$, because the exact
+relation contains $\kappa_\text{eff}/2\pi$ in place of $T_H$.
 For Heidelberg parameters ($\gamma_\text{dim} = 1.6\times10^{-3}$),
 $\omega_\times \approx 6.4\,T_H$. Above $\omega_\times$, the spectrum
 is dominated by environment noise, not Hawking radiation. Steinhauer
@@ -232,8 +235,8 @@ provides an independent observable beyond the thermal Hawking spectrum.
 \caption{Full Hawking spectrum with exact WKB corrections for three BEC
 platforms. Each panel shows total occupation $n(\omega)$ (solid), standard
 Planck $n_\text{Planck}$ (dashed), and FDR noise floor $n_\text{noise}$
-(dotted). The spectral floor where $n_\text{noise} > n_\text{Hawking}$ is
-visible at high frequencies.}
+(dotted). The vertical line marks the crossover $\omega_\times/T_H$, above which
+$n_\text{noise} > n_\text{Hawking}$.}
 \label{fig:spectrum}
 \end{figure}
 
@@ -302,7 +305,7 @@ Prop \texttt{TPFConjecture}, 2026-05-19)
 \includegraphics[width=\columnwidth]{figures/fig27_exact_vs_perturbative.png}
 \caption{Fractional difference between the exact WKB occupation number
 and the perturbative EFT result, $(n_\text{exact} - n_\text{pert})/n_\text{pert}$,
-vs.\ frequency for three platforms. The divergence at high $\omega$ reflects
+vs.\ frequency for three platforms, on a logarithmic axis. The growth at high $\omega$ reflects
 the noise floor and decoherence corrections absent from the perturbative treatment.}
 \label{fig:exact_vs_pert}
 \end{figure}
@@ -321,7 +324,7 @@ Hawking radiation. It implies that Hawking pairs are partially decohered by
 the microscopic environment, with entanglement degradation $\sim \delta_k/2$.
 
 \textit{Spectral floor.} The transition from Planckian decay to a constant
-noise floor at $\omega_\times$ is a sharp, qualitative
+noise floor around $\omega_\times$ is a qualitative
 prediction. While the transition frequency depends on the specific damping
 rate, its existence is universal for any dissipative analog system.
 

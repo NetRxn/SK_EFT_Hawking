@@ -437,7 +437,7 @@ class TestCoolingTimescale:
         assert ts.tau_cool > 0
 
     def test_steinhauer_tau_cool_order_of_magnitude(self):
-        """Steinhauer tau_cool ~ 10^3 s (about 5900 s)."""
+        """Steinhauer tau_cool ~ 10^3 s (about 5800 s)."""
         ts = cooling_timescale(steinhauer_si())
         assert 100 < ts.tau_cool < 100000
 
@@ -467,7 +467,7 @@ class TestCoolingTimescale:
         assert fixed_width.T_H_half_life == pytest.approx(0.75 * ts.tau_cool, rel=1e-12)
 
     @pytest.mark.parametrize("factory, tau", [
-        (steinhauer_si, 5.887e3), (heidelberg_si, 4.225e5), (trento_si, 3.257e6)])
+        (steinhauer_si, 5.807e3), (heidelberg_si, 4.225e5), (trento_si, 3.418e6)])
     def test_tau_cool_values(self, factory, tau):
         """N mu / L_H for each platform."""
         assert cooling_timescale(factory()).tau_cool == pytest.approx(tau, rel=1e-3)

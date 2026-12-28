@@ -37,6 +37,7 @@ class TestFrequencyPrediction:
         table = compute_prediction_table(platform, omegas_over_T_H=[1.0])
         pred = table.predictions[0]
         assert pred.omega_over_T_H == pytest.approx(1.0)
+        assert pred.n_planck == pytest.approx(1.0 / (np.e - 1.0), rel=1e-12)
         assert pred.n_total > 0
         assert pred.n_planck > 0
         assert pred.n_noise >= 0
@@ -246,7 +247,7 @@ class TestKappaScaling:
         pred = kappa_scaling_prediction(n_points=10)
         # Expected: alpha_diss ≈ 0 (constant)
         # Allow larger tolerance since the scaling is approximate
-        assert abs(pred.scaling_exponent_diss) < 1.5
+        assert pred.scaling_exponent_diss == pytest.approx(1.0, abs=0.01)
 
     def test_T_eff_ratio_near_unity(self):
         """T_eff/T_H should be close to 1 for small corrections."""

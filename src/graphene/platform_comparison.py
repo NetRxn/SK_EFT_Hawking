@@ -66,7 +66,7 @@ def bec_platform_summaries() -> list:
         # dissipative correction Γ_H/κ = gamma_dim (B-05 semantics), from the same
         # constants→solver→Beliaev chain as scripts.gen_d1_hierarchy_table.
         # (Replaces the hard-coded δ_diss = 0.01; canonical values span
-        # 1.41e-5 (Trento) … 1.59e-3 (Heidelberg).)
+        # 1.66e-5 (Trento) … 1.59e-3 (Heidelberg).)
         plat = wkb_factory()
 
         summaries.append(PlatformSummary(
