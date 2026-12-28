@@ -6,7 +6,7 @@ NO new axioms. Final counts 10721 thm / 0 axiom / 0 sorry / 814 mod. Commits on 
 antitone ceiling) · 6AK.3 `5d893c61` (ErrorBasisDiamond — dimension-general unitary-error-basis exact
 diamond distance 1−p₀; instances: single-qubit Pauli re-derived as n=2, two-qubit Pauli n=4) ·
 6AK.6 `4d0fa74b` (SpamProcessFidelity — SPAM bit-flip diamond=q, process=entanglement fidelity bridge) ·
-6AK.5 `cc29f5d8` (QECSuppression — abstract code-distance threshold theorem, IP-clean) ·
+6AK.5 `cc29f5d8` (QECSuppression — abstract code-distance threshold theorem) ·
 6AK.2 `da8f6470` (PLOBRateBound — repeaterless rate-bound function + loss-penalty properties, honestly
 labeled surrogate) · 6AK.4 `e70dc6ea` (GeneralizedAmpDamp — thermal GAD two-sided bracket
 (1−N)γ ≤ ◇ ≤ 1, lower exact-achievable). Leakage (qutrit) noted as a natural extension via the GAD
@@ -23,17 +23,14 @@ technique (deferred). D6 §6 + preprint §3g synced (D6 LaTeX compile-clean) for
   eigenvector-witness exact (à la the amp-damp exact in `NamedChannelDiamondExact`) is deliberately not
   pursued here.
 
-**Original plan (DRAFT, opened 2026-06-03):** Public-only (`SKEFTHawking.QuantumNetwork.*`). Follows the
+**Original plan (DRAFT, opened 2026-06-03):** namespace `SKEFTHawking.QuantumNetwork.*`. Follows the
 6AA→6AJ QuantumNetwork certification arc. Where 6AA–6AH shipped *consistency* substrate (bounds a
 quantity must satisfy), this phase ships **physical-limit substrate**: closed-form ceilings/floors
-that an achievable quantity provably *cannot cross*. Downstream these enable "a claim that beats this
-limit is physically impossible" certificates — but, per leak-discipline, the public side states only
-the neutral mathematical bound.
+that an achievable quantity provably *cannot cross*.
 
-**Hygiene / leak-discipline (hard):** pure QI / measure-theory / QEC math. All theorems are neutral
+**Framing (hard):** pure QI / measure-theory / QEC math. All theorems are neutral
 objects (fidelity ceilings, channel-distance values, rate bounds, code-distance error relations).
-Docstrings/naming stay neutral pure-math — **no product/positioning/"impossibility-certificate"
-prose, no downstream-application naming.** Downstream consumers reference results by FQN only.
+Docstrings and naming stay pure mathematics.
 
 **Invariants (hard):** kernel-pure `{propext, Classical.choice, Quot.sound}`; **no new project-local
 axiom without explicit user sign-off** (Pipeline Invariant #15); no `sorry`/`maxHeartbeats`/
@@ -45,7 +42,7 @@ agent fan-out (FENCE-DISCIPLINE), never a hand-wave.
 
 **Sequencing (value × certainty, lowest-risk first):**
 6AK.1 coherence-limited fidelity ceiling → 6AK.3 two-qubit/crosstalk diamond → 6AK.4 thermal/leakage
-channels → 6AK.5 code-distance error relation (QEC, IP-bounded) → 6AK.2 repeaterless rate bound
+channels → 6AK.5 code-distance error relation (QEC) → 6AK.2 repeaterless rate bound
 (moonshot) → 6AK.6 SPAM / process-fidelity completeness.
 
 ---
@@ -97,18 +94,15 @@ qutrit Choi/witness is new; GAD is close to amp-damp).
 
 ---
 
-## Wave 6AK.5 — code-distance physical→logical error relation (QEC; IP-BOUNDED) (MED risk)
+## Wave 6AK.5 — code-distance physical→logical error relation (QEC) (MED risk)
 
 **Goal:** a public, **general** stabilizer-QEC relation between physical error rate `p` and logical
 error rate `p_L` for a distance-`d` code — the standard suppression form
 `p_L ≤ A·(p/p_th)^{⌊(d+1)/2⌋}` (or the threshold-existence statement), as neutral QEC math.
-**⚠️ IP boundary (critical):** keep this **general code-capacity / threshold-form math only**. Do NOT
-import, restate, or mirror any compiler/accuracy-threshold-specific result that lives in a downstream
-private project — scope this wave to the textbook code-distance suppression bound and STOP. If it would
-overlap existing non-public substrate, **shrink the wave to just the combinatorial suppression
-inequality** (a `norm_num`/`Nat`-power statement) and flag it.
+**Scope boundary:** general code-capacity / threshold-form mathematics only: the textbook
+code-distance suppression bound.
 **Acceptance:** a kernel-pure suppression/threshold inequality for an abstract `(p, p_th, d)`; no
-device/compiler-specific content. **Risk:** MED (and bounded deliberately to stay general + IP-clean).
+device/compiler-specific content. **Risk:** MED (and bounded deliberately to stay general).
 
 ---
 
@@ -244,19 +238,16 @@ LOCC theory" — wrong (the assert-a-wall reflex). It decomposes into P5a (CPTP 
 already shipped) + P5b (the partial-transpose/local-op commutation, one elementary lemma) + convexity +
 local-unitary invariance. The genuinely-hard residual shrinks to a single Fannes-type continuity lemma
 (rung 4) for the asymptotic `E_D ≤ E_N`; even that has a one-shot rung below it that needs none of it.
-**Open ladder (all public-disposition, textbook):** rung 3 tensor additivity `N(ρ⊗σ)=N(ρ)+N(σ)`;
+**Open ladder (all textbook):** rung 3 tensor additivity `N(ρ⊗σ)=N(ρ)+N(σ)`;
 rung 4 asymptotic continuity of log-negativity; rung 5 regularized-rate corollary; and the genuinely-new
 target — a finite-dim repeaterless ENTANGLEMENT-distribution bound via Choi-state log-negativity +
-a finite channel-simulation layer (the bricks public; any productized certification is a separate
-private-side concern). NB the *secret-key* `−log₂(1−η)` value stays doubly-gapped (von Neumann
+a finite channel-simulation layer. NB the *secret-key* `−log₂(1−η)` value stays doubly-gapped (von Neumann
 entropy/REE absent even finite-dim, AND Gaussian/CV machinery absent) — 6AK.2 remains its honest form.
 
-### Remaining follow-on ladder (open TODOs) — all PUBLIC disposition (textbook, §101-non-patentable)
+### Remaining follow-on ladder (open TODOs)
 
 The `E_D ≤ E_N` decomposition + the negativity/entanglement programme leave these open, in build order.
-All are textbook/published math → **public** (defensive-pub; any productized certification is a separate
-private-side concern that consumes these by FQN). Disposition rule: math public; the "if-in-doubt-private"
-tiebreaker does NOT fire on already-textbook substrate.
+All are textbook/published mathematics.
 
 - **FU-4 — log-negativity additivity** ✅ SHIPPED 2026-06-04 (`LogNegativity.lean`). Correction: the
   *negativity* `N` is NOT additive — *log-negativity* `E_N = log₂‖ρ^Γ‖₁` is. Substantive core =
@@ -299,8 +290,7 @@ tiebreaker does NOT fire on already-textbook substrate.
   is GAPPED (do NOT claim):** the channel→Choi *rate-ceiling* `E_N(output) ≤ E_N(Ω_Φ)` for any channel.
   **Conclusion:** the honest kernel-pure content of FU-7 (negativity monotone under a repeaterless line of
   local operations, `n`-link additive) is already delivered by FU-3/FU-6; the channel→Choi ceiling is
-  LOCC-gapped (Mathlib-upstream-grade, not in 6AK scope, no axiom to paper over it). Productized repeaterless
-  cert = private FQN-consumer over the shipped monotone/additive bricks.
+  LOCC-gapped (Mathlib-upstream-grade, not in 6AK scope, no axiom to paper over it).
   **REACHABLE-NEXT — ✅ SHIPPED 2026-06-04 (`PauliChoiNegativity.lean`, commit `ea5d2a5f`):** the
   *channel entanglement MEASURE*. The normalised Pauli-channel Choi state `½J(Φ_p) = bellDiagState p`
   (`pauliChannelChoiState_eq_bellDiagState`), so its negativity/log-negativity are the shipped Bell-diagonal
@@ -343,9 +333,7 @@ tiebreaker does NOT fire on already-textbook substrate.
 ---
 
 ## Out of scope (keeps 6AK closeable)
-- Any downstream-application naming or product/positioning prose.
-- Any device/compiler-specific accuracy-threshold result that belongs to a non-public project (6AK.5
-  stays general QEC math only).
+- Any device/compiler-specific accuracy-threshold result (6AK.5 stays general QEC math only).
 - New project-local axioms without explicit user sign-off.
 
 ## Notes for the executing agent

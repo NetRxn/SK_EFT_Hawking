@@ -2,7 +2,7 @@
 
 **Status:** Phases 6u (closed UNCONDITIONAL) / 6x / 6x′ / 6y / 6z all SUBSTANTIVELY CLOSED at GREEN. Kernel-pure, zero project-local axioms, zero sorries.
 **Date:** 2026-05-31
-**Audience:** Project steering, strategic partners, research collaborators, Mathlib working groups, and the quantum-hardware / fault-tolerance research community.
+**Audience:** Project steering, research collaborators, Mathlib working groups, and the quantum-hardware / fault-tolerance research community.
 **Companion:** `Phase6x-6z_VerifiedQuantumCompilation_Implications.md` (the technical deep-dive).
 
 ---
@@ -17,15 +17,11 @@ Accordingly, the corpus is authorized as a dedicated Tier-1 bundle, **D8 — "Ke
 
 ---
 
-## The public / private seam — why publishing the foundations strengthens the moat
+## Scope of the published theory
 
-The most important strategic point in this arc is the clean line it draws between two layers:
+The arc proves existence, universality and lower bounds: a compilation *exists* with bounded error and word-length, at any dimension, for these alphabets; CCZ is essential; the Toffoli cost is bounded below. D8 publishes this theory in full.
 
-- **The verified-existence / universality / lower-bound *theory*** — that a compilation *exists* with bounded error and word-length, at any dimension, for these alphabets; that CCZ is essential; that the Toffoli cost is bounded below. This is mathematics. It is the right thing to publish, and publishing it establishes public academic priority on the foundations.
-
-- **The runnable-compiler *engineering*** — the actual gate-word-emitting implementation, vendor-specific tuning for particular hardware, certificate formats, and length-optimality / efficiency work. Every roadmap in this arc explicitly places this layer **out of scope** ("vendor-specific tuning, cert formats, and engagement scoping are out of scope for this roadmap"). It is a separate engineering deliverable, not part of the verified-existence theory.
-
-This separation is deliberate and load-bearing. Publishing D8 (the theory) does not give away the engineering layer; it *anchors* it — the credibility of any downstream runnable compiler rests on exactly the verified foundations D8 makes public, while the implementation, tuning, and optimality work remain a distinct, independently-defensible deliverable. The public substrate and the engineering layer reinforce each other precisely because the seam between them is explicit. All D8-bound content is, and must remain, Lean-only public-substrate mathematics under the `SKEFTHawking.*` namespace.
+Runtime implementation, tuning to particular hardware, certificate formats, and constant-factor length optimization are outside D8's scope, which the paper states explicitly. All D8 content is Lean mathematics under the `SKEFTHawking.*` namespace.
 
 ---
 
@@ -41,7 +37,7 @@ Lead with CCZ-essentiality (Clifford-alone is finite and not dense; Clifford+CCZ
 
 ### Trapped-ion and superconducting hardware-vendor research teams
 
-The SU(4) Mølmer-Sørensen and SU(8) multi-qubit instances target the gate sets *actually realized* in production hardware. The strategic framing for this audience is the verified-correctness guarantee: error and word-length bounds proven to the kernel, at the dimension their hardware operates. The explicit out-of-scope note on runtime/vendor-tuning is itself a positioning choice — it signals that the verified-existence theory is complete and that hardware-specific engineering is a distinct, scoped follow-on rather than an unbounded research question.
+The SU(4) Mølmer-Sørensen and SU(8) multi-qubit instances target the gate sets *actually realized* in production hardware. The strategic framing for this audience is the verified-correctness guarantee: error and word-length bounds proven to the kernel, at the dimension their hardware operates. The scope note above makes clear that the verified-existence theory is complete and that hardware-specific engineering is a distinct, scoped follow-on rather than an unbounded research question.
 
 ### Topological-quantum-computing community
 
@@ -92,4 +88,4 @@ None of these were shipped as axioms. Each is a recorded, addressable follow-on.
 
 The flagship review (Paper F) frames the program as condensed-matter substrates reaching toward fundamental physics — with verification as the unifying method and negative/structural results as first-class output. The verified-compilation arc is the clearest example yet of the *method producing durable, citable, field-relevant mathematics that stands on its own*: a "first kernel-verified Solovay-Kitaev at arbitrary dimension," a "first T-free CCZ-essential density," and a "first unconditional machine-checked Toffoli lower bound" are each the kind of durable identifier the flagship's §7 (topological-QC / quantum-computation foundations) is built to anchor.
 
-Strategically, this arc moves the program's center of gravity in quantum computation from "we formalized some topological-QC foundations" to "we hold the verified theory of universal gate compilation." That is a stronger, more defensible, and more externally-legible position — and the explicit public/private seam ensures the publication of the foundations strengthens rather than dilutes the downstream engineering value.
+Strategically, this arc moves the program's center of gravity in quantum computation from "we formalized some topological-QC foundations" to "we hold the verified theory of universal gate compilation." That is a stronger and more legible scientific position.

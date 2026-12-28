@@ -25,7 +25,7 @@ Topological quantum computation uses anyon braiding as quantum gates. The MTC st
 - **Ising anyons** (σ): single-qubit Clifford gates (NOT universal alone, but basis for Microsoft's hardware)
 - **Fibonacci anyons** (τ): UNIVERSAL for quantum computation (Freedman-Kitaev-Wang 2002)
 
-We have the ONLY verified braiding data. This connects directly to a $50B+ industry.
+We have the ONLY verified braiding data.
 
 ---
 
