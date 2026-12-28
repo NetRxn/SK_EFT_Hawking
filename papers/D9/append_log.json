@@ -117,6 +117,19 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-bookkeeping-2026-12-28T11:13:36Z",
       "notes": "The finite-gain amplifier passage in Sec. sec:intro states theorems of this module (#467)."
+    },
+    {
+      "date": "2026-12-28T17:41:40Z",
+      "source_paper": "(none — bookkeeping)",
+      "lift_action": "Register-lean-modules",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [
+        "QuantumNetwork.AverageToWorstCase"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-28T17:41:40Z",
+      "notes": "Sec. sec:rb states the two-sided bound between average fidelity and diamond distance proved in this module (#751)."
     }
   ]
 }

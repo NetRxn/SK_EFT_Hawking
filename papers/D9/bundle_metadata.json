@@ -9,8 +9,8 @@
   "stage13_status": "pending",
   "stage13_redo_required": true,
   "freshness_stale": false,
-  "source_manifest_last_regen": "2026-12-28T11:13:37Z",
-  "last_lift": "2026-12-28T11:13:36Z",
+  "source_manifest_last_regen": "2026-12-28T17:41:40Z",
+  "last_lift": "2026-12-28T17:41:40Z",
   "last_stage9_review": "2026-06-10T20:00:00Z",
   "last_stage10_review": null,
   "last_stage13_review": "2026-06-10T20:00:00Z",
@@ -215,9 +215,19 @@
       "declared": "2026-08-06"
     },
     {
-      "name": "SKEFTHawking.QuantumNetwork.avgGateFidelity_diamondDist_two_sided",
-      "claims": "§5 — a two-sided Fuchs-van de Graaf bracket on the ENTANGLEMENT distinguishability (the trace distance between the Choi images), plus the one-sided fact that this quantity is at most the diamond distance. It is NOT a two-sided bracket on the diamond distance and NOT a randomized-benchmarking certificate: no theorem in the corpus upper-bounds the diamond distance by a function of avgGateFidelity, and none can (an average over inputs cannot bound a supremum over inputs). Corrected 2026-08-17 by the Stage-10 redraft; see papers/AutomatedReviews/2026-08-17-d9-stage10-redraft/D9.md F1.",
-      "declared": "2026-08-06"
+      "name": "SKEFTHawking.QuantumNetwork.avgGateFidelity_diamondDist_bracket",
+      "claims": "Sec. on benchmark data: the diamond distance to the identity lies between (n+1)r/n and sqrt((n+1)r), with r the average gate infidelity, for every channel in dimension n",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.exists_diamondDist_gt_mul_infidelity",
+      "claims": "Sec. on benchmark data: no constant bounds the diamond distance of every one-qubit unitary channel by a multiple of its infidelity",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.exists_channel_sqrt_half_lt_diamondDist",
+      "claims": "Sec. on benchmark data: in every dimension at least 2 some channel exceeds sqrt(n(1-F_e)/2), the sharp form for unitary channels",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.QuantumNetwork.diamondDist_spamBitFlip_eq",
@@ -276,7 +286,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 14,
+  "compiled_pages": 17,
   "compile_gate_ok": true,
   "critical_open": 0
 }

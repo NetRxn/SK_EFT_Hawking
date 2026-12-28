@@ -159,3 +159,21 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: The finite-gain amplifier passage in Sec. sec:intro states theorems of this module (#467).
+
+## 2026-12-28 — Register-lean-modules (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Register-lean-modules
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Sec. sec:rb states the two-sided bound between average fidelity and diamond distance proved in this module (#751).
+
+## 2026-12-28 — What an average fidelity certifies (#751)
+
+- Sec. `sec:rb` states the two-sided bound of `avgGateFidelity_diamondDist_bracket` and, as a theorem for one qubit, that no bound
+  proportional to the infidelity exists (`exists_diamondDist_gt_mul_infidelity`).
+- The abstract, introduction, Fig. 1 caption, table, Class 3 and Discussion say "not in proportion to the infidelity" instead of "cannot certify".
+- Prior art: ChenWangZhang2026, Lemma 2.2, has the same leading order. No priority is claimed.
+- Survey: a public Lean package lists modules on swapping, purification and repeater chains, so the paper no longer says that no such
+  formalization exists.
+- None of the "to our knowledge" claims that an old review guide allowed is in the text.

@@ -8,7 +8,7 @@ _WHAT_CERTIFIES_ROWS = (
     ('Reconstructed Choi', 'exactly', r"Thm.~\ref{thm:sdp}"),
     ('Choi, spectral bound only', 'from above, loosely', r"Thm.~\ref{thm:sandwich}"),
     (r"Compiler accuracy $\varepsilon$", 'from above', r"\lean{diamondDist\_unitaryKraus\_le}"),
-    (r"$F_{\mathrm{avg}}$ (benchmark)", r"\emph{from below only}", r"Thm.~\ref{thm:rblower}"),
+    (r"$F_{\mathrm{avg}}$ (benchmark)", r"from below; from above with $\sqrt{\cdot}$", r"Thm.~\ref{thm:rblower}"),
 )
 
 _EXACT_ROWS = (

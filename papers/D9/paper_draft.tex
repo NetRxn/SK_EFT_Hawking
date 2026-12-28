@@ -52,14 +52,13 @@ chain terminates in rational arithmetic the proof kernel performs, with
 no floating-point transcendental and no external oracle; on the rate side
 it terminates one step short, and we report the missing step rather than
 rounding past it. Attacking every link of that chain
-produces the second result: one link that a large experimental practice
-relies on cannot exist. An averaged benchmark fidelity is an average over
-input states and the diamond distance is a supremum over them, and the
-two are separated by a square root already for coherent rotations, so
-randomized-benchmarking data can \emph{refute} a worst-case channel
-budget and cannot \emph{certify} one. The formalization proves the
-refutation direction, and we state the certification direction as a
-negative result rather than shipping a theorem named for a certificate.
+produces the second result, on a link that a large experimental practice
+relies on. An averaged benchmark fidelity is an average over
+input states and the diamond distance is a supremum over them. We prove that no bound
+on the distance in proportion to the average infidelity $r$ exists, already for
+coherent rotations of one qubit, and that in dimension $n$ the distance lies between $(n+1)r/n$ and
+$\sqrt{(n+1)r}$. Benchmark data therefore \emph{refute} a worst-case budget
+at first order in $r$ and \emph{certify} one only at the order of its square root.
 The third result is a classification of where such chains break: at
 identification steps, which literature closes; at library gaps, which
 work closes; at genuine impossibilities, which nothing closes; and at
@@ -107,7 +106,7 @@ enclosure for the exponential and none for the logarithm; we report that
 step as missing rather than quoting decimals across it
 (Sec.~\ref{sec:worked-network}).
 
-\emph{Second}, one link of that chain cannot exist, and it is a link a
+\emph{Second}, one link of that chain is much weaker than a
 large experimental practice assumes. Randomized benchmarking measures an
 average gate fidelity $F_{\mathrm{avg}}$; an error budget wants a
 worst-case channel error $\ddist$. The first is an average over input
@@ -115,11 +114,10 @@ states and the second is a supremum over them, and for coherent errors
 they are separated by a square root: a unitary over-rotation by angle
 $\theta$ has $1-F_{\mathrm{avg}} = \Theta(\theta^2)$ while
 $\ddist = \Theta(\theta)$. No bound linear in the average infidelity
-exists, and the corpus proves no bound of any shape in that direction.
-What it does prove is the other direction, a lower bound on worst-case
-error from a benchmark number, which makes benchmark data a
-\emph{falsifier} of a claimed diamond-norm budget rather than a
-certificate for one (Sec.~\ref{sec:rb}).
+exists. The corpus proves this, a lower bound that is linear, and an upper bound that
+grows with the square root. The lower bound makes benchmark data a
+\emph{falsifier} of a claimed diamond-norm budget. The upper bound makes them a
+certificate for a much looser one (Sec.~\ref{sec:rb}).
 
 \emph{Third}, the chain's failure points are enumerable, and the
 enumeration is the transferable content. Sections~\ref{sec:params}
@@ -277,8 +275,8 @@ modelling step carried as a named hypothesis and cited, never proven.
 The chain has exactly one \Kcited\ layer and it is the top one: once a
 model channel is fixed, everything below is deduction. The step absent
 from this figure is the one running back up from an averaged benchmark
-number to a channel-level worst case, which Sec.~\ref{sec:rb} shows
-cannot be drawn.}
+number to a channel-level worst case. Sec.~\ref{sec:rb} shows that it exists only
+with the loss of a square root.}
 \label{fig:chain}
 \end{figure}
 
@@ -290,8 +288,8 @@ the top arrow or an arithmetic error, and those are very different
 conversations to have. Section~\ref{sec:worked} is a worked instance of
 that separation paying off. The second feature is the absent arrow.
 Certification pressure runs upward, from a measured aggregate to a
-worst-case guarantee, and Sec.~\ref{sec:rb} is about why that arrow is
-not merely unbuilt.
+worst-case guarantee, and Sec.~\ref{sec:rb} is about what that arrow
+costs.
 
 \section{From device parameters to channel error}
 \label{sec:params}
@@ -426,73 +424,73 @@ one of the two identifications false there, which is what the displayed
 form is for: when a certificate fails, the reader can see which line to
 doubt.
 
-\section{What benchmark data cannot certify}
+\section{What benchmark data certify}
 \label{sec:rb}
 
 Randomized benchmarking~\cite{Magesan2011} produces an average gate
 fidelity. An error budget wants a worst-case channel error. This section
 is about the relation between them, because it is the one arrow of
-Fig.~\ref{fig:chain} that runs the wrong way and the one place where the
-mathematics refuses.
+Fig.~\ref{fig:chain} that runs the wrong way.
 
-The corpus proves one direction.
-
-\begin{theorem}[\lean{avgGateFidelity\_diamondDist\_bound}]
+\begin{theorem}[\lean{avgGateFidelity\_diamondDist\_bracket}]
 \label{thm:rblower}
-For a Kraus channel $K$ on an $n$-dimensional system,
+For a Kraus channel $K$ on an $n$-dimensional system with
+$r = 1-F_{\mathrm{avg}}(K)$,
 \[
-1 - \sqrt{\frac{(n+1)F_{\mathrm{avg}}(K) - 1}{n}}
-\;\le\; \ddist(K,\mathrm{id}).
+\frac{n+1}{n}\,r \;\le\; \ddist(K,\mathrm{id}) \;\le\; \sqrt{(n+1)\,r}.
 \]
 \end{theorem}
 
-A companion result (\lean{avgGateFidelity\_diamondDist\_two\_sided})
-brackets on both sides the trace distance between the Choi images of $K$
-and of the identity, using the Fuchs--van de Graaf bracket on those
-states (\lean{entanglementDistinguishability\_fvdg\_bracket}), and
-records that this trace distance is at most $\ddist(K,\mathrm{id})$. The
-bracket is two-sided on the entanglement distinguishability. It is not
-two-sided on the diamond distance, and no theorem in the corpus is: the
-diamond distance occurs in exactly two statements involving
-$F_{\mathrm{avg}}$, and in both it stands on the greater side of the
-inequality.
+In terms of the entanglement fidelity $F_e$, for which $n(1-F_e)=(n+1)r$, the
+two sides are $1-F_e$ and $\sqrt{n(1-F_e)}$
+(\lean{one\_sub\_entanglementFidelity\_le\_diamondDist},
+\lean{diamondDist\_le\_sqrt\_entanglementFidelity}). The lower bound is
+standard.
 
-\begin{nonresult}
+The upper bound rests on two steps. For a pure input $\psi$ of the system and an
+ancilla, the output has an infidelity with $\psi$ of at most $n(1-F_e)$
+(\lean{one\_sub\_overlap\_le}). The distance is attained on a pure
+input, and for a pure state the trace distance is at most the square root of
+the infidelity. The usual upper bound is
+$\sqrt{n(n+1)r}$~\cite{WallmanFlammia2014}. Its derivation loses a factor $n$
+between the maximally entangled input and the worst input on the
+trace distance. Here that factor is lost on the infidelity, inside the root, so the
+bound is smaller by $\sqrt n$. It contradicts a conjecture
+of Ref.~\cite{SandersWallmanSanders2015}, that the usual bound is the least function of
+$n$ and $F_{\mathrm{avg}}$ that holds for every channel.
+
+We claim no priority for this improvement. A bound of the same leading order was published
+in 2026: Lemma~2.2 of Ref.~\cite{ChenWangZhang2026} states
+$\sqrt{F_e}\le1-\ddist^2/(2n)$ in our normalization. It is weaker than
+Theorem~\ref{thm:rblower} by a factor of less than $\sqrt2$ for $F_e>0$, and it also contradicts the
+conjecture. For unitary channels the sharp constant is known:
+$\ddist\le\sqrt{n(1-F_e)/2}$~\cite{HaahKothariODonnellTang2023}. That form fails for
+general channels. In every dimension $n\ge2$ the channel that moves one basis state to another and
+leaves the rest alone exceeds it
+(\lean{exists\_channel\_sqrt\_half\_lt\_diamondDist}). The best
+constant for all channels therefore lies within a factor $\sqrt2$ of ours, and we do not know it.
+
+\begin{nonresult}[\lean{exists\_diamondDist\_gt\_mul\_infidelity}]
 \label{nr:rb}
-No bound of the form
-$\ddist(K,\mathrm{id}) \le c\,\big(1-F_{\mathrm{avg}}(K)\big)$ holds for any constant $c$, in any dimension $n\ge2$.
+For every constant $c$ there is a unitary channel $K$ on one qubit with
+$\ddist(K,\mathrm{id}) > c\,\big(1-F_e(K)\big)$.
 \end{nonresult}
 
-The witness is the coherent error, and it is elementary. Take $K$ to be
-the qubit unitary channel of an over-rotation by angle $\theta$, with
-eigenvalues $e^{\pm i\theta/2}$. Its entanglement fidelity is
-$F_e = |\operatorname{tr}U|^2/4 = \cos^2(\theta/2)$, so by
-Theorem~\ref{thm:avgfid}
-$1 - F_{\mathrm{avg}} = \tfrac23\sin^2(\theta/2) = \Theta(\theta^2)$,
-while the diamond distance to the identity is $\Theta(\theta)$ as
-$\theta \to 0$. The ratio $\ddist/(1-F_{\mathrm{avg}})$ therefore
-diverges, and any admissible bound must degrade at least as
-$\sqrt{1-F_{\mathrm{avg}}}$. We state this as an argument, not as a
-formalized theorem. The corpus supplies both halves of the arithmetic,
-Theorem~\ref{thm:avgfid} and the exact distance of a phase gate from the
-identity (\lean{diamondDist\_phaseGate\_id}), which up to a global phase
-gives $\ddist = \sin(\theta/2)$ here for $0 \le \theta \le \pi$. In
-dimension $n > 2$ the rotation acts as the identity on the remaining
-levels. The corpus does not assemble these into a kernel-checked
-counterexample family, and by this paper's own rule an
-unformalized argument is not reported as verified content.
+Since $1-F_e=\tfrac32r$ for a qubit, no bound proportional to $r$ holds either.
+The witness is the coherent error. For a phase gate the distance to the identity equals
+$\sqrt{1-F_e}$ (\lean{diamondDist\_phaseGate\_eq\_sqrt}), and the
+infidelity can be made as small as one likes. An over-rotation by a small angle $\theta$ is such a
+gate up to a global phase, with
+$1-F_e=\sin^2(\theta/2)$ and $\ddist=\sin(\theta/2)$. In
+dimension $n > 2$ one can let the rotation act as the identity on the remaining
+levels. That extension is an argument and not a theorem of the corpus.
 
-% TODO: dimension-dependent upper bounds relating the diamond distance to
-% the average gate infidelity are reported in the randomized-benchmarking
-% literature; no full text is held in this repository's source corpus, so
-% no such bound is cited or relied on here.
-
-\paragraph*{What follows for practice.} A measured $F_{\mathrm{avg}}$
-near $1$ does not certify that worst-case channel error is small. What
-Theorem~\ref{thm:rblower} provides is a \emph{falsifier}: a floor on
-worst-case error that a claimed diamond-norm budget must clear, so
-benchmark data can refute a budget. That is a real and correctly oriented
-use, and it is the use we claim. Certifying a budget requires worst-case
+\paragraph*{What follows for practice.} An average fidelity certifies no
+worst case in proportion to the infidelity. It certifies one that grows with its square root. To
+certify $\ddist\le10^{-2}$ for a two-qubit gate through Theorem~\ref{thm:rblower}, one needs
+$r\le2\times10^{-5}$, that is, a gate fidelity of $99.998\%$. The
+lower bound works as a \emph{falsifier}: a claimed diamond-norm budget below
+$(n+1)r/n$ is refuted by the benchmark. Certifying a budget of the order of $r$ itself requires worst-case
 data, and the corpus supplies two routes to it: the exact diamond
 distances of Sec.~\ref{sec:protocol} for the named channel families, and
 the semidefinite program of Theorem~\ref{thm:sdp} evaluated on a
@@ -503,28 +501,27 @@ Separately from the direction of the inequality, the identification of an
 experimental benchmark decay constant with $F_{\mathrm{avg}}$ of a fixed
 channel, which is what gate-independence of noise and Markovianity buy,
 is the cited model hypothesis of Ref.~\cite{Magesan2011} and not a
-theorem of this corpus. The two failures compound: the benchmark number
-is the wrong kind of quantity for the job, and it is attached to a fixed
+theorem of this corpus. The two limitations compound: the benchmark number
+bounds the worst case only loosely, and it is attached to a fixed
 channel only under assumptions.
 
 Table~\ref{tab:whatcertifies} states the resulting division of labour
 across the characterization data a device programme already collects. The
 pattern in it is worth naming, because it is not that some measurements
 are better than others. It is that a measurement certifies a worst case
-exactly when the quantity it reports is itself a worst case or a complete
+without loss when the quantity it reports is itself a worst case or a complete
 description. A readout bit-flip probability is a worst case, so it
 converts with no loss. A reconstructed Choi matrix is a complete
 description, so Theorem~\ref{thm:sdp} extracts the worst case from it. A
 channel known to lie in a unitary error basis is complete up to
 parameters that a Pauli-twirled experiment reports, so
 Table~\ref{tab:exact} applies. An average over a unitary ensemble is
-neither, and no amount of precision in it repairs that.
+neither, and it pays with a square root.
 
 \begin{table}
 \caption{What each kind of characterization datum certifies about
-worst-case channel error, within the stated model. The distinction is not
-precision but kind: a datum certifies a worst case when it is itself a
-worst case or a complete description of the channel.}
+worst-case channel error, within the stated model. A datum certifies a worst case without loss
+when it is itself a worst case or a complete description of the channel.}
 \label{tab:whatcertifies}
 \begin{ruledtabular}
 \footnotesize
@@ -534,7 +531,7 @@ worst case or a complete description of the channel.}
 
 The practical reading is therefore not that benchmarking should be
 abandoned but that it should be reported for what it bounds. A programme
-that wants a worst-case budget and has only a benchmark number has two
+that wants a worst-case budget of the order of the infidelity and has only a benchmark number has two
 options inside this corpus, and both are cheap relative to acquiring the
 benchmark in the first place: twirl into a Pauli channel and read the
 exact value off Table~\ref{tab:exact}, or reconstruct the Choi matrix and
@@ -1378,12 +1375,13 @@ whether to build on this corpus needs to know which of the two they would
 be inheriting.
 
 \paragraph*{Class 3: impossibility. Closed by nothing.} Negative
-result~\ref{nr:rb}. The arrow from an averaged benchmark to a worst-case
-guarantee is not unbuilt; it cannot be built, because it asks an average
-over inputs to bound a supremum over inputs. This class is small and
+result~\ref{nr:rb}. A worst-case guarantee in proportion to an averaged infidelity
+is not unbuilt; it cannot be built. What can be built is the weaker arrow of
+Theorem~\ref{thm:rblower}, with a square root. This class is small and
 worth hunting for, because a project that does not distinguish it from
 Class 2 will spend indefinite effort on it and, worse, will ship a
-theorem named for the thing it wanted.
+theorem named for the thing it wanted. The opposite error is as easy: to take the impossibility of
+one form of a bound for the impossibility of every form.
 
 \paragraph*{Class 4: kernel-checked and empty. Invisible to the
 assistant.} A statement can be true, unconditional, kernel-pure and
@@ -1539,10 +1537,13 @@ protocol side, composable security of BB84 has been formalized in
 Lean~\cite{BenShahar2026} and in Rocq~\cite{FVQKD2026}; we formalize
 only properties of the asymptotic rate function.
 
-Within the survey scope of Sec.~\ref{sec:intro} we find no formalization,
-in any assistant, of a protocol-level quantum-network fidelity statement
-or of a device-parameter-to-interval certification chain of the kind
-reported here. We claim novelty for no
+On the network side, the Lean package
+\textsc{lean-verification-components}~\cite{LeanVerificationComponents2026} lists
+developments on adaptive entanglement swapping, Werner states, BBPSSW
+purification and noisy repeater chains. We have read its page in the package index and not its
+theorems. Within the survey scope of Sec.~\ref{sec:intro} we find no
+device-parameter-to-interval certification chain of the kind
+reported here, and no formal bound between the average gate fidelity and the diamond distance. We claim novelty for no
 individual inequality: the diamond-norm calculus, the entropy
 inequalities and the entanglement measures are standard, and the
 contribution is that they are machine-checked at full strength and wired
@@ -1557,8 +1558,8 @@ and the interval is rational and computed by the kernel. What we did not
 expect at the outset is that the interesting content would be the
 failures. Three of the four classes in Sec.~\ref{sec:breaks} are ordinary
 engineering; the third and fourth are not. Negative result~\ref{nr:rb}
-says that a standard experimental practice cannot supply the guarantee it
-is often read as supplying, and Class 4 says that a proof assistant,
+says that a standard experimental practice cannot supply a guarantee
+in proportion to the number it reports, and Class 4 says that a proof assistant,
 which is the tool one reaches for to eliminate this kind of error, is
 structurally unable to detect it.
 
@@ -1621,10 +1622,10 @@ overrides.
 Conditional statements are kernel-checked exactly as stated with their
 hypotheses in the statement: the amplifier binder of
 Theorem~\ref{thm:caves}, and the identification hypotheses of every floor
-and ceiling in Sec.~\ref{sec:params}. Two statements in this paper are
+and ceiling in Sec.~\ref{sec:params}. Some statements in this paper are
 \emph{not} formalized and are marked as such where they appear: the
-coherent-error witness for Negative result~\ref{nr:rb}, an elementary
-argument assembled from two formalized ingredients, and the
+extension of Negative result~\ref{nr:rb} beyond one qubit, the comparison of
+Theorem~\ref{thm:rblower} with the literature, and the
 weighted-integration reading of the failure in Sec.~\ref{sec:worked},
 which is a physical explanation rather than a claim of this corpus.
 
@@ -1789,6 +1790,32 @@ Phys. Lett. A \textbf{303}, 249 (2002).
 E.~Magesan, J.~M. Gambetta, and J.~Emerson,
 ``Scalable and robust randomized benchmarking of quantum processes,''
 Phys. Rev. Lett. \textbf{106}, 180504 (2011).
+
+\bibitem{WallmanFlammia2014}
+J.~J. Wallman and S.~T. Flammia,
+``Randomized benchmarking with confidence,''
+New J. Phys. \textbf{16}, 103032 (2014), arXiv:1404.6025.
+
+\bibitem{SandersWallmanSanders2015}
+Y.~R. Sanders, J.~J. Wallman, and B.~C. Sanders,
+``Bounding quantum gate error rate based on reported average fidelity,''
+New J. Phys. \textbf{18}, 012002 (2016), arXiv:1501.04932.
+
+\bibitem{ChenWangZhang2026}
+K.~Chen, Q.~Wang, and Z.~Zhang,
+``Strict hierarchy for quantum channel certification to unitary,''
+in \emph{Proc.\ ICALP 2026}, p.~59:1, arXiv:2604.26900.
+
+\bibitem{HaahKothariODonnellTang2023}
+J.~Haah, R.~Kothari, R.~O'Donnell, and E.~Tang,
+``Query-optimal estimation of unitary channels in diamond distance,''
+in \emph{Proc.\ 64th IEEE FOCS} (2023), p.~363, arXiv:2302.14066.
+
+\bibitem{LeanVerificationComponents2026}
+solanaqubits,
+\textsc{lean-verification-components}, version 1.0.0, Lean package,
+\url{https://reservoir.lean-lang.org/@solanaqubits/lean-verification-components},
+page of 20 November 2026.
 
 \bibitem{Caves1982}
 C.~M. Caves,
