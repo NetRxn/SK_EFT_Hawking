@@ -27,3 +27,10 @@ _Initial bookkeeping created 2026-06-30T01:38:56Z by `scripts/bundle_source_mani
 - **Corrected:** the kinetic cross terms are non-negative, not zero (`integral_cross_kinetic_eq`); the seed estimate is written with Σpᵢ² = −ħ²Δ; the values of a and b belong to the proof of `coulomb_isRelBounded_core`, not its statement; the transport layer does not use PhysLib's unbounded-operator API.
 - **Updated:** the DFT gap. A finite E₀ and the non-strict variational inequality are now theorems; a minimiser, the strict inequalities and the density map are still missing.
 - **Unchanged:** the results of the transport and open-system sections.
+
+## 2026-12-28 — The constrained search is constructed from electron states
+
+- **Added:** Sec. V states the Levy–Lieb structure built from antisymmetric electrons with spin (`electronLevyLiebData`), the split of the energy into internal energy and ∫ n v (`ElectronState.energy_eq`), and E₀ = inf over densities of F_LL[n] + ∫ n v (`groundStateEnergy_eq_iInf_levyLieb`).
+- **Scope:** states are in the operator domain (H² components), not the full energy space H¹. No minimiser is shown to exist and the densities are not characterised. No priority: `lean_dft` has the spinless versions.
+- **Corrected:** Table I, the abstract, introduction, synthesis and conclusion no longer say that nothing inhabits the density-functional layer. The Hohenberg–Kohn theorems are the negative case: nothing is shown to satisfy their assumptions.
+- **Corrected:** the strict inequalities are hypotheses of the uniqueness theorem, not fields of `GroundStateData`, whose one condition holds for any electron state.

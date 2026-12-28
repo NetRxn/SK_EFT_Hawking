@@ -5,9 +5,9 @@ from scripts.paper_tables import Col
 _INHABITANCE_ROWS = (
     (r"Molecular Hamiltonian (\S\S\ref{sec:molecular}, \ref{sec:electrons})", 'none (all three discharged)', 'n/a: about the operator itself'),
     (r"\quad \thm{antisymmetricHamiltonian\_isEssentiallySelfAdjoint}", '', ''),
-    (r"DFT variational (\S\ref{sec:dft-scope})", 'carried as structure fields', r"\textbf{none in the tree}"),
+    (r"DFT Hohenberg--Kohn (\S\ref{sec:dft-scope})", 'structure fields and hypotheses', r"\textbf{none in the tree}"),
     (r"\quad \thm{hohenberg\_kohn\_variational}", '', ''),
-    (r"DFT constrained search (\S\ref{sec:dft-scope})", 'carried as structure fields', r"\textbf{none in the tree}"),
+    (r"DFT constrained search (\S\ref{sec:constrained-search})", 'structure field; discharged for $H^{2}$ states', r"\thm{electronLevyLiebData}"),
     (r"\quad \thm{levyLieb\_functional}", '', ''),
     (r"NEGF transport (\S\ref{sec:negf})", r"$\tau_{i}\le1$, $G_{0}\ge0$", r"\thm{two\_channel\_no\_three\_quanta}"),
     (r"\quad \thm{conductance\_quantization\_falsifier}", '', ''),

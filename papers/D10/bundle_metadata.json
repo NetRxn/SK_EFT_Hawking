@@ -178,27 +178,37 @@
     },
     {
       "name": "SKEFTHawking.DFT.hohenberg_kohn_uniqueness",
-      "claims": "ABSTRACT + §4.2 — HK-I as a variational reductio. STRUCTURAL: the two strict Rayleigh-Ritz inequalities are HYPOTHESES, not conclusions, and GroundStateData has no inhabitant in the tree. The Lean docstring discloses this; the manuscript does not",
+      "claims": "ABSTRACT + Sec. V — HK-I as a variational reductio. STRUCTURAL: the two strict Rayleigh-Ritz inequalities are HYPOTHESES, not conclusions, and no pair of ground states satisfying them is exhibited. The Lean docstring discloses the hypotheses; Sec. V discloses both",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.DFT.hohenberg_kohn_density_injective",
-      "claims": "§4.2 — the contrapositive: density injectivity. Same structural caveat",
+      "claims": "Sec. V — the contrapositive: density injectivity. Same structural caveat",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.DFT.hohenberg_kohn_variational",
-      "claims": "ABSTRACT + §4.2 — HK-II, the density variational principle with its equality characterization. STRUCTURAL: proved from the DensityVariational fields (bddBelow, ground, nondegen) by ciInf_le; the structure has no inhabitant in the tree",
+      "claims": "ABSTRACT + Sec. V — HK-II, the density variational principle with its equality characterization. STRUCTURAL: proved from the DensityVariational fields (bddBelow, ground, nondegen) by ciInf_le; the structure has no inhabitant in the tree",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.DFT.levyLieb_functional",
-      "claims": "ABSTRACT + §4.3 — the Levy-Lieb constrained-search functional is a lower bound for the kinetic-plus-interaction energy of any state with the given density. STRUCTURAL: ciInf_le over LevyLiebData, which has no inhabitant in the tree",
+      "claims": "Sec. V — the Levy-Lieb constrained-search functional is a lower bound for the kinetic-plus-interaction energy of any state with the given density. STRUCTURAL: ciInf_le over LevyLiebData. The structure is constructed for antisymmetric electrons in the operator domain (H² components) by electronLevyLiebData",
       "declared": "2026-08-07"
     },
     {
+      "name": "SKEFTHawking.DFT.groundStateEnergy_eq_iInf_levyLieb",
+      "claims": "ABSTRACT + Sec. V — E0 is the infimum of F_LL[n] + int n v over the densities of antisymmetric states with spin in the operator domain. H² states only: the form domain H¹ is not covered, no minimiser is shown to exist, and the densities are not characterised",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.DFT.ElectronState.energy_eq",
+      "claims": "Sec. V — the energy in the field of the nuclei is the internal energy plus the integral of density times nuclear potential, for H² states",
+      "declared": "2026-12-28"
+    },
+    {
       "name": "SKEFTHawking.DFT.levyLieb_eq_HK_on_vrep",
-      "claims": "§4.3 — agreement with the Hohenberg-Kohn functional on v-representable densities. Same structural caveat",
+      "claims": "Sec. V — agreement with the Hohenberg-Kohn functional on v-representable densities. STRUCTURAL: the minimising state is a hypothesis, not verified for any electron state",
       "declared": "2026-08-07"
     },
     {
@@ -266,7 +276,7 @@
   "stage13_review_doc": "docs/review_finding_supersessions.json#review:2026-06-30:D10-stage13",
   "audit_log_path": "papers/D10/audit_log.jsonl",
   "supersession_ledger_anchor": "docs/review_finding_supersessions.json",
-  "notes": "Stage-10 FULL REDRAFT 2026-08-17 (branch redraft/D10), rewritten from prose. Restructured around INHABITANCE on the skeft-qa:prose-reviewer's ruling that 'three pillars sharing a substrate' is a table of contents rather than an argument: the thesis is now that kernel purity is a property of a proof, not of a statement, and cannot detect a theorem proved over a structure nothing inhabits. Table I reports hypotheses-in-signature and witness-constructed per layer. DFT NOVELTY CLAIM WITHDRAWN: hohenberg_kohn_variational returns its nondegen and ground fields unchanged as two of three conjuncts, levyLieb_functional is ciInf_le on an infimum F_LL is defined to be, and GroundStateData/DensityVariational/LevyLiebData are referenced in no other module and inhabited nowhere. Those four theorems are now the paper's NEGATIVE CASE (Sec. IV), not results. NEGF scope corrected: the self-energy is Sigma = -i*eta*1, so A = G^R Gamma G^A is verified only in the structureless wide-band limit, not for a general lead self-energy. GATES: LeanProofSubstance now PASSES (the rfl-bodied landauer_conductance_def is no longer cited). NarrativeGrounding remains BLOCKED and CANNOT be cleared honestly: it queries a SUPPORTS edge that no extractor emits (see finding 1.1), so the only way to green it is to delete the priority claim from the abstract. That was deliberately NOT done. Compiles clean: 0 errors, 0 undefined references, 9 pages (was 5). Still under the 24pp floor; reported honestly rather than padded, per the prose-reviewer's explicit ruling. D10+D11 -> D10* NOT performed: rejected on evidence 2026-08-08 (D10 n D11 = 0), ratified in ADR-010 2026-08-09. Findings: papers/AutomatedReviews/2026-08-17-d10-stage10-redraft/D10.md",
+  "notes": "Stage-10 FULL REDRAFT 2026-08-17 (branch redraft/D10), rewritten from prose. Restructured around INHABITANCE on the skeft-qa:prose-reviewer's ruling that 'three pillars sharing a substrate' is a table of contents rather than an argument: the thesis is now that kernel purity is a property of a proof, not of a statement, and cannot detect a theorem proved over a structure nothing inhabits. Table I reports hypotheses-in-signature and witness-constructed per layer. DFT NOVELTY CLAIM WITHDRAWN: hohenberg_kohn_variational returns its nondegen and ground fields unchanged as two of three conjuncts, levyLieb_functional is ciInf_le on an infimum F_LL is defined to be, and GroundStateData/DensityVariational/LevyLiebData are referenced in no other module and inhabited nowhere. Those four theorems are now the paper's NEGATIVE CASE (Sec. IV), not results. UPDATE 2026-12-28: LevyLiebData is constructed for H² electron states (electronLevyLiebData, Sec. V); only the Hohenberg-Kohn theorems remain the negative case. NEGF scope corrected: the self-energy is Sigma = -i*eta*1, so A = G^R Gamma G^A is verified only in the structureless wide-band limit, not for a general lead self-energy. GATES: LeanProofSubstance now PASSES (the rfl-bodied landauer_conductance_def is no longer cited). NarrativeGrounding remains BLOCKED and CANNOT be cleared honestly: it queries a SUPPORTS edge that no extractor emits (see finding 1.1), so the only way to green it is to delete the priority claim from the abstract. That was deliberately NOT done. Compiles clean: 0 errors, 0 undefined references, 9 pages (was 5). Still under the 24pp floor; reported honestly rather than padded, per the prose-reviewer's explicit ruling. D10+D11 -> D10* NOT performed: rejected on evidence 2026-08-08 (D10 n D11 = 0), ratified in ADR-010 2026-08-09. Findings: papers/AutomatedReviews/2026-08-17-d10-stage10-redraft/D10.md",
   "open_findings": 3,
   "blocked_p1_gates": [
     "NarrativeGrounding"
@@ -279,7 +289,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 10,
+  "compiled_pages": 11,
   "compile_gate_ok": true,
   "critical_open": 0
 }

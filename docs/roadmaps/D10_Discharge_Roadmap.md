@@ -25,7 +25,8 @@ it could discharge; this loop does the discharging.
 | `hkin` (kinetic ess-s.a.) | `KineticEssentialSelfAdjoint.lean` | `molecularHamiltonian_essSelfAdjoint` | **DONE** (W1, W2: `kineticOperator_isSelfAdjoint_closure`) |
 | `hrel` (Coulomb rel-bound `a<1`) | `CoulombRelativeBound.lean` | `molecularHamiltonian_essSelfAdjoint` | **DONE** (W3: `coulomb_isRelBounded`) |
 | `hreal` (CPTP Kraus realization of `e^{tℒ}`) | `LindbladCPSemigroup.lean` | `traceDist_lindblad_monotone` | **DONE** (W4) |
-| `DensityVariational` (`bddBelow`, `ground`, `nondegen`), `LevyLiebData.fiber_bddBelow`, `GroundStateData` fields and the strict inequalities of `hohenberg_kohn_uniqueness` | `HohenbergKohnUniqueness.lean`, `HohenbergKohnVariational.lean`, `LevyLiebFunctional.lean` | `hohenberg_kohn_uniqueness`, `hohenberg_kohn_variational`, `levyLieb_*` | W5 |
+| `LevyLiebData.fiber_bddBelow` | `LevyLiebFunctional.lean` | `levyLieb_functional` | **DONE** for `H²` states (W5: `electronLevyLiebData`) |
+| `DensityVariational` (`bddBelow`, `ground`, `nondegen`), `GroundStateData` fields and the strict inequalities of `hohenberg_kohn_uniqueness` | `HohenbergKohnUniqueness.lean`, `HohenbergKohnVariational.lean` | `hohenberg_kohn_uniqueness`, `hohenberg_kohn_variational` | W5 |
 | (`hpot` — potential symmetric) | — | — | **DONE** (6BB W5, `molecularPotentialOperator_isSymmetric`) |
 
 ---
@@ -61,7 +62,11 @@ operators, with no realization hypothesis.
 - **Route:** needs eigenvalue / spectral-measure theory connecting the self-adjoint `T̄ + V` (Wave-1) to a
   ground-state energy infimum. The PhysLib pin is past v4.30.0, so its spectral-theory additions (#1218, #1239)
   need no further bump.
-- **Status:** open.
+- **Status:** partly done. `LevyLiebElectrons.lean` constructs `LevyLiebData` for antisymmetric electrons with
+  spin and proves `groundStateEnergy_eq_iInf_levyLieb`. It covers states in the operator domain (`H²`), not the
+  form domain `H¹`. Open: a state attaining the ground-state energy, non-degeneracy, the strict inequalities,
+  and the `H¹` search. `DensityVariational.Ev` is defined on all functions, and `F_LL` is `0` off the densities
+  of states, so `F_LL[n] + ∫ n v` cannot be used directly as `Ev`.
 
 ## W6 — Transport ↔ open-system synthesis (Markovian quantum transport) — *feature, not a discharge*
 - **Goal:** the D10 §Conclusion's "connect the transport and open-system layers" — a verified treatment linking
