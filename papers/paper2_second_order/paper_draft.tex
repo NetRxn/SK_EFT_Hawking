@@ -20,7 +20,7 @@ The thermal gas around a Bose--Einstein condensate need not move with it. We cal
 \begin{equation*}
 \frac{\gamma\kappa}{c^2}\,\frac{c}{|u|}\,\frac16\left(\frac{T_{\rm gas}}{T_H}\right)^2 ,
 \end{equation*}
-with the surface gravity $\kappa$, the speed of sound $c$ and the Hawking temperature $T_H$. The part that remains for a cold gas scales with $|u|/c$. A slow gas therefore disturbs the radiation more, although it damps the outgoing sound less. Landau's criterion limits the effect: a gas slower than the condensate by more than $c$ makes sound grow. For three model flows the factor $c/|u|$ is at most $1.7$. If the gas moves with the condensate, the correction does not depend on how the damping is divided between its two possible forms. We also count the damping terms to every order in derivatives. There are none with an even number.
+with the surface gravity $\kappa$, the speed of sound $c$ and the Hawking temperature $T_H$. The part that remains for a cold gas scales with $|u|/c$ and depends only on the shape of the flow. A slow gas therefore disturbs the radiation more, although it damps the outgoing sound less. Landau's criterion limits the effect: a gas slower than the condensate by more than $c$ makes sound grow. For three model flows the factor $c/|u|$ is at most $1.7$. The result is the same for each of the three noise terms that the symmetries allow at leading order. We also count the damping terms to every order in derivatives. There are none with an even number.
 \end{abstract}
 
 \maketitle
@@ -52,51 +52,57 @@ Damping is the left side. Every damping term is therefore a noise term times the
 A damping term $\psi_a\partial_t^m\partial_x^n\psi_r$ has $m\ge1$, and $m+n$ is odd. With $L=m+n$ derivatives there are $L$ such terms for odd $L$. If the gas moves with the condensate, invariance under the reversal of $x$ removes the terms with odd $n$, and $(L+1)/2$ remain. For even $L$ there are none in either case. The terms with four derivatives change the frequency of sound and do not damp it. Damping beyond the leading order starts with five derivatives.
 
 \paragraph*{Leading order.}
-Constant shifts of $\psi_r$ and of $\psi_a$ are symmetries, so at least one derivative acts on each field. This leaves three noise terms: $(\partial_x\psi_a)^2$, $(\partial_t\psi_a)^2$ and $\partial_t\psi_a\,\partial_x\psi_a$. The third is allowed only if the gas moves relative to the condensate. We set it to zero below and describe the other two by one coefficient $\gamma$ and the share $s$ of the second, with $0\le s\le1$.
+Constant shifts of $\psi_r$ and of $\psi_a$ are symmetries, so at least one derivative acts on each field. This leaves three noise terms: $(\partial_x\psi_a)^2$, $(\partial_t\psi_a)^2$ and $\partial_t\psi_a\,\partial_x\psi_a$. The third is allowed only if the gas moves relative to the condensate. Since the noise is non-negative, it can be written as a sum of independent sources,
+\begin{equation}
+\label{eq:sources}
+\frac{2\gamma}{\beta}\sum_j\left[\left(a_j\,\partial_x+\frac{b_j}{c}D_t\right)\psi_a\right]^2,\qquad\sum_j(a_j-b_j)^2=1,
+\end{equation}
+with the time derivative $D_t$ along the condensate. The second condition defines $\gamma$ by the outgoing wave of Sec.~\ref{sec:temperature}, for which $D_t=-c\,\partial_x$.
 
 \subsection{Rate of damping}
 
-Let $v$ be the velocity of the condensate and $u$ that of the gas. A sound wave along $\pm x$ has the frequency $\pm ck$ in the frame of the condensate and $\pm ck+(v-u)k$ in the frame of the gas. The noise does not depend on the relative velocity, and the damping is proportional to the second frequency. The amplitude therefore decays at the rate
+Let $v$ be the velocity of the condensate and $u$ that of the gas. A sound wave along $\pm x$ has the frequency $\pm ck$ in the frame of the condensate and $\pm ck+(v-u)k$ in the frame of the gas. The damping is the noise times the second frequency. Without the third noise term the amplitude decays at the rate
 \begin{equation}
 \label{eq:direction}
 \Gamma_\pm=\gamma k^2\left(1\pm\frac{v-u}{c}\right).
 \end{equation}
-Sound against the relative motion of the condensate lives longer than sound along it. If $|v-u|>c$, one of the rates is negative and the wave grows [Fig.~\ref{fig:moving}(a)]. This is Landau's criterion. A calculation of the damping of a condensate in an optical lattice by a gas at rest finds the same change of sign at the critical velocity \cite{Iigaya2006}.
+Sound against the relative motion of the condensate lives longer than sound along it. If $|v-u|>c$, one of the rates is negative and the wave grows [Fig.~\ref{fig:moving}(a)]. This is Landau's criterion. The third noise term gives the two directions different values of $\gamma$ and does not change the criterion. A calculation of the damping of a condensate in an optical lattice by a gas at rest finds the same change of sign at the critical velocity \cite{Iigaya2006}.
 
 At a horizon $v=-c$ for a flow towards $-x$. The outgoing wave moves along $+x$ relative to the condensate, and
 \begin{equation}
 \label{eq:horizon_rate}
 \Gamma_+=\gamma k^2\,\frac{|u|}{c}\qquad(u<0).
 \end{equation}
+For $u>0$ the outgoing wave grows at the horizon, and there is no stationary state.
 
 \section{Temperature of the horizon}
 \label{sec:temperature}
 
 \subsection{Method}
 
-We take $c$ constant and write the flow near the horizon as
+We take $c$ and $\gamma$ constant and write the flow near the horizon as
 \begin{equation}
 \label{eq:profile}
 v+c=c\left[y+\tfrac12w_2y^2+\tfrac16w_3y^3+\dots\right],\qquad y=\frac{\kappa x}{c}.
 \end{equation}
-In this section $c=\kappa=\hbar=k_B=1$. Outgoing waves of low frequency stay near the horizon for a long time and are damped there. What escapes is the noise. At zero frequency the wave equation becomes an equation for $P=\partial_x\phi$ alone,
-\begin{equation}
+In this section $c=\kappa=\hbar=k_B=1$. Outgoing waves of low frequency stay near the horizon for a long time and are damped there. What escapes is the noise. Let $\phi$ be the field of a wave with frequency $\omega\to0$. Near the horizon $\phi$ is almost constant and of order $1/\omega$, so $F=\partial_t\phi$ and $P=\partial_x\phi$ are both finite. The wave equation, integrated once over $x$, becomes
+\begin{gather}
 \label{eq:static}
-(v^2-1)P-2AP'-A'P=\mathcal A-J,\qquad A=\gamma u\left[(1-s)+sv^2\right],
-\end{equation}
-where $J$ is the noise current and $\mathcal A$ is a constant of integration. For $A<0$ the solution is bounded on both sides only if $\mathcal A$ is the average of $J$ with the normalized weight
+(v^2-1)P-2AP'-A'P=(1-v)F-J,\\
+A=\gamma u\sum_j(a_j+b_jv)^2,\nonumber
+\end{gather}
+where $J$ is the noise current. The constant of integration is fixed by the outgoing wave outside. For $A<0$ the solution is bounded on both sides only if the right side vanishes on average, with the normalized weight
 \begin{equation}
 \label{eq:weight}
 p(x)\propto|A|^{-1/2}\exp\left(-\int_0^x\frac{v^2-1}{2A}\,dx'\right).
 \end{equation}
-Near the horizon this is a Gaussian of width $\sqrt{\gamma|u|}$. The constant $\mathcal A$ is the amplitude of the outgoing wave. The noise at a point of the gas is that of a thermal bath of the temperature $T_{\rm gas}$, with a frequency $\Omega$ measured along the motion of the gas. This gives
-\begin{align}
+Near the horizon this is a Gaussian of width $\sqrt{\gamma|u|}$. The condition gives the outgoing amplitude $F=\langle J\rangle/(1-\langle v\rangle)$. The noise at a point of the gas is that of a thermal bath of the temperature $T_{\rm gas}$, with a frequency $\Omega$ measured along the motion of the gas. Hence
+\begin{gather}
 \label{eq:integral}
-\frac{T_{\rm eff}}{T_H}=\gamma\int_{-\infty}^\infty\!d\Omega\,&|\Omega|\coth\frac{|\Omega|}{2T_{\rm gas}}\nonumber\\
-\times\Bigl[(1-s)&|I_0(\Omega)|^2+s\,|I_1(\Omega)|^2\Bigr],\\
-I_n(\Omega)=\int\!dx\,\frac{v^n\,p(x)}{\sqrt{|u|}}&\,\exp\left(-i\Omega\int_0^x\frac{dx'}{u}\right).
-\end{align}
-For a gas that moves with the condensate $u$ is replaced by $v(x)$ in Eqs.~\eqref{eq:static}--\eqref{eq:integral}.
+\frac{T_{\rm eff}}{T_H}=\frac{4\gamma}{(1-\langle v\rangle)^2}\int_{-\infty}^\infty\!d\Omega\,|\Omega|\coth\frac{|\Omega|}{2T_{\rm gas}}\sum_j|I_j(\Omega)|^2,\\
+I_j(\Omega)=\int\!dx\,\frac{(a_j+b_jv)\,p(x)}{\sqrt{|u|}}\,\exp\left(-i\Omega\int_0^x\frac{dx'}{u}\right).\nonumber
+\end{gather}
+For a gas that moves with the condensate $u$ is replaced by $v(x)$, and $v$ in $1-v$ by $v-\gamma v'\sum_jb_j(a_j+b_jv)$.
 
 \subsection{Result}
 
@@ -105,14 +111,16 @@ For small $\gamma$ the weight is narrow. We expand Eq.~\eqref{eq:integral} aroun
 \label{eq:main}
 \frac{T_{\rm eff}}{T_H}&=1+\frac{\gamma\kappa}{c^2}\left[\frac{|u|}{c}\,C_u+\frac{c}{|u|}\,\frac16\left(\frac{T_{\rm gas}}{T_H}\right)^2\right],\\
 \label{eq:cu}
-C_u&=\frac{w_3}3-\frac{w_2^2}2-\frac12+s .
+C_u&=\frac{w_3}3-\frac{w_2^2}2 .
 \end{align}
-The thermal term and the scaling with $|u|$ do not depend on $s$. The constant $C_u$ does. It is negative for a smooth step $v+c=cD_s\tanh(y/D_s)$, for which $w_2=0$ and $w_3=-2/D_s^2$ with $D_s<1$. We evaluated Eq.~\eqref{eq:integral} for steps with equal and with unequal sides, for several velocities and values of $s$, and the results agree with Eq.~\eqref{eq:main} [Fig.~\ref{fig:moving}(b)].
+The coefficients $a_j$ and $b_j$ drop out. All three noise terms give the same temperature at this order. For a flow that is linear in $x$ the constant $C_u$ vanishes. For a smooth step $v+c=cD_s\tanh(y/D_s)$ with $D_s<1$ one has $w_2=0$ and $w_3=-2/D_s^2$, and $C_u=-2/(3D_s^2)$ is negative.
+
+We evaluated Eq.~\eqref{eq:integral} for steps with equal and with unequal sides, for several velocities and for five choices of the noise. The results agree with Eq.~\eqref{eq:main} [Fig.~\ref{fig:moving}(b)]. A separate numerical solution of the wave equation at $\omega=0.01\kappa$ and $0.02\kappa$, for a step with $D_s=0.5$ and extrapolated to $\omega=0$, agrees with Eq.~\eqref{eq:integral} within $10^{-4}$.
 
 \begin{figure*}[htb]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/fig1_moving_gas_temperature.png}
-\caption{(a)~Damping rate of sound along $+x$ (solid) and $-x$ (dashed), Eq.~\eqref{eq:direction}. One of the waves grows in the shaded ranges. (b)~Change of the temperature of the outgoing sound for the step $v+c=cD_s\tanh(y/D_s)$ with $D_s=0.5$, $\gamma\kappa/c^2=10^{-3}$ and $s=0$, for three temperatures of the gas. Lines are Eq.~\eqref{eq:main} and symbols the integral~\eqref{eq:integral}. In the shaded range sound grows on the supersonic side.}
+\caption{(a)~Damping rate of sound along $+x$ (solid) and $-x$ (dashed), Eq.~\eqref{eq:direction}. One of the waves grows in the shaded ranges. (b)~Change of the temperature of the outgoing sound for the step $v+c=cD_s\tanh(y/D_s)$ with $D_s=0.5$, $\gamma\kappa/c^2=10^{-3}$, for three temperatures of the gas. Lines are Eq.~\eqref{eq:main} and symbols the integral~\eqref{eq:integral}. In the shaded range sound grows on the supersonic side.}
 \label{fig:moving}
 \end{figure*}
 
@@ -131,11 +139,11 @@ For $u=v(x)$ the same calculation gives
 \label{eq:comoving}
 \frac{T_{\rm eff}}{T_H}=1+\frac{\gamma\kappa}{c^2}\left[\frac1{12}-\frac{w_2}3-\frac{w_2^2}2+\frac{w_3}3+\frac16\left(\frac{T_{\rm gas}}{T_H}\right)^2\right].
 \end{equation}
-Ref.~\cite{PaperI} found this expression from the model of Robertson and Parentani \cite{RobertsonParentani2015}. That model corresponds to $s=0$ and contains a dispersive term $\gamma^2k^4$, chosen such that the wave equation factorizes. Numerically, Eq.~\eqref{eq:comoving} holds without this term and for every $s$ we tried between 0 and 1. In a uniform fluid the two forms of damping cannot be told apart at this order \cite{PaperI}. Near a horizon they cannot be told apart either, as long as the gas moves with the condensate.
+Ref.~\cite{PaperI} found this expression from the model of Robertson and Parentani \cite{RobertsonParentani2015}. That model has the noise $(\partial_x\psi_a)^2$ and contains a dispersive term $\gamma^2k^4$, chosen such that the wave equation factorizes. Numerically, Eq.~\eqref{eq:comoving} holds without this term and also for the noise $(D_t\psi_a)^2$. In a uniform fluid the two forms of damping cannot be told apart at this order \cite{PaperI}. The temperature of a horizon does not tell them apart either. The two extra terms $1/12-w_2/3$ in comparison with Eq.~\eqref{eq:cu} come from the change of the gas velocity across the horizon.
 
 \subsection{Range of validity}
 
-Equation~\eqref{eq:main} requires that both terms are small and that the weight~\eqref{eq:weight} lies inside the region where the expansion~\eqref{eq:profile} holds. It describes frequencies far below $|u|k$ at the wavenumber $k\sim\sqrt{\kappa/(\gamma|u|/c)}$ of the damping. Both conditions fail for $u\to0$ at fixed $\gamma$ and $T_{\rm gas}$.
+Equation~\eqref{eq:main} requires that both terms are small and that the weight~\eqref{eq:weight} lies inside the region where the expansion~\eqref{eq:profile} holds. It describes frequencies far below $|u|k$ at the wavenumber $k\sim\sqrt{\kappa/(\gamma|u|/c)}$ of the damping. It also needs $\gamma\kappa/c^2\ll|u|/c$, since otherwise the weight reaches into a region where sound grows. These conditions fail for $u\to0$ at fixed $\gamma$ and $T_{\rm gas}$.
 
 Stability sets a stronger limit. On the supersonic side Eq.~\eqref{eq:direction} requires
 \begin{equation}
@@ -144,7 +152,7 @@ Stability sets a stronger limit. On the supersonic side Eq.~\eqref{eq:direction}
 \end{equation}
 A gas at rest relative to the horizon violates this for every supersonic flow. Sound on that side then grows at the rate $\gamma k^2(|v|/c-1)$. Such a flow can exist for a limited time only, and Eq.~\eqref{eq:main} does not describe it.
 
-The model leaves out dispersion, a density that varies with $x$, and damping that is not proportional to $k^2$. In a dilute gas without collisions the damping is linear in $k$ \cite{PitaevskiiStringari1997Landau}, and the result does not carry over.
+The model leaves out dispersion, a density that varies with $x$, and damping that is not proportional to $k^2$. If $\gamma$ varies over the distance $c/\kappa$, the constant $C_u$ changes by an amount of the same order. In a dilute gas without collisions the damping is linear in $k$ \cite{PitaevskiiStringari1997Landau}, and the result does not carry over.
 
 \section{Condensate flows}
 \label{sec:flows}
@@ -173,14 +181,14 @@ The module \texttt{QuadraticDynamicalKMS} of the library \texttt{SKEFTHawking} c
 \item \texttt{isMovingKMS\_cubic\_iff}: the relations between all damping and noise coefficients with up to three derivatives, for every relative velocity.
 \item \texttt{damping\_count\_moving}, \texttt{damping\_count} and \texttt{damping\_count\_even}: the numbers of index pairs $(m,n)$ in Sec.~\ref{sec:damping}.
 \end{itemize}
-Equations~\eqref{eq:direction}--\eqref{eq:comoving} are not formalized. They rest on the derivation above and on the numerical evaluation of Eq.~\eqref{eq:integral}.
+Equations~\eqref{eq:direction}--\eqref{eq:comoving} are not formalized. They rest on the derivation above and on the two numerical calculations.
 
 \section{Discussion}
 \label{sec:discussion}
 
 The motion of the gas enters the temperature of the horizon at the same order as the damping itself. An estimate that uses only the damping rate of the outgoing wave gets the thermal part wrong. The rate falls with $|u|$ and the thermal disturbance rises.
 
-Three steps are open. The coefficient $\gamma$ and the share $s$ need a kinetic calculation for a trapped gas. The third noise term, which exists only with relative motion, adds a further constant to $C_u$ and has to be determined with them. The linear damping of a gas without collisions needs a treatment of its own.
+Three steps are open. The coefficient $\gamma$ needs a kinetic calculation for a trapped gas. A condensate whose density varies needs its own value of $C_u$. The linear damping of a gas without collisions needs a treatment of its own.
 
 \begin{acknowledgments}
 Numerical work used Python with NumPy and Plotly. We thank the developers of Lean~4 and Mathlib.

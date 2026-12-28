@@ -27,7 +27,7 @@ Phase 1 (completed March 23, 2026) derived the **first-order** dissipative corre
 
 **Result 2: Direction.** In a gas with velocity u, sound along ±x is damped at γk²[1 ± (v−u)/c]. It grows beyond Landau's criterion.
 
-**Result 3: Temperature.** T_eff/T_H = 1 + (γκ/c²)[(|u|/c) C_u + (c/|u|)(T_gas/T_H)²/6] for a gas with constant velocity u in the frame of the horizon (`src/wkb/dissipative_horizon.py::local_friction_temperature`).
+**Result 3: Temperature.** T_eff/T_H = 1 + (γκ/c²)[(|u|/c) C_u + (c/|u|)(T_gas/T_H)²/6] for a gas with constant velocity u in the frame of the horizon, with C_u = w₃/3 − w₂²/2 for all three noise terms (`src/wkb/dissipative_horizon.py::local_friction_temperature`).
 
 ### Results that do not hold
 

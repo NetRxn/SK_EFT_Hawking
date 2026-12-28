@@ -10,7 +10,7 @@ T_eff/T_H = 1 + (γκ/c²) [ (|u|/c) C_u + (c/|u|) (T_gas/T_H)²/6 ]
 
 - γ is the damping coefficient of sound, κ the surface gravity, and T_gas the temperature of the gas.
 - The thermal part grows if the gas is slow. The gas then damps the escaping sound less and disturbs its temperature more.
-- C_u depends on the shape of the flow and on the kind of damping. For a gas that moves with the condensate, the constant of paper 1 does not depend on the kind of damping.
+- C_u = w₃/3 − w₂²/2 follows from the shape of the flow alone. It does not depend on which of the three allowed kinds of noise causes the damping.
 - We know of no earlier treatment of this case.
 
 ## What it means for experiments
@@ -32,6 +32,6 @@ The Lean proof checker covers the link between damping and noise, the classifica
 
 ## Open
 
-- The size of γ and the kind of damping for a gas in a trap
-- The third noise term, which exists only if the gas moves relative to the condensate
+- The size of γ for a gas in a trap
+- The constant C_u for a condensate whose density varies along the flow
 - A gas so dilute that its atoms rarely collide on the scale of the sound wave
