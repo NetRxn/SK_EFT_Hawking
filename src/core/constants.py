@@ -4178,20 +4178,6 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'source': 'WAVE2-OPEN-5b (k=2, generic dim-6) EFT decoupling.', 'risk': 'Tracked EFT-decoupling bound.',
         'circularity_note': 'None.', 'prose': 'Dim-6 decoupling bound between the two ν_R embeddings.',
     },
-    'H_BilocalPointlikeLimit': {
-        'statement': 'In the pointlike limit ϕ(0)→ϕ(∞) (dilution→1) the bilocal field reduces to the pointlike SM Higgs doublet; the non-trivial content is bilocalDilution b = 1.',
-        'status': 'active', 'tier': 'local', 'eliminability': 'hard',
-        'module': 'BHLGaugeEmbedding',
-        'source': 'BHL minimal embedding (bilocal → pointlike).', 'risk': 'Non-trivial quantitative claim (any spread bilocal field has dilution<1).',
-        'circularity_note': 'None.', 'prose': 'Pointlike-limit reduction of the bilocal BHL field to the SM Higgs doublet.',
-    },
-    'H_HSCovariantBosonisation': {
-        'statement': 'Hubbard–Stratonovich bosonisation of the BHL 4-fermion operator yields an auxiliary field gauge-covariant under SU(2)_L×U(1)_Y with hypercharge +1/2.',
-        'status': 'active', 'tier': 'local', 'eliminability': 'hard',
-        'module': 'BHLGaugeEmbedding',
-        'source': 'BHL gauge embedding; HS bosonisation.', 'risk': 'Non-trivial (hypercharge could be 0 or +1).',
-        'circularity_note': 'None.', 'prose': 'Gauge-covariance + hypercharge of the HS auxiliary field in the BHL embedding.',
-    },
     'IsCurveTheoreticPenroseHypothesis': {
         'statement': 'The 4-conjunct hypothesis bundle (initial_expansion, focal_config, …) for the curve-theoretic Penrose wave-completion composition theorem.',
         'status': 'active', 'tier': 'local', 'eliminability': 'hard',
