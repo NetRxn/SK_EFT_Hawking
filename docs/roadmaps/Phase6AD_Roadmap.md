@@ -1,6 +1,6 @@
 # Phase 6AD — Quantum-Network Substrate: reference-richness closure (Bucket 3)
 
-**Status:** OPEN (2026-06-01). Bundle-target **D6 §6**. Closes the three "best-case reference richness" items deferred across Phases 6AA–6AC (the Bucket-3 list from the 2026-06-01 public-delivery gap assessment). Builds on 6AA/6AB/6AC (all DONE, Stage-13 GREEN).
+**Status:** COMPLETE (2026-06-01; see "PHASE 6AD DONE" below). Bundle-target **D6 §6**. Closes the three "best-case reference richness" items deferred across Phases 6AA–6AC (the Bucket-3 list from the 2026-06-01 public-delivery gap assessment). Builds on 6AA/6AB/6AC (all DONE, Stage-13 GREEN).
 
 **Inherited (do NOT re-litigate):** pin v4.29.1/5e932f97; native-build on bare Mathlib; Bell-diagonal/Werner real-parameter representation (no density matrices/traceNorm/diamond-norm); kernel-pure `{propext, Classical.choice, Quot.sound}`; no `maxHeartbeats`; no new project-local axioms. Per-wave Stage-9 (root import + counts regen).
 
