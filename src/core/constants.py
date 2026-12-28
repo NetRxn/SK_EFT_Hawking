@@ -1458,7 +1458,7 @@ ARISTOTLE_REGISTRY_UNRESOLVED_CEILING = 14
 #: strictly worse than a dangling reference. The bundle drafts that supersede them (D3,
 #: F) are corrected and carry ZERO unresolved references. Lower this ceiling when the
 #: legacy corpus is retired or rewritten.
-LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 90
+LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 87
 
 #: Provenance entries with no comparable value in code (`_lookup_provenance_value`
 #: returns None, or the value is non-numeric). Frozen 2026-08-05 at the live count.
@@ -3005,7 +3005,8 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # `2026-06-08-2240-internal-adversarial:D2:9.1` predicted. Note that finding
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
-COUNT_LITERAL_CEILING = 81       # hardcoded "N theorems/modules/sorry" in paper prose
+# 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
+COUNT_LITERAL_CEILING = 72       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -3017,7 +3018,7 @@ COUNT_LITERAL_CEILING = 81       # hardcoded "N theorems/modules/sorry" in paper
 #: ratchet would push it far past 95 and force a re-baseline of a shared constant across
 #: drafts nobody is remediating, which is how a ceiling ends up raised to whatever a
 #: widened pattern produced. Two kinds, two constants, neither absorbing the other's debt.
-SPELLED_CENSUS_CEILING = 66
+SPELLED_CENSUS_CEILING = 63
                                  # 107 -> 106 on 2026-08-11: the I1 restructuring deleted a
                                  # count literal from prose. Lowered in the same commit, per
                                  # the rule above — a ratchet that keeps headroom stops being one.
@@ -3101,7 +3102,9 @@ NUMERICAL_LITERAL_CEILING = 98  # inline unit-bearing values outside \input{tabl
 #: measurement change — the instrument is the same one that produced the 20.
 #: 2026-11-21: 18 -> 7 after excluding standalone scalar macro definitions.
 #: The shared census input contributed the same non-rendered definitions to 16 bundles.
-SENTENCE_OVER_100_CEILING = 7
+#: 2026-12-27: 7 -> 6. The rewrite of the diamond-distance text in D9 removed one.
+#: 2026-12-27: 6 -> 4, the live count after the drafts merged that day.
+SENTENCE_OVER_100_CEILING = 4
 
 #: Advisory companion: sentences over 60 words. Reported, not gated — 60 words is
 #: long but defensible in a methods paragraph, and gating it would fire on correct

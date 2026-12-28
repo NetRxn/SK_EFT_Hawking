@@ -132,7 +132,7 @@ needed data already exist on separate, cheaper paths:
 
 - **Statements** are already emitted. `lean_deps.json` carries a `type` field — the pretty-printed
   elaborated statement — for every declaration. 17.8 MB of it across the corpus. The `ppExpr` cost
-  is already paid and already cached (`.lean_typestr_cache.json`).
+  is already paid on every run.
 - **Docstrings** do not need to come from `ExtractDeps` at all. `check_lean_docstring_refs_resolve`
   (`scripts/validate.py:5669`) already reads docstring blocks straight from `.lean` source with
   `_DOCSTRING_BLOCK_RE` / `_DOCSTRING_TOKEN_RE` and resolves the backticked tokens against
@@ -143,10 +143,9 @@ measurement (item 3) becomes moot, and both checks become pure Python over data 
 regenerate. Revised cost: Check A is **a delta on an existing check**, not a new subsystem.
 
 There is also a **correctness reason** to prefer the source-regex path over emitting docstrings from
-`ExtractDeps`: the per-decl JSON cache key is
-`mixHash(declHash, kind, module, hash(axiom closure))` (`ExtractDeps.lean`, `jsonCacheKey`).
-**A docstring-only edit does not change `declHash`** — so an emitted docstring would be served
-stale from cache until something else about the declaration changed. Fixing that means widening the
+`ExtractDeps`: the per-decl JSON cache key covers the values written to the record
+(`ExtractDeps.lean`, `jsonCacheKey`). **A docstring is not one of them** — so an emitted docstring
+would be served stale from cache until something else about the declaration changed. Fixing that means widening the
 cache key, i.e. more churn in the most performance-sensitive file we own, to obtain data that is
 already free from the source.
 

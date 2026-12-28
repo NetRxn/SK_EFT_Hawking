@@ -11965,26 +11965,25 @@ def johnson_current_psd(k_B: float, temperature: float, resistance: float) -> fl
 
 def johnson_nep_correction_factor(loop_gain: float) -> float:
     """
-    Ratio of the true ETF-aware Johnson NEP to the ETF-unaware naive value:
+    Ratio of a series LOAD resistor's ETF-aware Johnson NEP to its ETF-unaware
+    naive value:
 
-        NEP_J = |1 − ℒ| · NEP_J^naive
+        NEP_L = |1 − ℒ| · NEP_L^naive
 
-    ⚠ This is an EQUALITY, not a direction — and the factor is |1 − ℒ|, NOT
-    |1 + ℒ|. A post-review physics BLOCKER (2026-07-29) found the original
-    treatment had modelled Johnson noise as pure OUTPUT noise, omitting a
-    first-order ETF effect from the very layer whose subject is electrothermal
-    feedback. The two ETF effects partially cancel, so an ETF-unaware budget
-    at ℒ = 3 is low by exactly 2, not 4.
+    This factor belongs to noise sources off the thermal island. The bolometer's
+    own Johnson noise is suppressed by 1/(1 + ℒ), exactly as the signal is, so
+    its input-referred NEP equals the naive one and needs no correction
+    (johnsonNEP_eq_naive).
 
-    The naive value OVERSTATES whenever |1 − ℒ| < 1, i.e. 0 < ℒ < 2 — so no
-    blanket "the naive budget is optimistic" statement is available. Note
-    also that |1 − ℒ| is stability-blind: ℒ = 5 and ℒ = −3 give the same
-    factor 4 on opposite sides of the stability boundary.
+    An equality, not a direction: the naive load budget is too high for
+    0 < ℒ < 2 and too low for ℒ < 0 or ℒ > 2. |1 − ℒ| is stability-blind:
+    ℒ = 5 and ℒ = −3 give the same factor 4 on opposite sides of the
+    stability boundary.
 
-    Lean: johnsonNEP_eq_abs_one_sub_loopGain_mul_naive,
-          johnsonNEPNaive_lt_johnsonNEP_iff,
-          johnsonNEP_naive_overstates_at_unit_loopGain,
-          johnsonNEP_correction_magnitude_loses_stability_information
+    Lean: loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive,
+          loadJohnsonNEPNaive_lt_loadJohnsonNEP_iff,
+          loadJohnsonNEP_null_at_unit_loopGain,
+          loadJohnsonNEP_correction_magnitude_loses_stability_information
           (Electrothermal/BolometricFloors.lean)
     """
     return abs(1.0 - loop_gain)
@@ -12075,7 +12074,7 @@ def phononic_gap_rational_enclosure() -> tuple[float, float]:
 
 def pt_eigenvalue_splitting(g: float) -> float:
     """
-    Eigenvalue splitting of the PT-symmetric non-Hermitian Bloch Hamiltonian
+    Eigenvalue splitting of the two-level PT-symmetric model
     H(g) = [[ig, 1], [1, −ig]]:  Δ(g) = 2√(1 − g²), eigenvalues ±√(1−g²).
 
     The PT transition is a SHARP BICONDITIONAL: the spectrum is real ⟺ g² ≤ 1.
@@ -12112,7 +12111,7 @@ def maxwell_garnett(eps_host: float, eps_incl: float, fill: float) -> float:
 
     Lean: maxwellGarnett, maxwellGarnett_clausius_mossotti,
           maxwellGarnett_host_recovery, effectiveMedium_constituent_bounds,
-          effectiveMedium_hashinShtrikman_enclosure
+          maxwellGarnett_one_four_half_eq_two
           (MaxwellGarnett.lean, EffectiveMediumBounds.lean)
     """
     num = eps_host * (eps_incl + 2.0 * eps_host + 2.0 * fill * (eps_incl - eps_host))
@@ -12290,8 +12289,12 @@ def haldane_lattice_chern(semenoff_m: float, n_grid: int = 4,
     INSIDE the analytic mass-inversion window `|m| < 3√3 ≈ 5.1962` yet reads 0 —
     the reason the "nonzero exactly where the masses invert" claim was retracted.
 
-    ⚠ This is the *lattice* invariant at finite `N`. It is not proved equal to a
-    continuum first Chern class anywhere in this development.
+    This is the *lattice* invariant at finite `N`. Lean proves it equal to the continuum
+    Pauli integral at `m = 1, 5, 6` on the `6 × 6`, `18 × 18` and `10 × 10` grids, and
+    different from it at `m = 5` on the `4 × 4` grid
+    (TopologicalBand/HaldaneChernComparison.lean). This port uses the single-gauge
+    `lbVec`, so it refuses grids divisible by three; the Lean frames there are built from
+    the projector.
 
     Lean: blochLatticeChern, latticeChern, haldaneFrameTopo,
           haldaneFrameTrivial, haldaneFrame5,
