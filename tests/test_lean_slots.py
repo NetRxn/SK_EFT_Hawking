@@ -2387,7 +2387,7 @@ def test_freshness_primary_dirty_and_diverged_are_preserved(slot_repo, tmp_path)
     run(repo, "git", "commit", "-m", "local work")
     local = run(repo, "git", "rev-parse", "HEAD")
     result = check(c, refresh=True)
-    assert result["disposition"] == "blocked" and "ahead/divergent" in result["reason"]
+    assert result["disposition"] == "blocked" and "diverged" in result["reason"]
     assert run(repo, "git", "rev-parse", "HEAD") == local
 
 
@@ -2667,7 +2667,7 @@ def test_freshness_controller_rejects_changed_epoch_on_same_commit(slot_repo, tm
         return snapshot
 
     monkeypatch.setattr(f, "admission_snapshot", rebuilt)
-    with pytest.raises(SlotError, match="epoch changed"):
+    with pytest.raises(SlotError, match="changed after freshness admission"):
         c.acquire(1, client="codex", base_ref="main")
     assert c.inventory.lease(1, required=False) is None
 
@@ -2742,10 +2742,12 @@ def _actual_paired_wrapper(tmp_path: Path) -> tuple[Path, Path, Path]:
     marker = {"coordinator": "selected", "toolchain": "leanprover/lean4:v4.36.0"}
     (registry / "public-primary.json").write_text(json.dumps(marker))
     (registry / "downstream-primary.json").write_text(json.dumps(marker))
+    (registry / "live-checkouts.json").write_text(json.dumps({"checkouts": [
+        ".lean-coordinators/*/SK_EFT_Hawking", ".lean-coordinators/*/Downstream"]}))
     return public, downstream, registry
 
 
-@pytest.mark.parametrize("mismatch", ["root", "toolchain", "missing"])
+@pytest.mark.parametrize("mismatch", ["root", "toolchain", "missing", "backup"])
 def test_freshness_actual_wrapper_refuses_mismatched_paired_selection(tmp_path, mismatch):
     public, downstream, registry = _actual_paired_wrapper(tmp_path)
     marker = registry / "downstream-primary.json"
@@ -2753,6 +2755,8 @@ def test_freshness_actual_wrapper_refuses_mismatched_paired_selection(tmp_path, 
         marker.write_text(json.dumps({"coordinator": "other", "toolchain": "leanprover/lean4:v4.36.0"}))
     elif mismatch == "toolchain":
         (downstream / "lean/lean-toolchain").write_text("leanprover/lean4:v4.32.0\n")
+    elif mismatch == "backup":
+        downstream.rename(downstream.with_name("Backup"))
     else:
         marker.unlink()
     result = subprocess.run([sys.executable, "scripts/slotctl.py", "freshness", "--refresh"],
@@ -2829,3 +2833,89 @@ def test_freshness_offline_retry_coalesces_unknown_not_known(slot_repo, tmp_path
     assert second["repositories"][0]["upstream_status"] == "unknown"
     assert second["repositories"][0]["upstream_sha"] is None
     assert len(calls) == 1
+
+
+def test_freshness_private_admission_rechecks_observed_public_ref(downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    downstream, public, downstream_repo_path, _ = downstream_repo
+    pub_writer = _fresh_upstream(public.repo, tmp_path, "public")
+    _fresh_upstream(downstream_repo_path, tmp_path, "downstream")
+    public.build()
+    downstream.build()
+    old_public = run(public.repo, "git", "rev-parse", "HEAD")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    original = f.admission_snapshot
+
+    def observed_then_advanced(controller, *, allow_pinned):
+        snapshot = original(controller, allow_pinned=allow_pinned)
+        assert {r["repo_role"] for r in snapshot["observed_repositories"]} == {"public", "downstream"}
+        _fresh_commit(pub_writer, "lean/Test.lean", "-- incoming public input\n")
+        run(public.repo, "git", "fetch", "origin", "main")
+        assert run(public.repo, "git", "rev-parse", "HEAD") == old_public
+        return snapshot
+
+    monkeypatch.setattr(f, "admission_snapshot", observed_then_advanced)
+    with pytest.raises(SlotError, match="paired primary/epoch/upstream changed"):
+        downstream.acquire(1, client="codex", base_ref="main")
+    assert downstream.inventory.lease(1, required=False) is None
+    assert run(public.repo, "git", "rev-parse", "HEAD") == old_public
+
+
+def test_freshness_two_ready_parallel_slots_absorb_ahead_only_then_publish(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, repo, worktrees = slot_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    remote = run(repo, "git", "rev-parse", "origin/main")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    for number in (1, 2):
+        c.acquire(number, client="codex", base_ref="main")
+        c.prepare(number)
+        file = worktrees[number - 1] / f"proof-{number}.txt"
+        file.write_text(f"proof {number}")
+        run(worktrees[number - 1], "git", "add", file.name)
+        run(worktrees[number - 1], "git", "commit", "-m", f"proof {number}")
+        c.ready(number)
+    c.absorb(1)
+    assert run(repo, "git", "rev-parse", "origin/main") == remote
+    c.absorb(2)
+    assert c.inventory.lease(1, required=False) is None
+    assert c.inventory.lease(2, required=False) is None
+    assert (repo / "proof-1.txt").read_text() == "proof 1"
+    assert (repo / "proof-2.txt").read_text() == "proof 2"
+    assert run(repo, "git", "rev-parse", "origin/main") == remote
+    blocked = f.check(c, refresh=True)
+    assert blocked["disposition"] == "blocked"
+    assert "await authorized publication" in blocked["reason"]
+    with pytest.raises(SlotError, match="await authorized publication"):
+        c.acquire(3, client="codex", base_ref="main")
+    pinned = c.acquire(3, client="codex", base_ref="main", allow_pinned=True)
+    assert pinned["freshness_admission"]["disposition"] == "explicit-pinned"
+    assert pinned["freshness_admission"]["upstream_sha"] is None
+    c.release(3)
+    run(repo, "git", "push", "origin", "main")  # fixture's authorized publication
+    admitted = c.acquire(3, client="codex", base_ref="main")
+    assert admitted["freshness_admission"]["disposition"] == "current"
+    c.release(3)
+
+
+def test_freshness_current_publication_excludes_other_observation(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, repo, _ = slot_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    original = f.verify_admission
+
+    def concurrent_observer(controller, snapshot, **kwargs):
+        result = f.check(Controller(c.inventory), refresh=False, force_fetch=True)
+        assert result["disposition"] == "deferred" and result["repositories"] == []
+        return original(controller, snapshot, **kwargs)
+
+    monkeypatch.setattr(f, "verify_admission", concurrent_observer)
+    lease = c.acquire(1, client="codex", base_ref="main")
+    assert lease["freshness_admission"]["disposition"] == "current"
+    c.release(1)

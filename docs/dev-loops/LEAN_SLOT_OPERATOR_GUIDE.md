@@ -414,18 +414,30 @@ identifies a frozen fetched snapshot, not a promise of a stationary remote.
 
 An admission is frozen to its observed primary SHA, matching epoch and paired
 dependency at the controller authority, including direct controller calls.
+The exact observed upstream refs and local epochs for the whole registered pair
+are revalidated before making a current or source-equivalent claim.
 Only canonical `main` is accepted in a managed workspace. Before lease
 publication the controller takes integration, slot and build exclusions and
 revalidates that exact snapshot. A concurrent primary or epoch change retries
 without creating a lease. Explicit pinned admission records no invented
-upstream SHA. Both selected coordinator markers and toolchains must agree.
+upstream SHA. Both selected coordinator markers and toolchains must agree, and direct
+primary basenames must match the existing live-checkouts registration (a
+static basename, not a wildcard or discovered backup).
 
 Before absorbing a ready lease, fetch the current upstream parent. If that
-parent differs or cannot be verified, preserve the clean READY lease and its
+parent has incoming commits, has diverged, or cannot be verified, preserve the clean READY lease and its
 branch instead of integrating onto stale local main. The owner must reconcile
 the branch through reviewed remote integration/rebase, using a coordinated safe
 boundary for primary advancement; do not reset or reclaim the unresolved
-worktree. This is an explicit handoff, not automatic divergence repair.
+worktree. This is an explicit handoff, not automatic divergence repair. An
+ahead-only local main created by an earlier successful absorption (exact
+current local epoch, known upstream ancestor) is not divergent; already-ready
+parallel owners may continue normal serial absorption. New ordinary
+admissions wait for publication of accepted local results through the existing
+authorized Git integration path, or explicitly request a validated pinned
+snapshot. The controller never pushes. Even documentation-only upstream
+movement requires reconciliation before local absorption, to avoid creating a
+divergent branch or dropping published documents.
 
 For a managed macOS operator who wants freshness even while no local workers
 are admitting or releasing, generate the periodic one-shot job from the

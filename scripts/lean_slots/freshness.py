@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import ExitStack
 from datetime import datetime, timezone
+from fnmatch import fnmatchcase
 import os
 import plistlib
 import subprocess
@@ -10,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .controller import Controller, _git, _run
-from .state import DirectoryLockBusy, Inventory, SlotError, atomic_json, directory_lock, now_iso, read_json
+from .state import DirectoryLockBusy, Inventory, SlotError, atomic_json, now_iso, read_json
 from .supervisor import Supervisor, _port_open
 
 MAX_AGE_SECONDS = 60
@@ -44,6 +45,30 @@ def _validate_selection(controllers: list[Controller]) -> None:
         raise SlotError("selected coordinator markers do not match paired inventories")
     pins = set()
     pair = controllers[0].repo.parent
+    # The public entry point already fixes its canonical basename. Bind the
+    # downstream sibling using the existing operator's live-checkout registry,
+    # the same machine-local registration consumed by lean_version_check.py.
+    # Only direct selected-pair patterns with a static basename establish
+    # repository identity; a broad wildcard cannot authorize a guessed backup.
+    if controllers[0].repo.name != "SK_EFT_Hawking":
+        raise SlotError("public selected coordinator root is not canonical")
+    registration = registry / "live-checkouts.json"
+    if registration.is_file() or len(controllers) > 1:
+        names = set()
+        patterns = read_json(registration).get("checkouts")
+        if not isinstance(patterns, list):
+            raise SlotError("invalid live-checkout primary registration")
+        for pattern in patterns:
+            if not isinstance(pattern, str):
+                raise SlotError("invalid live-checkout primary registration")
+            parts = Path(pattern).parts
+            if (len(parts) == 3 and parts[0] == ".lean-coordinators"
+                    and fnmatchcase(pair.name, parts[1])
+                    and not any(char in parts[2] for char in "*?[]")
+                    and parts[2] not in {".", ".."}):
+                names.add(parts[2])
+        if names != {c.repo.name for c in controllers}:
+            raise SlotError("discovered coordinator roots do not match registered canonical primaries")
     for c in controllers:
         marker = registry / f"{c.inventory.repo_role}-primary.json"
         data = read_json(marker)
@@ -192,8 +217,10 @@ def _reason(reports: list[dict[str, Any]]) -> str | None:
             return f"{role} primary is not clean main"
         if r["upstream_status"] != "known":
             return f"{role} upstream freshness unknown"
+        if r["ahead"] and r["behind"]:
+            return f"{role} primary is diverged; preserve unpublished work"
         if r["ahead"]:
-            return f"{role} primary contains ahead/divergent work"
+            return f"{role} ahead local results await authorized publication"
         if any(p.startswith(OPERATOR_PATHS) for p in r["changed_paths"]):
             return f"{role} controller/inventory/toolchain change needs operator transition"
     return None
@@ -246,8 +273,7 @@ def check(controller: Controller, *, refresh: bool = False,
     inv = controller.inventory
     receipt = inv.state_root / "freshness.json"
     try:
-        with directory_lock(inv.state_root / "locks" / "freshness.lock",
-                            purpose="paired upstream freshness"):
+        with controller._freshness_lock():
             try:
                 previous = read_json(receipt)
             except (SlotError, OSError, ValueError):
@@ -349,9 +375,18 @@ def admission_snapshot(controller: Controller, *, allow_pinned: bool) -> dict[st
         return {"base_sha": report["primary_sha"], "epoch_id": report["epoch_id"],
                 "public_dependency_sha": report["public_dependency_sha"],
                 "upstream_sha": report["upstream_sha"], "disposition": disposition,
-                "checked_at": report["checked_at"]}
+                "checked_at": report["checked_at"],
+                "observed_repositories": [
+                    {k: r[k] for k in ("repo_role", "primary_sha", "epoch_id",
+                                       "public_dependency_sha", "upstream_sha")}
+                    for r in result["repositories"]]}
     reason = result.get("reason", disposition)
-    if allow_pinned and (disposition in {"deferred", "refresh-needed"}
+    ahead_only = (bool(result["repositories"])
+                  and all(r["observation_consistent"] and not r["dirty"]
+                          and r["primary_branch"] == "main" and r["upstream_status"] == "known"
+                          and not r["behind"] for r in result["repositories"])
+                  and any(r["ahead"] for r in result["repositories"]))
+    if allow_pinned and (disposition in {"deferred", "refresh-needed"} or ahead_only
                          or "upstream freshness unknown" in reason):
         # A concurrent refresh can yield no receipt at all. Capture a distinct
         # explicit local snapshot, not a fictitious current-upstream observation.
@@ -363,14 +398,27 @@ def admission_snapshot(controller: Controller, *, allow_pinned: bool) -> dict[st
         return {"base_sha": head, "epoch_id": epoch["epoch_id"],
                 "public_dependency_sha": epoch["fingerprint"].get("public_dependency_sha"),
                 "upstream_sha": None, "disposition": "explicit-pinned",
-                "checked_at": now_iso()}
+                "checked_at": now_iso(), "observed_repositories": []}
     raise SlotError(f"freshness {reason}; retry or explicitly select --allow-pinned")
 
 
 def verify_admission(controller: Controller, snapshot: dict[str, Any], *,
                      base_sha: str, public_dependency_sha: str | None) -> None:
     """Called only with integration, slot and build locks held."""
-    _controllers(controller)
+    controllers = _controllers(controller)
+    observed = {r["repo_role"]: r for r in snapshot["observed_repositories"]}
+    if snapshot["disposition"] != "explicit-pinned":
+        if set(observed) != {c.inventory.repo_role for c in controllers}:
+            raise SlotError("paired freshness observation changed; retry")
+        for c in controllers:
+            pin = observed[c.inventory.repo_role]
+            head = _git(c.repo, "rev-parse", "HEAD")
+            ok, epoch_id, dependency = _epoch(c, head)
+            if (head != pin["primary_sha"] or not ok or epoch_id != pin["epoch_id"]
+                    or dependency != pin["public_dependency_sha"]
+                    or c._branch(c.repo) != "main" or c._dirty(c.repo)
+                    or _git(c.repo, "rev-parse", _ref(c)) != pin["upstream_sha"]):
+                raise SlotError("paired primary/epoch/upstream changed after freshness admission; retry")
     if (base_sha != snapshot["base_sha"]
             or public_dependency_sha != snapshot["public_dependency_sha"]
             or controller._branch(controller.repo) != "main"
@@ -391,12 +439,15 @@ def absorption_snapshot(controller: Controller) -> dict[str, Any]:
     if (not report or report["upstream_status"] != "known"
             or not report["observation_consistent"] or report["dirty"]
             or report["primary_branch"] != "main" or not report["epoch_matches"]
-            or report["ahead"] or report["behind"]):
+            or report["behind"]):
         local = report.get("primary_sha") if report else None
         upstream = report.get("upstream_sha") if report else None
+        action = ("source-equivalent proof pin remains valid; preserve READY_TO_ABSORB "
+                  "and arrange owner-reviewed remote integration/rebase handoff"
+                  if report and report["source_equivalent"] and report["behind"]
+                  else "preserve READY_TO_ABSORB and arrange owner-reviewed remote integration/rebase handoff")
         raise SlotError("absorb deferred: upstream main differs or is unknown "
-                        f"(local={local}, fetched={upstream}); preserve READY_TO_ABSORB "
-                        "and arrange an owner-reviewed remote integration/rebase handoff")
+                        f"(local={local}, fetched={upstream}); {action}")
     return {"base_sha": report["primary_sha"], "upstream_sha": report["upstream_sha"]}
 
 

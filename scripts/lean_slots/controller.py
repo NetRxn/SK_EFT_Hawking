@@ -323,6 +323,10 @@ class Controller:
             snapshot = admission_snapshot(self, allow_pinned=allow_pinned)
         with ExitStack() as stack:
             if snapshot is not None:
+                if snapshot["disposition"] != "explicit-pinned":
+                    # Keep other controlled upstream observations from changing
+                    # paired fetched refs before current-snapshot publication.
+                    stack.enter_context(self._freshness_lock())
                 # Exclude concurrent absorb/build between observation and lease
                 # publication. Nonblocking conflicts never create a lease.
                 stack.enter_context(self._integration_lock())
@@ -440,6 +444,12 @@ class Controller:
                 "run slotctl build from the primary checkout"
             )
         return epoch
+
+    def _freshness_lock(self):
+        return directory_lock(
+            self.inventory.state_root / "locks" / "freshness.lock",
+            purpose="paired upstream freshness",
+        )
 
     def _integration_lock(self):
         return directory_lock(
@@ -849,7 +859,10 @@ class Controller:
         from .freshness import absorption_snapshot, managed, verify_absorption
 
         snapshot = absorption_snapshot(self) if managed(self) else None
-        with self._integration_lock():
+        with ExitStack() as stack:
+            if snapshot is not None:
+                stack.enter_context(self._freshness_lock())
+            stack.enter_context(self._integration_lock())
             with self._slot_lock(number):
                 lease = self._lease_for_command(number, states={"READY_TO_ABSORB"})
                 if snapshot is not None:
