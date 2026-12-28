@@ -1000,18 +1000,6 @@
           {
             "kind": "citation",
             "target": "Mathlib"
-          },
-          {
-            "kind": "axiom",
-            "target": "propext"
-          },
-          {
-            "kind": "axiom",
-            "target": "Quot.sound"
-          },
-          {
-            "kind": "axiom",
-            "target": "Classical.choice"
           }
         ],
         "completeness": "full"
@@ -15512,16 +15500,8 @@
       "chain_proposed": {
         "links": [
           {
-            "kind": "axiom",
-            "target": "propext"
-          },
-          {
-            "kind": "axiom",
-            "target": "Quot.sound"
-          },
-          {
-            "kind": "axiom",
-            "target": "Classical.choice"
+            "kind": "citation",
+            "target": "Lean4"
           }
         ],
         "completeness": "full"
