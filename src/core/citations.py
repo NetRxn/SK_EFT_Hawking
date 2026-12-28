@@ -2098,10 +2098,9 @@ CITATION_REGISTRY = {
                     'papers/L2/paper_draft.tex',
                     'papers/paper10_modular_generation/paper_draft.tex'],
         'provides': [],
-        'notes': 'Tenfold-way periodic table of topological phases (Kitaev 2009). '
-                 'BDI class reference for Paper 18 W5 symmetry layer. used_in '
-                 'completed 2026-05-31 to all four actual consumers (D2, L2, '
-                 'paper10, paper18) per Stage-13 finding L2:1.3.',
+        'notes': 'Periodic table of topological phases by symmetry class and dimension. '
+                 'It takes the ten classes from AltlandZirnbauer and does not use the '
+                 'label BDI.',
     },
     'AltlandZirnbauer': {
         'authors': 'Altland, A., Zirnbauer, M. R.',
@@ -2118,7 +2117,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5q/primary-sources/AltlandZirnbauer.pdf',
         'used_in': ['papers/paper18_doublon_gate/paper_draft.tex'],
         'provides': [],
-        'notes': 'Symmetry classes C, CI, D and DIII of normal-superconducting structures. Class BDI and the full tenfold table are in Kitaev2009.',
+        'notes': 'Introduces classes C, CI, D and DIII. The closing section places them with the six earlier classes, BDI among them, in the scheme of Cartan. Kitaev2009 orders the classes by dimension.',
     },
 
     # ════════════════════════════════════════════════════════════════
@@ -5662,6 +5661,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6d/primary-sources/PDG2022.abstract.txt',
         'used_in': [
             'papers/paper37_chiral_ssb/paper_draft.tex',
+            'papers/paper29_bbn_unified/paper_draft.tex',
         ],
         'provides': ['m_pi = 0.137 GeV', 'f_pi = 0.092 GeV', 'Lambda_QCD ~ 0.1 GeV'],
         'notes': 'Particle Data Group 2022 release; central values for hadron spectroscopy.',
@@ -7743,12 +7743,12 @@ CITATION_REGISTRY = {
 
     'Torrieri2020': {
         'authors': 'G.~Torrieri',
-        'title': 'Swimming and swirling colorful ghosts',
+        'title': 'The ideal hydrodynamic limit and non-Abelian gauge symmetries',
         'journal': 'Eur. Phys. J. A',
         'volume': 56,
         'page': '121',
         'year': 2020,
-        'doi': None,
+        'doi': '10.1140/epja/s10050-020-00121-z',
         'arxiv': '1810.12468',
         'doi_verified': False,
         'inprep': False,
@@ -9826,7 +9826,7 @@ CITATION_REGISTRY = {
         'volume': 42,
         'page': '045017',
         'year': 2025,
-        'doi': '10.1088/1361-6382/ada3a4',
+        'doi': '10.1088/1361-6382/adacd4',
         'arxiv': '2407.03395',
         'doi_verified': None,
         'inprep': False,
@@ -10515,7 +10515,7 @@ CITATION_REGISTRY = {
     },
     'DaiStojkovic2017': {
         'authors': 'Dai, D.-C., Stojkovic, D.',
-        'title': "A note on a covariant version of Verlinde's emergent gravity",
+        'title': "Comment on 'Covariant version of Verlinde's emergent gravity'",
         'journal': 'Phys. Rev. D',
         'volume': 96,
         'page': '108501',
@@ -10815,8 +10815,8 @@ CITATION_REGISTRY = {
         'authors': 'Alonso-Serrano, A., Liška, M.',
         'title': 'Thermodynamics of spacetime and unimodular gravity',
         'journal': 'Int. J. Geom. Methods Mod. Phys.',
-        'volume': None,
-        'page': None,
+        'volume': 19,
+        'page': '2230002',
         'year': 2022,
         'doi': '10.1142/S0219887822300021',
         'arxiv': '2112.06301',
@@ -10849,10 +10849,10 @@ CITATION_REGISTRY = {
         'authors': 'Barceló, C., Carballo-Rubio, R., Garay, L. J.',
         'title': 'Unimodular gravity and general relativity from graviton self-interactions',
         'journal': 'Phys. Rev. D',
-        'volume': None,
-        'page': None,
-        'year': 2012,
-        'doi': None,
+        'volume': 89,
+        'page': '124019',
+        'year': 2014,
+        'doi': '10.1103/PhysRevD.89.124019',
         'arxiv': '1401.2941',
         'doi_verified': None,
         'inprep': False,
@@ -10925,7 +10925,7 @@ CITATION_REGISTRY = {
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
         'notes': 'Modified recombination absorbs DESI/CMB tension within Lambda-CDM '
-                 '(Phase 6m TB-R2, TC-R2). Preprint.',
+                 '(Phase 6m TB-R2, TC-R2).',
     },
     'ChakrabortyBCH2015': {
         'authors': 'Chakraborty, S.',
@@ -11076,7 +11076,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6m/primary-sources/Turyshev2026DESI.pdf',
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
-        'notes': 'DESI DR2 reanalysis (Phase 6m TA-R3 §11). Preprint.',
+        'notes': 'Review of dark energy after DESI DR2 (Phase 6m TA-R3 §11).',
     },
     'ChiangSchiveChiueh2021EridanusII': {
         'authors': 'Chiang, B.-T., Schive, H.-Y., Chiueh, T.',
@@ -12587,7 +12587,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/IrwinHilton2005.pdf',
         'used_in': ['papers/D12/paper_draft.tex'],
         'provides': ['The standard TES review: electrothermal loop gain, responsivity, thermal and Johnson noise budgets.'],
-        'notes': 'Standard review carrying the loop-gain convention L = P_J*alpha/(G*T) that 6EC proves equivalent to its own definition (loopGain_eq_irwinHilton). ⚠️ PROVISIONAL ATTRIBUTION: this project holds this source only as a resolved DOI record and has NOT inspected its text (see the verification record at primary_source_path). Irwin1995, which is read, carries the same convention and is the citation D12 leans on; this entry is attached as the standard review, and D12 §3 says so in the prose rather than trusting it silently.',
+        'notes': 'Standard review carrying the loop-gain convention L = P_J*alpha/(G*T) that 6EC proves equivalent to its own definition (loopGain_eq_irwinHilton). The PDF is the preprint of the chapter. Irwin1995 has the same convention.',
     },
     'deHaan2025': {
         'authors': 'de Haan, T.',
