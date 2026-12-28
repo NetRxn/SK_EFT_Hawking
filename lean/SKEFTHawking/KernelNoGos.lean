@@ -1045,6 +1045,7 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    backing: `no_ambient_positive_square_root`, `no_ambient_CP_square_root`, `no_ambient_positive_semigroup`, `no_ambient_CPTP_semigroup`, `actual_channel_nonvacuity`
 
 -/
+import SKEFTHawking.ADW.MarkedCut
 import SKEFTHawking.ADW.SharedPlane
 import SKEFTHawking.ADW.SimplicialChiralProbe
 import SKEFTHawking.ADW.SimplicialMixedNeighborhood
@@ -1052,7 +1053,6 @@ import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.TipPairing
-import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
 import SKEFTHawking.CharSurfacePDTransport
 import SKEFTHawking.Detection.MatchedFilter
