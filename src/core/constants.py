@@ -1603,7 +1603,10 @@ BIBITEM_TITLE_DRIFT_CEILING = 6
 #: pushes the count over this ceiling, turning the check red. **Lower this as entries are
 #: established; back-filling `citation_class` onto the residue to lower it reproduces the very
 #: defect it records.**
-CITATION_UNDECLARED_CLASS_CEILING = 74
+#:
+#: Lowered to 71 on 2026-12-28: `GrozdanovHofmanIqbal`, `Torrieri2020` and `Oertel2000` now hold
+#: a cached source, so the check reads them as cached.
+CITATION_UNDECLARED_CLASS_CEILING = 71
 
 # ═══════════════════════════════════════════════════════════════════════
 # Axiom metadata — historical record (all axioms now removed)
