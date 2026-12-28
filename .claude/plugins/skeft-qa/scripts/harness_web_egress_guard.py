@@ -184,6 +184,16 @@ _WHITELIST = (
     "inspirehep.net",
     # citation graph lookups for priority and reception checks (added 2026-12-27)
     "api.openalex.org",
+    # author-hosted copies of cited papers (added 2026-12-27)
+    "web.stanford.edu",
+    # author-hosted copies of cited papers (added 2026-12-27)
+    "staff.aist.go.jp",
+    # author-hosted copies of cited papers (added 2026-12-27)
+    "www.mit.edu",
+    # Caltech's repository of its authors' papers (added 2026-12-27)
+    "authors.library.caltech.edu",
+    # NeurIPS proceedings, open access (added 2026-12-27)
+    "papers.nips.cc",
 )
 
 # Path-scoped destinations: (host, path_prefix). A URL passes iff its host matches the
