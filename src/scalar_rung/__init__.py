@@ -2,9 +2,10 @@
 
 Numerical companions to ``lean/SKEFTHawking/ScalarRungInterpretation.lean``
 (Wave 1) and ``lean/SKEFTHawking/BHLGaugeEmbedding.lean`` (Wave 1b).
-All physics formulas are imported from ``src.core.formulas``; this package
-adds parameter-scan utilities, the Anderson-Higgs mass-matrix wrapper,
-and the masses that follow from top-quark condensation.
+Closed formulas are imported from ``src.core.formulas``. This package adds
+parameter scans, the Anderson-Higgs mass-matrix wrapper, and the numerical
+solutions for top-quark condensation: the running couplings and Hill's
+bound-state equation (``bhl_embedding``). The latter are not formalized.
 """
 
 from src.scalar_rung.higgs_prediction import (

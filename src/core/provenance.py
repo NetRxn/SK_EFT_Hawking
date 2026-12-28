@@ -1257,7 +1257,7 @@ PARAMETER_PROVENANCE = {
         'source': 'Particle Data Group, Review of Particle Physics (2024)',
         'detail': 'W boson mass: m_W = 80.3692 ± 0.0133 GeV (PDG 2024 world average). '
                   'Dominant input from CDF II, ATLAS, LHCb tensions handled via PDG scale factor.',
-        'doi': '10.1093/ptep/ptae163',
+        'doi': '10.1103/PhysRevD.110.030001',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PDG 2024 values. Used in EW.ew_mass_matrix_from_scalar_vev Lean '
                               'theorem (ScalarRungInterpretation.lean).',
@@ -1267,16 +1267,16 @@ PARAMETER_PROVENANCE = {
                  'a tight consistency test for the scalar-rung Anderson-Higgs prediction.',
     },
     'EW.M_Z_GEV': {
-        'value': 91.1876,
+        'value': 91.1880,
         'unit': 'GeV/c²',
         'tier': 'MEASURED',
-        'source': 'Particle Data Group, Review of Particle Physics (2024)',
-        'detail': 'Z boson mass: m_Z = 91.1876 ± 0.0021 GeV (PDG 2024, LEP/SLD combined).',
-        'doi': '10.1093/ptep/ptae163',
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PDG 2024 values. Definitional Z-pole mass.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
+        'source': 'Particle Data Group, Review of Particle Physics (2024), Table 1.1',
+        'detail': 'Z boson mass: m_Z = 91.1880 ± 0.0020 GeV.',
+        'doi': '10.1103/PhysRevD.110.030001',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in Table 1.1, Physical Constants, 2024 edition.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Phase 5z Wave 1 canonical value. Enters Anderson-Higgs consistency check '
                  'M_W/M_Z = cos θ_W.',
     },
@@ -1391,7 +1391,7 @@ PARAMETER_PROVENANCE = {
         'source': 'Derived from Fermi constant G_F via v = (√2·G_F)^{-1/2}',
         'detail': 'EW vacuum expectation value v = 246.21965 ± 0.00014 GeV. Computed as '
                   'v = (√2 · G_F)^{-1/2} with G_F = 1.1663787 × 10⁻⁵ GeV⁻² (muon lifetime).',
-        'doi': '10.1093/ptep/ptae163',
+        'doi': '10.1103/PhysRevD.110.030001',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'Standard EW-sector derived quantity. Value consistent '
                               'with PDG 2024 Electroweak Model review.',
@@ -1401,29 +1401,28 @@ PARAMETER_PROVENANCE = {
                  'M_Z = √(g²+g\'²)·v/2.',
     },
     'EW.SIN2_THETA_W': {
-        'value': 0.23121,
+        'value': 0.23129,
         'unit': 'dimensionless',
         'tier': 'MEASURED',
-        'source': 'Particle Data Group, Review of Particle Physics (2024), on-shell scheme',
-        'detail': 'On-shell weak mixing angle sin²θ_W = 1 − M_W²/M_Z² = 0.22337 tree-level, '
-                  '0.23121 with PDG 2024 effective-scheme value at M_Z.',
-        'doi': '10.1093/ptep/ptae163',
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PDG 2024 effective-scheme value. Two schemes exist (on-shell '
-                              'vs MS-bar); we use the effective-scheme on-shell for the '
-                              'scalar-rung matrix-element derivation.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Fixes g / g\' ratio. Enters Anderson-Higgs M_W/M_Z consistency theorem.',
+        'source': 'Particle Data Group, Review of Particle Physics (2024), Table 1.1, MS-bar scheme',
+        'detail': 'sin²θ_W(M_Z) = 0.23129 ± 0.00004 in the MS-bar scheme. The on-shell value, '
+                  '1 − M_W²/M_Z², is 0.22348 ± 0.00010, and the effective leptonic value is '
+                  '0.23161 ± 0.00004.',
+        'doi': '10.1103/PhysRevD.110.030001',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in Table 1.1 and in Table 10.2 of the electroweak review, 2024 edition.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Fixes the ratio of g and g\', and with α(M_Z) their values.',
     },
     'EW.G_FERMI_GEV_M2': {
         'value': 1.1663787e-5,
         'unit': 'GeV⁻²',
         'tier': 'MEASURED',
         'source': 'Particle Data Group, Review of Particle Physics (2024), from muon lifetime',
-        'detail': 'Fermi constant G_F = 1.1663787(6) × 10⁻⁵ GeV⁻², from muon lifetime with '
-                  'full radiative corrections (MuLan 2011 experiment + theory).',
-        'doi': '10.1093/ptep/ptae163',
+        'detail': 'Fermi constant G_F = 1.1663787(6) × 10⁻⁵ GeV⁻², from the muon lifetime. Table 1.1 of '
+                  'the 2024 edition prints 1.1663788(6).',
+        'doi': '10.1103/PhysRevD.110.030001',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PDG 2024 tabulated value, MuLan final result.',
         'human_verified_date': '2026-04-28',
@@ -1431,32 +1430,32 @@ PARAMETER_PROVENANCE = {
         'notes': 'Sets v via v = (√2 G_F)^{-1/2}. Fundamental low-energy EW parameter.',
     },
     'EW.G_SU2': {
-        'value': 0.6536,
+        'value': 0.6517,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
-        'source': 'Derived from α_EM(M_Z) and sin²θ_W via g = e/sin θ_W',
-        'detail': 'SU(2)_L gauge coupling at M_Z: g ≈ 0.6536, using α_EM(M_Z)⁻¹ = 127.934 '
-                  '(running value) and sin²θ_W = 0.23121.',
-        'doi': '10.1093/ptep/ptae163',
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'Standard PDG-derived value. Used in Anderson-Higgs M_W theorem.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Enters M_W = g v / 2 via the scalar-rung W/Z mass-matrix theorem.',
+        'source': 'Derived from α(M_Z) and sin²θ_W, both in the MS-bar scheme, via g = e/sin θ_W',
+        'detail': 'SU(2)_L gauge coupling at M_Z: g = 0.6517, from α(M_Z)⁻¹ = 127.930 ± 0.008 and '
+                  'sin²θ_W = 0.23129 (PDG 2024, Section 10.2.2 and Table 1.1).',
+        'doi': '10.1103/PhysRevD.110.030001',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from the two inputs, read in the 2024 edition.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Tree-level M_W = g v / 2 gives 80.23 GeV, 0.2% below the measured mass.',
     },
     'EW.G_U1Y': {
-        'value': 0.3489,
+        'value': 0.3575,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
-        'source': 'Derived from α_EM(M_Z) and sin²θ_W via g\' = e/cos θ_W',
-        'detail': 'U(1)_Y hypercharge gauge coupling at M_Z: g\' ≈ 0.3489. '
-                  'Satisfies tan θ_W = g\'/g.',
-        'doi': '10.1093/ptep/ptae163',
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'Standard PDG-derived value.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Enters M_Z = √(g² + g\'²) v / 2 via the Anderson-Higgs theorem.',
+        'source': 'Derived from α(M_Z) and sin²θ_W, both in the MS-bar scheme, via g\' = e/cos θ_W',
+        'detail': 'U(1)_Y hypercharge gauge coupling at M_Z: g\' = 0.3575, from the same inputs as '
+                  'EW.G_SU2.',
+        'doi': '10.1103/PhysRevD.110.030001',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from the two inputs, read in the 2024 edition.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Tree-level M_Z = √(g² + g\'²) v / 2 gives 91.51 GeV, 0.35% above the measured mass.',
     },
     'EW.LAMBDA_SM_HIGGS': {
         'value': 0.129,
@@ -1465,7 +1464,7 @@ PARAMETER_PROVENANCE = {
         'source': 'Derived from m_H and v via λ = m_H²/(2 v²) at tree level',
         'detail': 'Tree-level SM Higgs quartic: λ = m_H²/(2 v²) = (125.20)²/(2·246.22²) ≈ 0.129. '
                   'Running λ(M_H) differs by a few percent from tree value.',
-        'doi': '10.1093/ptep/ptae163',
+        'doi': '10.1103/PhysRevD.110.030001',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'Standard tree-level derivation.',
         'human_verified_date': '2026-04-28',
@@ -1483,8 +1482,8 @@ PARAMETER_PROVENANCE = {
         'llm_verified_date': '2026-04-26',
         'llm_verified_notes': 'PDG 2024 single canonical value: m_t = 172.57 ± 0.29. '
                               'Added 2026-04-26 to resolve prior coexistence of 172.57 / '
-                              '172.69 / 172.76 across paper 20, EW.Y_TOP derivation, and '
-                              'fig_top_condensation_masses. This value is now the project-'
+                              '172.69 / 172.76 across paper 20 and the EW.Y_TOP '
+                              'derivation. This value is now the project-'
                               'wide canonical entry.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',

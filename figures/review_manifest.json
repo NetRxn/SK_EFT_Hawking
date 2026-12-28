@@ -2464,7 +2464,7 @@
     {
       "name": "fig_top_condensation_masses",
       "function": "fig_top_condensation_masses",
-      "caption": "Top-quark condensation. Left: top and Higgs masses of the minimal model with one-loop running (lines) and the published values of Table I in Cvetic (1999) (points), against the cutoff. Dashed: measured masses. Right: relative excess of the coupling over its critical value at the observed Higgs mass, in the pointlike model and in Hill's extended bound state. The point marks the scale at which the bound state has a Yukawa coupling of 1.",
+      "caption": "Top-quark condensation. Left: top and Higgs masses of the minimal model with one-loop running (lines) and the published values of Table I in Cvetic (1999) (points), against the cutoff. Dashed: measured masses. Right: relative excess of the coupling over its critical value at the observed Higgs mass, against the momentum cutoff of the pointlike model and against the mass of the binding boson in Hill's extended bound state. Both curves take the Higgs mass as an input. The minimal model of the left panel does not reach it. The point marks the mass at which the bound state has a Yukawa coupling of 1.",
       "png_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_top_condensation_masses.png",
       "html_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_top_condensation_masses.html",
       "expected_traces": 7,

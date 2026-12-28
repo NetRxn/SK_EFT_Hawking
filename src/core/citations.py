@@ -2330,10 +2330,12 @@ CITATION_REGISTRY = {
                     'lean/SKEFTHawking/BHLGaugeEmbedding.lean'],
         'provides': [],
         'notes': 'Bound state with an internal wave-function ϕ(r) in the Yukawa potential of a '
-                 'coloron of mass M₀. Inputs: |μ| = 88 GeV, which is the observed Higgs mass, '
-                 'and g_Y ≈ 1. Outputs: M₀ ≈ 6 TeV (Eqs. 115-122) and the quartic coupling '
+                 'coloron of mass M₀. Inputs: |μ| = m_H/√2 = 88 GeV from the observed Higgs mass, '
+                 'and g_Y ≈ 1. Outputs: M₀ = 5.9 TeV (estimate, Eq. 114) or 5.23 TeV (fit to '
+                 'the numerical wave function, Eqs. 121-122), and the quartic coupling '
                  'λ ≈ 0.23 (Eq. 131). ϕ(0) falls like √(|μ|/M₀), and the tuning is linear in '
-                 '|μ|/M₀, about 1%. The paper does not predict the Higgs mass from ϕ(0).',
+                 '|μ|/M₀. The paper quotes about 1%, about 1.4% and a few percent for it. It '
+                 'does not predict the Higgs mass from ϕ(0).',
     },
     # AndrianovAndrianovAfonin2020 entry REMOVED 2026-04-26 after Stage 13
     # adversarial round verified arXiv:1906.09579 actually resolves to
@@ -2490,8 +2492,10 @@ CITATION_REGISTRY = {
                     'src/core/provenance.py'],
         'provides': [],
         'notes': 'PDG 2024 Review of Particle Physics. Source for '
-                 'EW.M_W_GEV / M_Z_GEV / M_H_GEV / V_EW_GEV / SIN2_THETA_W / '
+                 'EW.M_W_GEV / M_Z_GEV / M_H_GEV / V_EW_GEV / SIN2_THETA_W / G_SU2 / G_U1Y / '
                  'G_FERMI_GEV_M2 / Y_TOP / LAMBDA_SM_HIGGS in PARAMETER_PROVENANCE. '
+                 'Table 1.1: M_W, M_Z, sin²θ_W. Section 10: α⁻¹(M_Z) = 127.930 ± 0.008, and the '
+                 'running top mass 163.18 ± 0.54 GeV (Table 10.7). '
                  'doi_verified 2026-04-26 via pdg.lbl.gov (official PDG '
                  '2024 authors page): title, lead author (S. Navas et al.), '
                  'journal, volume, page, year all match.',
@@ -8477,30 +8481,6 @@ CITATION_REGISTRY = {
     # Wave 1 paper40 hallucination prevention: every parameter source
     # cited in src/core/provenance.py must be a registered bibkey.
     # ════════════════════════════════════════════════════════════════════
-
-    'PDG2024Particle': {
-        'authors': 'Particle Data Group (Navas et al.)',
-        'title': 'Review of Particle Physics',
-        'journal': 'Prog. Theor. Exp. Phys.',
-        'volume': '2024',
-        'page': '083C01',
-        'year': 2024,
-        'doi': '10.1093/ptep/ptae163',
-        'arxiv': None,
-        'doi_verified': True,
-        'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/PDG2024Particle.abstract.txt',
-        'used_in': ['src/core/provenance.py'],
-        'provides': [
-            'EW.G_FERMI_GEV_M2 (muon-lifetime Fermi constant)',
-            'EW.G_SU2 / EW.G_U1Y (gauge couplings)',
-            'EW.LAMBDA_SM_HIGGS (Higgs quartic coupling)',
-            'EW.M_W_GEV / EW.M_Z_GEV (gauge boson masses)',
-            'EW.SIN2_THETA_W (weak mixing angle, on-shell scheme)',
-            'EW.V_EW_GEV (EW vacuum expectation value)',
-        ],
-        'notes': 'PDG 2024 master citation for SM electroweak parameters consumed by paper20/22 + Phase 5z/6c. Replaces the Wave 2 advisory residual where 7 EW.* provenance entries had this DOI but no registered bibkey.',
-    },
 
     'LIGOSensitivity2015': {
         'authors': 'Aasi, J. et al. (LIGO Scientific Collaboration)',

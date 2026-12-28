@@ -7486,7 +7486,7 @@ def fig_top_condensation_masses():
     table = np.array([[1e19, 218, 239], [1e17, 223, 246], [1e15, 229, 256], [1e13, 237, 268],
                       [1e11, 248, 285], [1e9, 264, 310], [1e7, 293, 354], [1e5, 360, 455],
                       [1e4, 455, 605]])
-    cutoffs = np.logspace(4, 19, 61)
+    cutoffs = np.concatenate([np.logspace(4, 7, 60, endpoint=False), np.logspace(7, 19, 49)])
     masses = np.array([compositeness_masses(c) for c in cutoffs])
     blue, amber = COLORS["steel_blue"], COLORS["amber"]
 
@@ -7494,13 +7494,14 @@ def fig_top_condensation_masses():
         "Minimal model: masses against the cutoff", "Tuning of the coupling"))
     for col, color, name in ((1, blue, "m<sub>H</sub>"), (0, amber, "m<sub>t</sub>")):
         fig.add_trace(go.Scatter(x=cutoffs, y=masses[:, col], mode="lines",
-                                 line=dict(color=color, width=2.5), name=name,
+                                 line=dict(color=color, width=2.5, simplify=False), name=name,
                                  showlegend=False), row=1, col=1)
         fig.add_trace(go.Scatter(x=table[:, 0], y=table[:, col + 1], mode="markers",
                                  marker=dict(color=color, size=8, line=dict(color="white", width=1)),
                                  name=name + " (Table I)", showlegend=False), row=1, col=1)
     fig.add_annotation(x=5.2, y=505, text="m<sub>H</sub>", showarrow=False, row=1, col=1)
     fig.add_annotation(x=5.0, y=290, text="m<sub>t</sub>", showarrow=False, row=1, col=1)
+    fig.add_annotation(x=10.5, y=560, text="points: published table", showarrow=False, row=1, col=1)
     for value, color, label in ((m_h, blue, "m<sub>H</sub> measured"),
                                 (m_t, amber, "m<sub>t</sub> measured")):
         fig.add_hline(y=value, line=dict(color=color, width=1.5, dash="dash"),
