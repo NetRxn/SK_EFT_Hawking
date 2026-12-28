@@ -220,6 +220,16 @@ class TestLinearizedEFE:
         G = linearized_einstein_de_donder_array(2.5, zero)
         assert np.allclose(G, np.zeros((4, 4)))
 
+    def test_linearized_einstein_sign_static_mass_attracts(self):
+        # Lean: StaticSource.solvesStatic_iff, h_munu = (8 pi G rho / k^2) delta_munu.
+        # A positive mass has h_00 > 0, i.e. a negative Newtonian potential.
+        k_sq, g_rho = 1.7, 0.3
+        h = (8 * np.pi * g_rho / k_sq) * np.eye(4)
+        G = linearized_einstein_de_donder_array(k_sq, trace_reversed_perturbation_array(h))
+        source = np.zeros((4, 4))
+        source[0, 0] = 8 * np.pi * g_rho
+        assert np.allclose(G, source, atol=1e-12)
+
     def test_linearized_einstein_linear(self):
         # Lean: linEinstein_linear — linearity in h̄
         h1 = np.diag([0.1, 0.2, 0.3, 0.4])

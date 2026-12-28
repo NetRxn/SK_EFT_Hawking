@@ -635,25 +635,7 @@ the stronger condition with $\ln4$ in place of $\ln2$. In that range it implies 
 \centering
 \caption{Modules used in this paper, below \texttt{lean/SKEFTHawking/}.}
 \label{tab:modules}
-\begin{tabular}{@{}p{0.40\textwidth}p{0.55\textwidth}@{}}
-\toprule
-Module & Content \\
-\midrule
-\thm{Detection.TwoStepReadout} & Decay before detection; pulse decision floor; combined theorem; closed form of
-the resolution limit \\
-\thm{Detection.ColoredMatchedFilter} & Matched filter and error floor for frequency-dependent noise; sensor spectrum \\
-\thm{Detection.NoiseCovariance} & Covariance condition for adding variances \\
-\thm{Detection.GaussianThreshold} & Gaussian tail, threshold errors, tail bounds \\
-\thm{Detection.MatchedFilter}, \thm{Detection.FilterFloors}, \thm{Detection.NEPAlgebra} & White noise in the time domain \\
-\thm{Electrothermal.ETFModel}, \thm{Electrothermal.ETFResponsivity} & Sensor model, stability, responsivity \\
-\thm{Electrothermal.InductiveStability} & Stability with inductance \\
-\thm{Electrothermal.EnergyResolution}, \thm{Electrothermal.LoadResolution} & Circuit equations at finite frequency;
-resolution limits; combined floor with load noise and its attainment \\
-\thm{Electrothermal.BolometricFloors}, \thm{Electrothermal.GeneralLinkFloors} & White-noise floors with link, sensor and
-load noise \\
-\thm{Detection.PoissonDiscrimination}, \thm{Detection.PoissonFalseAlarm} & Photon counting \\
-\bottomrule
-\end{tabular}
+\input{tables/modules.tex}
 \end{table}
 
 The source is public at \url{https://github.com/NetRxn/SK_EFT_Hawking}. The command

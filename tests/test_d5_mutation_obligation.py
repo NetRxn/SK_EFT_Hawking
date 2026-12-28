@@ -750,7 +750,8 @@ MUTATION_VERIFIED: dict[str, tuple[str, str]] = {
         "that the decider must not be the generator. Legs: green at the frozen ratchet; "
         "both thresholds reported and only the indefensible one gates; ceiling 0 fails, "
         "so the gate is not inert; the ceiling equals the live measurement, so there is "
-        "no slack to absorb a regression",
+        "no slack to absorb a regression; code listings do not count, and prose that runs "
+        "across one does",
     ),
     "bundle_figure_adequacy": (
         "test_d5_bundles_readiness.py",

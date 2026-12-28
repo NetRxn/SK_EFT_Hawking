@@ -211,7 +211,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 |---|---:|
 | `constants.ARISTOTLE_THEOREMS` | 322 |
 | `constants.AXIOM_METADATA` | 10 |
-| `constants.HYPOTHESIS_REGISTRY` | 48 |
+| `constants.HYPOTHESIS_REGISTRY` | 46 |
 | `constants.PLACEHOLDER_THEOREMS` | 38 |
 | `constants.KERNEL_NOGO_REGISTRY` | 66 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
@@ -236,7 +236,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `D9` | 1 | 41 | Kernel-Verified Quantum-Network and Device-Characterization  |
 | `D10` | 1 | 49 | Kernel-Verified Foundations of Computational Quantum Chemist |
 | `D11` | 1 | 88 | Kernel-Verified Topological Band Theory & Metamaterial Subst |
-| `D12` | 1 | 12 | Kernel-Verified Detector & Readout Metrology — From Photon S |
+| `D12` | 1 | 19 | Error Floors of Calorimetric Qubit Readout, Formalized in Le |
 | `L1` | 2 | 14 | GW170817 / vestigial-graviton |
 | `L2` | 2 | 8 | Three generations from modular invariance |
 | `L3` | 2 | 13 | BCH four laws by regime |

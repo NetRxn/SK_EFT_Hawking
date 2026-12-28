@@ -15,6 +15,7 @@ newline; `\\unskip` at the call site guards against the same space.
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from collections.abc import Callable
 
 from scripts.paper_tables import Col
@@ -224,7 +225,46 @@ for _name in OPTICAL_TES_DEVICES:
             'value': lambda n=_name, b=_beta: _ratio(n, b),
         }
 
+_MODULES = [
+    (('Detection.TwoStepReadout',),
+     'Decay before detection; pulse decision floor; combined theorem; closed form of the resolution limit'),
+    (('Detection.ColoredMatchedFilter',),
+     'Matched filter and error floor for frequency-dependent noise; sensor spectrum'),
+    (('Detection.NoiseCovariance',), 'Covariance condition for adding variances'),
+    (('Detection.GaussianThreshold',), 'Gaussian tail, threshold errors, tail bounds'),
+    (('Detection.MatchedFilter', 'Detection.FilterFloors'),
+     'White noise in the time domain'),
+    (('Electrothermal.ETFModel', 'Electrothermal.ETFResponsivity'),
+     'Sensor model, stability, responsivity'),
+    (('Electrothermal.InductiveStability',), 'Stability with inductance'),
+    (('Electrothermal.EnergyResolution', 'Electrothermal.LoadResolution'),
+     'Circuit equations at finite frequency; resolution limits; combined floor with load noise and its attainment'),
+    (('Electrothermal.BolometricFloors', 'Electrothermal.GeneralLinkFloors'),
+     'White-noise floors with link, sensor and load noise'),
+    (('Detection.PoissonDiscrimination', 'Detection.PoissonFalseAlarm'), 'Photon counting'),
+]
+
+
+def _module_rows() -> list[dict[str, str]]:
+    """The modules the paper names. A renamed or removed module is an error."""
+    root = Path(__file__).resolve().parents[2] / 'lean' / 'SKEFTHawking'
+    for names, _ in _MODULES:
+        for name in names:
+            if not (root / (name.replace('.', '/') + '.lean')).is_file():
+                raise FileNotFoundError(f'no Lean module {name}')
+    return [{'module': ', '.join(rf'\thm{{{n}}}' for n in names), 'content': text}
+            for names, text in _MODULES]
+
+
 TABLES = {
+    'modules': {
+        'description': 'D12: Lean modules used in the paper',
+        'columns': [
+            Col('module', 'Module', align=r'p{0.42\textwidth}'),
+            Col('content', 'Content', align=r'p{0.50\textwidth}'),
+        ],
+        'rows': _module_rows,
+    },
     'decay_and_noise': {
         'description': 'D12: average error with decay before detection, against the larger single term',
         'columns': [

@@ -85,6 +85,21 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-deregister-2026-12-28T14:27:34Z",
       "notes": "The revised text no longer uses shot-noise statements."
+    },
+    {
+      "date": "2026-12-28T17:13:30Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "Detection.NEPAlgebra"
+      ],
+      "deregistration_rationale": "The revised text no longer uses the noise-equivalent-power algebra.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-28T17:13:30Z",
+      "notes": "The revised text no longer uses the noise-equivalent-power algebra."
     }
   ]
 }

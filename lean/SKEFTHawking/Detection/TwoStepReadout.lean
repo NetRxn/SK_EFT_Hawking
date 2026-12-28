@@ -19,7 +19,7 @@ probability over the integration time.
   spectrum is bounded by `E`, errs with probability at least `Q(E / (2 σ_E))`, where
   `σ_E² = τ √(B (A + B))` is the energy-resolution limit. `norm_fourier_le_energy` gives the bound on the
   spectrum for every non-negative pulse of energy `E`. `deposit_decision_floor_attained` shows that an
-  instantaneous deposit reaches the floor.
+  instantaneous deposit reaches the floor with a non-causal filter.
 * `decayed_pulse_decision_floor`: decay and detector noise combined.
 * `ETFModel.resolution_closed_form`: for a resistive thermal sensor the variance is
   `σ_E² = 4 k_B T² C √(x (γ + x))`, with `x = 1 / (α ℒ)` and `α = alphaTCR`.
@@ -88,7 +88,7 @@ theorem max_le_decayed_error {p b : ℝ} (hp0 : 0 ≤ p) (hb0 : 0 ≤ b) (hb : b
     max (p / 2) b ≤ p / 2 + (1 - p) * b :=
   max_le (by nlinarith) (by nlinarith)
 
-/-- It is strictly larger when both mechanisms act. -/
+/-- It is strictly larger when both mechanisms act and neither is at its extreme. -/
 theorem max_lt_decayed_error {p b : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hb0 : 0 < b) (hb : b < 1 / 2) :
     max (p / 2) b < p / 2 + (1 - p) * b :=
   max_lt (by nlinarith) (by nlinarith)
@@ -115,20 +115,21 @@ theorem avgError_ge_gaussianQ_of_le {μ₀ μ₁ σ t z : ℝ} (hσ : 0 < σ) (h
 /-- The spectrum of a non-negative pulse is bounded by its energy. -/
 theorem norm_fourier_le_energy {w : ℝ → ℝ} (hw : ∀ t, 0 ≤ w t) (f : ℝ) :
     ‖FourierTransform.fourier (fun t => (w t : ℂ)) f‖ ≤ ∫ t, w t := by
-  refine (VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _).trans (le_of_eq ?_)
-  exact integral_congr_ae (Filter.Eventually.of_forall fun t => by
-    simp [abs_of_nonneg (hw t)])
+  simpa [abs_of_nonneg (hw _)] using Real.norm_fourier_le_integral_norm (fun t => (w t : ℂ)) f
 
-/-- **Deciding whether a pulse arrived.** Its spectrum `P` is bounded by `E`. The noise density is at least
-that of the thermal link and the sensor's Johnson noise. -/
+/-- **Deciding whether a pulse arrived.** The pulse spectrum `P` is bounded by `E`, and the noise density is
+at least that of the thermal link and the sensor's Johnson noise. For Gaussian output noise of variance
+`σ²`, every linear filter followed by a threshold then has average error at least `Q(E / (2 σ_E))`, with
+`σ_E² = τ √(B (A + B))`. -/
 theorem pulse_decision_floor {A B τ E : ℝ} {S : ℝ → ℝ} {H P : ℝ → ℂ} {μ₀ σ t : ℝ}
-    (hA : 0 ≤ A) (hB : 0 < B) (hτ : 0 < τ) (hE : 0 ≤ E) (hSm : Measurable S) (hPm : Measurable P)
+    (hA : 0 ≤ A) (hB : 0 < B) (hτ : 0 < τ) (hSm : Measurable S) (hPm : Measurable P)
     (hPE : ∀ f, 0 < f → ‖P f‖ ≤ E)
     (hS : ∀ f, 0 < f → thermalSensorPSD A B τ f ≤ S f)
     (hH : IntegrableOn (fun f => ‖H f‖ ^ 2 * S f) (Ioi 0))
     (hσ : 0 < σ) (hσV : σ = √(coloredVariance S H)) :
     gaussianQ (E / (2 * √(τ * √(B * (A + B))))) ≤
       avgAssignmentError (thrErr0 μ₀ σ t) (thrErr1 (μ₀ + coloredSignal H P) σ t) := by
+  have hE : 0 ≤ E := (norm_nonneg _).trans (hPE 1 one_pos)
   have hSpos : ∀ f, 0 < f → 0 < S f := fun f hf => (thermalSensorPSD_pos hA hB f).trans_le (hS f hf)
   have hT : IntegrableOn (fun f => E ^ 2 * (1 / thermalSensorPSD A B τ f)) (Ioi 0) :=
     (integrableOn_inv_thermalSensorPSD hA hB hτ).const_mul _
@@ -165,7 +166,7 @@ theorem pulse_decision_floor {A B τ E : ℝ} {S : ℝ → ℝ} {H P : ℝ → �
   calc _ ≤ _ := h3
     _ = _ := by field_simp
 
-/-- **The floor is attained** by an instantaneous deposit of energy `E`. -/
+/-- **The floor is attained** for an instantaneous deposit of energy `E`, by a non-causal filter. -/
 theorem deposit_decision_floor_attained {A B τ E μ₀ : ℝ} (hA : 0 ≤ A) (hB : 0 < B) (hτ : 0 < τ) (hE : 0 ≤ E) :
     ∃ (H : ℝ → ℂ) (σ t : ℝ),
       IntegrableOn (fun f => ‖H f‖ ^ 2 * thermalSensorPSD A B τ f) (Ioi 0) ∧ 0 < σ ∧
@@ -203,7 +204,7 @@ theorem decayedLaw_floor {μ₀ μ₁ σ t p z : ℝ} {v : NNReal} (hσ : 0 < σ
 
 /-- **Decay and detector noise together**, for a pulse whose spectrum is bounded by `E`. -/
 theorem decayed_pulse_decision_floor {A B τ E p : ℝ} {S : ℝ → ℝ} {H P : ℝ → ℂ} {μ₀ σ t : ℝ} {v : NNReal}
-    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hA : 0 ≤ A) (hB : 0 < B) (hτ : 0 < τ) (hE : 0 ≤ E) (hSm : Measurable S)
+    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hA : 0 ≤ A) (hB : 0 < B) (hτ : 0 < τ) (hSm : Measurable S)
     (hPm : Measurable P) (hPE : ∀ f, 0 < f → ‖P f‖ ≤ E)
     (hS : ∀ f, 0 < f → thermalSensorPSD A B τ f ≤ S f)
     (hH : IntegrableOn (fun f => ‖H f‖ ^ 2 * S f) (Ioi 0))
@@ -211,7 +212,7 @@ theorem decayed_pulse_decision_floor {A B τ E p : ℝ} {S : ℝ → ℝ} {H P :
     p / 2 + (1 - p) * gaussianQ (E / (2 * √(τ * √(B * (A + B))))) ≤
       avgAssignmentError ((gaussianReal μ₀ v).real (Ioi t))
         ((decayedLaw p (gaussianReal μ₀ v) (gaussianReal (μ₀ + coloredSignal H P) v)).real (Ioi t)ᶜ) :=
-  decayedLaw_floor hσ hv hp0 hp1 (pulse_decision_floor hA hB hτ hE hSm hPm hPE hS hH hσ hσV)
+  decayedLaw_floor hσ hv hp0 hp1 (pulse_decision_floor hA hB hτ hSm hPm hPE hS hH hσ hσV)
 
 end SKEFTHawking.Detection
 

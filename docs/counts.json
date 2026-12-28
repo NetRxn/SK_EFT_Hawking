@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-28T07:58:20.360886",
+  "generated": "2026-12-28T11:08:31.950117",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59455,
-    "theorems_total": 33375,
-    "theorems_substantive": 33349,
+    "total_declarations": 59492,
+    "theorems_total": 33409,
+    "theorems_substantive": 33383,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33282,
+    "theorems_kernel_substantive": 33316,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2631,
+    "modules": 2634,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -322,6 +322,7 @@
       "SKEFTHawking.EichlerTransvection",
       "SKEFTHawking.EinsteinCartanExtension",
       "SKEFTHawking.EinsteinTensor",
+      "SKEFTHawking.ElectronDensity",
       "SKEFTHawking.Electrothermal.BolometricFloors",
       "SKEFTHawking.Electrothermal.ETFModel",
       "SKEFTHawking.Electrothermal.ETFResponsivity",
@@ -346,6 +347,7 @@
       "SKEFTHawking.ExactSolutions",
       "SKEFTHawking.ExceptionalPoint",
       "SKEFTHawking.ExtBordismBridge",
+      "SKEFTHawking.ExternalPotentialEnergy",
       "SKEFTHawking.ExtractDeps",
       "SKEFTHawking.FGDualityNoGo",
       "SKEFTHawking.FKGappedInterface",
@@ -1199,6 +1201,7 @@
       "SKEFTHawking.LatticeWeightSign",
       "SKEFTHawking.LeptonNumberPairing",
       "SKEFTHawking.LeviCivita",
+      "SKEFTHawking.LevyLiebElectrons",
       "SKEFTHawking.LevyLiebFunctional",
       "SKEFTHawking.LightQuarkHierarchyFallthrough",
       "SKEFTHawking.LindbladCPSemigroup",
@@ -2649,9 +2652,9 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17698,
-    "structures": 606,
-    "instances": 1102,
+    "definitions": 17692,
+    "structures": 604,
+    "instances": 1104,
     "inductives": 136,
     "native_decide_decl_closure": 420,
     "native_decide_clusters": {
@@ -2663,11 +2666,11 @@
   },
   "python": {
     "python_modules": 143,
-    "test_files": 238,
-    "pytest_cases": 8656,
+    "test_files": 240,
+    "pytest_cases": 8679,
     "notebooks": 91,
     "papers": 42,
-    "figures": 169
+    "figures": 170
   },
   "aristotle": {
     "aristotle_proved": 312,

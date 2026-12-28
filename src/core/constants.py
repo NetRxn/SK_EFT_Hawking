@@ -1603,7 +1603,8 @@ BIBITEM_TITLE_DRIFT_CEILING = 6
 #: pushes the count over this ceiling, turning the check red. **Lower this as entries are
 #: established; back-filling `citation_class` onto the residue to lower it reproduces the very
 #: defect it records.**
-CITATION_UNDECLARED_CLASS_CEILING = 74
+#: 2026-12-28: 74 -> 72, the live count on main.
+CITATION_UNDECLARED_CLASS_CEILING = 72
 
 # ═══════════════════════════════════════════════════════════════════════
 # Axiom metadata — historical record (all axioms now removed)
@@ -2814,6 +2815,27 @@ EXISTENTIAL_WITNESS_REGISTRY: dict[str, dict[str, str]] = {
     },
 
     # ── anchored: a trivial witness does NOT satisfy these ──
+    'resolution_variance_attained': {
+        'status': 'anchored',
+        'witness': 'H(f) = 2 r / thermalSensorPSD A B τ f, cast to ℂ, with '
+                   'r = τ √(B (A + B)) > 0. The unit-signal and exact-variance '
+                   'conditions rule out the zero filter.',
+        'claims': 'the colored-noise energy-resolution variance bound is attained',
+        'proves': 'the explicit non-causal filter is measurable, has integrable '
+                  'weighted power and unit unbiased signal, and attains variance r. '
+                  'Causal-filter convergence with readout delay is not proved.',
+    },
+    'resolution_with_load_attained': {
+        'status': 'anchored',
+        'witness': 'the filter of resolution_variance_attained for the sensor spectrum '
+                   'with A = 0, B = P and time constant τ r, where P = A + B + L c² and '
+                   'r = √((B + L)/P). The unit-signal and exact-variance conditions rule '
+                   'out the zero filter.',
+        'claims': 'the energy-resolution variance bound with load noise is attained',
+        'proves': 'the explicit non-causal filter is measurable, has integrable weighted '
+                  'power and unit signal, and has variance τ √((B + L)(A + B + L c²)). '
+                  'Convergence of causal filters is not proved.',
+    },
     'gap_nontrivial_exists': {
         'status': 'anchored',
         'witness': 'a fixed point Δ of `gapOperator G N_f Λ`, whose existence is the '
@@ -3106,7 +3128,9 @@ NUMERICAL_LITERAL_CEILING = 97  # inline unit-bearing values outside \input{tabl
 #: The shared census input contributed the same non-rendered definitions to 16 bundles.
 #: 2026-12-27: 7 -> 6. The rewrite of the diamond-distance text in D9 removed one.
 #: 2026-12-27: 6 -> 4, the live count after the drafts merged that day.
-SENTENCE_OVER_100_CEILING = 4
+#: 2026-12-28: 4 -> 3. Code listings are no longer counted as prose. The one removed
+#: was a Lean statement in I3.
+SENTENCE_OVER_100_CEILING = 3
 
 #: Advisory companion: sentences over 60 words. Reported, not gated — 60 words is
 #: long but defensible in a methods paragraph, and gating it would fire on correct
@@ -4177,20 +4201,6 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'module': 'MajoranaRungDecoupling',
         'source': 'WAVE2-OPEN-5b (k=2, generic dim-6) EFT decoupling.', 'risk': 'Tracked EFT-decoupling bound.',
         'circularity_note': 'None.', 'prose': 'Dim-6 decoupling bound between the two ν_R embeddings.',
-    },
-    'H_BilocalPointlikeLimit': {
-        'statement': 'In the pointlike limit ϕ(0)→ϕ(∞) (dilution→1) the bilocal field reduces to the pointlike SM Higgs doublet; the non-trivial content is bilocalDilution b = 1.',
-        'status': 'active', 'tier': 'local', 'eliminability': 'hard',
-        'module': 'BHLGaugeEmbedding',
-        'source': 'BHL minimal embedding (bilocal → pointlike).', 'risk': 'Non-trivial quantitative claim (any spread bilocal field has dilution<1).',
-        'circularity_note': 'None.', 'prose': 'Pointlike-limit reduction of the bilocal BHL field to the SM Higgs doublet.',
-    },
-    'H_HSCovariantBosonisation': {
-        'statement': 'Hubbard–Stratonovich bosonisation of the BHL 4-fermion operator yields an auxiliary field gauge-covariant under SU(2)_L×U(1)_Y with hypercharge +1/2.',
-        'status': 'active', 'tier': 'local', 'eliminability': 'hard',
-        'module': 'BHLGaugeEmbedding',
-        'source': 'BHL gauge embedding; HS bosonisation.', 'risk': 'Non-trivial (hypercharge could be 0 or +1).',
-        'circularity_note': 'None.', 'prose': 'Gauge-covariance + hypercharge of the HS auxiliary field in the BHL embedding.',
     },
     'IsCurveTheoreticPenroseHypothesis': {
         'statement': 'The 4-conjunct hypothesis bundle (initial_expansion, focal_config, …) for the curve-theoretic Penrose wave-completion composition theorem.',

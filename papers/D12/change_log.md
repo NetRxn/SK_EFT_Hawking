@@ -98,3 +98,10 @@ _Initial bookkeeping created 2026-07-30T21:42:57Z by `scripts/bundle_source_mani
 - Stage-13 redo required: no (no content changed — this records a dependency the
   draft already does not have)
 - Rationale: The revised text no longer uses shot-noise statements.
+
+## 2026-12-28 — Deregister-lean-modules
+
+- Modules deregistered: `Detection.NEPAlgebra`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The revised text no longer uses the noise-equivalent-power algebra.

@@ -146,6 +146,41 @@ def test_extractor_pr_275_requires_output_parity_and_cache_tests():
     assert not any(a.startswith("tests/e2e") or a in {"notebook_exec", "paper_latex_compiles"} for a in args)
 
 
+@pytest.mark.parametrize("source,before,after", [
+    ("src/core/formulas.py", 'def result():\n    """Result"""\n',
+     'def result():\n    """Result. Lean: resolution_variance_attained"""\n'),
+    ("src/core/constants.py", 'ARISTOTLE_THEOREMS = {}\n',
+     'ARISTOTLE_THEOREMS = {"resolution_variance_attained": {}}\n'),
+    ("src/core/constants.py", 'EXISTENTIAL_WITNESS_REGISTRY = {}\n',
+     'EXISTENTIAL_WITNESS_REGISTRY = {"resolution_variance_attained": {}}\n'),
+])
+def test_sold_existential_inputs_select_measured_witness_gate(repo, capsys, source, before, after):
+    path = repo / source
+    path.parent.mkdir(parents=True)
+    path.write_text(before)
+    git(repo, "add", source)
+    git(repo, "commit", "-qm", "existing result inputs")
+    path.write_text(after)
+    git(repo, "add", source)
+    git(repo, "commit", "-qm", "sell or disclose result")
+    assert verify_scope.main(["--merge-gate", "--since", "HEAD^", "--plan"]) == 0
+    out = capsys.readouterr().out
+    selected = [line for line in out.splitlines() if "--check existential_witness_disclosure" in line]
+    assert len(selected) == 1
+    assert "--require-measured" in selected[0] and "--iteration" in selected[0]
+    assert "scripts/slotctl.py build" not in out
+
+
+def test_existing_witness_route_deduplicates_mixed_lean_formula_inputs():
+    args = merge_commands("src/core/formulas.py", "lean/SKEFTHawking/Basic.lean")
+    assert args.count("existential_witness_disclosure") == 1
+
+
+def test_unrelated_operator_guide_does_not_select_sole_witness_gate():
+    args = merge_commands("docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md")
+    assert "existential_witness_disclosure" not in args
+
+
 def test_generated_metadata_uses_derivation_without_browser_or_paper_compile():
     args = merge_commands("docs/counts.tex", "docs/counts.json", "docs/ATLAS_HEATMAP.md")
     assert {"--counts", "--atlas"} <= set(args)
