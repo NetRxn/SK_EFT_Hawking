@@ -27,11 +27,6 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.sixteen_convergence_full",
-      "claims": "ABSTRACT + §2.4 — the four independent occurrences of 16 enumerated. ⚠️ The draft states its own scope from the Lean docstring: it INDEXES the four occurrences WITHOUT asserting a common-origin theorem",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.e8_det_one",
       "claims": "§2.4 — det(CartanMatrix.E8) = 1. ⚠️ NOT ON THE KERNEL CHAIN AND NOT KERNEL-PURE: proved by `native_decide` (Lean.ofReduceBool in its axiom set) against Mathlib's `CartanMatrix.E8`, whereas `eight_dvd_latticeSig` runs over the literal matrix `E8lit`. There is NO in-tree theorem `E8lit = CartanMatrix.E8`, so this declaration is sound but NOT on the path to the signature result; it is retained as an independent evaluation, not as a step",
       "declared": "2026-08-07"
@@ -157,8 +152,8 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.sixteen_convergence_unconditional",
-      "claims": "§2.4 — the four-16 enumeration rerun with the 16 | sigma conjunct an interface theorem rather than a bare assumed input",
+      "name": "SKEFTHawking.sixteen_enumeration_given_two_dvd",
+      "claims": "Sec. on the four sixteens: an index of four separate facts (Weyl count, 16 = 0 in Z/16, 16 | sigma for even unimodular forms with 2 | sigma/8, period of the Kitaev central charge); it asserts no common origin",
       "declared": "2026-08-07"
     },
     {
