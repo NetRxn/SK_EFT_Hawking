@@ -2,7 +2,7 @@
 
 ## Technical and Real-World Implications
 
-**Status:** the molecular Hamiltonian, transport and open-system results are proved. The density-functional layer is a set of conditional statements that are not yet connected to a real electronic system.
+**Status:** the molecular Hamiltonian, transport and open-system results are proved. In the density-functional layer, the constrained search is proved for real electron states, and the Hohenberg–Kohn statements are still conditional.
 **First written:** 2026-07-11. **Checked against the library and the D10 draft:** 2026-12-28
 **Classification:** Research overview, for technical and non-technical readers
 **Paper draft:** [D10](../../papers/D10/paper_draft.tex), which holds the full statements, sources and comparison with other formal work. It has not been submitted.
@@ -11,12 +11,12 @@
 
 ## Executive Summary
 
-These phases carry the project's method, Lean 4 proofs checked down to the logical kernel, into quantum chemistry and open quantum systems. The physics is standard. There are three proved parts and one unfinished one:
+These phases carry the project's method, Lean 4 proofs checked down to the logical kernel, into quantum chemistry and open quantum systems. The physics is standard. There are three proved parts and one that is partly done:
 
 1. **Molecules (6BB).** The Coulomb Hamiltonian of any number of electrons around fixed nuclei is essentially self-adjoint, with and without electron spin and exchange symmetry. That is the condition for its energies and time evolution to be well defined. Its lowest energy obeys an explicit bound.
 2. **Transport (6BA).** Green's functions, transmission and conductance for a finite device, with a checked upper bound on the conductance of a given number of channels.
 3. **Open systems (6BC).** The Lindblad equation for a system in contact with an environment, with proof that its evolution never makes two states easier to tell apart.
-4. **Density-functional theory (6BB), unfinished.** The Hohenberg–Kohn and Levy–Lieb statements are proved from assumed inequalities. On `main` today, nothing shows that a real electronic system satisfies them.
+4. **Density-functional theory (6BB), partly done.** For electrons with spin, the bottom of the energy spectrum is proved to be the infimum of a search over their densities, the Levy–Lieb principle. The Hohenberg–Kohn statements are proved from assumed inequalities, and nothing here shows that a real electronic system satisfies them.
 
 The fourth point is worth as much attention as the first three. All four parts pass the same mechanical checks. Only three of them say something about a definite object, and no automatic check in the project reports the difference.
 
@@ -40,8 +40,10 @@ The first version carried three assumptions about the kinetic and Coulomb terms.
 - `hohenberg_kohn_uniqueness` and `hohenberg_kohn_density_injective`: two potentials whose ground states satisfy strict energy inequalities against each other can't share a density.
 - `hohenberg_kohn_variational`: the energy functional is smallest at the ground-state density, and only there.
 - `levyLieb_functional` and `levyLieb_eq_HK_on_vrep`: the constrained-search functional and its value at a minimizing state.
+- `electronLevyLiebData`: the constrained search built from antisymmetric states of electrons with spin, with no unproved hypothesis.
+- `groundStateEnergy_eq_iInf_levyLieb`: for any fixed nuclei, E₀ is the infimum, over the densities of those states, of the functional plus the attraction to the nuclei.
 
-In each case the decisive inequalities are assumptions of the theorem, not consequences of the molecular Hamiltonian above. Building the constrained-search structure from real electron states is the subject of [#596](https://github.com/NetRxn/SK_EFT_Hawking/issues/596).
+In the Hohenberg–Kohn theorems the decisive inequalities are assumptions, not consequences of the molecular Hamiltonian above. The constrained search covers states in the Sobolev space H². The usual functional searches the larger space H¹, and no comparison of the two is proved here. No minimizing state is shown to exist. `lean_dft` has the constrained search without spin, including H¹ and minimizers.
 
 ### Phase 6BA: transport
 
@@ -70,7 +72,8 @@ The conductance formula itself is a definition here, not a derived result.
 | 6BB | Molecular Hamiltonian essentially self-adjoint, with and without spin and antisymmetry | Proved, no unproved hypothesis |
 | 6BB | Domain H² and explicit lower energy bound | Proved |
 | 6BB | A ground state exists | Not proved here |
-| 6BB | Hohenberg–Kohn and Levy–Lieb statements | Proved from assumed inequalities; no real system shown to satisfy them |
+| 6BB | Levy–Lieb constrained search for electrons with spin | Proved over H² states, no unproved hypothesis |
+| 6BB | Hohenberg–Kohn statements | Proved from assumed inequalities; no real system shown to satisfy them |
 | 6BA | Spectral sum rule, positivity, conductance bound | Proved for finite devices |
 | 6BA | Spectral relation for general leads | Open |
 | 6BC | Lindblad semigroup, complete positivity, shrinking trace distance | Proved for finite dimensions |
@@ -83,7 +86,7 @@ The theorems named here use only Lean's three standard axioms.
 
 **For computational chemists.** Non-relativistic electronic-structure methods with fixed nuclei take for granted that this Hamiltonian is a well-defined self-adjoint operator. That is now a checked theorem, with spin and exchange symmetry. Whether a ground state exists is a separate question, not proved here. The energy bound is a proof of principle, not a useful estimate.
 
-**For the density-functional community.** The formal statements are in place, and so is an honest account of what they lack: a state that attains the lowest energy, the strict inequalities, and a density attached to each state.
+**For the density-functional community.** The constrained search now holds for real electron states with spin. The Hohenberg–Kohn statements still lack two things: a state that attains the lowest energy, and the strict inequalities.
 
 **For open-quantum-systems researchers.** The decoherence guarantees hold for any Hamiltonian and any finite set of jump operators in finite dimensions. Which bath a given jump operator describes is still a matter for the physics literature.
 
@@ -93,6 +96,6 @@ The theorems named here use only Lean's three standard axioms.
 
 ## What Comes Next
 
-- Construct the density-functional structures from real electron states.
+- Construct the Hohenberg–Kohn structures from real electron states, and extend the constrained search from H² to H¹.
 - Prove the spectral relation for general leads.
 - Phase 6BD, fermion-to-qubit mappings and Trotter error bounds, has not started. A Rocq development, QBlue ([arXiv:2509.18583](https://arxiv.org/abs/2509.18583)), already covers part of that ground.
