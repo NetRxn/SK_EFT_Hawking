@@ -229,6 +229,59 @@ def test_no_active_sorry():
                 )
 
 
+SEARCH_TACTIC = re.compile(
+    r"(?<![\w.])(?:(?:exact|apply|rw|have|observe|simp|simpa|simp_all|dsimp|aesop|grind|decide)\?"
+    r"|show_term\b)(?![\w?!])"
+)
+_COMMENT_OR_STRING = re.compile(r'/-|-/|--[^\n]*|"(?:\\.|[^"\\])*"')
+
+
+def _search_tactics(source: str) -> list[tuple[int, str]]:
+    """`(line, tactic)` for each search tactic outside comments and strings."""
+    code, depth, end = [], 0, 0
+    for token in _COMMENT_OR_STRING.finditer(source):
+        kept = source[end:token.start()]
+        code.append(kept if depth == 0 else "\n" * kept.count("\n"))
+        code.append(" " + "\n" * token.group().count("\n"))
+        if token.group() == "/-":
+            depth += 1
+        elif token.group() == "-/":
+            depth = max(depth - 1, 0)
+        elif depth and "-/" in token.group():  # `-- text -/` closes the enclosing block
+            depth -= 1
+        end = token.end()
+    code.append(source[end:] if depth == 0 else "")
+    text = "".join(code)
+    return [(text.count("\n", 0, m.start()) + 1, m.group()) for m in SEARCH_TACTIC.finditer(text)]
+
+
+def test_no_search_tactics_in_committed_proofs():
+    """`exact?` and its relatives close a goal by searching the library at every build.
+
+    The result is a real proof, so `sorry` and axiom checks pass, and the suggestion is
+    printed as information, so the build passes too. Commit the proof it prints instead.
+    """
+    files = [path for library in ("SKEFTHawking", "NavierStokes")
+             for path in sorted((LEAN_DIR / library).rglob("*.lean"))]
+    assert len(files) > 1500, "the scan has narrowed"
+    found = [f"{path.relative_to(LEAN_DIR)}:{line}: {tactic}"
+             for path in files for line, tactic in _search_tactics(path.read_text())]
+    assert not found, "replace each with the proof it prints:\n" + "\n".join(found)
+
+
+@pytest.mark.parametrize("source, expected", [
+    ("theorem a : True := by\n  exact?\n", [(2, "exact?")]),
+    ("theorem a : f ( by exact? ) := by simp? [b]", [(1, "exact?"), (1, "simp?")]),
+    ("/- exact? /- nested -/ exact? -/\nby apply?", [(2, "apply?")]),
+    ("-- exact?\nby rw? -- simp?", [(2, "rw?")]),
+    ("/-- doc `exact?`\n-- closes -/\nby exact?", [(3, "exact?")]),
+    ('def s := "exact? -- /-"\nby exact?', [(2, "exact?")]),
+    ("xs.find? p; l.get?; exact h; isExact? x; simp_arith", []),
+])
+def test_search_tactic_scan(source, expected):
+    assert _search_tactics(source) == expected
+
+
 def test_sorry_gap_registry():
     """Verify the Aristotle sorry-gap registry state.
 
