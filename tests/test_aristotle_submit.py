@@ -74,6 +74,20 @@ def test_prune_keeps_physlib_when_closure_imports_it():
     assert prune == {"repl"}
 
 
+def test_module_system_imports_enter_the_closure(tmp_path, monkeypatch):
+    # A missed `public import` would stage an incomplete closure and prune Physlib.
+    src = tmp_path / "SKEFTHawking"
+    src.mkdir()
+    (src / "Top.lean").write_text("module\n\npublic import SKEFTHawking.Mid\n")
+    (src / "Mid.lean").write_text(
+        "module\n\nimport all SKEFTHawking.Low\npublic import Physlib.Foo\n")
+    (src / "Low.lean").write_text("import Mathlib\n")
+    monkeypatch.setattr(A, "LEAN_DIR", tmp_path)
+    closure = A.transitive_import_closure(["SKEFTHawking.Top"])
+    assert closure == {"SKEFTHawking.Top", "SKEFTHawking.Mid", "SKEFTHawking.Low"}
+    assert A._closure_import_roots(closure) == {"SKEFTHawking", "Physlib", "Mathlib"}
+
+
 def test_mathlib_is_never_pruned():
     # Even an (unrealistic) closure importing nothing keeps mathlib.
     prune = A._prunable_require_names(_LAKEFILE, set())

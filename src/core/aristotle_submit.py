@@ -87,7 +87,10 @@ _V428_MARKER = "Aristotle v4.28.0 sandbox"
 KERNEL_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 _SORRY_TOKENS = ("sorryAx", "sorry")
 _NATIVE_DECIDE_RE = re.compile(r"\._native\.native_decide")
-_IMPORT_RE = re.compile(r"^\s*import\s+(SKEFTHawking(?:\.[A-Za-z0-9_']+)+)")
+# Plain imports and the module-system forms (`public import`, `meta import`, `import all`).
+_IMPORT_PREFIX = r"^\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?"
+_IMPORT_RE = re.compile(_IMPORT_PREFIX + r"(SKEFTHawking(?:\.[A-Za-z0-9_']+)+)")
+_IMPORT_ROOT_RE = re.compile(_IMPORT_PREFIX + r"([^\s.]+)")
 
 
 # --------------------------------------------------------------------------- #
@@ -274,11 +277,9 @@ def _closure_import_roots(modules: set[str]) -> set[str]:
         if p is None:
             continue
         for line in p.read_text().splitlines():
-            ls = line.strip()
-            if ls.startswith("import "):
-                first = ls[len("import "):].lstrip().split()[0].split(".")[0]
-                if first:
-                    roots.add(first)
+            match = _IMPORT_ROOT_RE.match(line)
+            if match:
+                roots.add(match.group(1))
     return roots
 
 

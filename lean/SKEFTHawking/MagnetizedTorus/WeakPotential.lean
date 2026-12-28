@@ -1,4 +1,6 @@
-import SKEFTHawking.MagnetizedTorus.MaxwellCurrent
+module
+
+public import SKEFTHawking.MagnetizedTorus.MaxwellCurrent
 
 /-!
 # Distributional reconstruction of the azimuthal potential away from the axis
@@ -8,7 +10,7 @@ times the recovered scalar L² class. Its weak gradient is √r times the vector
 class. The equalities are insensitive to the chosen representatives.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open MeasureTheory Set InnerProductSpace
 open scoped RealInnerProductSpace

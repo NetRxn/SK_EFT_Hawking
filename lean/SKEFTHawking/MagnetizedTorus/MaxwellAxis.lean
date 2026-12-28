@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Radial boundary identity for the static axisymmetric Maxwell energy
@@ -9,7 +11,7 @@ differentiable coefficient. Positivity matters for the original energy, not the 
 All integrals here are meridional radial slices at a fixed height `z`, with measure `dr`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open MeasureTheory Set Filter
 open scoped Topology

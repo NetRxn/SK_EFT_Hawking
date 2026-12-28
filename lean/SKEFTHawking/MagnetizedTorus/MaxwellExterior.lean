@@ -1,4 +1,6 @@
-import SKEFTHawking.MagnetizedTorus.MaxwellInverse
+module
+
+public import SKEFTHawking.MagnetizedTorus.MaxwellInverse
 
 /-!
 # Finite magnetic energy on the unbounded meridional half-plane
@@ -10,7 +12,7 @@ using the normalized gradient of the covariant potential. Compact support impose
 homogeneous condition at infinity in the energy-closure sense.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open MeasureTheory Set InnerProductSpace
 open scoped RealInnerProductSpace ENNReal
@@ -61,7 +63,7 @@ private theorem gradient_memLp (a : tests) : MemLp (gradient a) 2 μ := by
     fderiv_of_notMem_tsupport ℝ hp]
 
 /-- Linear map from test amplitudes to their gradient classes in ambient L². -/
-def testMap : tests →ₗ[ℝ] Lp Fiber 2 μ where
+@[no_expose] def testMap : tests →ₗ[ℝ] Lp Fiber 2 μ where
   toFun a := (gradient_memLp a).toLp _
   map_add' a b := by
     apply Lp.ext
@@ -178,7 +180,7 @@ private theorem ofTest_amplitude (u : Set.range ofTest) : ofTest (amplitude u) =
   u.property.choose_spec
 
 /-- Concrete realization of all the dense-core and bounded-form inputs to the inverse theorem. -/
-def core (k : Plane → ℝ) (hk : MemLp k ⊤ μ) :
+@[no_expose] def core (k : Plane → ℝ) (hk : MemLp k ⊤ μ) :
     MaxwellInverse.EnergyCore (form k hk) halfPlane (Function.curry k) where
   core := Set.range ofTest
   dense := dense_tests

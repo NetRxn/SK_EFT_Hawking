@@ -1,4 +1,6 @@
-import SKEFTHawking.MagnetizedTorus.MaxwellAxis
+module
+
+public import SKEFTHawking.MagnetizedTorus.MaxwellAxis
 
 /-!
 # The homogeneous static Maxwell kernel on an axis-touching rectangle
@@ -14,7 +16,7 @@ namespace SKEFTHawking.MagnetizedTorus.MaxwellKernel
 
 open MeasureTheory Set Filter
 
-noncomputable section
+@[expose] public noncomputable section
 
 abbrev Profile := MaxwellAxis.Field
 

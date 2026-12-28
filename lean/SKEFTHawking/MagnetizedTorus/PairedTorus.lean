@@ -1,4 +1,6 @@
-import SKEFTHawking.MagnetizedTorus.MaxwellCurrent
+module
+
+public import SKEFTHawking.MagnetizedTorus.MaxwellCurrent
 
 /-!
 # Ellipticity and the paired cutoff current on a regular static background
@@ -10,7 +12,7 @@ We set the particle rest mass and c to one.
 The reduced matter law is the linear energy cutoff in issue 264.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open MeasureTheory Set Filter
 open scoped Topology ENNReal
@@ -143,7 +145,7 @@ structure AngularLaw where
   measurable : Measurable value
   bounded : ∀ R : ℝ, ∃ M : ℝ, ∀ l, |l| ≤ R → |value l| ≤ M
 
-private def momentum (g : Background) (xt : Plane × ℝ) :=
+def momentum (g : Background) (xt : Plane × ℝ) :=
   circumference g xt.1 * xt.2 + g.shift xt.1
 
 private theorem momentum_cont (g : Background) : Continuous (momentum g) :=
@@ -282,7 +284,7 @@ def withMagneticPotential (g : Background) (q : ℝ) (a : Plane → ℝ) (ha : C
       shift := fun p ↦ q * p.1^2 * a p
       shift_cont := (continuous_const.mul (continuous_fst.pow 2)).mul ha }
 
-private def gate (l₀ l : ℝ) := max 0 (l - l₀)
+def gate (l₀ l : ℝ) := max 0 (l - l₀)
 
 /-- Fold the two biased angular streams into the per-species law. The half avoids
 duplicating the normalization when the reflected charge population is added. -/

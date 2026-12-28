@@ -1,4 +1,6 @@
-import SKEFTHawking.MagnetizedTorus.MaxwellCurrent
+module
+
+public import SKEFTHawking.MagnetizedTorus.MaxwellCurrent
 
 /-!
 # A whole-half-plane linear problem from a bounded numerical mesh
@@ -8,7 +10,7 @@ transmission problem for the frozen Maxwell equation. The archived finite-radius
 problem and a matched exterior Einstein–Maxwell metric have distinct boundary data.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open MeasureTheory Set Filter
 open scoped ENNReal
