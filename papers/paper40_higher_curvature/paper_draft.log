@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 03:13
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 08:07
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -457,13 +457,20 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 33.
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-Underfull \hbox (badness 10000) in paragraph at lines 64--72
+(./tables/beta_at_Nf_24.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 62--72
 []\OT1/cmr/m/n/10 The Sakharov--Adler induced-gravity pro-gramme
  []
 
 
-Underfull \hbox (badness 2653) in paragraph at lines 64--72
+Underfull \hbox (badness 2653) in paragraph at lines 62--72
 \OT1/cmr/m/n/10 Einstein--Hilbert ac-tion plus a cal-cu-la-ble tower of
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 62--72
+\OT1/cmtt/m/n/10 GNemerg[]two[]component[]iff[]alpha[]ADW[]unity\OT1/cmr/m/n/10
+ ) [[]].
  []
 
 
@@ -474,301 +481,143 @@ Overfull \hbox (5.1195pt too wide) detected at line 77
  []
 
 
-Underfull \hbox (badness 7522) in paragraph at lines 101--104
+Underfull \hbox (badness 7522) in paragraph at lines 100--103
 []\OT1/cmr/m/n/10 We for-mal-ize the two algebraically-independent
  []
 
 
-Underfull \hbox (badness 4940) in paragraph at lines 101--104
+Underfull \hbox (badness 4940) in paragraph at lines 100--103
 \OT1/cmr/m/n/10 cur-va-ture scalars be-yond $\OML/cmm/m/it/10 R[]$ \OT1/cmr/m/n
 /10 as Lean def-i-ni-tions
  []
 
 
-Overfull \hbox (47.8704pt too wide) in paragraph at lines 109--117
+Overfull \hbox (47.8704pt too wide) in paragraph at lines 108--116
 \OT1/cmr/m/n/10 The Lean the-o-rem \OT1/cmtt/m/n/10 weylSquared4D[]eq[]zero[]if
 f[]conformally[]flat
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 109--117
+Underfull \hbox (badness 10000) in paragraph at lines 108--116
 \OT1/cmr/m/n/10 en-codes the conformal-flatness bi-con-di-tional
  []
 
 
-Underfull \hbox (badness 3009) in paragraph at lines 109--117
+Underfull \hbox (badness 3009) in paragraph at lines 108--116
 \OT1/cmr/m/n/10 (\OML/cmm/m/it/10 R[]; R[]R[]; R[]R[]\OT1/cmr/m/n/10 ) = (144\O
 ML/cmm/m/it/10 H[];  \OT1/cmr/m/n/10 36\OML/cmm/m/it/10 H[];  \OT1/cmr/m/n/10 2
 4\OML/cmm/m/it/10 H[]\OT1/cmr/m/n/10 )$,
  []
 
 
-Overfull \hbox (70.1522pt too wide) in paragraph at lines 123--128
+Overfull \hbox (70.1522pt too wide) in paragraph at lines 122--127
 \OT1/cmr/m/n/10 formalized as \OT1/cmtt/m/n/10 gaussBonnet[]minus[]weyl[]eq[]R[
 ]minus[]Ricci[]combination
  []
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 129.
+(hyperref)                removing `math shift' on input line 128.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\alpha' on input line 129.
+(hyperref)                removing `\alpha' on input line 128.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\beta' on input line 129.
+(hyperref)                removing `\beta' on input line 128.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\gamma' on input line 129.
+(hyperref)                removing `\gamma' on input line 128.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 129.
-
-
-Overfull \hbox (4.51964pt too wide) detected at line 155
-[][][]\OML/cmm/m/it/10  \OT1/cmr/m/n/10 = \OMS/cmsy/m/n/10 ^^@[]\OML/cmm/m/it/
-10 ;  ^^L \OT1/cmr/m/n/10 = \OMS/cmsy/m/n/10 ^^@[]\OML/cmm/m/it/10 ;  ^^M \OT1/
-cmr/m/n/10 = +[]\OML/cmm/m/it/10 :
- []
-
-
-Underfull \hbox (badness 6445) in paragraph at lines 155--159
-\OT1/cmr/m/n/10 Three sign-definite Lean the-o-rems (\OT1/cmtt/m/n/10 a4[]alpha
-[]neg\OT1/cmr/m/n/10 ,
- []
+(hyperref)                removing `math shift' on input line 128.
 
 [1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-
-! LaTeX Error: Unicode character ℝ (U+211D)
-               not set up for use with LaTeX.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.180 \end{verbatim}
-                    
-You may provide a definition with
-\DeclareUnicodeCharacter 
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 181--190
-\OT1/cmr/m/n/10 the Wave 2 co-ef-fi-cients \OT1/cmtt/m/n/10 a4[]alpha\OT1/cmr/m
-/n/10 , \OT1/cmtt/m/n/10 a4[]beta\OT1/cmr/m/n/10 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 181--190
-\OT1/cmtt/m/n/10 a4[]gamma\OT1/cmr/m/n/10 , and the def-i-ni-tions \OT1/cmtt/m/
-n/10 weylSquared4D\OT1/cmr/m/n/10 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 181--190
-\OT1/cmtt/m/n/10 gaussBonnet4D\OT1/cmr/m/n/10 . This is drift-protection per th
-e
- []
-
-
-Underfull \hbox (badness 1377) in paragraph at lines 201--203
- []\OT1/cmr/m/n/10 LIGO/Virgo speed-of-graviton (GW170817 [[]]):
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 205--207
- []\OT1/cmr/m/n/10 Hulse--Taylor binary-pulsar pe-riod de-cay
- []
-
-<figures/fig_higher_curvature_obs_bounds.png, id=103, 2409.0pt x 1606.0pt>
+<figures/fig_higher_curvature_obs_bounds.png, id=97, 2810.5pt x 1164.35pt>
 File: figures/fig_higher_curvature_obs_bounds.png Graphic file (type png)
 <use figures/fig_higher_curvature_obs_bounds.png>
 Package pdftex.def Info: figures/fig_higher_curvature_obs_bounds.png  used on i
-nput line 219.
-(pdftex.def)             Requested size: 246.0pt x 163.99117pt.
+nput line 210.
+(pdftex.def)             Requested size: 246.0pt x 101.9088pt.
 
-Underfull \hbox (badness 1874) in paragraph at lines 230--230
-[]\OT1/cmr/m/n/9 FIG. 1. []Higher-curvature pre-dic-tions vs ob-ser-va-tional
- []
-
-
-Underfull \hbox (badness 4391) in paragraph at lines 230--230
-\OT1/cmr/m/n/9 be-low. Lean: \OT1/cmtt/m/n/9 higher[]curvature[]below[]pulsar[]
-bound\OT1/cmr/m/n/9 ;
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 230--230
+Underfull \hbox (badness 10000) in paragraph at lines 220--220
 \OT1/cmtt/m/n/9 higher[]curvature[]predictions[]strictly[]positive\OT1/cmr/m/n/
 9 ;
  []
 
 
-Overfull \hbox (21.9223pt too wide) in paragraph at lines 230--230
+Overfull \hbox (21.9223pt too wide) in paragraph at lines 220--220
 \OT1/cmtt/m/n/9 H[]HigherCurvatureWithinObservationalBounds[]pulsar[]witness\OT
 1/cmr/m/n/9 . 
  []
 
 
-! LaTeX Error: Unicode character ℝ (U+211D)
-               not set up for use with LaTeX.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.241 \end{verbatim}
-                    
-You may provide a definition with
-\DeclareUnicodeCharacter 
-
-
-! LaTeX Error: Unicode character ≤ (U+2264)
-               not set up for use with LaTeX.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.241 \end{verbatim}
-                    
-You may provide a definition with
-\DeclareUnicodeCharacter 
-
-
-Overfull \hbox (21.74767pt too wide) in paragraph at lines 241--241
-[]  \OT1/cmtt/m/n/10 {N_f : } (hN_pos : 0 < N_f) (hN_max : N_f  100) :[] 
+Underfull \hbox (badness 10000) in paragraph at lines 224--226
+[]\OT1/cmr/m/n/10 The com-par-i-son is the Lean the-o-rem
  []
 
 
-! LaTeX Error: Unicode character ∧ (U+2227)
-               not set up for use with LaTeX.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.241 \end{verbatim}
-                    
-You may provide a definition with
-\DeclareUnicodeCharacter 
-
-
-! LaTeX Error: Unicode character ∧ (U+2227)
-               not set up for use with LaTeX.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.241 \end{verbatim}
-                    
-You may provide a definition with
-\DeclareUnicodeCharacter 
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.242 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
-                                                  $ from
-I've inserted a begin-math/end-math symbol since I think
-you left one out. Proceed, with fingers crossed.
-
-! Extra }, or forgotten $.
-\fbox  ...x {\color@begingroup \kern \fboxsep {#1}
-                                                  \kern \fboxsep \color@endg...
-l.242 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
-                                                  $ from
-I've deleted a group-closing symbol because it seems to be
-spurious, as in `$x}$'. But perhaps the } is legitimate and
-you forgot something else, as in `\hbox{$x}'. In such cases
-the way to recover is to insert both the forgotten and the
-deleted material, e.g., by typing `I$}'.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.242 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
-                                                  $ from
-I've inserted a begin-math/end-math symbol since I think
-you left one out. Proceed, with fingers crossed.
-
-! Missing } inserted.
-<inserted text> 
-                }
-l.242 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
-                                                  $ from
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-
-Underfull \hbox (badness 4981) in paragraph at lines 242--251
-\OT1/cmtt/m/n/10 Real.pi[]gt[]three \OT1/cmr/m/n/10 and \OT1/cmtt/m/n/10 nlinar
-ith \OT1/cmr/m/n/10 (helper lem-mas
+Underfull \hbox (badness 10000) in paragraph at lines 224--226
+\OT1/cmtt/m/n/10 higher[]curvature[]below[]pulsar[]bound\OT1/cmr/m/n/10 : for
  []
 
-(./tables/c_riem_anchor_at_Nf_27.tex) (./tables/c_riem_anchor_at_Nf_27.tex)
-(./tables/c_riem_pulsar_orders_below.tex)
-Underfull \hbox (badness 10000) in paragraph at lines 266--279
-\OT1/cmr/m/n/10 from \OT1/cmtt/m/n/10 papers/paper40[]higher[]curvature/tables.
-py
+(./tables/c_ric_at_Nf_24.tex) (./tables/beta_at_Nf_24.tex)
+Underfull \hbox (badness 1642) in paragraph at lines 255--262
+\OT1/cmr/m/n/10 This co-ef-fi-cient lies about $61$ or-ders of mag-ni-tude
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 266--279
-\OT1/cmr/m/n/10 SCALARS spec (re-gen-er-ate via
+Underfull \hbox (badness 2080) in paragraph at lines 255--262
+\OT1/cmr/m/n/10 be-low the adopted $10[]$ and about $63$ be-low the
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 266--279
-\OT1/cmtt/m/n/10 scripts/render[]paper[]tables.py\OT1/cmr/m/n/10 ); the
+Underfull \hbox (badness 6758) in paragraph at lines 255--262
+\OT1/cmr/m/n/10 torsion-pendulum bound. The log-a-rithm raises
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 266--279
-\OT1/cmr/m/n/10 boolean-shape and golden-shape tests
+Underfull \hbox (badness 2961) in paragraph at lines 255--262
+\OT1/cmr/m/n/10 the cou-pling to or-der one, which leaves $59$ and
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 266--279
-\OT1/cmr/m/n/10 live in \OT1/cmtt/m/n/10 tests/test[]higher[]curvature.py
+Underfull \hbox (badness 1412) in paragraph at lines 255--262
+\OT1/cmr/m/n/10 61$ or-ders. The two num-bers are gen-er-ated from
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 255--262
+\OT1/cmtt/m/n/10 papers/paper40[]higher[]curvature/tables.py
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 255--262
+\OT1/cmr/m/n/10 by \OT1/cmtt/m/n/10 scripts/render[]paper[]tables.py\OT1/cmr/m/
+n/10 , and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 263--267
+[]\OT1/cmr/m/n/10 The three co-ef-fi-cients in the ba-sis
  []
 
 [2{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 } <./figures/fig_higher_curvature_obs_bounds.png>]
-Underfull \hbox (badness 10000) in paragraph at lines 280--286
-[]\OT1/cmr/m/n/10 A com-ple-men-tary fal-si-fier
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 280--286
-\OT1/cmtt/m/n/10 higher[]curvature[]predictions[]strictly[]positive
- []
-
-
-Underfull \hbox (badness 1147) in paragraph at lines 280--286
-\OT1/cmr/m/n/10 en-sures that the bounds are \OT1/cmr/m/it/10 not \OT1/cmr/m/n/
-10 passed by triv-ial
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 287--290
+Underfull \hbox (badness 10000) in paragraph at lines 268--271
 []\OT1/cmr/m/n/10 The Lean Prop pred-i-cate
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 287--290
+Underfull \hbox (badness 10000) in paragraph at lines 268--271
 \OT1/cmtt/m/n/10 H[]HigherCurvatureWithinObservationalBounds B
  []
 
 
-Overfull \hbox (23.79005pt too wide) detected at line 296
+Overfull \hbox (23.79005pt too wide) detected at line 277
   \OMS/cmsy/m/n/10 j\OML/cmm/m/it/10 a[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 R[]\O
 T1/cmr/m/n/10 )\OMS/cmsy/m/n/10 j ^^T \OML/cmm/m/it/10 B;  \OMS/cmsy/m/n/10 j\O
 ML/cmm/m/it/10 a[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 R[]R[]\OT1/cmr/m/n/10 )\OMS
@@ -778,126 +627,138 @@ OT1/cmr/m/n/10 (\OML/cmm/m/it/10 R[]R[]\OT1/cmr/m/n/10 )\OMS/cmsy/m/n/10 j ^^T
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 296--307
+Underfull \hbox (badness 10000) in paragraph at lines 277--287
 \OT1/cmr/m/n/10 Unlike a typ-i-cal tracked-hypothesis Prop,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 296--307
+Underfull \hbox (badness 10000) in paragraph at lines 277--287
 \OT1/cmr/m/n/10 this pred-i-cate is \OT1/cmr/m/it/10 fully dis-charged \OT1/cmr
 /m/n/10 for $\OML/cmm/m/it/10 B \OT1/cmr/m/n/10 =
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 296--307
+Underfull \hbox (badness 10000) in paragraph at lines 277--287
 \OT1/cmr/m/n/10 10[]$ in-side the mod-ule: the Lean the-o-rem
  []
 
 
-Overfull \hbox (48.83739pt too wide) in paragraph at lines 296--307
+Overfull \hbox (48.83739pt too wide) in paragraph at lines 277--287
 \OT1/cmtt/m/n/10 H[]HigherCurvatureWithinObservationalBounds[]pulsar[]witness
  []
 
 
-Overfull \hbox (64.35905pt too wide) in paragraph at lines 311--314
+Overfull \hbox (64.35905pt too wide) in paragraph at lines 291--294
 []\OT1/cmr/m/n/10 The mod-ule \OT1/cmtt/m/n/10 lean/SKEFTHawking/HigherCurvatur
 eStructure.lean
  []
 
 
-Underfull \hbox (badness 3029) in paragraph at lines 315--318
+Underfull \hbox (badness 3029) in paragraph at lines 295--298
  []\OT1/cmtt/m/n/10 gaussBonnet4D\OT1/cmr/m/n/10 , \OT1/cmtt/m/n/10 weylSquared
 4D \OT1/cmr/m/n/10 def-i-ni-tions plus
  []
 
 
-Underfull \hbox (badness 7685) in paragraph at lines 315--318
+Underfull \hbox (badness 7685) in paragraph at lines 295--298
  \OT1/cmr/m/n/10 the conformal-flatness bi-con-di-tional and the
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 321--325
+Underfull \hbox (badness 10000) in paragraph at lines 301--305
  []\OT1/cmr/m/n/10 Density-level def-i-ni-tions \OT1/cmtt/m/n/10 a4[]density\OT
 1/cmr/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 321--325
+Underfull \hbox (badness 10000) in paragraph at lines 301--305
  \OT1/cmtt/m/n/10 a4[]density[]in[]RC2GB[]basis\OT1/cmr/m/n/10 , plus
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 321--325
+Underfull \hbox (badness 10000) in paragraph at lines 301--305
  \OT1/cmr/m/n/10 the sub-stan-tive basis-change iden-tity
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 321--325
+Underfull \hbox (badness 10000) in paragraph at lines 301--305
  \OT1/cmtt/m/n/10 a4[]density[]eq[]a4[]density[]in[]RC2GB[]basis
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 325--327
+Underfull \hbox (badness 10000) in paragraph at lines 305--307
  []\OT1/cmr/m/n/10 Helper bounds \OT1/cmtt/m/n/10 fourPiSq[]gt[]one\OT1/cmr/m/n
 /10 ,
  []
 
 
-Overfull \hbox (29.76993pt too wide) in paragraph at lines 328--333
- []\OT1/cmr/m/n/10 Correctness-push \OT1/cmtt/m/n/10 higher[]curvature[]below[]
-pulsar[]bound\OT1/cmr/m/n/10 ,
+Overfull \hbox (7.40884pt too wide) in paragraph at lines 308--313
+ []\OT1/cmr/m/n/10 Comparison \OT1/cmtt/m/n/10 higher[]curvature[]below[]pulsar
+[]bound\OT1/cmr/m/n/10 ,
  []
 
 
-Overfull \hbox (51.09018pt too wide) in paragraph at lines 328--333
- \OT1/cmr/m/n/10 fal-si-fier \OT1/cmtt/m/n/10 higher[]curvature[]predictions[]s
-trictly[]positive\OT1/cmr/m/n/10 ,
+Underfull \hbox (badness 10000) in paragraph at lines 308--313
+ \OT1/cmr/m/n/10 the non-va-n-ish-ing the-o-rem
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 328--333
+Overfull \hbox (17.39568pt too wide) in paragraph at lines 308--313
+ \OT1/cmtt/m/n/10 higher[]curvature[]predictions[]strictly[]positive\OT1/cmr/m/
+n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 308--313
  \OT1/cmr/m/n/10 plus the tracked-Prop wit-ness
  []
 
 
-Overfull \hbox (73.83739pt too wide) in paragraph at lines 328--333
+Overfull \hbox (73.83739pt too wide) in paragraph at lines 308--313
  \OT1/cmtt/m/n/10 H[]HigherCurvatureWithinObservationalBounds[]pulsar[]witness
  []
 
 
-Underfull \hbox (badness 1087) in paragraph at lines 335--343
+Underfull \hbox (badness 1087) in paragraph at lines 315--323
 []\OT1/cmr/m/n/10 The mod-ule ships zero \OT1/cmtt/m/n/10 sorry \OT1/cmr/m/n/10
  and zero new ax-
  []
 
-[3]
-Underfull \hbox (badness 1430) in paragraph at lines 390--395
+
+Underfull \hbox (badness 2460) in paragraph at lines 339--344
+\OT1/cmr/m/n/10 change of ba-sis be-tween $\OMS/cmsy/m/n/10 f\OML/cmm/m/it/10 R
+[]; R[]R[]; R[]R[]\OMS/cmsy/m/n/10 g$
+ []
+
+
+Underfull \hbox (badness 1072) in paragraph at lines 339--344
+\OT1/cmr/m/n/10 and $\OMS/cmsy/m/n/10 f\OML/cmm/m/it/10 R[]; C[]; \OMS/cmsy/m/n
+/10 Gg$\OT1/cmr/m/n/10 . Ev-ery co-ef-fi-cient triple de-fines a
+ []
+
+
+Underfull \hbox (badness 2261) in paragraph at lines 369--374
  []\OT1/cmr/m/n/9 X. Cal-met, S. Capozziello and D. Pryer, \OT1/cmr/m/it/9 Grav
 -i-ta-
  []
 
-
-Underfull \hbox (badness 3009) in paragraph at lines 417--423
- []\OT1/cmr/m/n/9 D. J. Kap-ner, E. G. Adel-berger, B. R. Heckel,
- []
-
 No file paper_draft.bbl.
-[4] (./paper_draft.aux)
+[3] (./paper_draft.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `paper_draft.out' has not changed.
-(rerunfilecheck)             Checksum: D69ED45B0041992D70E6D9A68D2AC790;2576.
+(rerunfilecheck)             Checksum: C43917DEA3F000AA5670A371A2DB7FF6;2338.
  ) 
 Here is how much of TeX's memory you used:
- 12347 strings out of 467525
- 183762 string characters out of 5418982
- 643512 words of memory out of 5000000
- 41073 multiletter control sequences out of 15000+600000
+ 12318 strings out of 467525
+ 183019 string characters out of 5418982
+ 644379 words of memory out of 5000000
+ 41048 multiletter control sequences out of 15000+600000
  635612 words of font info for 71 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,9n,79p,918b,592s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,9n,79p,825b,523s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb></
@@ -919,13 +780,12 @@ mf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2026/texmf-
 dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/texmf-d
 ist/fonts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2026/texmf-dis
-t/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/local/texlive/2026/texmf
--dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/2026/texmf-d
-ist/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on paper_draft.pdf (4 pages, 459500 bytes).
+t/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/2026/texmf-dist/
+fonts/type1/public/cm-super/sfrm1000.pfb>
+Output written on paper_draft.pdf (3 pages, 415537 bytes).
 PDF statistics:
- 242 PDF objects out of 1000 (max. 8388607)
- 183 compressed objects within 2 object streams
- 37 named destinations out of 1000 (max. 500000)
+ 226 PDF objects out of 1000 (max. 8388607)
+ 169 compressed objects within 2 object streams
+ 33 named destinations out of 1000 (max. 500000)
  94 words of extra memory for PDF output out of 10000 (max. 10000000)
 

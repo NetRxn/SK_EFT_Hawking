@@ -3519,140 +3519,88 @@ PARAMETER_PROVENANCE = {
         'notes': 'Used in src.strong_cp_de.RHO_DE_OBSERVED_EV4 and StrongCPTopologicalDE.lean.',
     },
 
-    # ── Phase 6e Wave 2 — Higher-curvature observational ceilings ─────
-    # Order-of-magnitude bounds on dimensionless higher-curvature
-    # couplings α (R²) and β (C², Weyl-squared) in the Stelle truncation
-    # L = (1/16π G_N)(R + α R² + β C²). These are *derived* values: they
-    # translate experimental constraints from short-range gravity, GW
-    # propagation, binary-pulsar timing, and post-Newtonian solar-system
-    # tests into dimensionless action coefficients via the EFT framework
-    # of Calmet-Capozziello-Pryer (EPJC 77:589, 2017). Tier is DERIVED:
-    # the values are not single-paper measurements but order-of-magnitude
-    # ceilings consistent with multiple independent data sources.
+    # ── Phase 6e Wave 2 — Comparison values for the quadratic couplings ─
+    # Couplings of L = R/(16π G_N) + α R² + β C². Only HC_BOUND_SRG_R_SQ has a
+    # source, a torsion-pendulum bound on the coefficients of R² and R_μν². The
+    # other three are adopted values that mirror Lean definitions.
 
     'HC_BOUND_LIGO_C_SQ': {
         'value': 1.0e62,
         'unit': 'dimensionless',
-        'tier': 'DERIVED',
-        'source': 'GW170817 (Abbott et al 2017 ApJL 848:L13) + '
-                  'Calmet-Capozziello-Pryer 2017 EFT translation',
-        'detail': 'Order-of-magnitude ceiling on the Stelle β coefficient '
-                  '(C² coupling) from the LIGO/Virgo + Fermi GBM '
-                  'multimessenger speed-of-graviton bound |Δc/c| ≲ 10⁻¹⁵ '
-                  '(GW170817 + GRB 170817A, Abbott et al, ApJL 848 L13, '
-                  '2017) translated through the EFT framework of '
-                  'Calmet-Capozziello-Pryer (EPJC 77:589, 2017). '
-                  'Loose bound; not the tightest ceiling.',
-        'doi': '10.3847/2041-8213/aa920c',
-        'cited_bibkeys': ['Abbott2017GW170817', 'CalmetCapozzielloPryer2017'],
-        'llm_verified_date': '2026-04-30',
-        'llm_verified_notes': 'GW170817 multimessenger paper title + venue verified via Crossref '
-                              '(ApJL 848 L13, 2017). Translation framework via '
-                              'Calmet-Capozziello-Pryer 2017 EPJC 77:589.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: bibkey Abbott2017GW170817 '
-                                'cached at Lit-Search/Phase-6a/primary-sources/'
-                                'Abbott2017GW170817.pdf; CalmetCapozzielloPryer2017 '
-                                'cached at Lit-Search/Phase-6e/primary-sources/. '
-                                'Bound 10⁶² consistent with EPJC 77:589 §4 '
-                                '(GW-only ceiling on β). DOI updated from '
-                                'PRL 119:161101 (detection paper) to ApJL 848:L13 '
-                                '(multimessenger paper that established the actual '
-                                'speed-of-graviton bound).',
+        'tier': 'ASSUMED',
+        'source': 'Comparison value adopted here, no source',
+        'detail': 'Value of the Lean definition HigherCurvatureStructure.hc_bound_LIGO, '
+                  'used as a comparison value for the coefficient of C². '
+                  'It is not a measured limit and has no derivation from data.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'arXiv:1708.08253 and arXiv:1501.07274 searched: neither '
+                              'gives this value for a coefficient of C². The first '
+                              'gives 10⁶¹ from torsion pendulums and 2.1×10⁹⁸ from the '
+                              'graviton-mass limit (Eq. 17), and does not discuss pulsars.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in src.core.constants.HIGHER_CURVATURE_PARAMS["HC_BOUND_LIGO_C_SQ"] '
-                 'and src.higher_curvature.HC_OBS_BOUNDS["LIGO_C_sq"]. Consumed by '
-                 'paper40 correctness-push as one of four canonical observational '
-                 'ceilings; cited via \\cite{Abbott2017GW170817,CalmetCapozzielloPryer2017} '
-                 'in §sec:bounds.',
+                 'and src.higher_curvature.HC_OBS_BOUNDS["LIGO_C_sq"].',
     },
     'HC_BOUND_SRG_R_SQ': {
         'value': 1.0e61,
         'unit': 'dimensionless',
-        'tier': 'DERIVED',
-        'source': 'Eöt-Wash short-range gravity (Kapner et al 2007) + '
-                  'Calmet-Capozziello-Pryer 2017 EFT translation',
-        'detail': 'Order-of-magnitude ceiling on the Stelle α coefficient '
-                  '(R² coupling) from inverse-square-law tests at 56 μm '
-                  '(Kapner et al, PRL 98, 021101, 2007; Yukawa mediator '
-                  'bound m₀ ≳ 0.004 eV at 95% CL) translated through '
-                  'the EFT framework of Calmet-Capozziello-Pryer (EPJC '
-                  '77:589, 2017). The Yukawa-mediator-mass bound maps to '
-                  'α ≲ 1/(6 G_N m₀²) in natural units.',
-        'doi': '10.1103/PhysRevLett.98.021101',
-        'cited_bibkeys': ['Kapner2007', 'CalmetCapozzielloPryer2017'],
-        'llm_verified_date': '2026-04-30',
-        'llm_verified_notes': 'Eöt-Wash paper title + venue verified via Crossref '
-                              '(PRL 98:021101, 2007, arXiv:hep-ph/0611184). '
-                              'Translation framework via Calmet-Capozziello-Pryer 2017 EPJC.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: bibkey Kapner2007 cached at '
-                                'Lit-Search/Phase-6e/primary-sources/Kapner2007.pdf '
-                                '(351 KB arXiv PDF). Yukawa-mediator bound 0.004 eV '
-                                'matches Kapner Table I and abstract; α ≲ 10⁶¹ '
-                                'consistent with CCP 2017 §3 EFT translation.',
+        'tier': 'LITERATURE',
+        'source': 'Calmet, Capozziello & Pryer, EPJC 77, 589 (2017), section 3',
+        'detail': 'Torsion-pendulum tests of the inverse-square law constrain the '
+                  'coefficients c1 of R² and c2 of R_μν R^μν to be less than 10⁶¹, '
+                  'in the absence of fine cancellations between the two Yukawa terms. '
+                  'Up to the Gauss-Bonnet density, α R² + β C² has c2 = 2β and '
+                  'c1 = α − 2β/3, so the same order holds for α and β.',
+        'doi': '10.1140/epjc/s10052-017-5172-3',
+        'cited_bibkeys': ['CalmetCapozzielloPryer2017'],
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in arXiv:1708.08253, text after Eq. (14).',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in src.core.constants.HIGHER_CURVATURE_PARAMS["HC_BOUND_SRG_R_SQ"] '
-                 'and src.higher_curvature.HC_OBS_BOUNDS["SRG_R_sq"]. Cited via '
-                 '\\cite{Kapner2007,CalmetCapozzielloPryer2017} in paper40 §sec:bounds.',
+                 'and src.higher_curvature.HC_OBS_BOUNDS["SRG_R_sq"]. Cited in paper40 '
+                 '§sec:bounds. Mirrors Lean hc_bound_SRG.',
     },
     'HC_BOUND_PULSAR_C_SQ': {
         'value': 1.0e59,
         'unit': 'dimensionless',
-        'tier': 'DERIVED',
-        'source': 'Hulse-Taylor binary pulsar timing (Weisberg & Huang 2016) + '
-                  'Calmet-Capozziello-Pryer 2017 EFT translation',
-        'detail': 'Order-of-magnitude ceiling on the Stelle β coefficient '
-                  '(C² coupling) from binary-pulsar period-decay precision '
-                  '(Weisberg & Huang, ApJ 829:55, 2016, GR within ~0.1%) '
-                  'translated through the EFT framework of '
-                  'Calmet-Capozziello-Pryer (EPJC 77:589, 2017). This is '
-                  'the **tightest** of the four canonical ceilings, by '
-                  '~3 orders of magnitude.',
-        'doi': '10.3847/0004-637X/829/1/55',
-        'cited_bibkeys': ['WeisbergHuang2016', 'CalmetCapozzielloPryer2017'],
-        'llm_verified_date': '2026-04-30',
-        'llm_verified_notes': 'Weisberg-Huang 2016 ApJ 829:55 verified via Crossref '
-                              '(arXiv:1606.02744). Translation framework via '
-                              'Calmet-Capozziello-Pryer 2017 EPJC 77:589.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: bibkey WeisbergHuang2016 cached '
-                                'at Lit-Search/Phase-6e/primary-sources/WeisbergHuang2016.pdf '
-                                '(4.4 MB arXiv PDF). PSR B1913+16 period-decay precision '
-                                '0.13% (Table 2) consistent with the GR ~0.1% claim; '
-                                'β ceiling 10⁵⁹ via CCP 2017 §3 EFT translation.',
+        'tier': 'ASSUMED',
+        'source': 'Comparison value adopted here, no source',
+        'detail': 'Value of the Lean definition HigherCurvatureStructure.hc_bound_pulsar, '
+                  'used as a comparison value for the coefficient of C². '
+                  'It is not a measured limit and has no derivation from data. '
+                  'The theorem higher_curvature_below_pulsar_bound is stated with it.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'arXiv:1708.08253 and arXiv:1501.07274 searched: neither '
+                              'gives this value for a coefficient of C². The first '
+                              'gives 10⁶¹ from torsion pendulums and 2.1×10⁹⁸ from the '
+                              'graviton-mass limit (Eq. 17), and does not discuss pulsars.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in src.core.constants.HIGHER_CURVATURE_PARAMS["HC_BOUND_PULSAR_C_SQ"] '
-                 'and src.higher_curvature.HC_OBS_BOUNDS["pulsar_C_sq"]. The Wave 2 '
-                 'correctness-push theorem `higher_curvature_below_pulsar_bound` is '
-                 'phrased against this value. Cited via \\cite{WeisbergHuang2016,'
-                 'CalmetCapozzielloPryer2017} in paper40 §sec:bounds.',
+                 'and src.higher_curvature.HC_OBS_BOUNDS["pulsar_C_sq"].',
     },
     'HC_BOUND_CASSINI_C_SQ': {
         'value': 1.0e62,
         'unit': 'dimensionless',
-        'tier': 'DERIVED',
-        'source': 'Cassini post-Newtonian γ_PPN (Bertotti-Iess-Tortora 2003) + '
-                  'Calmet-Capozziello-Pryer 2017 EFT translation',
-        'detail': 'Order-of-magnitude ceiling on the Stelle β coefficient '
-                  '(C² coupling) from post-Newtonian solar-system tests '
-                  '(Bertotti, Iess, Tortora, Nature 425, 374, 2003: '
-                  '|γ_PPN − 1| ~ 2.1×10⁻⁵) translated through the EFT framework '
-                  'of Calmet-Capozziello-Pryer (EPJC 77:589, 2017). '
-                  'Loose bound; comparable to LIGO ceiling.',
-        'doi': '10.1038/nature01997',
-        'cited_bibkeys': ['BertottiIessTortora2003', 'CalmetCapozzielloPryer2017'],
-        'llm_verified_date': '2026-04-30',
-        'llm_verified_notes': 'Cassini paper venue Nature 425:374 (2003) verified via Crossref. '
-                              'Translation framework via Calmet-Capozziello-Pryer 2017 EPJC.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: bibkey BertottiIessTortora2003 '
-                                'cached at Lit-Search/Phase-6e/primary-sources/'
-                                'BertottiIessTortora2003.json (Crossref metadata; '
-                                'Nature paywalled, no preprint). |γ_PPN − 1| ~ 2.1×10⁻⁵ '
-                                'PPN bound consistent with Bertotti-Iess-Tortora 2003 '
-                                'abstract; β ceiling 10⁶² via CCP 2017 §3.',
+        'tier': 'ASSUMED',
+        'source': 'Comparison value adopted here, no source',
+        'detail': 'Value of the Lean definition HigherCurvatureStructure.hc_bound_cassini, '
+                  'used as a comparison value for the coefficient of C². '
+                  'It is not a measured limit and has no derivation from data.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'arXiv:1708.08253 and arXiv:1501.07274 searched: neither '
+                              'gives this value for a coefficient of C². The first '
+                              'gives 10⁶¹ from torsion pendulums and 2.1×10⁹⁸ from the '
+                              'graviton-mass limit (Eq. 17), and does not discuss pulsars.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in src.core.constants.HIGHER_CURVATURE_PARAMS["HC_BOUND_CASSINI_C_SQ"] '
-                 'and src.higher_curvature.HC_OBS_BOUNDS["cassini_C_sq"]. Cited via '
-                 '\\cite{BertottiIessTortora2003,CalmetCapozzielloPryer2017} in '
-                 'paper40 §sec:bounds.',
+                 'and src.higher_curvature.HC_OBS_BOUNDS["cassini_C_sq"].',
     },
     # ── Phase 6e Wave 5 — Microscopic-to-Macroscopic Coefficient Match ─
     'MICRO_MACRO.LAMBDA_OBSERVED_GEV4': {
@@ -3693,22 +3641,20 @@ PARAMETER_PROVENANCE = {
     'MICRO_MACRO.N_F_SM_DIRAC': {
         'value': 16,
         'unit': 'dimensionless',
-        'tier': 'EXTRACTED',
-        'source': 'Standard Model Dirac fermion species count convention; '
-                  'Christensen-Duff, Nucl. Phys. B154, 301 (1979)',
-        'detail': 'Number of Dirac fermion species used in the Christensen-Duff '
-                  'heat-kernel a_0 convention: 16 = 6 quark Dirac species '
-                  '× counting + 3 charged-lepton Dirac species + neutrino species. '
-                  'Used as the SM-Dirac benchmark in heat-kernel scans. '
-                  '(Convention: Vassilevich Phys. Rep. 388, 279 (2003) Eq. (4.37) '
-                  'uses Dirac-species count, not Weyl-component count.)',
-        'doi': '10.1016/0550-3213(79)90516-9',
-        'llm_verified_date': '2026-04-28',
-        'llm_verified_notes': 'Standard heat-kernel benchmark; consistent with '
-                              'Christensen-Duff (1979) Dirac convention.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 4 fix: DOI typo corrected from .90516-4 → .90516-9, matching CITATION_REGISTRY[ChristensenDuff1979] (already present). Wave 2 had populated the wrong DOI suffix; Wave 4 audit_paper_lean_refs.py / CHECK 20 surfaced the typo.',
-        'notes': 'Used in src.core.constants.MICRO_MACRO_PARAMS["N_F_SM_DIRAC"] + paper42b §3. Bibkey ChristensenDuff1979 in CITATION_REGISTRY since Phase 6e Wave 1.',
+        'tier': 'ASSUMED',
+        'source': 'Evaluation point adopted here, no source',
+        'detail': 'Number of Dirac fields at which the vacuum-energy and torsion '
+                  'theorems are evaluated. It is not the Standard-Model count: with '
+                  'right-handed neutrinos that is 24 Dirac fields (18 quarks and 6 '
+                  'leptons), or 48 Weyl fields. The vacuum energy is linear in the '
+                  'count and the torsion amplitude is inverse in it, so 24 changes '
+                  'either by a factor 1.5.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Field count recomputed: 6 quarks × 3 colors + 6 leptons = 24.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in src.core.constants.MICRO_MACRO_PARAMS["N_F_SM_DIRAC"] + paper42b §3.',
     },
     'MICRO_MACRO.LAMBDA_UV_RESOLUTION_LOCUS_DIAGNOSTIC_GEV': {
         'value': 2.83e-12,
@@ -3736,17 +3682,15 @@ PARAMETER_PROVENANCE = {
         'unit': 'GeV',
         'tier': 'MEASURED',
         'source': 'Kostelecký, Russell, Tasson, Phys. Rev. Lett. 100, 111102 (2008)',
-        'detail': 'Tightest published cosmic-background axial-torsion bound. '
-                  'Constructed from Lorentz-invariance precision-tests on '
-                  'atomic-physics Standard-Model Extension (SME) coefficients '
-                  'b_μ; for a static spacetime torsion T_μ ≃ (b_μ/m_e), the '
-                  'measured CPT-odd ε_b bounds T < 1×10⁻³¹ GeV at 95% CL.',
+        'detail': 'Level of the sharpest limits on constant background torsion from '
+                  'dual-maser and spin-polarized torsion-pendulum data. For '
+                  'minimal coupling Eq. (6) gives |A_X| < 2.1×10⁻³¹ GeV and '
+                  '|A_Y| < 2.5×10⁻³¹ GeV. The paper states no confidence level.',
         'doi': '10.1103/PhysRevLett.100.111102',
-        'llm_verified_date': '2026-04-28',
-        'llm_verified_notes': 'PRL 100, 111102; abstract + Table I confirm bound '
-                              'on b_μ-equivalent torsion at 1e-31 GeV.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in arXiv:0712.4393: abstract, Table I and Eq. (6).',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in EINSTEIN_CARTAN_PARAMS["TORSION_BOUND_KOSTELECKY_GEV"] '
                  'and Lean theorem `torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky` '
                  '(paper43 §3 Decision-Gate-E.6 anchor).',

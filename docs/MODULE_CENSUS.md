@@ -131,7 +131,7 @@ Nothing else belongs here.
 | `src/higher_curvature/__init__.py` | Phase 6e Wave 2: Higher-curvature structure from Wave 1 a_4. |
 | `src/higher_curvature/curvature_basis.py` | 3-scalar curvature basis evaluators for Phase 6e Wave 2. |
 | `src/higher_curvature/gauss_bonnet_check.py` | Gauss-Bonnet + Weyl-squared sanity checks for Wave 2. |
-| `src/higher_curvature/observational_bound_check.py` | Observational-bound check (correctness-push) for Wave 2. |
+| `src/higher_curvature/observational_bound_check.py` | Comparison of the a_4 coefficients with bounds on quadratic-curvature couplings. |
 | `src/micro_macro_match/__init__.py` | Phase 6e Wave 5: Microscopic-to-Macroscopic Coefficient Match. |
 | `src/micro_macro_match/cc_problem_assessment.py` | Decision Gate E.4 — natural-parameter CC-problem assessment. |
 | `src/micro_macro_match/g_n_emerg_from_micro.py` | Microscopic G_N^emerg + match-residual evaluator + scans. |
@@ -452,7 +452,7 @@ Nothing else belongs here.
 | `notebooks/Phase6d3_CFL_Technical.ipynb` | Phase 6d Wave 3: CFL Emergent ℤ_3 ≡ QCD Center ℤ_3 — Technical Notebook — Companion to `papers/paper38_cfl/paper_draft.tex`. |
 | `notebooks/Phase6e1_HeatKernelExpansion_Stakeholder.ipynb` | Phase 6e Wave 1: How does Newton's constant arise from a fermion fluid? — **Stakeholder companion** to `papers/paper39_heat_kernel_expansion/paper_draft.tex`. |
 | `notebooks/Phase6e1_HeatKernelExpansion_Technical.ipynb` | Phase 6e Wave 1: Seeley-DeWitt Heat-Kernel Expansion — Technical Notebook — Companion to `papers/paper39_heat_kernel_expansion/paper_draft.tex`. |
-| `notebooks/Phase6e2_HigherCurvatureStructure_Stakeholder.ipynb` | Phase 6e Wave 2: Higher-Curvature Structure — Stakeholder Notebook — Phase 6e Wave 1 showed that, in our microscopic theory of fermions on a discrete lattice, the leading correction to gravity reproduces Newton's constant exactly (the "Sakharov-Adler match"). Wave 2 takes the **next** correction — the second order in the curvature expansion — and asks two questions: |
+| `notebooks/Phase6e2_HigherCurvatureStructure_Stakeholder.ipynb` | Phase 6e Wave 2: Higher-Curvature Structure — Stakeholder Notebook — Phase 6e Wave 1 showed that, in our microscopic theory of fermions on a discrete lattice, the leading correction to gravity gives an induced Newton constant. Wave 2 takes the **next** correction — the second order in the curvature expansion — and asks two questions: |
 | `notebooks/Phase6e2_HigherCurvatureStructure_Technical.ipynb` | Phase 6e Wave 2: Higher-Curvature Structure — Technical Notebook — Companion to `papers/paper40_higher_curvature/paper_draft.tex`. |
 | `notebooks/Phase6e3_NonlinearDiffInvariance_Stakeholder.ipynb` | Fermion loops and curvature-squared terms — Overview — **In one line:** the curvature-squared terms produced by a loop of Dirac fermions have been written in two standard forms, and the two forms agree. |
 | `notebooks/Phase6e3_NonlinearDiffInvariance_Technical.ipynb` | The Dirac $a_4$ coefficients in Stelle's basis — Technical notebook — Companion to `papers/paper41_diff_invariance/paper_draft.tex` and `lean/SKEFTHawking/NonlinearDiffInvariance.lean`. |

@@ -16,6 +16,7 @@ from src.core.formulas import (
     higher_curvature_R_sq_coefficient,
     higher_curvature_Ricci_sq_coefficient,
     higher_curvature_Riemann_sq_coefficient,
+    higher_curvature_microscopic_stelle,
 )
 
 
@@ -37,23 +38,23 @@ def _format_sci(x: float, sig: int = 4) -> str:
     return f'{m:.{sig - 1}f} \\times 10^{{{e}}}'
 
 
+def _beta_at(nf: int) -> float:
+    return abs(higher_curvature_microscopic_stelle(nf)[1])
+
+
 SCALARS = {
-    'c_riem_anchor_at_Nf_27': {
-        'description': 'paper40 §5 anchor: |c_Ric(N_f=27)| = 27/(45·(4π)²) '
-                       '— largest predicted dimensionless higher-curvature '
-                       'coefficient at SM-with-νᴿ fermion count, consumed '
-                       'by `higher_curvature_predicted_in_observational_band` '
-                       'and the §5 comparison.',
-        'value': lambda: _format_sci(_largest_at(27), sig=4),
+    'c_ric_at_Nf_24': {
+        'description': 'paper40 §4: |c_Ric(N_f=24)| = 24/(45·(4π)²), the largest '
+                       'coefficient in the basis {R², Ric², Riem²} at the Dirac count '
+                       'of the Standard Model with right-handed neutrinos.',
+        'value': lambda: _format_sci(_largest_at(24), sig=3),
     },
-    'c_riem_pulsar_orders_below': {
-        'description': 'paper40 §5: separation between predicted |c_Ric(27)| '
-                       'and the tightest observational ceiling '
-                       'HC_BOUND_PULSAR_C_SQ = 10^59.',
-        'value': lambda: f'10^{{{int(59 + abs(__import__("math").log10(_largest_at(27))))}}}',
+    'beta_at_Nf_24': {
+        'description': 'paper40 §4: |β(N_f=24)| = 24/(20·(4π)²), the coefficient of C².',
+        'value': lambda: _format_sci(_beta_at(24), sig=2),
     },
 }
 
 
-# No tabular output for paper40 — only scalar inline-equation values.
+# No tabular output for paper40: only scalar inline-equation values.
 TABLES: dict = {}

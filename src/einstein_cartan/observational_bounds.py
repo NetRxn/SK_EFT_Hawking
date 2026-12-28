@@ -5,11 +5,12 @@ prediction at the cosmological background against the tightest published
 torsion observational bounds:
 
 - ``TORSION_BOUND_KOSTELECKY_GEV = 1×10⁻³¹ GeV`` (PRL 100, 111102 (2008))
-- ``TORSION_BOUND_HUGHES_DREVER_GEV = 1×10⁻²⁹ GeV`` (PRD 64, 084014 (2001))
+- ``TORSION_BOUND_HUGHES_DREVER_GEV = 1×10⁻²⁹ GeV`` (Phys. Lett. A 228, 223 (1997))
 
 At the natural microscopic point ``(Λ_UV, N_f, α_EC) = (M_Pl, 16, 1)``
-the prediction sits ~45 orders of magnitude below Kostelecky — i.e.
-trivially satisfied at all natural parameter points.
+the prediction sits ~45 orders of magnitude below Kostelecky.
+At a cutoff of 1 TeV the margin is 12.8 orders for N_f = 16 and 10.6 for
+N_f = 1 with α_EC = 10.
 
 Lean: ``EinsteinCartanExtension.torsionBoundKostelecky``,
       ``torsionBoundHughesDrever``,

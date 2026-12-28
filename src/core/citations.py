@@ -3121,9 +3121,9 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/KosteleckyRussellTasson2008.pdf',
         'used_in': ['papers/paper43_einstein_cartan/paper_draft.tex'],
-        'provides': ['Tightest published bound on cosmic-axial torsion '
-                     'T < 10⁻³¹ GeV at 95% CL via SME (Standard Model '
-                     'Extension) Lorentz-violation precision tests.'],
+        'provides': ['Limits on constant background torsion reaching the level of '
+                     '10⁻³¹ GeV, from dual-maser and spin-polarized '
+                     'torsion-pendulum data; no confidence level is stated.'],
         'notes': 'Kostelecky-Russell-Tasson PRL 100, 111102 (2008). The '
                  'Wave 6 main correctness-push compares the microscopic '
                  'torsion-amplitude prediction at the cosmological '
@@ -3310,11 +3310,10 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/CalmetCapozzielloPryer2017.pdf',
         'used_in': ['papers/paper40_higher_curvature/paper_draft.tex'],
-        'provides': ['EFT framework for translating short-range gravity + GW '
-                     'observations into bounds on dimensionless higher-curvature '
-                     'couplings α (R²) and β (C²) in the Stelle truncation'],
-        'notes': 'Wave 2 correctness-push reference for the EFT translation '
-                 'framework (not the individual experimental measurements). '
+        'provides': ['Torsion-pendulum bound of 10⁶¹ on the coefficients of R² and '
+                     'R_μν R^μν, barring cancellations (section 3); bound of 2.1×10⁹⁸ '
+                     'on the R_μν R^μν coefficient from the graviton-mass limit (Eq. 17)'],
+        'notes': 'It gives no pulsar or solar-system bound. '
                  'Verified via Crossref API 2026-04-30: title + authors + EPJC '
                  '77:589 (2017) all match. Earlier draft of paper40 cited a '
                  'hallucinated 2019 reference (arXiv 1905.13728 was actually a '
@@ -3333,13 +3332,13 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/Berti2015.pdf',
-        'used_in': ['papers/paper40_higher_curvature/paper_draft.tex'],
+        'used_in': [],
         'provides': ['Comprehensive review of GR tests including binary-pulsar '
                      'period-decay precision (Hulse-Taylor, Damour-Taylor 1991; '
                      'Weisberg-Huang 2016) and projected sensitivities for '
                      'future GW observations; ringdown frequency baseline '
                      '(Berti-Cardoso-Starinets review CQG 26:163001 (2009))'],
-        'notes': 'Wave 2 correctness-push reference. Verified via Crossref API '
+        'notes': 'It gives no numerical bound on the coefficient of C². Verified via Crossref API '
                  '2026-04-30: title + authors + CQG 32:243001 (2015) match. '
                  'Earlier draft of paper40 mis-cited venue as Living Rev. '
                  'Relativity 18:1; fixed during Stage 13 adversarial review.',
@@ -3358,15 +3357,10 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/Kapner2007.pdf',
-        'used_in': ['papers/paper40_higher_curvature/paper_draft.tex'],
-        'provides': ['Eöt-Wash 2007 inverse-square-law test at 56 µm; '
-                     'Yukawa mediator bound m₀ ≳ 0.004 eV at 95% CL; '
-                     'primary experimental anchor for HC_BOUND_SRG_R_SQ ≲ 10⁶¹ '
-                     'via Calmet-Capozziello-Pryer 2017 EFT translation'],
-        'notes': 'Eöt-Wash short-range gravity result establishing the SRG '
-                 'ceiling on the Stelle α coefficient (R² coupling). Used in '
-                 'paper40 §sec:bounds as one of four canonical observational '
-                 'ceilings.',
+        'used_in': [],
+        'provides': ['Eöt-Wash 2007 inverse-square-law test: a gravitational-strength '
+                     'Yukawa interaction must have range λ ≤ 56 µm at 95% confidence'],
+        'notes': 'Eöt-Wash short-range gravity result.',
     },
     'WeisbergHuang2016': {
         'authors': 'Weisberg, J. M. and Huang, Y.',
@@ -3380,15 +3374,12 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/WeisbergHuang2016.pdf',
-        'used_in': ['papers/paper40_higher_curvature/paper_draft.tex'],
+        'used_in': [],
         'provides': ['Hulse-Taylor PSR B1913+16 period-decay measurement '
-                     '(GR within ~0.1%); primary experimental anchor for '
-                     'HC_BOUND_PULSAR_C_SQ ≲ 10⁵⁹ via Calmet-Capozziello-Pryer '
-                     '2017 EFT translation; tightest of the four canonical '
-                     'ceilings by ~3 orders of magnitude'],
+                     '(GR within ~0.1%)'],
         'notes': 'Latest precision update of the Hulse-Taylor binary-pulsar '
                  'timing analysis; supersedes Damour-Taylor 1991 for current '
-                 'period-decay precision. Tightest HC_BOUND ceiling.',
+                 'period-decay precision. It gives no bound on quadratic-curvature couplings.',
     },
     'BertottiIessTortora2003': {
         'authors': 'Bertotti, B., Iess, L., and Tortora, P.',
@@ -3403,15 +3394,11 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/BertottiIessTortora2003.json',
-        'used_in': ['papers/paper40_higher_curvature/paper_draft.tex'],
+        'used_in': [],
         'provides': ['Cassini Doppler-tracking measurement of the post-Newtonian '
-                     '|γ_PPN − 1| ~ 2.1×10⁻⁵; primary experimental anchor for '
-                     'HC_BOUND_CASSINI_C_SQ ≲ 10⁶² via Calmet-Capozziello-Pryer '
-                     '2017 EFT translation'],
+                     '|γ_PPN − 1| ~ 2.1×10⁻⁵'],
         'notes': 'Cassini conjunction Shapiro-delay test; the canonical '
-                 'solar-system PPN bound on graviton-sector deviations. '
-                 'Loose bound (~LIGO-comparable); contrasts with the '
-                 'pulsar-tightness in paper40 §sec:bounds.',
+                 'solar-system PPN bound on graviton-sector deviations.',
     },
     'Sakharov1968': {
         'authors': 'Sakharov, A. D.',
@@ -3862,18 +3849,13 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Abbott2017GW170817.pdf',
-        'used_in': ['papers/paper25_gravitational_waves/paper_draft.tex',
-                    'papers/paper40_higher_curvature/paper_draft.tex'],
+        'used_in': ['papers/paper25_gravitational_waves/paper_draft.tex'],
         'provides': ['c_GW deviation bound (|Δc/c| ≤ 7e-16/3e-15) '
                      '(GW.C_GW_DEVIATION_UPPER_BOUND, GW.C_GW_DEVIATION_LOWER_BOUND, '
-                     'GW.C_GW_TWO_SIDED_CAP); '
-                     'primary experimental anchor for HC_BOUND_LIGO_C_SQ ≲ 10⁶² '
-                     'via Calmet-Capozziello-Pryer 2017 EFT translation'],
+                     'GW.C_GW_TWO_SIDED_CAP)'],
         'notes': 'GW170817 multi-messenger constraint on the GW propagation speed; '
                  'load-bearing for the Phase 6a Wave 2 falsification of the Volovik '
-                 'vestigial-second-sound graviton identification, and for the '
-                 'Phase 6e Wave 2 LIGO-derived ceiling on the Stelle β coefficient '
-                 '(paper40).',
+                 'vestigial-second-sound graviton identification.',
     },
     'CrossleyGloriosoLiu2017': {
         'authors': 'Crossley, M. and Glorioso, P. and Liu, H.',
@@ -8691,7 +8673,7 @@ CITATION_REGISTRY = {
             'GW.GW170817_PEAK_FREQ_HZ (inspiral peak frequency)',
             'GW.GW_FREQ_HZ_PROBE (operational alias)',
         ],
-        'notes': 'GW170817 detection paper (PRL 119:161101). Distinct from Abbott2017GW170817 (which canonical-tracks the multimessenger speed-of-graviton paper ApJL 848:L13 used for HC_BOUND_LIGO_C_SQ in paper40). Both Abbott2017 papers cite the same event but address different physics.',
+        'notes': 'GW170817 detection paper (PRL 119:161101). Distinct from Abbott2017GW170817 (which canonical-tracks the multimessenger speed-of-graviton paper ApJL 848:L13). Both Abbott2017 papers cite the same event but address different physics.',
     },
 
     'DESI2024DR2': {

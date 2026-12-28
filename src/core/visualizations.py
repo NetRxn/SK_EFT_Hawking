@@ -9741,33 +9741,24 @@ def fig_a2_vs_linearized_G_N():
 
 
 def fig_higher_curvature_obs_bounds():
-    """Phase 6e Wave 2: microscopic Dirac a_4 predictions vs
-    observational ceilings on dimensionless higher-curvature couplings.
+    """Dirac a_4 coefficients and bounds on the quadratic-curvature couplings.
 
-    Left panel: bar-chart of |c_R²|, |c_Ricci²|, |c_Riemann²| from the
-    Wave 1 Christensen-Duff Dirac a_4 evaluated at SM-relevant fermion
-    counts N_f ∈ {24, 27, 100} (with the (4π)⁻² heat-kernel measure
-    included).  The Ricci² coefficient is the largest at every N_f.
+    Left panel: |c_R²|, |c_Ricci²|, |c_Riemann²| of the Dirac a_4 at
+    N_f ∈ {16, 24, 100}, with the (4π)⁻² heat-kernel measure included.
+    N_f = 24 is the Standard Model with right-handed neutrinos.  The
+    Ricci² coefficient is the largest at every N_f.
 
-    Right panel: log-scale "ceiling" plot showing the four canonical
-    observational bounds (LIGO/Virgo, Eöt-Wash short-range gravity,
-    Hulse-Taylor binary pulsar, Cassini post-Newtonian) and the
-    largest predicted coefficient from the left panel (at N_f = 27).
-    The pulsar bound is the tightest, by two orders of magnitude over
-    the next; even so the predicted O(10⁻³) value sits ~61
-    orders of magnitude below the ceiling — the **correctness-push**
-    Lean theorem ``higher_curvature_below_pulsar_bound`` formalises
-    this passage at the bounded fermion-count window 0 < N_f ≤ 100.
+    Right panel: the torsion-pendulum bound of 10⁶¹ on the coefficients of
+    R² and R_μν², the value 10⁵⁹ adopted in the Lean theorem, and the
+    coefficient |β| = N_f/(20·(4π)²) of C² at N_f = 24.
 
     Lean: HigherCurvatureStructure.higher_curvature_below_pulsar_bound,
           higher_curvature_predictions_strictly_positive,
           H_HigherCurvatureWithinObservationalBounds_pulsar_witness,
           a4_density_eq_a4_density_in_RC2GB_basis.
-    Source: Calmet, Capozziello & Pryer, EPJC 77, 589 (2017)
-            [arXiv:1708.08253] (EFT translation framework);
-            Berti et al, Class. Quantum Grav. 32, 243001 (2015)
-            [arXiv:1501.07274] (pulsar timing);
-            Phase 6e Wave 1 HeatKernelExpansion.lean (predictions).
+    Source: Calmet, Capozziello & Pryer, EPJC 77, 589 (2017), section 3
+            [arXiv:1708.08253] (torsion-pendulum bound);
+            Phase 6e Wave 1 HeatKernelExpansion.lean (coefficients).
     viz-ref: Phase 6e Paper 40 §4
     """
     import plotly.graph_objects as go
@@ -9778,20 +9769,20 @@ def fig_higher_curvature_obs_bounds():
         higher_curvature_Ricci_sq_coefficient,
         higher_curvature_Riemann_sq_coefficient,
     )
-    from src.higher_curvature import HC_OBS_BOUNDS
+    from src.higher_curvature import HC_OBS_BOUNDS, stelle_basis_coefficients
 
     fig = make_subplots(
         rows=1, cols=2,
         subplot_titles=(
             "Coefficients of the Dirac a₄ density",
-            "Observational ceilings and largest coefficient",
+            "Bounds and the coefficient of C²",
         ),
         column_widths=[0.55, 0.45],
         horizontal_spacing=0.18,
     )
 
     # ---------- Left: predicted coefficients vs N_f ----------
-    Nf_grid = [24, 27, 100]
+    Nf_grid = [16, 24, 100]
     coef_R = [abs(higher_curvature_R_sq_coefficient(n)) for n in Nf_grid]
     coef_Ricci = [abs(higher_curvature_Ricci_sq_coefficient(n))
                   for n in Nf_grid]
@@ -9838,24 +9829,19 @@ def fig_higher_curvature_obs_bounds():
         row=1, col=1,
     )
 
-    # ---------- Right: ceilings vs prediction ----------
+    # ---------- Right: bounds vs coefficient ----------
     bound_labels = [
-        "LIGO/Virgo<br>(C²)",
-        "Eöt-Wash SRG<br>(R²)",
-        "Hulse-Taylor<br>pulsar (C²)",
-        "Cassini PN<br>(C²)",
-        "Predicted max<br>(N_f = 27)",
+        "Torsion pendulum<br>(R², R<sub>μν</sub>²)",
+        "Adopted in the<br>theorem",
+        "|β| at N_f = 24<br>(C²)",
     ]
     bound_values = [
-        HC_OBS_BOUNDS["LIGO_C_sq"],
         HC_OBS_BOUNDS["SRG_R_sq"],
         HC_OBS_BOUNDS["pulsar_C_sq"],
-        HC_OBS_BOUNDS["cassini_C_sq"],
-        max(coef_Riem[1], coef_Ricci[1], coef_R[1]),  # at N_f=27
+        abs(stelle_basis_coefficients(24).beta),
     ]
     bound_colors = [
         COLORS["steel_blue"], COLORS["amber"],
-        COLORS.get("carmine", "#E63946"), COLORS["horizon"],
         COLORS.get("emerald", "#2ca02c"),
     ]
 
@@ -9870,17 +9856,8 @@ def fig_higher_curvature_obs_bounds():
         ),
         row=1, col=2,
     )
-    # Highlight pulsar as tightest
-    fig.add_annotation(
-        x="Hulse-Taylor<br>pulsar (C²)", y=HC_OBS_BOUNDS["pulsar_C_sq"] * 5,
-        text="<i>tightest<br>ceiling</i>",
-        showarrow=False,
-        font=dict(size=10,
-                  color=COLORS.get("carmine", "#E63946")),
-        row=1, col=2,
-    )
     fig.update_xaxes(
-        title_text="Bound or prediction",
+        title_text="Bound or coefficient",
         row=1, col=2,
     )
     fig.update_yaxes(
@@ -9894,7 +9871,7 @@ def fig_higher_curvature_obs_bounds():
         title=dict(
             text=(
                 "<b>Induced quadratic-curvature coefficients and "
-                "observational ceilings</b>"
+                "the bounds on them</b>"
             ),
             font=TITLE_FONT,
         ),
@@ -10080,12 +10057,11 @@ def fig_lambda_emerg_parameter_scan():
     over the (Λ_UV, N_f) plane, with three verdict bands shaded:
     ``cc_resolved`` (|log10 ratio| < 1, narrow band near the resolution
     locus), ``cc_intermediate`` (intermediate band), ``cc_reproduced``
-    (log10 ratio > 60, broad upper-right region — encompasses the entire
-    natural high-energy theory band).
+    (log10 ratio > 60, reached for Λ_UV ≥ 6 TeV at every N_f ≥ 1).
 
     Lean: MicroscopicCoefficientMatch.lambdaEmergMicroscopic,
           MicroscopicCoefficientMatch.lambdaEmergMicroscopic_at_planck_natural_far_exceeds_observed.
-    Source: Sakharov 1968; Vassilevich 2003 Eq. (4.37); Weinberg RMP 61
+    Source: Sakharov 1968; Vassilevich 2003 Eq. (4.26); Weinberg RMP 61
             (1989) — CC problem; Planck 2018 (Aghanim et al., A&A 641, A6).
     viz-ref: Phase 6e Paper 42b §3
     """
@@ -10301,16 +10277,15 @@ def fig_torsion_obs_bound():
     of magnitude below Kostelecky.
 
     Right panel: log10(bound / |T_EC|) — orders of magnitude of headroom
-    below Kostelecky — over the (Λ_UV, N_f) plane for α_EC = 1.  All
-    natural-parameter points land in the deep-margin region; the entire
-    verdict surface is `torsion_below_bound`.
+    below Kostelecky — over the (Λ_UV, N_f) plane for α_EC = 1.  The
+    smallest value, at 1 TeV and N_f = 1, is about 11.6.
 
     Lean: EinsteinCartanExtension.torsionAtCosmologicalBackground,
           torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky,
           torsionBoundKostelecky_lt_hughesDrever.
     Source: Hehl-Heyde-Kerlick-Nester, Rev. Mod. Phys. 48, 393 (1976);
             Kostelecky-Russell-Tasson, PRL 100, 111102 (2008);
-            Lammerzahl, PRD 64, 084014 (2001).
+            Lammerzahl, Phys. Lett. A 228, 223 (1997).
     viz-ref: Phase 6e Paper 43 §3
     """
     import numpy as np

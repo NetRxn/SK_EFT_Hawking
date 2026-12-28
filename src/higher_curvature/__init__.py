@@ -11,20 +11,18 @@ Submodules:
 
 - ``curvature_basis`` — 3-scalar curvature evaluator + Stelle
   ``{R², C², 𝒢}`` decomposition + sign-definite ``α(N_f), β(N_f),
-  γ(N_f)`` for the SM-like fermion content
+  γ(N_f)`` at a given number of Dirac fields
 - ``gauss_bonnet_check`` — verifies the Gauss-Bonnet density vanishes
   at *integrated* level on test backgrounds (closed manifolds), and
   the Weyl decomposition C² = Riem² − 2 Ricci² + R²/3 holds
   algebraically
-- ``observational_bound_check`` — compares microscopic predictions to
-  LIGO / pulsar / Eöt-Wash short-range-gravity / Cassini observational
-  bounds on dimensionless higher-curvature couplings (Calmet et al.,
-  Berti et al.)
+- ``observational_bound_check`` — compares the coefficients with the
+  torsion-pendulum bound of 10⁶¹ (Calmet, Capozziello & Pryer 2017) and
+  with the adopted value 10⁵⁹ of the Lean theorem
 
-Correctness-push: for SM-relevant fermion counts (N_f ∈ [24, 27]) the
-Wave 1 Dirac a_4 coefficients are O(10⁻³) — far below the tightest
-observational ceiling (Hulse-Taylor binary pulsar, |β| ≲ 10⁵⁹).  No
-tension with observation.
+At N_f = 24, the Dirac count of the Standard Model with right-handed
+neutrinos, the a_4 coefficients are of order 10⁻³ to 10⁻², far below both
+values.
 """
 
 from src.higher_curvature.curvature_basis import (

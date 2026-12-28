@@ -11,6 +11,8 @@ from typing import Iterable
 
 import numpy as np
 
+from src.core.constants import NONLINEAR_EFE_PARAMS
+
 
 @dataclass(frozen=True)
 class BackgroundCurvature:
@@ -35,16 +37,16 @@ class BackgroundCurvature:
 def schwarzschild_horizon_background() -> BackgroundCurvature:
     """Schwarzschild vacuum at the horizon.
 
-    Vacuum: R = R_μν = 0; only Riemann² ≠ 0.  Kretschmann scalar at
-    horizon: K = R_μνρσ R^μνρσ = 12 (GM)² / r⁶ → 3 at r = 2GM.
-    Reference: Wald 1984 §6.1.
+    Vacuum: R = R_μν = 0; only Riemann² ≠ 0.  The Kretschmann
+    scalar is K = R_μνρσ R^μνρσ = 48 (GM)²/r⁶ = 12 r_s²/r⁶.  Lengths are in
+    units of the horizon radius r_s = 2GM, so K = 12 at the horizon.
     """
     return BackgroundCurvature(
         name="Schwarzschild_horizon",
         R=0.0,
         R_sq=0.0,
         Ricci_sq=0.0,
-        Riemann_sq=3.0,
+        Riemann_sq=NONLINEAR_EFE_PARAMS['SCHWARZSCHILD_KRETSCHMANN_AT_HORIZON'],
     )
 
 

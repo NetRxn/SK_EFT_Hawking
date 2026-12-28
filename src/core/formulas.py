@@ -9484,7 +9484,7 @@ def seeley_dewitt_a0(N_f):
 
     Lean: HeatKernelExpansion.a0_dirac, a0_dirac_pos
     Aristotle: manual
-    Source: Vassilevich, Phys. Rep. 388, 279 (2003), Eq. (4.37)
+    Source: Vassilevich, Phys. Rep. 388, 279 (2003), Eq. (4.26)
 
     Parameters
     ----------
@@ -9820,17 +9820,14 @@ def higher_curvature_predicted_in_observational_band(N_f, bound_value):
 
     Returns True iff |c_pred(N_f)| <= bound_value, where c_pred is the
     largest dimensionless higher-curvature coefficient predicted by
-    Wave 1's Dirac heat kernel for N_f species. The Wave-1 prediction
-    is always O(N_f / 180·(4π)²) ≈ O(10⁻³); observational bounds from
-    LIGO/pulsar/SRG/Cassini are O(10⁵⁹) or looser. Result is therefore
-    True for all sensible N_f.
-
-    The "physical" content: SK-EFT-Hawking's microscopic predictions
-    are far below all current observational ceilings — no tension.
+    Wave 1's Dirac heat kernel for N_f species, |c_Ricci| = N_f/(45·(4π)²).
+    It is 3.4×10⁻³ at N_f = 24. Torsion-pendulum tests bound the couplings
+    at about 10⁶¹, and the Lean theorem uses the adopted value 10⁵⁹, so
+    the result is True for all sensible N_f.
 
     Lean: HigherCurvatureStructure.higher_curvature_below_pulsar_bound
     Aristotle: manual
-    Source: Calmet, Capozziello & Pryer 2017, EPJC 77:589 (arXiv:1708.08253) (bounds);
+    Source: Calmet, Capozziello & Pryer 2017, EPJC 77:589 (arXiv:1708.08253) (torsion-pendulum bound);
             Wave 1 HeatKernelExpansion.lean (predictions)
     """
     largest = max(
@@ -10110,7 +10107,7 @@ def nonlinear_efe_holds(Lambda_UV, N_f, rho_ADW, alpha_ADW,
 
     1. EFE residual vanishes (within tolerance) at
        ``G_N = G_N_emerg(Λ_UV, N_f, α_ADW)``;
-    2. Wave 2 higher-curvature pulsar bound holds at the given N_f;
+    2. the Wave 2 comparison with the adopted value 10⁵⁹ holds at the given N_f;
     3. Wave 3 path-(b) diff invariance holds (always True for the
        Christensen-Duff Dirac bundle by Wave 2's basis-change identity).
 
@@ -10153,7 +10150,7 @@ def lambda_emerg_microscopic(Lambda_UV, N_f):
 
         Λ^emerg(Λ_UV, N_f) = a_0(N_f) · Λ_UV⁴ = (N_f/(4π²)) · Λ_UV⁴.
 
-    For SM-like `N_f = 16` and natural `Λ_UV ~ M_Pl ≃ 10¹⁹ GeV`,
+    At `N_f = 16` and `Λ_UV = M_Pl ≃ 1.2×10¹⁹ GeV`,
     `Λ^emerg ~ 9 × 10⁷⁵ GeV⁴`, which exceeds the Planck-2018 observed
     value `Λ_obs ≃ 2.6 × 10⁻⁴⁷ GeV⁴` by ~10¹²² — i.e. the classical
     cosmological-constant problem reproduced in emergent form.
@@ -10161,7 +10158,7 @@ def lambda_emerg_microscopic(Lambda_UV, N_f):
     Lean: MicroscopicCoefficientMatch.lambdaEmergMicroscopic
     Aristotle: manual
     Source: Sakharov, Sov. Phys. Dokl. 12, 1040 (1968);
-            Vassilevich, Phys. Rep. 388, 279 (2003), Eq. (4.37)
+            Vassilevich, Phys. Rep. 388, 279 (2003), Eq. (4.26)
 
     Parameters
     ----------
@@ -10437,12 +10434,13 @@ def torsion_observational_bound_satisfied(Lambda_UV, N_f, alpha_EC=1.0,
       - ``'kostelecky'`` — tightest cosmic-axial-torsion bound (1×10⁻³¹ GeV;
         Kostelecky-Russell-Tasson, PRL 100, 111102 (2008)),
       - ``'hughes_drever'`` — rotational-axial-torsion bound (1×10⁻²⁹ GeV;
-        Lammerzahl, PRD 64, 084014 (2001)).
+        Lammerzahl, Phys. Lett. A 228, 223 (1997)).
 
     At the natural microscopic point `(Λ_UV, N_f, α_EC) = (M_Pl, 16, 1)`
     the predicted amplitude `|T_EC| ≃ 1.3×10⁻³⁸ × 6π/(16·(1.221e19)²)
-    ≃ 1.0×10⁻⁷⁶ GeV` sits ~45 orders of magnitude below Kostelecky —
-    i.e. trivially satisfied at all natural parameter points.
+    ≃ 1.0×10⁻⁷⁶ GeV` sits ~45 orders of magnitude below Kostelecky.
+    At a cutoff of 1 TeV the margin is 12.8 orders for N_f = 16 and 10.6
+    for N_f = 1 with α_EC = 10.
 
     Lean: EinsteinCartanExtension.torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky
     Aristotle: manual

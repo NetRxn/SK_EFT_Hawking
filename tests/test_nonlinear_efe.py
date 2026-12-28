@@ -162,7 +162,9 @@ class TestBackgroundCurvatures:
         bg = schwarzschild_horizon_background()
         assert bg.R == 0.0
         assert bg.Ricci_sq == 0.0
-        assert bg.Riemann_sq > 0.0  # vacuum but Kretschmann ≠ 0
+        # 48 (GM)²/r⁶ at r = 2GM, in units r_s = 2GM = 1
+        GM, r = 0.5, 1.0
+        assert bg.Riemann_sq == _approx(48.0 * GM**2 / r**6)
 
     def test_de_sitter_curvature_invariants(self):
         bg = de_sitter_background()
@@ -216,13 +218,13 @@ class TestBackgroundCurvatures:
 class TestHigherCurvatureCorrection:
     """Wave 4 ↔ Wave 2 cross-bridge for higher-curvature term."""
 
-    @pytest.mark.parametrize("N_f", [1, 6, 15, 24, 27])
+    @pytest.mark.parametrize("N_f", [1, 6, 15, 24])
     def test_correction_below_pulsar_at_de_sitter(self, N_f):
         bg = de_sitter_background()
         correction = formulas.higher_curvature_correction_at_background(
             N_f, bg.R_sq, bg.Ricci_sq, bg.Riemann_sq,
         )
-        # Wave 2 main result: each coefficient < 10^59 (pulsar bound).
+        # Wave 2 main result: each coefficient < 10^59 (adopted value).
         # The aggregate correction at de Sitter is an O(1) combination
         # of the three coefficients with O(100) curvature inputs;
         # bound: |correction| ≤ (R² + Ricci² + Riemann²) · 1e59 = O(1e62).
@@ -300,7 +302,7 @@ class TestNonlinearEFEHoldsBundle:
             Lambda_UV=1e16, N_f=15, rho_ADW=1.0, alpha_ADW=1.5
         )
 
-    @pytest.mark.parametrize("N_f", [1, 6, 15, 24, 27])
+    @pytest.mark.parametrize("N_f", [1, 6, 15, 24])
     def test_holds_across_SM_N_f_at_calib(self, N_f):
         # All SM-relevant N_f satisfy the bundle at α = 1
         assert formulas.nonlinear_efe_holds(

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 03:13
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 08:07
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -471,17 +471,17 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 40.
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-Underfull \hbox (badness 1655) in paragraph at lines 77--83
+Underfull \hbox (badness 1655) in paragraph at lines 75--81
 []\OT1/cmr/m/n/10 A di-rect struc-tural con-se-quence of work-ing with
  []
 
 
-Underfull \hbox (badness 1132) in paragraph at lines 86--93
+Underfull \hbox (badness 1132) in paragraph at lines 84--91
 \OT1/cmr/m/n/10 the tight-est pub-lished tor-sion ob-ser-va-tional bounds:
  []
 
 
-Overfull \hbox (9.71632pt too wide) detected at line 119
+Overfull \hbox (9.71632pt too wide) detected at line 116
 [][][]\OMS/cmsy/m/n/10 j\OML/cmm/m/it/10 T[]\OMS/cmsy/m/n/10 j\OT1/cmr/m/n/10 (
 ^^C[]\OML/cmm/m/it/10 ; N[]; []; n[]\OT1/cmr/m/n/10 )  =  \OML/cmm/m/it/10 G[]
 \OT1/cmr/m/n/10 (^^C[]\OML/cmm/m/it/10 ; N[]; []\OT1/cmr/m/n/10 ) \OMS/cmsy/m/
@@ -489,32 +489,14 @@ n/10 ^^A \OML/cmm/m/it/10 n[];
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 122--128
-[]\OT1/cmr/m/n/10 The cosmological-bath spin den-sity at
+Underfull \hbox (badness 1406) in paragraph at lines 126--134
+\OML/cmm/m/it/10 n[] \OT1/cmr/m/n/10 = \OML/cmm/m/it/10 T[] \OMS/cmsy/m/n/10 ' 
+\OT1/cmr/m/n/10 1\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 3 \OMS/cmsy/m/n/10 ^^B \OT1/
+cmr/m/n/10 10[] [][]$ at $\OML/cmm/m/it/10 T[] \OT1/cmr/m/n/10 =
  []
 
 
-Underfull \hbox (badness 4144) in paragraph at lines 122--128
-\OML/cmm/m/it/10 T \OT1/cmr/m/n/10 = \OML/cmm/m/it/10 T[] \OT1/cmr/m/n/10 = 2\O
-ML/cmm/m/it/10 :\OT1/cmr/m/n/10 725 K = 2\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 35 \
-OMS/cmsy/m/n/10 ^^B \OT1/cmr/m/n/10 10[] []$
- []
-
-
-Underfull \hbox (badness 6412) in paragraph at lines 122--128
-\OT1/cmr/m/n/10 is $\OML/cmm/m/it/10 n[] \OMS/cmsy/m/n/10 ' \OML/cmm/m/it/10 T[
-] \OMS/cmsy/m/n/10 ' \OT1/cmr/m/n/10 1\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 3 \OMS/
-cmsy/m/n/10 ^^B \OT1/cmr/m/n/10 10[] [][]$, en-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 122--128
-\OT1/cmr/m/n/10 coded as \OT1/cmtt/m/n/10 COSMOLOGICAL[]SPIN[]DENSITY[]GEV3 \OT
-1/cmr/m/n/10 in
- []
-
-
-Overfull \hbox (40.5845pt too wide) detected at line 137
+Overfull \hbox (40.5845pt too wide) detected at line 143
 [][][]\OML/cmm/m/it/10 ^^NT[]\OT1/cmr/m/n/10 (^^C[]\OML/cmm/m/it/10 ; N[]; [];
  n[]\OT1/cmr/m/n/10 )  =  (\OML/cmm/m/it/10 [] \OMS/cmsy/m/n/10 ^^@ \OT1/cmr/m
 /n/10 1) \OMS/cmsy/m/n/10 ^^A \OML/cmm/m/it/10 G[]\OT1/cmr/m/n/10 (^^C[]\OML/cm
@@ -522,254 +504,246 @@ m/m/it/10 ; N[]\OT1/cmr/m/n/10 ) \OMS/cmsy/m/n/10 ^^A \OML/cmm/m/it/10 n[];
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 137--141
+Underfull \hbox (badness 10000) in paragraph at lines 143--147
 \OT1/cmr/m/n/10 which van-ishes iff $\OML/cmm/m/it/10 [] \OT1/cmr/m/n/10 = 1$ 
 un-der pos-i-tive
  []
 
 [1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-Underfull \hbox (badness 1478) in paragraph at lines 151--154
-\OT1/cmr/m/n/10 The cross-channel-independent Hughes-Drever bound
- []
-
-
-Underfull \hbox (badness 3138) in paragraph at lines 167--170
+Underfull \hbox (badness 3138) in paragraph at lines 175--178
 \OT1/cmr/m/n/10 low Kost-eleck^^Sy)\OT1/cmr/bx/n/10 . []\OT1/cmr/m/it/10 At the
  nat-u-ral mi-cro-scopic point
  []
 
 
-Underfull \hbox (badness 2384) in paragraph at lines 175--179
+Underfull \hbox (badness 2384) in paragraph at lines 183--187
 []\OT1/cmr/m/n/10 The proof uses the Math-lib bound $\OML/cmm/m/it/10 ^^Y < \OT
 1/cmr/m/n/10 3\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 15$
  []
 
 
-Underfull \hbox (badness 2671) in paragraph at lines 184--192
-\OT1/cmr/m/n/10 is closed via cross-multiplication (\OT1/cmtt/m/n/10 div[]lt[]d
-iv[]iff$[]$\OT1/cmr/m/n/10 )
+Underfull \hbox (badness 10000) in paragraph at lines 192--198
+\OT1/cmr/m/n/10 is closed by nu-mer-i-cal nor-mal-i-sa-tion and lin-
  []
 
 
-Underfull \hbox (badness 1009) in paragraph at lines 184--192
-\OT1/cmr/m/n/10 and the sub-stan-tive ex-pan-sion $2304 \OMS/cmsy/m/n/10 ^^T \O
-T1/cmr/m/n/10 2304 \OMS/cmsy/m/n/10 ^^A \OT1/cmr/m/n/10 10[]$
+Underfull \hbox (badness 10000) in paragraph at lines 192--198
+\OT1/cmr/m/n/10 ear arith-metic. The Lean the-o-rem \OT1/cmtt/m/n/10 torsion-
  []
 
 
-Underfull \hbox (badness 1442) in paragraph at lines 184--192
-\OT1/cmr/m/n/10 (us-ing $10[] \OMS/cmsy/m/n/10 ^^U \OT1/cmr/m/n/10 1$). The Lea
-n the-o-rem \OT1/cmtt/m/n/10 torsion-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 184--192
+Underfull \hbox (badness 10000) in paragraph at lines 192--198
 \OT1/cmtt/m/n/10 AtCosmological-Background-[]at-[]planck-[]natural-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 184--192
+Underfull \hbox (badness 10000) in paragraph at lines 192--198
 []\OT1/cmtt/m/n/10 below-[]kostelecky \OT1/cmr/m/n/10 is closed via this chain 
 in
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 216--219
+(./tables/torsion_at_lean_cutoff.tex) (./tables/torsion_at_planck_mass.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 223--226
 []\OT1/cmr/m/n/10 Closed in the Lean the-o-rem
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 216--219
+Underfull \hbox (badness 10000) in paragraph at lines 223--226
 \OT1/cmtt/m/n/10 below[]kostelecky[]implies[]below[]hughes[]drever
  []
 
 
-Underfull \hbox (badness 5878) in paragraph at lines 216--219
+Underfull \hbox (badness 5878) in paragraph at lines 223--226
 \OT1/cmr/m/n/10 by tran-si-tiv-ity \OT1/cmtt/m/n/10 lt[]trans \OT1/cmr/m/n/10 o
 n the published-bound
  []
 
-<figures/fig_torsion_obs_bound.png, id=125, 2409.0pt x 1606.0pt>
+<figures/fig_torsion_obs_bound.png, id=126, 2409.0pt x 1606.0pt>
 File: figures/fig_torsion_obs_bound.png Graphic file (type png)
 <use figures/fig_torsion_obs_bound.png>
 Package pdftex.def Info: figures/fig_torsion_obs_bound.png  used on input line 
-239.
+247.
 (pdftex.def)             Requested size: 510.0pt x 339.99008pt.
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 256.
+(hyperref)                removing `math shift' on input line 264.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\delta' on input line 256.
+(hyperref)                removing `\delta' on input line 264.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 256.
+(hyperref)                removing `subscript' on input line 264.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 256.
+(hyperref)                removing `math shift' on input line 264.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 256.
+(hyperref)                removing `math shift' on input line 264.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\alpha' on input line 256.
+(hyperref)                removing `\alpha' on input line 264.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 256.
+(hyperref)                removing `subscript' on input line 264.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 256.
+(hyperref)                removing `math shift' on input line 264.
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 268--274
+Underfull \hbox (badness 10000) in paragraph at lines 276--282
 []\OT1/cmr/m/n/10 The for-ward di-rec-tion uses $\OML/cmm/m/it/10 G[] > \OT1/cm
 r/m/n/10 0$
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 268--274
+Underfull \hbox (badness 10000) in paragraph at lines 276--282
 \OT1/cmr/m/n/10 (Lean the-o-rem \OT1/cmtt/m/n/10 G[]N[]from[]a2[]pos\OT1/cmr/m/
 n/10 , Wave 1) and
  []
 
 
-Underfull \hbox (badness 1337) in paragraph at lines 268--274
+Underfull \hbox (badness 1337) in paragraph at lines 276--282
 \OML/cmm/m/it/10 n[] \OMS/cmsy/m/n/10 6\OT1/cmr/m/n/10 = 0$ to flip two $[]$ sp
 lits; the re-
  []
 
 
-Underfull \hbox (badness 1253) in paragraph at lines 268--274
+Underfull \hbox (badness 1253) in paragraph at lines 276--282
 \OT1/cmr/m/n/10 verse is a def-i-ni-tional un-fold. The Lean the-o-rem
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 275--284
+Underfull \hbox (badness 10000) in paragraph at lines 283--291
 []\OT1/cmr/m/n/10 The sub-stan-tive cross-bridge to
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 275--284
+Underfull \hbox (badness 10000) in paragraph at lines 283--291
 \OT1/cmr/m/n/10 Phase 6a.1 is the cal-i-bra-tion wit-ness
  []
 
 
-Overfull \hbox (6.04549pt too wide) in paragraph at lines 275--284
-\OT1/cmtt/m/n/10 torsionAmplitude[]at[]alpha[]one[]eq[]G[]N[]emerg[]times[]n\OT
-1/cmr/m/n/10 :
+Overfull \hbox (45.10512pt too wide) in paragraph at lines 283--291
+\OT1/cmtt/m/n/10 torsionAmplitude[]at[]alpha[]one[]eq[]G[]N[]emerg[]at[]half[]t
+imes[]n\OT1/cmr/m/n/10 :
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 275--284
+Underfull \hbox (badness 10000) in paragraph at lines 283--291
 \OT1/cmr/m/n/10 at $\OML/cmm/m/it/10 [] \OT1/cmr/m/n/10 = 1$, the tor-sion am-
 pli-tude equals
  []
 
-
-Underfull \hbox (badness 2343) in paragraph at lines 275--284
-\OT1/cmr/m/n/10 Wave 5's \OT1/cmtt/m/n/10 gNMicroscopic[]at[]alpha[]one[]eq[]G[
-]N[]emerg
- []
-
 [2{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }]
-Underfull \hbox (badness 3803) in paragraph at lines 293--303
+Underfull \hbox (badness 3803) in paragraph at lines 300--310
 \OT1/cmr/m/n/10 encoding the Wave 6 EC ex-ten-sion as a sin-gle
  []
 
 
-Underfull \hbox (badness 7081) in paragraph at lines 293--303
+Underfull \hbox (badness 7081) in paragraph at lines 300--310
 \OT1/cmr/m/n/10 Prop sep-a-rat-ing three struc-tural chan-nels: cal-
  []
 
 
-Underfull \hbox (badness 7415) in paragraph at lines 293--303
+Underfull \hbox (badness 7415) in paragraph at lines 300--310
 \OT1/cmr/m/n/10 i-bra-tion ($\OML/cmm/m/it/10 ^^NT[] \OT1/cmr/m/n/10 = 0$), non
 -vanishing pre-dic-tion
  []
 
 
-Underfull \hbox (badness 7704) in paragraph at lines 293--303
+Underfull \hbox (badness 7704) in paragraph at lines 300--310
 \OT1/cmr/m/n/10 ($\OMS/cmsy/m/n/10 j\OML/cmm/m/it/10 T[]\OMS/cmsy/m/n/10 j \OML
 /cmm/m/it/10 > \OT1/cmr/m/n/10 0$), and observational-bound pas-sage
  []
 
 
-Underfull \hbox (badness 4084) in paragraph at lines 293--303
+Underfull \hbox (badness 4084) in paragraph at lines 300--310
 \OT1/cmr/m/n/10 ($\OMS/cmsy/m/n/10 j\OML/cmm/m/it/10 T[]\OMS/cmsy/m/n/10 j \OML
 /cmm/m/it/10 < T[]$\OT1/cmr/m/n/10 ). The Dirac wit-ness the-o-rem
  []
 
 
-Overfull \hbox (3.89775pt too wide) in paragraph at lines 293--303
+Overfull \hbox (3.89775pt too wide) in paragraph at lines 300--310
 \OT1/cmtt/m/n/10 dirac[]H[]EinsteinCartanExtensionHolds[]at[]alpha[]one
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 293--303
+Underfull \hbox (badness 10000) in paragraph at lines 300--310
 \OT1/cmr/m/n/10 closes it at $(\OML/cmm/m/it/10 M[]; \OT1/cmr/m/n/10 16\OML/cmm
 /m/it/10 ; \OT1/cmr/m/n/10 1)$; the fal-si-fier
  []
 
 
-Overfull \hbox (10.6177pt too wide) in paragraph at lines 293--303
+Overfull \hbox (10.6177pt too wide) in paragraph at lines 300--310
 \OT1/cmtt/m/n/10 perturbed[]alpha[]not[]H[]EinsteinCartanExtensionHolds
  []
 
-
-Underfull \hbox (badness 1281) in paragraph at lines 321--328
+[3 <./figures/fig_torsion_obs_bound.png>]
+Underfull \hbox (badness 1281) in paragraph at lines 328--335
  \OT1/cmr/m/n/10 higher spin den-sity (e.g. in-side neu-tron stars,
  []
 
-[3 <./figures/fig_torsion_obs_bound.png>]
-Overfull \hbox (59.1091pt too wide) in paragraph at lines 347--359
+(./tables/torsion_at_1TeV.tex)
+Overfull \hbox (59.1091pt too wide) in paragraph at lines 350--362
 []\OT1/cmr/m/n/10 The mod-ule \OT1/cmtt/m/n/10 lean/SKEFTHawking/EinsteinCartan
 Extension.lean
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 347--359
+Underfull \hbox (badness 10000) in paragraph at lines 350--362
 \OT1/cmr/m/n/10 ver-i-fied \OT1/cmtt/m/n/10 propext\OT1/cmr/m/n/10 , \OT1/cmtt/
 m/n/10 Classical.choice\OT1/cmr/m/n/10 , \OT1/cmtt/m/n/10 Quot.sound
  []
 
 
-Underfull \hbox (badness 2941) in paragraph at lines 347--359
+Underfull \hbox (badness 2941) in paragraph at lines 350--362
 \OT1/cmr/m/n/10 auto-generated by \OT1/cmtt/m/n/10 scripts/update[]counts.py \O
 T1/cmr/m/n/10 from
  []
 
 
-Underfull \hbox (badness 2460) in paragraph at lines 347--359
+Underfull \hbox (badness 2460) in paragraph at lines 350--362
 \OT1/cmr/m/n/10 pipeline at \OT1/cmtt/m/n/10 src/einstein[]cartan/ \OT1/cmr/m/n
-/10 ships 57 pytest
+/10 ships 58 pytest
  []
 
 
-Underfull \hbox (badness 1796) in paragraph at lines 360--370
+Underfull \hbox (badness 1796) in paragraph at lines 363--369
 []\OT1/cmr/m/n/10 The sub-stan-tive cross-bridges are: (i) Wave 5's
  []
 
 
-Underfull \hbox (badness 4096) in paragraph at lines 360--370
-\OT1/cmr/m/n/10 module in-tegrity at $\OML/cmm/m/it/10 [] \OT1/cmr/m/n/10 = 1$
-); (ii) Wave 1's
+Underfull \hbox (badness 10000) in paragraph at lines 363--369
+\OT1/cmtt/m/n/10 gNMicroscopic[]eq[]G[]N[]emerg[]at[]half[]alpha\OT1/cmr/m/n/10
+ ; (ii)
  []
 
 
-Underfull \hbox (badness 1122) in paragraph at lines 391--394
+Underfull \hbox (badness 10000) in paragraph at lines 363--369
+\OT1/cmr/m/n/10 Wave 1's \OT1/cmtt/m/n/10 G[]N[]from[]a2[]pos \OT1/cmr/m/n/10 (
+for-ward di-rec-tion of
+ []
+
+
+Underfull \hbox (badness 1137) in paragraph at lines 363--369
+\OT1/cmr/m/n/10 the match bi-con-di-tional). The proof of the main
+ []
+
+
+Underfull \hbox (badness 1122) in paragraph at lines 385--388
  []\OT1/cmr/m/n/9 A. D. Sakharov, ``Vac-uum quan-tum fluc-tu-a-tions in
  []
 
 
-Underfull \hbox (badness 1270) in paragraph at lines 441--444
+Underfull \hbox (badness 1270) in paragraph at lines 435--438
  \OT1/cmr/m/n/9 Lean-formalized De-ci-sion Gate on the cosmological-
  []
 
@@ -782,13 +756,13 @@ Package rerunfilecheck Info: File `paper_draft.out' has not changed.
 (rerunfilecheck)             Checksum: 96B0F96B65ACF096AD6B1DB646E8EA7D;4077.
  ) 
 Here is how much of TeX's memory you used:
- 12449 strings out of 467525
- 184916 string characters out of 5418982
- 633892 words of memory out of 5000000
- 41165 multiletter control sequences out of 15000+600000
+ 12470 strings out of 467525
+ 185541 string characters out of 5418982
+ 636862 words of memory out of 5000000
+ 41176 multiletter control sequences out of 15000+600000
  635441 words of font info for 71 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,13n,79p,1051b,545s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,13n,79p,1022b,523s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb></
@@ -809,10 +783,10 @@ xmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/tex
 mf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2026/texmf
 -dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/texmf-
 dist/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on paper_draft.pdf (4 pages, 450578 bytes).
+Output written on paper_draft.pdf (4 pages, 461344 bytes).
 PDF statistics:
- 259 PDF objects out of 1000 (max. 8388607)
- 207 compressed objects within 3 object streams
+ 261 PDF objects out of 1000 (max. 8388607)
+ 209 compressed objects within 3 object streams
  50 named destinations out of 1000 (max. 500000)
  150 words of extra memory for PDF output out of 10000 (max. 10000000)
 

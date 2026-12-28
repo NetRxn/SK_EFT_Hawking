@@ -21,7 +21,7 @@
 \begin{document}
 
 \title{Higher-curvature structure from the Dirac heat kernel:
-  microscopic predictions and observational ceilings}
+  coefficients and experimental bounds}
 
 \author{John G. Roehm}
 \affiliation{Independent Researcher; \texttt{NetRxn137@gmail.com}}
@@ -40,17 +40,14 @@ coefficients $(\alpha, \beta, \gamma)$ at fermion count $\Nf$ are
 fixed by a $3\times 3$ linear-system solve: $\alpha = 0$, as the conformal
 invariance of the massless Dirac action requires, with $\beta < 0$ and
 $\gamma > 0$ for any $\Nf > 0$.
-The substantive cross-bridge to Wave~1 is encoded as a Lean
-\texttt{ring}-closing identity. We then formalize a numerical
-correctness-push that compares the predicted dimensionless
-higher-curvature couplings (at SM-relevant counts $\Nf \in [24,27]$)
-to the four canonical observational
-ceilings~\cite{CalmetCapozzielloPryer2017,Berti2015}: LIGO/Virgo
-speed-of-graviton, Hulse--Taylor binary-pulsar period decay,
-Eöt-Wash short-range gravity, and the Cassini post-Newtonian solar-system
-test. The Hulse--Taylor pulsar bound is the tightest at
-$|\beta| \lesssim 10^{59}$; the predicted Wave~1 coefficients sit at
-$\mathcal{O}(10^{-3})$, some $61$ orders of magnitude below. The
+The change of basis is a Lean identity closed by \texttt{ring}.
+Torsion-pendulum tests bound the couplings of $\Rsq$ and $\Ric$ at about
+$10^{61}$, barring cancellations~\cite{CalmetCapozzielloPryer2017}. At
+$\Nf = 24$, the Dirac count of the Standard Model with right-handed neutrinos,
+$|\beta| = \input{tables/beta_at_Nf_24.tex}\unskip$, some $63$ orders of
+magnitude lower. A Lean theorem shows that the three $a_4$ coefficients are
+smaller than $10^{59}$, a value adopted for the comparison, for every
+$0 < \Nf \le 100$. The
 \texttt{HigherCurvatureStructure.lean} module ships
 \higherCurvatureThms{} substantive theorems, zero \texttt{sorry}, and
 zero new axioms; the Python mirror in \texttt{src/higher\_curvature/}
@@ -67,7 +64,9 @@ in the heat-kernel expansion, an Einstein--Hilbert action plus a
 calculable tower of higher-curvature corrections. In Phase~6e Wave~1
 we formalized the leading $a_2$ coefficient and its exact match to
 the linearized 6a.1 emergent Newton constant at the Sakharov
-baseline~$\alpha_{\mathrm{ADW}} = 1$~\cite{Roehm2026Wave1}. Wave~2
+baseline~$\alpha_{\mathrm{ADW}} = 1$, when each Dirac field is counted as two
+two-component fields
+(\texttt{a2\_matches\_\allowbreak GNemerg\_\allowbreak two\_component\_\allowbreak iff\_alpha\_\allowbreak ADW\_unity})~\cite{Roehm2026Wave1}. Wave~2
 takes the next coefficient, $a_4$, and unpacks its three-scalar
 expansion
 \begin{equation}
@@ -93,8 +92,7 @@ The Wave~2 deliverable is twofold:
 (i)~the closed-form basis change to Stelle's
 $\{\Rsq, \Csq, \GB\}$ representation, in which the $\Rsq$ coefficient vanishes,
 formalized as a \texttt{ring}-closing identity at the density level;
-(ii)~the correctness-push comparison of the resulting dimensionless
-couplings against current observational ceilings.
+(ii)~the comparison of the dimensionless couplings with an experimental bound.
 
 \section{Curvature basis: Gauss--Bonnet and Weyl-squared}
 \label{sec:basis}
@@ -180,45 +178,43 @@ and~\eqref{eq:a4stelle} are equal. It is proved by \texttt{ring} after unfolding
 definitions \texttt{weylSquared4D}, \texttt{gaussBonnet4D}. The proof uses the Wave~1 definitions by name, so
 a change to them would break it.
 
-\section{Observational ceilings on dimensionless higher-curvature
-couplings}
+\section{Bounds on the dimensionless couplings}
 \label{sec:bounds}
 
-In the Stelle truncation
-$L = R/(16\pi G_N) + \alpha \Rsq + \beta \Csq$ the
-dimensionless coefficients $(\alpha, \beta)$ are bounded by four
-canonical observations, translated into action-coefficient ceilings via
-the EFT framework of~\cite{CalmetCapozzielloPryer2017,Berti2015}:
-\begin{itemize}
-  \item LIGO/Virgo speed-of-graviton (GW170817~\cite{Abbott2017GW170817}):
-    $|\beta| \lesssim 10^{62}$
-  \item Eöt-Wash short-range gravity (50~\textmu m,
-    \cite{Kapner2007}): $|\alpha| \lesssim 10^{61}$
-  \item Hulse--Taylor binary-pulsar period decay
-    (PSR~B1913+16,~\cite{WeisbergHuang2016}): $|\beta| \lesssim 10^{59}$
-  \item Cassini post-Newtonian solar-system
-    (\cite{BertottiIessTortora2003}): $|\beta| \lesssim 10^{62}$
-\end{itemize}
-The Hulse--Taylor pulsar bound is the tightest, by two orders of magnitude.
-The induced couplings are the $a_4$ coefficients times half the logarithm of the
-ratio of the squared cutoff to a squared infrared scale. That factor is at most a few hundred,
-even for a Planck-scale cutoff and a horizon-scale infrared limit, so we compare the coefficients themselves. We formalize the four bounds as Lean definitions
-\texttt{hc\_bound\_LIGO}, \texttt{hc\_bound\_SRG},
-\texttt{hc\_bound\_pulsar}, \texttt{hc\_bound\_cassini}.
+We write the action density as
+$L = R/(16\pi G_N) + \alpha \Rsq + \beta \Csq$, with dimensionless $\alpha$ and
+$\beta$. Terms $c_1 \Rsq + c_2 \Ric$ add two Yukawa terms to the Newtonian
+potential. Torsion-pendulum tests of the inverse-square law bound both $c_1$ and
+$c_2$ at about $10^{61}$, barring cancellations between the two Yukawa
+terms~\cite{CalmetCapozzielloPryer2017}. Up to the Gauss--Bonnet density
+$\Csq = 2\Ric - \tfrac{2}{3}\Rsq$, so that $c_2 = 2\beta$ and
+$c_1 = \alpha - \tfrac{2}{3}\beta$. The same order therefore bounds $\alpha$ and
+$\beta$.
 
-\section{Correctness-push: predictions vs ceilings}
+The formal comparison uses $10^{59}$ (\texttt{hc\_bound\_pulsar}), a value adopted
+here. It is smaller than the torsion-pendulum bound, so the inequality we prove is
+the stronger one, but it is not a measured limit. The module also defines
+\texttt{hc\_bound\_SRG} $= 10^{61}$, the torsion-pendulum value, and
+\texttt{hc\_bound\_LIGO} $=$ \texttt{hc\_bound\_cassini} $= 10^{62}$, which are
+adopted values too. No theorem uses these three.
+
+The induced couplings are the $a_4$ coefficients times half the logarithm of the
+ratio of the squared cutoff to the squared infrared scale. For a Planck-scale cutoff
+this factor is about $70$ at the $50$~\textmu m scale of the pendulum tests and about
+$140$ at the horizon scale.
+
+\section{Coefficients compared with the bounds}
 \label{sec:cpush}
 
 \begin{figure}
   \includegraphics[width=\columnwidth]{figures/fig_higher_curvature_obs_bounds.png}
-  \caption{Higher-curvature predictions vs observational ceilings.
-    \textbf{Left:} Magnitudes of the three Wave~1 Dirac $a_4$ Christensen--Duff
-    coefficients (per $(4\pi)^{-2}$) at SM-relevant fermion counts
-    $\Nf \in \{24, 27, 100\}$; the $\Ric$ coefficient is the largest at every
-    $\Nf$. \textbf{Right:} log-scale comparison to the four canonical
-    observational ceilings; the Hulse--Taylor pulsar bound is tightest
-    at $|\beta| \lesssim 10^{59}$, and the predicted $\mathcal{O}(10^{-3})$
-    coefficient sits $\sim 61$ orders of magnitude below.
+  \caption{Coefficients of the Dirac $a_4$ density and bounds on the couplings.
+    \textbf{Left:} magnitudes of the three coefficients, including
+    $(4\pi)^{-2}$, at $\Nf \in \{16, 24, 100\}$; the $\Ric$ coefficient is the
+    largest at every $\Nf$. \textbf{Right:} the torsion-pendulum bound of
+    $10^{61}$ on the couplings of $\Rsq$ and
+    $\Ric$~\cite{CalmetCapozzielloPryer2017}, the value $10^{59}$ adopted in the
+    theorem, and $|\beta|$ at $\Nf = 24$.
     Lean: \texttt{higher\_curvature\_below\_pulsar\_bound};
     \texttt{higher\_curvature\_predictions\_strictly\_positive};
     \texttt{H\_HigherCurvatureWithinObservationalBounds\_pulsar\_witness}.}
@@ -236,40 +232,38 @@ proved by combining (i)~the bound $1 < (4\pi)^2$ from
 \texttt{fourPiSq\_gt\_one} and \texttt{fourPiSqInv\_lt\_one});
 (ii)~the bound of one on each rational coefficient, so that each
 product is at most $100$; and (iii)~the comparison $100 < 10^{59}$.
-The proof body invokes the Wave~1 \texttt{a4\_R\_sq\_coef},
-\texttt{a4\_Ricci\_sq\_coef}, \texttt{a4\_Riemann\_sq\_coef} by name
-(P6 cross-module bridge integrity).
 
 The three coefficients have different signs (the $\Rsq$ coefficient is positive; the $\Ric$ and $\Riem$ coefficients are
 negative).
 
 \paragraph*{The size of the gap.}
-At the SM-with-$\nu_R$ count $\Nf = 27$ the largest coefficient, that of $\Ric$, evaluates to
+The Standard Model with right-handed neutrinos has $18$ quark and $6$ lepton Dirac
+fields, so $\Nf = 24$. In the basis $\{\Rsq,\Ric,\Riem\}$ the largest coefficient is
+then that of $\Ric$,
 \begin{equation}
-  |c_{\mathrm{Ric}}(\Nf=27)|
-  \;=\; \frac{27}{45\,(4\pi)^{2}}
-  \;\approx\; \input{tables/c_riem_anchor_at_Nf_27.tex}\unskip,
-  \label{eq:c-riem-numeric}
+  |c_{\mathrm{Ric}}(24)|
+  \;=\; \frac{24}{45\,(4\pi)^{2}}
+  \;\approx\; \input{tables/c_ric_at_Nf_24.tex}\unskip .
+  \label{eq:c-ric-numeric}
 \end{equation}
-and the same form bounds the smaller $|c_R|, |c_{\mathrm{Riem}}|$
-in the same dimensionless natural-units convention.  Comparing
-against the binary-pulsar ceiling $|\beta| \lesssim 10^{59}$ gives
-$10^{59}/(\input{tables/c_riem_anchor_at_Nf_27.tex}\unskip) \approx
-\input{tables/c_riem_pulsar_orders_below.tex}\unskip$, i.e.\ the
-predicted coupling sits ${\sim}61$ orders of magnitude below the
-tightest observational bound.  The numerical anchors are
-autogenerated from \texttt{papers/paper40\_higher\_curvature/tables.py}
-SCALARS spec (regenerate via
-\texttt{scripts/render\_paper\_tables.py}); the boolean-shape and
-golden-shape tests live in \texttt{tests/test\_higher\_curvature.py}
-(\texttt{TestObservationalBandFormula}).
+The bounds apply to the coefficients of the Stelle basis, where $\alpha = 0$ and
+\begin{equation}
+  |\beta(24)|
+  \;=\; \frac{24}{20\,(4\pi)^{2}}
+  \;\approx\; \input{tables/beta_at_Nf_24.tex}\unskip .
+  \label{eq:beta-numeric}
+\end{equation}
+This coefficient lies about $61$ orders of magnitude below the adopted $10^{59}$ and
+about $63$ below the torsion-pendulum bound. The logarithm raises the coupling to
+order one, which leaves $59$ and $61$ orders. The two numbers are generated from
+\texttt{papers/paper40\_higher\_curvature/tables.py} by
+\texttt{scripts/render\_paper\_tables.py}, and
+\texttt{tests/test\_higher\_curvature.py} checks them.
 
-A complementary falsifier
-\texttt{higher\_curvature\_predictions\_strictly\_positive} ensures
-that the bounds are \emph{not} passed by trivial vanishing: every
-Wave~1 $a_4$ coefficient is non-zero for $\Nf > 0$. This rules out
-the unhelpful reading "all bounds are passed because all predictions
-are zero".
+The three coefficients in the basis $\{\Rsq,\Ric,\Riem\}$ are nonzero for
+$\Nf > 0$ (\texttt{higher\_curvature\_predictions\_strictly\_positive}). In
+Stelle's basis $\alpha = 0$, so a bound on the $\Rsq$ coupling is met trivially, and
+the comparison has content only for $\beta$.
 
 The Lean Prop predicate
 \texttt{H\_HigherCurvatureWithinObservationalBounds B} is parameterised
@@ -285,12 +279,11 @@ Unlike a typical tracked-hypothesis Prop, this predicate is
 \emph{fully discharged} for $B = 10^{59}$ inside the module: the
 Lean theorem
 \texttt{H\_HigherCurvatureWithinObservationalBounds\_pulsar\_witness}
-proves $H_{\mathrm{HC}}(10^{59})$ by invoking the correctness-push,
+proves $H_{\mathrm{HC}}(10^{59})$ from the comparison theorem,
 so consumers receive a closed proof rather than an undischarged
 hypothesis. The parameterisation over $B$ is a forward-compatibility
-hook: future tighter ceilings (e.g.~from next-generation pulsar
-timing) can be discharged at the new $B$ without changing downstream
-consumers.
+hook: a tighter value can be discharged at the new $B$ without changing
+downstream consumers.
 
 \section{Lean module structure}
 \label{sec:lean}
@@ -311,9 +304,9 @@ The module
     (1 theorem).
   \item[§4] Helper bounds \texttt{fourPiSq\_gt\_one},
     \texttt{fourPiSqInv\_lt\_one} (2 theorems).
-  \item[§5] Observational-ceiling \texttt{def}s.
-  \item[§6] Correctness-push \texttt{higher\_curvature\_below\_pulsar\_bound},
-    falsifier \texttt{higher\_curvature\_predictions\_strictly\_positive},
+  \item[§5] The four comparison values of Sec.~\ref{sec:bounds} (definitions).
+  \item[§6] Comparison \texttt{higher\_curvature\_below\_pulsar\_bound},
+    the nonvanishing theorem \texttt{higher\_curvature\_predictions\_strictly\_positive},
     plus the tracked-Prop witness
     \texttt{H\_HigherCurvatureWithinObservationalBounds\_pulsar\_witness}
     (3 theorems).
@@ -324,7 +317,7 @@ Lean~4 kernel's standard \texttt{propext}, \texttt{Classical.choice},
 \texttt{Quot.sound}. The Python mirror in
 \texttt{src/higher\_curvature/} provides numerical evaluation of the
 $\{\Rsq, \Csq, \GB\}$ basis, the Stelle coefficients, and the
-observational-bound check; a \higherCurvatureTests{}-case
+comparison with the bounds; a \higherCurvatureTests{}-case
 \texttt{pytest} suite cross-checks each Lean theorem against the
 Wave~1 numerics.
 
@@ -336,12 +329,12 @@ re-expressed in Stelle's canonical $\{\Rsq, \Csq, \GB\}$ basis with
 closed-form coefficients: $\alpha$ vanishes, $\beta$ is negative and
 $\gamma$ is positive. The basis change is recorded as a Lean
 \texttt{ring} identity at the density level (cross-bridge to Wave~1).
-A correctness-push theorem certifies that, in the natural fermion-count
-window $0 < \Nf \le 100$, every predicted dimensionless higher-curvature
-coefficient sits $\sim 61$ orders of magnitude below the tightest
-observational ceiling (Hulse--Taylor binary pulsar), leaving no tension
-with current observation. The complementary falsifier rules out the
-trivial reading.
+A Lean theorem shows that the three coefficients of the basis
+$\{\Rsq, \Ric, \Riem\}$ are smaller than $10^{59}$ in absolute value for
+$0 < \Nf \le 100$. Numerically, $|\beta|$ at $\Nf = 24$ lies about $63$ orders of
+magnitude below the torsion-pendulum bound, or about $61$ with the logarithm
+included. The bound is too weak to test the
+coefficients.
 
 Wave~3 (\texttt{NonlinearDiffInvariance.lean}) checks the change of basis
 between $\{\Rsq, \Ric, \Riem\}$ and $\{\Rsq, \Csq, \GB\}$. Every
@@ -379,46 +372,11 @@ and gravitational waves},
 Eur. Phys. J. C \textbf{77}, 589 (2017)
 [arXiv:1708.08253].
 
-\bibitem{Berti2015}
-E.~Berti \emph{et al.},
-\emph{Testing general relativity with present and future astrophysical
-observations},
-Class. Quantum Grav. \textbf{32}, 243001 (2015)
-[arXiv:1501.07274].
-
 \bibitem{Roehm2026Wave1}
 J.~G.~Roehm,
 \emph{Formal heat-kernel calibration of induced Newton's constant from
 the ADW Dirac substrate}
 (in preparation, Phase 6e Wave 1).
-
-\bibitem{Abbott2017GW170817}
-B.~P.~Abbott \emph{et al.} (LIGO/Virgo + EM partners),
-\emph{Gravitational waves and gamma-rays from a binary neutron star
-merger: GW170817 and GRB~170817A},
-Astrophys. J. Lett. \textbf{848}, L13 (2017)
-[arXiv:1710.05834].
-
-\bibitem{Kapner2007}
-D.~J.~Kapner, E.~G.~Adelberger, B.~R.~Heckel, C.~D.~Hoyle, U.~Schmidt
-and H.~E.~Swanson,
-\emph{Tests of the gravitational inverse-square law below the
-dark-energy length scale},
-Phys. Rev. Lett. \textbf{98}, 021101 (2007)
-[arXiv:hep-ph/0611184].
-
-\bibitem{WeisbergHuang2016}
-J.~M.~Weisberg and Y.~Huang,
-\emph{Relativistic measurements from timing the binary pulsar
-PSR~B1913+16},
-Astrophys. J. \textbf{829}, 55 (2016)
-[arXiv:1606.02744].
-
-\bibitem{BertottiIessTortora2003}
-B.~Bertotti, L.~Iess and P.~Tortora,
-\emph{A test of general relativity using radio links with the
-Cassini spacecraft},
-Nature \textbf{425}, 374 (2003).
 
 \end{thebibliography}
 
