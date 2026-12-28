@@ -7,6 +7,7 @@ import SKEFTHawking.SmoothCylinderExtent
 import SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
 import SKEFTHawking.ADW.FiniteGrassmannLinkSymmetry
 import SKEFTHawking.ADW.FiniteGrassmannAxisExchange
+import SKEFTHawking.ADW.FiniteGrassmannComponent
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialSource
@@ -27,6 +28,8 @@ import SKEFTHawking.ADW.BerezinSiteInclusion
 import SKEFTHawking.ADW.BerezinSiteDegree
 import SKEFTHawking.ADW.BerezinSiteProduct
 import SKEFTHawking.ADW.CosmologicalIncidence
+import SKEFTHawking.ADW.MarkedDefect
+import SKEFTHawking.ADW.MarkedComponent
 import SKEFTHawking.ADW.SimplicialScalarRoot
 import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.SimplicialScalarResidue
