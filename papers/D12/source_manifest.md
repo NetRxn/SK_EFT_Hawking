@@ -1,21 +1,25 @@
 # Bundle D12 — Source Manifest
 
-**Auto-generated:** 2026-07-30
+**Auto-generated:** 2026-12-28
 **Tool:** `scripts/bundle_source_manifest.py`
 **Source mapping:** `docs/PAPER_DRAFT_MAPPING.md`
 **Bundle anchor list:** `docs/agents/claims-reviewer-bundle-prompts.md` §`D12`
 **Schema:** `docs/BUNDLE_DIRECTORY_SCHEMA.md`
 
-## Contributing source papers (1)
+## Contributing source papers (5)
 
 | Source paper | Bundle section | Lift action | Phase / Wave | Last source modification |
 |---|---|---|---|---|
 | `D12_initial_draft` | §1–§N | (unspecified) | (see mapping) | (missing) |
+| `_phase6EA_lean_only` | §(discrimination floors) | (unspecified) | (see mapping) | (missing) |
+| `_phase6EB_lean_only` | §(filtered-readout floors) | (unspecified) | (see mapping) | (missing) |
+| `_phase6EC_lean_only` | §(electrothermal detector physics) | (unspecified) | (see mapping) | (missing) |
+| `_phase6EE_lean_only` | §(composite readout ceilings) | (unspecified) | (see mapping) | (missing) |
 
 ## Coverage notes
 
 - Insertion points are derived from `PAPER_DRAFT_MAPPING.md`'s "New destination(s)" column.
-- "Last source modification" is the latest mtime in `papers/<source>/`, used by `validate.py --check bundle_source_freshness` (CHECK 22).
+- "Last source modification" is the latest eligible mtime in `papers/<source>/`. The separate `bundle_source_freshness` reader additionally excludes bundle metadata and append logs.
 - `Lift-flagship` rows appear in the F bundle's manifest as well as the source's primary bundle.
 - Re-run `scripts/bundle_source_manifest.py --bundle D12` after any change to `docs/PAPER_DRAFT_MAPPING.md` affecting this bundle.
 

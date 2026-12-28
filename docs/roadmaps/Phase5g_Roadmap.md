@@ -20,7 +20,7 @@
 
 Three bottlenecks block the research program:
 1. **Computational:** L=12+ MC impossible with dense CG (220GB). Matrix-free with torch.roll() reduces to ~130MB.
-2. **Credibility:** Mathlib PR for PivotalCategory/FusionCategory/etc. starts the credibility flywheel (Lean/Mathlib community → quantum computing → consulting).
+2. **Credibility:** Mathlib PR for PivotalCategory/FusionCategory/etc. builds credibility with the Lean/Mathlib and quantum-computing communities.
 3. **Publication:** 14 papers, 2232 theorems, 0 submitted. Ship the work.
 
 ---
@@ -149,11 +149,10 @@ Three bottlenecks block the research program:
 - [ ] Coordinate timing with Mathlib PR (paper references "infrastructure now in Mathlib")
 
 ### Wave 10 — Methodology Paper (Paper 15) Draft
-**Goal:** Bridge to consulting/pharma — the pipeline itself as a publication.
+**Goal:** The pipeline itself as a publication.
 
 - [ ] Scope: 12-stage pipeline, 15 invariants, claims-reviewer, Aristotle, provenance
 - [ ] Target: Journal of Automated Reasoning or Computer Physics Communications
-- [ ] Connect to regulatory context (FDA SaMD, algorithmovigilance)
 
 ---
 

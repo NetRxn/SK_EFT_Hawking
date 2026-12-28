@@ -25,7 +25,7 @@ Venues and timelines left as TBD reflect the project-wide submission posture: th
 
 ---
 
-## IP and Priority
+## Scientific Priority
 
 The TPF-vs-GS chirality debate is live in the lattice-QFT community, with PRL-level activity on both sides (Thorngren–Preskill–Fidkowski PRL 136, 2026; Butt–Catterall–Hasenfratz PRL 2025). This project's formal analysis is the *only* machine-checked contribution to that debate and remains so as of April 2026. The 2+1D FK machine-checked witness (`FKGappedInterface.lean`, first Fidkowski–Kitaev 2+1D Cayley-calibrated gapped-interface construction in any proof assistant) and the Ext computation over A(1) (first such computation in any proof assistant) are first-mover contributions whose priority is time-sensitive given active community discussion. The Volovik–Zubkov Fermi-point → emergent-gauge-group formalization (Phase 5j, first in any proof assistant) is likewise uncontested.
 

@@ -59,7 +59,7 @@ Phase 6x ships the **substrate foundations** for kernel-verified compilation at 
 
   - The `MS(θ)` matrix in explicit anti-diagonal form, matching the production-hardware physics.
   - The discrete grid `MS(k·π/N)` for `k ∈ {0, …, 2N − 1}`, providing the rational-π/N discretization layer for hardware-realizable gate sets.
-  - The architectural decision matrix T-A1.2: DEFAULT (c) KAK 2-qubit-subspace factorization; FALLBACK (b) SU(4) extension; REJECTED (a) 1Q-only (commercially useless without entangling gates).
+  - The architectural decision matrix T-A1.2: DEFAULT (c) KAK 2-qubit-subspace factorization; FALLBACK (b) SU(4) extension; REJECTED (a) 1Q-only (not universal without entangling gates).
 
 **Communicating to this audience:** The kernel-verified bundled-strict headline for trapped-ion awaits the KAK substrate extension. The Phase 6u → Phase 6x progression shows the project ships UNCONDITIONAL results at this scale once the substrate boundary is crossed; trapped-ion's substrate boundary (KAK) is identified, planned, and yielded.
 

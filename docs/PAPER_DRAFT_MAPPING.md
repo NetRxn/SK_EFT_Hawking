@@ -42,14 +42,14 @@ The 32 existing drafts in `papers/paperN_*/`. For each: title, status before str
 | `paper18_doublon_gate` | Geometric quantum gate (Fermi-Hubbard) | PRX | **D4 §6** (doublon SWAP + Berry-phase + first sym-protected gate) + **F §7** | Lift-section |
 | `paper20_scalar_rung` (Phase 5z W1) | Scalar rung (Higgs identification) | (draft) | **D3 §11** (scalar rung + Higgs mass band) + **F §6** | Lift-section |
 | `paper21_majorana_rung` (Phase 5z W2) | Majorana rung (seesaw + pairing gap equation) | (draft) | **D3 §12** (Majorana rung + pairing gap equation) + **F §6, §10** | Lift-section |
-| `paper22_ew_phase_transition` (Phase 5z W3) | EW phase transition | (draft) | **D3 §13** (EW transition + crossover-excludes-baryogenesis) + **F §6, §10** | Lift-section |
+| `paper22_ew_phase_transition` (Phase 5z W3) | EW phase transition | (draft) | **D3 §13** (strength of the transition; too weak or absent for baryogenesis) + **F §6, §10** | Lift-section |
 | `paper23_linearized_efe` (Phase 6a W1+W4) | Linearized EFE + FLRW | PRD | **D3 §5** (linearized EFE + FLRW) + **F §6** | Lift-section |
 | `paper25_gravitational_waves` (Phase 6a W2) | GW170817 vs vestigial graviton | PRD | **L1** (PRL splash, voucher candidate) + **D3 §6** (GW propagation full content) + **F §6, §10** | Lift-letter |
 | `paper26_bh_entropy` (Phase 6a W3) | BH entropy from MTC counting | Annals | **D3 §7** (Bekenstein-Hawking + Kaul-Majumdar) + **F §6** | Lift-section |
 | `paper27_bh_thermodynamics_four_laws` (Phase 6a W5) | BCH four laws by regime | PRD (submission-ready) | **L3** (PRL splash, ships first wave with L1) + **D3 §8** (BCH four laws + regime partition full content) + **F §6** | Lift-letter |
 | `paper29_bbn_unified` (Phase 6b W1) | BBN classification | (draft) | **D5 §4** (BBN classification of Phase 5x DM candidates) + **F §8** | Lift-section |
 | `paper32_strong_cp_de` (Phase 6c W1) | Strong-CP + topological DE | (draft) | **D5 §5** (QCD topological density and its coefficient) + **F §8, §10** | Lift-section |
-| `paper33_ewbg_chirality_wall` (Phase 6c W2) | EW baryogenesis ↔ chirality wall (doubly forbidden) | PRL | **D3 §13.5** (EWBG-doubly-forbidden bridge: chirality-wall × crossover, extending §13 EWPT) + **F §6, §10** | Lift-section |
+| `paper33_ewbg_chirality_wall` (Phase 6c W2) | EW baryogenesis fails because of the transition; the ℤ₁₆ anomaly is a separate condition if ℤ₄ is gauged | PRL | **D3 §13.5** (sphaleron conversion of B−L and the anomaly as a separate condition, extending §13 EWPT) + **F §6, §10** | Lift-section |
 | `paper34_equivalence_principle` (Phase 6c W3) | Free fall of composite bodies in vestigial gravity | (draft) | **D5**, section on the equivalence principle in vestigial gravity (limits on the share of the potential that acts on bosons only) + **F §8** | Lift-section |
 | `paper35_qec_holography` (Phase 6c W4) | QEC-Holography bridge | (draft) | **D4 §7** (QEC + scrambling on horizon-MTC) + **D3 §9** (cross-bridge to BH entropy) + **F §6, §7** | Lift-section (split) |
 | `paper36_center_symmetry` (Phase 6d W1) | Confinement (center symmetry) | (draft) | **D3 §14** (confinement + Polyakov loop + Svetitsky-Yaffe) + **F §6** | Lift-section |
