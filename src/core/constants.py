@@ -1133,12 +1133,14 @@ ARISTOTLE_THEOREMS = {
     'ddMul_one_left': 'run_20260329_211117',
     'ddMul_one_right': 'run_20260329_211117',
 
-    # Phase 5 Section 9C — FractonFormulas.lean (45 by Aristotle)
+    # Phase 5 Section 9C — FractonFormulas.lean
     'symmetric_tensor_components': '4528aa2b',
     'charge_scalar_one_component': '4528aa2b',
     'dipole_d_components': '4528aa2b',
     'quadrupole_3d_six_components': '4528aa2b',
-    'hockey_stick_charge_count': '4528aa2b',
+    # Run 4528aa2b proved only that the total equals its own definition. The theorem now
+    # states the hockey-stick identity and is proved by hand, so no run covers it.
+    'hockey_stick_charge_count': 'manual',
     'charge_count_at_least_linear': '4528aa2b',
     'total_conserved_with_momentum_energy': '4528aa2b',
     'dipole_quadratic_dispersion': '4528aa2b',
