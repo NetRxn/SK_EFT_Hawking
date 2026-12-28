@@ -218,7 +218,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
 | `provenance.PARAMETER_PROVENANCE` | 211 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 746 |
+| `citations.CITATION_REGISTRY` | 747 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
@@ -228,11 +228,11 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 59 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 92 | Emergent gravity through BH thermodynamics |
-| `D4` | 1 | 62 | Topological quantum computation foundations |
+| `D4` | 1 | 54 | Topological quantum computation foundations |
 | `D5` | 1 | 29 | Dark sector under substrate constraints |
-| `D6` | 1 | 23 | Formally Verified Fault-Tolerant Quantum Computation Substra |
+| `D6` | 1 | 30 | Formally Verified Fault-Tolerant Quantum Computation Substra |
 | `D7` | 1 | 28 | Classical Simulability and Quantum Advantage via Tensor Netw |
-| `D8` | 1 | 35 | Kernel-Verified Universal Quantum Gate Compilation — Alphabe |
+| `D8` | 1 | 41 | Kernel-Verified Universal Quantum Gate Compilation — Alphabe |
 | `D9` | 1 | 37 | Kernel-Verified Quantum-Network and Device-Characterization  |
 | `D10` | 1 | 49 | Kernel-Verified Foundations of Computational Quantum Chemist |
 | `D11` | 1 | 88 | Kernel-Verified Topological Band Theory & Metamaterial Subst |
