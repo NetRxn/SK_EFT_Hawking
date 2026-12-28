@@ -383,6 +383,12 @@ theorem gap_one (r : α) : P.gap r 1 = 1 := by
   simp_rw [P.step_branch, joint_trace] at h
   rw [← (P.gap_pair r).dual, Matrix.one_mul, Matrix.one_mul, ← h, P.sum_trace_stateBranch]
 
+/-- The state maps of the interventions together leave the state unchanged. -/
+theorem sum_stateBranch_rho : ∑ a, P.stateBranch a S.rho = S.rho := by
+  rw [← S.Gamma_one]
+  simp only [(P.branch_pair _).reverse, ← map_sum]
+  rw [P.sum_branch_one]
+
 /-- The effects of every depth sum to the identity. -/
 theorem sum_effect (rs : List α) : ∑ u, P.effect rs u = 1 := by
   rw [← FiniteHistoryEffects.sum_effect P.branch (rs.map P.gap) P.sum_branch_one

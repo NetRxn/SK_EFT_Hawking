@@ -165,11 +165,13 @@ structure GapParams where
   /-- UV cutoff Λ > 0 -/
   Lambda : ℝ
   Lambda_pos : 0 < Lambda
-  /-- Number of Dirac fermion species N_f > 0 -/
+  /-- Number of fermion species N_f > 0, counted as in `critical_coupling` -/
   N_f : ℝ
   N_f_pos : 0 < N_f
 
-/-- Critical coupling G_c = 8π²/(N_f · Λ²). -/
+/-- Critical coupling G_c = 8π²/(N_f · Λ²). With the tree-level term `C²/(2G)` and
+    the gap acting as a mass, `N_f` counts two-component fermions. A Dirac field
+    counts twice. -/
 noncomputable def critical_coupling (Λ : ℝ) (N_f : ℝ) : ℝ :=
   8 * Real.pi ^ 2 / (N_f * Λ ^ 2)
 

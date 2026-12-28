@@ -23,11 +23,8 @@ vanish) makes every map `Pₖ → F₂` vanish on `Kₖ`, which identifies `Ext�
 
 **What is covered.** Ungraded `Ext` in the category of left modules over the opposite algebra
 (that is, right `A(1)`-modules): one total dimension per homological degree. There is no internal
-grading, so no stems, and no product structure. Degree 5 is `a1op_derived_ext_five_finrank` in
-`A1ExtFiveDerived`, by the same route with the sixth differential; that module states its result
-for its own copy of the trivial module, which is definitionally the one used here.
-
-The general lemmas below restate, in reusable form, steps that `A1ExtFiveDerived` keeps private.
+grading, so no stems, and no product structure. Every degree, including degree 5, is
+`derived_ext_finrank` in `A1ExtAllDegrees`, from a periodic resolution.
 -/
 
 namespace SKEFTHawking.A1.Derived

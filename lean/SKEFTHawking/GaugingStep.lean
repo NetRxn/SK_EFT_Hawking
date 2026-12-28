@@ -111,16 +111,9 @@ theorem disentangler_3d_requires_gap1 :
 
 /-! ## 3. Gauging Conditional -/
 
-/--
-The main conditional theorem of the gauging step:
-
-  IF a symmetry disentangler exists (converting non-on-site → on-site)
-  AND the anomaly cancels (n ≡ 0 mod 16 in ℤ₁₆ classification)
-  THEN standard lattice gauging produces a chiral gauge theory.
-
-This is the bridge from TPF's construction to actual chiral gauge theory.
-The disentangler existence is the conjectural input (from gapped_interface_axiom).
--/
+/-- If 16 divides the number of Weyl fermions, their class in ℤ₁₆ is zero. The argument `_dis` is not
+used. The step from a disentangler and a cancelled anomaly to a lattice gauge theory is a conjecture
+and is not formalized here. -/
 theorem gauging_conditional (n_fermions : ℕ) (h_cancel : 16 ∣ n_fermions)
     (_dis : SymmetryDisentangler) :
     n_fermions % 16 = 0 := Nat.mod_eq_zero_of_dvd h_cancel
@@ -291,10 +284,10 @@ theorem gap1_enables_disentangler_DEFINITIONAL :
     chirality_wall_status.gap1_status = GapFormalStatus.axiomatized :=
   chirality_wall_status.gap1_axiomatized
 
-/-- Bridge to Z16Classification: anomaly cancellation requires
-    n ≡ 0 mod 16, connecting the gauging step to the cobordism classification. -/
-theorem gauging_requires_z16_cancellation :
-    (16 : ℕ) % 16 = 0 := by norm_num
+/-- The class of `n` Weyl fermions in ℤ₁₆ is zero exactly when 16 divides `n`. This is the arithmetic of
+the anomaly. That a gauged discrete ℤ₄ symmetry needs a zero class is a cited result. -/
+theorem gauging_requires_z16_cancellation (n : ℕ) : (n : ZMod 16) = 0 ↔ 16 ∣ n :=
+  ZMod.natCast_eq_zero_iff n 16
 
 /-- The Dolan–Grady coefficient and dimension used by the historical
 gauging interface. The physical anomaly comparison is a separate input. -/

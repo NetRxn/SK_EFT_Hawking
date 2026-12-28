@@ -172,11 +172,11 @@ The #180/#186 dual-spin row exposes `hcob : sigM = edge.sig` as a named atom. Th
 the OPENING did not close round-11's conclusion-fakeability: because `DualSpinConstruction`'s
 `Vspace`/`edge` fields are FREE lattice data and the supply's `amb` field is a FREE `TopCat`, the
 entire opened construction — `hcob` and all — is derivable from the arithmetic conclusion
-`32 | sigM` with ZERO geometry. The realization engine is a σ-onto family of `SmoothSpinManifold4`s
+`32 | sigM` with ZERO geometry. The realization engine is a σ-onto family of `EvenUnimodularFormWithTwoDvd`s
 (`spinOfSigMul16`: every multiple of 16 is realized by block-sums of `K3` and its reversal). -/
 
 /-- **The empty spin lattice** — rank 0, `σ = 0`. The base of the σ-realization engine. -/
-noncomputable def spinZero : SmoothSpinManifold4 where
+noncomputable def spinZero : EvenUnimodularFormWithTwoDvd where
   rank := 0
   form := 1
   even_unimod := ⟨Matrix.transpose_one, Or.inl Matrix.det_one, fun i => i.elim0⟩
@@ -187,21 +187,21 @@ noncomputable def spinZero : SmoothSpinManifold4 where
 
 /-- **Block sum of spin lattices** — `σ` adds; even-unimodularity and the Rokhlin topological
 factor are closed under `blockDiag`. -/
-noncomputable def spinBlockSum (A B : SmoothSpinManifold4) :
-    SmoothSpinManifold4 where
+noncomputable def spinBlockSum (A B : EvenUnimodularFormWithTwoDvd) :
+    EvenUnimodularFormWithTwoDvd where
   rank := A.rank + B.rank
   form := blockDiag A.form B.form
   even_unimod := isEvenUnimodular_blockDiag _ _ A.even_unimod B.even_unimod
   topo := by
     rw [latticeSig_blockDiag _ _ A.even_unimod B.even_unimod]
-    obtain ⟨a, ha⟩ := A.rokhlin
-    obtain ⟨b, hb⟩ := B.rokhlin
+    obtain ⟨a, ha⟩ := A.sixteen_dvd_sig
+    obtain ⟨b, hb⟩ := B.sixteen_dvd_sig
     rw [show latticeSig A.form = A.sig from rfl, show latticeSig B.form = B.sig from rfl, ha, hb,
       show (16 * a + 16 * b : ℤ) = 8 * (2 * (a + b)) by ring,
       Int.mul_ediv_cancel_left _ (by norm_num : (8 : ℤ) ≠ 0)]
     exact ⟨a + b, by ring⟩
 
-@[simp] theorem spinBlockSum_sig (A B : SmoothSpinManifold4) :
+@[simp] theorem spinBlockSum_sig (A B : EvenUnimodularFormWithTwoDvd) :
     (spinBlockSum A B).sig = A.sig + B.sig := by
   show latticeSig (blockDiag A.form B.form) = _
   rw [latticeSig_blockDiag _ _ A.even_unimod B.even_unimod]
@@ -209,27 +209,27 @@ noncomputable def spinBlockSum (A B : SmoothSpinManifold4) :
 
 /-- **Orientation reversal of a spin lattice** — `σ` negates; even-unimodularity and the Rokhlin
 factor are closed under negation. -/
-noncomputable def spinRev (A : SmoothSpinManifold4) : SmoothSpinManifold4 where
+noncomputable def spinRev (A : EvenUnimodularFormWithTwoDvd) : EvenUnimodularFormWithTwoDvd where
   rank := A.rank
   form := -A.form
   even_unimod := isEvenUnimodular_neg _ A.even_unimod
   topo := by
     rw [latticeSig_neg]
-    obtain ⟨a, ha⟩ := A.rokhlin
+    obtain ⟨a, ha⟩ := A.sixteen_dvd_sig
     rw [show latticeSig A.form = A.sig from rfl, ha,
       show (-(16 * a) : ℤ) = 8 * (2 * (-a)) by ring,
       Int.mul_ediv_cancel_left _ (by norm_num : (8 : ℤ) ≠ 0)]
     exact ⟨-a, by ring⟩
 
-@[simp] theorem spinRev_sig (A : SmoothSpinManifold4) : (spinRev A).sig = -A.sig :=
+@[simp] theorem spinRev_sig (A : EvenUnimodularFormWithTwoDvd) : (spinRev A).sig = -A.sig :=
   latticeSig_neg _
 
 /-- `n`-fold block power of a spin lattice: `σ = n·σ(V)`. -/
-noncomputable def spinRep : ℕ → SmoothSpinManifold4 → SmoothSpinManifold4
+noncomputable def spinRep : ℕ → EvenUnimodularFormWithTwoDvd → EvenUnimodularFormWithTwoDvd
   | 0, _ => spinZero
   | n + 1, V => spinBlockSum V (spinRep n V)
 
-@[simp] theorem spinRep_sig (n : ℕ) (V : SmoothSpinManifold4) :
+@[simp] theorem spinRep_sig (n : ℕ) (V : EvenUnimodularFormWithTwoDvd) :
     (spinRep n V).sig = n * V.sig := by
   induction n with
   | zero => rw [show spinRep 0 V = spinZero from rfl, spinZero_sig]; ring
@@ -240,10 +240,10 @@ noncomputable def spinRep : ℕ → SmoothSpinManifold4 → SmoothSpinManifold4
       ring
 
 /-- **THE σ-ONTO REALIZATION ENGINE** — every multiple of 16 is the signature of a genuine
-`SmoothSpinManifold4` (block-sums of `K3` and its reversal). This is the arithmetic freedom the
+`EvenUnimodularFormWithTwoDvd` (block-sums of `K3` and its reversal). This is the arithmetic freedom the
 round-12 fake exploits: the `Vspin`/`edge` fields of the opened dual-spin construction can be
 STOCKED to any 16-divisible target, so nothing in the lattice data pins them to the geometry. -/
-noncomputable def spinOfSigMul16 : ℤ → SmoothSpinManifold4
+noncomputable def spinOfSigMul16 : ℤ → EvenUnimodularFormWithTwoDvd
   | .ofNat n => spinRep n (spinRev k3Spin)
   | .negSucc n => spinRep (n + 1) k3Spin
 

@@ -1,6 +1,6 @@
 # Phase 6BB — Density-Functional-Theory Foundations (Molecular Hamiltonian → Hohenberg–Kohn)
 
-**Status: ✅ COMPLETE (2026-06-29).** All four waves PROVEN, kernel-pure `{propext, Classical.choice, Quot.sound}`, zero sorry, zero new axiom, imported into root `SKEFTHawking.lean`; full `lake build` + `lake build SKEFTHawking.ExtractDeps` GREEN (9501 jobs); `validate.py` 45/45 ALL CHECKS PASSED; counts + Inventory_Index refreshed. PhysLib pin user-authorized-bumped #1081→#1120 (Mathlib v4.29.1, no Mathlib bump) for the molecular `SpaceDQuantumSystem` substrate. The two deep analytic inputs of W1 (kinetic ess-s.a. via `kineticOperator.closure`; Coulomb rel-bound a<1 via Hardy) + the W2–W4 QM facts (ground states / energy decomposition / non-degeneracy / semibounded fibers) ship as TRUE, load-bearing, DISCLOSED structural hypotheses (NOT axioms); the Kato–Rellich reduction + the variational arguments are proven unconditionally. **D10 §DFT row: target for first content-lift** (on-disk `papers/D10/` scaffolding per `BUNDLE_LIFT_PROCEDURE`, deferred to first content-lift). Fresh-context adversarial review: dispatched.
+**Status: ✅ COMPLETE (2026-06-29).** All four waves PROVEN, kernel-pure `{propext, Classical.choice, Quot.sound}`, zero sorry, zero new axiom, imported into root `SKEFTHawking.lean`; full `lake build` + `lake build SKEFTHawking.ExtractDeps` GREEN (9501 jobs); `validate.py` 45/45 ALL CHECKS PASSED; counts + Inventory_Index refreshed. PhysLib pin user-authorized-bumped #1081→#1120 (Mathlib v4.29.1, no Mathlib bump) for the molecular `SpaceDQuantumSystem` substrate. `molecularHamiltonian_essSelfAdjoint` (`CoulombRelativeBound.lean`) has no analytic hypothesis left: the kinetic and Coulomb inputs are proved. W2 to W4 are conditional: the strict variational inequalities of Hohenberg–Kohn I are theorem hypotheses, and ground states, energy decomposition, non-degeneracy and semibounded fibers are structure fields. Deriving them from the molecular Hamiltonian is open. **D10 §DFT row: target for first content-lift** (on-disk `papers/D10/` scaffolding per `BUNDLE_LIFT_PROCEDURE`, deferred to first content-lift). Fresh-context adversarial review: dispatched.
 
 **[Original plan below.]** The verified foundations of density-functional theory: self-adjointness of the molecular many-body Coulomb Hamiltonian (Kato–Rellich), the **Hohenberg–Kohn I** density-determines-potential uniqueness theorem, **Hohenberg–Kohn II** variational principle, and the Levy–Lieb constrained-search functional. The program's strongest *public* computational-chemistry flagship (clean whitespace — no formalized DFT foundations in any prover). Distinct phase in the `6B*` chemistry series. PhysLib's Schmüdgen-grade spectral substrate makes this **MODERATE**, not "years-scale."
 
@@ -57,68 +57,17 @@
 
 ## Waves 5–8 — discharge of the disclosed tracked-Prop hypotheses (REQUIRED — per axiom/tracked-Prop policy)
 
-The W1–W4 theorems are conditional on TRUE, disclosed, load-bearing `Prop` hypotheses (NOT axioms).
-Each has a concrete discharge path, scheduled as **new waves within 6BB** (W5–W8 below). **Discharge
-budget: ≤ ~500 LOC per hypothesis** — if a discharge exceeds that it is *not reasonable* in-loop and the
-hypothesis stays a disclosed tracked-Prop (documented), not ground out. **The discharge does NOT require
-the PhysLib v4.30.0 bump** for W5–W7 — the concrete facts below are absent from PhysLib at every version
-(verified 2026-06-29: only the abstract spectral machinery, which 6BB already builds in-tree, lives at
-v4.30.0). The bump is relevant only at **W8** (eigenvalue theory); when reached, do it on a **clean
-branch with managed blast radius** (test StatMech/QuantumInfo + the parallel agent, as for #1120).
-
-- **`hkin` — kinetic essential self-adjointness** (`IsSelfAdjoint kineticOperator.closure`). Discharge:
-  the free kinetic operator `(2m)⁻¹𝐩²` is multiplication by `(2m)⁻¹|p|²` (a real, hence symmetric
-  multiplier) under the Fourier transform; Plancherel makes it unitarily equivalent to a self-adjoint
-  multiplication operator, so its Schwartz-core restriction is essentially self-adjoint. Substrate:
-  **Mathlib `SchwartzMap.fourierTransformCLE` / `fourierIntegral` (Plancherel)** + the in-tree Wave-1
-  deficiency/surjectivity substrate (`surjective_sub_I_smul`, `isSelfAdjoint_of_surjective`) — show
-  `ran(T̄ ± i) = ⊤` via the Fourier multiplier. (Optional accelerant: PhysLib's v4.30.0 spectral-measure
-  / self-adjoint functional calculus #1218/#1239 gives an alternative route, but is not required.)
-- **`hrel` — Coulomb relative `T̄`-boundedness with bound `a < 1`** (`IsRelBounded kineticOperator.closure
-  potentialOperator a b`). Discharge: **Hardy's inequality** `∫_{ℝ³}|u|²/|x|² ≤ 4∫_{ℝ³}|∇u|²`, giving
-  `‖V_C u‖ ≤ ε‖Δu‖ + C_ε‖u‖` with `ε` arbitrarily small (so `a` can be taken `< 1`, in fact `→ 0`).
-  Substrate: build Hardy in Mathlib (integration-by-parts on `ℝ^d` + the `1/|x|²` weight) — **absent
-  from Mathlib and PhysLib; this is the genuinely new analysis**. PhysLib's distributional-Laplacian
-  fundamental-solution lemmas (#1169–#1175, v4.30.0) may help the Green's-function step.
-- **`hpot` — potential symmetric** (`IsSymmetricPMap potentialOperator`). Discharge (cheapest):
-  `IsSelfAdjoint.isSymmetricPMap` applied to PhysLib `potentialOperator_isSelfAdjoint`, which needs
-  `AEStronglyMeasurable (molecularCoulombPotential …)` — true (the Coulomb sum is a.e.-continuous; its
-  singularities are measure zero). Pure measurability, no deep analysis.
-- **W2–W4 structural hypotheses** (`GroundStateData`/`DensityVariational`/`LevyLiebData` fields:
-  ground states exist, energy decomposition, non-degeneracy, semibounded fibers). Discharge: a bridging
-  sub-wave that constructs these from the Wave-1 self-adjoint Hamiltonian once it has discrete
-  low-lying spectrum (eigenvectors) — needs the spectral theorem / compact-resolvent eigenvalue theory.
-  This is where **PhysLib's v4.30.0 spectral theory genuinely helps** (it provides the eigenvalue/
-  spectral-measure layer the in-tree substrate stops short of).
-
-> **⇒ The discharge of `hkin`/`hrel` (W6/W7 below) is now owned by the consolidated
-> [D10 Discharge Roadmap](D10_Discharge_Roadmap.md)** (opened 2026-06-30; tracks 6BB + 6BC discharges +
-> the transport synthesis under one `/goal` loop). The **ess-s.a. criterion** (W6 step (c)) is **✅ DONE**
-> there (`isSelfAdjoint_closure_of_dense_range`, commit `66e0a20c`); the Fourier dense-range (W6 step (a/b))
-> and Hardy (W7) are the loop's active waves. Status below kept for context; the discharge roadmap is the
-> live source-of-truth.
+The W1 inputs `hkin`, `hrel` and `hpot` are proved. The W2 to W4 theorems are conditional on ground-state,
+decomposition, non-degeneracy and semiboundedness inputs. Discharging them means constructing the inputs from the
+W1 self-adjoint Hamiltonian, which needs eigenvalue theory for its low-lying spectrum. The
+[D10 Discharge Roadmap](D10_Discharge_Roadmap.md) W5 tracks this.
 
 **Wave sequencing of the discharge (each ≤ ~500 LOC; else leave as disclosed tracked-Prop):**
-- **W5 — `hpot`** ✅ DONE (2026-06-29, ~45 LOC, kernel-pure): `electronPos_continuous` (via PhysLib `coordCLM`/`mk_continuous`) → `molecularCoulombPotential_measurable` → `molecularPotentialOperator_isSymmetric` → refined apex `molecularHamiltonian_essSelfAdjoint_of_kinetic` (only `hkin`+`hrel` remain disclosed). In `MolecularHamiltonian.lean`; root build green.
-- **W6 — `hkin`** ⏸️ DISCLOSED for now, but **route de-risked & pinned (revised 2026-06-29): ~400–500 LOC
-  dedicated effort, NOT research-grade** (downgraded from the first assessment after finding the Mathlib
-  substrate). Clean route, avoids the (Mathlib-absent) ℝ^d L² Plancherel unitary:
-  (a) **bridge** PhysLib `momentumSqOperator` (= ∑𝐩ᵢ²) to Mathlib `Δ` via `SchwartzMap.laplacian_eq_fourierMultiplierCLM`
-  (`Δf = −(2π)²·(multiplier ‖·‖²)f`, ALREADY in Mathlib) — `momentumSqOperator = −ℏ²Δ`;
-  (b) **dense range** `ran(T±i) ⊇ Schwartz`: for `g∈𝓢`, `f := (fourierMultiplierCLM (|·|²·c ± i)⁻¹) g ∈ 𝓢`
-  (the inverse symbol is a bounded temperate multiplier, Schwartz-preserving) solves `(T±i)f = g`;
-  (c) **ess-s.a. from dense range**: the symmetric-T criterion `ran(T±i) dense ⟹ IsSelfAdjoint T.closure`
-  (≈100 LOC extension of the Wave-1 `isSelfAdjoint_of_surjective` / deficiency lemmas to the closure).
-  Left as a dedicated wave (fresh context) rather than ground at extreme session depth; the route is now
-  concrete and budget-feasible.
-- **W7 — `hrel`** ⏸️ DISCLOSED (Hardy's inequality from scratch — absent from Mathlib *and* PhysLib;
-  the hardest, clearly > ~500 LOC). Stays a tracked-Prop; substrate: build Hardy `∫|u|²/|x|²≤4∫|∇u|²`
-  on Mathlib (integration-by-parts on ℝ^d; PhysLib v4.30.0 distributional-Laplacian fundamental-solution
-  lemmas #1169–#1175 may help the Green's-function step).
-- **W8 — W2–W4 bridge** (needs eigenvalue theory; the natural trigger for the deliberate v4.30.0 bump,
-  on a clean branch).
-
-None blocks the others; W6+W7 together give a fully *unconditional* `molecularHamiltonian_essSelfAdjoint`.
+- **W5 — `hpot`** ✅ DONE (2026-06-29, ~45 LOC, kernel-pure): `electronPos_continuous` (via PhysLib `coordCLM`/`mk_continuous`) → `molecularCoulombPotential_measurable` → `molecularPotentialOperator_isSymmetric` → refined apex `molecularHamiltonian_essSelfAdjoint_of_kinetic` (W6 and W7 below discharge its two hypotheses). In `MolecularHamiltonian.lean`; root build green.
+- **W6 — `hkin`** DONE: `kineticOperator_isSelfAdjoint_closure` (`KineticEssentialSelfAdjoint.lean`).
+- **W7 — `hrel`** DONE: `coulomb_isRelBounded` (`CoulombRelativeBound.lean`).
+- **W8 — W2 to W4 bridge** open: derive the supplied ground-state and semiboundedness fields from the molecular
+  Hamiltonian. This needs eigenvalue theory.
 
 ## Sequencing
 W1 (self-adjointness) → W2 (HK I) → W3 (HK II) → W4 (Levy–Lieb). Strictly linear; W1 is the gating analysis wave. Independent of 6BA/6BC/6BD.

@@ -48,6 +48,8 @@ ALPHA_CAL = 1.0
 # ────────────────────────────────────────────────────────────────────
 
 
+
+
 class TestTorsionAmplitudeClosedForm:
     """Closed-form ``torsion_amplitude_ec`` matches Lean's
     ``α_EC · G_N_from_a2 · n_spin`` definition."""
@@ -119,14 +121,14 @@ class TestCosmologicalBackground:
         assert math.isclose(amp_general, amp_cosmic, rel_tol=1e-12)
 
     def test_natural_prediction_order_of_magnitude(self):
-        """At natural params (M_Pl, 16, 1), prediction is ~ 5×10⁻⁷⁸ GeV.
+        """At natural params (M_Pl, 16, 1), prediction is ~ 1.0×10⁻⁷⁷ GeV.
 
-        Corrected 2026-08-15: the amplitude is proportional to
-        G_N_from_a2, which the Dirac fibre-trace correction divided by
-        four (12π → 3π), so this moved from ~2×10⁻⁷⁷.
+        The amplitude is proportional to G_N_from_a2 = 6π/(N_f Λ²). The
+        window separates it from the 3π value (5.1×10⁻⁷⁸) and the 12π
+        value (2.1×10⁻⁷⁷).
         """
         amp = torsion_amplitude_at_cosmological_background(M_PL, N_F_SM, 1.0)
-        assert 1.0e-78 < amp < 1.0e-77
+        assert 8.0e-78 < amp < 1.5e-77
 
     def test_natural_prediction_strictly_positive(self):
         """Wave 6 substantive non-vanishing-prediction guarantee."""
@@ -141,7 +143,7 @@ class TestCosmologicalBackground:
 
 class TestKosteleckyBound:
     """Wave 6 correctness-push: at natural params, prediction is
-    ~83 orders of magnitude below the Kostelecky bound."""
+    ~46 orders of magnitude below the Kostelecky bound."""
 
     def test_bound_value_matches_provenance(self):
         """`TORSION_BOUND_KOSTELECKY_GEV = 1×10⁻³¹` GeV (PRL 100, 111102)."""
@@ -161,12 +163,14 @@ class TestKosteleckyBound:
         )
 
     def test_natural_log10_margin_below_kostelecky(self):
-        """Margin ≃ 45 orders of magnitude below Kostelecky."""
+        """Margin ≃ 46 orders of magnitude below Kostelecky."""
         bound = EINSTEIN_CARTAN_PARAMS['TORSION_BOUND_KOSTELECKY_GEV']
         amp = torsion_amplitude_at_cosmological_background(M_PL, N_F_SM, 1.0)
         margin = math.log10(bound / amp)
-        # Predicted ~ 2.05e-77; bound = 1e-31. log10(1e-31 / 2.05e-77) ≃ 45.7
-        assert 45.0 < margin < 46.5
+        # Predicted ~ 1.03e-77; bound = 1e-31. log10(1e-31 / 1.03e-77) ≃ 45.99.
+        # The window excludes the two-component value (45.69) and the
+        # 3π value (46.29).
+        assert 45.9 < margin < 46.1
 
     def test_kostelecky_strictly_tighter_than_hughes_drever(self):
         """Lean theorem `torsionBoundKostelecky_lt_hughesDrever`."""
@@ -369,7 +373,7 @@ class TestLeanBridge:
         """
         amp = torsion_amplitude_at_cosmological_background(M_PL, N_F_SM, 1.0)
         bound = EINSTEIN_CARTAN_PARAMS['TORSION_BOUND_KOSTELECKY_GEV']
-        # Lean proves amp < 1/10^31 = 1e-31; numerical amp ≃ 2.05e-77.
+        # Lean proves amp < 1/10^31 = 1e-31; numerical amp ≃ 1.03e-77.
         assert amp < bound
         # And specifically < 10^-76 (much tighter than Lean's bound).
         assert amp < 1.0e-76

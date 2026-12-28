@@ -152,18 +152,18 @@ class TestCrossnoGrapheneSatisfiesBound:
 
     def test_graphene_lattice_spacing_is_castro_neto(self):
         """Lattice spacing a = 0.246 nm per Castro Neto et al. RMP 81, 109 (2009)."""
-        assert GRAPHENE_LATTICE_SPACING_M == pytest.approx(0.246e-9, rel=1e-12)
+        assert GRAPHENE_LATTICE_SPACING_M == pytest.approx(0.246e-9, rel=1e-12, abs=0)
 
     def test_crossno_mean_free_path_anchored_to_S1(self):
         """Representative ℓ_m = 1.5 μm (Crossno 2016 sample S1, 60 K, Fig. 3C)."""
-        assert CROSSNO_GRAPHENE_MEAN_FREE_PATH_M == pytest.approx(1.5e-6, rel=1e-12)
+        assert CROSSNO_GRAPHENE_MEAN_FREE_PATH_M == pytest.approx(1.5e-6, rel=1e-12, abs=0)
 
     def test_crossno_sample_range_anchored_to_paper(self):
         """Stored impurity-length fit estimates at60K: S3=.034,S2=.6,S1=1.5 micrometres."""
         s3, s2, s1 = CROSSNO_GRAPHENE_MEAN_FREE_PATH_RANGE_M
-        assert s3 == pytest.approx(0.034e-6, rel=1e-12)
-        assert s2 == pytest.approx(0.6e-6, rel=1e-12)
-        assert s1 == pytest.approx(1.5e-6, rel=1e-12)
+        assert s3 == pytest.approx(0.034e-6, rel=1e-12, abs=0)
+        assert s2 == pytest.approx(0.6e-6, rel=1e-12, abs=0)
+        assert s1 == pytest.approx(1.5e-6, rel=1e-12, abs=0)
 
     def test_crossno_all_samples_satisfy_chhk_bound(self):
         """Compare supplied ratios with the scalar; margins about1.8e3 to8.1e4."""

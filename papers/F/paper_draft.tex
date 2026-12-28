@@ -975,17 +975,17 @@ D3 deep-paper submission per the strategy frame~\cite{Roehm2026Strategy}.
 The substrate's emergent-gravity content propagates across six
 observables through a \emph{single} closed-form coefficient
 \begin{equation}
-  G_N^{a_2} \;=\; \frac{3\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
+  G_N^{a_2} \;=\; \frac{6\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
 \end{equation}
-derived from the heat-kernel $a_2$ coefficient of an $N_f$-flavour
-Dirac fermion bundle on the substrate~\cite{Sakharov1968,Adler1980,
-Vassilevich2003} (D3 \S 17;
-\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_quarter\_G\_N\_sakharov}).
-This is exactly one quarter of the Sakharov--Adler
-$G_N^{\mathrm{Sak}} = 12\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$ that Phase
-6a.1 states independently; the factor is the Dirac index trace
-$\operatorname{tr}_V\mathbb{1} = 4$ carried by Vassilevich Eq.~(4.27),
-and the named theorem is the exact ratio rather than an equality. The
+derived from the heat-kernel $a_2$ coefficient of $N_f$ Dirac fields on
+the substrate~\cite{Sakharov1968,Adler1980,Vassilevich2003} (D3 \S 17;
+\texttt{HeatKernelExpansion.inv\_G\_N\_from\_a2\_eq\_half\_cutoff\_sq\_a2}).
+The Sakharov--Adler form $12\pi/(N\Lambda_{\mathrm{UV}}^{2})$ counts
+two-component fermions or real scalars, and a Dirac field counts twice
+(\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_G\_N\_sakharov\_two\_mul}).
+The value follows from the Dirac index trace
+$\operatorname{tr}_V\mathbb{1} = 4$ carried by Vassilevich Eq.~(4.27)
+and the one half of $\ln\det(\gamma\cdot D) = \tfrac12\ln\det D^2$. The
 same coefficient propagates without an additional dial across the six
 observables of D3 (the BCH four
 laws regime-partition mass; the Bekenstein--Hawking entropy
