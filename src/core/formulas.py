@@ -8325,7 +8325,7 @@ def ewbg_viable(z16_anomaly, E, mu_sq, lam, c_T, threshold=None):
 # (Adler RMP 54, 729 (1982) Eq. 3.3).
 #
 # Linearized Einstein tensor in momentum space (de Donder gauge):
-#     G^(1)_μν(k) = -(1/2) k² h̄_μν       where h̄ = h - (1/2) η · trace(h)
+#     G^(1)_μν(k) = (1/2) k² h̄_μν       where h̄ = h - (1/2) η · trace(h)
 # is purely algebraic in k_μ and h_μν — sidesteps the calculus of
 # variations entirely.
 # ════════════════════════════════════════════════════════════════════
@@ -8534,14 +8534,15 @@ def G_N_emergent_matches_observed(lambda_uv_gev, n_f, alpha_adw=1.0,
 def linearized_einstein_de_donder(k_sq, h_bar_munu):
     """Linearized Einstein tensor in momentum space, de Donder gauge.
 
-    G^(1)_μν(k) = -(1/2) k² h̄_μν
+    G^(1)_μν(k) = (1/2) k² h̄_μν
 
     where k² = η^αβ k_α k_β is the Minkowski-squared momentum and h̄_μν =
     h_μν - (1/2) η_μν · trace(h) is the trace-reversed perturbation. In
     de Donder (harmonic) gauge ∂^μ h̄_μν = 0, the off-diagonal terms
     in the full G^(1) expression vanish, leaving the simple wave-
-    operator form. This is the canonical "spin-2 wave equation" of
-    linearized GR.
+    operator form G^(1)_μν = -(1/2) □ h̄_μν, with □ → -k² in Fourier
+    space. A static positive mass then gives h_00 > 0, which is an
+    attractive potential.
 
     Lean: LinearizedEFE.linEinsteinDeDonder
     Aristotle: manual
@@ -8562,7 +8563,7 @@ def linearized_einstein_de_donder(k_sq, h_bar_munu):
     h_bar = np.asarray(h_bar_munu, dtype=float)
     if h_bar.shape != (4, 4):
         raise ValueError("h_bar_munu must be 4x4.")
-    return -0.5 * float(k_sq) * h_bar
+    return 0.5 * float(k_sq) * h_bar
 
 
 def trace_reverse_perturbation(h_munu):
