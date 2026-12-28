@@ -326,25 +326,13 @@ truncation used in D1 (\texttt{SecondOrderSK.combined\_positivity\_constraint}).
 
 Dissipation also changes the connection between the two sides of the horizon (D1 \S 4).
 
-\begin{enumerate}
-\item \textbf{Turning point and unitarity.} The turning point of the wave equation moves off the real axis. The
-  Bogoliubov coefficients are taken to satisfy $|\alpha|^2-|\beta|^2=1-\delta_k$ with
-  $\delta_k=2\Gamma_H/\kappa$. This relation is an ansatz.
-\item \textbf{Noise floor.} With the fluctuation--dissipation relation and an environment at zero temperature, the ansatz gives an occupation
-  $\delta_k/2=\delta_{\mathrm{diss}}$ that does not depend on frequency
-  (\texttt{WKBConnection.noise\_floor\_eq\_delta\_diss}). Its size differs between systems
-  (Table~\ref{tab:f-corrections}).
-\item \textbf{Crossover.} The thermal occupation falls with frequency and meets the floor at
-  \begin{equation}
-    \omega_\times = T_{\rm eff}(\omega_\times) \ln\!\left(1 + 1/\delta_{\mathrm{diss}}\right),
-  \end{equation}
-  in units $\hbar=k_B=1$. Here $T_{\rm eff}$ is the temperature of the thermal part and depends on frequency, so
-  this is an implicit equation. It gives $\omega_\times\approx10.65\,T_{\rm eff}$ for ${}^{87}$Rb and
-  $6.44\,T_{\rm eff}$ for the projected ${}^{39}$K parameters.
-\end{enumerate}
+The turning point of the wave equation moves off the real axis. The
+Bogoliubov coefficients are taken to satisfy $|\alpha|^2-|\beta|^2=1-\delta_k$ with
+$\delta_k=2\Gamma_H/\kappa$. This relation is an ansatz. Dissipation removes the fraction $\delta_k$ of the mode, and the
+environment supplies noise in its place. If the environment is at zero temperature it adds no quanta, and
+the occupation of the outgoing mode is $|\beta|^2$. An environment at a finite temperature adds quanta in proportion to $\delta_k$.
 
-A spectrum that stays exponential well above $\omega_\times$ at the ${}^{39}$K parameters would rule out this
-treatment of dissipation. No transonic-flow experiment has been done with ${}^{39}$K. The group whose
+No transonic-flow experiment has been done with ${}^{39}$K. The group whose
 parameters are used has published analog-cosmology experiments.
 
 \subsection{Size of the corrections}
@@ -1062,9 +1050,6 @@ These mechanisms fail for a reason that does not depend on the size of the effec
 These predictions concern ordinary fluids and do not test the ADW model.
 
 \begin{itemize}
-\item \textbf{Crossover in a condensate.} The spectrum should flatten near $10.65\,T_{\rm eff}$ for ${}^{87}$Rb and
-  near $6.44\,T_{\rm eff}$ for the projected ${}^{39}$K parameters, if the fluctuation--dissipation relation and the
-  unitarity ansatz hold (\S\ref{sec:analog-hawking}).
 \item \textbf{Stimulated gain of polaritons.} For unit transmission and a cavity lifetime above about $143$~ps, which the existing
   device does not reach, $G\ge0.5$ for $\omega/\kappa_{\mathrm{eff}}\le0.175$. One hundred probe photons per mode give
   $5\sigma$ if probe shot noise is the only noise (E1).

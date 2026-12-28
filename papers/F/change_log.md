@@ -124,3 +124,5 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - The second-sound graviton is cited to the papers that propose it.
 - Companion titles in the bibliography follow the current titles. Eight uncited references are removed and seven cited sources are added.
 - Apex claims follow the text. The no-hair apex is removed, because the theorem states only that a Kerr solution exists. Seven apexes are added for statements that the text relies on, and the counts are regenerated.
+- The constant noise floor and the crossover frequencies are removed from the analog-horizon section and the evidence register. At zero environment temperature the environment adds vacuum noise and no quanta (issue 720).
+- Gauge erasure is stated for SU(N) and U(1); U(N) is not covered (issue 716).
