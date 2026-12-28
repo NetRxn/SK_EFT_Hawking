@@ -10,6 +10,7 @@ import math
 
 import numpy as np
 import pytest
+from scipy.integrate import quad
 
 from src.core.formulas import (
     ew_finite_t_potential,
@@ -147,6 +148,24 @@ class TestTransition:
         # Lean: smCubicCoefficient_near
         E = ew_gauge_cubic(80.4, 91.2, 246.0)
         assert abs(E - SM_BENCHMARK["E"]) < 3e-4
+
+    def test_gauge_cubic_from_thermal_integral(self):
+        """The cubic term is the `y^3` term of the one-loop boson integral, with `y = m/T`.
+
+        One boson adds `T^4/(2 pi^2) J(y)` to the potential. The other terms of `J` up to
+        `y^4` are subtracted here. W and Z have 6 and 3 states, and `E` is defined by
+        `-(1/3) E T phi^3`.
+        """
+        y = 0.05
+        integral, _ = quad(lambda x: x ** 2 * np.log(-np.expm1(-np.hypot(x, y))), 0, 60,
+                           points=[y, 1.0], epsabs=1e-13, epsrel=1e-13, limit=400)
+        log_a = 2 * np.log(4 * np.pi) - 2 * np.euler_gamma + 1.5
+        other = (-np.pi ** 4 / 45 + np.pi ** 2 / 12 * y ** 2
+                 - y ** 4 / 32 * (2 * np.log(y) - log_a))
+        per_state = -(integral - other) / y ** 3 / (2 * np.pi ** 2)
+        m_W, m_Z, v = 80.4, 91.2, 246.0
+        expected = 3 * per_state * (6 * m_W ** 3 + 3 * m_Z ** 3) / v ** 3
+        assert ew_gauge_cubic(m_W, m_Z, v) == pytest.approx(expected, rel=1e-4)
 
     def test_standard_model_strength(self):
         # Lean: strength_sm_lt, higgs_mass_lt_of_strong

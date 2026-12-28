@@ -175,6 +175,36 @@
       "name": "SKEFTHawking.FKLW.GenericSU2.diamondDist_cliffordTCompile_le",
       "claims": "ABSTRACT + §10 — the capstone: compiling to accuracy eps bounds the compiled word's PHYSICAL CHANNEL within diamond distance sqrt2*eps, with no unverified step between algorithm and channel",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.SolovayKitaevExplicit.exists_word_of_covers_uniform",
+      "claims": "ABSTRACT + Sec. 3: recursion constant 25/2 in every dimension, explicit in the base length",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.SolovayKitaevExplicit.exists_word_of_covers_two",
+      "claims": "ABSTRACT + Sec. 3: recursion constant 5 at SU(2)",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.SolovayKitaevExplicit.trappedIonSU4_explicit",
+      "claims": "Sec. 3: SU(4) instance at base radius 1/500",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.SolovayKitaevExplicit.cliffordCCZLiteralSU8_explicit",
+      "claims": "Sec. 3: SU(8) instance at base radius 1/500",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.CliffordTNet.cliffordT_cover",
+      "claims": "ABSTRACT + Sec. 3: 284 letters at 1/1000",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.CliffordTNet.cliffordT_word_length",
+      "claims": "Sec. 3: length at most 8 (ln(1/(25 eps)))^(log 5/log(3/2)) for eps <= 1/1000",
+      "declared": "2026-12-27"
     }
   ],
   "tier": 1,

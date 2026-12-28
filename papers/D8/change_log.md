@@ -94,3 +94,17 @@ _Initial bookkeeping created 2026-05-31T14:04:05Z by `scripts/bundle_source_mani
 - LaTeX compile gate: pdflatex + bibtex + pdflatex ×2 — 0 errors, 0 undefined citations/references,
   9 pp (was 5 pp). Stage-13 redo flagged (`stage13_redo_required=true`); reviewer triple (Stages
   9/10/13) is the separately queued Stage-F goal.
+
+## 2026-12-27: text corrected to the merged proofs
+
+- Constants stated per dimension; SU(2) counter values no longer appear under the general theorem (#520).
+- Added the explicit-constant theorem and the numerical Clifford+T bound.
+- Bundle counts need regeneration.
+
+## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Registers the modules behind the explicit-constant and Clifford+T numerical theorems.
