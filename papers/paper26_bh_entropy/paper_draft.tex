@@ -232,15 +232,20 @@ $\log N_{2n}$ equals $an+b\log n$ up to a bounded term, then $b=0$
 comes from the count without a level, which is the Catalan number $C_n$. The proof covers spin-1/2
 punctures.
 
-A growing level is not enough by itself. Since $\log\cos x\leq-x^2/2$,
+A growing level is not enough by itself. For levels $k(n)\geq1$,
 \begin{equation}
-\log N_{2n}\;\leq\;2n\log2-\frac{\pi^2 n}{(k+2)^2},
+\log N_{2n}=2n\log2-\tfrac32\log n+\mathcal O(1)
+\quad\Longleftrightarrow\quad \sqrt n=\mathcal O(k(n))
 \end{equation}
-and the last term outweighs the logarithm when $k$ grows more slowly than $\sqrt{n/\log n}$. We evaluated the exact sum for
-$p=2n$ between $10^3$ and $10^6$ punctures. For $k=p^{0.4}$ the difference $\log N_p-\log C_{p/2}$ grows from $-10$ to $-70$. For
-$k=2\sqrt p$ it stays at $-0.01$. For $k$ proportional to $p$, and so to the area, it vanishes to the four decimals computed. A level that
-grows at least like the square root of the area therefore keeps the $-3/2$, and one proportional to the area also keeps the constant. This
-is a numerical result and not a theorem.
+(\texttt{Horizon\-Level\-Growth.\allowbreak{}log\_\allowbreak{}spinHalfCount\_\allowbreak{}iff}). For spin-1/2 punctures $n$ is proportional to
+the area, so the level has to grow at least like the square root of the area, and a level proportional to the area is enough. The proof
+rests on $N_{2n}\leq 8\cdot4^n n^{-3/2}$ at every level, a lower bound of the same form when $k\geq B\sqrt n$, and a factor
+$e^{-2n/(k+2)^2}$ in the upper bound, which wins when $k$ grows more slowly. The equivalence is about a bounded remainder. A level slightly below
+$\sqrt n$ can keep the coefficient with a larger remainder.
+
+The exact sum shows the size of the effect. We evaluated it for $p=2n$ between $10^3$ and $10^6$ punctures. For $k=p^{0.4}$ the
+difference $\log N_p-\log C_{p/2}$ grows from $-10$ to $-70$. For $k=2\sqrt p$ it stays at $-0.01$. For $k$ proportional to $p$ it
+vanishes to the four decimals computed, so there the constant is kept as well. The constant is a numerical result and not a theorem.
 
 Two statements in Ref.~\cite{KaulMajumdar2000} differ from the exact count. Their text after Eq.~(16) suggests that the
 coefficient is unaffected when $k$ is away from its asymptotic value, which fails at a fixed level and large area. The constant in their Eq.~(15) is
@@ -440,7 +445,8 @@ field-content dependent.
 \bhEntropyTotal{} theorems, \sorrycount{} sorry. The library declares no axiom of its own, and the
 theorems depend only on \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound}. The companion modules are
-\texttt{LaplaceMethod.lean}, \texttt{Horizon\-Modular\-Witness.lean}, \texttt{Horizon\-Fixed\-Level\-Count.lean} and
+\texttt{LaplaceMethod.lean}, \texttt{Horizon\-Modular\-Witness.lean}, \texttt{Horizon\-Fixed\-Level\-Count.lean},
+\texttt{Horizon\-Level\-Growth.lean} and
 \texttt{Horizon\-Witt\-Boundary.lean}.
 
 Key theorems:
@@ -475,7 +481,8 @@ Key theorems:
         -- a record with all $d_a=1$ does not meet the conditions
   \item \texttt{su2k\_kaulMajumdar\_horizonBC}, \texttt{kaulMajumdar\_horizonBC},
         \texttt{kaulMajumdar\_monotoneOn\_iff} -- \S\ref{sec:tracked}
-  \item \texttt{levelCount\_eq\_sum}, \texttt{levelCount\_bounds}, \texttt{log\_levelCount\_coefficients} --
+  \item \texttt{levelCount\_eq\_sum}, \texttt{levelCount\_bounds}, \texttt{log\_levelCount\_coefficients},
+        \texttt{log\_spinHalfCount\_iff} --
         \S\ref{sec:fixed-level}
   \item \texttt{fibonacci\_horizon\_areaLawKappa\_pos} -- $\log\dmax>0$ for
         \texttt{fibonacciHorizonBC} ($d_{\max} = \varphi$).

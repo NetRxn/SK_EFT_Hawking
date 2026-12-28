@@ -70,7 +70,7 @@
 - status `active` · eliminability `hard` · module `BHEntropyMicroscopic`
 - **Posture.** Conditions on the horizon category and its entropy, used by the microscopic-entropy and QEC-holography modules.
 - **Source.** Microscopic BH-entropy program (BHEntropyMicroscopic / QECHolographyBridge).
-- **Risk.** No published derivation known to us fixes the category at a 4D ADW horizon. The conditions exclude abelian categories and do not select one of the others: the Kaul–Majumdar entropy meets them for every non-abelian record with a non-degenerate S-matrix, and so for SU(2)_k with k ≥ 2, from A₀ = 6G on. This is about the formula. At a fixed level k the exact count of spin-1/2 punctures has no logarithm for large area. The −3/2 needs k to grow at least like the square root of the area, which is checked numerically and not proved. Fibonacci, Ising and SU(2)_k do not meet the separate requirement 8 ∣ c₋.
+- **Risk.** No published derivation known to us fixes the category at a 4D ADW horizon. The conditions exclude abelian categories and do not select one of the others: the Kaul–Majumdar entropy meets them for every non-abelian record with a non-degenerate S-matrix, and so for SU(2)_k with k ≥ 2, from A₀ = 6G on. This is about the formula. At a fixed level k the exact count of spin-1/2 punctures has no logarithm for large area. The −3/2 holds up to a bounded term if and only if k grows at least like the square root of the number of punctures (HorizonLevelGrowth.log_spinHalfCount_iff). Fibonacci, Ising and SU(2)_k do not meet the separate requirement 8 ∣ c₋.
 
 ### `H_KLRS_SM_Crossover`
 
