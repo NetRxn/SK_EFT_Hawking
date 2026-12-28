@@ -223,7 +223,7 @@
     },
     {
       "name": "SKEFTHawking.HorizonWittBoundary.horizon_wittTrivial_iff_three_generations",
-      "claims": "§5: 24 divides 8 N_g exactly when 3 divides N_g",
+      "claims": "§5: the modular-invariance condition on the boundary central charge holds exactly when 3 divides N_g",
       "declared": "2026-08-07"
     },
     {
@@ -233,12 +233,12 @@
     },
     {
       "name": "SKEFTHawking.HorizonWittBoundary.wittTrivial_implies_mod8",
-      "claims": "§5: 24 dividing the chiral central charge implies that 8 divides it",
+      "claims": "§5: the modular-invariance condition implies the mod-8 condition",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.HorizonWittBoundary.horizon_anomalyMatch_strictly_weaker_than_witt",
-      "claims": "§5: one generation meets the mod-8 condition and not the mod-24 condition",
+      "claims": "§5: one generation meets the mod-8 condition and not the modular-invariance condition",
       "declared": "2026-08-07"
     },
     {
