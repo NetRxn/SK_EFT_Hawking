@@ -14,6 +14,9 @@ stationary value in `e` of `G det e - Σ λᵢⱼ eᵢⱼ`.
 * `contactFn_kineticCoeff` : the value there is `-(n - 1) G det e`.
 * `contactFn_cubed` : for `n = 4` its cube is `-27 det λ / G`. It is a function of `det λ` alone
   (`contactFn_eq_of_det_eq`), so a shear that keeps the volume costs nothing in it.
+* `contactFn_stationary_value` : this holds for every `λ` with `det λ ≠ 0`. A stationary `e` exists,
+  and `λ` fixes the value.
+* `contactFn_ne_sqrt_abs_det` : it is never a multiple of `|det λ|^(1/2)`.
 
 **The four-fermion term `-g Σ Θᵢⱼ²`.** The contact term is a quadratic form in `λ`.
 * `quadraticForm_eq_trace` : if it is unchanged by independent rotations of the two indices, it is
@@ -130,6 +133,98 @@ theorem contactFn_eq_of_det_eq {G : ℝ} (hG : G ≠ 0) {e e' : Matrix (Fin 4) (
   refine (Odd.strictMono_pow (by decide : Odd 3)).injective ?_
   show _ ^ 3 = _ ^ 3
   rw [contactFn_cubed hG, contactFn_cubed hG, h]
+
+/-- **Every invertible coefficient is reached.** For `G ≠ 0` and `det l ≠ 0` there is an invertible
+composite whose kinetic coefficient is `l`. The sign of `det l` does not matter in four dimensions. -/
+theorem exists_kineticCoeff_eq {G : ℝ} (hG : G ≠ 0) {l : Matrix (Fin 4) (Fin 4) ℝ}
+    (hl : l.det ≠ 0) : ∃ e : Matrix (Fin 4) (Fin 4) ℝ, e.det ≠ 0 ∧ kineticCoeff G e = l := by
+  obtain ⟨r, hr⟩ : ∃ r : ℝ, r ^ 3 = l.det / G ^ 4 := by
+    obtain ⟨r, hr⟩ := IsRealClosed.exists_eq_pow_of_odd (l.det / G ^ 4) (by decide : Odd 3)
+    exact ⟨r, hr.symm⟩
+  have hr0 : r ≠ 0 := by
+    rintro rfl
+    exact div_ne_zero hl (pow_ne_zero 4 hG) (by rw [← hr]; norm_num)
+  have hdet : ((G * r) • (l⁻¹)ᵀ).det = r := by
+    rw [Matrix.det_smul, Matrix.det_transpose, Matrix.det_nonsing_inv, Ring.inverse_eq_inv',
+      Fintype.card_fin]
+    have h : l.det = r ^ 3 * G ^ 4 := by rw [hr]; field_simp
+    rw [h]
+    field_simp
+  refine ⟨(G * r) • (l⁻¹)ᵀ, by rwa [hdet], ?_⟩
+  rw [kineticCoeff_eq_inv G (by rwa [hdet]), hdet]
+  have h : ((G * r) • (l⁻¹)ᵀ)⁻¹ = (G * r)⁻¹ • lᵀ := by
+    refine Matrix.inv_eq_left_inv ?_
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (mul_ne_zero hG hr0), one_smul,
+      ← Matrix.transpose_mul, Matrix.nonsing_inv_mul _ hl.isUnit, Matrix.transpose_one]
+  rw [h, Matrix.transpose_smul, Matrix.transpose_transpose, smul_smul,
+    mul_inv_cancel₀ (mul_ne_zero hG hr0), one_smul]
+
+/-- **The stationary coefficient is unique.** If `contactFn G l` is stationary at an invertible `e`,
+then `l` is the kinetic coefficient of `e`. -/
+theorem eq_kineticCoeff_of_stationary {G : ℝ} {l e : Matrix (Fin n) (Fin n) ℝ} (he : e.det ≠ 0)
+    (h : ∀ H, HasDerivAt (fun t : ℝ => contactFn G l (e + t • H)) 0 0) : l = kineticCoeff G e := by
+  have key : ∀ H, ((kineticCoeff G e - l)ᵀ * H).trace = 0 := by
+    intro H
+    have h1 := (h H).sub (hasDerivAt_contactFn_zero G he H)
+    have h2 : ((fun t : ℝ => contactFn G l (e + t • H)) -
+        fun t : ℝ => contactFn G (kineticCoeff G e) (e + t • H))
+        = fun t : ℝ => ((kineticCoeff G e - l)ᵀ * e).trace
+            + t * ((kineticCoeff G e - l)ᵀ * H).trace := by
+      funext t
+      simp only [Pi.sub_apply, contactFn, Matrix.transpose_sub, Matrix.sub_mul, Matrix.mul_add,
+        Matrix.mul_smul, Matrix.trace_sub, Matrix.trace_add, Matrix.trace_smul, smul_eq_mul]
+      ring
+    rw [h2] at h1
+    have h3 := ((hasDerivAt_id (0 : ℝ)).mul_const ((kineticCoeff G e - l)ᵀ * H).trace).const_add
+      ((kineticCoeff G e - l)ᵀ * e).trace
+    simpa using h3.unique h1
+  have h0 := key (kineticCoeff G e - l)
+  have h4 : ((kineticCoeff G e - l)ᵀ * (kineticCoeff G e - l)).trace
+      = ∑ j, ∑ i, (kineticCoeff G e - l) i j ^ 2 := by
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, sq]
+  rw [h4, Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _] at h0
+  refine (sub_eq_zero.1 ?_).symm
+  ext i j
+  have h5 := h0 j (Finset.mem_univ j)
+  rw [Finset.sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _] at h5
+  simpa using h5 i (Finset.mem_univ i)
+
+/-- **The contact term as a function of the kinetic coefficient.** For `G ≠ 0` and every `l` with
+`det l ≠ 0` there is a stationary composite, and at every invertible stationary composite the value
+`v` satisfies `v³ = -27 det l / G`. -/
+theorem contactFn_stationary_value {G : ℝ} (hG : G ≠ 0) {l : Matrix (Fin 4) (Fin 4) ℝ}
+    (hl : l.det ≠ 0) :
+    (∃ e : Matrix (Fin 4) (Fin 4) ℝ, e.det ≠ 0 ∧
+      ∀ H, HasDerivAt (fun t : ℝ => contactFn G l (e + t • H)) 0 0) ∧
+    ∀ e : Matrix (Fin 4) (Fin 4) ℝ, e.det ≠ 0 →
+      (∀ H, HasDerivAt (fun t : ℝ => contactFn G l (e + t • H)) 0 0) →
+        contactFn G l e ^ 3 = -27 * (l.det / G) := by
+  refine ⟨?_, fun e he h => ?_⟩
+  · obtain ⟨e, he, rfl⟩ := exists_kineticCoeff_eq hG hl
+    exact ⟨e, he, hasDerivAt_contactFn_zero G he⟩
+  · rw [eq_kineticCoeff_of_stationary he h, contactFn_cubed hG]
+
+/-- **`|det λ|^(1/2)` is not the contact term of the eight-fermion interaction**, for any factor `c`.
+`not_sqrt_abs_det` is the same statement for a four-fermion interaction. -/
+theorem contactFn_ne_sqrt_abs_det {G : ℝ} (hG : G ≠ 0) (c : ℝ) :
+    ¬ ∀ e : Matrix (Fin 4) (Fin 4) ℝ,
+      contactFn G (kineticCoeff G e) e = c * √|(kineticCoeff G e).det| := by
+  intro h
+  have h1 := h 1
+  have h2 := h ((2 : ℝ) • 1)
+  rw [contactFn_kineticCoeff, det_kineticCoeff, Matrix.det_one] at h1
+  rw [contactFn_kineticCoeff, det_kineticCoeff, Matrix.det_smul, Matrix.det_one,
+    Fintype.card_fin] at h2
+  have e1 : √|G ^ 4 * 1 ^ (4 - 1)| = G ^ 2 := by
+    rw [show G ^ 4 * 1 ^ (4 - 1) = (G ^ 2) ^ 2 by ring, abs_of_nonneg (sq_nonneg _),
+      Real.sqrt_sq (sq_nonneg _)]
+  have e2 : √|G ^ 4 * ((2 : ℝ) ^ 4 * 1) ^ (4 - 1)| = 64 * G ^ 2 := by
+    rw [show G ^ 4 * ((2 : ℝ) ^ 4 * 1) ^ (4 - 1) = (64 * G ^ 2) ^ 2 by norm_num; ring,
+      abs_of_nonneg (sq_nonneg _), Real.sqrt_sq (by positivity)]
+  rw [e1] at h1
+  rw [e2] at h2
+  norm_num at h1 h2
+  exact hG (by linarith)
 
 end Determinant
 

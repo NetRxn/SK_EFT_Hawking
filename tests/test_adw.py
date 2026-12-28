@@ -258,11 +258,28 @@ class TestHSDecomposition:
                         for s in (1, -1))
             assert abs(up - down) < 1e-9 * (1.0 + abs(value))
 
+    def test_contact_factor_from_self_consistency(self):
+        """<Theta> = e at the stationary point fixes the factor -3; the factor -1 gives e/3.
+
+        With lam = G cof(e), stationarity of k G det(e) + F(lam) reads k cof(e) + cof'(e)[T] = 0
+        for T = <Theta> = dF/dlam.
+        """
+        def cof(m):
+            return np.linalg.det(m) * np.linalg.inv(m).T
+
+        e = np.random.default_rng(4).normal(size=(4, 4))
+        for k, scale in ((-3.0, 1.0), (-1.0, 1.0 / 3.0)):
+            T, step = scale * e, 1e-5
+            slope = (cof(e + step * T) - cof(e - step * T)) / (2 * step)
+            assert np.allclose(k * cof(e) + slope, 0.0, atol=1e-7 * np.abs(cof(e)).max())
+
     def test_effective_action_refuses_a_shear(self):
         """C^2/(2G) is fixed only for an isotropic tetrad."""
-        shear = TetradField(components=0.5 * np.diag([1.0, 1.0, 1.2, 1.0 / 1.2]))
-        with pytest.raises(ValueError, match="isotropic"):
-            fermion_effective_action(shear, N_f=4, Lambda=1.0, G=20.0)
+        for size in (0.5, 1e-6):
+            shear = TetradField(components=size * np.diag([1.0, 1.0, 1.2, 1.0 / 1.2]))
+            with pytest.raises(ValueError, match="isotropic"):
+                fermion_effective_action(shear, N_f=4, Lambda=1.0, G=20.0)
+        assert fermion_effective_action(TetradField.zero(), N_f=4, Lambda=1.0, G=20.0)["V_eff"] == 0.0
         boosted = TetradField.lorentz_rotated(C=0.5, boost_rapidity=0.5)
         assert fermion_effective_action(boosted, N_f=4, Lambda=1.0, G=20.0)["C"] == (
             pytest.approx(0.5))

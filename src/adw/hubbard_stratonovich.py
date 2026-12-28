@@ -19,9 +19,15 @@ Eliminating either field at the stationary point gives
     contact term = -3 G det(e) = -3 (det(lam) / G)^(1/3)
 
 The contact term depends on det(e) only. It is not quadratic in the tetrad, and a
-shear that keeps the volume costs nothing in it. Wetterich, hep-th/0307145 (PRD 70,
-105004), Sec. "Partial bosonization" and Appendix B, performs the decomposition and
-finds a classical term proportional to det(e).
+shear that keeps the volume costs nothing in it. The value is the stationary one, the
+leading order in the number of species. Beyond it, special linear invariance still makes
+the term a function of det(lam) alone.
+
+Wetterich, hep-th/0307145 (PRD 70, 105004), Sec. "Partial bosonization" and Appendix B,
+performs a decomposition with one auxiliary field. His classical term is -G det(e), with
+the same kinetic coefficient. The factor differs because the quadratic and cubic fermion
+vertices are left out there. With the factor -1 the stationary point of the one-loop
+potential has <Theta> = e/3. The factor -3 gives <Theta> = e.
 
 The potential C^2/(2G) used in the gap equation belongs to a different model, a
 four-fermion interaction -g sum (Theta^a_mu)^2. Its contact term for the kinetic
@@ -272,8 +278,10 @@ def fermion_effective_action(tetrad: TetradField, N_f: int, Lambda: float,
         ValueError: If the metric of the tetrad is not a multiple of eta.
     """
     C = tetrad.magnitude
+    # The tolerance follows the size of the components, so that a small tetrad with a shear
+    # is refused too.
     if not np.allclose(tetrad.metric, C**2 * tetrad.eta, rtol=0.0,
-                       atol=1e-9 * max(1.0, np.abs(tetrad.metric).max())):
+                       atol=1e-9 * float(np.abs(tetrad.components).max())**2):
         raise ValueError(
             "V_eff(C) is defined for an isotropic tetrad, e^T eta e = C^2 eta. "
             "The contact term of other shapes depends on the interaction."
