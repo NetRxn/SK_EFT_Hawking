@@ -2836,7 +2836,7 @@ def extract_placeholder_marker_nodes() -> list[dict]:
     verification, not a placeholder).
 
     Caveats — this extractor catches the syntactic red flags only. Semantic
-    tautologies (e.g., `sixteen_convergence_full` where a conclusion conjunct
+    tautologies (e.g., `sixteen_enumeration_of_rokhlin_hyp` where a conclusion conjunct
     is a hypothesis, body is a non-trivial-looking term construction but
     conveys no content) require LLM inspection and are caught by Stage 13
     adversarial review (Wave 6), not this extractor.

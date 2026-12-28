@@ -44,6 +44,16 @@ TABLES = {
                 "conditional": "yes",
             },
             {
+                "result": "SK with explicit constants",
+                "statement": r"Thm~\ref{thm:explicit}",
+                "conditional": "yes",
+            },
+            {
+                "result": "Clifford$+T$ numerical bound",
+                "statement": r"Thm~\ref{thm:cliffordt-numeric}",
+                "conditional": "no",
+            },
+            {
                 "result": "Clifford$+T$ density",
                 "statement": r"Thm~\ref{thm:accpt}",
                 "conditional": "no",

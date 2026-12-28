@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-28T03:09:25.134208",
+  "generated": "2026-12-28T03:44:23.850181",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59235,
-    "theorems_total": 33240,
-    "theorems_substantive": 33214,
+    "total_declarations": 59188,
+    "theorems_total": 33207,
+    "theorems_substantive": 33181,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33147,
+    "theorems_kernel_substantive": 33114,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2623,
+    "modules": 2621,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -936,8 +936,6 @@
       "SKEFTHawking.HohenbergKohnVariational",
       "SKEFTHawking.HolographicCFunctionMTC",
       "SKEFTHawking.HolographicDarkEnergy",
-      "SKEFTHawking.HorizonFixedLevelCount",
-      "SKEFTHawking.HorizonLevelGrowth",
       "SKEFTHawking.HorizonModularWitness",
       "SKEFTHawking.HorizonWittBoundary",
       "SKEFTHawking.HubbardStratonovichRHMC",
@@ -2641,7 +2639,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17650,
+    "definitions": 17643,
     "structures": 603,
     "instances": 1102,
     "inductives": 136,
@@ -2656,13 +2654,13 @@
   "python": {
     "python_modules": 143,
     "test_files": 237,
-    "pytest_cases": 8523,
+    "pytest_cases": 8569,
     "notebooks": 91,
     "papers": 42,
     "figures": 167
   },
   "aristotle": {
-    "aristotle_proved": 313,
+    "aristotle_proved": 312,
     "aristotle_runs": 40
   }
 }

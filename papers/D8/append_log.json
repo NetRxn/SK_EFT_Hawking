@@ -113,6 +113,20 @@
       "stage13_redo_required": true,
       "agent_run_id": "bundle_append-2026-06-10T20:22:22Z",
       "notes": "Late absorption (sourceless): Phase 6AP W3+W3b AKN diamond chain + end-to-end compiled-gate channel certificate — Lean-only substrate"
+    },
+    {
+      "date": "2026-12-27T09:49:13Z",
+      "source_paper": "(none — bookkeeping)",
+      "lift_action": "Prose-revision-bookkeeping",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [
+        "SolovayKitaevExplicit",
+        "CliffordTNumericBound"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-27T09:49:13Z",
+      "notes": "Registers the modules behind the explicit-constant and Clifford+T numerical theorems."
     }
   ]
 }
