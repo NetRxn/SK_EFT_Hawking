@@ -9047,6 +9047,61 @@ def fig_T_H_evolution_regime_partition():
     return fig
 
 
+def fig_first_order_evaporation_law():
+    """First-order temperature law of a hole on an induced-gravity substrate.
+
+    Plots ``first_order_evaporation_temperature`` in units of Λ_UV/4π against
+    M/M_c at α_ADW = 1, for minimally coupled real scalars (ζ = 1/45) and
+    fermions (ζ = 7/180) without the graviton loop, with Hawking's law (ζ = 0)
+    for reference. Markers sit at the maxima M/M_c = √(18ζ)/2.
+
+    Lean: EvaporationTurnoverNoGo.reducedTemp_lt_max, zeta_scalar, zeta_fermion.
+    Source: Fursaev, PRD 51, 5352 (1995), Eq. (24).
+    """
+    import plotly.graph_objects as go
+
+    from src.core.formulas import first_order_evaporation_temperature
+
+    m = np.linspace(0.12, 2.5, 600)
+    fig = go.Figure()
+    curves = (
+        (0.0, "Hawking", "#777777", "dot"),
+        (1.0 / 45.0, "Scalars, ζ = 1/45", COLORS["steel_blue"], "solid"),
+        (7.0 / 180.0, "Fermions, ζ = 7/180", COLORS["amber"], "dash"),
+    )
+    for zeta, name, color, dash in curves:
+        fig.add_trace(go.Scatter(
+            x=m, y=first_order_evaporation_temperature(2.0 * m, zeta),
+            mode="lines", name=name, line=dict(color=color, width=3, dash=dash)))
+        if zeta > 0:
+            x_max = np.sqrt(18.0 * zeta)
+            fig.add_trace(go.Scatter(
+                x=[x_max / 2.0],
+                y=[first_order_evaporation_temperature(x_max, zeta)],
+                mode="markers", showlegend=False,
+                marker=dict(color=color, size=13, symbol="diamond")))
+    fig.add_vrect(x0=0.0, x1=1.0, fillcolor="#999999", opacity=0.12,
+                  line_width=0, layer="below")
+    fig.add_vline(x=1.0, line_dash="dot", line_color="#555")
+    fig.add_annotation(x=0.72, y=1.85, text="sign of dT/dM<br>not determined",
+                       showarrow=False)
+    fig.add_annotation(x=1.5, y=0.75, text="heats as it loses mass",
+                       showarrow=False)
+    apply_layout(
+        fig,
+        title=dict(text="First-order temperature law near the critical mass",
+                   font=TITLE_FONT),
+        height=600, width=1000, margin=dict(t=90, b=130),
+        legend=dict(orientation="h", x=0.0, y=-0.2, font=dict(size=20)),
+    )
+    fig.update_xaxes(title_text="Mass M / M<sub>c</sub>", range=[0, 2.5],
+                     title_font_size=23, tickfont_size=21)
+    fig.update_yaxes(title_text="4πT / Λ<sub>UV</sub>", range=[0, 2.2],
+                     title_font_size=23, tickfont_size=21)
+    fig.update_annotations(font_size=20)
+    return fig
+
+
 def fig_bbn_conformance_matrix():
     """Phase 6b Wave 1: BBN-conformance matrix for five Phase 5x DM candidates.
 
@@ -11312,13 +11367,13 @@ def fig_torsion_obs_bound():
             marker=dict(color="white", size=11, symbol="star",
                         line=dict(color="black", width=1.5)),
             text=["natural (M_Pl, 16)"],
-            textposition="middle right",
-            textfont=dict(color="white", size=11),
+            textposition="middle left",
+            textfont=dict(color="black", size=11),
             showlegend=False,
             hovertemplate=(
                 "natural point<br>"
                 "Λ_UV=M_Pl, N_f=16, α_EC=1<br>"
-                "|T_EC| ≃ 2×10⁻⁷⁷ GeV<extra></extra>"
+                "|T_EC| ≃ 1×10⁻⁷⁶ GeV<extra></extra>"
             ),
         ),
         row=1, col=2,

@@ -3,7 +3,7 @@
   "apex_theorems": [
     {
       "name": "SKEFTHawking.ADWMechanism.critical_coupling_pos",
-      "claims": "§2.1 — the ADW critical coupling G_c = 8 pi^2/(N_f Lambda^2) is positive; the operational definition of the substrate scale",
+      "claims": "§2.1: the critical coupling G_c = 8 pi^2/(N Lambda^2) for N two-component fermions is positive; for N_f Dirac fields N = 2 N_f",
       "declared": "2026-08-07"
     },
     {
@@ -13,7 +13,7 @@
     },
     {
       "name": "SKEFTHawking.ADWMechanism.zero_C_with_fluct_gives_vestigial",
-      "claims": "§2.2 — branch 2: fluctuation without condensate gives the VESTIGIAL phase (the object GW170817 later falsifies as a graviton)",
+      "claims": "§2: fluctuation without condensate is classified as the vestigial phase",
       "declared": "2026-08-07"
     },
     {
@@ -38,22 +38,22 @@
     },
     {
       "name": "SKEFTHawking.EmergentGravityBounds.coupling_ratio_small",
-      "claims": "§4.1 — the certified instance at alpha = 1/5, N_f = 4",
+      "claims": "§2: the certified instance at alpha = 1/5 and N = 4 two-component fermions, the two Dirac families of the string-net model",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.EmergentGravityBounds.wen_adw_ratio_eq",
-      "claims": "§4.1 — the closed-form ratio identity G_Wen/G_c = alpha^2 N_f/(32 pi^3)",
+      "claims": "§2: closed form of the ratio of the estimated string-net coupling to the mass-gap threshold, for N two-component fermions; the cutoff cancels",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.EmergentGravityBounds.wen_adw_ratio_bracket",
-      "claims": "§4.1 — the sharp bracket 1/6202 < alpha^2 N_f/(32 pi^3) < 1/6201 at the compact-QED-bounded point",
+      "claims": "§2: the ratio lies between 1/6202 and 1/6201 at alpha = 1/5 and N = 4 two-component fermions",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.EmergentGravityBounds.wen_adw_factor_6000",
-      "claims": "§4.1 — the factor-6000 statement itself, formally discharged: 1/6202 < G_Wen/G_c < 1/6000 for every nonzero cutoff. ⚠️ NOTE: F's register calls this figure 'an informal extrapolation, not separately Lean-verified' — D3 ships it as a theorem, so F understates its own substrate here",
+      "claims": "§2: at alpha = 1/5 and N = 4 two-component fermions, 1/6202 < G_Wen/G_c < 1/6000 for every nonzero cutoff, where G_Wen = alpha^2/(4 pi Lambda^2) is a power-counting estimate and G_c the mass-gap threshold",
       "declared": "2026-08-07"
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "name": "SKEFTHawking.LinearizedEFE.G_N_sakharov_eq_ratio_critical_coupling",
-      "claims": "§1 + §5 — the algebraic tie G_N^Sak/G_c^ADW = 3/(2 pi) between the Sakharov closed form and the ADW critical coupling",
+      "claims": "§1, §2: G_N/G_c = 3/(2 pi) with both constants at the same two-component count, hence also at the same Dirac count",
       "declared": "2026-08-07"
     },
     {
@@ -183,7 +183,7 @@
     },
     {
       "name": "SKEFTHawking.InducedGravityEntropy.frolov_fursaev_quarter_coefficient",
-      "claims": "§7.1 — the 1/4 in A/(4 G_N) derived IMMIRZI-INDEPENDENTLY on the Sakharov induced-gravity route: the same Seeley-DeWitt a2 that induces G_N fixes the entropy area density",
+      "claims": "§5: the area law with coefficient 1/(4 G_N), given that G_N is wholly induced by Dirac fields and that the entropy is their entanglement entropy; both are hypotheses",
       "declared": "2026-08-07"
     },
     {
@@ -258,22 +258,7 @@
     },
     {
       "name": "SKEFTHawking.BHThermodynamicsFourLaws.M_c_pos",
-      "claims": "§8.1 — the regime-partition mass M_c is positive",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.BHThermodynamicsFourLaws.regime_partition_criterion",
-      "claims": "ABSTRACT + §8.1 — the regime-partition biconditional: Schwarzschild branch iff M > M_c. Shared character-for-character with L3",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.BHThermodynamicsFourLaws.T_H_schwarzschild_strict_decreasing",
-      "claims": "§8.2 — T_H is strictly decreasing in M on the Schwarzschild branch",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.BHThermodynamicsFourLaws.T_H_acoustic_evolution_strict_decreasing",
-      "claims": "§8.2 — the acoustic cooling evolution on the ADW-extremality branch",
+      "claims": "§6: the critical mass M_c is positive",
       "declared": "2026-08-07"
     },
     {
@@ -408,7 +393,7 @@
     },
     {
       "name": "SKEFTHawking.EinsteinCartanExtension.torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky",
-      "claims": "ABSTRACT + §22.2 — the CLEARED-register entry: |T_EC| sits ~46 orders below the Kostelecky-Russell-Tasson bound",
+      "claims": "ABSTRACT + §22.2 — the CLEARED-register entry: |T_EC| sits ~45 orders below the Kostelecky-Russell-Tasson bound",
       "declared": "2026-08-07"
     },
     {
@@ -460,6 +445,66 @@
       "name": "SKEFTHawking.NoHairTheorem.subextremality_implies_abs_J_le_M_sq",
       "claims": "§27.1 — the sub-extremality bound J^2 <= M^4",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.CondensationGravityRatio.newtonG_eq_of_minimum",
+      "claims": "§2: above the critical coupling every state of lowest energy has a nonzero gap and induced Newton constant 3/(2 pi) times the actual coupling, for any number of components and any regulator of the stated form",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BHThermodynamicsFourLaws.classify_Schwarzschild_iff",
+      "claims": "§6: a hole is classified as Schwarzschild exactly when M > M_c, by definition of the classifier",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvaporationTurnoverNoGo.heating_above_critical_iff",
+      "claims": "§6: the first-order law is strictly decreasing for x >= 2, that is M >= M_c, exactly when zeta <= 2/9",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvaporationTurnoverNoGo.zeta_le",
+      "claims": "§6: matter of spin at most one with positive induced coupling has zeta <= 7/180 at alpha_ADW = 1",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvaporationTurnoverNoGo.first_order_data_underdetermine_sign",
+      "claims": "§6: two laws with the same first-order data behave differently below M_c",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvaporationCutoffTerm.heating_above_critical_of_spread",
+      "claims": "§6: with the next cutoff term and regulator spread at most 210, every mass with x >= 2 lies on a branch that heats",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.KineticTetradPotential.potential_minimizer_lt",
+      "claims": "§2: for a tetrad in the kinetic term with e_0 > 0 and a fixed cutoff, the one-loop potential has its global minimum at a nonzero tetrad for every positive coupling",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.VestigialLatticeWeight.mean_link_eq_zero",
+      "claims": "§4: the mean of the auxiliary field vanishes at every coupling, mass and volume of the finite lattice",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.VestigialLatticeWeight.lattice_binder_eq",
+      "claims": "§4: a Binder ratio depends on the coupling g and bare mass m only through m/sqrt(g)",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.GappedPhaseCoefficient.gappedCoefficient_eq",
+      "claims": "§3: in the mass-gap model the coefficient of the induced Newton constant equals G/G_c for every coupling above the threshold",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.GappedPhaseCoefficient.not_criticalLimitCollapse",
+      "claims": "§3: in the mass-gap model the coefficient does not vanish at the threshold",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.GappedPhaseCoefficient.not_deepGapReducesToAdler",
+      "claims": "§3: in the mass-gap model the coefficient does not tend to its ungapped value at strong coupling",
+      "declared": "2026-12-28"
     }
   ],
   "tier": 1,
@@ -494,7 +539,7 @@
     "ceiling": 75,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 65,
+  "compiled_pages": 69,
   "compile_gate_ok": true,
   "critical_open": 5
 }

@@ -34,13 +34,14 @@ what one heat-kernel coefficient is forced to do}
 \begin{abstract}
 One Seeley--DeWitt coefficient of the Dirac operator on an
 antisymmetric-tetrad-bilinear substrate fixes Newton's constant in the
-Sakharov--Adler closed form $G_N = 12\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$, and
-the same coefficient stands in the fixed ratio $3/(2\pi)$ to the four-fermion
-coupling at which the tetrad condenses, so that no dial separates the induced
-gravitational coupling from the condensation threshold. That single number is
+Sakharov--Adler closed form $G_N = 6\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$ for $N_f$
+Dirac fields, and the same coefficient stands in the fixed ratio $3/(2\pi)$ to the four-fermion
+coupling at which the tetrad condenses when it acts on the fermions as a mass gap,
+so that in that model no dial separates the induced gravitational coupling from the
+condensation threshold. That single number is
 then required to supply the linearised and the trace-level Einstein equations,
-the post-Newtonian channel ratios, the Bekenstein--Hawking area law, the mass at
-which the substrate's black-hole thermodynamics changes branch, the
+the post-Newtonian channel ratios, the Bekenstein--Hawking area law, the mass down
+to which the first-order evaporation law keeps a hole heating, the
 quadratic-curvature couplings, the Einstein--Cartan torsion amplitude and the
 emergent cosmological constant. It clears every published bound we were able to
 test except the last. The heat-kernel expansion that delivers $G_N$ also
@@ -48,18 +49,19 @@ delivers a positive vacuum energy exceeding the observed one by more than a
 hundred orders of magnitude, with no \emph{a priori} cancellation available, so
 obtaining the gravitational coupling from matter loops does not shelter a theory
 from the cosmological-constant problem. Two alternatives to the condensed-tetrad
-route close on numbers the same coefficient produces: a perturbative string-net
-route induces a four-fermion coupling three to four orders of magnitude below
-the condensation threshold at every cutoff, and the multi-messenger timing of
+route are limited by numbers the same coefficient produces: the four-fermion
+coupling estimated for a perturbative string-net route is three to four orders of
+magnitude below that threshold at every cutoff, and the multi-messenger timing of
 GW170817 confines the substrate's own vestigial phase to an interval of the
 metric-channel susceptibility narrower than its natural range by more than
 fourteen orders of magnitude, which is a fine-tuning statement rather than an
 exclusion. The subleading logarithm of the horizon entropy is derived from an
-$SU(2)_k$ state count rather than fitted, and its coefficient selects the
-horizon category, an abelian category being unable to carry the boundary
-condition at all. The closure of the calibration on $\alpha_{\mathrm{ADW}} = 1$
-rests on structural conditions the substrate records as open, and every identity
-below is stated so that it holds whatever value that coefficient takes.
+$SU(2)_k$ state count rather than fitted. The horizon boundary condition excludes
+every abelian category and does not determine which non-abelian one the horizon
+carries. The calibration $\alpha_{\mathrm{ADW}} = 1$ is an
+assumption. In the mass-gap model the coefficient equals the coupling in units of
+its critical value, so it is one only at the threshold; its value beyond that
+model is open. Every identity below holds whatever value the coefficient takes.
 Machine-checked Lean~4 statements are cited by name throughout, with the reach
 of each stated wherever it falls short of the classical theorem it is named for.
 \end{abstract}
@@ -93,10 +95,10 @@ condensed background it delivers
 \begin{equation}
 \label{eq:intro-sakharov}
 G_N^{\mathrm{Sak}}(\Lambda_{\mathrm{UV}}, N_f)
-\;=\; \frac{12\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}},
+\;=\; \frac{6\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}},
 \end{equation}
 and it stands in the fixed ratio $3/(2\pi)$ to the critical four-fermion
-coupling $G_c = 8\pi^2/(N_f\Lambda_{\mathrm{UV}}^{2})$ at which the tetrad
+coupling $G_c = 4\pi^2/(N_f\Lambda_{\mathrm{UV}}^{2})$ at which the tetrad
 condenses in the first place. The pair $(N_f, \Lambda_{\mathrm{UV}})$ is the
 whole of the freedom, and \S\ref{sec:substrate} fixes the second of them by
 declaring that the measured four-fermion coupling equals the condensation
@@ -106,15 +108,15 @@ function of that pair and of nothing else.
 The manuscript is organised so that the coefficient is derived before it is
 spent. \S\ref{sec:substrate} constructs the substrate, obtains
 Eq.~\eqref{eq:intro-sakharov} from the heat-kernel data, and closes on the two
-results that the numbers it has just produced decide by themselves: that a
-perturbative route to the same four-fermion coupling falls short of the
+results that the numbers it has just produced decide by themselves: that the
+estimated coupling of a perturbative route falls short of the mass-gap
 condensation threshold by three to four orders of magnitude at every cutoff, and
 that coarse-graining to a hydrodynamic layer erases the non-Abelian gauge
 structure, leaving the gravitational sector as the only place the coefficient
 can be tested. \S\ref{sec:efe} through \S\ref{sec:regime} spend it inside that
 sector: the field equations and the post-Newtonian channels, the phase of the
-substrate that carries a metric but no tetrad, the horizon entropy, and the mass
-at which the thermodynamics changes branch. \S\ref{sec:tests} spends it outside
+substrate that carries a metric but no tetrad, the horizon entropy, and the
+temperature of an evaporating hole down to the critical mass. \S\ref{sec:tests} spends it outside
 the sector it was calibrated against, in the quadratic-curvature, cosmological
 and spin channels. \S\ref{sec:bh-theorems} states what the formal layer carries
 without spending the coefficient at all, and says plainly how far that layer
@@ -128,12 +130,12 @@ meets them late will re-read what precedes them as overclaiming.
 The first is an open hinge. The emergent Newton constant is
 $G_N^{\mathrm{emerg}} = \alpha_{\mathrm{ADW}} G_N^{\mathrm{Sak}}$, and every
 channel in \S\ref{sec:efe} closes on general relativity exactly at
-$\alpha_{\mathrm{ADW}} = 1$. That value is not derived here. What the substrate
-records in its place are structural conditions on $\alpha_{\mathrm{ADW}}$ as a
-function of the four-fermion coupling, and those conditions fix its limits
-rather than its value at any finite coupling; obtaining the value requires the
-one-loop graviton two-point function of the broken phase, which is not computed
-here. The identities, reductions and biconditionals below are unconditional
+$\alpha_{\mathrm{ADW}} = 1$. That value is not derived here. In the mass-gap
+model of \S\ref{sec:substrate-heat-kernel}, with a constant gap and no
+fluctuations, $\alpha_{\mathrm{ADW}}$ equals the four-fermion coupling in units
+of its critical value, so it is one only at the threshold. The value with
+fluctuations requires the one-loop graviton two-point function of the broken
+phase, which is not computed here. The identities, reductions and biconditionals below are unconditional
 algebra in $\alpha_{\mathrm{ADW}}$ and hold whatever it turns out to be. What is
 conditional is the physical assertion that the substrate sits at unity, and
 \S\ref{sec:efe} states exactly what would settle it.
@@ -142,7 +144,7 @@ The second is a convention. Numerals in this paper are quoted at a fiducial
 microscopic point, the cutoff at the Planck mass and the Dirac species count at
 $N_f = 16$, and that point is a place to evaluate rather than a fit: at
 $\alpha_{\mathrm{ADW}} = 1$, matching the observed Newton constant moves the
-cutoff by the order-unity factor $\sqrt{12\pi/N_f}$, which is why the paper
+cutoff by the order-unity factor $\sqrt{6\pi/N_f}$, which is why the paper
 treats an order-unity multiple of the Planck mass as the substrate's natural
 scale and does not treat the exact Planck value as a prediction. Rendered
 quantities are produced from the same code that backs the formal statements, and
@@ -161,22 +163,24 @@ One coefficient of the Dirac heat kernel fixes Newton's constant on this
 substrate, and no later step introduces a second dial. The substrate is a
 system of $N_f$ Dirac species with a four-fermion contact interaction of
 strength $G$ and an ultraviolet cutoff $\Lambda_{\mathrm{UV}}$. Above a
-critical coupling $G_c = 8\pi^{2}/(N_f\Lambda_{\mathrm{UV}}^{2})$ a tetrad
+critical coupling $G_c = 4\pi^{2}/(N_f\Lambda_{\mathrm{UV}}^{2})$ a tetrad
 condenses; integrating the same $N_f$ species against the condensed
 background produces an Einstein--Hilbert term whose coefficient is the
 Seeley--DeWitt $a_2$ of the Dirac operator. That single coefficient
-delivers $G_N = 12\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$, and it stands in a
+delivers $G_N = 6\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$, and it stands in a
 fixed ratio $3/(2\pi)$ to the very coupling that set the condensation
 threshold. Every observable computed later in this manuscript is a
 function of the same pair $(N_f,\Lambda_{\mathrm{UV}})$.
 
-Two counts run through the argument and they are not the same number.
-$N_f$ is the Dirac species count, a positive real parameter, and it is the
-argument taken by the heat-kernel coefficients, by the gap equation and by
-Newton's constant; it is the symbol used throughout this section. $N_g$ is
+Three counts run through the argument and they are not the same number.
+$N_f$ is the Dirac species count, a positive real parameter, and every formula
+for a coupling is written in it unless stated otherwise. $N$ is the number of
+two-component fermions. A Dirac field contains two of them, so $N = 2N_f$; the
+loop integrals of the gap equation and several of the formal statements are
+written in $N$. $N_g$ is
 the generation count, a positive integer, and it appears only in the
 horizon Witt-invariant sharpening of \S\ref{sec:entropy}. At
-Standard-Model content, $N_g$ generations of $16$ Weyl fields each, the two
+Standard-Model content, $N_g$ generations of $16$ Weyl fields each, $N_g$ and $N_f$
 take the values $N_g = 3$ and $N_f = 24$, both discharged by
 \texttt{Sakharov\lb{}Generation\lb{}Bridge.\lb{}sm\_\lb{}counts\_\lb{}differ}. They coincide only in
 the degenerate case of two Weyl fields per generation
@@ -216,13 +220,18 @@ strength $G$ in the tetrad channel, and it is the object a
 Hubbard--Stratonovich transformation decouples: one inserts a Gaussian
 integral over an auxiliary field carrying the tetrad's index structure,
 which trades the quartic vertex for a Yukawa coupling plus a quadratic
-penalty $C^{2}/(2G)$, after which the $N_f$ Dirac species are integrated
-exactly at one loop.
+penalty $C^{2}/(2G)$, after which the $N = 2N_f$ two-component fermions are
+integrated exactly at one loop.
+
+The auxiliary field is taken to act on the fermions as a mass gap $\Delta$. This is
+a modelling choice. A frame field multiplies the kinetic term and does not give the
+fermions a mass. Whether one model can supply both the size of the gap and the
+curved background of \S\ref{sec:substrate-heat-kernel} is open.
 
 The result is a self-consistency condition on the tetrad gap $\Delta$. With
 a four-dimensional density of states $\rho(p) = c_4\,p^{3}$, where
-$c_4 = 1/(4\pi^{2})$ collects the solid angle $S_3/(2\pi)^{4}$ and the
-Dirac index trace, the loop integral is
+$c_4 = 1/(4\pi^{2})$ is the solid angle $S_3/(2\pi)^{4} = 1/(8\pi^{2})$ times the
+trace $2$ over a two-component spinor, the loop integral is
 \begin{equation}
 \label{eq:gap-integral}
 I(\Delta)
@@ -235,19 +244,20 @@ I(0) = \frac{\Lambda_{\mathrm{UV}}^{2}}{8\pi^{2}},
 and the gap equation is the fixed-point condition
 \begin{equation}
 \label{eq:gap-equation}
-\Delta = G\,N_f\,\Delta\,I(\Delta).
+\Delta = G\,N\,\Delta\,I(\Delta), \qquad N = 2N_f .
 \end{equation}
 $I$ is positive and strictly decreasing on $\Delta \ge 0$
 (\texttt{Tetrad\lb{}Gap\lb{}Equation.\lb{}gap\lb{}Integral\_\lb{}pos},
 \texttt{Tetrad\lb{}Gap\lb{}Equation.\lb{}gap\lb{}Integral\_\lb{}strict\lb{}Anti}), which fixes the
 threshold. Dividing \eqref{eq:gap-equation} by a nonzero $\Delta$ leaves
-$G\,N_f\,I(\Delta) = 1$, solvable only when $G\,N_f\,I(0) \ge 1$, so the
+$G\,N\,I(\Delta) = 1$, solvable only when $G\,N\,I(0) \ge 1$, so the
 critical coupling is
 \begin{equation}
 \label{eq:critical-coupling}
 G_c^{\mathrm{ADW}}(N_f,\Lambda_{\mathrm{UV}})
-= \frac{1}{N_f\,I(0)}
-= \frac{8\pi^{2}}{N_f\,\Lambda_{\mathrm{UV}}^{2}},
+= \frac{1}{N\,I(0)}
+= \frac{8\pi^{2}}{N\,\Lambda_{\mathrm{UV}}^{2}}
+= \frac{4\pi^{2}}{N_f\,\Lambda_{\mathrm{UV}}^{2}},
 \end{equation}
 which is strictly positive for any positive cutoff and species count
 (\texttt{ADWMechanism.\lb{}critical\_\lb{}coupling\_\lb{}pos}), and which the gap-integral
@@ -266,18 +276,30 @@ the cutoff (\texttt{Tetrad\lb{}Gap\lb{}Equation.\lb{}gap\_\lb{}solution\_\lb{}bo
 increasing in the coupling
 (\texttt{Tetrad\lb{}Gap\lb{}Equation.\lb{}gap\_\lb{}solution\_\lb{}monotone}). The transition is a
 pitchfork: the curvature of the effective potential at the origin,
-$1/G - N_f\Lambda_{\mathrm{UV}}^{2}/(8\pi^{2})$, vanishes exactly at
+$1/G - N\Lambda_{\mathrm{UV}}^{2}/(8\pi^{2})$, vanishes exactly at
 $G = G_c$ (\texttt{ADWMechanism.\lb{}curvature\_\lb{}zero\_\lb{}at\_\lb{}Gc}), is positive
 below and negative above. A leading-order weak-coupling expansion misses
 the condensate entirely, which is why the threshold cannot be reached
 perturbatively; \S\ref{sec:substrate-wen} makes that quantitative.
 
-Equation~\eqref{eq:critical-coupling} is the operational definition of
+The critical coupling does not carry over to a uniform tetrad that multiplies the
+kinetic term with a fixed cutoff. For an operator $(e_0 + C)\,\sigma\cdot p$ with
+$e_0 > 0$ the one-loop potential has its minimum at a nonzero $C$ for every positive
+coupling, and the minimum grows smoothly with the coupling
+(\texttt{Kinetic\lb{}Tetrad\lb{}Potential.\lb{}potential\_\lb{}minimizer\_\lb{}lt},
+\texttt{Kinetic\lb{}Tetrad\lb{}Potential.\lb{}minimizer\_\lb{}pos},
+\texttt{Kinetic\lb{}Tetrad\lb{}Potential.\lb{}minimizer\_\lb{}cont\lb{}Diff\lb{}On}). That result assumes
+a cutoff that does not depend on the tetrad, and it leaves out fluctuations and
+anisotropic tetrads. Statements below that use $G_c$, including the ratio
+\eqref{eq:sakharov-tie} and the conditions on $\alpha_{\mathrm{ADW}}$ as a function
+of $G/G_c$, refer to the mass-gap model.
+
+Within that model, Eq.~\eqref{eq:critical-coupling} is the operational definition of
 $\Lambda_{\mathrm{UV}}$ for everything that follows. It is not an
 independently adjustable scale: it is the cutoff at which the measured
 four-fermion coupling equals the condensation threshold, and the same
 $\Lambda_{\mathrm{UV}}$ is then consumed, without refitting, by Newton's
-constant below, by the regime-partition mass, by the entropy's leading
+constant below, by the critical mass, by the entropy's leading
 term, by the emergent cosmological constant and by the torsion amplitude.
 
 \subsection{Which phase the substrate occupies}
@@ -291,7 +313,8 @@ whether the metric bilinear fluctuates, the classification returns the
 \emph{vestigial} phase when $C = 0$ but the bilinear does fluctuate, so
 that a metric exists without a tetrad
 (\texttt{ADWMechanism.\lb{}zero\_\lb{}C\_\lb{}with\_\lb{}fluct\_\lb{}gives\_\lb{}vestigial}), and the
-\emph{full-tetrad} phase whenever $C > 0$, irrespective of the
+\emph{full-tetrad} phase whenever $C > 0$, a gap solution $\Delta > 0$ being
+identified with a nonzero $C$, irrespective of the
 fluctuations (\texttt{ADWMechanism.\lb{}pos\_\lb{}C\_\lb{}gives\_\lb{}full\_\lb{}tetrad}). A
 supercritical gap solution lands in the last of these
 (\texttt{Tetrad\lb{}Gap\lb{}Equation.\lb{}gap\_\lb{}implies\_\lb{}full\_\lb{}tetrad}). Classical gravity
@@ -337,10 +360,11 @@ Ricci-scalar coefficient,
 \label{eq:a2}
 a_{2}(x) = a_{2}^{R}(N_f)\,R(x),
 \qquad
-a_{2}^{R}(N_f) = -\,\frac{N_f}{12\,(4\pi)^{2}},
+a_{2}^{R}(N_f) = -\,\frac{N_f}{3\,(4\pi)^{2}},
 \end{equation}
-whose sign is fixed by the Lichnerowicz form $\mathcal{D}^{2} = -\nabla^{2}
-+ R/4 + \dots$ of the squared Dirac operator. It is strictly negative for
+which is $1/6 - 1/4 = -1/12$ for each of the four spinor components. The $1/4$
+comes from the Lichnerowicz form $\mathcal{D}^{2} = -\nabla^{2} + R/4$ of the
+squared Dirac operator, and it fixes the sign. The coefficient is strictly negative for
 positive species count
 (\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a2\_\lb{}R\_\lb{}coefficient\_\lb{}neg}), linear in that
 count (\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a2\_\lb{}R\_\lb{}coefficient\_\lb{}linear}), and
@@ -349,21 +373,31 @@ vanishes exactly when the substrate is empty
 coefficient carries the Einstein--Hilbert structure, which is what makes
 the identification below unique rather than one fit among several.
 
-Integrating the $\Lambda^{2}$-weighted $a_{2}$ term against
-$R\sqrt{g}\,d^{4}x$ and matching the Einstein--Hilbert normalisation gives
+With a proper-time cutoff at $1/\Lambda_{\mathrm{UV}}^{2}$ the action of a Dirac
+field is $\tfrac12\int ds\,s^{-1}\operatorname{Tr}e^{-s\mathcal{D}^{2}}$, the
+one half being $\ln\det\mathcal{D} = \tfrac12\ln\det\mathcal{D}^{2}$. Its term
+linear in the curvature is $\tfrac12\Lambda_{\mathrm{UV}}^{2}a_{2}$. Matching to
+$-(16\pi G_N)^{-1}\int R\sqrt{g}\,d^{4}x$ gives
 \begin{equation}
 \label{eq:sakharov-closed-form}
-\frac{1}{16\pi G_N} = \frac{N_f\,\Lambda_{\mathrm{UV}}^{2}}{12\,(4\pi)^{2}}
-= \frac{N_f\,\Lambda_{\mathrm{UV}}^{2}}{192\pi^{2}}
+\frac{1}{16\pi G_N} = -\,\tfrac12\,\Lambda_{\mathrm{UV}}^{2}\,a_{2}^{R}(N_f)
+= \frac{N_f\,\Lambda_{\mathrm{UV}}^{2}}{96\pi^{2}}
 \qquad\Longrightarrow\qquad
-G_N^{\mathrm{Sak}} = \frac{12\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}},
+G_N^{\mathrm{Sak}} = \frac{6\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}
+= \frac{12\pi}{N\,\Lambda_{\mathrm{UV}}^{2}},
 \end{equation}
 the Sakharov--Adler closed form of induced
 gravity~\cite{Sakharov1968,Adler1980}, here obtained from the $a_{2}$ data
-rather than assumed. The identification of the two is
-\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}G\_\lb{}N\_\lb{}from\_\lb{}a2\_\lb{}eq\_\lb{}G\_\lb{}N\_\lb{}sakharov}, and
-positivity for positive cutoff and species count is
-\texttt{Linearized\lb{}EFE.\lb{}G\_\lb{}N\_\lb{}sakharov\_\lb{}pos}. Evaluated at the operating
+rather than assumed. The size of the coefficient agrees with Eq.~(21) of
+Ref.~\cite{Visser2002}. It belongs to this cutoff, and another regulator
+rescales $\Lambda_{\mathrm{UV}}^{2}$ by a number of order one. The matching
+condition is
+\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}inv\_\lb{}G\_\lb{}N\_\lb{}from\_\lb{}a2\_\lb{}eq\_\lb{}half\_\lb{}cutoff\_\lb{}sq\_\lb{}a2}, the statement
+that no other value satisfies it is
+\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}G\_\lb{}N\_\lb{}from\_\lb{}a2\_\lb{}unique}, and the equality of
+the forms in $N_f$ and in $N$ is
+\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}G\_\lb{}N\_\lb{}from\_\lb{}a2\_\lb{}eq\_\lb{}G\_\lb{}N\_\lb{}sakharov\_\lb{}two\_\lb{}mul}.
+Evaluated at the operating
 point used throughout this manuscript, with the cutoff at the Planck mass
 and the ADW coefficient at unity,
 $G_N^{\mathrm{Sak}} = \input{tables/g_n_sakharov_planck_gev_inv2.tex}\unskip\
@@ -376,19 +410,35 @@ which scale as $1/(N_f\Lambda_{\mathrm{UV}}^{2})$,
 \begin{equation}
 \label{eq:sakharov-tie}
 \frac{G_N^{\mathrm{Sak}}}{G_c^{\mathrm{ADW}}}
-= \frac{12\pi}{8\pi^{2}} = \frac{3}{2\pi}
+= \frac{6\pi}{4\pi^{2}} = \frac{3}{2\pi}
 = \input{tables/g_n_over_g_c_ratio.tex}\unskip ,
 \end{equation}
 so that $G_N^{\mathrm{Sak}} = (3/2\pi)\,G_c^{\mathrm{ADW}}$
 (\texttt{Linearized\lb{}EFE.\lb{}G\_\lb{}N\_\lb{}sakharov\_\lb{}eq\_\lb{}ratio\_\lb{}critical\_\lb{}coupling}).
-The ratio is a number, not a parameter: it survives any change of $N_f$ or
-$\Lambda_{\mathrm{UV}}$, and it is what forbids tuning the induced Newton
-constant independently of the condensation threshold. The ADW route carries
+The formal statement uses the common count $N$ for both quantities. The ratio is a
+number, not a parameter. Within the mass-gap model it does not depend on $N_f$ or
+$\Lambda_{\mathrm{UV}}$, so the induced Newton constant cannot be tuned
+independently of the condensation threshold.
+
+The relation also holds away from the threshold. Let the gap act as a mass with
+the tree-level term $C^{2}/(2G)$ above, and use one proper-time regulator for the
+energy of the gap and for the coefficient of the curvature. Above the critical
+coupling every state of lowest energy then has a nonzero gap, and its induced
+Newton constant is $(3/2\pi)\,G$ with $G$ the actual coupling, whatever the
+regulator and the number of fermions
+(\texttt{Condensation\lb{}Gravity\lb{}Ratio.\lb{}newton\lb{}G\_\lb{}eq\_\lb{}of\_\lb{}minimum}). At fixed
+cutoff the gap therefore raises the induced Newton constant by the factor
+$G/G_c$; \S\ref{sec:efe} compares this with the conditions placed on
+$\alpha_{\mathrm{ADW}}$. The result assumes that there is no bare Einstein--Hilbert term and no
+tree-level coupling $RC^{2}$, and it neglects fluctuations of the gap and of the
+metric.
+
+The ADW route carries
 one dimensionless coefficient $\alpha_{\mathrm{ADW}}$ relating its emergent
 Newton constant to \eqref{eq:sakharov-closed-form}, and demanding that the
 two agree fixes it: the heat-kernel constant equals the ADW emergent
 constant if and only if $\alpha_{\mathrm{ADW}} = 1$
-(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a2\_\lb{}matches\_\lb{}GNemerg\_\lb{}iff\_\lb{}alpha\_\lb{}ADW\_\lb{}unity}).
+(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a2\_\lb{}matches\_\lb{}GNemerg\_\lb{}two\_\lb{}component\_\lb{}iff\_\lb{}alpha\_\lb{}ADW\_\lb{}unity}).
 That condition is a matching requirement, not a derivation of the one-loop
 coefficient; the structural properties that would supply it independently
 are stated as hypotheses in \texttt{Linearized\lb{}EFE} and are satisfied by an
@@ -401,17 +451,18 @@ basis the Dirac $a_{4}$ coefficients are
 \begin{equation}
 \label{eq:a4-basis}
 \bigl(c_{R^{2}},\,c_{\mathrm{Ric}^{2}},\,c_{\mathrm{Riem}^{2}}\bigr)
-= \frac{N_f}{12\cdot 180\,(4\pi)^{2}}\,\bigl(-5,\;+7,\;-12\bigr),
+= \frac{N_f}{360\,(4\pi)^{2}}\,\bigl(5,\;-8,\;-7\bigr),
 \end{equation}
 with signs fixed independently of the species count
-(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}R\_\lb{}sq\_\lb{}coef\_\lb{}neg},
-\texttt{a4\_\lb{}Ricci\_\lb{}sq\_\lb{}coef\_\lb{}pos}, \texttt{a4\_\lb{}Riemann\_\lb{}sq\_\lb{}coef\_\lb{}neg}).
+(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}R\_\lb{}sq\_\lb{}coef\_\lb{}pos},
+\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}Ricci\_\lb{}sq\_\lb{}coef\_\lb{}neg},
+\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}Riemann\_\lb{}sq\_\lb{}coef\_\lb{}neg}).
 The Gauss--Bonnet combination of these coefficients is
 \begin{equation}
 \label{eq:a4-gauss-bonnet}
 c_{R^{2}} - 4\,c_{\mathrm{Ric}^{2}} + c_{\mathrm{Riem}^{2}}
-= -\,\frac{45\,N_f}{12\cdot 180\,(4\pi)^{2}}
-= -\,\frac{N_f}{48\,(4\pi)^{2}},
+= \frac{30\,N_f}{360\,(4\pi)^{2}}
+= \frac{N_f}{12\,(4\pi)^{2}},
 \end{equation}
 which is not zero
 (\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}gauss\_\lb{}bonnet\_\lb{}combination}). The
@@ -433,31 +484,34 @@ Dirac fermions (\cite{Wen2003}, Sec.~I.A and Sec.~VII.B). The question is
 whether the four-fermion coupling such a route induces can reach
 $G_c^{\mathrm{ADW}}$. It is decided entirely by the numbers already in hand.
 
-At one loop the box diagram of an emergent QED with fine-structure constant
-$\alpha$ induces a contact coupling
-$G_{\mathrm{Wen}} = \alpha^{2}/(4\pi\Lambda_{\mathrm{UV}}^{2})$. Dividing
-by \eqref{eq:critical-coupling},
+By power counting, the one-loop box diagram of an emergent QED with fine-structure
+constant $\alpha$ gives a contact coupling of order
+$G_{\mathrm{Wen}} = \alpha^{2}/(4\pi\Lambda_{\mathrm{UV}}^{2})$. The coefficient in
+the tetrad channel has not been computed, so what follows bounds this estimate.
+Dividing by \eqref{eq:critical-coupling},
 \begin{equation}
 \label{eq:wen-ratio}
 \frac{G_{\mathrm{Wen}}}{G_c^{\mathrm{ADW}}}
-= \frac{\alpha^{2}\,N_f}{32\pi^{3}},
+= \frac{\alpha^{2}\,N}{32\pi^{3}},
 \end{equation}
-an identity holding for every nonzero cutoff and every nonzero species
+where $N$ counts two-component fermions, an identity holding for every nonzero
+cutoff and every nonzero species
 count (\texttt{Emergent\lb{}Gravity\lb{}Bounds.\lb{}wen\_\lb{}adw\_\lb{}ratio\_\lb{}eq}). The cutoff
 cancels, so the comparison is not a statement about where one sits in the
-ultraviolet; it is a fixed number in $(\alpha, N_f)$. The right-hand side
-is increasing in $\alpha$ for $\alpha \ge 0$ and increasing in $N_f$, so a
+ultraviolet; it is a fixed number in $(\alpha, N)$. The right-hand side
+is increasing in $\alpha$ for $\alpha \ge 0$ and increasing in $N$, so a
 bound at the upper corner of a parameter window bounds the whole window.
-Over $0 \le \alpha \le 1/5$ and $0 < N_f \le 10$ the induced coupling stays
+Over $0 \le \alpha \le 1/5$ and $0 < N \le 10$ the induced coupling stays
 below a thousandth of the threshold for every positive cutoff
 (\texttt{Emergent\lb{}Gravity\lb{}Bounds.\lb{}coupling\_\lb{}deficit}).
 
 The bound sharpens by more than half an order of magnitude at a specific
-point. At $\alpha = 1/5$ and $N_f = 4$ the deficit factor is
-$32\pi^{3}/(\alpha^{2}N_f) = 200\pi^{3}$, and
+point. The two Dirac families of the string-net model are $N = 4$. At
+$\alpha = 1/5$ the deficit factor is then
+$32\pi^{3}/(\alpha^{2}N) = 200\pi^{3}$, and
 \begin{equation}
 \label{eq:wen-bracket}
-\frac{1}{6202} \;<\; \frac{\alpha^{2}N_f}{32\pi^{3}}\biggr|_{\alpha=1/5,\,N_f=4} \;<\; \frac{1}{6201},
+\frac{1}{6202} \;<\; \frac{\alpha^{2}N}{32\pi^{3}}\biggr|_{\alpha=1/5,\,N=4} \;<\; \frac{1}{6201},
 \end{equation}
 established from rational enclosures of $\pi$ rather than from a
 floating-point evaluation
@@ -466,15 +520,16 @@ floating-point evaluation
 form the comparison needs,
 $1/6202 < G_{\mathrm{Wen}}/G_c^{\mathrm{ADW}} < 1/6000$, for every nonzero
 cutoff (\texttt{Emergent\lb{}Gravity\lb{}Bounds.\lb{}wen\_\lb{}adw\_\lb{}factor\_\lb{}6000}). That last
-result is a statement at the fixed point $\alpha = 1/5$, $N_f = 4$,
+result is a statement at the fixed point $\alpha = 1/5$, $N = 4$,
 universally quantified over the cutoff alone; it is not a claim over all
 couplings and species counts, and the window-level claim is the weaker
 thousandfold bound above.
 
-A perturbative coupling three to four orders of magnitude below the
-condensation threshold does not condense a tetrad, and there is no
-ultraviolet scale at which it does, because the cutoff has cancelled. The
-obstruction is reinforced structurally: what Wen's route supplies is a
+In the mass-gap model, a coupling three to four orders of magnitude below the
+threshold does not condense a tetrad at any cutoff. The comparison gives no such
+conclusion for a tetrad in the kinetic term with a fixed cutoff, where there is no
+threshold. The structural obstruction is independent of the model: what Wen's route
+supplies is a
 one-form $U(1)$, a one-dimensional gauge algebra, while the ADW substrate
 requires the six-dimensional $\mathrm{SO}(3,1)$ spin connection of
 \eqref{eq:composite-tetrad} as an independent field. Wen's mechanism is
@@ -546,6 +601,16 @@ $x \to \infty$ (\texttt{Linearized\lb{}EFE.\lb{}H\_\lb{}Vergeles\lb{}Positivity}
 \texttt{Linearized\lb{}EFE.\lb{}H\_\lb{}Vergeles\lb{}NGMode\lb{}Projection}). These are hypotheses, not
 theorems, and they are weaker than the condition the section closes on: they fix
 the limits of $\alpha_{\mathrm{ADW}}$, not its value at any finite coupling.
+They refer to the mass-gap model, where the coupling ratio $x$ is defined.
+The gapped phase of \S\ref{sec:substrate-heat-kernel} meets the first and fails the
+other two. There $G_N^{\mathrm{emerg}} = (3/2\pi)\,G$, so
+$\alpha_{\mathrm{ADW}} = G/G_c = x$ for every $x > 1$
+(\texttt{Gapped\lb{}Phase\lb{}Coefficient.\lb{}gapped\lb{}Coefficient\_\lb{}eq}). It tends to one at the
+threshold (\texttt{Gapped\lb{}Phase\lb{}Coefficient.\lb{}not\_\lb{}critical\lb{}Limit\lb{}Collapse}) and grows
+without bound in the deep broken phase
+(\texttt{Gapped\lb{}Phase\lb{}Coefficient.\lb{}not\_\lb{}deep\lb{}Gap\lb{}Reduces\lb{}To\lb{}Adler}). That calculation
+treats the gap as a constant mass and neglects fluctuations, so it does not decide the
+limits of the full two-point function.
 Closing them requires the one-loop graviton two-point function of the broken
 phase, evaluated at the physical coupling, and that computation is not performed
 here and is not available to us from any source we have read. Every closed-form
@@ -568,7 +633,7 @@ The emergent Newton constant is the Sakharov--Adler closed form of
 \label{eq:g-n-emerg}
 G_N^{\mathrm{emerg}}(\Lambda_{\mathrm{UV}}, N_f, \alpha_{\mathrm{ADW}})
 \;=\; \alpha_{\mathrm{ADW}}\, G_N^{\mathrm{Sak}}
-\;=\; \alpha_{\mathrm{ADW}}\,\frac{12\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
+\;=\; \alpha_{\mathrm{ADW}}\,\frac{6\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
 \end{equation}
 so that $\alpha_{\mathrm{ADW}} = 1$ returns the induced-gravity baseline exactly
 (\texttt{Linearized\lb{}EFE.\lb{}G\_\lb{}N\_\lb{}emerg\_\lb{}at\_\lb{}alpha\_\lb{}one}) and
@@ -583,7 +648,7 @@ G_N^{\mathrm{emerg}}(\Lambda_{\mathrm{UV}}, N_f, \alpha_{\mathrm{ADW}})
 = G_N^{\mathrm{obs}}
 \qquad\Longleftrightarrow\qquad
 \Lambda_{\mathrm{UV}}^{2}
-\;=\; \frac{12\pi\,\alpha_{\mathrm{ADW}}}{N_f\,G_N^{\mathrm{obs}}}\,,
+\;=\; \frac{6\pi\,\alpha_{\mathrm{ADW}}}{N_f\,G_N^{\mathrm{obs}}}\,,
 \end{equation}
 which is a biconditional between the physical match and an algebraic condition
 on the cutoff (\texttt{Linearized\lb{}EFE.\lb{}G\_\lb{}N\_\lb{}emerg\_\lb{}match\_\lb{}locus}). It is worth
@@ -591,7 +656,7 @@ being precise about what \eqref{eq:match-locus} does and does not do: it does
 not select $\alpha_{\mathrm{ADW}}$, it trades $\alpha_{\mathrm{ADW}}$ against
 $\Lambda_{\mathrm{UV}}$ at fixed $N_f$. Read at $\alpha_{\mathrm{ADW}} = 1$, it
 says that the observed Newton constant places the cutoff at
-$\Lambda_{\mathrm{UV}} = \sqrt{12\pi/N_f}\,M_{\mathrm{Pl}}$, an order-unity
+$\Lambda_{\mathrm{UV}} = \sqrt{6\pi/N_f}\,M_{\mathrm{Pl}}$, an order-unity
 multiple of the Planck mass for Standard-Model species counts and therefore no
 tuning. Read the other way, pinning the cutoff exactly to the Planck mass
 $\Lambda_{\mathrm{UV}} = (G_N^{\mathrm{obs}})^{-1/2}$ converts
@@ -601,20 +666,20 @@ $\Lambda_{\mathrm{UV}} = (G_N^{\mathrm{obs}})^{-1/2}$ converts
 G_N^{\mathrm{emerg}}\bigl((G_N^{\mathrm{obs}})^{-1/2}, N_f,
   \alpha_{\mathrm{ADW}}\bigr) = G_N^{\mathrm{obs}}
 \qquad\Longleftrightarrow\qquad
-12\pi\,\alpha_{\mathrm{ADW}} = N_f
+6\pi\,\alpha_{\mathrm{ADW}} = N_f
 \end{equation}
 (\texttt{Linearized\lb{}EFE.\lb{}G\_\lb{}N\_\lb{}emerg\_\lb{}match\_\lb{}at\_\lb{}planck\_\lb{}anchor}). This theorem
 transports a hypothesis rather than deriving a result: the choice of anchor is
 an input, and what comes out is the value of $\alpha_{\mathrm{ADW}}$ that the
-choice forces, namely $N_f/(12\pi)$. That value equals unity only at the
-irrational species count $N_f = 12\pi$, so the exact Planck anchor and the
+choice forces, namely $N_f/(6\pi)$. That value equals unity only at the
+irrational species count $N_f = 6\pi$, so the exact Planck anchor and the
 calibration $\alpha_{\mathrm{ADW}} = 1$ are not simultaneously available at
 integer $N_f$. The two readings are the same statement seen from two sides, and
 we take the first: the calibration is fixed at $\alpha_{\mathrm{ADW}} = 1$ by
 the conditions assembled below, and \eqref{eq:match-locus} is then what places
 the cutoff. At the natural point the Sakharov--Adler closed form evaluates to
 $\input{tables/g_n_sakharov_planck_gev_inv2.tex}\unskip\ \mathrm{GeV}^{-2}$,
-exceeding the observed Newton constant by the exact factor $12\pi/N_f$, which
+exceeding the observed Newton constant by the exact factor $6\pi/N_f$, which
 is the same statement as \eqref{eq:planck-anchor}.
 
 \subsection{Linearised equations, trace reversal, and the cosmological reduction}
@@ -788,9 +853,10 @@ constant read off the $a_2$ Seeley--DeWitt coefficient of the Dirac operator
 coincides with the substrate's emergent Newton constant \eqref{eq:g-n-emerg} if
 and only if $\alpha_{\mathrm{ADW}} = 1$, exactly and with no tolerance, for any
 positive cutoff and species count
-(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a2\_\lb{}matches\_\lb{}GNemerg\_\lb{}iff\_\lb{}alpha\_\lb{}ADW\_\lb{}unity}),
-the two closed forms being equal as functions of $(\Lambda_{\mathrm{UV}}, N_f)$
-(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}G\_\lb{}N\_\lb{}from\_\lb{}a2\_\lb{}eq\_\lb{}G\_\lb{}N\_\lb{}sakharov}).
+(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a2\_\lb{}matches\_\lb{}GNemerg\_\lb{}two\_\lb{}component\_\lb{}iff\_\lb{}alpha\_\lb{}ADW\_\lb{}unity}),
+the two closed forms being equal at $\alpha_{\mathrm{ADW}} = 1$ as functions of
+$(\Lambda_{\mathrm{UV}}, N_f)$
+(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}G\_\lb{}N\_\lb{}from\_\lb{}a2\_\lb{}eq\_\lb{}G\_\lb{}N\_\lb{}sakharov\_\lb{}two\_\lb{}mul}).
 
 It is worth saying plainly what the recurrence is and is not. Taken one at a
 time these biconditionals are elementary: the emergent Newton constant is
@@ -1097,12 +1163,28 @@ naturalness window rather than disjoint from it.}
 \subsection{The direct lattice search}
 \label{sec:vestigial-lattice}
 
-A rational-hybrid Monte Carlo search for the vestigial branch in the
-tetrad-bilinear lattice model returns a null result at the largest volume
-generated, $L = 8$ at bare mass $m = 0.1$, where no order-parameter
-signal rises above the statistical noise. The constraint of
-\S\ref{sec:vestigial-ligo} accordingly rests on the propagation-speed
-datum alone, and no part of it is contingent on a lattice observation.
+The lattice simulations so far do not decide between the branches. In the model
+simulated, the only fermion term is linear in the auxiliary field that carries the
+tetrad. The averaged tetrad is then not invariant under a local sign symmetry, so it
+is not an order parameter. Its mean is zero at every coupling, bare mass and volume
+(\texttt{Vestigial\lb{}Lattice\lb{}Weight.\lb{}lattice\lb{}Weight\_\lb{}site\lb{}Sign\lb{}Invariant},
+\texttt{Vestigial\lb{}Lattice\lb{}Weight.\lb{}mean\_\lb{}link\_\lb{}eq\_\lb{}zero}), and that zero carries
+no information about a phase. The off-diagonal metric components are not invariant
+either
+(\texttt{Vestigial\lb{}Lattice\lb{}Weight.\lb{}mean\_\lb{}metric\_\lb{}off\lb{}Diag\_\lb{}eq\_\lb{}zero}).
+
+The diagonal metric components are invariant. In the runs at $L = 4$ with zero bare
+mass and at $L = 8$ with $m = 0.05$, the diagonal part of the traceless metric shows
+no sign of order. Products of two field components on one link and closed loops of
+the field are also invariant and need their own tests.
+
+One property does limit the model. The coupling $g$ only rescales the auxiliary
+field, so a Binder ratio depends on $g$ and the bare mass $m$ through $m/\sqrt{g}$ alone
+(\texttt{Vestigial\lb{}Lattice\lb{}Weight.\lb{}lattice\_\lb{}binder\_\lb{}eq}). At zero bare
+mass it does not depend on the coupling
+(\texttt{Vestigial\lb{}Lattice\lb{}Weight.\lb{}lattice\_\lb{}binder\_\lb{}independent}), and a scan in the
+coupling cannot find a transition. The constraint of \S\ref{sec:vestigial-ligo}
+rests on the propagation-speed datum alone and does not depend on any lattice result.
 
 %% =====================================================================
 %% S5
@@ -1134,11 +1216,11 @@ Equation~\eqref{eq:km-closed-form} is the Kaul--Majumdar form, whose Eq.~(16) re
 $S_{bh} = S_{BH} - \tfrac{3}{2}\log(S_{BH}/\log 2) + \mathrm{const}$ for the
 four-dimensional non-rotating black hole~\cite{KaulMajumdar2000}. Two statements about
 that coefficient carry this section. The first is that $-3/2$ is the large-area limit of a
-state count rather than a parameter of the closed form. The second is that it selects the
-horizon category: a category whose simple objects all have unit quantum dimension cannot
-carry the boundary condition at all, and the coefficient obtained by a different method
-family for the same black hole disagrees, so the substrate is exposed rather than
-accommodating.
+state count rather than a parameter of the closed form. The second is that the coefficient
+obtained by a different method family for the same black hole disagrees, so the substrate
+is exposed rather than accommodating. The horizon boundary condition restricts the category
+separately: one whose simple objects all have unit quantum dimension cannot carry it. This
+excludes abelian categories and leaves the choice among non-abelian ones open.
 
 The coefficient splits into two contributions of independent origin,
 \begin{equation}
@@ -1229,29 +1311,35 @@ beyond the substrate itself. In the Sakharov picture~\cite{Sakharov1968} the gra
 action is entirely induced by the matter loops, and the Seeley--DeWitt coefficient $a_2$ of
 the fermion heat kernel~\cite{Vassilevich2003} that fixes the induced Newton constant in
 \S\ref{sec:substrate} also fixes the horizon entanglement entropy of the same fields.
-Concretely, the induced constant is $G_N = 12\pi/(N_f\Lambda^2)$ for $N_f$ Dirac species at
-cutoff $\Lambda$, and the horizon entanglement entropy carries the area density
-$S_{\mathrm{ent}} = \bigl(N_f\Lambda^2/48\pi\bigr)A$ of Frolov, Fursaev and Zelnikov
-(arXiv:hep-th/9607104). The ratio of the two heat-kernel prefactors is $48:12$, so
+Concretely, the induced constant is $G_N = 6\pi/(N_f\Lambda^2)$ for $N_f$ Dirac species at
+cutoff $\Lambda$, and the conical-singularity method gives the horizon entanglement entropy
+$S_{\mathrm{ent}} = \bigl(N_f\Lambda^2/24\pi\bigr)A$. Both follow from the heat-kernel
+coefficients of Frolov, Fursaev and Zelnikov, in which a Dirac field counts as minus two
+minimally coupled scalars both in the bulk curvature term and in the horizon term
+(\cite{FrolovFursaevZelnikov1997}, Eqs.~(2.18) and (3.6)). The product
+$4\cdot 6\pi$ equals $24\pi$, so
 \begin{equation}
 \label{eq:ff-quarter}
 S_{\mathrm{ent}} \;=\; \frac{A}{4G_N} ,
 \end{equation}
 with the $1/4$ arising as an algebraic ratio and no free parameter available to absorb it.
+The equality is special to minimally coupled scalars and spin-$\tfrac12$ fields. A scalar
+with a coupling $\xi R\phi^{2}$ adds a separate horizon term
+(\cite{FrolovFursaevZelnikov1997}, Eq.~(3.7)), and gauge fields are not included.
 
 \texttt{Induced\lb{}Gravity\lb{}Entropy.\lb{}frolov\_\lb{}fursaev\_\lb{}quarter\_\lb{}coefficient} is the corresponding
 theorem, and it is conditional. Its hypotheses are, in order: $\Lambda > 0$ and $N_f > 0$;
-the Sakharov induction condition $G_N = 12\pi/(N_f\Lambda^2)$, which is the statement that
+the Sakharov induction condition $G_N = 6\pi/(N_f\Lambda^2)$, which is the statement that
 the physical Newton constant is the fully induced one with no bare gravitational action,
 and which holds exactly at $\alpha_{\mathrm{ADW}} = 1$
 (\texttt{Induced\lb{}Gravity\lb{}Entropy.\lb{}H\_\lb{}Sakharov\_\lb{}iff\_\lb{}alpha\_\lb{}unity}); the identification of the
 black-hole entropy with the entanglement entropy across the horizon; and the Frolov--Fursaev
 form of that entanglement entropy. None of these antecedents contains the conclusion
-$S = A/4G_N$. The conical-deficit replica computation behind the $48\pi$ prefactor is not
+$S = A/4G_N$. The conical-deficit replica computation behind the $24\pi$ prefactor is not
 formalised, and it enters as a named physical input rather than a proved step; that input
 is load-bearing rather than decorative, since
 \texttt{Induced\lb{}Gravity\lb{}Entropy.\lb{}frolov\_\lb{}fursaev\_\lb{}falsifier\_\lb{}wrong\_\lb{}coeff} shows that any area
-density $cA$ with $c \neq N_f\Lambda^2/(48\pi)$ fails to reproduce $A/(4G_N)$.
+density $cA$ with $c \neq N_f\Lambda^2/(24\pi)$ fails to reproduce $A/(4G_N)$.
 
 The counting route and the induced-gravity route meet at leading order:
 \texttt{Induced\lb{}Gravity\lb{}Entropy.\lb{}frolov\_\lb{}fursaev\_\lb{}matches\_\lb{}kaul\lb{}Majumdar\_\lb{}leading} states that
@@ -1262,7 +1350,7 @@ induced-gravity route never introduces, while the logarithmic coefficient is wha
 counting route derives and the induced-gravity route does not address.
 
 The Newton constant in \eqref{eq:km-closed-form} is not a parameter of the entropy account:
-it is the same $G_N^{\mathrm{emerg}} = \alpha_{\mathrm{ADW}}\,12\pi/(N_f\Lambda^2)$ produced
+it is the same $G_N^{\mathrm{emerg}} = \alpha_{\mathrm{ADW}}\,6\pi/(N_f\Lambda^2)$ produced
 in \S\ref{sec:efe}, and
 \texttt{BHEntropy\lb{}Microscopic.\lb{}kaul\_\lb{}majumdar\_\lb{}leading\_\lb{}matches\_\lb{}G\_\lb{}N\_\lb{}emerg} evaluates the
 closed form at that value, certifying $G_N^{\mathrm{emerg}} > 0$ and fixing the
@@ -1292,7 +1380,7 @@ The envelope theorem
 \texttt{BHEntropy\lb{}Microscopic.\lb{}H\_\lb{}Horizon\lb{}Boundary\lb{}Condition\_\lb{}implies\_\lb{}nonabelian\_\lb{}envelope}
 extracts from the conjunction two consequences that no single conjunct delivers: some simple
 object satisfies $d_a > 1$, and the entropy is sandwiched between $0$ and its value at any
-later area sample. The first is the structural selection. An abelian category has
+later area sample. The first is the structural restriction. An abelian category has
 $d_a = 1$ for every simple object, hence $d_{\max} = 1$, hence $\log d_{\max} = 0$, and
 \texttt{BHEntropy\lb{}Microscopic.\lb{}abelian\_\lb{}MTC\_\lb{}falsifies\_\lb{}H\_\lb{}Horizon\lb{}Boundary\lb{}Condition} closes the
 argument: no entropy function whatever satisfies the boundary condition on such a category.
@@ -1356,7 +1444,7 @@ bulk-boundary correspondence of Davydov, M\"uger, Nikshych and Ostrik
 (arXiv:1009.2117); it is imported here and not reproved, and only its necessary
 perturbative part is what the mod-$8$ condition expresses.
 
-The category selected by \S\ref{sec:entropy-falsifiers} is also the object that carries the
+A category admitted by \S\ref{sec:entropy-falsifiers} is also the object that carries the
 horizon's error-correcting structure, and the link between them is an identification this
 work makes rather than an agreement it derives. The code distance of the horizon code is
 \emph{defined} to be the same $\log d_{\max}$ that the area-law coefficient uses
@@ -1378,145 +1466,252 @@ is not supplied by this link.
 %% =====================================================================
 %% S6
 %% =====================================================================
-\section{The regime partition: which black holes the substrate's thermodynamics reaches}
+\section{The critical mass and the one-loop temperature law}
 \label{sec:regime}
 
-The entropy of \S\ref{sec:entropy} is written for a horizon, and which horizons
-the substrate's thermodynamics reaches is a separate question with a definite
-answer. The substrate's black-hole thermodynamics does not describe one family
-of holes. It describes two, separated at a definite mass. There is a positive
-critical mass $M_c$, fixed by the microscopic parameters alone, such that a
-hole sits on the Schwarzschild branch exactly when its mass exceeds $M_c$ and
-on the extremality branch exactly when its mass falls below it. The two
-branches move their temperatures in opposite directions as they radiate, and
-they end in different places. This is a theorem about the substrate, proved
-from the definitions of $M_c$ and of the branch classifier, and it is the
-statement that fixes the scope of everything the rest of this section says
-about evaporation.
+To first order in the one-loop correction, a black hole on this substrate gets
+hotter as it loses mass all the way down to a critical mass $M_c$, provided one
+coefficient, fixed by the field content and by $\alpha_{\mathrm{ADW}}$, is at most
+$2/9$. Minimally coupled scalars and fermions satisfy the bound at
+$\alpha_{\mathrm{ADW}} = 1$ when the graviton loop is left out. Below $M_c$ the sign of
+$dT/dM$ is not determined at this order. The critical mass itself is a
+definition: it marks where the gravitational length of the hole reaches the
+cutoff length, and it carries no dynamical statement of its own.
 
-\paragraph{Scope of the formal structure.}
-The structure carrying this result is named for the Bardeen--Carter--Hawking
-four laws of black-hole mechanics~\cite{BardeenCarterHawking1973}, and it
-carries less than that name suggests. The second law is present as a
-constraint: an externally supplied entropy-current divergence is required to
-be non-negative, $\partial_\mu s^\mu \ge 0$, on a horizon of positive area.
-The first law is present only as a side condition, namely the positivity of
-the emergent Newton constant $G_N^{\mathrm{emerg}}$ of \S\ref{sec:efe} that its coupling
-$1/(8\pi G_N^{\mathrm{emerg}})$ requires, together with, on the extremality
-branch, the algebraic form of the substrate-response coefficient
-$\delta_{\mathrm{ADW}}$. The Smarr relation itself is not encoded. The zeroth
-law and the third law carry no field at all. Constancy of the surface gravity
-on the horizon needs Killing-vector and horizon-generator machinery, and the
-Israel strong form of the third law needs an affine-time integral formalism;
-the formalization possesses neither, and states both absences rather than
-filling the slots with vacuous placeholders. What follows is therefore a
-classification theorem plus a sign statement, not a formal derivation of
-black-hole mechanics.
+\paragraph{What is formalised of the four laws.}
+None of the four laws of black-hole
+mechanics~\cite{BardeenCarterHawking1973} is derived in this section. For
+$M > M_c$ the formal structure records that $G_N^{\mathrm{emerg}}$ is positive,
+so that the coupling $1/(8\pi G_N^{\mathrm{emerg}})$ of the first law is
+defined, and it takes as assumptions a non-negative entropy-current divergence
+and the sign of the temperature change. The first law itself, the constancy of
+the surface gravity on the horizon (zeroth law) and the unattainability of zero
+temperature (third law) are not stated in it.
 
 \subsection{The critical mass and the classification}
 \label{sec:regime-theorem}
 
-The critical mass is
+The critical mass is defined by
 \begin{equation}
 \label{eq:Mc-regime}
-M_c \;=\; \frac{N_f\,\Lambda_{\mathrm{UV}}}{12\pi\,\alpha_{\mathrm{ADW}}}\,,
+M_c \;=\; \frac{N\,\Lambda_{\mathrm{UV}}}{12\pi\,\alpha_{\mathrm{ADW}}}\,,
+\qquad N = 2N_f\,,
 \end{equation}
-a ratio of the flavour content, the ultraviolet cutoff and the emergent-gravity
-coefficient, each of which is specified independently in the microscopic sector.
-It is positive whenever those parameters are
-(\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}M\_\lb{}c\_\lb{}pos}), so the partition is never empty
-on either side.
-
-The classification is a biconditional. Writing $\mathrm{classify}(b,p)$ for the
-branch assigned to a hole $b$ against substrate parameters $p$,
+where $N$ counts two-component fermions, so that a Dirac field counts twice as
+in \eqref{eq:g-n-emerg}. It is the mass at which $G_N^{\mathrm{emerg}} M_c = 1/\Lambda_{\mathrm{UV}}$
+(\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}G\_\lb{}N\_\lb{}emerg\_\lb{}eval\_\lb{}mul\_\lb{}M\_\lb{}c\_\lb{}eq\_\lb{}inv\_\lb{}cutoff}).
+A hole $b$ on a substrate with parameters $p$ is classified by comparing its
+mass with $M_c$,
 \begin{equation}
 \label{eq:regime-biconditional}
 \mathrm{classify}(b,p) = \text{Schwarzschild}
 \iff M > M_c\,,
 \end{equation}
-which is \texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}classify\_\lb{}Schwarzschild\_\lb{}iff}; the
-complementary direction, $\mathrm{classify}(b,p) = \text{extremality}
-\iff M < M_c$, is
-\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}classify\_\lb{}ADWExtremality\_\lb{}iff}, and the
-crossover $M = M_c$ is its own case. The classifier is a function of the mass
-comparison and nothing else, so the branch a hole occupies is decided by a
-single inequality rather than by a modelling choice.
-
-Evaluated at the natural microscopic point, where the cutoff sits at the Planck
-mass, the flavour count takes the value fixed by the Dirac sector and
-$\alpha_{\mathrm{ADW}}$ takes its matching value, the critical mass is a
-fraction of the Planck mass,
+with a second class for $M < M_c$ and the boundary case $M = M_c$
+(\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}classify\_\lb{}Schwarzschild\_\lb{}iff},
+\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}classify\_\lb{}ADWExtremality\_\lb{}iff}).
+The classifier is a function of the mass and the microscopic parameters alone,
+and \eqref{eq:regime-biconditional} follows from its definition. It says nothing
+about how the temperature behaves in either class. Since
+$G_N^{\mathrm{emerg}} M_c = 1/\Lambda_{\mathrm{UV}}$, in units of the Planck mass
+$M_{\mathrm{Pl}} = (G_N^{\mathrm{emerg}})^{-1/2}$
 \begin{equation}
 \label{eq:Mc-planck}
-\frac{M_c}{M_{\mathrm{Pl}}} \;=\; \input{tables/m_c_over_planck_mass.tex}\unskip\,.
+\frac{M_c}{M_{\mathrm{Pl}}}
+\;=\; \sqrt{\frac{N}{12\pi\,\alpha_{\mathrm{ADW}}}}
+\;=\; \input{tables/m_c_over_planck_mass.tex}\unskip
 \end{equation}
-Every astrophysical mass exceeds this by many orders of magnitude, so
-\eqref{eq:regime-biconditional} places every astrophysical hole on the
-Schwarzschild branch without ambiguity. The extremality branch is a statement
-about the substrate's own sub-Planckian sector, not about anything in the sky.
+for $N_f = 16$ and $\alpha_{\mathrm{ADW}} = 1$,
+so every astrophysical hole lies far above $M_c$.
 
-\subsection{Temperature on each branch}
+\subsection{The first-order temperature law}
 \label{sec:regime-temperature}
 
-On the Schwarzschild branch the temperature is the textbook
-one~\cite{Hawking1975}, $T_H(M) = 1/(8\pi M)$ in units with
-$\hbar = G = c = k_B = 1$, and it is strictly decreasing in the mass
-(\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}T\_\lb{}H\_\lb{}schwarzschild\_\lb{}strict\_\lb{}decreasing}).
-A hole losing mass therefore heats.
-
-On the extremality branch the substrate carries an explicit cooling evolution,
+Loops of massless fields add a logarithm to the entropy of a Schwarzschild hole,
+$S = 4\pi G M^2 + C\ln M$. For $n_S$ minimally coupled real scalars, $n_F$ Dirac
+fields and one graviton loop, $C = (2n_S + 7n_F + 424)/90$, the last term being
+the graviton's (\cite{Sen2013Schwarzschild}, Eqs.~(1.2) and (1.4)). The same coefficient
+appears as $-\sigma$ in \cite{Fursaev1995}, Eqs.~(16) and (25).
+Here $S(M)$ counts the states of all angular momenta per unit interval of the
+mass $M$ of the hole, with the thermal gas around it subtracted
+(\cite{Sen2013Schwarzschild}, Eq.~(1.3) and App.~B).
+With $1/T = \partial S/\partial M$ and
+$x = 2G_N^{\mathrm{emerg}} M\Lambda_{\mathrm{UV}} = 2M/M_c$, the temperature to
+first order in $C$ is
 \begin{equation}
-\label{eq:acoustic-cooling}
-T_H(t) \;=\; T_{H,0}\,e^{-t/\tau_{\mathrm{cool}}}\,,
+\label{eq:first-order-temperature}
+T \;=\; \frac{\Lambda_{\mathrm{UV}}}{4\pi}\,\frac{1}{x}
+\left(1 - \frac{6\zeta}{x^2}\right),
+\qquad
+\zeta \;=\; \frac{C\,G_N^{\mathrm{emerg}}\Lambda_{\mathrm{UV}}^2}{12\pi}\,,
 \end{equation}
-strictly decreasing in $t$ for positive $T_{H,0}$ and $\tau_{\mathrm{cool}}$
-(\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}T\_\lb{}H\_\lb{}acoustic\_\lb{}evolution\_\lb{}strict\_\lb{}decreasing}).
-Equation~\eqref{eq:acoustic-cooling} is the leading-order form of a slower
-approach to zero temperature, and its role here is to fix a sign, not a rate.
+whose leading term is Hawking's $1/(8\pi G_N^{\mathrm{emerg}}
+M)$~\cite{Hawking1975}. The law is Fursaev's (\cite{Fursaev1995}, Eq.~(24)), who
+obtains it with $M$ the total energy of the hole and its radiation and notes both
+that it has a maximum and that one loop is not reliable there. What is added here
+is its evaluation at the induced coupling and at $M_c$. The law describes a hole in equilibrium with thermal
+radiation, and we apply it to slow mass loss; the state of an evaporating hole
+is not treated separately. The entropy logarithm is an input here. It is not the state-count logarithm of
+\S\ref{sec:entropy}, which refers to rotational singlets. In that ensemble the
+loop result is $C - 3$ (\cite{Sen2013Schwarzschild}, Eq.~(1.5)), against $-2$
+from the state count in the same variable; the two disagree, and
+\S\ref{sec:entropy} leaves the disagreement open. The results below hold for the
+loop coefficient $C$.
 
-The honest form of the branch-sign statement is weaker than the two
-monotonicity results just quoted, and it is worth stating exactly.
-\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}regime\_\lb{}partition\_\lb{}criterion} takes a
-structured hypothesis in which the sign of the evaporation rate on each side of
-$M_c$ is a \emph{field}, and it transports those fields through the
-classification biconditional to conclude that the rate is positive whenever the
-classifier returns the Schwarzschild branch and negative whenever it returns
-the extremality branch. It does not derive either sign. The Schwarzschild
-monotonicity theorem is consumed by no other declaration, and the cooling
-monotonicity theorem is consumed only by a falsifier that rules out candidate
-decay profiles; neither enters the partition theorem. What is proved is that
-the sign flip, if it occurs at all, occurs exactly at $M_c$ and nowhere else.
-That is the weakest reading of the result and the true one.
+The law \eqref{eq:first-order-temperature} is strictly decreasing in the mass on
+all of $x \ge 2$, that is for $M \ge M_c$, if and only if $\zeta \le 2/9$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}iff}). For
+$\zeta > 0$ it has a single maximum, at $x = \sqrt{18\zeta}$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}reduced\lb{}Temp\_\lb{}lt\_\lb{}max}), where the
+correction is one third of the Hawking term whatever the field content
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}correction\_\lb{}at\_\lb{}max}). At $M_c$ the
+correction is $3\zeta/2$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}correction\_\lb{}at\_\lb{}critical}).
 
-Under the same hypothesis the substrate-response coefficient obeys
-$\delta_{\mathrm{ADW}} = (\alpha_{\mathrm{ADW}} - 1)\Lambda_{\mathrm{UV}}$ and
-vanishes precisely when $\alpha_{\mathrm{ADW}} = 1$
-(\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}delta\_\lb{}ADW\_\lb{}nonzero\_\lb{}iff\_\lb{}alpha\_\lb{}ADW\_\lb{}ne\_\lb{}one}),
-which converts the emergent-gravity coefficient into something a measurement of
-$\delta_{\mathrm{ADW}}$ could contradict.
+Without the graviton loop the number of species cancels from $\zeta$. If $N$
+fields each contribute equally to the induced coupling,
+$G\Lambda_{\mathrm{UV}}^2 = 12\pi\alpha_{\mathrm{ADW}}/N$, then at
+$\alpha_{\mathrm{ADW}} = 1$ minimally coupled real scalars give $\zeta = 1/45$
+and two-component fermions, hence also Dirac fields, give $\zeta = 7/180$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}zeta\_\lb{}scalar},
+\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}zeta\_\lb{}fermion}).
+Both lie well below $2/9$, and a mixture lies between them
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}zeta\_\lb{}mixed\_\lb{}bounds}).
+Adding vector fields does not raise $\zeta$ above $7/180$ as long as the induced
+coupling stays positive
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}zeta\_\lb{}le}). At
+$\alpha_{\mathrm{ADW}} = 1$ the correction at $M_c$ is $1/30$ for scalars and
+$7/120$ for fermions
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}correction\_\lb{}at\_\lb{}critical\_\lb{}values}),
+and the maxima sit at $0.32\,M_c$ and $0.42\,M_c$
+(Fig.~\ref{fig:evaporation-law}). They lie below $M_c$ and at a correction of
+one third, where a first-order law is not reliable, so we draw no conclusion
+from them.
+
+\paragraph{Dependence on how the first-order result is written.}
+The value $2/9$ belongs to the form \eqref{eq:first-order-temperature}. Two other
+forms agree with it to first order in $\zeta$. Expanding the inverse temperature
+instead (\cite{Fursaev1995}, Eq.~(23)) gives $x/(x^2 + 6\zeta)$, which is
+decreasing for $x^2 \ge 6\zeta$, so that heating down to $M_c$ requires only
+$\zeta \le 2/3$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}beta\lb{}Form\lb{}Temp\_\lb{}lt\_\lb{}of\_\lb{}lt}).
+Expanding the mass in the temperature gives the first law of
+\eqref{eq:two-completions}, which has no maximum at all. For
+$0 < \zeta \le 2/9$ the hole therefore heats down to $M_c$ in all three forms.
+Above $2/9$ the forms disagree, and the first-order result no longer decides the
+question. For $\zeta < 0$, which vector fields can produce, the statement holds
+for \eqref{eq:first-order-temperature} but is not claimed for the other two.
+
+\paragraph{Limits.}
+The bound $\zeta \le 2/9$ holds only in the following ranges.
+\begin{itemize}
+\item \emph{Coupling.} It requires $\alpha_{\mathrm{ADW}} \le 10$ for scalars
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}scalar\_\lb{}iff})
+and $\alpha_{\mathrm{ADW}} \le 40/7$ for fermions
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}fermion\_\lb{}iff}).
+\item \emph{Curvature coupling.} A scalar with coupling $\xi R\phi^2/2$ and
+$\xi < 1/6$ satisfies the bound at $\alpha_{\mathrm{ADW}} = 1$ only for
+$\xi \le 3/20$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}nonminimal\_\lb{}scalar\_\lb{}iff}); it fails for
+$3/20 < \xi < 1/6$.
+\item \emph{Gravitons.} With one graviton loop included in $C$ and
+$\alpha_{\mathrm{ADW}} = 1$, the bound requires at least $212/9$ real scalars,
+hence $24$, or at least $848/33$ two-component fermions, hence $26$, each
+contributing equally to the induced coupling
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}graviton\_\lb{}scalar\_\lb{}iff},
+\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}graviton\_\lb{}fermion\_\lb{}iff}). The
+fermion bound is $13$ Dirac flavours. The fiducial $N_f = 16$ meets it with
+$\zeta = 67/360 \approx 0.186$, which is $84\%$ of the bound. The graviton's own
+contribution to the induced coupling is not included, and at these species
+numbers its neglect is only a rough guide.
+\end{itemize}
+
+\paragraph{Below the critical mass.}
+The first-order coefficient does not determine the sign of $dT/dM$ below $M_c$.
+For $0 < \zeta < 2/9$ two explicit laws share the Hawking term and the
+coefficient $\zeta$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}first\_\lb{}order\_\lb{}data\_\lb{}underdetermine\_\lb{}sign}).
+In units of $\Lambda_{\mathrm{UV}}/4\pi$ they are
+\begin{equation}
+\label{eq:two-completions}
+\frac{2}{x + \sqrt{x^2 + 24\zeta}}
+\qquad\text{and}\qquad
+\frac{1}{x}\left(1 - \frac{6\zeta}{x^2} - \frac{16 - 72\zeta}{5\,x^4}\right).
+\end{equation}
+The first heats at every mass. The second heats down to $M_c$ and then cools to
+zero temperature at a positive mass. The two are not equally economical: at
+$M_c$ the second needs a next-order term of relative size $1/5 - 9\zeta/10$,
+which is $18\%$ for scalars against a first-order term of $3.3\%$, and
+$16.5\%$ for fermions against $5.8\%$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}cooling\lb{}Coefficient\_\lb{}values}). At each mass
+where its temperature is non-negative, either law is the surface-gravity
+temperature of an explicit static metric of Reissner--Nordstr\"om form
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}inverse\lb{}Series\lb{}Temp\_\lb{}realized},
+\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}next\lb{}Order\lb{}Temp\_\lb{}realized}). No field
+equation is imposed on these metrics, so they show only that the form of a
+static geometry excludes neither behaviour.
+
+If a zero-temperature state exists below $M_c$, and the temperature is continuous
+down to it, positive at $M_c$ and decreasing in the mass above $M_c$, then the
+temperature has a maximum above that state and at or below $M_c$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}extremal\_\lb{}state\_\lb{}forces\_\lb{}turnover}). The
+existence of such a state is an assumption here. The first-order law,
+extrapolated, vanishes at $x = \sqrt{6\zeta}$, as Fursaev
+notes~\cite{Fursaev1995}, but that point is outside its range.
+
+Deciding between the two behaviours requires terms beyond first order.
+The next term in the cutoff expansion has been computed for proper-time
+regulators that switch on monotonically and have a finite inverse moment, on the
+assumption that the gravitational action is wholly induced, so that no bare
+cubic-curvature term is added at the cutoff. In terms of $t = 4\pi
+T/\Lambda_{\mathrm{UV}}$ the mass becomes
+$x = 1/t - 6\zeta\,t - \rho\,\gamma\,t^3$, where $\gamma = 1/1260$ for scalars,
+$\gamma = -1/630$ for two-component fermions, and $\rho$ is
+$\alpha_{\mathrm{ADW}}^2$ times a regulator spread that equals one for a sharp
+cutoff and is not bounded above. The values of $\gamma$ are inputs. With at least
+two real scalars for each two-component fermion the mass is a strictly
+decreasing function of the temperature, so nothing turns over
+(\texttt{Evaporation\lb{}Cutoff\lb{}Term.\lb{}scalar\_\lb{}dominated\_\lb{}strict\lb{}Anti\lb{}On}).
+With more fermions than that the term has the opposite sign. For $\rho \le 210$
+every mass at and above $M_c$ still lies on a branch, $0 < t \le 1$, on which
+the hole heats as it loses mass
+(\texttt{Evaporation\lb{}Cutoff\lb{}Term.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}of\_\lb{}spread}).
+For pure fermion content the mass decreases with $t$ on all of $0 < t \le 1$
+exactly when $\rho \le 210(1 + 6\zeta)$, which is $259$ at $\alpha_{\mathrm{ADW}} = 1$
+(\texttt{Evaporation\lb{}Cutoff\lb{}Term.\lb{}fermion\_\lb{}strict\lb{}Anti\lb{}On\_\lb{}iff}).
+For large enough $\rho$ such content gives the truncated law a minimum mass, with
+a second, hotter branch on which the hole cools as it loses mass. For pure fermion
+content at $\alpha_{\mathrm{ADW}} = 1$ we find numerically that this minimum is
+present for $\rho \gtrsim 8.6$ and reaches $M_c$ only at
+$\rho \approx 1.4\times10^{3}$; at $\rho = 1500$ the law is proved to turn over above
+$M_c$ (\texttt{Evaporation\lb{}Cutoff\lb{}Term.\lb{}fermion\_\lb{}broad\_\lb{}regulator\_\lb{}turnover}). The hotter branch ends at the minimum mass at a
+non-zero temperature, so it is not the second law of \eqref{eq:two-completions}.
+For $\rho \le 259$ the minimum lies at $t \ge 1$, where the temperature is at
+the cutoff scale and the expansion is not reliable.
+At $M_c$ the horizon radius is only two cutoff lengths, so the expansion is at
+the edge of its range there.
 
 \begin{figure*}[tb]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_T_H_evolution_regime_partition.png}
-\caption{Left: illustrative evaporation trajectories, each normalised
-to its own initial temperature. The time coordinate is
-$t/\tau_{\mathrm{cool}}$ for the sonic model and $5t/t_{\mathrm{evap}}$
-for Schwarzschild. The curves compare the directions of temperature
-change. Right: the emergent gravitational length $G_N^{\mathrm{emerg}}M$
-(solid) and the cutoff length $\Lambda_{\mathrm{UV}}^{-1}$ (horizontal),
-both in units of the cutoff length. They cross at the adopted matching
-mass $M_c$.}
-\label{fig:regime-partition}
+\includegraphics[width=\textwidth]{figures/fig_first_order_evaporation_law.png}
+\caption{The first-order temperature law~\eqref{eq:first-order-temperature}, in
+units of $\Lambda_{\mathrm{UV}}/4\pi$, against $M/M_c$ at
+$\alpha_{\mathrm{ADW}} = 1$, for minimally coupled real scalars
+($\zeta = 1/45$) and for fermions ($\zeta = 7/180$), without the graviton loop. The dotted
+curve is Hawking's law. Markers show where each curve turns over, at
+$0.32\,M_c$ and $0.42\,M_c$; the correction there is one third of the Hawking
+term. The vertical line marks $M_c$. To its left the sign of $dT/dM$ is not
+determined at this order.}
+\label{fig:evaporation-law}
 \end{figure*}
 
-\subsection{Independent corroboration from laboratory analogues}
+\subsection{End states of laboratory analogues}
 \label{sec:regime-analogues}
 
-Nothing above depends on a laboratory system. The partition is proved from the
-substrate's own definitions. It is nonetheless worth asking whether the
-question it answers is a real one, and the analogue-gravity literature answers
-that it is: horizons realised in the same physical medium do not share an end
-state, so the end state has to be classified rather than assumed.
+Nothing above depends on a laboratory system. The analogue-gravity literature
+shows that the open question of the previous subsection is a real one: horizons
+realised in the same physical medium do not share an end state, so the end state
+has to be derived for each system and cannot be assumed.
 
 \paragraph{End temperatures in superfluid and fluid horizons.}
 Jacobson and Volovik studied a planar splay soliton propagating in bulk
@@ -1595,10 +1790,10 @@ evaporation process, and their reference for the remark is the thin-film work.
 The upshot is a fact about analogue horizons and not about the substrate: the
 same superfluid supports a bulk soliton whose horizon cools to zero and a
 thin-film domain wall whose horizon ends at a finite temperature. The material
-does not decide the end state; a criterion on the state does. That is
-corroboration for the shape of the partition proved in
-\S\ref{sec:regime-theorem} and \S\ref{sec:regime-temperature}, and it is
-not evidence for the value of $M_c$, which no analogue system constrains.
+does not decide the end state. This is consistent with leaving the behaviour
+below $M_c$ open in \S\ref{sec:regime-temperature}. It is not evidence for either
+law of Eq.~\eqref{eq:two-completions}, nor for the value of $M_c$, which no
+analogue system constrains.
 
 \paragraph{Which substrates can induce gravity: a recorded classification.}
 The same subsection carries a second and separate piece of bookkeeping, because
@@ -1723,25 +1918,27 @@ for every species count and at every value of the curvature invariants. At the
 operating point $N_f = 16$ used throughout, the resulting coefficients are
 \begin{equation}
 \label{eq:stelle-triple}
-\alpha = \input{tables/stelle_r_sq_coefficient.tex}\unskip,\qquad
-\beta  = \input{tables/stelle_ricci_sq_coefficient.tex}\unskip,\qquad
-\gamma = \input{tables/stelle_riemann_sq_coefficient.tex}\unskip,
+\alpha = 0,\qquad
+\beta  = -\,\frac{N_f}{20\,(4\pi)^{2}}
+       = \input{tables/stelle_weyl_sq_coefficient.tex}\unskip,\qquad
+\gamma = \frac{11\,N_f}{360\,(4\pi)^{2}}
+       = \input{tables/stelle_gauss_bonnet_coefficient.tex}\unskip,
 \end{equation}
-for $R^2$, for $C^2$ and for $\mathcal G$ respectively. Their signs are not
-independent accidents of the arithmetic: the $R^2$ and $C^2$ coefficients are
-negative and the topological coefficient is positive for every positive species
-count, and the aggregate closes negative,
+for $R^2$, for $C^2$ and for $\mathcal G$ respectively. The $R^2$ coefficient
+vanishes for every species count
+(\texttt{Higher\lb{}Curvature\lb{}Structure.\lb{}a4\_\lb{}alpha\_\lb{}eq\_\lb{}zero}), as it must for
+a massless Dirac field, whose action is invariant under local rescalings of the
+metric. The numbers $1/20$ and $11/360$ are the two trace-anomaly coefficients of
+that field. The $C^2$ coefficient is negative and the topological one positive for
+every positive species count, and their sum closes negative,
 \begin{equation}
 \label{eq:stelle-aggregate}
-\alpha + \beta + \gamma \;=\; -\,\frac{7 N_f}{810}\,(4\pi)^{-2} \;<\; 0 ,
+\alpha + \beta + \gamma \;=\; -\,\frac{7 N_f}{360}\,(4\pi)^{-2} \;<\; 0 ,
 \end{equation}
 in closed form
 (\texttt{Microscopic\lb{}Coefficient\lb{}Match.\lb{}higher\lb{}Curvature\_\lb{}stelle\_\lb{}sum\_\lb{}eq}) and as a
 sign statement for all $N_f > 0$
 (\texttt{Microscopic\lb{}Coefficient\lb{}Match.\lb{}higher\lb{}Curvature\_\lb{}stelle\_\lb{}sum\_\lb{}negative}).
-The aggregate is a genuinely composite fact. No individual sign theorem implies
-it, because the positive topological coefficient competes against the two
-negative ones.
 
 Against observation these numbers are tiny. The formal comparison is drawn
 against a ceiling of $10^{59}$ on the dimensionless quadratic-curvature
@@ -1838,7 +2035,9 @@ quartically divergent momentum volume it delivers
 \end{equation}
 which is strictly positive whenever the cutoff and the species count are
 (\texttt{Microscopic\lb{}Coefficient\lb{}Match.\lb{}lambda\lb{}Emerg\lb{}Microscopic\_\lb{}pos}). The sign
-matters. Nothing in the construction supplies a counterterm, a symmetry or a
+matters. The proper-time cutoff of \S\ref{sec:substrate-heat-kernel} would
+multiply Eq.~\eqref{eq:lambda-emerg} by $1/4$, which lowers the base-ten logarithm
+below by $0.6$ and changes no conclusion. Nothing in the construction supplies a counterterm, a symmetry or a
 negative contribution that could cancel Eq.~\eqref{eq:lambda-emerg}; the
 expansion produces a positive vacuum energy, and no \emph{a priori} mechanism is
 present to remove it. The same $a_0$ that reproduces the problem is not
@@ -1919,13 +2118,18 @@ constant of \S\ref{sec:efe} multiplied by the background spin density,
 \end{equation}
 an identification made structurally rather than by hand, so that any change to
 the emergent coupling propagates into the torsion prediction by definition
-(\texttt{Einstein\lb{}Cartan\lb{}Extension.\lb{}torsion\lb{}Amplitude\_\lb{}at\_\lb{}alpha\_\lb{}one\_\lb{}eq\_\lb{}G\_\lb{}N\_\lb{}emerg\_\lb{}times\_\lb{}n}).
+(\texttt{Einstein\lb{}Cartan\lb{}Extension.\lb{}torsion\lb{}Amplitude\_\lb{}eq\_\lb{}G\_\lb{}N\_\lb{}emerg\_\lb{}at\_\lb{}half\_\lb{}alpha\_\lb{}times\_\lb{}n},
+where the formal emergent constant takes the two-component normalisation at the
+Dirac count and so carries $\alpha_{\mathrm{EC}}/2$).
 The amplitude is strictly positive under positive cutoff, species count,
 coupling and spin density
 (\texttt{Einstein\lb{}Cartan\lb{}Extension.\lb{}torsion\lb{}Amplitude\_\lb{}pos}), which forecloses the
 reading that the bound below is cleared because the prediction vanishes.
-Evaluating Eq.~\eqref{eq:torsion-amplitude} at the cosmological spin background
-of the substrate's fermion bath and at the operating point
+For the cosmological background the spin density is taken as the scale
+$n_{\mathrm{spin}} = T_{\mathrm{CMB}}^{3}$. This is an upper estimate. The relic
+neutrinos and antineutrinos of three flavours have number density about
+$0.20\,T_{\mathrm{CMB}}^{3}$, and an unpolarized bath has no net spin density.
+Evaluating Eq.~\eqref{eq:torsion-amplitude} at this scale and at the operating point
 $(\Lambda_{\mathrm{UV}}, N_f, \alpha_{\mathrm{EC}}) = (M_{\mathrm{Pl}}, 16, 1)$
 gives
 \begin{equation}
@@ -2429,14 +2633,14 @@ only be read against the results they qualify.
 \subsection{What the coefficient closed}
 \label{sec:scope-closures}
 
-Routes to a classical metric that this construction eliminates are collected
+Limits on other routes to a classical metric are collected
 here once, rather than left distributed across the sections that derive them,
 because they share a mechanism: each is decided by numbers the calibration of
 \S\ref{sec:substrate} produces, and none of them requires an additional input.
-A perturbative string-net route induces a four-fermion coupling whose ratio to
-the condensation threshold is $\alpha^2 N_f/(32\pi^3)$, in which the cutoff
-cancels, so there is no ultraviolet scale at which the perturbative route
-reaches the threshold. Coarse-graining to a hydrodynamic layer keeps a gauge
+The four-fermion coupling estimated for a perturbative string-net route has ratio
+$\alpha^2 N/(32\pi^3)$ to the mass-gap condensation threshold, where $N$ counts
+two-component fermions. The cutoff cancels, so in the mass-gap model no ultraviolet
+scale brings the estimate to the threshold. Coarse-graining to a hydrodynamic layer keeps a gauge
 sector exactly when its group is Abelian, so the colour and weak sectors carry
 no hydrodynamic mode and cannot constrain the substrate's coarse-grained
 description; the gravitational sector is where the coefficient is testable and
@@ -2486,7 +2690,7 @@ formalised in full: the gap equation and its threshold, the heat-kernel
 coefficient identities, the trace-level field equations and the post-Newtonian
 channel relations, the propagation-speed inequality and the interval it leaves,
 the Stirling-with-remainder asymptotics behind the entropy's subleading
-logarithm, the classification biconditional at the regime-partition mass, the
+logarithm, the consequences of the first-order evaporation law at the critical mass, the
 torsion comparison, and the curvature-density identities of the
 quadratic-curvature sector. Differential-geometric content is not. There are no
 curves, no geodesics and no affine completeness in the formal layer, so no
@@ -2499,8 +2703,8 @@ cosmological reduction. Where a classical argument is reduced to its
 one-dimensional analytic core, the reduction step is a hypothesis of the
 formalised statement and is named as one: the non-negativity of the horizon
 generators' expansion in the area theorem, the non-negativity of the derivative
-in the rigidity argument, and the evaporation-sign fields of the regime
-partition are all transported rather than derived.
+in the rigidity argument, and the entropy logarithm behind the evaporation law of
+\S\ref{sec:regime} are inputs and are not derived.
 
 Two further scope statements belong here because they cross sections. The
 substrate-class record of \S\ref{sec:regime} is a classification recorded on
@@ -2560,6 +2764,23 @@ being emergent. And it does not claim that the agreement of \S\ref{sec:qcd}
 confirms the gravitational results, because the categories involved are not the
 same object; what that agreement removes is a way the higher-form data could
 have been wrong, in a regime where an error would have had nowhere to hide.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+One heat-kernel coefficient fixes the induced Newton constant at
+$G_N = 6\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$ for $N_f$ Dirac fields, up to the
+coefficient $\alpha_{\mathrm{ADW}}$. The linearised equations, the post-Newtonian
+channels, the area law and the torsion amplitude then follow with no further
+input, and they agree with general relativity and with the published bounds when
+$\alpha_{\mathrm{ADW}} = 1$. The vacuum energy from the same expansion does not
+agree with observation.
+
+The value of $\alpha_{\mathrm{ADW}}$ is the open problem. In the mass-gap model it
+is $G/G_c$, which is one only at the condensation threshold. Whether the broken
+phase supplies another value when fluctuations are included requires the
+one-loop graviton two-point function, and that calculation would decide whether
+the substrate reproduces the observed gravitational coupling.
 
 %% =====================================================================
 %% Appendix
@@ -2814,6 +3035,16 @@ S.~Finazzi, S.~Liberati, and L.~Sindoni,
 Phys.\ Rev.\ Lett.\ \textbf{108}, 071101 (2012),
 arXiv:1103.4841.
 
+\bibitem{FrolovFursaevZelnikov1997}
+V.~P.~Frolov, D.~V.~Fursaev, and A.~I.~Zelnikov,
+\emph{Statistical origin of black hole entropy in induced gravity},
+Nucl.\ Phys.\ B \textbf{486}, 339 (1997), arXiv:hep-th/9607104.
+
+\bibitem{Fursaev1995}
+D.~V.~Fursaev,
+\emph{Temperature and entropy of a quantum black hole and conformal anomaly},
+Phys.\ Rev.\ D \textbf{51}, 5352 (1995), arXiv:hep-th/9412161.
+
 \bibitem{GellMannOakesRenner1968}
 M.~Gell-Mann, R.~J.~Oakes, and B.~Renner,
 ``Behavior of current divergences under SU(3)$\times$SU(3),''
@@ -2963,6 +3194,11 @@ arXiv:hep-th/0306138.
 S.~N.~Vergeles,
 ``Unitarity of 4D lattice theory of gravity,''
 arXiv:2506.00036 (2025).
+
+\bibitem{Visser2002}
+M.~Visser,
+\emph{Sakharov's induced gravity: a modern perspective},
+Mod.\ Phys.\ Lett.\ A \textbf{17}, 977 (2002), arXiv:gr-qc/0204062.
 
 \bibitem{Volovik2024Vestigial}
 G.~E.~Volovik,

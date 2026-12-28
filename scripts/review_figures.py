@@ -1392,6 +1392,18 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
+        name="fig_first_order_evaporation_law",
+        function="fig_first_order_evaporation_law",
+        caption=(
+            "First-order temperature law against M/M_c for scalars and fermions, "
+            "with Hawking's law for reference. Markers show the maxima; to the "
+            "left of M_c the sign of dT/dM is not determined at this order."
+        ),
+        needs_experiments=False, expected_traces=5,
+        expected_axes={"xaxis": "Mass", "yaxis": "T"},
+        physics_checks=[], color_keys=["amber", "steel_blue"],
+    ),
+    FigureSpec(
         name="fig_ep_violation_matrix",
         function="fig_ep_violation_matrix",
         caption=(
@@ -2123,6 +2135,7 @@ def generate_figures() -> dict[str, Path]:
         fig_log_correction_signature,
         # Phase 6a Wave 5: BH thermodynamics regime partition
         fig_T_H_evolution_regime_partition,
+        fig_first_order_evaporation_law,
         # Phase 6c Wave 3: EP-violation matrix
         fig_ep_violation_matrix,
         # Phase 6d Wave 1: Polyakov-loop deconfinement + Walker-Wang
@@ -2303,6 +2316,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_entropy_coefficient_vs_spectrum": fig_entropy_coefficient_vs_spectrum,
         "fig_log_correction_signature": fig_log_correction_signature,
         "fig_T_H_evolution_regime_partition": fig_T_H_evolution_regime_partition,
+        "fig_first_order_evaporation_law": fig_first_order_evaporation_law,
         "fig_ep_violation_matrix": fig_ep_violation_matrix,
         "fig_polyakov_loop_deconfinement": fig_polyakov_loop_deconfinement,
         "fig_gmor_relation_verification": fig_gmor_relation_verification,
@@ -2519,6 +2533,7 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_log_correction_signature,
         # Phase 6a Wave 5: BH thermodynamics regime partition
         fig_T_H_evolution_regime_partition,
+        fig_first_order_evaporation_law,
         # Phase 6c Wave 3: EP-violation matrix
         fig_ep_violation_matrix,
         # Phase 6d Wave 1: Polyakov-loop deconfinement + Walker-Wang
@@ -2697,6 +2712,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_entropy_coefficient_vs_spectrum": fig_entropy_coefficient_vs_spectrum,
         "fig_log_correction_signature": fig_log_correction_signature,
         "fig_T_H_evolution_regime_partition": fig_T_H_evolution_regime_partition,
+        "fig_first_order_evaporation_law": fig_first_order_evaporation_law,
         "fig_ep_violation_matrix": fig_ep_violation_matrix,
         "fig_polyakov_loop_deconfinement": fig_polyakov_loop_deconfinement,
         "fig_gmor_relation_verification": fig_gmor_relation_verification,

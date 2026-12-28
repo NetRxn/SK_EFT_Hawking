@@ -2,6 +2,17 @@
 
 _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_manifest.py`. Append history accumulates as `scripts/bundle_append.py` invocations land._
 
+## 2026-12-27 — Induced constants, evaporation law, mass-gap scope and lattice section
+
+- **Counts (#465).** `N_f` counts Dirac fields and `N = 2N_f` two-component fermions. `G_N = 6π/(N_f Λ²) = 12π/(NΛ²)`, `G_c = 4π²/(N_f Λ²) = 8π²/(NΛ²)`, ratio `3/(2π)`. The entropy density, `a_4`, Stelle coefficients, torsion amplitude and `M_c` follow.
+- **Evaporation (#472).** The two-branch account is replaced by the first-order law `T ∝ (1 − 6ζ/x²)/x`. It heats down to `M_c` exactly when `ζ ≤ 2/9`; below `M_c` the sign is not determined. New figure `fig_first_order_evaporation_law.png`.
+- **Gapped phase.** `CondensationGravityRatio.newtonG_eq_of_minimum` gives `α_ADW = G/G_c` in the mass-gap model. Two of the three structural conditions on `α_ADW` are not met there.
+- **Scope of `G_c` (#586, #598).** `G_c` and results that use it refer to the mass-gap model. The string-net coupling is stated as a power-counting estimate.
+- **Lattice (#474).** The averaged tetrad is not an order parameter; the section states which observables are.
+- **Torsion (#629).** The background spin density is the scale `T_CMB³ = 1.3e-38 GeV³`, ten times the earlier input, and is stated as an upper estimate. The amplitude is 1.03e-76 GeV, 45 orders below the bound.
+- **Horizon category.** The boundary condition excludes abelian categories. The text no longer says that it selects the category.
+- Sources added: Fursaev 1995; Frolov, Fursaev and Zelnikov 1997; Visser 2002.
+
 ## 2026-05-31 — Stage-13 finding remediation: 🔴 RED → 🟢 GREEN
 
 Closed the 5 pre-existing blocker-class findings holding D3 at RED (CitationIntegrity / NarrativeGrounding on source papers paper22, paper36; never recorded in the supersession ledger):
