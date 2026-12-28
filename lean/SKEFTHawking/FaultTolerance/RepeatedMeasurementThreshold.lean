@@ -36,8 +36,9 @@ local stochastic, which is not done here. For the toric code with independent
 noise, Dennis, Kitaev, Landahl and Preskill (arXiv:quant-ph/0110143) obtain a
 lower bound of `0.0114`, about 27 times larger, by counting self-avoiding walks.
 
-Faults inside the circuits that measure the checks are in
-`CircuitNoiseThreshold`. Not covered: a faulty last round, efficient decoding.
+`ToricMatchingThreshold` has a better constant for the toric code. Faults inside the
+circuits that measure the checks are in `CircuitNoiseThreshold`. Not covered: a faulty
+last round, efficient decoding.
 -/
 
 import SKEFTHawking.FaultTolerance.ToricCodeThreshold
