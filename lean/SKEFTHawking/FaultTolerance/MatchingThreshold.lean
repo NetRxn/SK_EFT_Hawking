@@ -353,7 +353,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 omit [Fintype η] [DecidableEq η] in
 /-- The probability that the events of at least half of the set `K` occur, for
-rates `m e * (k / S) * σ²` with `σ ≤ 1`. -/
+rates `a e * σ²` with `σ ≤ 1`. -/
 theorem WeightedLocalStoch.measure_half_le {μ : Measure Ω} {F : η → Set Ω} {a : η → ℝ≥0}
     {σ : ℝ≥0} (hσ : σ ≤ 1) (h : WeightedLocalStoch μ F fun e => (a e * σ ^ 2 : ℝ≥0))
     (K : Finset η) :

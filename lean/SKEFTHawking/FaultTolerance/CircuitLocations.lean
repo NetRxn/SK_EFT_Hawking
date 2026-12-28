@@ -21,8 +21,9 @@ the ancillas, a qubit error between rounds has 8 locations and the threshold is
 `1/(4·11·66) = 1/2904`.
 
 The noise model needs no independence (`localStoch_of_iIndepSet` covers independent
-failures). Not covered: noise in the last round, leakage, and errors that spread
-outside the wires of a location.
+failures). The code block starts without error and the last round is perfect; a fault at
+either end of the history would change one bit instead of two. Not covered: leakage, and
+errors that spread outside the wires of a location.
 -/
 
 import SKEFTHawking.FaultTolerance.CircuitFaultClasses
@@ -271,9 +272,9 @@ noncomputable def causes (b : Bool) : FaultClass ι σ ρ T → Finset (Fin T ×
       (univ.filter fun j => G.start + 1 ≤ j.val ∧ j.val ≤ G.start + 2)
         (.inr (.inl s))).image (u, ·)
 
-/-- The number of locations that can cause a class: 10 for a wrong bit, 10 for a
-qubit error between rounds (8 without the waits), 3 for one inside a round, 2 for a
-fault in the middle of a check. -/
+/-- A bound on the number of locations that can cause a class: 10 for a wrong bit, 10
+for a qubit error between rounds (8 without the waits), 3 for one inside a round, 2 for
+a fault in the middle of a check. -/
 def multiplicity (b : Bool) : FaultClass ι σ ρ T → ℕ := kindWeight 10 (if b then 10 else 8) 3 2
 
 private theorem card_early_late {n : ℕ} (hn : n + 2 < 8) :

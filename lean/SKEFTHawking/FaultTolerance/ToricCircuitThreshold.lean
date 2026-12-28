@@ -2,12 +2,13 @@
 The toric code under circuit noise: a threshold above `3 × 10⁻⁴` per location.
 
 Setting. `T` rounds of check measurement on the `L × L` torus, `L ≥ 2`, with one bare
-ancilla per check, then one perfect round. Each round measures all vertex checks and
-then all face checks, in eight layers of CNOTs, and every check turns around its site:
-right, up, left, down for a vertex and bottom, right, top, left for a face
-(`starTurn`, `faceTurn`). Every circuit location fails with local stochastic noise at
-rate `p` (`LocationNoise`). The two error types are decoded separately by a smallest set
-of elementary faults, the decoder of `CircuitNoiseThreshold`.
+ancilla per check. The code block starts without error and the rounds are followed by a
+perfect one. Each round measures all vertex checks and then all face checks, in eight
+layers of CNOTs, and every check turns around its site: right, up, left, down for a
+vertex and bottom, right, top, left for a face (`starTurn`, `faceTurn`). Every circuit
+location fails with local stochastic noise at rate `p` (`LocationNoise`). The two error
+types are decoded separately by a smallest set of elementary faults, the decoder of
+`CircuitNoiseThreshold`.
 
 Results.
 
@@ -26,8 +27,16 @@ instead of connected sets. The exponent improves from `⌈L/2⌉/2` to `L/2`, be
 class moves an error by at most one step along each axis (`xSchedule_distance`,
 `zSchedule_distance`).
 
+Compared with the literature. Dennis, Kitaev, Landahl and Preskill
+(arXiv:quant-ph/0110143, section 7) count paths for a circuit that measures
+both check types in the same four layers, with independent faults and to leading order
+in their rates. Unless preparation and reading errors dominate, they find it sufficient
+that `3 p_CNOT + 2 p_s < 3.5 × 10⁻⁴` for the rates of CNOT and storage errors, which is
+`7 × 10⁻⁵` at equal rates and `1.7 × 10⁻⁴` for storage errors alone.
+
 `p₀` is a lower bound on the threshold, not an estimate of it. Not covered: a faulty
-last round, other gate orders, codes with boundary, efficient decoding.
+start or last round, other gate orders, codes with boundary, matching with weights from
+the fault rates, efficient decoding.
 -/
 
 import SKEFTHawking.FaultTolerance.CircuitLocations
@@ -180,9 +189,6 @@ def xSchedule [Fact (1 < L)] : (turnRound L).GraphSchedule where
     change faceMatrix r _ = _
     cases b <;> simp only [faceMatrix, eq_comm]
     exact add_comm _ _
-  fst_ne_snd e := by
-    obtain ⟨a, b⟩ := e
-    cases b <;> simp [Prod.ext_iff, ne_sub_one]
   layer_fst e := by
     obtain ⟨a, b⟩ := e
     change (faceTurn _ _).val = _
@@ -193,9 +199,6 @@ def xSchedule [Fact (1 < L)] : (turnRound L).GraphSchedule where
     cases b <;> simp [faceTurn, Prod.ext_iff, ne_sub_one]
   start := 0
   qubit s := ![(s, false), (s, true), ((s.1 - 1, s.2), false), ((s.1, s.2 - 1), true)]
-  qubit_injective s := by
-    intro i j h
-    fin_cases i <;> fin_cases j <;> simp [Prod.ext_iff, ne_sub_one] at h ⊢
   S_eq s e := by
     obtain ⟨a, b⟩ := e
     change starMatrix s _ = _
@@ -240,9 +243,6 @@ def zSchedule [Fact (1 < L)] : (turnRound L).swap.GraphSchedule where
     obtain ⟨a, b⟩ := e
     change starMatrix r _ = _
     cases b <;> simp [starMatrix, Prod.ext_iff, eq_sub_iff_add_eq]
-  fst_ne_snd e := by
-    obtain ⟨a, b⟩ := e
-    cases b <;> simp [Prod.ext_iff]
   layer_fst e := by
     obtain ⟨a, b⟩ := e
     change (starTurn _ _).val = _
@@ -253,9 +253,6 @@ def zSchedule [Fact (1 < L)] : (turnRound L).swap.GraphSchedule where
     cases b <;> simp [starTurn, Prod.ext_iff]
   start := 4
   qubit s := ![(s, false), ((s.1 + 1, s.2), true), ((s.1, s.2 + 1), false), (s, true)]
-  qubit_injective s := by
-    intro i j h
-    fin_cases i <;> fin_cases j <;> simp [Prod.ext_iff] at h ⊢
   S_eq s e := by
     obtain ⟨a, b⟩ := e
     change faceMatrix s _ = _
@@ -405,6 +402,7 @@ theorem zSchedule_distance [Fact (1 < L)] {T : ℕ}
 
 /-- **Toric code under circuit noise.** `T` rounds on the `L × L` torus, `L ≥ 2`, with
 one ancilla per check and the schedule `starTurn`, `faceTurn`, then a perfect round.
+The code block starts without error.
 The circuit locations fail with local stochastic noise at rate `p < p₀`, where
 `p₀ = 1/3256` if qubits can also fail while they wait for the preparation and reading
 of ancillas (`b = true`), and `p₀ = 1/2904` if not. Then minimum-fault decoding of the

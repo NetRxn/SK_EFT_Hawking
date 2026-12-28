@@ -10,7 +10,7 @@ measurement also flipped bits, are the edges of a graph.
   `1/(10e)² ≈ 1.35 × 10⁻³`.
 * `toric_measure_repeated_matching_failure_le`: `T` rounds in which measured bits flip
   too, then a perfect one, `p₀ = 1/(4·5²) = 1/100`. `RepeatedMeasurementThreshold` has
-  `1/(18e)² ≈ 4.17 × 10⁻⁴`.
+  `1/(18e)² ≈ 4.18 × 10⁻⁴`.
 
 Both hold for every code whose qubits lie in two checks
 (`measure_graph_decodingFailure_le`, `measure_graph_repeated_decodingFailure_le`). For

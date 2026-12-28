@@ -18,7 +18,8 @@ of checks, or belongs to one of four kinds of class (`FaultClass`) and changes e
 the two bits at the ends of its class (`flip_spec`). All faults of a class leave the
 same qubit error up to checks. A smallest set of elementary faults with a given record
 gives a smallest set of classes with that record (`classes_decoder`), so
-`IsMinFaultDecoder` is minimum-weight matching on the graph of classes.
+`IsMinFaultDecoder` is minimum-weight matching on the graph of classes, with weight 1
+for every class.
 -/
 
 import SKEFTHawking.FaultTolerance.CircuitNoiseThreshold
@@ -276,14 +277,12 @@ structure GraphSchedule (C : RoundCircuit ι σ ρ 8) where
   /-- The layer in which the first check meets the qubit. -/
   step : ι → ℕ
   H_eq : ∀ r i, C.H r i = (if fst i = r then 1 else 0) + if snd i = r then 1 else 0
-  fst_ne_snd : ∀ i, fst i ≠ snd i
   layer_fst : ∀ i, (C.τH (fst i) i).val = step i
   layer_snd : ∀ i, (C.τH (snd i) i).val = step i + 2
   /-- The first layer of the checks of the error's own type. -/
   start : ℕ
   /-- The qubits of a check of the error's own type in the order in which it meets them. -/
   qubit : σ → Fin 4 → ι
-  qubit_injective : ∀ s, Function.Injective (qubit s)
   S_eq : ∀ s i, C.S s i = ∑ j, if qubit s j = i then 1 else 0
   layer_qubit : ∀ s j, (C.τS s (qubit s j)).val = start + j.val
   orthogonal : ∀ r s, ∑ i, C.H r i * C.S s i = 0
@@ -320,6 +319,20 @@ def classVec {η : Type*} [DecidableEq η] : Option η → η → ZMod 2
 namespace GraphSchedule
 
 variable {C : RoundCircuit ι σ ρ 8} (G : C.GraphSchedule)
+
+omit [DecidableEq σ] [Fintype ρ] in
+theorem fst_ne_snd (i : ι) : G.fst i ≠ G.snd i := fun h => by
+  have h1 := G.layer_fst i
+  have h2 := G.layer_snd i
+  rw [← h] at h2
+  omega
+
+omit [DecidableEq σ] [Fintype ρ] in
+theorem qubit_injective (s : σ) : Function.Injective (G.qubit s) := fun j j' h => by
+  have h1 := G.layer_qubit s j
+  have h2 := G.layer_qubit s j'
+  rw [← h] at h2
+  exact Fin.ext (by omega)
 
 /-- The time at which the detecting checks see a fault of round `u` on an ancilla of
 the other type. -/
