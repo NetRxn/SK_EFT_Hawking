@@ -152,6 +152,21 @@ def test_lean_toolchain():
         )
 
 
+@pytest.mark.parametrize("module, compiler", [
+    ("SolovayKitaevQuantitative", "solovayKitaev_compile"),
+    ("SolovayKitaevRecursion", "solovayKitaev_compile_strict"),
+    ("SolovayKitaevPathA", "solovayKitaev_compile_strict_constructive"),
+])
+def test_fibonacci_compilers_cannot_be_run_yet(module, compiler):
+    """Lean cannot run these compilers, so their output on example gates is untested."""
+    source = (LEAN_DIR / f"SKEFTHawking/FKLW/{module}.lean").read_text()
+    declared = re.findall(rf"^(.*)\bdef {compiler}(?!\w)", source, re.MULTILINE)
+    assert len(declared) == 1, f"{compiler} is not defined once in {module}.lean"
+    assert "noncomputable" in declared[0], (
+        f"{compiler} may now be runnable. Replace this test with the one described in issue #620."
+    )
+
+
 def test_no_active_sorry():
     """Verify no active sorry statements in Lean modules except known stubs.
 
