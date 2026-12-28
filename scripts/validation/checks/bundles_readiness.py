@@ -24,7 +24,7 @@ import hashlib
 import importlib
 import json
 import tempfile
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from pathlib import Path
 from typing import List
@@ -3323,13 +3323,41 @@ _CLAIM_NUMERAL_RE = re.compile(r"(?<![\w.^])(\d+\.\d+|\d{2,})(?![\w])")
 #: Lean prints a small decimal in scientific form: `0.01` elaborates to `1e-2`. A claim writes
 #: it out, so a claimed decimal is also compared BY VALUE with these literals. By value and not
 #: as text: written out, `1.2e-2` is `0.012`, which contains the different decimal `0.01`.
-_SMALL_LITERAL_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?e-\d+(?!\w)")
+_SMALL_LITERAL_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?e-\d+(?![\w.])")
+# A deliberately one-sided fallback: only unsigned claims against a type free of
+# possible negation/subtraction. Lean can print unary minus as e.g.
+# `Real.instNeg.neg 227e-4`. Strip recognized scientific literals before checking
+# for sign ambiguity so their exponent minus is not confused with unary minus.
+_SMALL_LITERAL_SIGN_RE = re.compile(r"[-−–—＋+±∓]|\b(?:neg|negative|minus|sub|hsub)\b", re.I)
+_CLAIM_SIGN_PREFIX_RE = re.compile(r"[-−–—＋+±∓]\s*(?:[([{]\s*)*$")
+_CLAIM_SIGNED_GROUP_RE = re.compile(r"[-−–—＋+±∓]\s*[([{]")
+_CLAIM_SIGN_WORD_RE = re.compile(r"\b(?:neg|negative|minus)\b", re.I)
 
 
 def _states_small_decimal(numeral: str, statement: str) -> bool:
-    """Whether `statement` contains the decimal `numeral` in scientific form."""
-    return "." in numeral and Decimal(numeral) in {
-        Decimal(lit) for lit in _SMALL_LITERAL_RE.findall(statement)}
+    """Find an unsigned decimal in unambiguous scientific notation only.
+
+    Decline signed claims/types rather than interpreting Lean expression syntax.
+    This fallback does not establish the meaning of a comparator or expression.
+    """
+    if not re.fullmatch(r"\d+\.\d+", numeral):
+        return False
+    if _SMALL_LITERAL_SIGN_RE.search(_SMALL_LITERAL_RE.sub(" ", statement)):
+        return False
+    try:
+        return any(Decimal(lit) == Decimal(numeral)
+                   for lit in _SMALL_LITERAL_RE.findall(statement))
+    except InvalidOperation:
+        return False
+
+
+def _claim_allows_small_decimal(probe: str, match: re.Match) -> bool:
+    """The legacy numeral scanner discards a leading sign; do not reuse it as proof
+    that a claim is unsigned. Leave the original textual check unchanged.
+    """
+    return (not _CLAIM_SIGN_PREFIX_RE.search(probe[:match.start()])
+            and not _CLAIM_SIGNED_GROUP_RE.search(probe[:match.start()])
+            and not _CLAIM_SIGN_WORD_RE.search(probe))
 
 
 #: Apex claims whose numerals are not found in the statement they describe.
@@ -3511,9 +3539,11 @@ def check_apex_theorem_claims_grounded() -> CheckResult:
                 probe = noise.sub(" ", probe)
             hay = _statement_haystack(rec)
             hay_compact = hay.replace(" ", "")
-            missing = sorted({n for n in _CLAIM_NUMERAL_RE.findall(probe)
-                              if n not in hay and n.replace(".", "") not in hay_compact
-                              and not _states_small_decimal(n, hay)})
+            missing = sorted({m.group(0) for m in _CLAIM_NUMERAL_RE.finditer(probe)
+                              if m.group(0) not in hay
+                              and m.group(0).replace(".", "") not in hay_compact
+                              and not (_claim_allows_small_decimal(probe, m)
+                                       and _states_small_decimal(m.group(0), hay))})
             if missing:
                 numeral_gaps.append((code, short, missing))
 

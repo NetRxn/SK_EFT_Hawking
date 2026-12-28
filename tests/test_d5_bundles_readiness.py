@@ -2795,6 +2795,35 @@ class TestApexTheoremClaimsGrounded:
         assert not bru._states_small_decimal("12", "x < 1.2e-2")
         assert not bru._states_small_decimal("10.0", "x < 1e14")
 
+    @pytest.mark.parametrize("claimed,statement", [
+        ("0.01", "x < -1e-2"),
+        ("0.01", "x < - (1e-2)"),
+        ("0.01", "x < −1e-2"),
+        ("0.01", "x < ±1e-2"),
+        ("-0.01", "x < 1e-2"),
+        ("0.0227", "Real.instNeg.neg 227e-4"),
+        ("0.0227", "Real.instNeg.neg (227e-4)"),
+        ("0.01", "x < HSub.hSub 0 1e-2"),
+    ])
+    def test_scientific_fallback_does_not_erase_sign(self, claimed, statement):
+        assert not bru._states_small_decimal(claimed, statement)
+
+    @pytest.mark.parametrize("claimed", ["-0.01", "- 0.01", "- (0.01)", "−0.01",
+                                         "negative 0.01", "minus 0.01", "− (abs 0.01)", "±0.01"])
+    def test_signed_claim_does_not_match_unsigned_scientific_literal(
+            self, tmp_path, monkeypatch, claimed):
+        self._setup(tmp_path, monkeypatch, [
+            {"name": self.SMALL_DECIMAL, "claims": f"the potential is {claimed} exactly"}])
+        monkeypatch.setattr(bru, "APEX_CLAIM_NUMERAL_CEILING", 0)
+        assert not bru.check_apex_theorem_claims_grounded().passed
+
+    def test_real_prefix_negation_does_not_match_unsigned_claim(self, tmp_path, monkeypatch):
+        self._setup(tmp_path, monkeypatch, [{
+            "name": "SKEFTHawking.ChiralSSB_QCD.gmor_pdg_match",
+            "claims": "the condensate is positive 0.0227"}])
+        monkeypatch.setattr(bru, "APEX_CLAIM_NUMERAL_CEILING", 0)
+        assert not bru.check_apex_theorem_claims_grounded().passed
+
     def test_SECTION_AND_YEAR_refs_are_not_treated_as_claimed_quantities(
             self, tmp_path, monkeypatch):
         """A pointer into the corpus is not a quantity the theorem asserts. Requiring
