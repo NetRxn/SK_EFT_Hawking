@@ -22,7 +22,7 @@ species count, and the dimensionless coefficient α_ADW.
 2. **Trace-reverse involutivity.** `h̄_μν = h_μν - (1/2) η_μν · trace(h)`,
    `h̄̄ = h`.
 3. **Linearized Einstein tensor in momentum space + de Donder gauge.**
-   `G^(1)_μν(k) = -(1/2) k² h̄_μν` is purely algebraic; symmetric;
+   `G^(1)_μν(k) = (1/2) k² h̄_μν` is purely algebraic; symmetric;
    linear in `h̄`.
 4. **Sakharov–Adler closed form.** `G_N^Sakharov = 12π / (N · Λ²)`, with
    `N` a count of two-component fermions or real scalars, tied to

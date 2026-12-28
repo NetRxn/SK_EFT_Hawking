@@ -30,7 +30,9 @@ noncomputable def dust (ρ : ℝ) (μ ν : Fin 4) : ℝ := if μ = 0 ∧ ν = 0 
 
 /-- The perturbation `h` solves the linearized field equation `G^(1)_μν = 8πG T_μν` in de Donder
 gauge at wave number squared `k_sq`, with static dust of density `ρ` as the source. For a static
-field `k_sq` is the square of the spatial wave vector. -/
+field `k_sq` is the square of the spatial wave vector. The gauge condition is not part of the predicate:
+uniqueness below is for the gauge-fixed equation, whose solution satisfies `k^μ h̄_μν = 0` because only
+`h̄₀₀` is nonzero and a static field has `k₀ = 0`. -/
 def SolvesStatic (G k_sq ρ : ℝ) (h : Fin 4 → Fin 4 → ℝ) : Prop :=
   ∀ μ ν, linEinsteinDeDonder k_sq (trace_reverse h) μ ν = 8 * π * G * dust ρ μ ν
 
@@ -66,8 +68,8 @@ theorem solvesStatic_iff {G k_sq ρ : ℝ} (hk : k_sq ≠ 0) {h : Fin 4 → Fin 
 /-- **`γ = 1` for every coupling.** The spatial and temporal potentials of a static source are
 equal. -/
 theorem gamma_eq_one {G k_sq ρ : ℝ} (hG : G ≠ 0) (hk : k_sq ≠ 0) (hρ : ρ ≠ 0)
-    {h : Fin 4 → Fin 4 → ℝ} (H : SolvesStatic G k_sq ρ h) (i : Fin 4) :
-    h i i / h 0 0 = 1 := by
+    {h : Fin 4 → Fin 4 → ℝ} (H : SolvesStatic G k_sq ρ h) (i : Fin 3) :
+    h i.succ i.succ / h 0 0 = 1 := by
   rw [solvesStatic_iff hk] at H
   rw [H, H]
   have := pi_ne_zero
@@ -77,7 +79,8 @@ theorem gamma_eq_one {G k_sq ρ : ℝ} (hG : G ≠ 0) (hk : k_sq ≠ 0) (hρ : �
 /-- `γ = 1` for the emergent Newton constant at every nonzero `α_ADW`. -/
 theorem gamma_eq_one_emergent {Λ N_f α k_sq ρ : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) (hα : α ≠ 0)
     (hk : k_sq ≠ 0) (hρ : ρ ≠ 0) {h : Fin 4 → Fin 4 → ℝ}
-    (H : SolvesStatic (G_N_emerg Λ N_f α) k_sq ρ h) (i : Fin 4) : h i i / h 0 0 = 1 :=
+    (H : SolvesStatic (G_N_emerg Λ N_f α) k_sq ρ h) (i : Fin 3) :
+    h i.succ i.succ / h 0 0 = 1 :=
   gamma_eq_one (fun h0 => hα ((G_N_emerg_zero_iff hΛ hN).1 h0)) hk hρ H i
 
 /-- The static field depends on `G` and `ρ` only through the product `Gρ`. -/

@@ -52,7 +52,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 /-! ## §1 Negation lemmas for `mlieBracket`
 
-Mathlib4 at `8850ed93` ships `mlieBracket_const_smul_right` /
+Mathlib ships `mlieBracket_const_smul_right` /
 `mlieBracket_const_smul_left` (scalar multiplication in either argument
 under a smoothness hypothesis), `mlieBracket_swap` / `_swap_apply`
 (antisymmetry), but no direct pointwise negation-distribute lemma.
@@ -163,7 +163,7 @@ Sum and regroup by `∇_X, ∇_Y, ∇_Z`:
  + (∇_Z(∇_X Y − ∇_Y X)) − ∇_{[X,Y]} Z
 ```
 Apply torsion-free (`∇_Y Z − ∇_Z Y = [Y,Z]` etc.) at each section
-argument:
+argument, where `X`, `Y`, `Z` are differentiable at every point:
 ```
  = ∇_X[Y,Z] − ∇_{[Y,Z]} X + ∇_Y[Z,X] − ∇_{[Z,X]} Y + ∇_Z[X,Y] − ∇_{[X,Y]} Z
 ```
@@ -179,19 +179,24 @@ Additivity for all fields is a stronger demand that a covariant derivative need 
 that are not differentiable.
 -/
 
-/-- **First Bianchi identity for a torsion-free connection on the tangent bundle.** If
-`cov W x (V x) − cov V x (W x) = mlieBracket I V W x` and `cov` is additive at `x` on the three pairs
-of fields that occur, then `R(X,Y)Z + R(Y,Z)X + R(Z,X)Y = 0` at `x`. -/
+/-- **First Bianchi identity for a torsion-free connection on the tangent bundle.** Suppose
+`cov W y (V y) − cov V y (W y) = mlieBracket I V W y` whenever `V` and `W` are differentiable at `y`,
+the fields `X`, `Y`, `Z` are differentiable, their brackets are differentiable at `x`, and `cov` is
+additive at `x` on the three pairs of fields that occur. Then `R(X,Y)Z + R(Y,Z)X + R(Z,X)Y = 0` at
+`x`. Torsion-freeness is asked of differentiable fields only, as in Mathlib's `torsion_eq_zero_iff`. -/
 theorem bundleRiemannAux_first_bianchi_torsionfree_apply
     (cov : (Π x : M, TangentSpace I x) →
             (Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x))
-    (htf : ∀ (V W : Π x : M, TangentSpace I x) (x : M),
+    (htf : ∀ (V W : Π x : M, TangentSpace I x) (x : M), MDiffAt (T% V) x → MDiffAt (T% W) x →
             cov W x (V x) - cov V x (W x) = mlieBracket I V W x)
     (X Y Z : Π x : M, TangentSpace I x) (x : M)
+    (dX : MDiff (T% X)) (dY : MDiff (T% Y)) (dZ : MDiff (T% Z))
     (hX : CMDiffAt (minSmoothness 𝕜 2) (T% X) x)
     (hY : CMDiffAt (minSmoothness 𝕜 2) (T% Y) x)
     (hZ : CMDiffAt (minSmoothness 𝕜 2) (T% Z) x)
+    (hYZ_diff : MDiffAt (T% (mlieBracket I Y Z)) x)
     (hZX_diff : MDiffAt (T% (mlieBracket I Z X)) x)
+    (hXY_diff : MDiffAt (T% (mlieBracket I X Y)) x)
     (hYZ : cov ((fun y => cov Z y (Y y)) - fun y => cov Y y (Z y)) x
       = cov (fun y => cov Z y (Y y)) x - cov (fun y => cov Y y (Z y)) x)
     (hZX : cov ((fun y => cov X y (Z y)) - fun y => cov Z y (X y)) x
@@ -206,15 +211,15 @@ theorem bundleRiemannAux_first_bianchi_torsionfree_apply
   have hYZ_sec :
       ((fun y => cov Z y (Y y)) - (fun y => cov Y y (Z y))
           : Π x : M, TangentSpace I x) = mlieBracket I Y Z := by
-    funext y; exact htf Y Z y
+    funext y; exact htf Y Z y (dY y) (dZ y)
   have hZX_sec :
       ((fun y => cov X y (Z y)) - (fun y => cov Z y (X y))
           : Π x : M, TangentSpace I x) = mlieBracket I Z X := by
-    funext y; exact htf Z X y
+    funext y; exact htf Z X y (dZ y) (dX y)
   have hXY_sec :
       ((fun y => cov Y y (X y)) - (fun y => cov X y (Y y))
           : Π x : M, TangentSpace I x) = mlieBracket I X Y := by
-    funext y; exact htf X Y y
+    funext y; exact htf X Y y (dX y) (dY y)
   -- Per-axis "group" equality: pairing the two double-derivative terms
   -- with the matching connection-on-bracket term collapses to a
   -- bracket-of-brackets via two htf applications.
@@ -223,25 +228,25 @@ theorem bundleRiemannAux_first_bianchi_torsionfree_apply
         - cov X x (mlieBracket I Y Z x) = mlieBracket I X (mlieBracket I Y Z) x := by
     have h1 : cov (fun y => cov Z y (Y y)) x (X x) - cov (fun y => cov Y y (Z y)) x (X x)
             = cov (mlieBracket I Y Z) x (X x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← hYZ, hYZ_sec]
+      rw [← sub_apply, ← hYZ, hYZ_sec]
     rw [h1]
-    exact htf X (mlieBracket I Y Z) x
+    exact htf X (mlieBracket I Y Z) x (dX x) hYZ_diff
   have hY_grp :
       cov (fun y => cov X y (Z y)) x (Y x) - cov (fun y => cov Z y (X y)) x (Y x)
         - cov Y x (mlieBracket I Z X x) = mlieBracket I Y (mlieBracket I Z X) x := by
     have h1 : cov (fun y => cov X y (Z y)) x (Y x) - cov (fun y => cov Z y (X y)) x (Y x)
             = cov (mlieBracket I Z X) x (Y x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← hZX, hZX_sec]
+      rw [← sub_apply, ← hZX, hZX_sec]
     rw [h1]
-    exact htf Y (mlieBracket I Z X) x
+    exact htf Y (mlieBracket I Z X) x (dY x) hZX_diff
   have hZ_grp :
       cov (fun y => cov Y y (X y)) x (Z x) - cov (fun y => cov X y (Y y)) x (Z x)
         - cov Z x (mlieBracket I X Y x) = mlieBracket I Z (mlieBracket I X Y) x := by
     have h1 : cov (fun y => cov Y y (X y)) x (Z x) - cov (fun y => cov X y (Y y)) x (Z x)
             = cov (mlieBracket I X Y) x (Z x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← hXY, hXY_sec]
+      rw [← sub_apply, ← hXY, hXY_sec]
     rw [h1]
-    exact htf Z (mlieBracket I X Y) x
+    exact htf Z (mlieBracket I X Y) x (dZ x) hXY_diff
   -- Cyclic Jacobi for mlieBracket:
   have hCJ := mlieBracket_cyclic_jacobi_apply hX hY hZ hZX_diff
   -- Rearrange the cyclic-bundleRiemann sum into the three groups, then
@@ -309,18 +314,19 @@ lemma _root_.IsCovariantDerivativeOn.sub
 
 /-- The first Bianchi identity for a torsion-free covariant derivative. The three additivity
 equations of `bundleRiemannAux_first_bianchi_torsionfree_apply` follow from the covariant derivative
-rules when the six fields `cov · (·)` are differentiable at `x`. -/
+rules when the six fields `cov · (·)` are differentiable at `x`, and so does differentiability of the
+three brackets, each of which is a difference of two of these fields. -/
 theorem bundleRiemannAux_first_bianchi_torsionfree_of_isCovariantDerivativeOn
     (cov : (Π x : M, TangentSpace I x) →
             (Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x))
     (hcov : IsCovariantDerivativeOn E cov Set.univ)
-    (htf : ∀ (V W : Π x : M, TangentSpace I x) (x : M),
+    (htf : ∀ (V W : Π x : M, TangentSpace I x) (x : M), MDiffAt (T% V) x → MDiffAt (T% W) x →
             cov W x (V x) - cov V x (W x) = mlieBracket I V W x)
     (X Y Z : Π x : M, TangentSpace I x) (x : M)
+    (dX : MDiff (T% X)) (dY : MDiff (T% Y)) (dZ : MDiff (T% Z))
     (hX : CMDiffAt (minSmoothness 𝕜 2) (T% X) x)
     (hY : CMDiffAt (minSmoothness 𝕜 2) (T% Y) x)
     (hZ : CMDiffAt (minSmoothness 𝕜 2) (T% Z) x)
-    (hZX_diff : MDiffAt (T% (mlieBracket I Z X)) x)
     (h_YZ_sec : MDiffAt (T% (fun y => cov Z y (Y y))) x)
     (h_ZY_sec : MDiffAt (T% (fun y => cov Y y (Z y))) x)
     (h_XZ_sec : MDiffAt (T% (fun y => cov Z y (X y))) x)
@@ -329,8 +335,20 @@ theorem bundleRiemannAux_first_bianchi_torsionfree_of_isCovariantDerivativeOn
     (h_XY_sec : MDiffAt (T% (fun y => cov Y y (X y))) x) :
     BundleRiemannAux.bundleRiemannAux cov X Y Z x +
       BundleRiemannAux.bundleRiemannAux cov Y Z X x +
-      BundleRiemannAux.bundleRiemannAux cov Z X Y x = 0 :=
-  bundleRiemannAux_first_bianchi_torsionfree_apply cov htf X Y Z x hX hY hZ hZX_diff
+      BundleRiemannAux.bundleRiemannAux cov Z X Y x = 0 := by
+  have bracket : ∀ V W : Π x : M, TangentSpace I x, MDiff (T% V) → MDiff (T% W) →
+      MDiffAt (T% (fun y => cov W y (V y))) x → MDiffAt (T% (fun y => cov V y (W y))) x →
+      MDiffAt (T% (mlieBracket I V W)) x := by
+    intro V W dV dW h₁ h₂
+    have e : mlieBracket I V W = (fun y => cov W y (V y)) + -(fun y => cov V y (W y)) := by
+      funext y
+      rw [← htf V W y (dV y) (dW y), sub_eq_add_neg]
+      rfl
+    rw [e]
+    exact mdifferentiableAt_add_section h₁ (mdifferentiableAt_neg_section h₂)
+  exact bundleRiemannAux_first_bianchi_torsionfree_apply cov htf X Y Z x dX dY dZ hX hY hZ
+    (bracket Y Z dY dZ h_YZ_sec h_ZY_sec) (bracket Z X dZ dX h_ZX_sec h_XZ_sec)
+    (bracket X Y dX dY h_XY_sec h_YX_sec)
     (hcov.sub h_YZ_sec h_ZY_sec) (hcov.sub h_ZX_sec h_XZ_sec) (hcov.sub h_XY_sec h_YX_sec)
 
 /-! ## §5 Module marker -/

@@ -16,7 +16,8 @@ derivatives of `B`, which have zero trace.
 * `loop_amplitude_eq`: at the same Newton constant the loop alone gives one ninth of the
   Einstein-Cartan torsion.
 
-The scalar part `-R/4` of the endomorphism (Lichnerowicz) and the form of `D²` are inputs. The gamma
+The scalar part `-R/4` of the endomorphism (Lichnerowicz), the form of `D²` and the Einstein-Cartan coefficient `1/4`
+are inputs. The gamma
 matrices are explicit.
 -/
 
