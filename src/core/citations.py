@@ -971,7 +971,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/VladimirovDiakonov2012.json',
         'used_in': ['src/core/constants.py',
-                    'papers/paper42b_cc_emergent/paper_draft.tex'],
+                    'papers/paper42b_cc_emergent/paper_draft.tex',
+                    'papers/paper39_heat_kernel_expansion/paper_draft.tex'],
         'provides': [],
         'notes': 'ADW lattice gravity model. Basis for vestigial MC.',
     },
@@ -1169,7 +1170,8 @@ CITATION_REGISTRY = {
         'used_in': ['papers/D5/paper_draft.tex', 'papers/paper5_adw_gap/paper_draft.tex',
                     'papers/paper6_vestigial/paper_draft.tex',
                     'papers/paper17_dark_sector/paper_draft.tex',
-                    'papers/paper42b_cc_emergent/paper_draft.tex'],
+                    'papers/paper42b_cc_emergent/paper_draft.tex',
+                    'papers/paper39_heat_kernel_expansion/paper_draft.tex'],
         'provides': [],
         'notes': 'Lattice-regularized quantum gravity, ADW mechanism.',
     },
@@ -1209,7 +1211,6 @@ CITATION_REGISTRY = {
             'papers/paper23_linearized_efe/paper_draft.tex',
             'papers/paper25_gravitational_waves/paper_draft.tex',
             'papers/paper26_bh_entropy/paper_draft.tex',
-            'papers/paper39_heat_kernel_expansion/paper_draft.tex',
             'papers/paper42b_cc_emergent/paper_draft.tex',
         ],
         'provides': [
@@ -2937,8 +2938,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': True,
         'primary_source_path': None,
-        'used_in': ['papers/paper39_heat_kernel_expansion/paper_draft.tex',
-                    'papers/paper42_nonlinear_efe/paper_draft.tex',
+        'used_in': ['papers/paper42_nonlinear_efe/paper_draft.tex',
                     'papers/paper42b_cc_emergent/paper_draft.tex'],
         'provides': ['Phase 6a.1 LinearizedEFE.lean Lean formalization + '
                      'Sakharov-Adler match locus (companion of paper23, '
@@ -3196,7 +3196,8 @@ CITATION_REGISTRY = {
         'primary_source_path': None,
         'used_in': ['papers/paper41_diff_invariance/paper_draft.tex',
                     'papers/paper42_nonlinear_efe/paper_draft.tex',
-                    'papers/paper42b_cc_emergent/paper_draft.tex'],
+                    'papers/paper42b_cc_emergent/paper_draft.tex',
+                    'papers/paper39_heat_kernel_expansion/paper_draft.tex'],
         'provides': ['Phase 6e Wave 2 HigherCurvatureStructure.lean Lean '
                      'formalization + Stelle-basis change (companion of '
                      'paper40, in preparation 2026)'],
@@ -3226,8 +3227,8 @@ CITATION_REGISTRY = {
                     'papers/paper41_diff_invariance/paper_draft.tex',
                     'papers/paper42b_cc_emergent/paper_draft.tex'],
         'provides': ['Christensen-Duff Dirac a₀, a₂, a₄ coefficients '
-                     '(Eqs. 4.37-4.42); heat-kernel asymptotic existence '
-                     '(Theorem 4.1)'],
+                     '(Eqs. 4.26-4.28, 4.35 and Table 1); heat-kernel '
+                     'asymptotic expansion (Sec. 4.1)'],
         'notes': 'Canonical heat-kernel reference. Underlies Wave 1 + Wave 2 '
                  'closed-form Christensen-Duff coefficients; Wave 3 path-(b) '
                  'diff-invariance check inherits the same coefficient bundle. '
@@ -3431,7 +3432,8 @@ CITATION_REGISTRY = {
                          'the induced-gravity literature.',
         'used_in': ['papers/paper23_linearized_efe/paper_draft.tex',
                     'papers/paper42b_cc_emergent/paper_draft.tex',
-                    'papers/D3/paper_draft.tex'],
+                    'papers/D3/paper_draft.tex',
+                    'papers/paper39_heat_kernel_expansion/paper_draft.tex'],
         'provides': ['Sakharov induced-gravity foundation (vacuum fluctuations in curved space generate the Einstein-Hilbert effective action via heat-kernel a_2 coefficient); foundational anchor for D3 §1, §21 emergent-gravity derivation.'],
         'notes': 'Pre-DOI (1968 Sov. Phys. Dokl. 12, 1040 — translated from Dokl. Akad. Nauk SSSR 177, 70); canonical-reference textbook exemption per Pipeline Invariant #11 (no DOI/arXiv/primary-source cache required for pre-DOI Soviet publications). Verified via secondary academic citations across the induced-gravity literature. Same exemption pattern as Trautman1973. Original induced-gravity reference: G_N from vacuum fluctuations, G_N⁻¹ ∝ Λ². Foundational anchor for the SK-EFT Hawking program.',
     },
@@ -3448,7 +3450,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Adler1982.json',
         'used_in': ['papers/paper23_linearized_efe/paper_draft.tex',
-                    'papers/paper42b_cc_emergent/paper_draft.tex'],
+                    'papers/paper42b_cc_emergent/paper_draft.tex',
+                    'papers/paper39_heat_kernel_expansion/paper_draft.tex'],
         'provides': ['Sakharov-Adler one-loop coefficient: G_N = 12π/(N_f Λ²) '
                      '(Eq. 3.3); used here with N_f counting two-component fermions or real '
                      'scalars, a Dirac field counting twice'],
@@ -3469,7 +3472,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Visser2002.pdf',
         'used_in': ['papers/paper23_linearized_efe/paper_draft.tex',
-                    'papers/D3/paper_draft.tex'],
+                    'papers/D3/paper_draft.tex',
+                    'papers/paper39_heat_kernel_expansion/paper_draft.tex'],
         'provides': [],
         'notes': 'Modern review of Sakharov induced gravity. Emphasizes that the '
                  'numerical coefficient is regulator-dependent; only the existence '
@@ -7425,7 +7429,8 @@ CITATION_REGISTRY = {
         'primary_source_path': None,
         'used_in': ['papers/paper23_linearized_efe/paper_draft.tex',
                     'papers/paper25_gravitational_waves/paper_draft.tex',
-                    'papers/L1/paper_draft.tex'],
+                    'papers/L1/paper_draft.tex',
+                    'papers/paper39_heat_kernel_expansion/paper_draft.tex'],
         'provides': [],
         'notes': 'Companion paper23 (Phase 6a Wave 1, in preparation). Title verified against papers/paper23_linearized_efe/paper_draft.tex `\\title{...}` line 2026-05-01. inprep=True per Pipeline Invariant #11 — exempt from primary-source-cache requirement.',
     },

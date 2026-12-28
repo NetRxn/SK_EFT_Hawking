@@ -1,17 +1,15 @@
 """Phase 6e Wave 1: a_4 higher-curvature basis with Gauss-Bonnet check.
 
-The Christensen-Duff Dirac a_4 density in 4D vacuum:
+The a_4 density of N_f Dirac fields, up to a total derivative:
 
-    a_4(x) = N_f / (4π)² · [
-        -5/(12·180) · R²
-      + +7/(12·180) · R_μν R^μν
-      + -12/(12·180) · R_μνρσ R^μνρσ
+    a_4(x) = N_f / (360 (4π)²) · [
+        5 R² − 8 R_μν R^μν − 7 R_μνρσ R^μνρσ
     ]
+           = N_f / (4π)² · [ −(1/20) C² + (11/360) 𝒢 ]
 
 The Gauss-Bonnet combination ``𝒢 = R² − 4 R_μν² + R_μνρσ²`` is
-topological in 4D — locally non-zero, but its integral is the Euler
-characteristic up to a fixed factor of 32π². The local algebra here
-checks the consistency of the rational coefficient triple.
+topological in 4D: its integral over a closed manifold is 32π² times the
+Euler characteristic.
 """
 
 from __future__ import annotations
@@ -29,7 +27,10 @@ def gauss_bonnet_combination(N_f: float) -> float:
     """Evaluate ``c_R² − 4 c_Ricci² + c_Riem²`` from the Dirac a_4
     coefficients. Lean theorem
     ``a4_gauss_bonnet_combination`` says this equals
-    ``N_f · (−45 / (12·180)) / (4π)² = −N_f / (48 (4π)²)``.
+    ``N_f · (180 / (12·180)) / (4π)² = N_f / (12 (4π)²)``.
+
+    This is arithmetic on the three coefficients. It is not the
+    coefficient of 𝒢 in the density, which is ``11 N_f / (360 (4π)²)``.
     """
     coefs = a4_basis(N_f)
     return gauss_bonnet_density(
@@ -41,8 +42,8 @@ def higher_curvature_dirac_signs(N_f: float) -> dict[str, str]:
     """Return the sign of each a_4 coefficient.
 
     For positive ``N_f``:
-      - ``R²`` coefficient is negative
-      - ``Ricci²`` coefficient is positive
+      - ``R²`` coefficient is positive
+      - ``Ricci²`` coefficient is negative
       - ``Riemann²`` coefficient is negative
 
     Useful as a fast structural check + as a Lean cross-bridge target

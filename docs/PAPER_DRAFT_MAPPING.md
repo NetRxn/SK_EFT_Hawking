@@ -56,7 +56,7 @@ The 32 existing drafts in `papers/paperN_*/`. For each: title, status before str
 | `paper37_chiral_ssb` (Phase 6d W2) | Chiral SSB / GMOR | (draft) | **D3 §15** (chiral SSB + GMOR PDG-verified) + **F §6** | Lift-section |
 | `paper38_cfl` (Phase 6d W3) | CFL color-flavor locking | (draft) | **D3 §16** (CFL ℤ_3 ≡ QCD center-ℤ_3 first formalization) + **F §6** | Lift-section |
 | `note_rt_ch_bounds` (Phase 6c W5) | RT / Casini-Huerta bounds | short note | **D4 §8** (RT/CH knife-edge biconditional + tracked Props) + **F §7** | Lift-section |
-| `paper39_heat_kernel_expansion` (Phase 6e W1) | Heat-kernel a₀, a₂, a₄ from Christensen-Duff Dirac | Annals | **D3 §17** (heat-kernel calibration + Sakharov-Adler ↔ G_N_emerg) + **F §6** | Lift-section |
+| `paper39_heat_kernel_expansion` (Phase 6e W1) | Traced Dirac heat-kernel a₀, a₂, a₄; induced G_N = 6π/(N_f Λ²) for N_f Dirac fields | Annals | **D3 §17** (heat-kernel coefficients; equality with G_N_emerg at α_ADW = 1 for the two-component count 2N_f) + **F §6** | Lift-section |
 | `paper40_higher_curvature` (Phase 6e W2) | Higher-curvature Stelle-basis structure at order a₄ | (draft) | **D3 §18** (Stelle (α,β,γ) closed form + observational ceiling check) + **F §6** | Lift-section |
 | `paper41_diff_invariance` (Phase 6e W3) | Dirac a₄ coefficients in Stelle's basis; not a test of diffeomorphism invariance | (draft) | **D3 §19** (change-of-basis check) + **F §6** | Lift-section |
 | `paper42_nonlinear_efe` (Phase 6e W4) | Static limit of the induced field equation: γ = 1 for every α_ADW | (draft) | **D3 §20** (static limit) + **F §6** | Lift-section |

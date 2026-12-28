@@ -9479,12 +9479,12 @@ def seeley_dewitt_a0(N_f):
 
         a_0(x) = N_f · 4 / (4π)²
 
-    Integrated against the volume measure with hard UV cutoff Λ this
+    Integrated against the volume measure with a proper-time cutoff Λ this
     contributes to the cosmological-constant scale Λ_emerg^4.
 
     Lean: HeatKernelExpansion.a0_dirac, a0_dirac_pos
     Aristotle: manual
-    Source: Vassilevich, Phys. Rep. 388, 279 (2003), Eq. (4.37)
+    Source: Vassilevich, Phys. Rep. 388, 279 (2003), Eq. (4.26)
 
     Parameters
     ----------
@@ -9513,10 +9513,9 @@ def seeley_dewitt_a2_R_coefficient(N_f):
     factor ``seeley_dewitt_a0`` carries.  Hence ``(1/6)(4 N_f)(-1/2) =
     -N_f/3``.
 
-    Integrating Λ² · a_2 over volume reproduces the Einstein-Hilbert
-    action with coefficient ``-1/(16 π G_N)``, fixing the induced
-    Newton constant ``G_N_from_a2 = 6 π / (N_f Λ²)`` once the one half
-    of ``½ ln det`` is included (Lean
+    Matching ``½ Λ² a_2``, with the one half of ``½ ln det D²``, to the
+    Einstein-Hilbert density ``-R/(16 π G_N)`` fixes the induced Newton
+    constant ``G_N_from_a2 = 6 π / (N_f Λ²)`` (Lean
     ``inv_G_N_from_a2_eq_half_cutoff_sq_a2``).
     The minus sign is the spin-1/2 Lichnerowicz convention.
 
@@ -9614,10 +9613,7 @@ def seeley_dewitt_a4_basis(N_f):
     Dirac conformal-anomaly coefficients ``c = 1/20``, ``a = 11/360``,
     with **no independent R² term**.
 
-    ⚠️ Corrected 2026-08-15: this returned ``(-5, +7, -12)/(12·180)``,
-    a triple that is not proportional to the published one (two of three
-    signs differ) and that implies a non-zero R² Stelle coefficient for
-    a field that is conformal.
+    The exact Dirac spectra on S⁴, S²×S² and S²×T² fix the same triple.
 
     Lean: HeatKernelExpansion.a4_R_sq_coef, a4_Ricci_sq_coef,
           a4_Riemann_sq_coef;
