@@ -9074,7 +9074,7 @@ CITATION_REGISTRY = {
     # Inprep exemption per Pipeline Invariant #11.
     'Roehm2026D1': {
         'authors': 'Roehm, J. G.',
-        'title': 'Analog Hawking radiation across three platforms (Bundle D1)',
+        'title': 'Formally Verified Analog Hawking Radiation Across Three Platforms',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9087,7 +9087,7 @@ CITATION_REGISTRY = {
 
     'Roehm2026D2': {
         'authors': 'Roehm, J. G.',
-        'title': 'Anomaly constraints on Standard Model particle content (Bundle D2)',
+        'title': 'Anomaly Constraints on Standard-Model Particle Content: Two Constraints, Their Composition, and What a Proof Kernel Certifies',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9100,7 +9100,7 @@ CITATION_REGISTRY = {
 
     'Roehm2026D3': {
         'authors': 'Roehm, J. G.',
-        'title': 'Emergent gravity through black-hole thermodynamics (Bundle D3)',
+        'title': 'Emergent gravity through black-hole thermodynamics: what one heat-kernel coefficient is forced to do',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9113,7 +9113,7 @@ CITATION_REGISTRY = {
 
     'Roehm2026D4': {
         'authors': 'Roehm, J. G.',
-        'title': 'Topological quantum-computation foundations: Drinfeld centre, Hayden--Preskill, longest verified mathematical chain (Bundle D4)',
+        'title': 'Machine-checked universality of the Fibonacci braid representation, with a graded verification of the surrounding modular-tensor-category apparatus',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9126,7 +9126,7 @@ CITATION_REGISTRY = {
 
     'Roehm2026D5': {
         'authors': 'Roehm, J. G.',
-        'title': 'Dark sector under substrate constraints (Bundle D5)',
+        'title': 'Dark Matter and Dark Energy in Emergent Gravity: Machine-Verified Constraints and Comparison with Data',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9139,7 +9139,7 @@ CITATION_REGISTRY = {
 
     'Roehm2026E1': {
         'authors': 'Roehm, J. G.',
-        'title': 'Polariton stimulated-Hawking gain at modest probe-photon counts (Bundle E1 letter)',
+        'title': 'Cavity Lifetime Gates Analog Hawking Detection in Exciton-Polariton Microcavities',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9152,7 +9152,7 @@ CITATION_REGISTRY = {
 
     'Roehm2026E2': {
         'authors': 'Roehm, J. G.',
-        'title': 'Graphene Dirac-fluid analog Hawking radiation: device-parameter audit (Bundle E2 letter)',
+        'title': 'Analog Hawking Radiation in a Bilayer-Graphene de~Laval Nozzle',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9165,7 +9165,7 @@ CITATION_REGISTRY = {
 
     'Roehm2026F': {
         'authors': 'Roehm, J. G.',
-        'title': 'Fluid-based approaches to fundamental physics: a formally verified survey (Bundle F flagship review)',
+        'title': 'Fluid-Based Approaches to Fundamental Physics: A Formally Verified Survey',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9179,7 +9179,7 @@ CITATION_REGISTRY = {
 
     'Roehm2026L2': {
         'authors': 'Roehm, J. G.',
-        'title': 'Three generations from modular invariance: Spin$^{\\mathbb{Z}_4}$ five-bordism (Bundle L2 PRL splash)',
+        'title': "A Framing-Anomaly Condition on the Number of Standard-Model Generations: Machine-Checked Arithmetic for Wang's Proposal",
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9198,7 +9198,7 @@ CITATION_REGISTRY = {
     # downstream consumer.
     'Roehm2026Wave10': {
         'authors': 'Roehm, J. G.',
-        'title': 'Three generations from modular invariance: Spin$^{\\mathbb{Z}_4}$ five-bordism (Bundle L2 PRL splash)',
+        'title': "A Framing-Anomaly Condition on the Number of Standard-Model Generations: Machine-Checked Arithmetic for Wang's Proposal",
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -9211,26 +9211,26 @@ CITATION_REGISTRY = {
 
     'Roehm2026I1': {
         'authors': 'Roehm, J. G.',
-        'title': 'Verification methodology with worked cases (Bundle I1, Tier 3)',
+        'title': 'Continuous Verification for Computational Physics Research: A Three-Layer Pipeline with Worked Cases from Schwinger--Keldysh Effective Field Theory, Algebraic General Relativity, and Topological Quantum Field Theory',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
         'inprep': True,
         'primary_source_path': None,
-        'used_in': ['papers/D2/paper_draft.tex', 'papers/D3/paper_draft.tex', 'papers/I1/paper_draft.tex'],
+        'used_in': ['papers/D2/paper_draft.tex', 'papers/D3/paper_draft.tex', 'papers/I1/paper_draft.tex', 'papers/F/paper_draft.tex'],
         'provides': ['Bundle I1 (Methodology paper with worked cases) self-cite. paper15 + paper44 + Phase 6f-6g substrate roster + Phase 6g W5 structural-Prop scoping pattern.'],
         'notes': 'In-preparation Bundle I1 self-cite. Phase 7a sub-wave 7a.2 closed at GREEN.',
     },
 
     'Roehm2026I2': {
         'authors': 'Roehm, J. G.',
-        'title': 'Verified statistics + Lean tensor-categories: software paper (Bundle I2, Tier 3)',
+        'title': 'Modular data of $\\mathrm{SU}(2)_k$ at every level in Lean 4',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
         'inprep': True,
         'primary_source_path': None,
-        'used_in': ['papers/D2/paper_draft.tex', 'papers/I2/paper_draft.tex'],
+        'used_in': ['papers/D2/paper_draft.tex', 'papers/I2/paper_draft.tex', 'papers/F/paper_draft.tex'],
         'provides': ['Bundle I2 (Software paper) self-cite. Phase 5c VerifiedJackknife + Phase 5o Wave 4 lean-tensor-categories + Phase 5o Wave 5 Mathlib upstream coordination.'],
         'notes': 'In-preparation Bundle I2 self-cite. Phase 7a sub-wave 7a.3 closed at GREEN.',
     },
@@ -9394,7 +9394,7 @@ CITATION_REGISTRY = {
     # narrative-level cross-references. Same content as Roehm2026L2.
     'Roehm2026Modular': {
         'authors': 'Roehm, J. G.',
-        'title': 'Three Standard Model fermion generations from modular invariance (Bundle L2 splash)',
+        'title': "A Framing-Anomaly Condition on the Number of Standard-Model Generations: Machine-Checked Arithmetic for Wang's Proposal",
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
@@ -13891,7 +13891,7 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': True,
         'primary_source_path': None,
-        'used_in': ['papers/D4/paper_draft.tex'],
+        'used_in': ['papers/D4/paper_draft.tex', 'papers/F/paper_draft.tex'],
         'provides': [],
         'notes': 'Internal companion manuscript identity verified against papers/D8/paper_draft.tex title and author, 2026-10-15. Existing citing key retained. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
     },
@@ -13925,7 +13925,7 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': True,
         'primary_source_path': None,
-        'used_in': ['papers/D8/paper_draft.tex'],
+        'used_in': ['papers/D8/paper_draft.tex', 'papers/F/paper_draft.tex'],
         'provides': [],
         'notes': 'Internal companion manuscript identity verified against papers/D6/paper_draft.tex title and author, 2026-10-15. Existing citing key retained. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
     },
@@ -13942,9 +13942,111 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': True,
         'primary_source_path': None,
-        'used_in': ['papers/D8/paper_draft.tex'],
+        'used_in': ['papers/D8/paper_draft.tex', 'papers/F/paper_draft.tex'],
         'provides': [],
         'notes': 'Internal companion manuscript identity verified against papers/D9/paper_draft.tex title and author, 2026-10-15. Existing citing key retained. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
+    },
+
+    'Roehm2026L1': {
+        'authors': 'Roehm, John G.',
+        'title': 'GW170817 confines the vestigial-second-sound graviton identification to one part in $10^{15}$ of its natural range',
+        'journal': 'in preparation',
+        'volume': None,
+        'page': None,
+        'year': 2026,
+        'doi': None,
+        'arxiv': None,
+        'doi_verified': None,
+        'inprep': True,
+        'primary_source_path': None,
+        'used_in': ['papers/F/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Internal companion manuscript identity verified against papers/L1/paper_draft.tex title and author, 2026-12-28. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
+    },
+
+    'Roehm2026L3': {
+        'authors': 'Roehm, John G.',
+        'title': 'Two evaporation regimes for emergent-gravity black holes: a machine-checked partition at the induced-gravity cutoff',
+        'journal': 'in preparation',
+        'volume': None,
+        'page': None,
+        'year': 2026,
+        'doi': None,
+        'arxiv': None,
+        'doi_verified': None,
+        'inprep': True,
+        'primary_source_path': None,
+        'used_in': ['papers/F/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Internal companion manuscript identity verified against papers/L3/paper_draft.tex title and author, 2026-12-28. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
+    },
+
+    'RoehmD7BeliefPropagation': {
+        'authors': 'Roehm, John G.',
+        'title': 'When belief propagation must settle: a machine-checked characterization, and why 4-cycle density does not screen for it',
+        'journal': 'in preparation',
+        'volume': None,
+        'page': None,
+        'year': 2026,
+        'doi': None,
+        'arxiv': None,
+        'doi_verified': None,
+        'inprep': True,
+        'primary_source_path': None,
+        'used_in': ['papers/F/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Internal companion manuscript identity verified against papers/D7/paper_draft.tex title and author, 2026-12-28. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
+    },
+
+    'RoehmD10Coulomb': {
+        'authors': 'Roehm, John G.',
+        'title': 'Kernel Purity Is Not Aboutness: Unconditional Self-Adjointness of the Molecular Coulomb Hamiltonian, and Three Formal Layers Measured by Inhabitance',
+        'journal': 'in preparation',
+        'volume': None,
+        'page': None,
+        'year': 2026,
+        'doi': None,
+        'arxiv': None,
+        'doi_verified': None,
+        'inprep': True,
+        'primary_source_path': None,
+        'used_in': ['papers/F/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Internal companion manuscript identity verified against papers/D10/paper_draft.tex title and author, 2026-12-28. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
+    },
+
+    'RoehmD11BandTheory': {
+        'authors': 'Roehm, John G.',
+        'title': 'Kernel-Verified Topological Band Theory and Metamaterial Substrate',
+        'journal': 'in preparation',
+        'volume': None,
+        'page': None,
+        'year': 2026,
+        'doi': None,
+        'arxiv': None,
+        'doi_verified': None,
+        'inprep': True,
+        'primary_source_path': None,
+        'used_in': ['papers/F/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Internal companion manuscript identity verified against papers/D11/paper_draft.tex title and author, 2026-12-28. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
+    },
+
+    'RoehmD12Readout': {
+        'authors': 'Roehm, John G.',
+        'title': 'Kernel-Verified Detector and Readout Metrology: From Photon Statistics to Composite Fidelity Ceilings',
+        'journal': 'in preparation',
+        'volume': None,
+        'page': None,
+        'year': 2026,
+        'doi': None,
+        'arxiv': None,
+        'doi_verified': None,
+        'inprep': True,
+        'primary_source_path': None,
+        'used_in': ['papers/F/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Internal companion manuscript identity verified against papers/D12/paper_draft.tex title and author, 2026-12-28. No external deposit or publication identity is established; no external primary-source artifact is claimed.',
     },
 
     'FinazziLiberatiSindoni2012': {

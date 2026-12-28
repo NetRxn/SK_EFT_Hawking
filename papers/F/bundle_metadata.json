@@ -118,7 +118,7 @@
     },
     {
       "name": "SKEFTHawking.FermiHubbardDimer.dark_state_in_kernel",
-      "claims": "§7.3: the dark state of the two-site Fermi-Hubbard model has zero energy for all couplings. Adiabatic transport is not proved",
+      "claims": "§7.3: at zero on-site interaction the dark state of the two-site Fermi-Hubbard model has zero energy for every hopping and detuning. Adiabatic transport is not proved",
       "declared": "2026-12-28"
     },
     {
@@ -138,7 +138,7 @@
     },
     {
       "name": "SKEFTHawking.SakharovGenerationBridge.generation_constraint_transfers_iff",
-      "claims": "§1.4 and §5.5: a divisibility constraint on generations transfers to the species count of the induced Newton constant",
+      "claims": "§1.4 and §5.6: a divisibility constraint on generations transfers to the species count of the induced Newton constant",
       "declared": "2026-12-28"
     },
     {
@@ -164,6 +164,26 @@
     {
       "name": "SKEFTHawking.FKLW.FibonacciNet.fibonacci_word_length",
       "claims": "§7.1: a braid word within epsilon of any target, with an explicit bound on its length",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.eight_dvd_latticeSig",
+      "claims": "§5.3: 8 divides the signature of every even unimodular integer form",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.RokhlinArfNoGo.lattice_arf_bridge_refuted",
+      "claims": "§5.3: the Arf invariant of the form modulo two does not always equal one eighth of the signature modulo two; the E8 form is the counterexample",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.A1.SpinZ4.finrank_stem_five",
+      "claims": "§5.2: the graded Hom groups of the explicit resolution in stem 5, the algebraic input to one derivation of the Z_16 bordism group. The bordism group itself is cited",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.VestigialFreeFall.eotvos_acceleration",
+      "claims": "§8.7: the Eotvos ratio of two bodies when fermions and bosons respond to different potentials",
       "declared": "2026-12-28"
     }
   ],

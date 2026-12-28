@@ -126,3 +126,5 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - Apex claims follow the text. The no-hair apex is removed, because the theorem states only that a Kerr solution exists. Seven apexes are added for statements that the text relies on, and the counts are regenerated.
 - The constant noise floor and the crossover frequencies are removed from the analog-horizon section and the evidence register. At zero environment temperature the environment adds vacuum noise and no quanta (issue 720).
 - Gauge erasure is stated for SU(N) and U(1); U(N) is not covered (issue 716).
+- Corrections from a second reading: the dark state is stated at zero on-site interaction, the graphene noise ratio follows from the Planck occupation (about 60, dissipation neglected), and the limits on light sterile neutrinos and on the f(R) preference are given.
+- The main results of D2 (signatures, Ext groups), D5 (free fall) and D9 to D12 are added, D6 to D8 are stated with their hypotheses, and D7, D10, D11, D12, L1 and L3 have bibliography entries. The reference to D2 for lattice fermions is section 6.

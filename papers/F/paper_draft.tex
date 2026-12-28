@@ -96,7 +96,8 @@ Each subject has its own paper. Short labels are given for later reference.
 \begin{itemize}
 \item \textbf{Gravity.} ``Emergent gravity through black-hole thermodynamics''
   (D3)~\cite{Roehm2026D3} contains the ADW model and its consequences. Two letters treat single questions:
-  the bound of GW170817 on a second-sound graviton (L1), and the evaporation of holes near a critical mass (L3).
+  the bound of GW170817 on a second-sound graviton (L1)~\cite{Roehm2026L1}, and the evaporation of holes near
+  a critical mass (L3)~\cite{Roehm2026L3}.
 \item \textbf{Analog horizons.} ``Formally Verified Analog Hawking Radiation Across Three
   Platforms'' (D1)~\cite{Roehm2026D1}, with letters on polariton
   microcavities (E1)~\cite{Roehm2026E1} and on a graphene nozzle (E2)~\cite{Roehm2026E2}.
@@ -106,11 +107,12 @@ Each subject has its own paper. Short labels are given for later reference.
   (D5)~\cite{Roehm2026D5}.
 \item \textbf{Topological order and quantum computation.} The Fibonacci braid representation and modular
   tensor categories (D4)~\cite{Roehm2026D4}, the threshold recursion of fault-tolerant
-  computation (D6)~\cite{RoehmD6FaultTolerant}, the convergence of belief propagation (D7), and gate
+  computation (D6)~\cite{RoehmD6FaultTolerant}, the convergence of belief propagation (D7)~\cite{RoehmD7BeliefPropagation}, and gate
   compilation (D8)~\cite{RoehmD8Compilation}.
 \item \textbf{Devices and materials.} Certification of quantum networks and
-  devices (D9)~\cite{RoehmD9Certification}, the molecular Coulomb Hamiltonian and open systems (D10),
-  topological band theory (D11), and detector readout (D12). They are not reviewed here.
+  devices (D9)~\cite{RoehmD9Certification}, the molecular Coulomb Hamiltonian (D10)~\cite{RoehmD10Coulomb},
+  topological band theory (D11)~\cite{RoehmD11BandTheory}, and detector readout (D12)~\cite{RoehmD12Readout}.
+  Their main results are stated in \S\ref{sec:devices}.
 \item \textbf{Methods.} The verification workflow (I1)~\cite{Roehm2026I1} and the modular data of
   $\mathrm{SU}(2)_k$ at every level (I2)~\cite{Roehm2026I2}.
 \end{itemize}
@@ -160,8 +162,8 @@ The following relations are stated in the companion papers and collected here.
   microscopic theory is known, the zero-point energy of the emergent fields is not the cosmological term (D5 \S 10). An
   estimate of this kind can therefore fail without excluding emergent gravity.
 \item \textbf{Horizon categories.} The entropy count of D3 and the results of D4 on topological entanglement use the same
-  formal record of a horizon category. D3 states a boundary condition for such a record and D4 determines
-  which examples satisfy it (\S\ref{sec:emergent-gravity}).
+  formal record of a horizon category. The library states a boundary condition for such a record, and D4 \S 9
+  shows which of several examples satisfy it (\S\ref{sec:emergent-gravity}).
 \end{itemize}
 
 These relations do not make the subjects aspects of one system. D1 assumes a fluid and derives nothing
@@ -353,7 +355,7 @@ $22$. Dispersion dominates for ${}^{87}$Rb.
 
 \paragraph{Polaritons.} The rate at which the existing microcavity loses photons is about $1.8\,\kappa$. The
 expansion in weak dissipation does not apply to it. A cavity lifetime of $100$~ps would give
-$\delta_{\mathrm{disp}}\approx-19\%$ and a loss ratio of about $14\%$, still above the $10\%$ criterion that D1 and E1 adopt.
+$\delta_{\mathrm{disp}}\approx-18.5\%$ and a loss ratio of about $14\%$, still above the $10\%$ criterion that D1 and E1 adopt.
 
 \paragraph{Graphene.} The gradient $\kappa=2\times10^{12}\,\mathrm{s}^{-1}$ is assumed and not measured. At this value
 $\delta_{\mathrm{disp}} \approx -2.8\%$ and $\delta_{\mathrm{diss}} \approx +6.5\%$, a net shift of
@@ -379,8 +381,12 @@ the existing cavity. No device with such a cavity and a horizon exists. E1 lists
 \subsection{Graphene: temperature and noise}
 
 For the bilayer-graphene nozzle~\cite{Geurs2025} the assumed gradient gives $T_H\approx2.4\,\mathrm{K}$. The authors of
-the experiment estimate about $0.5\,\mathrm{K}$. At $2.4\,\mathrm{K}$ the
-model gives a low-frequency current noise about $52$ times below the thermal background (E2). A temperature could be
+the experiment estimate about $0.5\,\mathrm{K}$. The model of
+E2 relates the current noise to the occupation of the outgoing mode. With the Planck occupation at $2.4\,\mathrm{K}$ and
+dissipation neglected, the low-frequency noise is about $60$ times below the thermal background of electrons at
+$150\,\mathrm{K}$. This is the ratio of the two temperatures. At higher frequency the signal is weaker still.
+With the relation between the Bogoliubov coefficients given above, the loss at the horizon and the temperature shift lower the signal by
+a further $10$ to $20\%$, depending on the scattering length. Quanta added by the warm environment are not included. A temperature could be
 extracted only with separate calibration of the transmission, the readout and that background.
 
 The hydrodynamic description takes support from experiment. Majumdar \emph{et al.}~\cite{Majumdar2025} measured
@@ -435,6 +441,8 @@ A combination of hypercharge and $B-L$ gives every fermion of the Standard Model
 under a $\mathbb{Z}_4$. Its anomaly takes values in
 $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$ and equals the number of Weyl
 fermions modulo $16$~\cite{GarciaEtxebarria2019}. We take this bordism group from the literature.
+D2 \S 2 checks the algebraic input to one derivation of it, which consists of $\mathrm{Ext}$ groups over the subalgebra $A(1)$ of
+the Steenrod algebra (\texttt{A1.SpinZ4.finrank\_stem\_five}). The step from these groups to bordism is not formalised.
 With a right-handed neutrino a generation has sixteen Weyl fermions, so the anomaly vanishes for
 every number of generations and says nothing about that number. Without it a generation contributes
 $-1$, and the anomaly vanishes only when $16 \mid N_{\mathrm{gen}}$
@@ -445,10 +453,17 @@ D2 also treats the toric code, which is the Drinfeld centre
 $\mathcal{Z}(\mathrm{Vec}_{\mathbb{Z}_2})$. It is an order in 2+1 dimensions and does not
 supply the $\mathbb{Z}_{16}$ classification.
 
+\subsection{Signatures of even unimodular forms}
+
+The main mathematical result of D2 does not use the physical assumptions above. It is a Lean proof that $8$ divides the signature
+of every even unimodular integer form (\texttt{eight\_dvd\_latticeSig}; D2 \S 5). The theorem itself is classical. For a closed smooth spin
+manifold of dimension four, Rokhlin's theorem gives divisibility by $16$. The Arf invariant of the form modulo two cannot supply the
+missing factor of two. It vanishes for the $E_8$ form, whose signature is
+$8$ (\texttt{RokhlinArfNoGo.lattice\_arf\_bridge\_refuted}).
 
 \subsection{Chiral fermions on a lattice}
 
-D2 \S 5 treats three separate results.
+D2 \S 6 treats three separate results.
 
 \paragraph{The conditions of Golterman and Shamir.} The theorem of Nielsen and Ninomiya makes the massless
 spectrum of a lattice theory vector-like, if its assumptions hold. Golterman and Shamir discuss when it
@@ -621,7 +636,9 @@ coupled scalars give $\zeta=1/45$ and fermions $\zeta=7/180$ at
 $\alpha_{\mathrm{ADW}}=1$ with the graviton loop left out, so both satisfy the
 bound. These values assume massless fields. Below $M_c$ the first-order result does not fix the sign of the
 temperature change: two explicit laws share it and disagree there
-(\texttt{EvaporationTurnoverNoGo.first\_order\_data\_underdetermine\_sign}).
+(\texttt{EvaporationTurnoverNoGo.first\_order\_data\_underdetermine\_sign}). D3 \S 6 gives the next term in the cutoff
+expansion for one class of regulators, if the gravitational action is wholly induced. The sign of that term depends on the field content. At $M_c$ the
+horizon radius is only two cutoff lengths, so the expansion is at the edge of its range.
 
 The analogue systems do not decide the question. The emission temperature of the
 sonic hole of Balbinot \textit{et al.}~\cite{Balbinot2005} decreases as the hole
@@ -779,7 +796,7 @@ fixed by definition. Its invariance under the Kirby moves is not proved.
 $U_q(\mathfrak{sl}_2)$ and $U_q(\mathfrak{sl}_3)$ are Hopf algebras in the library. Both are cases of one
 construction that proves the Hopf axioms for every symmetric Cartan-type matrix with diagonal entries $2$, at any rank (D4 \S 5).
 
-A two-site Fermi--Hubbard model has a dark state in its singlet sector, with zero energy for all values of the
+Without on-site interaction, a two-site Fermi--Hubbard model has a dark state in its singlet sector. Its energy is zero for all values of the
 hopping $t$ and detuning $\Delta$ (\texttt{FermiHubbardDimer.dark\_state\_in\_kernel}). When its angle advances by $\pi$ the state changes sign, and its dynamical phase
 vanishes along the path. An adiabatic theorem, which would turn this into a gate, is not proved (D4 \S 4).
 
@@ -803,14 +820,36 @@ Three further papers treat quantum computation without reference to anyons or gr
 
 \begin{itemize}
 \item D6~\cite{RoehmD6FaultTolerant} examines the threshold argument of Aliferis, Gottesman and Preskill
-  for the concatenated Steane code. If any $r$ locations fail together with probability at most $\varepsilon^r$, and
-  distinct rectangles fail through disjoint routes, the same kind of bound holds one level up. A weaker pairwise condition at the physical level does not suffice. At the published
-  counts the recursion closes below $1/36\,511$. That the extended
-  gadgets simulate the ideal gates is a hypothesis.
-\item D7 characterises when belief propagation converges on a graph. It does so on every finite forest. On every
-  graph with a cycle there are factors for which it fails.
+  for the concatenated Steane code. Suppose that any $r$ given locations fail together with probability at most $\varepsilon^r$. Suppose also
+  that a rectangle fails only through listed pairs or triples of faults, and that the lists of distinct rectangles are disjoint. Then the same
+  kind of bound holds one level up. A weaker pairwise condition at the physical level does not suffice. The published recursion, with the
+  published counts, closes below $1/36\,511$. That a circuit obeys this recursion is a hypothesis, and so is the statement that the extended
+  gadgets simulate the ideal gates.
+\item D7~\cite{RoehmD7BeliefPropagation} determines the finite graphs on which belief propagation with parallel updates always converges. For
+  nonnegative binary factors that depend only on their own variables, these are the forests. For strictly positive factors of the
+  same kind they are the graphs with at most one cycle in each connected component. On any other graph some factors and initial messages give beliefs that never settle.
 \item D8~\cite{RoehmD8Compilation} proves a quantitative Solovay--Kitaev theorem in $\mathrm{SU}(d)$ for any dense gate set with
-  compatible word length.
+  compatible word length. For the gates Clifford$+T$ the constants are explicit. Every element of $\mathrm{SU}(2)$ is within $1/1000$, in the
+  spectral norm, of a word of at most $284$ letters.
+\end{itemize}
+
+\subsection{Devices and materials}
+\label{sec:devices}
+
+Four papers treat devices and materials. They do not use the other subjects of this review.
+
+\begin{itemize}
+\item D9~\cite{RoehmD9Certification} relates the average fidelity of a quantum channel, which randomized benchmarking estimates, to its worst-case
+  error. The average fidelity gives a lower bound on the worst-case error, so a benchmark can refute an error budget. No upper bound
+  proportional to the average infidelity holds, because for a coherent rotation the worst-case error scales as the square root of the
+  infidelity. The lower bound is proved in Lean. The scaling argument is given on paper.
+\item D10~\cite{RoehmD10Coulomb} proves that the Coulomb Hamiltonian of $N$ electrons with fixed nuclei is essentially self-adjoint. This holds also
+  on antisymmetric states with spin, where the energy has an explicit lower bound. The theorems on density-functional theory in D10 concern abstract
+  structures, for which no example is constructed.
+\item D11~\cite{RoehmD11BandTheory} treats the Haldane model at fixed hopping and three staggered masses. The integral of the Berry curvature is
+  proved equal to the integer computed on a stated finite grid. At one of these masses a coarser grid gives the wrong integer, although the band is gapped.
+\item D12~\cite{RoehmD12Readout} proves lower bounds on the error of bolometric readout. They come from the energy resolution of the detector and from the decay
+  of the qubit. It also proves a criterion for the stability of the detector's operating point.
 \end{itemize}
 
 \subsection{Axioms and compiled evaluation}
@@ -837,11 +876,13 @@ Without right-handed neutrinos, three generations have $\mathbb{Z}_{16}$ index $
 $\mathbb{Z}_4$ symmetry is exact, a hidden sector must supply index $+3$. Three sterile neutrinos do so. Topological
 order alone cannot, because its index is even. A set of eight fermions proposed for a different symmetry has index $8$ and
 does not either. If the $\mathbb{Z}_4$ is part of a gauged $U(1)$, three sterile neutrinos are the only solution with odd
-charges and fewer than five fermions (D5 \S 2). No mass, abundance or signal has been computed.
+charges and fewer than five fermions (D5 \S 2). If they are light and share the temperature of the neutrinos, they add
+$\Delta N_{\mathrm{eff}}=3$ to the radiation density. The data leave room for about $0.28$. Light sterile neutrinos must therefore have
+decoupled early or never reached equilibrium (D5 \S 3). No mass, abundance or signal has been computed.
 
 D5 collects five candidates: these three hidden sectors, a superfluid of fractons, and loops of torsion. The torsion loops
 fail as cold dark matter, because an exactly traceless fluid has $w=1/3$. No calculation decides the fracton case. D5 also estimates the lensing signal of superfluid dark matter in
-cluster mergers. It depends on the unknown size of the compressed region.
+cluster mergers. The estimate assumes that a front forms when the clusters meet, which has not been shown. It also depends on the unknown size of the compressed region.
 
 \subsection{Mechanisms for the vacuum energy}
 
@@ -887,7 +928,9 @@ uncertainties of the mass profiles are included~\cite{HalenkaMiller2020}.
 \subsection{$f(R)$ gravity}
 
 Several $f(R)$ forms fit distances that include DESI~DR2 better than $\Lambda$CDM, by up to
-$27$ in the Akaike criterion with one combination of data and by $4.1$ to $5.2$ with another.
+$27$ in the Akaike criterion with one combination of data and by $4.1$ to $5.2$ with another. The preference depends on the data and on
+the statistic. With the second combination, DESI~DR2 and Pantheon+, the Bayesian criterion ($\Delta$BIC between $+0.3$ and $+1.4$) does not favour these forms, and
+the evidence is inconclusive (D5 \S 9).
 The fitted parameters imply $1-f'(R)>0.007$ today for all the fits collected in
 D5 that improve on $\Lambda$CDM. A body of Newtonian potential $\Phi$ can suppress the extra scalar force only if
 $1-f'(R)$ is below $2\Phi/3$, and $\Phi$ is at most about $10^{-4}$ for clusters
@@ -899,13 +942,25 @@ which a joint fit to distances and to the growth of structure would test.
 
 In superfluid ${}^3\mathrm{He}$-A the cosmological constant is the difference in energy
 between two vacuum states and is as large as the cutoff allows, but the term that it
-produces vanishes in equilibrium. In a
+produces vanishes in equilibrium. The effective gravity of this fluid does not obey the Einstein equations, so the result is an analogy. In a
 dilute condensate the cosmological term comes from the atoms outside the condensate, and is
 small compared with the ground-state energy at a fixed ratio of the couplings
 (\texttt{EmergentVacuumEnergy.lean}). In neither fluid does the zero-point energy
 of the emergent fields give the cosmological term. The heat-kernel estimate of
 \S\ref{sec:emergent-gravity} is of that kind. Its failure by about $10^{122}$ shows
 that the term has to be derived together with the gravitational equations.
+
+\subsection{Free fall in vestigial gravity}
+
+In vestigial gravity fermions and bosons can couple to different parts of the metric, so bodies of different composition can fall
+differently (D5 \S 5). Let the potential of the fermions be $1-\delta$ times that of the bosons. Let $s_i$ be the relative change of the
+rest energy of body $i$ per unit potential of the fermions. The E\"otv\"os ratio of two bodies is then
+\begin{equation}
+  \eta=\frac{2\delta\,(s_2-s_1)}{2-\delta\,(s_1+s_2)}
+\end{equation}
+(\texttt{VestigialFreeFall.eotvos\_acceleration}). For $\delta\ge0$ the satellite test limits $\delta$ to about $10^{-11}$, if
+$s_1$ and $s_2$ differ by $10^{-3}$. That difference is illustrative, since it has not been calculated for the materials used. We know of no
+calculation of $\delta$ in the model. The formula does not apply in the vestigial phase itself, where the mean tetrad vanishes and fermions have no metric.
 
 
 %% =====================================================================
@@ -977,6 +1032,10 @@ gives the truncated Clebsch--Gordan rule, and that $(ST)^3=e^{2\pi i c/8}S^2$ wi
 rests on a Lean proof of the quadratic Gauss sum. The theorems concern matrices. They verify necessary conditions for a
 modular category and do not construct one.
 
+For the Ising and Fibonacci categories I2 also checks the pentagon and hexagon equations on explicit $F$- and $R$-symbols. The two pentagon
+equations and the Ising hexagon equations are checked by compiled evaluation, and the Fibonacci hexagon equations by the kernel. The tables used for the pentagon and
+for the hexagon are not proved equal. No theorem identifies them with the matrices of the braid representation in \S\ref{sec:topological-qc}.
+
 %% =====================================================================
 %% §10 — What the evidence supports
 %% =====================================================================
@@ -1013,6 +1072,8 @@ These results are consistent with present data, but the data do not test them. T
   be so close to one (D3 \S 4, L1).
 \item \textbf{Hidden sectors.} Without right-handed neutrinos, an exact $\mathbb{Z}_4$ symmetry requires a hidden sector of
   index $3$ modulo $16$ (D5 \S 2).
+\item \textbf{Unequal fall of fermions and bosons.} Satellite tests limit the difference between the two potentials, for an assumed
+  difference in composition (D5 \S 5).
 \end{itemize}
 
 \subsection{In conflict with observation}
@@ -1053,8 +1114,8 @@ These predictions concern ordinary fluids and do not test the ADW model.
 \item \textbf{Stimulated gain of polaritons.} For unit transmission and a cavity lifetime above about $143$~ps, which the existing
   device does not reach, $G\ge0.5$ for $\omega/\kappa_{\mathrm{eff}}\le0.175$. One hundred probe photons per mode give
   $5\sigma$ if probe shot noise is the only noise (E1).
-\item \textbf{Graphene nozzle.} An assumed gradient gives $T_H\approx2.4\,\mathrm{K}$ and an excess noise about $52$ times
-  below the thermal background. The sign of the net temperature shift is not predicted (E2).
+\item \textbf{Graphene nozzle.} An assumed gradient gives $T_H\approx2.4\,\mathrm{K}$. The excess noise at low frequency is then about $60$ times
+  below the thermal background, with dissipation neglected. The sign of the net temperature shift is not predicted (E2).
 \end{itemize}
 
 \subsection{Open}
@@ -1066,7 +1127,8 @@ These predictions concern ordinary fluids and do not test the ADW model.
 \item The logarithm of the horizon entropy. The state count and Sen's loop calculation in pure
   gravity~\cite{Sen2013Schwarzschild} give opposite signs (D3 \S 5). Which category describes the horizon, and how its
   level would grow with the area, is not known.
-\item The temperature of a hole below the critical mass, which needs terms beyond first order (D3 \S 6).
+\item The temperature of a hole below the critical mass. The first-order law does not fix it. The next cutoff term is known for one class of regulators,
+  and the expansion is at the edge of its range there (D3 \S 6).
 \item A lattice test of the vestigial metric phase with observables that are
   invariant under the local symmetry. The averaged tetrad is not one of them. The
   invariant metric components show no sign of order at $L=4$ with zero bare mass or at
@@ -1074,7 +1136,7 @@ These predictions concern ordinary fluids and do not test the ADW model.
 \item Higgs-mass back-reaction calculation
   closing the BHL bilocal mechanism. D3 does not treat it.
 \item PMNS structure on the Majorana rung. D3 does not treat it.
-\item The identification of the Fibonacci matrices with the $F$- and $R$-symbols of the category, and
+\item The identification of the matrices of the Fibonacci braid representation with the $F$- and $R$-symbols of the category, and
   the invariance of the Witten--Reshetikhin--Turaev partition function under the Kirby moves (D4 \S 10).
 \item An adiabatic theorem for the dark state of the Fermi--Hubbard dimer (D4 \S 4).
 \item The transmission factor of a polariton horizon and the electrical response of the graphene nozzle (E1, E2).
@@ -1184,6 +1246,12 @@ J.~G.~Roehm,
 in Lean 4,''
 in preparation (2026).
 
+\bibitem{RoehmD7BeliefPropagation}
+J.~G.~Roehm,
+``When belief propagation must settle: a machine-checked characterization, and why 4-cycle density
+does not screen for it,''
+in preparation (2026).
+
 \bibitem{RoehmD8Compilation}
 J.~G.~Roehm,
 ``Kernel-Verified Universal Quantum Gate Compilation: Alphabet-Agnostic Solovay--Kitaev across
@@ -1193,6 +1261,23 @@ in preparation (2026).
 \bibitem{RoehmD9Certification}
 J.~G.~Roehm,
 ``Kernel-Verified Quantum-Network and Device-Characterization Certification Substrate,''
+in preparation (2026).
+
+\bibitem{RoehmD10Coulomb}
+J.~G.~Roehm,
+``Kernel Purity Is Not Aboutness: Unconditional Self-Adjointness of the Molecular Coulomb Hamiltonian,
+and Three Formal Layers Measured by Inhabitance,''
+in preparation (2026).
+
+\bibitem{RoehmD11BandTheory}
+J.~G.~Roehm,
+``Kernel-Verified Topological Band Theory and Metamaterial Substrate,''
+in preparation (2026).
+
+\bibitem{RoehmD12Readout}
+J.~G.~Roehm,
+``Kernel-Verified Detector and Readout Metrology: From Photon Statistics to Composite Fidelity
+Ceilings,''
 in preparation (2026).
 
 \bibitem{Roehm2026E1}
@@ -1205,10 +1290,22 @@ J.~G.~Roehm,
 ``Analog Hawking Radiation in a Bilayer-Graphene de~Laval Nozzle,''
 in preparation (2026).
 
+\bibitem{Roehm2026L1}
+J.~G.~Roehm,
+``GW170817 confines the vestigial-second-sound graviton identification to one part in $10^{15}$
+of its natural range,''
+in preparation (2026).
+
 \bibitem{Roehm2026Modular}
 J.~G.~Roehm,
 ``A Framing-Anomaly Condition on the Number of Standard-Model Generations: Machine-Checked
 Arithmetic for Wang's Proposal,''
+in preparation (2026).
+
+\bibitem{Roehm2026L3}
+J.~G.~Roehm,
+``Two evaporation regimes for emergent-gravity black holes: a machine-checked partition at the
+induced-gravity cutoff,''
 in preparation (2026).
 
 \bibitem{Roehm2026I1}
