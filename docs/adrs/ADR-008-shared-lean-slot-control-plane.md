@@ -211,8 +211,10 @@ Any invariant failure -> QUARANTINED
   continues to own leases, epochs, lifecycle and integration. A separate cooperative
   admission using the existing atomic directory-lock primitive at
   `/var/tmp/skeft-lean-heavy-<uid>.lock` excludes concurrent participating heavy
-  commands even in independent clones. The path does not depend on a checkout,
-  inventory, HOME or TMPDIR; it is not a multi-user scheduler. Build and prepare/cache
+  commands even in independent standalone checkouts. The path does not depend on a checkout,
+  inventory, HOME or TMPDIR; it is not a multi-user scheduler and does not authorize a
+  non-selected managed checkout to build. Only the selected managed primary may run
+  its authoritative builds and merge gates. Build and prepare/cache
   replacement acquire it before heavy work; absorption acquires it and the existing
   authoritative-build lock before publishing INTEGRATING or changing HEAD, and calls
   the already-guarded build body. A paired freshness refresh retains one admission

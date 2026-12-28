@@ -80,9 +80,10 @@ def test_inspection_and_shutdown_work_everywhere(managed, args):
     invoke(ordinary, args, allowed=True)
 
 
-def test_gate_clone_may_build_on_the_selected_version_only(managed):
-    ordinary, _, _ = managed
-    invoke(ordinary, ("build",), allowed=True)
+def test_only_selected_primary_may_build_even_with_matching_version(managed):
+    ordinary, selected, _ = managed
+    invoke(selected, ("build",), allowed=True)
+    assert "refusing build" in invoke(ordinary, ("build",), allowed=False)
     (ordinary / "lean/lean-toolchain").write_text(OLD)
     assert OLD in invoke(ordinary, ("build",), allowed=False)
 
@@ -91,6 +92,7 @@ def test_selected_primary_on_the_wrong_version_is_refused(managed):
     _, selected, _ = managed
     (selected / "lean/lean-toolchain").write_text(OLD)
     invoke(selected, ("supervisor", "start"), allowed=False)
+    assert OLD in invoke(selected, ("build",), allowed=False)
 
 
 @pytest.mark.parametrize("text", [None, "{", "{}", "null", json.dumps({"coordinator": "..", "toolchain": PIN}),
@@ -122,12 +124,14 @@ def test_own_inventory_and_state_are_accepted(managed):
     env = {"LEAN_SLOT_CONFIG": own, "LEAN_SLOT_STATE_DIR": str(selected.parent / ".lean-slots")}
     # The supervisor starts every front door in exactly this form.
     invoke(selected, ("--inventory", own, "_proxy", *SLOT), allowed=True, env=env)
+    invoke(selected, ("--inventory", own, "build"), allowed=True, env=env)
 
 
 def test_another_clone_beside_the_primary_is_refused(managed):
     _, selected, _ = managed
     copy = checkout(selected.parent, "SK_EFT_Hawking-copy")
     invoke(copy, ("supervisor", "start"), allowed=False)
+    assert "refusing build" in invoke(copy, ("build",), allowed=False)
 
 
 def test_dangling_registry_link_does_not_disable_the_guard(tmp_path):
@@ -138,4 +142,8 @@ def test_dangling_registry_link_does_not_disable_the_guard(tmp_path):
 
 @pytest.mark.parametrize("args", [*MUTATIONS, ("build",)])
 def test_standalone_checkout_is_unaffected(tmp_path, args):
-    invoke(checkout(tmp_path / "alone"), args, allowed=True)
+    repo = checkout(tmp_path / "alone")
+    invoke(repo, args, allowed=True)
+    if args == ("build",):
+        for inspection in INSPECTIONS:
+            invoke(repo, inspection, allowed=True)

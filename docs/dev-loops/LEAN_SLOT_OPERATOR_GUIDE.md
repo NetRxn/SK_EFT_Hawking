@@ -143,11 +143,13 @@ checkout named by `.lean-coordinators/public-primary.json`:
 
 From any other checkout, or from the primary when its `lean-toolchain` differs from that file,
 `slotctl` refuses every command that changes slots, supervisors, sessions, client configuration
-or dispatches a worker. An inventory or state directory that belongs to another checkout is
-refused too. `build` runs from any checkout on the selected version, so merge-gate clones keep
-working. `status`, `doctor`, `dispatch-check`, `supervisor status` and `supervisor stop` work
-everywhere. If the file is missing or invalid, changes are refused in every checkout of that
-workspace.
+or dispatches a worker, including authoritative `build`. An inventory or state directory that
+belongs to another checkout is refused too. Matching the toolchain does not authorize a sibling
+checkout to build or run a merge gate there. `status`, `doctor`, `dispatch-check`, `supervisor status`
+and `supervisor stop` work everywhere. If the file is missing or invalid, changes are refused in
+every checkout of that workspace. An independently prepared standalone environment without a
+managed-workspace registry retains its ordinary ADR-008 workflow; it is not a second primary of
+the managed workspace.
 
 For a toolchain change, wait until every slot is released, set the new version in the file, gate
 the candidate, then move the primary to it. The primary accepts no changes in between.
@@ -433,8 +435,9 @@ against arbitrary scripts. Do not wrap
 `verify_scope` or pytest command: guarded child operations would reacquire
 and fail. Unwrapped raw Lake/assembly, direct extractor Lean invocations, old
 checkouts and pre-commit hooks are **not** intercepted. This admission is not a
-worker lease, and it does not grant workers permission to start builds. It does
-not replace project locks, verification, or the existing managed-host idle check.
+worker lease, and it does not grant workers or non-selected managed checkouts permission to start
+builds. It does not replace project locks, primary selection, verification, or the existing
+managed-host idle check.
 
 The configured public build (`lake build SKEFTHawking.ExtractDeps`), cache copy
 (`cp -c -R`), and actual extraction (`lake env lean --run SKEFTHawking/ExtractDeps.lean`)

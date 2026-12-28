@@ -199,7 +199,8 @@ def _require_build_checkout() -> None:
     primary = Path(os.fsdecode(_git("rev-parse", "--path-format=absolute", "--git-common-dir")).strip()).parent
     if REPO != primary or Inventory.load().repo_root != REPO:
         raise ValueError("Authoritative Lean builds require the configured primary checkout "
-                         "at the candidate commit. Use its orchestrator or a prepared standalone clone.")
+                         "at the candidate commit. Use the selected managed primary or "
+                         "an independently prepared standalone environment.")
     if _git("status", "--porcelain=v1", "-z", "--untracked-files=all"):
         raise ValueError("Commit the candidate before its authoritative build.")
 
