@@ -105,3 +105,4 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - The open item on longer lattice runs now asks for observables that are invariant under the local symmetry.
 - The linearised equations are stated to assume a cancelled vacuum energy, which is also a second relation for the coefficient. In the mass-gap model only the ratio of the coupling to its critical value is open.
 - The first Bianchi citation now names the theorem whose hypotheses can hold (issue 640), and the Riccati statement is described by what it proves.
+- The torsion amplitude is stated for an Einstein–Cartan action. The fermion loop alone gives one ninth of it.
