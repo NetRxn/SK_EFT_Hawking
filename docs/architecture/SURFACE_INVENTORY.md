@@ -216,9 +216,9 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.KERNEL_NOGO_REGISTRY` | 66 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
-| `provenance.PARAMETER_PROVENANCE` | 211 |
+| `provenance.PARAMETER_PROVENANCE` | 212 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 747 |
+| `citations.CITATION_REGISTRY` | 746 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
