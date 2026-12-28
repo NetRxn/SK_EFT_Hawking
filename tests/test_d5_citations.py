@@ -18,6 +18,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 SK_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SK_ROOT / "scripts"))
 sys.path.insert(0, str(SK_ROOT))
@@ -352,14 +354,22 @@ class TestBibitemTitlePrimarySource:
     condensate"*: a single dropped word."""
 
     TITLE = "Entanglement harvesting in relativistic Bose-Einstein condensate"
+    #: The right paper, on a page where a layout separates the parts of the title.
+    SCATTERED = ("Entanglement\nVol. 7 page 1 received 2014\nharvesting\n"
+                 "A. Author, B. Author\nIn a relativistic gas, and in every\n"
+                 "condensate of the Bose kind studied by Einstein,")
 
-    def _run(self, tmp_path, monkeypatch, *, title, page1, strict=False, ceiling=0):
+    def _run(self, tmp_path, monkeypatch, *, title, page1, strict=False, ceiling=0,
+             floor=0, unreadable=(), **fields):
         """`ceiling` defaults to 0 — a fixture asserts the behaviour of a NEW drifted
         title, and the live `BIBITEM_TITLE_DRIFT_CEILING` freezes 7 inherited ones
         (audit QI-33). Leaving it at the live value would have made every case here
         pass on the slack rather than on the logic."""
         from src.core import constants as _const
         monkeypatch.setattr(_const, "BIBITEM_TITLE_DRIFT_CEILING", ceiling)
+        monkeypatch.setattr(_const, "TITLE_COVERAGE_FLOOR", floor)
+        monkeypatch.setattr(_const, "TITLE_UNREADABLE_IN_CACHE",
+                            {k: "test" for k in unreadable})
         ws = tmp_path / "ws"
         rel = "Lit-Search/Phase-1/primary-sources/Ref2014.pdf"
         p = ws / rel
@@ -367,7 +377,7 @@ class TestBibitemTitlePrimarySource:
         p.write_bytes(b"%PDF-1.4")
         monkeypatch.setattr(_ws, "find_workspace", lambda: ws)
         monkeypatch.setattr(_cit, "CITATION_REGISTRY", {
-            "Ref2014": {"title": title, "primary_source_path": rel}})
+            "Ref2014": {"title": title, "primary_source_path": rel, **fields}})
         monkeypatch.setattr(_cfg, "STRICT_MODE", strict)
         import pdfminer.high_level as hl
         monkeypatch.setattr(hl, "extract_text", lambda *a, **k: page1)
@@ -382,11 +392,8 @@ class TestBibitemTitlePrimarySource:
                        for d in r.details)
 
     def test_a_drifted_title_warns_by_default(self, tmp_path, monkeypatch):
-        """FIRES ON THE SEEDED DEFECT (as a warning) — the exact BLOCKER pattern:
-        the registry says 'in A relativistic', the paper says 'in relativistic'."""
-        r = self._run(tmp_path, monkeypatch,
-                      title="Entanglement harvesting in a relativistic BEC with extra words here",
-                      page1="Some header\nCompletely different published title\nAuthors")
+        """A page that has the title's words but not the title as one phrase."""
+        r = self._run(tmp_path, monkeypatch, title=self.TITLE, page1=self.SCATTERED)
         assert r.passed is True
         assert any(d.warning for d in r.details)
 
@@ -402,9 +409,7 @@ class TestBibitemTitlePrimarySource:
         corpus carries **58 NOT-FOUND against 7 DROP-WORD** — so the submission gate
         would have gone red on 58 entries the check itself declines to call defects.
         A gate that fires on correct data is a gate that gets switched off."""
-        r = self._run(tmp_path, monkeypatch,
-                      title="Entanglement harvesting in a relativistic BEC with extra words here",
-                      page1="Some header\nCompletely different published title\nAuthors",
+        r = self._run(tmp_path, monkeypatch, title=self.TITLE, page1=self.SCATTERED,
                       strict=True)
         assert r.passed is True, (
             "--strict promoted a NOT-FOUND flag to a FAIL; NOT-FOUND is advisory in "
@@ -468,6 +473,93 @@ class TestBibitemTitlePrimarySource:
         assert d.passed is False and not d.warning, (
             "under --strict a DROP-WORD finding must RENDER as a failure, not with an "
             "advisory glyph — the verdict and the rendering are separate expressions")
+
+    # ── the cache belongs to another paper ───────────────────────────────────────
+    @staticmethod
+    def _failed(r, prefix):
+        return [d for d in r.details if d.name.startswith(prefix) and not d.passed]
+
+    def test_a_cache_of_another_paper_fails_in_both_modes(self, tmp_path, monkeypatch):
+        for strict in (False, True):
+            r = self._run(tmp_path / str(strict), monkeypatch, title=self.TITLE,
+                          page1="Distance-preserving subgraphs of Johnson graphs\nChepoi",
+                          strict=strict)
+            assert r.passed is False
+            assert self._failed(r, "wrong_source:Ref2014")
+
+    def test_a_declared_preprint_title_is_the_one_compared(self, tmp_path, monkeypatch):
+        page = "Harvesting vacuum correlations from cold atoms\nA. Author"
+        assert self._run(tmp_path / "a", monkeypatch, title=self.TITLE,
+                         page1=page).passed is False
+        assert self._run(tmp_path / "b", monkeypatch, title=self.TITLE, page1=page,
+                         preprint_title="Harvesting vacuum correlations from cold atoms"
+                         ).passed is True
+
+    def test_accents_ligatures_greek_and_tex_do_not_count_as_missing(self):
+        for title, text in (
+                ("Théorie des λ-transitions", "Theorie des lambda transitions"),
+                (r"Schr{\"o}dinger flows", "Schr¨odinger ﬂows"),
+                ("Zur Fermischen Theorie", "Zur Fer mischen Theo-\nrie")):
+            found, total = ck._title_coverage(title, text)
+            assert found == total, (title, found, total)
+
+    @pytest.mark.parametrize("authors,text,expected", [
+        ("Dür, W., Vidal, G.", "W. D¨ur, G. Vidal", True),
+        (r"G{\l}{\'o}dkowski, A.", "Aleksander Glódkowski,1,2", True),
+        ("Kos, F., Poland, D.", "Filip Kosa , David Polanda,b", True),
+        ("E.~Zaremba", "E. Zaremba, T. Nikuni", True),
+        ("Kos, F.", "the cosmic web and Kossakowski", False),
+        ("Lee, S.", "Liu, X. and others", False),
+        ("", "anything", None)])
+    def test_the_first_author_is_read_from_both_name_forms(self, authors, text, expected):
+        assert ck._first_author_found(authors, text) is expected
+
+    def test_a_wrong_first_author_fails(self, tmp_path, monkeypatch):
+        page = f"{self.TITLE}\nA. Belenchia, S. Liberati, A. Mohd"
+        assert self._run(tmp_path / "a", monkeypatch, title=self.TITLE, page1=page,
+                         authors="Belenchia, A., Liberati, S.").passed is True
+        r = self._run(tmp_path / "b", monkeypatch, title=self.TITLE, page1=page,
+                      authors="Steinhauer, J.")
+        assert r.passed is False and self._failed(r, "wrong_author:Ref2014")
+
+    def test_an_itemised_cache_that_became_readable_fails(self, tmp_path, monkeypatch):
+        r = self._run(tmp_path, monkeypatch, title=self.TITLE, page1=self.TITLE,
+                      unreadable=("Ref2014",))
+        assert r.passed is False and self._failed(r, "readable_again:Ref2014")
+
+    def test_a_shrunken_population_is_not_a_measurement(self, tmp_path, monkeypatch):
+        r = self._run(tmp_path, monkeypatch, title=self.TITLE, page1=self.TITLE, floor=2)
+        assert r.passed is False and r.measured is False
+
+    def test_every_flag_is_printed(self, tmp_path, monkeypatch):
+        """Twelve flags of one kind give twelve lines, not the first ten."""
+        self._run(tmp_path, monkeypatch, title=self.TITLE, page1=self.SCATTERED)
+        entry = _cit.CITATION_REGISTRY["Ref2014"]
+        monkeypatch.setattr(_cit, "CITATION_REGISTRY",
+                            {f"Ref{i}": dict(entry) for i in range(12)})
+        r = ck.check_bibitem_title_primary_source()
+        assert sum(d.name.startswith("not_found:") for d in r.details) == 12
+
+    def test_a_wrong_title_or_author_in_the_real_registry_fails(self):
+        """PRODUCTION SEED in `src/core/citations.py`, through the seed journal."""
+        import importlib
+        from seed_journal import seeded_mutation
+        reg = Path(_cit.__file__)
+        orig = seeded = reg.read_text(encoding="utf-8")
+        for old, new in (
+                ("'Ball, R. D., Thorne, R. S.'", "'Georgi, H.'"),
+                ("'Periodic table for topological insulators and superconductors'",
+                 "'Distance-preserving subgraphs of Johnson graphs'")):
+            assert orig.count(old) == 1, old
+            seeded = seeded.replace(old, new)
+        try:
+            with seeded_mutation(reg, seeded, reason="a wrong author and a wrong title"):
+                importlib.reload(_cit)
+                r = ck.check_bibitem_title_primary_source()
+        finally:
+            importlib.reload(_cit)
+        assert self._failed(r, "wrong_author:BallThorne1994")
+        assert self._failed(r, "wrong_source:Kitaev2009")
 
     def test_pdfminer_absent_skips_rather_than_fails(self, tmp_path, monkeypatch):
         """One of the five optional-toolchain PASS sites ADR-009 item 4 keeps

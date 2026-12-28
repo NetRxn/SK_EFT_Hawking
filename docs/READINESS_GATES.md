@@ -36,10 +36,10 @@ This document is the **source of truth** for the 11 readiness gates that every p
 
 | what | mechanism |
 |---|---|
-| registry title vs. the real paper | `validate.py --check bibitem_title_primary_source` — page-1 text of the cached PDF, catching word-level drift; entries with no cached PDF are outside its reach |
+| registry title vs. the real paper | `validate.py --check bibitem_title_primary_source` — page-1 text of the cached PDF, catching word-level drift. It also fails when the cached PDF or Crossref record is another paper (fewer than nine in ten title words) or does not name the first author. Entries with only an abstract or no title are outside its reach |
 | a cached primary source exists at all | `validate.py --check citation_primary_sources_present` |
 | parameter-source DOIs resolve to bibkeys | `validate.py --check provenance_doi_in_registry` (hard-fails under `--strict`, i.e. at the submission gate) |
-| author/venue/volume/page, and wrong-target arXiv IDs | **Stage 13 adversarial review** — a human-or-LLM read. No mechanical check covers these.
+| later authors, venue, volume, page, and wrong-target arXiv IDs without a cached PDF | **Stage 13 adversarial review** — a human-or-LLM read. No mechanical check covers these.
 
 **Escalation:** all CitationIntegrity findings are `blocked` at submission time. Pre-submission drafts may carry findings as `needs-recheck`, but submission requires a full pass.
 

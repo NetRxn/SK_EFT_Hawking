@@ -7746,6 +7746,7 @@ CITATION_REGISTRY = {
     'Torrieri2020': {
         'authors': 'G.~Torrieri',
         'title': 'The ideal hydrodynamic limit and non-Abelian gauge symmetries',
+        'preprint_title': 'Swimming and swirling colorful ghosts',
         'journal': 'Eur. Phys. J. A',
         'volume': 56,
         'page': '121',
@@ -10519,6 +10520,7 @@ CITATION_REGISTRY = {
     'DaiStojkovic2017': {
         'authors': 'Dai, D.-C., Stojkovic, D.',
         'title': "Comment on 'Covariant version of Verlinde's emergent gravity'",
+        'preprint_title': "A note on a covariant version of Verlinde's emergent gravity",
         'journal': 'Phys. Rev. D',
         'volume': 96,
         'page': '108501',

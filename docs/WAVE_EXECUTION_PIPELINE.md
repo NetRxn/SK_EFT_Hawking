@@ -894,6 +894,8 @@ codebase and must not be renumbered.**
     the exemption. An entry with no identifiers and no declared class is now `undeclared_class`:
     ratcheted against `CITATION_UNDECLARED_CLASS_CEILING`, not exempt. The declaration excuses
     only ABSENCE — a declared entry that does hold a cache is still verified against it.
+    The cache must be the paper of the entry: `bibitem_title_primary_source` compares title and
+    first author. Where the cached preprint has another title, record it as `preprint_title`.
 
 12. **Provenance DOIs resolve to the registry.** Every DOI in a `PARAMETER_PROVENANCE` source
     resolves to a `CITATION_REGISTRY` bibkey, and every bibkey in a `cited_bibkeys` field exists.

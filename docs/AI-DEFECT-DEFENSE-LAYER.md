@@ -40,7 +40,7 @@ Read this before treating any Tier below as a description of the system.
 | `axiom_closure_allowlist` | ✅ **shipped under this exact name.** Every declaration's transitive axiom closure is held to an allowlist |
 | `bundle_lean_refs_resolve` | ✅ covered by `prose_theorem_reference_coverage` — bundle-draft Lean references in any verbatim form — and `lean_docstring_refs_resolve` for the docstring direction |
 | `bundle_latex_compile_clean_citations` | ✅ covered by `paper_latex_compiles`, which compiles every bundle draft (its slow-gate default SKIP is gone) |
-| `bibitem_registry_character_match` | ◐ **partial.** `bibitem_title_primary_source` compares the registry title to page-1 text of the cached PDF. Authors, journal, volume and page are not compared by any check |
+| `bibitem_registry_character_match` | ◐ **partial.** `bibitem_title_primary_source` compares the registry title and first author to the cached PDF. Later authors are not compared by any check |
 | `threshold_arithmetic` | ◐ **partial, by artifact not by rule.** `paper_table`, `d1_hierarchy_table` and `f_hierarchy_claims` hold their targets to the canonical evaluator at displayed precision. There is no general mechanism that recomputes an arbitrary number quoted in arbitrary prose |
 | `citation_bibkey_form_matches_metadata` | ❌ not built. `theorem_name_embedded_citations` checks a different thing — declaration names embedding author+year |
 | `theorem_quoted_bound_matches_lean_literal` | ❌ not built, and named as a genuine absence in [`VALIDATION_ARCHITECTURE.md` §6](architecture/VALIDATION_ARCHITECTURE.md#6-what-this-subsystem-does-not-do): a cited theorem's *statement* is unverified |
