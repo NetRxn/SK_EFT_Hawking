@@ -2,11 +2,12 @@
 import numpy as np
 import pytest
 
-from src.core.formulas import dissipative_temperature_shift
+from src.core.formulas import dissipative_temperature_shift, moving_gas_temperature_shift
 from src.core.transonic_background import heidelberg_K39, solve_transonic_background, steinhauer_Rb87, trento_spin_sonic
 from src.wkb.dissipative_horizon import (
     condensate_expansion,
     condensate_profile,
+    local_friction_temperature,
     low_frequency_temperature,
     tanh_profile,
 )
@@ -139,3 +140,51 @@ def test_hot_gas_limit():
     gamma, gas = 1e-3, 3000.0
     result = low_frequency_temperature(condensate_profile(0.765), gamma, gas)
     assert result == pytest.approx(gas * np.sqrt(gamma / np.pi), rel=0.02)
+
+
+def uneven_step(left, right):
+    """``v + c`` between ``-left`` and ``right`` with slope 1 at 0, and its second and third derivative."""
+    a = 1 / left + 1 / right
+    w2 = 1 / left - 1 / right
+    w3 = a**2 - 6 / (left * right)
+    return (lambda x: np.expm1(np.clip(a * x, None, 600)) / (np.exp(np.clip(a * x, None, 600)) / right + 1 / left)), w2, w3
+
+
+@pytest.mark.parametrize("left, right", [(0.8, 0.4), (0.3, 0.7)])
+def test_uneven_step_has_the_stated_derivatives(left, right):
+    profile, w2, w3 = uneven_step(left, right)
+    y = np.linspace(-0.05, 0.05, 41)
+    fit = np.polynomial.Polynomial.fit(y, profile(y), 7).convert().coef
+    assert [fit[1], 2 * fit[2], 6 * fit[3]] == pytest.approx([1, w2, w3], rel=1e-3)
+
+
+@pytest.mark.parametrize("share", [0.0, 0.5, 1.0])
+@pytest.mark.parametrize("left, right", [(0.5, 0.5), (0.8, 0.4), (0.3, 0.7)])
+def test_shift_does_not_depend_on_the_form_of_the_friction(left, right, share):
+    """Local friction in both forms gives the constant of the factorized equation if the gas moves along."""
+    profile, w2, w3 = uneven_step(left, right)
+    g = 1e-5
+    value = (local_friction_temperature(profile, g, time_share=share) - 1) / g
+    assert value == pytest.approx(dissipative_temperature_shift(1, 1, 1, w2, w3), abs=5e-3)
+
+
+@pytest.mark.parametrize("velocity", [-1.2, -0.8, -0.5])
+@pytest.mark.parametrize("left, right", [(0.5, 0.5), (0.8, 0.4), (0.3, 0.7)])
+@pytest.mark.parametrize("t_gas, share", [(0.0, 0.0), (0.0, 0.7), (2.0, 0.0)])
+def test_gas_with_its_own_velocity(velocity, left, right, t_gas, share):
+    profile, w2, w3 = uneven_step(left, right)
+    g = 1e-5
+    value = (local_friction_temperature(profile, g, t_gas, gas_velocity=velocity, time_share=share) - 1) / g
+    expected = moving_gas_temperature_shift(1, 1, 1, velocity, w2, w3, t_gas, share)
+    assert value == pytest.approx(expected, abs=5e-3)
+
+
+def test_hot_gas_with_its_own_velocity():
+    value = local_friction_temperature(tanh_profile(0.5), 1e-3, 1e4, gas_velocity=-0.5)
+    assert value == pytest.approx(1e4 * np.sqrt(1e-3 / (0.5 * np.pi)), rel=0.02)
+
+
+@pytest.mark.parametrize("kwargs", [{"gas_velocity": 0.0}, {"gas_velocity": 0.3}, {"time_share": 1.5}, {"t_gas": -1.0}])
+def test_local_friction_rejects_bad_input(kwargs):
+    with pytest.raises(ValueError):
+        local_friction_temperature(tanh_profile(0.5), 1e-3, **kwargs)
