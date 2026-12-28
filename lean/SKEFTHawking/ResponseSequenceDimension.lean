@@ -1,5 +1,6 @@
 import Mathlib.Algebra.LinearRecurrence
 import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+import Mathlib.LinearAlgebra.Matrix.Gershgorin
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-! The dimension of a linear model from its response sequence. A model is a linear map `U`
@@ -15,7 +16,13 @@ A sequence that solves a linear recurrence of order `r` has Hankel matrices of r
 determinant is stable: when the entries of two `N × N` matrices are bounded by `C` and
 differ by at most `δ`, their determinants differ by at most `N! N C ^ (N - 1) δ`. Hence,
 when the measured responses are bounded by `M` and known up to `δ`, a measured determinant
-above `N! N (M + δ) ^ (N - 1) δ` in norm excludes dimensions below `N`. -/
+above `N! N (M + δ) ^ (N - 1) δ` in norm excludes dimensions below `N`.
+
+An approximate inverse allows a larger `δ`. Let `H` be the measured Hankel matrix. If some
+`N × N` matrix `W` satisfies `∑ j, ‖(W H - 1) i j‖ + N δ ∑ j, ‖W i j‖ < 1` in every row `i`,
+dimensions below `N` are excluded as well. With the exact inverse the condition reads
+`N δ ∑ j, ‖W i j‖ < 1`. For the sequence that is `1` at multiples of `N` and `0` elsewhere it
+is `N δ < 1`. -/
 
 noncomputable section
 open Matrix
@@ -266,6 +273,111 @@ theorem le_finrank_of_det_hankel_gt {V : Type*} [AddCommGroup V] [Module 𝕜 V]
   have hb := norm_det_hankel_sub_le hg h
   rw [h0, zero_sub, norm_neg] at hb
   exact absurd hdet (not_lt.mpr hb)
+
+/-- A matrix within `1` of the identity in every absolute row sum has a nonzero determinant. -/
+theorem det_ne_zero_of_sum_sub_one_lt {ι : Type*} [Fintype ι] [DecidableEq ι] {A : Matrix ι ι 𝕜}
+    (h : ∀ i, ∑ j, ‖(A - 1) i j‖ < 1) : A.det ≠ 0 := by
+  refine det_ne_zero_of_sum_row_lt_diag fun i => ?_
+  have hi := h i
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), Matrix.sub_apply, Matrix.one_apply_eq] at hi
+  have hd := norm_sub_norm_le (1 : 𝕜) (1 - A i i)
+  rw [norm_one, sub_sub_cancel, norm_sub_rev] at hd
+  have hs : ∑ j ∈ Finset.univ.erase i, ‖A i j‖ = ∑ j ∈ Finset.univ.erase i, ‖(A - 1) i j‖ :=
+    Finset.sum_congr rfl fun j hj => by
+      rw [Matrix.sub_apply, Matrix.one_apply_ne (Finset.ne_of_mem_erase hj).symm, sub_zero]
+  rw [hs]
+  linarith
+
+/-- Let the entries of `B` lie within `δ` of those of `A`. If some `W` satisfies
+`∑ j, ‖(W A - 1) i j‖ + N δ ∑ j, ‖W i j‖ < 1` in every row `i`, then `B` has a nonzero
+determinant. -/
+theorem det_ne_zero_of_approx_inverse {A B W : Matrix (Fin N) (Fin N) 𝕜} {δ : ℝ}
+    (h : ∀ i j, ‖B i j - A i j‖ ≤ δ)
+    (hW : ∀ i, ∑ j, ‖(W * A - 1) i j‖ + N * δ * ∑ j, ‖W i j‖ < 1) : B.det ≠ 0 := by
+  have hWB : (W * B).det ≠ 0 := by
+    refine det_ne_zero_of_sum_sub_one_lt fun i => lt_of_le_of_lt ?_ (hW i)
+    have he (j : Fin N) : ‖(W * B - 1) i j‖ ≤ ‖(W * A - 1) i j‖ + δ * ∑ k, ‖W i k‖ := by
+      have hsplit : W * B - 1 = (W * A - 1) + W * (B - A) := by rw [Matrix.mul_sub]; abel
+      rw [hsplit, Matrix.add_apply]
+      refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
+      rw [Matrix.mul_apply, Finset.mul_sum]
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+      rw [norm_mul, mul_comm, Matrix.sub_apply]
+      exact mul_le_mul_of_nonneg_right (h k j) (norm_nonneg _)
+    refine (Finset.sum_le_sum fun j _ => he j).trans_eq ?_
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, mul_assoc]
+  rw [Matrix.det_mul] at hWB
+  exact right_ne_zero_of_mul hWB
+
+/-- Dimension from responses known up to an error, by an approximate inverse. Let the measured
+responses `g` at `0, …, 2 N - 2` lie within `δ` of those of a model, and let `W` satisfy
+`∑ j, ‖(W H - 1) i j‖ + N δ ∑ j, ‖W i j‖ < 1` in every row, where `H` is the `N × N` Hankel
+matrix of `g`. Then the model has dimension at least `N`. The matrix `W` need not be the exact
+inverse. -/
+theorem le_finrank_of_approx_inverse {V : Type*} [AddCommGroup V] [Module 𝕜 V]
+    [FiniteDimensional 𝕜 V] (U : Module.End 𝕜 V) (x : V) (l : V →ₗ[𝕜] 𝕜) (g : ℕ → 𝕜) {δ : ℝ}
+    (h : ∀ m, m + 1 < 2 * N → ‖l ((U ^ m) x) - g m‖ ≤ δ) (W : Matrix (Fin N) (Fin N) 𝕜)
+    (hW : ∀ i, ∑ j, ‖(W * hankel g N N - 1) i j‖ + N * δ * ∑ j, ‖W i j‖ < 1) :
+    N ≤ Module.finrank 𝕜 V :=
+  le_finrank_of_det_hankel_ne_zero U x l (fun m => l ((U ^ m) x))
+    (det_ne_zero_of_approx_inverse (fun i j => h (i + j) (by omega)) hW) fun _ _ => rfl
+
+/-- The sequence that is `1` at multiples of `N` and `0` elsewhere. -/
+def comb (𝕜 : Type*) [Zero 𝕜] [One 𝕜] (N : ℕ) : ℕ → 𝕜 := fun m => if N ∣ m then 1 else 0
+
+/-- In each row of the Hankel matrix of `comb` exactly one entry is not zero. -/
+theorem exists_forall_dvd_add_iff (a : Fin N) :
+    ∃ k : Fin N, ∀ m : Fin N, N ∣ (a : ℕ) + m ↔ m = k := by
+  have hN : 0 < N := a.pos
+  refine ⟨⟨(N - a) % N, Nat.mod_lt _ hN⟩, fun m => ?_⟩
+  rw [Fin.ext_iff]
+  change _ ↔ (m : ℕ) = (N - a) % N
+  rcases Nat.eq_zero_or_pos (a : ℕ) with ha | ha
+  · rw [ha, Nat.zero_add, Nat.sub_zero, Nat.mod_self]
+    exact ⟨fun hd => Nat.eq_zero_of_dvd_of_lt hd m.isLt, fun hm => hm ▸ dvd_zero _⟩
+  · have hm := m.isLt
+    have ha' := a.isLt
+    rw [Nat.mod_eq_of_lt (by omega)]
+    constructor
+    · intro hd
+      have := Nat.eq_of_dvd_of_lt_two_mul (by omega) hd (by omega)
+      omega
+    · intro h
+      rw [h, Nat.add_sub_cancel' ha'.le]
+
+/-- The Hankel matrix of `comb` is its own inverse. -/
+theorem hankel_comb_mul_self : hankel (comb 𝕜 N) N N * hankel (comb 𝕜 N) N N = 1 := by
+  ext i j
+  rw [Matrix.mul_apply, Matrix.one_apply]
+  obtain ⟨k, hk⟩ := exists_forall_dvd_add_iff i
+  obtain ⟨k', hk'⟩ := exists_forall_dvd_add_iff k
+  have hij : N ∣ (k : ℕ) + j ↔ i = j := by
+    have hi := (hk' i).1 (by rw [Nat.add_comm]; exact (hk k).2 rfl)
+    rw [hk' j, ← hi, eq_comm]
+  rw [Finset.sum_eq_single k]
+  · simp [hankel_apply, comb, hk k, hij]
+  · intro m _ hm
+    simp [hankel_apply, comb, hk m, hm]
+  · simp
+
+/-- Every model whose responses at `0, …, 2 N - 2` lie within `δ < 1 / N` of `comb` has
+dimension at least `N`. The determinant condition of `le_finrank_of_det_hankel_gt` asks for
+`N! N (1 + δ) ^ (N - 1) δ < 1` here. -/
+theorem le_finrank_of_near_comb {V : Type*} [AddCommGroup V] [Module 𝕜 V]
+    [FiniteDimensional 𝕜 V] (U : Module.End 𝕜 V) (x : V) (l : V →ₗ[𝕜] 𝕜) {δ : ℝ}
+    (hδ : N * δ < 1) (h : ∀ m, m + 1 < 2 * N → ‖l ((U ^ m) x) - comb 𝕜 N m‖ ≤ δ) :
+    N ≤ Module.finrank 𝕜 V := by
+  refine le_finrank_of_approx_inverse U x l _ h (hankel (comb 𝕜 N) N N) fun i => ?_
+  have hrow : ∑ j, ‖hankel (comb 𝕜 N) N N i j‖ = 1 := by
+    obtain ⟨k, hk⟩ := exists_forall_dvd_add_iff i
+    rw [Finset.sum_eq_single k]
+    · simp [hankel_apply, comb, hk k]
+    · intro m _ hm
+      simp [hankel_apply, comb, hk m, hm]
+    · simp
+  rw [hankel_comb_mul_self, sub_self, hrow, mul_one]
+  simpa using hδ
 
 end Margin
 
