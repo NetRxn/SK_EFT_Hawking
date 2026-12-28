@@ -10,18 +10,26 @@ where Theta^a = (i/2)[psi_bar gamma^a D_mu psi - D_mu psi_bar gamma^a psi] dx^mu
 is bilinear in psi. The wedge product of four such 1-forms produces an
 8-fermion interaction.
 
-The HS decomposition introduces the auxiliary tetrad e^a_mu:
-    exp(-G int (8-fermion)) -> int De exp(-S_Yukawa[e,psi] - S_pot[e])
+The decomposition introduces the composite tetrad e^a_mu and its multiplier
+lam_a^mu, which becomes the coefficient of the fermion kinetic term:
+    exp(-G int det Theta) -> int De Dlam exp(-int [G det(e) - lam.e + lam.Theta])
 
-After decomposition, the fermion action becomes the Dirac action in
-curved spacetime:
-    S_fermion = int d^4x det(e) psi_bar gamma^a e_a^mu partial_mu psi
+Eliminating either field at the stationary point gives
+    lam_a^mu = G det(e) e_a^mu        (the Dirac action in the tetrad e)
+    contact term = -3 G det(e) = -3 (det(lam) / G)^(1/3)
 
-No published paper has performed this decomposition explicitly for the
-full 8-fermion interaction. We follow the closest approach (Maitiniyazi
-et al. 2024) and the NJL/BCS structural analogy.
+The contact term depends on det(e) only. It is not quadratic in the tetrad, and a
+shear that keeps the volume costs nothing in it. Wetterich, hep-th/0307145 (PRD 70,
+105004), Sec. "Partial bosonization" and Appendix B, performs the decomposition and
+finds a classical term proportional to det(e).
 
-Lean: ADWMechanism.lean (hs_reduces_to_dirac, tetrad_components)
+The potential C^2/(2G) used in the gap equation belongs to a different model, a
+four-fermion interaction -g sum (Theta^a_mu)^2. Its contact term for the kinetic
+coefficient h is Tr(h^T h)/(4g), and h = C 1 with G = g/2 gives C^2/(2G). That
+interaction contracts the coordinate index with a fixed metric.
+
+Lean: ADW/TetradContactTerm.lean (contactFn_kineticCoeff, contactFn_cubed,
+      quadraticForm_eq_trace, quadraticForm_eq_zero_of_volume)
 """
 
 from dataclasses import dataclass, field
@@ -161,17 +169,17 @@ class HSDecomposition:
     """Result of the Hubbard-Stratonovich decomposition.
 
     The 8-fermion interaction is decomposed into:
-    S = S_Yukawa[e, psi] + S_pot[e]
+    S = S_kin[e, psi] + S_pot[e]
 
-    where S_Yukawa = int d^4x det(e) psi_bar gamma^a e_a^mu D_mu psi
-    (the Dirac action in curved spacetime) and S_pot = int d^4x e^2 / (2G)
-    (the tree-level tetrad potential).
+    where S_kin = G int d^4x det(e) psi_bar gamma^a e_a^mu D_mu psi
+    (the Dirac action in the tetrad e) and S_pot = -3 G int d^4x det(e)
+    (the contact term).
 
     Attributes:
         original_action: The ADW action being decomposed
-        n_hs_steps: Number of HS transformations needed (2 for 8-fermion)
+        n_hs_steps: Number of auxiliary fields (2 for 8-fermion: composite and multiplier)
         yukawa_structure: Description of the fermion-tetrad coupling
-        tree_level_potential: Description of V_tree(e)
+        tree_level_potential: Description of the contact term V_tree(e)
         is_fermion_quadratic: Whether fermions appear quadratically after HS
     """
     original_action: ADWAction
@@ -186,7 +194,7 @@ def adw_cosmological_term(G: float) -> ADWAction:
 
     S = (G/24) epsilon_{abcd} int Theta^a ^ Theta^b ^ Theta^c ^ Theta^d
 
-    Lean: adw_action_structure
+    Lean: TetradContactTerm.contactFn
 
     Args:
         G: Coupling constant
@@ -200,14 +208,14 @@ def adw_cosmological_term(G: float) -> ADWAction:
 def hubbard_stratonovich_decompose(action: ADWAction) -> HSDecomposition:
     """Perform the Hubbard-Stratonovich decomposition.
 
-    The 8-fermion interaction requires two successive HS transformations:
-    Step 1: 8-fermion -> 4-fermion + auxiliary tetrad e^a_mu
-    Step 2: remaining 4-fermion terms (if any) -> additional auxiliaries
+    The 8-fermion interaction needs two auxiliary fields: the composite tetrad e
+    and the multiplier that sets it equal to the fermion bilinear. The multiplier
+    is the coefficient of the kinetic term.
 
-    After decomposition, the fermion action is quadratic — precisely
-    the Dirac action in curved spacetime.
+    After decomposition, the fermion action is quadratic: the Dirac action in the
+    tetrad e, times G. The contact term is -3 G det(e) at the stationary point.
 
-    Lean: hs_reduces_to_dirac
+    Lean: TetradContactTerm.contactFn_kineticCoeff, kineticCoeff_eq_inv
 
     Args:
         action: The ADW action to decompose.
@@ -221,12 +229,12 @@ def hubbard_stratonovich_decompose(action: ADWAction) -> HSDecomposition:
         original_action=action,
         n_hs_steps=n_steps,
         yukawa_structure=(
-            "S_Yukawa = int d^4x det(e) psi_bar gamma^a e_a^mu D_mu psi "
-            "(Dirac action in curved spacetime)"
+            "S_kin = G int d^4x det(e) psi_bar gamma^a e_a^mu D_mu psi "
+            "(Dirac action in the tetrad e)"
         ),
         tree_level_potential=(
-            f"V_tree(e) = Tr(e^T eta e) / (2G) = C^2 / (2 * {action.G:.4e}) "
-            "where C = |det(e)|^(1/4)"
+            f"V_tree(e) = -3 G det(e) = -3 (det(lam) / G)^(1/3), G = {action.G:.4e}, "
+            "where lam = G det(e) e^(-1) is the coefficient of the kinetic term"
         ),
         is_fermion_quadratic=True,
     )
@@ -244,9 +252,12 @@ def fermion_effective_action(tetrad: TetradField, N_f: int, Lambda: float,
     - Higher-curvature corrections ~ R^2 (from finite parts)
 
     For the gap equation analysis, we work with the flat-space effective
-    potential V_eff(C) where C parameterizes the tetrad magnitude.
+    potential V_eff(C) where C parameterizes the tetrad magnitude. The tree term
+    C^2/(2G) is that of the four-fermion model, and the loop treats C as a mass gap.
+    Both are fixed for e^T eta e = C^2 eta only. They do not say what a shear of the
+    tetrad costs, so other tetrads are refused.
 
-    Lean: fermion_determinant_structure
+    Lean: ADWEffectivePotential.effectivePotential_eq_integral
 
     Args:
         tetrad: The background tetrad field.
@@ -256,8 +267,17 @@ def fermion_effective_action(tetrad: TetradField, N_f: int, Lambda: float,
 
     Returns:
         Dictionary with V_tree, V_1loop, V_eff, and their derivatives.
+
+    Raises:
+        ValueError: If the metric of the tetrad is not a multiple of eta.
     """
     C = tetrad.magnitude
+    if not np.allclose(tetrad.metric, C**2 * tetrad.eta, rtol=0.0,
+                       atol=1e-9 * max(1.0, np.abs(tetrad.metric).max())):
+        raise ValueError(
+            "V_eff(C) is defined for an isotropic tetrad, e^T eta e = C^2 eta. "
+            "The contact term of other shapes depends on the interaction."
+        )
 
     # Tree-level potential: V_tree = C^2 / (2G)
     V_tree = C**2 / (2.0 * G) if G > 0 else 0.0
