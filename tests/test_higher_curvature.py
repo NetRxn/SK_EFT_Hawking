@@ -233,21 +233,19 @@ class TestGBMinusWeylIdentity:
 
 class TestObservationalBounds:
 
-    def test_pulsar_is_tightest(self):
-        # Hulse-Taylor pulsar ≪ LIGO, Cassini, SRG
+    def test_theorem_value_is_smallest(self):
+        # The value adopted in the Lean theorem is below the sourced 10⁶¹.
         assert HC_OBS_BOUNDS['pulsar_C_sq'] < HC_OBS_BOUNDS['LIGO_C_sq']
         assert HC_OBS_BOUNDS['pulsar_C_sq'] < HC_OBS_BOUNDS['cassini_C_sq']
         assert HC_OBS_BOUNDS['pulsar_C_sq'] < HC_OBS_BOUNDS['SRG_R_sq']
 
     def test_largest_predicted_at_SM(self):
-        # |c_Riemann²(N_f=24)| ≈ 24 / (180 · (4π)²) ≈ 8.4e-4
+        # |c_Ricci²(N_f=24)| = 24 / (45 · (4π)²)
         v = largest_predicted_coefficient(24.0)
-        assert v < 1e-2
-        assert v > 1e-5
+        assert math.isclose(v, 24.0 / (45.0 * (4.0 * math.pi) ** 2), rel_tol=1e-12)
 
     def test_predictions_below_pulsar_bound_at_SM(self):
         assert predictions_below_bound(24.0, HC_OBS_BOUNDS['pulsar_C_sq'])
-        assert predictions_below_bound(27.0, HC_OBS_BOUNDS['pulsar_C_sq'])
 
     def test_predictions_below_pulsar_bound_at_high_Nf(self):
         # Even at unrealistically high N_f = 100, predictions below pulsar
@@ -258,14 +256,15 @@ class TestObservationalBounds:
         # Lean: higher_curvature_below_pulsar_bound (instantiated at SM)
         assert pulsar_correctness_push_passes()
 
-    def test_correctness_push_at_SM_plus_nu_R(self):
-        assert pulsar_correctness_push_passes(N_f=27.0)
+    def test_C_sq_coefficient_below_torsion_pendulum_bound(self):
+        beta = abs(stelle_basis_coefficients(24.0).beta)
+        assert beta < 1e-60 * HC_OBS_BOUNDS['SRG_R_sq']
 
     def test_predictions_NOT_below_artificial_zero(self):
         # Falsifier: predictions strictly positive (Lean:
         # higher_curvature_predictions_strictly_positive).
-        # An artificial bound at 1e-10 should fail since |c_Riemann²(24)|
-        # ≈ 8e-4.
+        # An artificial bound at 1e-10 should fail since |c_Ricci²(24)|
+        # ≈ 3.4e-3.
         assert not predictions_below_bound(24.0, 1e-10)
 
 
@@ -315,15 +314,17 @@ class TestConstantsConsistency:
                   'HC_BOUND_SRG_R_SQ', 'HC_BOUND_CASSINI_C_SQ'):
             assert HIGHER_CURVATURE_PARAMS[k] > 0
 
-    def test_pulsar_tightest_in_constants(self):
+    def test_theorem_value_smallest_in_constants(self):
         assert (HIGHER_CURVATURE_PARAMS['HC_BOUND_PULSAR_C_SQ']
                 < HIGHER_CURVATURE_PARAMS['HC_BOUND_LIGO_C_SQ'])
         assert (HIGHER_CURVATURE_PARAMS['HC_BOUND_PULSAR_C_SQ']
                 < HIGHER_CURVATURE_PARAMS['HC_BOUND_CASSINI_C_SQ'])
 
     def test_N_f_SM_values(self):
-        assert HIGHER_CURVATURE_PARAMS['N_F_STANDARD_MODEL'] == 24
-        assert HIGHER_CURVATURE_PARAMS['N_F_STANDARD_MODEL_NU_R'] == 27
+        # One Dirac field is two Weyl fields. With ν_R a generation has 16
+        # Weyl fields, without it 15.
+        assert HIGHER_CURVATURE_PARAMS['N_F_STANDARD_MODEL_NU_R'] == 3 * 16 / 2
+        assert HIGHER_CURVATURE_PARAMS['N_F_STANDARD_MODEL'] == 3 * 15 / 2
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -338,46 +339,29 @@ class TestObservationalBandFormula:
 
     def test_passes_at_pulsar_bound(self):
         assert higher_curvature_predicted_in_observational_band(
-            27.0, HIGHER_CURVATURE_PARAMS['HC_BOUND_PULSAR_C_SQ'])
+            24.0, HIGHER_CURVATURE_PARAMS['HC_BOUND_PULSAR_C_SQ'])
 
     def test_fails_at_artificially_tight_bound(self):
-        # |c_Riemann²(24)| ≈ 8.4e-4 — should NOT be ≤ 1e-10
+        # |c_Ricci²(24)| ≈ 3.4e-3 — should NOT be ≤ 1e-10
         assert not higher_curvature_predicted_in_observational_band(
             24.0, 1.0e-10)
 
-    def test_observational_band_anchor_value_at_Nf_27(self):
-        """Golden test: pin the load-bearing largest-coefficient value
-        consumed by `higher_curvature_predicted_in_observational_band`
-        at SM-with-νᴿ count N_f=27. The Riemann² coefficient dominates
-        the max:
+    def test_coefficient_values_at_Nf_24(self):
+        """The two values printed in paper40 at the Dirac count of the
+        Standard Model with right-handed neutrinos:
 
-            |c_Riem(27)| = 27 / (180 (4π)²) ≈ 9.498861×10⁻⁴
-
-        This is the explicit ``9.49×10⁻⁴`` numerical anchor cited in
-        paper40 §5 ("Anchoring the '62 orders below' claim"). The
-        ratio against the tightest observational ceiling
-        HC_BOUND_PULSAR_C_SQ = 10⁵⁹ then sits at ≈ 1.054×10⁻⁶² — the
-        "~62 orders of magnitude below" feasibility headline.
-
-        Test_kind: golden (math.isclose). Pairs the boolean-shape
-        bounds tests above with a numeric-shape pin so Gate 4
-        (ComputationCorrectness) sees a substantive verification of
-        the formula's load-bearing internal value, not just the
-        boolean output. Phase 6i Wave 2 Stage 13 Finding 4.1 fix.
+            |c_Ric(24)| = 24 / (45 (4π)²) ≈ 3.38×10⁻³
+            |β(24)|     = 24 / (20 (4π)²) ≈ 7.6×10⁻³
         """
         largest = max(
-            abs(higher_curvature_R_sq_coefficient(27)),
-            abs(higher_curvature_Ricci_sq_coefficient(27)),
-            abs(higher_curvature_Riemann_sq_coefficient(27)),
+            abs(higher_curvature_R_sq_coefficient(24)),
+            abs(higher_curvature_Ricci_sq_coefficient(24)),
+            abs(higher_curvature_Riemann_sq_coefficient(24)),
         )
-        # Closed form: |c_Ricci| = N_f / (45 (4π)²) at N_f=27 is now the
-        # largest of the three (corrected 2026-08-15; it was |c_Riem| =
-        # N_f/(180 (4π)²) under the pre-correction triple).
-        expected = 27.0 / (45.0 * (4.0 * math.pi) ** 2)
-        assert math.isclose(largest, expected, rel_tol=1e-12)
-        # Cross-pin to 4 significant figures:
-        assert math.isclose(largest, 3.799544e-3, rel_tol=1e-6)
-        # Confirm the formula consumed by paper40 returns True at the
-        # tightest published ceiling:
+        assert math.isclose(largest, 24.0 / (45.0 * (4.0 * math.pi) ** 2),
+                            rel_tol=1e-12)
+        assert math.isclose(largest, 3.37737e-3, rel_tol=1e-5)
+        beta = stelle_basis_coefficients(24.0).beta
+        assert math.isclose(abs(beta), 7.59909e-3, rel_tol=1e-5)
         assert higher_curvature_predicted_in_observational_band(
-            27, HIGHER_CURVATURE_PARAMS['HC_BOUND_PULSAR_C_SQ'])
+            24, HIGHER_CURVATURE_PARAMS['HC_BOUND_PULSAR_C_SQ'])

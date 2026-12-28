@@ -6,8 +6,7 @@ Coverage:
 
 - Stress-energy comparisons (emergent vs matter; deviation channel)
 - Trace-level EFE residual (linearity in α-1; vanishing at α=1)
-- PPN-style observable ratios (deflection / precession / ringdown)
-- Cross-channel structural prediction (precession_dev = 2/3 × deflection_dev)
+- Static source: the field equation is solved and γ = 1 for every coupling
 - Higher-curvature correction at canonical backgrounds
 - Bundled ``H_NonlinearEFEHolds`` predicate witness + falsifier
 - Cross-bridges to Wave 1 (G_N) + Wave 2 (pulsar bound) + Wave 3 (diff inv)
@@ -31,12 +30,8 @@ from src.nonlinear_efe import (
     compare_emergent_vs_matter,
     deviation_channel,
     deviation_detectable_at_floor,
-    ObservableSignature,
-    deflection_signature,
-    precession_signature,
-    ringdown_signature,
-    deviation_below_observation_floor,
-    cross_channel_signature_table,
+    static_perturbation,
+    ppn_gamma,
 )
 
 
@@ -167,7 +162,9 @@ class TestBackgroundCurvatures:
         bg = schwarzschild_horizon_background()
         assert bg.R == 0.0
         assert bg.Ricci_sq == 0.0
-        assert bg.Riemann_sq > 0.0  # vacuum but Kretschmann ≠ 0
+        # 48 (GM)²/r⁶ at r = 2GM, in units r_s = 2GM = 1
+        GM, r = 0.5, 1.0
+        assert bg.Riemann_sq == _approx(48.0 * GM**2 / r**6)
 
     def test_de_sitter_curvature_invariants(self):
         bg = de_sitter_background()
@@ -185,7 +182,12 @@ class TestBackgroundCurvatures:
         assert bg.R == 0.0
         assert bg.R_sq == 0.0
         assert bg.Ricci_sq == 12.0
-        assert bg.Riemann_sq == 12.0
+        assert bg.Riemann_sq == 24.0
+
+    def test_gauss_bonnet_combination(self):
+        # R_μνρσ² − 4 R_μν² + R² = 24 H² ä/a, with ä/a = +1 (de Sitter), −1 (radiation).
+        for bg, accel in ((de_sitter_background(), 1.0), (flrw_radiation_background(), -1.0)):
+            assert bg.Riemann_sq - 4 * bg.Ricci_sq + bg.R_sq == 24.0 * accel
 
     @pytest.mark.parametrize(
         "bg_factory",
@@ -216,13 +218,13 @@ class TestBackgroundCurvatures:
 class TestHigherCurvatureCorrection:
     """Wave 4 ↔ Wave 2 cross-bridge for higher-curvature term."""
 
-    @pytest.mark.parametrize("N_f", [1, 6, 15, 24, 27])
+    @pytest.mark.parametrize("N_f", [1, 6, 15, 24])
     def test_correction_below_pulsar_at_de_sitter(self, N_f):
         bg = de_sitter_background()
         correction = formulas.higher_curvature_correction_at_background(
             N_f, bg.R_sq, bg.Ricci_sq, bg.Riemann_sq,
         )
-        # Wave 2 main result: each coefficient < 10^59 (pulsar bound).
+        # Wave 2 main result: each coefficient < 10^59 (adopted value).
         # The aggregate correction at de Sitter is an O(1) combination
         # of the three coefficients with O(100) curvature inputs;
         # bound: |correction| ≤ (R² + Ricci² + Riemann²) · 1e59 = O(1e62).
@@ -253,78 +255,33 @@ class TestHigherCurvatureCorrection:
 
 
 # ────────────────────────────────────────────────────────────────────
-# Observable signatures
+# Static source
 # ────────────────────────────────────────────────────────────────────
 
-class TestObservableSignatures:
-    """PPN-style multi-channel predictions."""
+class TestStaticSource:
+    """Lean: StaticSource."""
 
-    def test_deflection_at_alpha_one_eq_GR(self):
-        sig = deflection_signature(1.0)
-        assert sig.ratio == 1.0
-        assert sig.deviation == 0.0
-        assert sig.detectable is False
+    @pytest.mark.parametrize("alpha", [0.1, 0.5, 1.0, 2.0, 10.0])
+    def test_solves_field_equation_and_gamma_is_one(self, alpha):
+        G, rho, k_sq = alpha * 0.7, 0.3, 1.9
+        h = static_perturbation(G, rho, k_sq)
+        h_bar = formulas.trace_reverse_perturbation(h)
+        source = np.zeros((4, 4))
+        source[0, 0] = 8 * math.pi * G * rho
+        assert np.allclose(
+            formulas.linearized_einstein_de_donder(k_sq, h_bar), source, atol=1e-12
+        )
+        assert ppn_gamma(h) == _approx(1.0)
 
-    def test_precession_at_alpha_one_eq_GR(self):
-        sig = precession_signature(1.0)
-        assert sig.ratio == _approx(1.0, rel=1e-12)
-        assert sig.deviation == _approx(0.0, abs=1e-12)
-        assert sig.detectable is False
-
-    def test_ringdown_at_alpha_one_eq_GR(self):
-        sig = ringdown_signature(1.0)
-        assert sig.ratio == 1.0
-        assert sig.detectable is False
-
-    @pytest.mark.parametrize("alpha", [0.5, 0.9, 1.0, 1.1, 1.5, 2.0])
-    def test_precession_eq_2alpha_plus_1_div_3(self, alpha):
-        # PPN combination: (2 + 2γ - β)/3 with γ=α, β=1 ⇒ (2α + 1)/3
-        expected = (2.0 * alpha + 1.0) / 3.0
-        assert formulas.precession_ratio(alpha) == _approx(
-            expected, rel=1e-12
+    def test_field_depends_only_on_the_product(self):
+        # Rescaling G at fixed G·rho changes nothing.
+        assert np.allclose(
+            static_perturbation(0.7, 0.3, 1.9), static_perturbation(0.07, 3.0, 1.9)
         )
 
-    @pytest.mark.parametrize("alpha", [0.5, 1.5, 2.0, 5.0])
-    def test_precession_dev_eq_two_thirds_deflection_dev(self, alpha):
-        """Cross-channel structural claim — Wave 4 anchor."""
-        defl = formulas.deflection_ratio(alpha) - 1.0
-        prec = formulas.precession_ratio(alpha) - 1.0
-        assert prec == _approx((2.0 / 3.0) * defl, rel=1e-12)
-
-    def test_deflection_deviation_above_VLBI_floor(self):
-        # 5% α-deviation greatly exceeds the 3e-4 VLBI floor
-        sig = deflection_signature(1.05)
-        assert sig.detectable
-
-    def test_deflection_deviation_below_VLBI_floor(self):
-        # 1e-5 α-deviation is below VLBI's 3e-4 floor
-        sig = deflection_signature(1.0 + 1e-5)
-        assert not sig.detectable
-
-    def test_precession_deviation_floor(self):
-        # MESSENGER 1e-4: at α=1.001, deviation = 2(α-1)/3 ≈ 6.7e-4
-        sig = precession_signature(1.001)
-        assert sig.detectable
-        sig2 = precession_signature(1.0 + 1e-5)
-        assert not sig2.detectable
-
-    def test_cross_channel_signature_table(self):
-        sigs = cross_channel_signature_table(1.05)
-        assert len(sigs) == 3
-        names = {s.channel for s in sigs}
-        assert names == {"deflection", "precession", "ringdown"}
-        # All three deviations consistent with α=1.05 prediction
-        defl = next(s for s in sigs if s.channel == "deflection")
-        prec = next(s for s in sigs if s.channel == "precession")
-        ring = next(s for s in sigs if s.channel == "ringdown")
-        assert defl.deviation == _approx(0.05)
-        assert prec.deviation == _approx((2.0 / 3.0) * 0.05, rel=1e-12)
-        assert ring.deviation == _approx(0.05)
-
-    def test_deviation_below_observation_floor_at_calib(self):
-        # At α = 1 exactly, all three channels are below observation floors
-        d = deviation_below_observation_floor(1.0)
-        assert all(d.values())
+    def test_zero_wave_number_rejected(self):
+        with pytest.raises(ValueError):
+            static_perturbation(1.0, 1.0, 0.0)
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -345,7 +302,7 @@ class TestNonlinearEFEHoldsBundle:
             Lambda_UV=1e16, N_f=15, rho_ADW=1.0, alpha_ADW=1.5
         )
 
-    @pytest.mark.parametrize("N_f", [1, 6, 15, 24, 27])
+    @pytest.mark.parametrize("N_f", [1, 6, 15, 24])
     def test_holds_across_SM_N_f_at_calib(self, N_f):
         # All SM-relevant N_f satisfy the bundle at α = 1
         assert formulas.nonlinear_efe_holds(

@@ -158,18 +158,6 @@
       "message": "xaxis title 'Coefficient bundle' missing expected '\u03b4'"
     },
     {
-      "figure": "fig_T_emerg_vs_matter",
-      "severity": "warning",
-      "check": "axis_label",
-      "message": "yaxis title 'T_emerg \u2212 T_matter at \u03c1=1 (dimensionless)' missing expected 'deviation'"
-    },
-    {
-      "figure": "fig_T_emerg_vs_matter",
-      "severity": "warning",
-      "check": "color_palette",
-      "message": "Color #2ca02c not in COLORS dict"
-    },
-    {
       "figure": "fig_exact_solutions_catalog",
       "severity": "warning",
       "check": "axis_label",

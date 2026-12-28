@@ -9741,33 +9741,24 @@ def fig_a2_vs_linearized_G_N():
 
 
 def fig_higher_curvature_obs_bounds():
-    """Phase 6e Wave 2: microscopic Dirac a_4 predictions vs
-    observational ceilings on dimensionless higher-curvature couplings.
+    """Dirac a_4 coefficients and bounds on the quadratic-curvature couplings.
 
-    Left panel: bar-chart of |c_R²|, |c_Ricci²|, |c_Riemann²| from the
-    Wave 1 Christensen-Duff Dirac a_4 evaluated at SM-relevant fermion
-    counts N_f ∈ {24, 27, 100} (with the (4π)⁻² heat-kernel measure
-    included).  The Riemann² coefficient dominates at every N_f.
+    Left panel: |c_R²|, |c_Ricci²|, |c_Riemann²| of the Dirac a_4 at
+    N_f ∈ {16, 24, 100}, with the (4π)⁻² heat-kernel measure included.
+    N_f = 24 is the Standard Model with right-handed neutrinos.  The
+    Ricci² coefficient is the largest at every N_f.
 
-    Right panel: log-scale "ceiling" plot showing the four canonical
-    observational bounds (LIGO/Virgo, Eöt-Wash short-range gravity,
-    Hulse-Taylor binary pulsar, Cassini post-Newtonian) and the
-    largest predicted coefficient from the left panel (at N_f = 27).
-    The pulsar bound is the tightest by ~3 orders of magnitude over
-    LIGO/Cassini/SRG; even so the predicted O(10⁻³) value sits ~62
-    orders of magnitude below the ceiling — the **correctness-push**
-    Lean theorem ``higher_curvature_below_pulsar_bound`` formalises
-    this passage at the bounded fermion-count window 0 < N_f ≤ 100.
+    Right panel: the torsion-pendulum bound of 10⁶¹ on the coefficients of
+    R² and R_μν², the value 10⁵⁹ adopted in the Lean theorem, and the
+    coefficient |β| = N_f/(20·(4π)²) of C² at N_f = 24.
 
     Lean: HigherCurvatureStructure.higher_curvature_below_pulsar_bound,
           higher_curvature_predictions_strictly_positive,
           H_HigherCurvatureWithinObservationalBounds_pulsar_witness,
           a4_density_eq_a4_density_in_RC2GB_basis.
-    Source: Calmet, Capozziello & Pryer, EPJC 77, 589 (2017)
-            [arXiv:1708.08253] (EFT translation framework);
-            Berti et al, Class. Quantum Grav. 32, 243001 (2015)
-            [arXiv:1501.07274] (pulsar timing);
-            Phase 6e Wave 1 HeatKernelExpansion.lean (predictions).
+    Source: Calmet, Capozziello & Pryer, EPJC 77, 589 (2017), section 3
+            [arXiv:1708.08253] (torsion-pendulum bound);
+            Phase 6e Wave 1 HeatKernelExpansion.lean (coefficients).
     viz-ref: Phase 6e Paper 40 §4
     """
     import plotly.graph_objects as go
@@ -9778,20 +9769,20 @@ def fig_higher_curvature_obs_bounds():
         higher_curvature_Ricci_sq_coefficient,
         higher_curvature_Riemann_sq_coefficient,
     )
-    from src.higher_curvature import HC_OBS_BOUNDS
+    from src.higher_curvature import HC_OBS_BOUNDS, stelle_basis_coefficients
 
     fig = make_subplots(
         rows=1, cols=2,
         subplot_titles=(
-            "Wave 1 a₄ Dirac coefficients (per (4π)⁻²) vs N_f",
-            "Predicted vs observational ceilings (log scale)",
+            "Coefficients of the Dirac a₄ density",
+            "Bounds and the coefficient of C²",
         ),
         column_widths=[0.55, 0.45],
         horizontal_spacing=0.18,
     )
 
     # ---------- Left: predicted coefficients vs N_f ----------
-    Nf_grid = [24, 27, 100]
+    Nf_grid = [16, 24, 100]
     coef_R = [abs(higher_curvature_R_sq_coefficient(n)) for n in Nf_grid]
     coef_Ricci = [abs(higher_curvature_Ricci_sq_coefficient(n))
                   for n in Nf_grid]
@@ -9838,29 +9829,25 @@ def fig_higher_curvature_obs_bounds():
         row=1, col=1,
     )
 
-    # ---------- Right: ceilings vs prediction ----------
+    # ---------- Right: bounds vs coefficient ----------
     bound_labels = [
-        "LIGO/Virgo<br>(C²)",
-        "Eöt-Wash SRG<br>(R²)",
-        "Hulse-Taylor<br>pulsar (C²)",
-        "Cassini PN<br>(C²)",
-        "Predicted max<br>(N_f = 27)",
+        "Torsion pendulum<br>(R², R<sub>μν</sub>²)",
+        "Adopted in the<br>theorem",
+        "|β| at N_f = 24<br>(C²)",
     ]
     bound_values = [
-        HC_OBS_BOUNDS["LIGO_C_sq"],
         HC_OBS_BOUNDS["SRG_R_sq"],
         HC_OBS_BOUNDS["pulsar_C_sq"],
-        HC_OBS_BOUNDS["cassini_C_sq"],
-        max(coef_Riem[1], coef_Ricci[1], coef_R[1]),  # at N_f=27
+        abs(stelle_basis_coefficients(24).beta),
     ]
     bound_colors = [
         COLORS["steel_blue"], COLORS["amber"],
-        COLORS.get("carmine", "#E63946"), COLORS["horizon"],
         COLORS.get("emerald", "#2ca02c"),
     ]
 
     fig.add_trace(
         go.Bar(
+            showlegend=False,
             x=bound_labels, y=bound_values,
             marker_color=bound_colors,
             text=[f"{v:.0e}" for v in bound_values],
@@ -9869,17 +9856,8 @@ def fig_higher_curvature_obs_bounds():
         ),
         row=1, col=2,
     )
-    # Highlight pulsar as tightest
-    fig.add_annotation(
-        x="Hulse-Taylor<br>pulsar (C²)", y=HC_OBS_BOUNDS["pulsar_C_sq"] * 5,
-        text="<i>tightest<br>ceiling</i>",
-        showarrow=False,
-        font=dict(size=10,
-                  color=COLORS.get("carmine", "#E63946")),
-        row=1, col=2,
-    )
     fig.update_xaxes(
-        title_text="Bound or prediction",
+        title_text="Bound or coefficient",
         row=1, col=2,
     )
     fig.update_yaxes(
@@ -9892,8 +9870,8 @@ def fig_higher_curvature_obs_bounds():
     fig.update_layout(
         title=dict(
             text=(
-                "<b>Phase 6e Wave 2 — Higher-curvature predictions vs "
-                "observational ceilings (correctness-push)</b>"
+                "<b>Induced quadratic-curvature coefficients and "
+                "the bounds on them</b>"
             ),
             font=TITLE_FONT,
         ),
@@ -9909,30 +9887,30 @@ def fig_higher_curvature_obs_bounds():
 
 
 def fig_diff_invariance_order_check():
-    """Phase 6e Wave 3: order-by-order path-b diff-invariance anomaly check.
+    """Difference between the a₄ density of a coefficient bundle and the Dirac
+    density written in Stelle's basis.  It is zero for the Dirac coefficients and δ·R² for shifted ones.
+    It does not test diffeomorphism invariance, which holds for every
+    constant combination of the three scalars.
 
-    Left panel: log-scale bar chart of the maximum order-``a_4`` anomaly
+    Left panel: log-scale bar chart of the maximum order-``a_4``
     residual over a 16-point curvature grid for the Christensen-Duff
     Dirac bundle (at machine ε) versus a perturbed bundle (single
-    coefficient shifted by δ ∈ {1e-9, 1e-6, 1e-3}).  The path-b
+    coefficient shifted by δ ∈ {1e-9, 1e-6, 1e-3}).  The numerical
     tolerance ``DIFF_INVARIANCE_PARAMS['PATH_B_RESIDUAL_TOLERANCE'] = 1e-12``
     is drawn as a dashed reference line.  The Dirac bundle sits below
-    tolerance; every nonzero perturbation is detectable above it
-    — the **falsifier** witness.
+    tolerance and every shifted bundle above it.
 
     Right panel: linearity demonstration.  At unit ``R_sq`` and zero
     ``Ricci_sq, Riemann_sq``, the perturbed-bundle residual equals
     exactly ``δ`` (Lean theorem
     ``perturbed_pathB_residual_a4_at_unit_R_sq``).  The diagonal line
-    ``residual = δ`` confirms the falsifier is non-tautological — a
-    nonzero perturbation produces a nonzero, *predictable* anomaly.
+    ``residual = δ`` is the analytic value.
 
     Lean: NonlinearDiffInvariance.pathB_residual_a4_dirac_eq_zero,
           perturbed_pathB_residual_a4_at_unit_R_sq,
           dirac_H_NonlinearDiffInvariance,
           diff_invariance_a4_iff_dirac_basis_consistent.
-    Source: Wald, *General Relativity*, App. E.1 (path-b framework);
-            Phase 6e Wave 1 HeatKernelExpansion.lean (Dirac coefs);
+    Source: Phase 6e Wave 1 HeatKernelExpansion.lean (Dirac coefs);
             Phase 6e Wave 2 HigherCurvatureStructure.lean
             (basis-change identity).
     viz-ref: Phase 6e Paper 41 §3
@@ -9953,7 +9931,7 @@ def fig_diff_invariance_order_check():
         rows=1, cols=2,
         subplot_titles=(
             "Max grid residual: Dirac vs perturbed (log scale)",
-            "Falsifier linearity: residual = δ at unit R²",
+            "Residual = δ at unit R²",
         ),
         column_widths=[0.5, 0.5],
         horizontal_spacing=0.15,
@@ -9989,14 +9967,17 @@ def fig_diff_invariance_order_check():
         y=tol,
         line=dict(color=COLORS.get("carmine", "#E63946"),
                   dash="dash", width=2),
-        annotation_text=f"path-b tolerance = {tol:.0e}",
-        annotation_position="bottom right",
         row=1, col=1,
+    )
+    # On a log axis an annotation's y is the exponent.
+    fig.add_annotation(
+        x=0, y=np.log10(tol), yshift=12, showarrow=False,
+        text=f"tolerance {tol:.0e}", row=1, col=1,
     )
     fig.update_xaxes(title_text="Coefficient bundle", row=1, col=1,
                        tickangle=0, automargin=True)
     fig.update_yaxes(
-        title_text="max |path-b residual|, dimensionless (grid)",
+        title_text="max |residual|, dimensionless (grid)",
         type="log",
         exponentformat="power",
         row=1, col=1,
@@ -10038,7 +10019,7 @@ def fig_diff_invariance_order_check():
         row=1, col=2,
     )
     fig.update_yaxes(
-        title_text="path-b residual at R²=1, dimensionless",
+        title_text="residual at R²=1, dimensionless",
         type="log",
         exponentformat="power",
         row=1, col=2,
@@ -10047,8 +10028,8 @@ def fig_diff_invariance_order_check():
     fig.update_layout(
         title=dict(
             text=(
-                "<b>Phase 6e Wave 3 — Path-b diff-invariance check at "
-                "order a₄ (Dirac vs perturbed)</b>"
+                "<b>Change of basis at order a₄: Dirac coefficients "
+                "and shifted coefficients</b>"
             ),
             font=TITLE_FONT,
         ),
@@ -10058,199 +10039,6 @@ def fig_diff_invariance_order_check():
         showlegend=True,
         legend=dict(orientation="h", yanchor="bottom", y=-0.30,
                     xanchor="center", x=0.78),
-    )
-    return fig
-
-
-def fig_T_emerg_vs_matter():
-    """Phase 6e Wave 4: emergent vs matter stress-energy + multi-channel
-    PPN observable signatures under the ADW α_ADW rescaling.
-
-    Left panel: linear-in-(α-1) deviation channel.  ``T_emerg − T_matter
-    = (α_ADW − 1) · ρ_ADW``: vanishes at the Sakharov-Adler calibration
-    α=1 (Lean theorem
-    ``emergentStressEnergyTrace_eq_matter_iff_alpha_unity``).  The
-    detection floor (``T_EMERG_DEVIATION_DETECT_FLOOR = 5×10⁻³``) is
-    marked as a horizontal band; non-zero deviation rules out the
-    calibrated reading.
-
-    Right panel: multi-channel PPN observable deviations vs α_ADW on a
-    log-spaced grid covering the natural Vergeles band [0.1, 10].  Three
-    curves:
-
-    - **Deflection** (``δθ/δθ_GR − 1 = α − 1``) — direct G_N rescaling
-    - **Precession** (``δφ/δφ_GR − 1 = (2α + 1)/3 − 1 = (2/3)(α − 1)``)
-      — PPN-mixed; *2/3 times* the deflection deviation (testable
-      cross-channel structural claim, Lean theorem
-      ``precession_dev_eq_two_thirds_deflection_dev``)
-    - **Ringdown** (``ω/ω_GR − 1 = α − 1``) — linearized Schwarzschild
-
-    Observation floors (VLBI 3×10⁻⁴, MESSENGER 1×10⁻⁴, GWTC-3 5×10⁻²)
-    drawn as horizontal lines: any predicted deviation above its floor
-    is detectable.
-
-    Lean: NonlinearEFE.emergentStressEnergyTrace_minus_matter_eq,
-          NonlinearEFE.deflectionRatio_minus_one_eq,
-          NonlinearEFE.precessionRatio_eq_one_iff_alpha_unity,
-          NonlinearEFE.precession_dev_eq_two_thirds_deflection_dev,
-          NonlinearEFE.deflectionRatio_deviation_exceeds_VLBI_floor.
-    Source: Will, *Theory and Experiment in Gravitational Physics*
-            (2nd ed., 2018), §4.1, §4.2; Berti et al. CQG 26:163001 (2009).
-    viz-ref: Phase 6e Paper 42 §4
-    """
-    import numpy as np
-    import plotly.graph_objects as go
-    from plotly.subplots import make_subplots
-    from src.core.constants import NONLINEAR_EFE_PARAMS
-
-    fig = make_subplots(
-        rows=1, cols=2,
-        subplot_titles=(
-            "Linear deviation channel: T_emerg − T_matter = (α−1) ρ",
-            "Multi-channel PPN observable deviations vs α_ADW",
-        ),
-        column_widths=[0.45, 0.55],
-        horizontal_spacing=0.15,
-    )
-
-    # ---------- Left: T_emerg − T_matter at fixed ρ ----------
-    rho = 1.0  # unit density; deviation is linear in ρ
-    alpha_grid_lin = np.linspace(0.1, 2.5, 80)
-    deviation_lin = (alpha_grid_lin - 1.0) * rho
-    detect_floor = float(
-        NONLINEAR_EFE_PARAMS['T_EMERG_DEVIATION_DETECT_FLOOR']
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=alpha_grid_lin, y=deviation_lin,
-            mode="lines",
-            name="T_emerg − T_matter",
-            line=dict(color=COLORS["steel_blue"], width=2.5),
-            hovertemplate="α=%{x:.2f}<br>Δ=%{y:.3f}<extra></extra>",
-        ),
-        row=1, col=1,
-    )
-    # Detection floor band
-    fig.add_hrect(
-        y0=-detect_floor, y1=detect_floor,
-        fillcolor=COLORS["amber"], opacity=0.20,
-        line_width=0,
-        row=1, col=1,
-    )
-    fig.add_hline(
-        y=0, line=dict(color="black", dash="dot", width=1),
-        row=1, col=1,
-    )
-    fig.add_vline(
-        x=1.0,
-        line=dict(color=COLORS.get("emerald", "#2ca02c"),
-                  dash="dash", width=2),
-        annotation_text="α=1 (calib)",
-        annotation_position="top left",
-        row=1, col=1,
-    )
-    fig.update_xaxes(title_text="α_ADW (dimensionless)", row=1, col=1)
-    fig.update_yaxes(
-        title_text="T_emerg − T_matter at ρ=1 (dimensionless)",
-        row=1, col=1,
-    )
-
-    # ---------- Right: multi-channel observable deviations ----------
-    alpha_grid_log = np.logspace(np.log10(0.1), np.log10(10.0), 50)
-    defl_dev = alpha_grid_log - 1.0
-    prec_dev = (2.0 * alpha_grid_log + 1.0) / 3.0 - 1.0
-    ring_dev = alpha_grid_log - 1.0
-    abs_defl = np.abs(defl_dev)
-    abs_prec = np.abs(prec_dev)
-    abs_ring = np.abs(ring_dev)
-
-    fig.add_trace(
-        go.Scatter(
-            x=alpha_grid_log, y=abs_defl,
-            mode="lines",
-            name="Deflection |δθ/δθ_GR − 1| = |α−1|",
-            line=dict(color=COLORS["steel_blue"], width=2.5),
-            hovertemplate="α=%{x:.2f}<br>|dev|=%{y:.3e}<extra></extra>",
-        ),
-        row=1, col=2,
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=alpha_grid_log, y=abs_prec,
-            mode="lines",
-            name="Precession |δφ/δφ_GR − 1| = (2/3)|α−1|",
-            line=dict(color=COLORS["amber"], width=2.5, dash="dash"),
-            hovertemplate="α=%{x:.2f}<br>|dev|=%{y:.3e}<extra></extra>",
-        ),
-        row=1, col=2,
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=alpha_grid_log, y=abs_ring,
-            mode="lines",
-            name="Ringdown |ω/ω_GR − 1| = |α−1|",
-            line=dict(color=COLORS.get("emerald", "#2ca02c"),
-                       width=2, dash="dot"),
-            hovertemplate="α=%{x:.2f}<br>|dev|=%{y:.3e}<extra></extra>",
-        ),
-        row=1, col=2,
-    )
-    # Observation floors
-    floors = {
-        "VLBI (deflection)": NONLINEAR_EFE_PARAMS[
-            'DEFLECTION_OBS_RELATIVE_PRECISION'
-        ],
-        "MESSENGER (perihelion)": NONLINEAR_EFE_PARAMS[
-            'PERIHELION_OBS_RELATIVE_PRECISION'
-        ],
-        "GWTC-3 (ringdown)": NONLINEAR_EFE_PARAMS[
-            'RINGDOWN_OBS_RELATIVE_PRECISION'
-        ],
-    }
-    floor_colors = [
-        COLORS["steel_blue"], COLORS["amber"],
-        COLORS.get("emerald", "#2ca02c"),
-    ]
-    for (label, val), c in zip(floors.items(), floor_colors):
-        fig.add_hline(
-            y=val,
-            line=dict(color=c, dash="dashdot", width=1),
-            annotation_text=label,
-            annotation_position="bottom right",
-            annotation_font=dict(size=10),
-            row=1, col=2,
-        )
-    fig.add_vline(
-        x=1.0, line=dict(color="black", dash="dot", width=1),
-        annotation_text="α=1",
-        annotation_position="top",
-        row=1, col=2,
-    )
-    fig.update_xaxes(
-        title_text="α_ADW (log scale)",
-        type="log", exponentformat="power",
-        row=1, col=2,
-    )
-    fig.update_yaxes(
-        title_text="|relative deviation| (dimensionless)",
-        type="log", exponentformat="power",
-        row=1, col=2,
-    )
-
-    fig.update_layout(
-        title=dict(
-            text=(
-                "<b>Phase 6e Wave 4 — Emergent vs matter stress-energy "
-                "and multi-channel PPN observable deviations</b>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=600,
-        width=1400,
-        margin=dict(t=110, b=120),
-        showlegend=True,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.35,
-                    xanchor="center", x=0.5),
     )
     return fig
 
@@ -10269,12 +10057,11 @@ def fig_lambda_emerg_parameter_scan():
     over the (Λ_UV, N_f) plane, with three verdict bands shaded:
     ``cc_resolved`` (|log10 ratio| < 1, narrow band near the resolution
     locus), ``cc_intermediate`` (intermediate band), ``cc_reproduced``
-    (log10 ratio > 60, broad upper-right region — encompasses the entire
-    natural high-energy theory band).
+    (log10 ratio > 60, reached for Λ_UV ≥ 6 TeV at every N_f ≥ 1).
 
     Lean: MicroscopicCoefficientMatch.lambdaEmergMicroscopic,
           MicroscopicCoefficientMatch.lambdaEmergMicroscopic_at_planck_natural_far_exceeds_observed.
-    Source: Sakharov 1968; Vassilevich 2003 Eq. (4.37); Weinberg RMP 61
+    Source: Sakharov 1968; Vassilevich 2003 Eq. (4.26); Weinberg RMP 61
             (1989) — CC problem; Planck 2018 (Aghanim et al., A&A 641, A6).
     viz-ref: Phase 6e Paper 42b §3
     """
@@ -10490,16 +10277,15 @@ def fig_torsion_obs_bound():
     of magnitude below Kostelecky.
 
     Right panel: log10(bound / |T_EC|) — orders of magnitude of headroom
-    below Kostelecky — over the (Λ_UV, N_f) plane for α_EC = 1.  All
-    natural-parameter points land in the deep-margin region; the entire
-    verdict surface is `torsion_below_bound`.
+    below Kostelecky — over the (Λ_UV, N_f) plane for α_EC = 1.  The
+    smallest value, at 1 TeV and N_f = 1, is about 11.6.
 
     Lean: EinsteinCartanExtension.torsionAtCosmologicalBackground,
           torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky,
           torsionBoundKostelecky_lt_hughesDrever.
     Source: Hehl-Heyde-Kerlick-Nester, Rev. Mod. Phys. 48, 393 (1976);
             Kostelecky-Russell-Tasson, PRL 100, 111102 (2008);
-            Lammerzahl, PRD 64, 084014 (2001).
+            Lammerzahl, Phys. Lett. A 228, 223 (1997).
     viz-ref: Phase 6e Paper 43 §3
     """
     import numpy as np

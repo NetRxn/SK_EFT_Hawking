@@ -9,12 +9,12 @@ microscopic constant ``α_ADW · G_N_from_a2`` (half of the Phase 6a.1
 unified microscopic prediction surface and assesses the **Decision Gate
 E.4** outcome:
 
-  Under natural microscopic parameters ``(Λ_UV ≃ M_Pl, N_f = N_f^SM)``,
+  At ``(Λ_UV ≃ M_Pl, N_f = 16)``,
   the heat-kernel-induced ``Λ^emerg = a_0(N_f) · Λ_UV⁴`` exceeds the
   Planck-2018 observed value ``Λ_obs ≃ 2.6 × 10⁻⁴⁷ GeV⁴`` by ~10¹²².
   The classical cosmological-constant problem is **reproduced** in the
-  emergent-gravity formulation; no fine-tuning of ``(Λ_UV, N_f)``
-  resolves it within the natural parameter band.
+  emergent-gravity formulation; agreement at ``N_f = 16`` needs a cutoff
+  of about 2.8 meV.
 
 Submodules:
 

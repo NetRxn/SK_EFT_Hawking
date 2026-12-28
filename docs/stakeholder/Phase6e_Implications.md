@@ -17,7 +17,7 @@ The substantive physics findings are:
 
 1. **The leading Christensen–Duff Dirac coefficients $a_0, a_2, a_4$ match standard Sakharov–Adler induced gravity exactly when $\alpha_{\rm ADW} = 1$.** This is encoded as a *biconditional* — the heat-kernel and the linearized derivation agree if and only if $\alpha_{\rm ADW}$ takes the unit value. Mismatch defines the mean-field validity boundary, not a free parameter.
 
-2. **The Stelle higher-curvature basis $(\alpha, \beta, \gamma)$ is closed-form solvable and sits ~50 orders of magnitude below current observational ceilings** (Hulse–Taylor pulsar, LIGO ringdown, short-range-gravity bounds).
+2. **The Stelle higher-curvature basis $(\alpha, \beta, \gamma)$ is closed-form solvable and its coefficients lie about 60 orders of magnitude below the torsion-pendulum bound** of $10^{61}$ (Calmet, Capozziello & Pryer 2017).
 
 3. **Nonlinear diffeomorphism invariance holds order by order through $a_4$.** This is the project's most structurally invasive consistency check; failure here would have collapsed the whole "GR from condensate" chain. It does not fail.
 
@@ -25,7 +25,7 @@ The substantive physics findings are:
 
 5. **The cosmological-constant prediction $\Lambda^{\rm emerg}$ at the Planck-natural cutoff overshoots observation by ~$10^{122}$.** The CC problem is *reproduced*, not solved — which is the honest verdict for any first-principles emergent-gravity framework that hasn't introduced anthropic selection or a separate cancellation mechanism.
 
-6. **Einstein–Cartan torsion sourced by the ADW spin current passes Kostelecky / Hughes–Drever bounds with ~46 orders of magnitude headroom** at all natural microscopic parameters.
+6. **Einstein–Cartan torsion sourced by the ADW spin current lies about 45 orders of magnitude below the Kostelecky bound** at the Planck cutoff, and more than 10 orders below it for cutoffs above 1 TeV.
 
 Phase 6e adds 78 substantive Lean theorems across 6 modules, 6 Python subpackages, and six papers (paper39 through paper43, plus paper42b). All maps to D3 §17–§22 in the bundle architecture; the cosmological-constant content also feeds D5 §7.
 
@@ -38,8 +38,8 @@ Phase 6e adds 78 substantive Lean theorems across 6 modules, 6 Python subpackage
 Christensen–Duff Dirac heat-kernel coefficients — the mathematically standard tools for evaluating fermion determinants — are written down in closed form for the ADW microscopic theory:
 
 - $a_0(N_f) = 4 N_f / (4\pi)^2$ (cosmological-constant contribution at order $\Lambda^4$)
-- $a_2(N_f, R) = -(N_f / 12) \cdot R / (4\pi)^2$ (Einstein–Hilbert coefficient — $G_N^{\rm emerg}$ comes out of this)
-- $a_4$ is a fixed rational triple $(-5, +7, -12)/(12 \cdot 180)$ for the $(R^2, R_{\mu\nu}^2, R_{\mu\nu\rho\sigma}^2)$ basis (Vassilevich Eq. 4.37–4.42)
+- $a_2(N_f, R) = -(N_f / 3) \cdot R / (4\pi)^2$ (Einstein–Hilbert coefficient — $G_N^{\rm emerg}$ comes out of this)
+- $a_4$ is a fixed rational triple $(+30, -48, -42)/(12 \cdot 180)$ for the $(R^2, R_{\mu\nu}^2, R_{\mu\nu\rho\sigma}^2)$ basis (Vassilevich Eq. 4.28)
 
 The key structural cross-check is the biconditional `a2_matches_GNemerg_iff_alpha_ADW_unity`: the heat-kernel-derived $G_N$ matches the Phase 6a.1 linearized $G_N^{\rm emerg}(\Lambda, N_f, \alpha)$ if and only if $\alpha_{\rm ADW} = 1$. Mismatch isn't a fitting failure — it's a structural constraint that says exactly when the mean-field treatment is internally consistent.
 
@@ -57,17 +57,17 @@ This is the first machine-checked derivation of Sakharov–Adler induced gravity
 
 The $a_4$ coefficient produces three independent curvature scalars: $R^2$, $R_{\mu\nu} R^{\mu\nu}$, $R_{\mu\nu\rho\sigma} R^{\mu\nu\rho\sigma}$. In four dimensions, the Gauss–Bonnet combination $\mathcal{G} = R^2 - 4 R_{\mu\nu}^2 + R_{\mu\nu\rho\sigma}^2$ is topological, leaving two physical combinations. The Stelle parametrization $(\alpha, \beta, \gamma)$ is solved as a closed-form linear system over the Wave 1 Christensen–Duff rationals:
 
-$(\alpha, \beta, \gamma) = (-N_f/324,\ -41 N_f/4320,\ +17 N_f/4320)/(4\pi)^2$.
+$(\alpha, \beta, \gamma) = (0,\ -N_f/20,\ +11 N_f/360)/(4\pi)^2$.
 
-The signs are sign-definite for $N_f > 0$: $\alpha < 0$, $\beta < 0$, **$\gamma > 0$**. The positive sign on the topological coefficient $\gamma$ tracks chiral-anomaly positivity.
+For $N_f > 0$, $\alpha = 0$, $\beta < 0$ and $\gamma > 0$. The vanishing of $\alpha$ reflects the conformal invariance of the massless Dirac operator.
 
-The headline correctness-push is `higher_curvature_below_pulsar_bound`: at any $0 < N_f \leq 100$, all three coefficients sit strictly below the Hulse–Taylor pulsar ceiling $10^{59}$. The falsifier `higher_curvature_predictions_strictly_positive` rules out the trivial reading "all bounds passed because all predictions are zero." Conformal-flatness is encoded as a substantive biconditional `weylSquared4D_eq_zero_iff_conformally_flat`.
+The headline correctness-push is `higher_curvature_below_pulsar_bound`: at any $0 < N_f \leq 100$, all three $a_4$ coefficients lie strictly below $10^{59}$, a value adopted for the comparison. The torsion-pendulum bound is $10^{61}$. The theorem `higher_curvature_predictions_strictly_positive` shows that the three coefficients are nonzero. Conformal-flatness is encoded as a substantive biconditional `weylSquared4D_eq_zero_iff_conformally_flat`.
 
 **Lean verification:** 11 substantive theorems in `HigherCurvatureStructure.lean`.
 
 ### Why it matters
 
-Higher-curvature corrections are a generic prediction of any UV-complete gravitational theory. Their coefficients are typically free parameters fitted to data. Here they are *predicted* from the microscopic theory. The fact that the predictions sit ~50 orders of magnitude below current observational ceilings means current experiments cannot distinguish the project's emergent gravity from standard GR through higher-curvature signatures alone — but next-generation pulsar timing and gravitational-wave ringdown observations have a known target window.
+Higher-curvature corrections are a generic prediction of any UV-complete gravitational theory. Their coefficients are typically free parameters fitted to data. Here they are *predicted* from the microscopic theory. The predictions lie about 60 orders of magnitude below the torsion-pendulum bound, so experiments cannot distinguish the project's emergent gravity from standard GR through higher-curvature signatures.
 
 ---
 
@@ -119,13 +119,13 @@ This is the honest verdict, and it is consistent with everything Phase 5y and Ph
 
 ### What we found
 
-The ADW spin current sources Einstein–Cartan torsion. The microscopic prediction is computed in closed form and compared against Kostelecky / Hughes–Drever Lorentz-violation bounds. The result: at all natural microscopic parameter points, the predicted torsion sits ~46 orders of magnitude below the tightest experimental ceiling. The headline theorem is `torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky`.
+The ADW spin current sources Einstein–Cartan torsion. The microscopic prediction is computed in closed form and compared against Kostelecky / Hughes–Drever Lorentz-violation bounds. At the Planck cutoff the predicted torsion lies about 45 orders of magnitude below the Kostelecky bound; at 1 TeV with $N_f = 16$ it lies about 13 orders below. The headline theorem is `torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky`.
 
 **Lean verification:** Phase 6e Wave 3f also added the Sakharov 4-criterion biconditional cross-bridge to Phase 6m Track C — `³He-A` satisfies the four conditions and gives $\Lambda_J = \Lambda_{\rm HK}$; Finazzi–Liberati–Sindoni acoustic BEC violates condition (ii) (only phonons have a BEC effective metric). This was the first systematic $\Lambda_J$ vs $\Lambda_{\rm HK}$ comparison in the literature. (Phase 6o W4a later replaced the biconditional with an honest one-way implication plus a load-bearing depletion factor — see `Phase6o_Implications.md`.)
 
 ### Why it matters
 
-Many emergent-gravity proposals predict observable torsion. The project's prediction is consistent with all current torsion bounds with enormous headroom. This is a passive falsifiability statement: torsion is small enough that current experiments cannot rule out the theory through this channel. Future experiments at sub-millimeter scales or in pulsar binaries could close the gap.
+Many emergent-gravity proposals predict observable torsion. The project's prediction lies far below the two bounds considered, so current experiments cannot test the theory through this channel.
 
 ---
 

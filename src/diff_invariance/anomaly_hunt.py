@@ -1,11 +1,7 @@
-"""Parameter-grid anomaly hunt for path-b diff invariance at order ``a_4``.
+"""Largest difference from the Dirac ``a_4`` density on a grid of curvature values.
 
-Probes the order-4 anomaly residual on a sweep of curvature inputs
-``(R_sq, Ricci_sq, Riemann_sq)`` and species counts ``N_f`` taken from
-``DIFF_INVARIANCE_PARAMS['TEST_GRID_*']``.  For the Christensen-Duff
-Dirac bundle the residual is at machine precision; for a perturbed
-bundle (single coefficient shifted by an arbitrary nonzero ``δ``) the
-residual is detectably nonzero — the falsifier.
+The difference is at machine precision for the Dirac coefficients and nonzero
+for coefficients shifted by ``δ``.
 """
 
 from __future__ import annotations
@@ -23,7 +19,7 @@ def parameter_grid_scan_a4(N_f: float,
                              delta: float = 0.0,
                              ) -> Tuple[np.ndarray, np.ndarray, np.ndarray,
                                          np.ndarray]:
-    """Scan the order-``a_4`` anomaly residual on a 3D curvature grid.
+    """Scan the order-``a_4`` difference on a 3D curvature grid.
 
     Parameters
     ----------
@@ -89,7 +85,7 @@ def max_residual_over_grid(N_f: float, bundle_kind: str = 'dirac',
 
 
 def anomaly_hunt_dirac_passes(N_f: float = 24.0) -> bool:
-    """Wave 3 correctness-push: the Dirac bundle's order-``a_4``
+    """The Dirac bundle's order-``a_4``
     residual stays below the path-b tolerance over the entire scan grid.
 
     For the Christensen-Duff Dirac bundle this is True identically (the
@@ -103,10 +99,8 @@ def anomaly_hunt_dirac_passes(N_f: float = 24.0) -> bool:
 
 def anomaly_hunt_perturbed_fails(N_f: float = 24.0,
                                     delta: float | None = None) -> bool:
-    """Falsifier: a perturbed bundle has nonzero anomaly that exceeds
-    the path-b tolerance.  Returns ``True`` iff the falsifier is
-    correctly detected (the residual exceeds the tolerance at some
-    grid point).
+    """True if a shifted bundle differs from the Dirac density by more
+    than the tolerance at some grid point.
 
     Default ``delta = DIFF_INVARIANCE_PARAMS['ANOMALY_PROBE_OFFSET']``.
     """

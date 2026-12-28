@@ -1544,17 +1544,18 @@ The largest single batch by registered theorems carries sixty-three
 entries across the fracton-hydrodynamics and
 Wetterich--Nambu--Jona-Lasinio modules. The most instructive one is
 smaller. Run \texttt{78dcc5f4} carries twenty-five
-entries spanning seven unrelated modules in a single session:
+entries spanning seven unrelated modules in a single session. Ten of them are
 S-matrix unitarity and Verlinde fusion coefficients at $k = 1$ and
-$k = 2$ in \texttt{SU2kSMatrix} (ten entries); modularity of both
-data in \texttt{RibbonCategory}; the determinant
+$k = 2$ in \texttt{SU2kSMatrix}, and others give the modularity of both
+data in \texttt{RibbonCategory}. In \texttt{E8Lattice} the run proved the determinant
 (\texttt{e8\_det\_one}) and a leading principal minor of the $E_8$
-Cartan matrix in \texttt{E8Lattice}; Rokhlin divisibility of the
-signature in \texttt{SpinBordism} (\texttt{rokhlin\_from\_bordism});
-the generator image of the small-quantum-group quotient in
-\texttt{RestrictedUq} (\texttt{uqToSmallUq\_E}); two
+Cartan matrix. In \texttt{SpinBordism} it proved divisibility of the
+signature by sixteen, for bordism data assumed to take the value
+$-16$ on a generator (\texttt{sixteen\_dvd\_signature\_of\_generator}).
+It also proved the generator image of the small-quantum-group quotient in
+\texttt{RestrictedUq} (\texttt{uqToSmallUq\_E}) and two
 integrated-autocorrelation-time bounds in \texttt{VerifiedJackknife}
-(\texttt{intAutocorrTime\_ge\_half} among them); and seven
+(\texttt{intAutocorrTime\_ge\_half} among them). The last seven are
 Hopf-algebra structure identities in \texttt{Uqsl2Hopf}
 (\texttt{comul\_coassoc} and the two antipode identities among them).
 Yield of that kind is a poor proxy for value. The two runs this paper
@@ -2188,16 +2189,18 @@ distribution, the latter shipped alongside as
 \texttt{mlieBracket\_neg\_right\_apply}. On top of it,
 \texttt{bundleRiemannAux\_first\_bianchi\_torsionfree\_apply} proves the
 algebraic first Bianchi identity on the tangent bundle from
-torsion-freeness in the upstream sense plus additivity of the connection
-in its section argument. A second form of the same theorem removes the
-abstract additivity hypothesis by consuming
-\texttt{IsCovariantDerivativeOn} directly, at the cost of six pointwise
-differentiability hypotheses on the section pairs the proof forms. Two
+torsion-freeness in the upstream sense, which concerns differentiable
+fields only. The three fields are differentiable everywhere and twice
+continuously differentiable at the point. The theorem also assumes additivity of the connection on the three pairs of
+fields that occur and differentiability of the three brackets. A second
+form of the same theorem removes the additivity and bracket hypotheses by
+consuming \texttt{IsCovariantDerivativeOn} directly, at the cost of six
+pointwise differentiability hypotheses on the fields the proof forms. Two
 root-namespace helpers written in upstream style,
 \texttt{IsCovariantDerivativeOn.neg} and
 \texttt{IsCovariantDerivativeOn.sub}, carry that discharge.
 
-\subsubsection{Levi-Civita uniqueness, and the hypothesis it carries}
+\subsubsection{Levi-Civita uniqueness without positivity}
 
 \texttt{LeviCivita.lean} states the classical uniqueness theorem for the
 torsion-free metric-compatible connection at bundle scope, which is the
@@ -2205,37 +2208,40 @@ fundamental theorem of Riemannian geometry, in the form given by
 Wald~\cite[Theorem 3.1.1]{Wald1984} and, in the pure-mathematics
 setting, by Kobayashi and Nomizu~\cite[Theorem IV.2.2]{KobayashiNomizu1963}. The predicate
 \texttt{IsLeviCivita} has four fields: the connection is a covariant
-derivative in the upstream sense, it is torsion-free, the bilinear form
-is symmetric, and the connection annihilates that form. The fourth field
-carries its own differentiability side conditions inline, so the
-predicate does not depend on a particular smoothness scaffolding.
+derivative in the upstream sense, it is torsion-free on vector fields
+differentiable at the point, the bilinear form is symmetric, and the
+connection preserves that form. Positivity is not among them.
 From it, \texttt{koszul\_identity\_of\_isLeviCivita} derives
 \begin{align}
 2\,g(\nabla_{X}Y, Z) ={}& X g(Y,Z) + Y g(Z,X) - Z g(X,Y) \nonumber \\
  & + g([X,Y], Z) - g([X,Z], Y) - g([Y,Z], X),
 \label{eq:koszul}
 \end{align}
-whose right-hand side does not mention the connection. The algebraic
-kernel \texttt{leviCivita\_pointwise\_unique\_of\_koszul} converts that
-into pointwise equality of two connections, using non-degeneracy of the
-form at the point to realise an arbitrary
-tangent vector as the value of some section. Their composition,
-\texttt{leviCivita\_unique\_of\_isLeviCivita}, closes the argument under
+whose right-hand side does not mention the connection.
+\texttt{leviCivita\_unique\_of\_isLeviCivita} applies it to two
+connections, extends arbitrary tangent vectors at the point to
+differentiable fields, and concludes from non-degeneracy of the form that
+the connections agree there. It assumes
 $2 \neq 0$ in the base field, which the derivation genuinely needs: the
 factor of two in \eqref{eq:koszul} is what the cancellation removes.
 
-One feature of the composed statement should be read directly rather
-than inferred, and we state it because a reader assessing what has been
-proved needs it. Because the kernel needs \eqref{eq:koszul} for every
-triple of test sections, the composition quantifies its differentiability
-hypothesis over every triple as well, in a single blanket conjunction.
-Sections here are arbitrary dependent functions carrying no smoothness
-constraint, so on a manifold admitting one section that is not
-differentiable at the point, that conjunction is false and the composed
-statement holds vacuously. The per-triple form in
-\texttt{koszul\_identity\_of\_isLeviCivita} does not have this shape, and
-it, together with the algebraic kernel, is where the mathematical content
-of the derivation sits. The two statements should be weighed separately.
+The theorem assumes that the form is non-degenerate and
+differentiable at the point and that the one field being differentiated
+is differentiable there. It cannot instead assume that every vector field
+is differentiable at the point, because
+\texttt{exists\_not\_mdifferentiableAt} produces one that is not at every
+non-isolated point in positive dimension, and a theorem with that
+hypothesis would say nothing. The hypotheses we use can be met:
+\texttt{flatConnection\_isLeviCivita} and
+\texttt{isDifferentiableFormAt\_const} verify them for every constant
+symmetric form on a vector space. Uniqueness needs the form to be
+non-degenerate as well, as the Minkowski form is.
+
+The upstream library proves existence and uniqueness for
+finite-dimensional real Riemannian manifolds. Our theorem has no existence
+half. It covers forms that are not positive definite, which is the case
+general relativity needs, as well as other base fields and infinite
+dimension.
 
 \subsubsection{What is claimed}
 
@@ -2250,9 +2256,15 @@ respectively). A companion manuscript in preparation treats the
 construction as its primary subject; the account here is sized to the
 methodological point.
 
-The novelty claim is deliberately narrow. At the pinned revision, no
-counterpart to any of these identities exists in the upstream library,
-and that is a statement a referee can check. A survey of the Isabelle
+The novelty claim is deliberately narrow. The upstream library at the
+pinned revision contains the Koszul formula and Levi-Civita uniqueness for
+Riemannian metrics, and the Jacobi identity for the manifold Lie bracket in
+Leibniz form. A text search of its sources finds no curvature tensor of a
+connection and no Bianchi identity, and its metric-connection files assume
+an inner product on each fibre. The parts we add are therefore the
+curvature operator, the Bianchi identities and uniqueness for a
+non-degenerate form of any signature.
+A survey of the Isabelle
 Archive of Formal Proofs found none there either: its manifold entry
 stops at partitions of unity and the tangent and cotangent bundles, and
 its relativity entries are order-theoretic axiomatisations carrying no

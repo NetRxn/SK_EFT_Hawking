@@ -77,9 +77,9 @@ Nothing else belongs here.
 | `src/dark_sector/sfdm_sk_eft.py` | Phase 5x Wave 5 — SK-EFT framework applied to Superfluid Dark Matter. |
 | `src/dark_sector/synthesis.py` | Phase 5x Wave 8 — Dark Sector Synthesis and Cross-Connections. |
 | `src/dark_sector/z16_hidden_sector.py` | Phase 5x Wave 2: ℤ₁₆ Hidden Sector DM Candidate Classification |
-| `src/diff_invariance/__init__.py` | Phase 6e Wave 3: Nonlinear diffeomorphism invariance (path-b). |
-| `src/diff_invariance/anomaly_hunt.py` | Parameter-grid anomaly hunt for path-b diff invariance at order ``a_4``. |
-| `src/diff_invariance/variational_check.py` | Order-by-order path-b diff-invariance anomaly evaluators. |
+| `src/diff_invariance/__init__.py` | The Dirac ``a_4`` coefficients compared with their form in Stelle's basis. |
+| `src/diff_invariance/anomaly_hunt.py` | Largest difference from the Dirac ``a_4`` density on a grid of curvature values. |
+| `src/diff_invariance/variational_check.py` | Difference between a coefficient bundle and the Dirac density, by order. |
 | `src/dkm_bootstrap/__init__.py` | Adopted DKM scalar and fitted-length comparison exports. |
 | `src/dkm_bootstrap/graphene_mir.py` | Adopted MIR scalar arithmetic and estimated-length comparisons. |
 | `src/dkm_polariton/__init__.py` | Legacy photon-equivalent arithmetic exports. |
@@ -131,15 +131,15 @@ Nothing else belongs here.
 | `src/higher_curvature/__init__.py` | Phase 6e Wave 2: Higher-curvature structure from Wave 1 a_4. |
 | `src/higher_curvature/curvature_basis.py` | 3-scalar curvature basis evaluators for Phase 6e Wave 2. |
 | `src/higher_curvature/gauss_bonnet_check.py` | Gauss-Bonnet + Weyl-squared sanity checks for Wave 2. |
-| `src/higher_curvature/observational_bound_check.py` | Observational-bound check (correctness-push) for Wave 2. |
+| `src/higher_curvature/observational_bound_check.py` | Comparison of the a_4 coefficients with bounds on quadratic-curvature couplings. |
 | `src/micro_macro_match/__init__.py` | Phase 6e Wave 5: Microscopic-to-Macroscopic Coefficient Match. |
 | `src/micro_macro_match/cc_problem_assessment.py` | Decision Gate E.4 — natural-parameter CC-problem assessment. |
 | `src/micro_macro_match/g_n_emerg_from_micro.py` | Microscopic G_N^emerg + match-residual evaluator + scans. |
 | `src/micro_macro_match/lambda_emerg_from_micro.py` | Λ^emerg(Λ_UV, N_f) evaluator + scans. |
-| `src/nonlinear_efe/T_emerg_vs_matter.py` | Emergent vs bare-matter stress-energy trace comparator. |
-| `src/nonlinear_efe/__init__.py` | Phase 6e Wave 4: Nonlinear Einstein Field Equations from ADW. |
-| `src/nonlinear_efe/efe_solver.py` | Trace-level EFE residual evaluator at representative backgrounds. |
-| `src/nonlinear_efe/observable_prediction.py` | PPN-style observable predictions under the ADW α_ADW rescaling. |
+| `src/nonlinear_efe/T_emerg_vs_matter.py` | The sources ``αρ`` and ``ρ`` compared. |
+| `src/nonlinear_efe/__init__.py` | Static limit of the emergent field equation and bookkeeping of ``α_ADW``. |
+| `src/nonlinear_efe/efe_solver.py` | The function ``8πG ρ (α − 1)`` and curvature invariants of three backgrounds. |
+| `src/nonlinear_efe/static_source.py` | Field of static dust in the linearized theory. |
 | `src/qec_holography/__init__.py` | Phase 6c Wave 4 — Hayden-Preskill structural QEC on MTC substrate. |
 | `src/qec_holography/code_distance.py` | Code-distance proxy `d_C := log d_max` for MTC substrates. |
 | `src/qec_holography/scrambling_time.py` | Hayden-Preskill scrambling-time bound + recovery threshold. |
@@ -452,12 +452,12 @@ Nothing else belongs here.
 | `notebooks/Phase6d3_CFL_Technical.ipynb` | Phase 6d Wave 3: CFL Emergent ℤ_3 ≡ QCD Center ℤ_3 — Technical Notebook — Companion to `papers/paper38_cfl/paper_draft.tex`. |
 | `notebooks/Phase6e1_HeatKernelExpansion_Stakeholder.ipynb` | Phase 6e Wave 1: How does Newton's constant arise from a fermion fluid? — **Stakeholder companion** to `papers/paper39_heat_kernel_expansion/paper_draft.tex`. |
 | `notebooks/Phase6e1_HeatKernelExpansion_Technical.ipynb` | Phase 6e Wave 1: Seeley-DeWitt Heat-Kernel Expansion — Technical Notebook — Companion to `papers/paper39_heat_kernel_expansion/paper_draft.tex`. |
-| `notebooks/Phase6e2_HigherCurvatureStructure_Stakeholder.ipynb` | Phase 6e Wave 2: Higher-Curvature Structure — Stakeholder Notebook — Phase 6e Wave 1 showed that, in our microscopic theory of fermions on a discrete lattice, the leading correction to gravity reproduces Newton's constant exactly (the "Sakharov-Adler match"). Wave 2 takes the **next** correction — the second order in the curvature expansion — and asks two questions: |
+| `notebooks/Phase6e2_HigherCurvatureStructure_Stakeholder.ipynb` | Phase 6e Wave 2: Higher-Curvature Structure — Stakeholder Notebook — Phase 6e Wave 1 showed that, in our microscopic theory of fermions on a discrete lattice, the leading correction to gravity gives an induced Newton constant. Wave 2 takes the **next** correction — the second order in the curvature expansion — and asks two questions: |
 | `notebooks/Phase6e2_HigherCurvatureStructure_Technical.ipynb` | Phase 6e Wave 2: Higher-Curvature Structure — Technical Notebook — Companion to `papers/paper40_higher_curvature/paper_draft.tex`. |
-| `notebooks/Phase6e3_NonlinearDiffInvariance_Stakeholder.ipynb` | Phase 6e Wave 3 — Stakeholder Notebook — **One-line summary:** The Lean module `NonlinearDiffInvariance.lean` formally certifies that the heat-kernel effective Lagrangian of the ADW emergent-gravity programme is **diffeomorphism-invariant** order-by-order through order $a_4$ — Decision Gate E.3 returns PASS, and Wave 4 proceeds at full scope. |
-| `notebooks/Phase6e3_NonlinearDiffInvariance_Technical.ipynb` | Phase 6e Wave 3: Nonlinear Diffeomorphism Invariance — Technical Notebook — Companion to `papers/paper41_diff_invariance/paper_draft.tex`. |
-| `notebooks/Phase6e4_NonlinearEFE_Stakeholder.ipynb` | Phase 6e Wave 4 — Stakeholder Notebook — **One-line summary:** The Lean module `NonlinearEFE.lean` formally certifies that the trace-level nonlinear Einstein equations of the ADW emergent-gravity programme close *only* at the Sakharov-Adler calibration value $\alpha_{\mathrm{ADW}} = 1$, and predicts a clean multi-channel post-Newtonian signature (deflection, perihelion precession, ringdown frequency in a fixed 3:3:2 deviation pattern) that observation campaigns can already test. |
-| `notebooks/Phase6e4_NonlinearEFE_Technical.ipynb` | Phase 6e Wave 4: Nonlinear Einstein Field Equations from ADW — Technical Notebook — Companion to `papers/paper42_nonlinear_efe/paper_draft.tex`. |
+| `notebooks/Phase6e3_NonlinearDiffInvariance_Stakeholder.ipynb` | Fermion loops and curvature-squared terms — Overview — **In one line:** the curvature-squared terms produced by a loop of Dirac fermions have been written in two standard forms, and the two forms agree. |
+| `notebooks/Phase6e3_NonlinearDiffInvariance_Technical.ipynb` | The Dirac $a_4$ coefficients in Stelle's basis — Technical notebook — Companion to `papers/paper41_diff_invariance/paper_draft.tex` and `lean/SKEFTHawking/NonlinearDiffInvariance.lean`. |
+| `notebooks/Phase6e4_NonlinearEFE_Stakeholder.ipynb` | What Solar System tests can say about an induced Newton constant — Overview — **In one line:** tests that use a static gravitational field cannot measure the coefficient $\alpha_{\mathrm{ADW}}$ in this model. |
+| `notebooks/Phase6e4_NonlinearEFE_Technical.ipynb` | The static limit of the induced field equation — Technical notebook — Companion to `papers/paper42_nonlinear_efe/paper_draft.tex`, `lean/SKEFTHawking/StaticSource.lean` and `lean/SKEFTHawking/NonlinearEFE.lean`. |
 | `notebooks/Phase6e5_MicroscopicMatch_Stakeholder.ipynb` | Phase 6e Wave 5 — The Cosmological Constant Problem in Emergent Form — *Stakeholder notebook — for non-experts.* |
 | `notebooks/Phase6e5_MicroscopicMatch_Technical.ipynb` | Phase 6e Wave 5 — Microscopic-to-Macroscopic Coefficient Match — **Lean module:** `lean/SKEFTHawking/MicroscopicCoefficientMatch.lean` |
 | `notebooks/Phase6e6_EinsteinCartanExtension_Stakeholder.ipynb` | Phase 6e Wave 6 — Einstein-Cartan torsion at natural ADW parameters — **Audience:** stakeholders and researchers interested in the observational consequences of the ADW emergent-gravity programme. |

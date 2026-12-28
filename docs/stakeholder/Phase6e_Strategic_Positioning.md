@@ -23,7 +23,7 @@ The biconditional `a2_matches_GNemerg_iff_alpha_ADW_unity` ties the Phase 6e hea
 
 ### Pillar 2: Higher-Curvature Predictions vs Pulsar Bounds (Wave 2)
 
-Closed-form Stelle $(\alpha, \beta, \gamma)$ coefficients sign-definite for $N_f > 0$, with the topological $\gamma$ carrying the chiral-anomaly-positive sign. Predictions sit ~50 orders below the Hulse–Taylor ceiling. Audience: gravitational-wave ringdown community; short-range-gravity experimentalists; pulsar-timing-array consortia.
+Closed-form Stelle coefficients with $\alpha = 0$, $\beta < 0$ and $\gamma > 0$ for $N_f > 0$. They lie about 60 orders below the torsion-pendulum bound. Audience: short-range-gravity experimentalists.
 
 ### Pillar 3: Nonlinear Diff Invariance (Wave 3)
 
@@ -39,7 +39,7 @@ The honest verdict: $\Lambda^{\rm emerg}$ at the Planck-natural cutoff overshoot
 
 ### Pillar 6: Einstein–Cartan Torsion Bound Passage (Wave 6)
 
-~46 orders of magnitude headroom under Kostelecky / Hughes–Drever. Bonus content: first systematic $\Lambda_J$ vs $\Lambda_{\rm HK}$ comparison on common substrate (³He-A vs FLS BEC), feeding the Phase 6m Track C Sakharov-criterion cross-bridge. Audience: Lorentz-violation experiment community; Einstein–Cartan / torsion-gravity theorists.
+About 45 orders of magnitude below the Kostelecky bound at the Planck cutoff. Bonus content: first systematic $\Lambda_J$ vs $\Lambda_{\rm HK}$ comparison on common substrate (³He-A vs FLS BEC), feeding the Phase 6m Track C Sakharov-criterion cross-bridge. Audience: Lorentz-violation experiment community; Einstein–Cartan / torsion-gravity theorists.
 
 ---
 

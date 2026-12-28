@@ -860,17 +860,14 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_higher_curvature_obs_bounds",
         function="fig_higher_curvature_obs_bounds",
         caption=(
-            "Phase 6e Wave 2 — Microscopic Dirac a₄ predictions vs "
-            "observational ceilings on dimensionless higher-curvature "
-            "couplings. Left panel: |c_R²|, |c_Ricci²|, |c_Riemann²| "
-            "from the Christensen-Duff Dirac a₄ at SM-relevant fermion "
-            "counts N_f ∈ {24, 27, 100} (with the (4π)⁻² heat-kernel "
-            "measure). The Riemann² coefficient dominates. Right panel: "
-            "log-scale comparison to the four canonical observational "
-            "ceilings (LIGO/Virgo, Eöt-Wash short-range gravity, "
-            "Hulse-Taylor binary pulsar, Cassini post-Newtonian). The "
-            "pulsar bound is tightest at |β| ≲ 10⁵⁹; the predicted "
-            "O(10⁻³) coefficient sits ~62 orders of magnitude below. "
+            "Phase 6e Wave 2 — Dirac a₄ coefficients and bounds on the "
+            "quadratic-curvature couplings. Left panel: |c_R²|, |c_Ricci²|, |c_Riemann²| "
+            "from the Christensen-Duff Dirac a₄ at "
+            "N_f ∈ {16, 24, 100} (with the (4π)⁻² heat-kernel "
+            "measure). The Ricci² coefficient is the largest. Right panel: "
+            "the torsion-pendulum bound of 10⁶¹ (Calmet-Capozziello-Pryer "
+            "2017), the value 10⁵⁹ adopted in the Lean theorem, and "
+            "|β| = 7.6×10⁻³ at N_f = 24. "
             "Lean: higher_curvature_below_pulsar_bound, "
             "higher_curvature_predictions_strictly_positive, "
             "H_HigherCurvatureWithinObservationalBounds_pulsar_witness."
@@ -878,18 +875,18 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         needs_experiments=False, expected_traces=4,
         expected_axes={"xaxis": "N_f", "yaxis": "Predicted"},
         physics_checks=[],
-        color_keys=["steel_blue", "amber", "emerald", "carmine", "horizon"],
+        color_keys=["steel_blue", "amber", "emerald"],
     ),
     FigureSpec(
         name="fig_diff_invariance_order_check",
         function="fig_diff_invariance_order_check",
         caption=(
-            "Phase 6e Wave 3 — Path-(b) diff-invariance check at order "
-            "a₄. Left panel: log-scale max-residual on a 16-point "
+            "Difference between a coefficient bundle and the Dirac a₄ density in "
+            "Stelle's basis. Left panel: log-scale max-residual on a 16-point "
             "curvature grid for the Christensen-Duff Dirac bundle "
             "(δ=0, at machine ε) vs perturbed bundles with single "
             "coefficient shifted by δ ∈ {10⁻⁹, 10⁻⁶, 10⁻³}. The dashed "
-            "reference line marks the path-b tolerance 10⁻¹². Dirac "
+            "reference line marks the tolerance 10⁻¹². Dirac "
             "sits below tolerance; every nonzero perturbation is "
             "detectable above it. Right panel: linearity demonstration "
             "— at unit R², the perturbed-bundle residual equals exactly "
@@ -904,36 +901,6 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         color_keys=["steel_blue", "amber", "carmine", "emerald"],
     ),
     FigureSpec(
-        name="fig_T_emerg_vs_matter",
-        function="fig_T_emerg_vs_matter",
-        caption=(
-            "Phase 6e Wave 4 — Emergent vs matter stress-energy and "
-            "multi-channel PPN observable deviations under the ADW "
-            "α_ADW rescaling. Left panel: the linear-in-(α−1) deviation "
-            "channel ``T_emerg − T_matter = (α − 1) · ρ_ADW`` at unit "
-            "ρ; vanishes at the Sakharov-Adler calibration α = 1 (Lean "
-            "theorem `emergentStressEnergyTrace_eq_matter_iff_alpha_unity`). "
-            "The amber band marks the 5×10⁻³ detection floor. Right "
-            "panel: log-log relative-deviation for three observables — "
-            "deflection (|α−1|), perihelion precession ((2/3)|α−1|), "
-            "ringdown (|α−1|) — over the natural Vergeles band α ∈ "
-            "[0.1, 10]. Cross-channel structural claim: precession_dev "
-            "= (2/3) × deflection_dev (Lean theorem "
-            "`precession_dev_eq_two_thirds_deflection_dev`). Observation "
-            "floors (VLBI 3×10⁻⁴, MESSENGER 1×10⁻⁴, GWTC-3 5×10⁻²) "
-            "drawn as dashed lines. "
-            "Lean: efeResidualTrace_eq_zero_iff_alpha_unity, "
-            "deflectionRatio_minus_one_eq, "
-            "deflectionRatio_deviation_exceeds_VLBI_floor, "
-            "precessionRatio_eq_one_iff_alpha_unity, "
-            "dirac_H_NonlinearEFEHolds_at_alpha_one."
-        ),
-        needs_experiments=False, expected_traces=4,
-        expected_axes={"xaxis": "α_ADW", "yaxis": "deviation"},
-        physics_checks=[],
-        color_keys=["steel_blue", "amber", "emerald"],
-    ),
-    FigureSpec(
         name="fig_lambda_emerg_parameter_scan",
         function="fig_lambda_emerg_parameter_scan",
         caption=(
@@ -942,20 +909,17 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "at fixed N_f ∈ {1, 4, 16, 100}; the Planck-2018 observed "
             "CC value Λ_obs ≃ 2.6×10⁻⁴⁷ GeV⁴ is drawn as a horizontal "
             "anchor; the natural cutoff M_Pl ≃ 1.2×10¹⁹ GeV is drawn as "
-            "a vertical anchor. The diagnostic resolution locus "
-            "Λ_UV ≃ 4.5×10⁻¹² GeV (where the SM N_f curve crosses Λ_obs) "
-            "is marked. Right panel: 2D verdict map of "
+            "a vertical anchor. The curve for N_f = 16 would cross Λ_obs at "
+            "Λ_UV ≃ 2.83×10⁻¹² GeV, outside the plotted range. Right panel: 2D verdict map of "
             "log10(Λ^emerg/Λ_obs) over the (Λ_UV, N_f) plane with "
             "verdict-band contour boundaries (cc_resolved at "
-            "|log10 ratio|=1, cc_reproduced at log10 ratio=60). Decision "
-            "Gate E.4 verdict: the entire natural high-energy theory "
-            "band (Λ_UV ≥ EW_SCALE, N_f ≥ 1) sits in the cc_reproduced "
-            "region — the classical CC problem is reproduced in the "
-            "emergent-gravity formulation. Lean: "
+            "|log10 ratio|=1, cc_reproduced at log10 ratio=60). For "
+            "Λ_UV ≥ 6 TeV and N_f ≥ 1 the ratio exceeds 10⁶⁰; at the "
+            "electroweak scale it is about 10⁵⁵. Lean: "
             "lambdaEmergMicroscopic_at_planck_natural_far_exceeds_observed, "
             "lambdaEmergMicroscopic_eq_zero_iff, "
             "dirac_H_MicroscopicCoefficientMatch_at_alpha_one. "
-            "Source: Sakharov 1968; Vassilevich 2003 Eq. (4.37); "
+            "Source: Sakharov 1968; Vassilevich 2003 Eq. (4.26); "
             "Weinberg RMP 61 (1989) — CC problem; Planck 2018."
         ),
         needs_experiments=False, expected_traces=2,
@@ -972,21 +936,21 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "log-log |T_EC|(Λ_UV, N_f) curves at α_EC = 1 (Sakharov-Adler "
             "calibration) for N_f ∈ {1, 4, 16, 100}; the Kostelecky-Russell-"
             "Tasson bound 1×10⁻³¹ GeV (PRL 100, 111102 (2008)) and the "
-            "Hughes-Drever bound 1×10⁻²⁹ GeV (Lammerzahl, PRD 64, 084014 "
-            "(2001)) are drawn as horizontal anchors; the natural cutoff "
+            "Hughes-Drever bound 1×10⁻²⁹ GeV (Lammerzahl, Phys. Lett. A 228, "
+            "223 (1997)) are drawn as horizontal anchors; the natural cutoff "
             "M_Pl ≃ 1.2×10¹⁹ GeV is drawn as a vertical anchor where the "
             "natural-parameter prediction lands. Right panel: 2D headroom "
             "heatmap of log10(Kostelecky / |T_EC|) over the (Λ_UV, N_f) "
             "plane at α_EC = 1; the natural point (M_Pl, N_f=16) is marked "
             "with a star — the prediction sits ~45 orders of magnitude "
-            "below Kostelecky. Wave 6 correctness-push: torsion-bound "
-            "matched at all natural microscopic parameter points. Lean: "
+            "below Kostelecky. The margin exceeds 10 orders over the "
+            "plotted plane. Lean: "
             "torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky, "
             "torsionBoundKostelecky_lt_hughesDrever, "
             "dirac_H_EinsteinCartanExtensionHolds_at_alpha_one. "
             "Source: Hehl et al RMP 48 (1976) — EC formulation; Kostelecky "
-            "PRL 100 (2008) — cosmic torsion bound; Lammerzahl PRD 64 "
-            "(2001) — Hughes-Drever update; Trautman APP B5 (1973)."
+            "PRL 100 (2008) — cosmic torsion bound; Lammerzahl PLA 228 "
+            "(1997) — Hughes-Drever bound; Trautman APP B5 (1973)."
         ),
         needs_experiments=False, expected_traces=2,
         expected_axes={"xaxis": "Λ_UV", "yaxis": "|T_EC|"},
@@ -2006,7 +1970,6 @@ def generate_figures() -> dict[str, Path]:
         # Phase 6e Wave 3: nonlinear diff-invariance order-by-order check
         fig_diff_invariance_order_check,
         # Phase 6e Wave 4: T_emerg vs matter + multi-channel PPN observables
-        fig_T_emerg_vs_matter,
         # Phase 6e Wave 5: Λ^emerg parameter scan + Decision Gate E.4 verdict
         fig_lambda_emerg_parameter_scan,
         # Phase 6e Wave 6: Einstein-Cartan torsion vs Kostelecky/Hughes-Drever
@@ -2197,7 +2160,6 @@ def generate_figures() -> dict[str, Path]:
         "fig_a2_vs_linearized_G_N": fig_a2_vs_linearized_G_N,
         "fig_higher_curvature_obs_bounds": fig_higher_curvature_obs_bounds,
         "fig_diff_invariance_order_check": fig_diff_invariance_order_check,
-        "fig_T_emerg_vs_matter": fig_T_emerg_vs_matter,
         "fig_lambda_emerg_parameter_scan": fig_lambda_emerg_parameter_scan,
         "fig_torsion_obs_bound": fig_torsion_obs_bound,
         "fig_cmb_spectrum_planck_comparison": fig_cmb_spectrum_planck_comparison,
@@ -2398,7 +2360,6 @@ def run_structural_checks() -> list[CheckIssue]:
         # Phase 6e Wave 3: nonlinear diff-invariance order-by-order check
         fig_diff_invariance_order_check,
         # Phase 6e Wave 4: T_emerg vs matter + multi-channel PPN observables
-        fig_T_emerg_vs_matter,
         # Phase 6e Wave 5: Λ^emerg parameter scan + Decision Gate E.4 verdict
         fig_lambda_emerg_parameter_scan,
         # Phase 6e Wave 6: Einstein-Cartan torsion vs Kostelecky/Hughes-Drever
@@ -2587,7 +2548,6 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_a2_vs_linearized_G_N": fig_a2_vs_linearized_G_N,
         "fig_higher_curvature_obs_bounds": fig_higher_curvature_obs_bounds,
         "fig_diff_invariance_order_check": fig_diff_invariance_order_check,
-        "fig_T_emerg_vs_matter": fig_T_emerg_vs_matter,
         "fig_lambda_emerg_parameter_scan": fig_lambda_emerg_parameter_scan,
         "fig_torsion_obs_bound": fig_torsion_obs_bound,
         "fig_cmb_spectrum_planck_comparison": fig_cmb_spectrum_planck_comparison,

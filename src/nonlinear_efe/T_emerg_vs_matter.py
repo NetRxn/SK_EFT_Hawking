@@ -1,10 +1,9 @@
-"""Emergent vs bare-matter stress-energy trace comparator.
+"""The sources ``αρ`` and ``ρ`` compared.
 
 Mirrors ``emergentStressEnergyTrace``, ``matterStressEnergyTrace``, and
 ``emergentStressEnergyTrace_minus_matter_eq`` in
-``lean/SKEFTHawking/NonlinearEFE.lean``.  The deviation channel
-``T_emerg − T_matter = (α_ADW − 1) · ρ_ADW`` is the linear-response
-content of Wave 4.
+``lean/SKEFTHawking/NonlinearEFE.lean``.  Their
+difference is ``(α_ADW − 1) · ρ_ADW``.
 """
 
 from __future__ import annotations
@@ -88,7 +87,7 @@ def deviation_detectable_at_floor(
 
     Returns ``True`` iff ``|deviation/ρ| > detect_floor`` (default:
     ``NONLINEAR_EFE_PARAMS['T_EMERG_DEVIATION_DETECT_FLOOR'] = 5e-3``).
-    Falsifies the calibrated reading at the observable level.
+    A numerical comparison of the two traces, not an experimental test.
 
     Lean: NonlinearEFE.emergentStressEnergyTrace_eq_matter_iff_alpha_unity
     """

@@ -2835,6 +2835,13 @@ EXISTENTIAL_WITNESS_REGISTRY: dict[str, dict[str, str]] = {
         'claims': 'the diatomic crystal has a phononic band gap',
         'proves': 'that, against the defined branches',
     },
+    'resolution_variance_attained': {
+        'status': 'anchored',
+        'witness': 'the non-causal filter H = 2 τ √(B (A + B)) / thermalSensorPSD; '
+                   'unit signal and the stated variance together exclude H = 0.',
+        'claims': 'the energy-resolution limit of a linear filter is attained',
+        'proves': 'that, for non-causal filters',
+    },
     'ucd_unbounded': {
         'status': 'anchored',
         'witness': 'n with `upper_crit_dim n > d`; unboundedness of a PROJECT function, '
@@ -3020,7 +3027,7 @@ COUNT_LITERAL_CEILING = 71       # hardcoded "N theorems/modules/sorry" in paper
 #: ratchet would push it far past 95 and force a re-baseline of a shared constant across
 #: drafts nobody is remediating, which is how a ceiling ends up raised to whatever a
 #: widened pattern produced. Two kinds, two constants, neither absorbing the other's debt.
-SPELLED_CENSUS_CEILING = 62
+SPELLED_CENSUS_CEILING = 59
                                  # 107 -> 106 on 2026-08-11: the I1 restructuring deleted a
                                  # count literal from prose. Lowered in the same commit, per
                                  # the rule above — a ratchet that keeps headroom stops being one.
@@ -6557,10 +6564,8 @@ HEAT_KERNEL_PARAMS = {
 # - Donoghue, Phys. Rev. D 50, 3874 (1994) — leading-log effective
 #   action coefficients
 # - Calmet, Capozziello & Pryer, EPJC 77, 589 (2017) [arXiv:1708.08253]
-#   — EFT framework for translating Eöt-Wash + Cassini constraints to
-#   dimensionless α, β bounds in the Stelle truncation
-# - Berti et al., Class. Quantum Grav. 32, 243001 (2015) [arXiv:1501.07274]
-#   — GW & binary-pulsar bounds in modified gravity
+#   — torsion-pendulum bound of 10⁶¹ on the coefficients of R² and
+#   R_μν R^μν (section 3), barring cancellations between the two
 # - Phase 6e Wave 1 HeatKernelExpansion.lean — supplies the
 #   microscopic Dirac a_4 coefficients (input to this wave)
 # ════════════════════════════════════════════════════════════════════
@@ -6587,27 +6592,26 @@ HIGHER_CURVATURE_PARAMS = {
     'WEYL_SQ_FROM_RICCI_SQ': -2.0,
     'WEYL_SQ_FROM_R_SQ':      1.0/3.0,
     # ── SM-fermion count for predicted-coefficient evaluation ────────
-    # Standard Model: 6 quarks × 3 colors + 6 leptons + 3 ν_R = 27.
-    # Conservative reference: 24 (no ν_R).  The microscopic prediction
-    # depends linearly on N_f.
-    'N_F_STANDARD_MODEL':       24,
-    'N_F_STANDARD_MODEL_NU_R':  27,
-    # ── Observational upper bounds on dimensionless higher-curvature
-    #     coefficients in the EFT Lagrangian
-    #         L = (1/16π G_N) [ R + α R² + β C² ]
-    #     Bounds expressed as |α|, |β| ≲ <value> after dimensional
-    #     reduction and converting Yukawa-mediator masses to
-    #     dimensionless coefficients in natural units.  Values are
-    #     order-of-magnitude — exact numeric anchors used by the
-    #     correctness-push theorem.
-    'HC_BOUND_LIGO_C_SQ':    1.0e62,  # GW170817 + LIGO/Virgo speed-of-graviton
-    'HC_BOUND_PULSAR_C_SQ':  1.0e59,  # binary pulsar period decay (Hulse-Taylor)
-    'HC_BOUND_SRG_R_SQ':     1.0e61,  # Eöt-Wash short-range gravity (50 μm)
-    'HC_BOUND_CASSINI_C_SQ': 1.0e62,  # post-Newtonian solar-system
-    # ── Microscopic-vs-observational pass band (correctness-push) ────
-    # Predicted coefficients from Wave 1 with N_f ∈ [SM, SM+ν_R] are
-    # O(N_f / (180·(4π)²)) ≈ O(10⁻³).  The pass band rejects any
-    # microscopic prediction exceeding the loosest observational bound.
+    # With right-handed neutrinos: 6 quarks × 3 colors + 6 leptons
+    # (3 charged, 3 neutrinos) = 24 Dirac fields = 48 Weyl fields.
+    # Without them the 45 Weyl fields count as 22.5 Dirac fields in the
+    # curvature-squared terms, where a Weyl field gives half of a Dirac one.
+    # The coefficients are linear in N_f.
+    'N_F_STANDARD_MODEL':       22.5,
+    'N_F_STANDARD_MODEL_NU_R':  24,
+    # ── Comparison values for the dimensionless couplings of
+    #         L = R/(16π G_N) + α R² + β C²
+    #     Only 10⁶¹ has a source: torsion-pendulum tests, on the
+    #     coefficients of both R² and R_μν² (Calmet-Capozziello-Pryer 2017,
+    #     section 3).  The other three are values adopted here for the
+    #     formal comparison.  They are not measured limits; the names
+    #     follow the Lean definitions hc_bound_*.
+    'HC_BOUND_LIGO_C_SQ':    1.0e62,  # adopted; Lean hc_bound_LIGO
+    'HC_BOUND_PULSAR_C_SQ':  1.0e59,  # adopted; Lean hc_bound_pulsar, used by the theorem
+    'HC_BOUND_SRG_R_SQ':     1.0e61,  # torsion pendulum; Lean hc_bound_SRG
+    'HC_BOUND_CASSINI_C_SQ': 1.0e62,  # adopted; Lean hc_bound_cassini
+    # ── Pass band ────────────────────────────────────────────────────
+    # The coefficients at N_f = 24 are of order N_f/(45·(4π)²) ≈ 3×10⁻³.
     'HC_PASS_BAND_FACTOR': 0.5,  # consistent with GRAV_PARAMS / HEAT_KERNEL_PARAMS
 }
 
@@ -6704,7 +6708,9 @@ DIFF_INVARIANCE_PARAMS = {
 #        - light deflection δθ = 4 G_N M / b · α_ADW
 #        - perihelion precession ratio
 #        - ringing-frequency shift δω/ω
-#      All proportional to (α_ADW − 1) · GR baseline; vanishes at α_ADW = 1.
+#      Each ratio is proportional to (α_ADW − 1) at a FIXED cutoff. With the measured
+#      Newton constant held fixed α_ADW drops out (StaticSource.gamma_eq_one,
+#      static_field_eq_of_mul_eq), so these are not tests of α_ADW.
 #
 # References:
 # - Wald, *General Relativity*, §4.2 — variational derivation of EFE
@@ -6724,7 +6730,7 @@ NONLINEAR_EFE_PARAMS = {
     # α_ADW = 1 is the Sakharov-Adler baseline: G_N_emerg equals the
     # two-component form, which is the heat-kernel a_2 value for half
     # as many Dirac fields (Decision Gate E.2). Wave 4
-    # observable signatures vanish at α_ADW = 1 by construction;
+    # ratios at fixed cutoff vanish at α_ADW = 1 by construction;
     # the natural-parameter band is [0.1, 10] (covers SM N_f).
     'ALPHA_ADW_CALIBRATED': 1.0,
     'ALPHA_ADW_NATURAL_MIN': 0.1,
@@ -6736,9 +6742,8 @@ NONLINEAR_EFE_PARAMS = {
     'EFE_RESIDUAL_TOLERANCE': 1.0e-12,
     # ── T_emerg vs T_matter deviation channel ────────────────────────
     # At α_ADW ≠ 1, T_emerg_trace − T_matter_trace = (α_ADW − 1) · ρ_ADW
-    # (substrate-amplitude channel). The "observable detection" band
-    # rejects detections smaller than 0.5% — sets the resolution floor
-    # for any post-Newtonian constraint test.
+    # (substrate-amplitude channel). This is a threshold
+    # for comparing the two traces numerically, not an experimental limit.
     'T_EMERG_DEVIATION_DETECT_FLOOR': 5.0e-3,  # 0.5% deviation floor
     # ── Observable-signature scales (representative astrophysical) ────
     # Light deflection at solar limb (Eddington 1919 + GW170817 calib):
@@ -6762,8 +6767,9 @@ NONLINEAR_EFE_PARAMS = {
     # configuration.
     'BENCHMARK_BACKGROUNDS': ('Schwarzschild', 'de_Sitter', 'FLRW_radiation'),
     # Schwarzschild vacuum: R = R² = R_μν² = 0; R_μνρσ² = 48 (G M)²/r⁶
-    # at radius r. Use unit normalisation r = 2GM (horizon scale): K = 3.
-    'SCHWARZSCHILD_KRETSCHMANN_AT_HORIZON': 3.0,  # Wald §6.1
+    # at radius r. With lengths in units of the horizon radius r_s = 2GM this is
+    # 12 r_s²/r⁶, so the value at the horizon is 12 (or 3/4 in units GM = 1).
+    'SCHWARZSCHILD_KRETSCHMANN_AT_HORIZON': 12.0,
     # de Sitter: R = 12 H², R² = 144 H⁴, R_μν² = 36 H⁴, R_μνρσ² = 24 H⁴.
     # Unit H = 1.
     'DE_SITTER_R_AT_UNIT_H': 12.0,
@@ -6771,11 +6777,12 @@ NONLINEAR_EFE_PARAMS = {
     'DE_SITTER_RICCI_SQ_AT_UNIT_H': 36.0,
     'DE_SITTER_RIEMANN_SQ_AT_UNIT_H': 24.0,
     # FLRW radiation: w = 1/3, traceless T → R = 0; R_μν² and R_μνρσ²
-    # set by Hubble rate. Unit H = 1: R_μν² = 12 H⁴, R_μνρσ² = 12 H⁴.
+    # set by Hubble rate. Unit H = 1: R_μν² = 12 H⁴,
+    # R_μνρσ² = 12 [(ä/a)² + H⁴] = 24 H⁴ with ä/a = −H².
     'FLRW_RAD_R_AT_UNIT_H': 0.0,
     'FLRW_RAD_R_SQ_AT_UNIT_H': 0.0,
     'FLRW_RAD_RICCI_SQ_AT_UNIT_H': 12.0,
-    'FLRW_RAD_RIEMANN_SQ_AT_UNIT_H': 12.0,
+    'FLRW_RAD_RIEMANN_SQ_AT_UNIT_H': 24.0,
     # ── Parameter scan grid (T_emerg vs T_matter visualisation) ──────
     'ALPHA_SCAN_POINTS': 21,  # α ∈ [0.1, 10.0], log-spaced
     'PARAMETER_SCAN_POINTS': 16,
@@ -6806,11 +6813,11 @@ MICRO_MACRO_PARAMS = {
     'GUT_SCALE_GEV': 2.0e16,             # standard GUT scale
     'EW_SCALE_GEV': 246.0,               # electroweak symmetry breaking
     'QCD_SCALE_GEV': 0.215,              # Λ_QCD MS-bar
-    # ── SM-like fermion counts (used as natural-N_f benchmarks) ──────
-    # SM has 3 colors × (6 quarks + 3 leptons) = 27 Weyl, but for
-    # heat-kernel a_0 we count Dirac species. Use N_f = 16 as the
-    # standard "Dirac fermion count" benchmark (cf. Christensen-Duff
-    # Dirac sector convention).
+    # ── Dirac field counts used as evaluation points ─────────────────
+    # N_f counts Dirac fields. 16 is an evaluation point, the one of the
+    # Lean theorems at the Planck cutoff. It is not the Standard-Model
+    # count, which is 24 with right-handed neutrinos. The a_0 term is linear
+    # in N_f, so 24 would raise the ratio to Λ_obs by a factor 1.5.
     'N_F_SM_DIRAC': 16,
     'N_F_SCAN_VALUES': (4, 8, 16, 24, 100),  # benchmark + correctness-push max
     # ── Λ^emerg / Λ_obs ratio thresholds ─────────────────────────────
@@ -6864,13 +6871,13 @@ MICRO_MACRO_PARAMS = {
 EINSTEIN_CARTAN_PARAMS = {
     # ── Torsion observational bounds ─────────────────────────────────
     # Cosmic axial torsion bound from CPT/Lorentz precision tests.
-    # Kostelecky-Russell-Tasson, PRL 100, 111102 (2008): cosmic
-    # background torsion T < 1e-31 GeV at 95% CL from atomic-physics
-    # Lorentz-violation searches (b_μ extraction; T ~ b/m_e).  This is
-    # the tightest published bound in the natural high-energy regime.
+    # Kostelecky-Russell-Tasson, PRL 100, 111102 (2008): limits on constant
+    # background torsion from dual-maser and spin-polarized torsion-pendulum
+    # data reach the level of 1e-31 GeV. Eq. (6) gives 2.1e-31 and 2.5e-31 GeV
+    # for the X and Y axial components at minimal coupling.
     'TORSION_BOUND_KOSTELECKY_GEV': 1.0e-31,
-    # Hughes-Drever / Lammerzahl atomic-clock bound (Lammerzahl, PRD 64,
-    # 084014 (2001)) on rotational axial torsion: T < 1e-29 GeV.
+    # Hughes-Drever / Lammerzahl atomic-clock bound (Lammerzahl, Phys. Lett. A
+    # 228, 223 (1997)) on rotational axial torsion: T < 1e-29 GeV.
     # Looser than Kostelecky but cross-channel-independent.
     'TORSION_BOUND_HUGHES_DREVER_GEV': 1.0e-29,
     # ── Cosmological background spin density ─────────────────────────
@@ -6891,7 +6898,7 @@ EINSTEIN_CARTAN_PARAMS = {
     'ALPHA_EC_NATURAL_MIN': 0.1,
     'ALPHA_EC_NATURAL_MAX': 10.0,
     # ── N_f benchmark (inherited from Wave 5) ────────────────────────
-    'N_F_SM_DIRAC': 16,  # SM-Dirac convention; matches MICRO_MACRO
+    'N_F_SM_DIRAC': 16,  # evaluation point of the Lean theorems; matches MICRO_MACRO
     # ── Λ_UV scan range (TeV → M_Pl, log-spaced) ──────────────────────
     'LAMBDA_UV_SCAN_MIN_GEV': 1.0e3,    # TeV (above EW, below GUT)
     'LAMBDA_UV_SCAN_MAX_GEV': 1.221e19,  # M_Pl
@@ -6901,7 +6908,7 @@ EINSTEIN_CARTAN_PARAMS = {
     # Wave 6 correctness-push: at natural microscopic parameters
     # (Λ_UV ≃ M_Pl, N_f = 16, α_EC = 1, n_s = cosmological), the
     # predicted torsion amplitude |T_EC| = α_EC · 6π/(N_f Λ²) · n_s is
-    # about 1.0e-77 GeV, some 46 orders below Kostelecky's 1e-31 GeV.
+    # about 1.0e-76 GeV, some 45 orders below Kostelecky's 1e-31 GeV.
     # "Bound satisfied" = ratio < 1; "bound violated" = ratio ≥ 1.
     'TORSION_VERDICT_BOUND_SATISFIED': 'torsion_below_bound',
     'TORSION_VERDICT_BOUND_VIOLATED': 'torsion_above_bound',

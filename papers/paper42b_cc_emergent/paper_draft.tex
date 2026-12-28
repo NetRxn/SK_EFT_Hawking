@@ -44,11 +44,10 @@ natural microscopic point $(\LambdaUV \simeq \MPl,\ \Nf = 16)$, the
 heat-kernel-induced
 $\Lambdaemerg(\LambdaUV,\Nf) = a_{0}(\Nf)\cdot\LambdaUV^{4}$
 exceeds the Planck-2018 observed value
-$\Lambdaobs \simeq 2.6\times 10^{-47}\,\mathrm{GeV}^{4}$ by more than
-$10^{120}$. The classical cosmological-constant problem is
-\emph{reproduced in the emergent-gravity formulation}; no fine-tuning
-of $(\LambdaUV,\Nf)$ resolves it within the natural high-energy
-parameter band. The Lean proof is closed and zero-sorry; we ship a
+$\Lambdaobs \simeq 2.6\times 10^{-47}\,\mathrm{GeV}^{4}$ by a factor of more than
+$10^{100}$ (numerically about $10^{122}$). The classical cosmological-constant problem is
+\emph{reproduced in the emergent-gravity formulation}. Agreement at
+$\Nf = 16$ would need a cutoff of about $2.8$~meV. The Lean proof is closed and zero-sorry; we ship a
 companion Python pipeline reproducing the natural-parameter scan and
 a verdict-band figure marking the resolved/intermediate/reproduced
 phases. Together with Wave~1's Decision Gate~E.2 (heat-kernel $\leftrightarrow$
@@ -61,7 +60,7 @@ microscopic-coefficient match question: the ADW programme provides
 
 \section{Introduction}
 
-The ADW (Alexandrov-Diakonov-Vergeles) emergent-gravity programme
+The ADW (Akama--Diakonov--Wetterich) emergent-gravity programme
 \cite{Sakharov1968,Adler1982,Diakonov2011,VladimirovDiakonov2012,Vergeles2025}
 posits that the Einstein-Hilbert effective action arises from
 integrating out a microscopic 8-fermion sector at a hard ultraviolet
@@ -71,7 +70,8 @@ leading Seeley--DeWitt heat-kernel
 coefficients $a_{0}, a_{2}$ produce, respectively, a cosmological-
 constant scale $\Lambdaemerg \sim a_{0}(\Nf)\cdot\LambdaUV^{4}$ and
 the Sakharov-Adler induced Newton constant
-$\GNsak = 12\pi/(\Nf\,\LambdaUV^{2})$ \cite{Vassilevich2003}.
+$\GNsak = 6\pi/(\Nf\,\LambdaUV^{2})$ for $\Nf$ Dirac fields
+\cite{Vassilevich2003}.
 
 The natural question is whether the emergent
 $\Lambdaemerg$ matches the Planck-2018 observed cosmological
@@ -112,8 +112,7 @@ coefficient for $\Nf$ free Dirac fermions in 4D vacuum is
   a_{0}(\Nf) = \frac{4\Nf}{(4\pi)^{2}},
   \label{eq:a0}
 \end{equation}
-matching Vassilevich \cite{Vassilevich2003} Eq.~(4.37) up to the
-spinor-trace convention. Concretely, Eq.~(4.37) gives the
+from Vassilevich \cite{Vassilevich2003} Eq.~(4.26), which gives the
 single-Dirac-fermion vacuum coefficient $a_{0}^{(\mathrm{single})}(x)
 = \mathrm{tr}(\mathbb{1})/(4\pi)^{2} = 4/(4\pi)^{2}$ under the
 convention $\mathrm{tr}(\mathbb{1}) = 4$ over the four-component
@@ -127,6 +126,12 @@ cosmological-constant prediction
   \;=\; \frac{\Nf}{4\pi^{2}}\,\LambdaUV^{4}.
   \label{eq:Lemerg}
 \end{equation}
+This normalization is a convention. A proper-time cutoff gives one quarter of
+Eq.~\eqref{eq:Lemerg}, which lowers the base-ten logarithm of the ratio to
+$\Lambdaobs$ by $0.6$. The sign depends on the regulator: it is positive for every
+non-negative proper-time regulator, and a cutoff on the three-momentum gives a
+negative energy of the same order.
+
 The microscopic Newton constant under the ADW substrate-rescaling is
 \begin{equation}
   \GN^{\mathrm{micro}}(\LambdaUV,\Nf,\aADW)
@@ -135,8 +140,9 @@ The microscopic Newton constant under the ADW substrate-rescaling is
 \end{equation}
 where $\aADW$ is the dimensionless ADW coefficient
 \cite{Vergeles2025}; at the Sakharov-Adler calibration $\aADW=1$
-this matches the Phase~6a.1 emergent Newton constant
-$\GNem(\LambdaUV,\Nf,1)=\GNsak$ \cite{LinearizedEFE2026}.
+this is the Phase~6a.1 emergent Newton constant
+$\GNem(\LambdaUV,2\Nf,1)$ \cite{LinearizedEFE2026}, whose fermion number counts
+two-component fields, so that a Dirac field counts twice.
 
 The match residual measures the algebraic discrepancy between the
 ADW-rescaled microscopic Newton constant and the heat-kernel
@@ -176,7 +182,7 @@ $10^{100}\Lambdaobs$:
 
 The proof uses the standard $\pi < 3.15$ bound (Mathlib
 \texttt{Real.pi\_lt\_d2}) to establish $(4\pi)^{2} < 160$, hence
-$a_{0}(16) > 4/10$; combined with $\MPl^{4} \simeq 2.07\times 10^{76}$
+$a_{0}(16) > 4/10$; combined with $\MPl^{4} \simeq \input{tables/planck_cutoff_fourth_power.tex}\unskip$
 this yields $\Lambdaemerg > 8.3\times 10^{75}\,\mathrm{GeV}^{4}$ to
 be compared with $10^{100}\Lambdaobs = 26\times 10^{52}\,\mathrm{GeV}^{4}$.
 The Lean theorem \texttt{lambdaEmerg\-Microscopic\_at\_planck\_natural\_far\_exceeds\_observed}
@@ -185,20 +191,19 @@ is closed via this chain in
 
 \subsection{Numerical verdict at the natural-cutoff point}
 
-Computed in the companion Python pipeline at full numerical
-precision:
+At the cutoff $1.2\times 10^{19}\,\mathrm{GeV}$ of the theorem,
 \begin{equation}
-  \frac{\Lambdaemerg(\MPl,16)}{\Lambdaobs}
-    \;\simeq\; 3.5\times 10^{122},
+  \frac{\Lambdaemerg(\LambdaUV,16)}{\Lambdaobs}
+    \;\simeq\; \input{tables/ratio_at_lean_cutoff.tex}\unskip.
 \end{equation}
-i.e. the ratio is approximately $10^{122}$, recovering the standard
+The Python pipeline uses $\MPl = 1.221\times 10^{19}\,\mathrm{GeV}$ and gives
+$\input{tables/ratio_at_planck_mass.tex}\unskip$. The ratio is approximately $10^{122}$, recovering the standard
 ``120 orders of magnitude'' phrasing of the cosmological-constant
 problem.
 
 The Lean theorem proves $> 10^{100}$ (with margin); the actual
-numerical value is $\simeq 10^{122}$. The Lean bound is the
-quantitative \emph{floor} below which any heat-kernel-derivable ratio
-in the SM-like band cannot fall.
+numerical value is $\simeq 10^{122}$. The theorem concerns this one point.
+The ratio is proportional to $\Nf\,\LambdaUV^{4}$, so it is smaller at a lower cutoff.
 
 \subsection{Verdict-band map}
 
@@ -212,13 +217,13 @@ We define three Decision-Gate-E.4 verdict bands:
 \item \texttt{cc\_intermediate}: neither resolved nor reproduced.
 \end{itemize}
 
-The natural high-energy theory band $\LambdaUV \geq 246\,\mathrm{GeV}$
-(EW scale), $\Nf \geq 1$ sits entirely in \texttt{cc\_reproduced}
-across the scan. The diagnostic resolution locus
-$\LambdaUV \simeq 2.83\times 10^{-12}\,\mathrm{GeV} = 2.83\,\mathrm{meV}$
-(four-meV scale, far sub-electroweak) is the unique unphysical band
-where $\Lambdaemerg \simeq \Lambdaobs$ holds. No natural UV
-completion produces a cutoff at the meV scale.
+For $\LambdaUV \geq 6\,\mathrm{TeV}$ and $\Nf \geq 1$ the ratio exceeds
+$10^{60}$ and the verdict is \texttt{cc\_reproduced}. At the electroweak scale
+$246\,\mathrm{GeV}$ the ratio is about $10^{55}$ for $\Nf = 1$ and $10^{57}$ for
+$\Nf = 100$, which the bands label \texttt{cc\_intermediate}. The diagnostic resolution locus
+$\LambdaUV \simeq \input{tables/resolution_cutoff.tex}\unskip\,\mathrm{GeV}$
+is the cutoff at which $\Lambdaemerg = \Lambdaobs$ for $\Nf = 16$. It lies about
+$14$ orders of magnitude below the electroweak scale.
 
 \begin{figure*}[t]
   \centering
@@ -228,13 +233,13 @@ completion produces a cutoff at the meV scale.
   $\LambdaUV$ at fixed $\Nf$ (curves for $\Nf = 1, 4, 16, 100$); the
   Planck-2018 reference $\Lambdaobs$ is drawn as a horizontal dotted
   anchor; the natural cutoff $\MPl$ is drawn as a dashed vertical
-  anchor; the diagnostic resolution locus
-  $\LambdaUV \simeq 2.83\times 10^{-12}\,\mathrm{GeV}$ is marked. Right
+  anchor. The resolution locus
+  $\LambdaUV \simeq 2.83\times 10^{-12}\,\mathrm{GeV}$ lies outside the plotted range. Right
   panel: 2D verdict map of $\log_{10}(\Lambdaemerg/\Lambdaobs)$ over
-  the $(\LambdaUV,\Nf)$ plane with $|\log_{10}\mathrm{ratio}|=1$
-  (\texttt{cc\_resolved} boundary) and $\log_{10}\mathrm{ratio}=60$
-  (\texttt{cc\_reproduced} boundary) contours overlaid. The natural
-  high-energy theory band sits entirely in \texttt{cc\_reproduced}.}
+  the $(\LambdaUV,\Nf)$ plane with the
+  contour $\log_{10}\mathrm{ratio}=60$
+  (\texttt{cc\_reproduced} boundary) overlaid. The ratio
+  exceeds $10^{60}$ for $\LambdaUV \geq 6\,\mathrm{TeV}$ at every $\Nf \geq 1$.}
   \label{fig:Le-scan}
 \end{figure*}
 
@@ -258,15 +263,12 @@ The Lean theorem
 closes by these two directions in our module.
 
 The substantive cross-bridge to Phase~6a.1 is the calibration witness
-\texttt{gNMicroscopic\_at\_alpha\_one\_eq\_G\_N\_emerg}: at $\aADW=1$,
+\texttt{gNMicroscopic\_at\_alpha\_one\_eq\_G\_N\_emerg\_at\_half}: at $\aADW=1$,
 the microscopic Newton constant equals
-$\GNem(\LambdaUV,\Nf,1)$. The Lean proof body invokes both
-\texttt{LinearizedEFE.G\_N\_emerg\_at\_alpha\_one}
-\cite{LinearizedEFE2026} and
-\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_G\_N\_sakharov}
-\cite{Roehm2026Wave1} by name, a load-bearing P6 cross-module
-bridge integrity per
-\texttt{feedback\_python\_lean\_refs\_drift.md}.
+$\GNem(\LambdaUV,\Nf,\tfrac12)$ \cite{LinearizedEFE2026}. The half is the ratio of the
+two field counts, by
+\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_half\_G\_N\_sakharov}
+\cite{Roehm2026Wave1}.
 
 \section{Stelle-basis higher-curvature aggregate}
 
@@ -279,7 +281,7 @@ density via
 satisfies the closed-form aggregate identity
 \begin{equation}
   \alpha(\Nf)+\beta(\Nf)+\gamma(\Nf)
-    \;=\; -\frac{7\,\Nf}{810}\cdot\frac{1}{(4\pi)^{2}},
+    \;=\; -\frac{7\,\Nf}{360}\cdot\frac{1}{(4\pi)^{2}},
   \label{eq:stelle-sum}
 \end{equation}
 established by the Lean theorem
@@ -313,8 +315,8 @@ small $\Lambda$. Wave~5 closes that hope cleanly for the ADW
 programme:
 the heat-kernel $a_{0}$ contribution is dimension-correct
 ($\sim \LambdaUV^{4}$) by construction, and at any natural UV cutoff
-the resulting $\Lambdaemerg$ is fine-tuning-distance away from
-$\Lambdaobs$ in the same sense as in standard QFT. The
+the resulting $\Lambdaemerg$ exceeds
+$\Lambdaobs$ by at least about $54$ orders of magnitude, in the same sense as in standard QFT. The
 emergent-gravity reformulation does \emph{not} provide shelter from
 the Weinberg cosmological-constant problem.
 
@@ -341,14 +343,10 @@ The companion Python pipeline at
 The build is reproducible from a clean baseline by
 \texttt{rm -rf .lake/build \&\& lake build SKEFTHawking.ExtractDeps}.
 
-The single substantive cross-bridge to Phase~6a.1 invokes
-\texttt{LinearizedEFE.G\_N\_emerg\_at\_alpha\_one}; the
-cross-bridge to Wave~1 invokes
-\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_G\_N\_sakharov};
-the cross-bridge to Wave~2 unfolds the Wave~2 definitions
-\texttt{a4\_alpha}, \texttt{a4\_beta}, \texttt{a4\_gamma} (P6
-drift-protection per
-\texttt{feedback\_python\_lean\_refs\_drift.md}) and closes by
+The link to the linearised equations and to Wave~1 is
+\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_half\_G\_N\_sakharov};
+the link to Wave~2 unfolds the definitions
+\texttt{a4\_alpha}, \texttt{a4\_beta}, \texttt{a4\_gamma} and closes by
 \texttt{ring} on the rational aggregate (theorem
 \texttt{higherCurvature\_stelle\_sum\_eq}); the sign-aggregate
 corollary \texttt{higherCurvature\_stelle\_sum\_negative}
@@ -359,8 +357,8 @@ discharges by \texttt{nlinarith} on \texttt{fourPiSqInv\_pos}.
 Wave~5 closes Decision Gate~E.4 with the verdict
 \texttt{cc\_reproduced} at the natural microscopic point: the
 ADW heat-kernel programme reproduces the cosmological-constant
-problem in emergent form, with no fine-tuning shelter under natural
-$(\LambdaUV,\Nf)$. The match residual
+problem in emergent form. For cutoffs at or above the electroweak scale the excess
+is at least about $54$ orders of magnitude. The match residual
 $\delta\GN(\LambdaUV,\Nf,\aADW)$ vanishes iff the ADW substrate
 parameter is at the Sakharov-Adler calibration $\aADW = 1$, providing
 the Wave~5 expression of the Decision Gate~E.2 closure at the
@@ -422,8 +420,8 @@ Christensen-Duff Dirac sector at order $a_{4}$'', in preparation
 (2026).
 
 \bibitem{Roehm2026Wave4}
-J. G. Roehm, ``Variational nonlinear Einstein field equations from
-the ADW emergent-gravity programme'', in preparation (2026).
+J. G. Roehm, ``The static limit of an induced gravitational field
+equation with one coupling'', in preparation (2026).
 
 \end{thebibliography}
 

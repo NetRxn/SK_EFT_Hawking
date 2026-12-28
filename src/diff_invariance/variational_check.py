@@ -1,4 +1,4 @@
-"""Order-by-order path-b diff-invariance anomaly evaluators.
+"""Difference between a coefficient bundle and the Dirac density, by order.
 
 Mirrors the Lean ``EffectiveLagrangianCoefs`` bundle and
 ``pathB_residual_*`` family in
@@ -143,8 +143,8 @@ def diff_invariant_order_by_order(bundle: EffectiveLagrangianBundle,
                                     N_f: float, R: float, R_sq: float,
                                     Ricci_sq: float,
                                     Riemann_sq: float) -> bool:
-    """Wave 3 correctness-push: order-by-order diff invariance at all
-    canonical orders ``DIFF_INVARIANCE_PARAMS['ORDER_LIST'] = (0, 2, 4)``.
+    """True if the bundle matches the Dirac density at the
+    orders ``DIFF_INVARIANCE_PARAMS['ORDER_LIST'] = (0, 2, 4)``.
 
     Lean: NonlinearDiffInvariance.H_NonlinearDiffInvariance
     """

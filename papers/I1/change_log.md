@@ -412,3 +412,26 @@ AttributionContentSweep I1 visit).
 - Insertion point: §5, with matching sentences in the abstract, §6 and §9
 - Stage-13 redo required: yes, for §5
 - Notes: The former section presented `sm_no_nu_R_ewbg_doubly_forbidden` as a Standard Model exclusion and its decomposition as the result. The definition of viability compared a pure number with an energy, `H_KLRS_SM_Crossover` is false at the Standard Model benchmark, and the anomaly is not a condition for baryogenesis. The former text also said that the biconditional needs an assumption about the sphaleron rate. It is propositional logic and needs none. The section now reports these faults, how they were found and the corrected theorems.
+
+## 2026-12-28: Levi-Civita uniqueness restated (issue 640)
+
+- Lift action: text correction; no source or module registration changes.
+- Sections: "Levi-Civita uniqueness without positivity" and "What is claimed".
+- `leviCivita_unique_of_isLeviCivita` now assumes differentiability only of the form and of the field
+  being differentiated. The passage that called the earlier statement vacuous is replaced by the new
+  hypotheses, the theorem that refutes the old one and the flat example.
+- The novelty statement now credits the pinned Mathlib with the Koszul formula, Riemannian existence
+  and uniqueness, and the Leibniz form of the Jacobi identity.
+- Stage-13 redo required: yes, for these two subsections.
+
+## 2026-12-28: Bianchi and Levi-Civita passages matched to the proofs
+
+- Torsion-freeness in the first Bianchi identity is asked of differentiable fields only, and the
+  bracket hypotheses of the abstract form are named.
+- The uniqueness proof is described as it runs: the Koszul identity for both connections, then
+  non-degeneracy. The separate algebraic kernel is not part of it.
+
+## 2026-12-28: The signature entry in the Aristotle run
+
+- The entry for `SpinBordism` said that the run proved Rokhlin divisibility. It now names
+  `sixteen_dvd_signature_of_generator` and states what the bordism data are assumed to satisfy (#511).

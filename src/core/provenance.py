@@ -2101,7 +2101,7 @@ PARAMETER_PROVENANCE = {
     # Phase 6a Wave 1: emergent G_N + linearized Einstein equations
     # ════════════════════════════════════════════════════════════════
     # Sakharov-Adler induced-gravity baseline: G_N = 12π / (N_f · Λ²) at
-    # one loop with hard cutoff (Adler 1982 Eq. 3.3). ADW-specific
+    # one loop with proper-time cutoff (Adler 1982 Eq. 3.3). ADW-specific
     # coefficient α_ADW awaits Vergeles unitarity computation
     # (Lit-Search/Tasks/submitted/Phase6a_W1_vergeles_GN_coefficient.md).
 
@@ -2318,7 +2318,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'PROJECTED',
         'source': 'Sakharov-Adler one-loop free-fermion limit (Adler RMP 54, 729 (1982) Eq. 3.3)',
         'detail': 'ADW microscopic coefficient α_ADW: in the Sakharov-Adler limit (free fermions, '
-                  'one loop, hard cutoff) α_ADW = 1 by definition. The ADW-specific value awaits '
+                  'one loop, proper-time cutoff) α_ADW = 1 by definition. The ADW-specific value awaits '
                   'Vergeles unitarity computation (deep research dropped 2026-04-25, '
                   'Lit-Search/Tasks/submitted/Phase6a_W1_vergeles_GN_coefficient.md).',
         'doi': '10.1103/RevModPhys.54.729',
@@ -3519,140 +3519,88 @@ PARAMETER_PROVENANCE = {
         'notes': 'Used in src.strong_cp_de.RHO_DE_OBSERVED_EV4 and StrongCPTopologicalDE.lean.',
     },
 
-    # ── Phase 6e Wave 2 — Higher-curvature observational ceilings ─────
-    # Order-of-magnitude bounds on dimensionless higher-curvature
-    # couplings α (R²) and β (C², Weyl-squared) in the Stelle truncation
-    # L = (1/16π G_N)(R + α R² + β C²). These are *derived* values: they
-    # translate experimental constraints from short-range gravity, GW
-    # propagation, binary-pulsar timing, and post-Newtonian solar-system
-    # tests into dimensionless action coefficients via the EFT framework
-    # of Calmet-Capozziello-Pryer (EPJC 77:589, 2017). Tier is DERIVED:
-    # the values are not single-paper measurements but order-of-magnitude
-    # ceilings consistent with multiple independent data sources.
+    # ── Phase 6e Wave 2 — Comparison values for the quadratic couplings ─
+    # Couplings of L = R/(16π G_N) + α R² + β C². Only HC_BOUND_SRG_R_SQ has a
+    # source, a torsion-pendulum bound on the coefficients of R² and R_μν². The
+    # other three are adopted values that mirror Lean definitions.
 
     'HC_BOUND_LIGO_C_SQ': {
         'value': 1.0e62,
         'unit': 'dimensionless',
-        'tier': 'DERIVED',
-        'source': 'GW170817 (Abbott et al 2017 ApJL 848:L13) + '
-                  'Calmet-Capozziello-Pryer 2017 EFT translation',
-        'detail': 'Order-of-magnitude ceiling on the Stelle β coefficient '
-                  '(C² coupling) from the LIGO/Virgo + Fermi GBM '
-                  'multimessenger speed-of-graviton bound |Δc/c| ≲ 10⁻¹⁵ '
-                  '(GW170817 + GRB 170817A, Abbott et al, ApJL 848 L13, '
-                  '2017) translated through the EFT framework of '
-                  'Calmet-Capozziello-Pryer (EPJC 77:589, 2017). '
-                  'Loose bound; not the tightest ceiling.',
-        'doi': '10.3847/2041-8213/aa920c',
-        'cited_bibkeys': ['Abbott2017GW170817', 'CalmetCapozzielloPryer2017'],
-        'llm_verified_date': '2026-04-30',
-        'llm_verified_notes': 'GW170817 multimessenger paper title + venue verified via Crossref '
-                              '(ApJL 848 L13, 2017). Translation framework via '
-                              'Calmet-Capozziello-Pryer 2017 EPJC 77:589.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: bibkey Abbott2017GW170817 '
-                                'cached at Lit-Search/Phase-6a/primary-sources/'
-                                'Abbott2017GW170817.pdf; CalmetCapozzielloPryer2017 '
-                                'cached at Lit-Search/Phase-6e/primary-sources/. '
-                                'Bound 10⁶² consistent with EPJC 77:589 §4 '
-                                '(GW-only ceiling on β). DOI updated from '
-                                'PRL 119:161101 (detection paper) to ApJL 848:L13 '
-                                '(multimessenger paper that established the actual '
-                                'speed-of-graviton bound).',
+        'tier': 'ASSUMED',
+        'source': 'Comparison value adopted here, no source',
+        'detail': 'Value of the Lean definition HigherCurvatureStructure.hc_bound_LIGO, '
+                  'used as a comparison value for the coefficient of C². '
+                  'It is not a measured limit and has no derivation from data.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'arXiv:1708.08253 and arXiv:1501.07274 searched: neither '
+                              'gives this value for a coefficient of C². The first '
+                              'gives 10⁶¹ from torsion pendulums and 2.1×10⁹⁸ from the '
+                              'graviton-mass limit (Eq. 17), and does not discuss pulsars.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in src.core.constants.HIGHER_CURVATURE_PARAMS["HC_BOUND_LIGO_C_SQ"] '
-                 'and src.higher_curvature.HC_OBS_BOUNDS["LIGO_C_sq"]. Consumed by '
-                 'paper40 correctness-push as one of four canonical observational '
-                 'ceilings; cited via \\cite{Abbott2017GW170817,CalmetCapozzielloPryer2017} '
-                 'in §sec:bounds.',
+                 'and src.higher_curvature.HC_OBS_BOUNDS["LIGO_C_sq"].',
     },
     'HC_BOUND_SRG_R_SQ': {
         'value': 1.0e61,
         'unit': 'dimensionless',
-        'tier': 'DERIVED',
-        'source': 'Eöt-Wash short-range gravity (Kapner et al 2007) + '
-                  'Calmet-Capozziello-Pryer 2017 EFT translation',
-        'detail': 'Order-of-magnitude ceiling on the Stelle α coefficient '
-                  '(R² coupling) from inverse-square-law tests at 56 μm '
-                  '(Kapner et al, PRL 98, 021101, 2007; Yukawa mediator '
-                  'bound m₀ ≳ 0.004 eV at 95% CL) translated through '
-                  'the EFT framework of Calmet-Capozziello-Pryer (EPJC '
-                  '77:589, 2017). The Yukawa-mediator-mass bound maps to '
-                  'α ≲ 1/(6 G_N m₀²) in natural units.',
-        'doi': '10.1103/PhysRevLett.98.021101',
-        'cited_bibkeys': ['Kapner2007', 'CalmetCapozzielloPryer2017'],
-        'llm_verified_date': '2026-04-30',
-        'llm_verified_notes': 'Eöt-Wash paper title + venue verified via Crossref '
-                              '(PRL 98:021101, 2007, arXiv:hep-ph/0611184). '
-                              'Translation framework via Calmet-Capozziello-Pryer 2017 EPJC.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: bibkey Kapner2007 cached at '
-                                'Lit-Search/Phase-6e/primary-sources/Kapner2007.pdf '
-                                '(351 KB arXiv PDF). Yukawa-mediator bound 0.004 eV '
-                                'matches Kapner Table I and abstract; α ≲ 10⁶¹ '
-                                'consistent with CCP 2017 §3 EFT translation.',
+        'tier': 'LITERATURE',
+        'source': 'Calmet, Capozziello & Pryer, EPJC 77, 589 (2017), section 3',
+        'detail': 'Torsion-pendulum tests of the inverse-square law constrain the '
+                  'coefficients c1 of R² and c2 of R_μν R^μν to be less than 10⁶¹, '
+                  'in the absence of fine cancellations between the two Yukawa terms. '
+                  'Up to the Gauss-Bonnet density, α R² + β C² has c2 = 2β and '
+                  'c1 = α − 2β/3, so the same order holds for α and β.',
+        'doi': '10.1140/epjc/s10052-017-5172-3',
+        'cited_bibkeys': ['CalmetCapozzielloPryer2017'],
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in arXiv:1708.08253, text after Eq. (14).',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in src.core.constants.HIGHER_CURVATURE_PARAMS["HC_BOUND_SRG_R_SQ"] '
-                 'and src.higher_curvature.HC_OBS_BOUNDS["SRG_R_sq"]. Cited via '
-                 '\\cite{Kapner2007,CalmetCapozzielloPryer2017} in paper40 §sec:bounds.',
+                 'and src.higher_curvature.HC_OBS_BOUNDS["SRG_R_sq"]. Cited in paper40 '
+                 '§sec:bounds. Mirrors Lean hc_bound_SRG.',
     },
     'HC_BOUND_PULSAR_C_SQ': {
         'value': 1.0e59,
         'unit': 'dimensionless',
-        'tier': 'DERIVED',
-        'source': 'Hulse-Taylor binary pulsar timing (Weisberg & Huang 2016) + '
-                  'Calmet-Capozziello-Pryer 2017 EFT translation',
-        'detail': 'Order-of-magnitude ceiling on the Stelle β coefficient '
-                  '(C² coupling) from binary-pulsar period-decay precision '
-                  '(Weisberg & Huang, ApJ 829:55, 2016, GR within ~0.1%) '
-                  'translated through the EFT framework of '
-                  'Calmet-Capozziello-Pryer (EPJC 77:589, 2017). This is '
-                  'the **tightest** of the four canonical ceilings, by '
-                  '~3 orders of magnitude.',
-        'doi': '10.3847/0004-637X/829/1/55',
-        'cited_bibkeys': ['WeisbergHuang2016', 'CalmetCapozzielloPryer2017'],
-        'llm_verified_date': '2026-04-30',
-        'llm_verified_notes': 'Weisberg-Huang 2016 ApJ 829:55 verified via Crossref '
-                              '(arXiv:1606.02744). Translation framework via '
-                              'Calmet-Capozziello-Pryer 2017 EPJC 77:589.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: bibkey WeisbergHuang2016 cached '
-                                'at Lit-Search/Phase-6e/primary-sources/WeisbergHuang2016.pdf '
-                                '(4.4 MB arXiv PDF). PSR B1913+16 period-decay precision '
-                                '0.13% (Table 2) consistent with the GR ~0.1% claim; '
-                                'β ceiling 10⁵⁹ via CCP 2017 §3 EFT translation.',
+        'tier': 'ASSUMED',
+        'source': 'Comparison value adopted here, no source',
+        'detail': 'Value of the Lean definition HigherCurvatureStructure.hc_bound_pulsar, '
+                  'used as a comparison value for the coefficient of C². '
+                  'It is not a measured limit and has no derivation from data. '
+                  'The theorem higher_curvature_below_pulsar_bound is stated with it.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'arXiv:1708.08253 and arXiv:1501.07274 searched: neither '
+                              'gives this value for a coefficient of C². The first '
+                              'gives 10⁶¹ from torsion pendulums and 2.1×10⁹⁸ from the '
+                              'graviton-mass limit (Eq. 17), and does not discuss pulsars.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in src.core.constants.HIGHER_CURVATURE_PARAMS["HC_BOUND_PULSAR_C_SQ"] '
-                 'and src.higher_curvature.HC_OBS_BOUNDS["pulsar_C_sq"]. The Wave 2 '
-                 'correctness-push theorem `higher_curvature_below_pulsar_bound` is '
-                 'phrased against this value. Cited via \\cite{WeisbergHuang2016,'
-                 'CalmetCapozzielloPryer2017} in paper40 §sec:bounds.',
+                 'and src.higher_curvature.HC_OBS_BOUNDS["pulsar_C_sq"].',
     },
     'HC_BOUND_CASSINI_C_SQ': {
         'value': 1.0e62,
         'unit': 'dimensionless',
-        'tier': 'DERIVED',
-        'source': 'Cassini post-Newtonian γ_PPN (Bertotti-Iess-Tortora 2003) + '
-                  'Calmet-Capozziello-Pryer 2017 EFT translation',
-        'detail': 'Order-of-magnitude ceiling on the Stelle β coefficient '
-                  '(C² coupling) from post-Newtonian solar-system tests '
-                  '(Bertotti, Iess, Tortora, Nature 425, 374, 2003: '
-                  '|γ_PPN − 1| ~ 2.1×10⁻⁵) translated through the EFT framework '
-                  'of Calmet-Capozziello-Pryer (EPJC 77:589, 2017). '
-                  'Loose bound; comparable to LIGO ceiling.',
-        'doi': '10.1038/nature01997',
-        'cited_bibkeys': ['BertottiIessTortora2003', 'CalmetCapozzielloPryer2017'],
-        'llm_verified_date': '2026-04-30',
-        'llm_verified_notes': 'Cassini paper venue Nature 425:374 (2003) verified via Crossref. '
-                              'Translation framework via Calmet-Capozziello-Pryer 2017 EPJC.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: bibkey BertottiIessTortora2003 '
-                                'cached at Lit-Search/Phase-6e/primary-sources/'
-                                'BertottiIessTortora2003.json (Crossref metadata; '
-                                'Nature paywalled, no preprint). |γ_PPN − 1| ~ 2.1×10⁻⁵ '
-                                'PPN bound consistent with Bertotti-Iess-Tortora 2003 '
-                                'abstract; β ceiling 10⁶² via CCP 2017 §3.',
+        'tier': 'ASSUMED',
+        'source': 'Comparison value adopted here, no source',
+        'detail': 'Value of the Lean definition HigherCurvatureStructure.hc_bound_cassini, '
+                  'used as a comparison value for the coefficient of C². '
+                  'It is not a measured limit and has no derivation from data.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'arXiv:1708.08253 and arXiv:1501.07274 searched: neither '
+                              'gives this value for a coefficient of C². The first '
+                              'gives 10⁶¹ from torsion pendulums and 2.1×10⁹⁸ from the '
+                              'graviton-mass limit (Eq. 17), and does not discuss pulsars.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in src.core.constants.HIGHER_CURVATURE_PARAMS["HC_BOUND_CASSINI_C_SQ"] '
-                 'and src.higher_curvature.HC_OBS_BOUNDS["cassini_C_sq"]. Cited via '
-                 '\\cite{BertottiIessTortora2003,CalmetCapozzielloPryer2017} in '
-                 'paper40 §sec:bounds.',
+                 'and src.higher_curvature.HC_OBS_BOUNDS["cassini_C_sq"].',
     },
     # ── Phase 6e Wave 5 — Microscopic-to-Macroscopic Coefficient Match ─
     'MICRO_MACRO.LAMBDA_OBSERVED_GEV4': {
@@ -3693,22 +3641,20 @@ PARAMETER_PROVENANCE = {
     'MICRO_MACRO.N_F_SM_DIRAC': {
         'value': 16,
         'unit': 'dimensionless',
-        'tier': 'EXTRACTED',
-        'source': 'Standard Model Dirac fermion species count convention; '
-                  'Christensen-Duff, Nucl. Phys. B154, 301 (1979)',
-        'detail': 'Number of Dirac fermion species used in the Christensen-Duff '
-                  'heat-kernel a_0 convention: 16 = 6 quark Dirac species '
-                  '× counting + 3 charged-lepton Dirac species + neutrino species. '
-                  'Used as the SM-Dirac benchmark in heat-kernel scans. '
-                  '(Convention: Vassilevich Phys. Rep. 388, 279 (2003) Eq. (4.37) '
-                  'uses Dirac-species count, not Weyl-component count.)',
-        'doi': '10.1016/0550-3213(79)90516-9',
-        'llm_verified_date': '2026-04-28',
-        'llm_verified_notes': 'Standard heat-kernel benchmark; consistent with '
-                              'Christensen-Duff (1979) Dirac convention.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 4 fix: DOI typo corrected from .90516-4 → .90516-9, matching CITATION_REGISTRY[ChristensenDuff1979] (already present). Wave 2 had populated the wrong DOI suffix; Wave 4 audit_paper_lean_refs.py / CHECK 20 surfaced the typo.',
-        'notes': 'Used in src.core.constants.MICRO_MACRO_PARAMS["N_F_SM_DIRAC"] + paper42b §3. Bibkey ChristensenDuff1979 in CITATION_REGISTRY since Phase 6e Wave 1.',
+        'tier': 'ASSUMED',
+        'source': 'Evaluation point adopted here, no source',
+        'detail': 'Number of Dirac fields at which the vacuum-energy and torsion '
+                  'theorems are evaluated. It is not the Standard-Model count: with '
+                  'right-handed neutrinos that is 24 Dirac fields (18 quarks and 6 '
+                  'leptons), or 48 Weyl fields. The vacuum energy is linear in the '
+                  'count and the torsion amplitude is inverse in it, so 24 changes '
+                  'either by a factor 1.5.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Field count recomputed: 6 quarks × 3 colors + 6 leptons = 24.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in src.core.constants.MICRO_MACRO_PARAMS["N_F_SM_DIRAC"] + paper42b §3.',
     },
     'MICRO_MACRO.LAMBDA_UV_RESOLUTION_LOCUS_DIAGNOSTIC_GEV': {
         'value': 2.83e-12,
@@ -3736,17 +3682,15 @@ PARAMETER_PROVENANCE = {
         'unit': 'GeV',
         'tier': 'MEASURED',
         'source': 'Kostelecký, Russell, Tasson, Phys. Rev. Lett. 100, 111102 (2008)',
-        'detail': 'Tightest published cosmic-background axial-torsion bound. '
-                  'Constructed from Lorentz-invariance precision-tests on '
-                  'atomic-physics Standard-Model Extension (SME) coefficients '
-                  'b_μ; for a static spacetime torsion T_μ ≃ (b_μ/m_e), the '
-                  'measured CPT-odd ε_b bounds T < 1×10⁻³¹ GeV at 95% CL.',
+        'detail': 'Level of the sharpest limits on constant background torsion from '
+                  'dual-maser and spin-polarized torsion-pendulum data. For '
+                  'minimal coupling Eq. (6) gives |A_X| < 2.1×10⁻³¹ GeV and '
+                  '|A_Y| < 2.5×10⁻³¹ GeV. The paper states no confidence level.',
         'doi': '10.1103/PhysRevLett.100.111102',
-        'llm_verified_date': '2026-04-28',
-        'llm_verified_notes': 'PRL 100, 111102; abstract + Table I confirm bound '
-                              'on b_μ-equivalent torsion at 1e-31 GeV.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in arXiv:0712.4393: abstract, Table I and Eq. (6).',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in EINSTEIN_CARTAN_PARAMS["TORSION_BOUND_KOSTELECKY_GEV"] '
                  'and Lean theorem `torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky` '
                  '(paper43 §3 Decision-Gate-E.6 anchor).',
@@ -4191,16 +4135,9 @@ PAPER_DEPENDENCIES = {
         ],
     },
     'paper41_diff_invariance': {
-        'title': 'Paper 41: Path-(b) order-by-order diffeomorphism invariance of '
-                 'the Seeley-DeWitt heat-kernel effective action (formalization, '
-                 'Phase 6e Wave 3)',
-        'topic': 'Algebraic path-(b) anomaly residual at orders a_0, a_2, a_4 of '
-                 'the Seeley-DeWitt expansion; correctness-push biconditional '
-                 'identifies order-a_4 invariance with Wave 2 basis-change identity '
-                 'pointwise; Dirac coefficient bundle satisfies the predicate '
-                 'order-by-order; deliberately perturbed bundle has residual = δ '
-                 'at unit R² (linear-in-δ falsifier); Decision Gate E.3 returns '
-                 'PASS through order a_4',
+        'title': "Paper 41: The a_4 coefficients of a Dirac loop in Stelle's basis",
+        'topic': 'Change of basis of the Dirac a_4 density; it checks the '
+                 'coefficients and is not a test of diffeomorphism invariance',
         'formulas': [
             'diff_invariance_anomaly_residual_a0',
             'diff_invariance_anomaly_residual_a2',
@@ -4212,49 +4149,25 @@ PAPER_DEPENDENCIES = {
                           'HeatKernelExpansion'],
         'platforms': [],
         'key_claims': [
-            'EffectiveLagrangianCoefs 5-tuple bundle through a_4 order '
-                '(Lean: EffectiveLagrangianCoefs); diracCoefBundle invokes Wave 1 '
-                'coefs by name (P6 cross-module bridge integrity)',
-            'Bridge identity: diracCoefBundle.density_a4 = Wave 2 a4_density '
-                '(Lean: diracCoefBundle_density_a4_eq_wave2_a4_density)',
-            'Order-a_0 path-b residual is definitionally 0 (constant scalar)',
-            'Order-a_2 path-b residual is definitionally 0 (single scalar invariant R)',
-            'MAIN order-a_4 zero-residual theorem for the Dirac bundle: '
-                'pathB_residual_a4(diracCoefBundle N_f, ...) = 0 '
-                '(Lean: pathB_residual_a4_dirac_eq_zero — load-bearing Wave 2 '
-                'cross-bridge via a4_density_eq_a4_density_in_RC2GB_basis)',
-            'Order-by-order Dirac diff-invariance witnesses: orders 0, 2, 4 '
-                '(Lean: dirac_diffInvariantAt_zero/two/four)',
-            'CORRECTNESS-PUSH biconditional: order-a_4 path-b invariance ↔ Wave 2 '
-                'basis-change identity at every curvature input '
-                '(Lean: diff_invariance_a4_iff_dirac_basis_consistent — both '
-                'directions reduce algebraically to the Wave 2 main theorem)',
-            'Falsifier with linear response: at unit R²=1, the perturbed-bundle '
-                'residual equals exactly δ '
-                '(Lean: perturbed_pathB_residual_a4_at_unit_R_sq)',
-            'Falsifier-witness: nonzero δ ⇒ perturbed bundle is NOT order-a_4 '
-                'path-b diff-invariant (Lean: perturbed_not_diffInvariantAt_four)',
-            'Tracked Prop H_NonlinearDiffInvariance bundles all three order witnesses; '
-                'discharged for the Dirac bundle '
-                '(Lean: dirac_H_NonlinearDiffInvariance) and falsified for the '
-                'perturbed bundle (Lean: perturbed_not_H_NonlinearDiffInvariance)',
-            'Decision Gate E.3 verdict: PASS through order a_4 — Phase 6e Wave 4 '
-                'NonlinearEFE.lean and beyond proceed at full scope',
+            'The Dirac a_4 density agrees with its form in Stelle\'s basis '
+                '(Lean: a4_density_eq_a4_density_in_RC2GB_basis)',
+            'Every choice of the three a_4 coefficients can be written in '
+                'Stelle\'s basis (Lean: exists_stelle_coefficients)',
+            'A minimally coupled scalar field has different coefficients for '
+                'every N_f (Lean: scalar_not_diffInvariantAt_four)',
+            'Coefficients shifted by δ in R² differ from the Dirac density by '
+                'δ R² (Lean: perturbed_pathB_residual_a4_eq_delta_R_sq)',
         ],
     },
     'paper42_nonlinear_efe': {
-        'title': 'Paper 42: Variational nonlinear Einstein field equations '
-                 'from the ADW emergent-gravity programme: a Lean-formalized '
-                 'trace-level Decision Gate (Phase 6e Wave 4)',
-        'topic': 'Trace-level variational EFE residual under the ADW α_ADW '
-                 'rescaling; Decision-Gate-style biconditional (residual = 0 '
-                 'iff α = 1) consuming Wave 1 G_N + Wave 2 a_4 + Wave 3 diff '
-                 'invariance + Phase 6a.1 G_N_emerg cross-bridges; '
-                 'PPN-style multi-channel observable predictions (deflection, '
-                 'perihelion precession, ringdown frequency) with the '
-                 'project-specific 2:3 cross-channel ratio as testable '
-                 'structural claim; bundled tracked-Prop H_NonlinearEFEHolds',
+        'title': 'Paper 42: The static limit of an induced gravitational field '
+                 'equation with one coupling',
+        'topic': 'Static solution of the linearized field equation: γ = 1 for '
+                 'every nonzero α_ADW, and the field depends on the coupling and '
+                 'the mass only through their product',
         'formulas': [
+            'static_dust_potential',
+            'linearized_einstein_de_donder',
             'emergent_stress_energy_trace',
             'matter_stress_energy_trace',
             'emergent_minus_matter_stress_energy_trace',
@@ -4266,54 +4179,15 @@ PAPER_DEPENDENCIES = {
             'efe_residual_at_dirac_calibration',
             'nonlinear_efe_holds',
         ],
-        'lean_modules': ['NonlinearEFE', 'NonlinearDiffInvariance',
-                          'HigherCurvatureStructure', 'HeatKernelExpansion',
-                          'LinearizedEFE'],
+        'lean_modules': ['StaticSource', 'LinearizedEFE', 'NonlinearEFE'],
         'platforms': [],
         'key_claims': [
-            'Emergent stress-energy trace T_emerg = α_ADW · ρ_ADW '
-                '(Lean: emergentStressEnergyTrace)',
-            'Linear deviation channel: T_emerg − T_matter = (α_ADW − 1) · ρ_ADW '
-                '(Lean: emergentStressEnergyTrace_minus_matter_eq)',
-            'T_emerg = T_matter biconditional: at non-zero ρ_ADW, the emergent '
-                'and bare-matter traces coincide iff α_ADW = 1 '
-                '(Lean: emergentStressEnergyTrace_eq_matter_iff_alpha_unity)',
-            'Trace-level EFE residual closed form: '
-                'efeResidualTrace = 8π G_N · ρ_ADW · (α_ADW − 1) '
-                '(Lean: efeResidualTrace; vanishes at α=1: efeResidualTrace_at_alpha_one)',
-            'MAIN Decision-Gate-style biconditional: under hG > 0, hρ ≠ 0, '
-                'efeResidualTrace = 0 iff α_ADW = 1 '
-                '(Lean: efeResidualTrace_eq_zero_iff_alpha_unity — Wave 4 '
-                'correctness-push, nonlinear analogue of Wave 1 Decision Gate E.2)',
-            'Substantive cross-bridge to Wave 1 + Phase 6a.1: at the Dirac+Sakharov '
-                'calibration α=1, the EFE residual at G_N = G_N_emerg(Λ, N_f, 1) '
-                '= 2·G_N_from_a2(Λ, N_f) is identically zero '
-                '(Lean: efeResidualTrace_at_dirac_calibration_vanishes — invokes '
-                'G_N_emerg_at_alpha_one + G_N_from_a2_eq_half_G_N_sakharov by name)',
-            'Light deflection ratio: δθ_ADW/δθ_GR = α_ADW '
-                '(Lean: deflectionRatio); deviation linear in (α-1) '
-                '(Lean: deflectionRatio_minus_one_eq)',
-            'Perihelion precession ratio: δφ_ADW/δφ_GR = (2α + 1)/3 — non-trivial '
-                'PPN combination ((2 + 2γ - β)/3 at γ=α, β=1, Will 2018 Eq. 4.31); '
-                'equals 1 iff α = 1 '
-                '(Lean: precessionRatio_eq_one_iff_alpha_unity — non-rfl '
-                'biconditional requires linarith)',
-            'Cross-channel structural claim: precession deviation = 2/3 × deflection '
-                'deviation (testable multi-observation prediction; Lean: '
-                'precession_dev_eq_two_thirds_deflection_dev)',
-            'Quantitative VLBI floor falsifier: |α-1| > 3×10⁻⁴ ⇒ deflection '
-                'deviation detectable '
-                '(Lean: deflectionRatio_deviation_exceeds_VLBI_floor)',
-            'Substantive cross-bridge to Wave 2: |𝒜₄(R², R_μν², R_μνρσ²)| ≤ '
-                '(|R²| + |R_μν²| + |R_μνρσ²|) · 10⁵⁹ at SM-relevant N_f, '
-                'consuming Wave 2 higher_curvature_below_pulsar_bound '
-                '(Lean: higherCurvatureCorrection_abs_bound)',
-            'Bundled Prop H_NonlinearEFEHolds combines (C1) EFE residual = 0, '
-                '(C2) Wave 2 H_HigherCurvatureWithinObservationalBounds at the '
-                'pulsar bound, (C3) Wave 3 H_NonlinearDiffInvariance for the '
-                'Dirac bundle. Discharged at α=1 by '
-                'dirac_H_NonlinearEFEHolds_at_alpha_one; falsified for any '
-                'α ≠ 1 by perturbed_alpha_not_H_NonlinearEFEHolds.',
+            'Static dust gives h_μν = (8πGρ/k²) δ_μν '
+                '(Lean: StaticSource.solvesStatic_iff)',
+            'γ = 1 for every nonzero α_ADW '
+                '(Lean: StaticSource.gamma_eq_one_emergent)',
+            'The static field depends on G and ρ only through Gρ '
+                '(Lean: StaticSource.static_field_eq_of_mul_eq)',
         ],
     },
     'paper23_linearized_efe': {
@@ -4334,7 +4208,7 @@ PAPER_DEPENDENCIES = {
         'lean_modules': ['LinearizedEFE', 'ADWMechanism'],
         'platforms': [],
         'key_claims': [
-            'Linearized Einstein tensor G^(1)_μν(k) = -(1/2) k² h̄_μν in '
+            'Linearized Einstein tensor G^(1)_μν(k) = (1/2) k² h̄_μν in '
                 'de Donder gauge (Lean: linEinsteinDeDonder, _linear, _symm)',
             'Sakharov-Adler closed form: G_N = 12π/(N_f · Λ²) (Lean: G_N_sakharov_pos, '
                 'G_N_sakharov_eq_ratio_critical_coupling)',
@@ -4352,7 +4226,7 @@ PAPER_DEPENDENCIES = {
                 'H_CriticalLimitCollapse, H_DeepGapReducesToAdler',
             'Linear ansatz α_ADW(G/G_c) = 1 - G_c/G satisfies all three properties '
                 '(Lean: alphaADW_linear_satisfies_all_three); not literature-endorsed',
-            'At G/G_c = 2 with linear ansatz: α_ADW = 1/2 → Λ_UV ≈ 0.7 M̄_P at N_f=15',
+            'At G/G_c = 2 with linear ansatz: α_ADW = 1/2 → Λ_UV ≈ 1.12 M_P (not reduced) at N_f=15',
             'Closed-form ADW α_ADW value awaits the missing one-loop ⟨h h⟩ '
                 'computation in the broken phase (deep-research §6.3)',
         ],

@@ -37,9 +37,10 @@ load-bearing first wave of Phase 6a of the SK--EFT Hawking project. Working
 in the broken-symmetry phase of the ADW four-fermion theory at coupling
 $G > \Gc$ on a flat Minkowski background, we (i) prove the linearized
 Einstein tensor in momentum-space de Donder gauge,
-$G^{(1)}_{\mu\nu}(k) = -\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu}$, with full
+$G^{(1)}_{\mu\nu}(k) = \tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu}$, with full
 Lean-verified algebra of trace-reversal and the spin-2 kinetic operator;
-(ii) record the Sakharov--Adler closed form for the induced Newton constant,
+(ii) record the Sakharov--Adler closed form for the induced Newton constant of $\Nf$
+two-component fermions,
 $\GNsak = 12\pi/(\Nf\,\Lambdauv^{2})$, and tie it to the existing ADW
 critical-coupling theorem $\Gc = 8\pi^{2}/(\Nf\,\Lambdauv^{2})$ via the
 exact algebraic identity $\GNsak = (3/2\pi)\,\Gc$; (iii) define the
@@ -53,7 +54,7 @@ Planck anchor $\Lambdauv = \Mpl$ reduces to $\aADW \cdot 12\pi = \Nf$,
 consistent with $\aADW \in [0.40,1.27]$ for SM $\Nf \in \{15,16,45,48\}$
 and the Vergeles natural range $[0.1,10]$.
 
-A directed deep-research survey of the primary ADW literature
+A survey of the primary ADW literature
 (Diakonov 2011, Vladimirov--Diakonov 2012, Hebecker--Wetterich 2003,
 Wetterich 2022, Vergeles 2025, Volovik 2022/2024) finds that no published
 work computes $\aADW$ in closed form. The literature does support three
@@ -66,10 +67,10 @@ mean-field linear scaling \cite{VladimirovDiakonov2012}), and
 $G/\Gc \to \infty$, Adler 1982 normalization \cite{Adler1982}).
 We encode these as three Lean Props, prove that the linear
 ansatz $\aADW(G/\Gc) = 1 - \Gc/G$ satisfies all three, and deliver
-the numerical anchor $\aADW(2\,\Gc) = \tfrac{1}{2}$ giving
-$\Mpl^{\rm emerg} \approx 0.7\,\bar{\Mpl}$ at $\Nf=15$.
+the numerical anchor $\aADW(2\,\Gc) = \tfrac{1}{2}$, for which matching the
+observed $\GN$ at $\Nf=15$ needs $\Lambdauv \approx 1.12\,\Mpl$.
 The full formalization (\texttt{LinearizedEFE.lean},
-$35$ theorems) is zero-sorry, introduces zero new axioms, and adds zero
+$38$ theorems) is zero-sorry, introduces zero new axioms, and adds zero
 heartbeat overrides. The closed-form value of $\aADW$ awaits the
 missing one-loop $\langle h^{a}_{\mu}(p)\,h^{b}_{\nu}(-p)\rangle$
 calculation in the broken phase, which we identify as a natural
@@ -107,7 +108,7 @@ We work entirely in momentum-space de Donder gauge, where the
 linearized Einstein tensor takes the simple form
 \begin{equation}
 \label{eq:gone-deDonder}
-G^{(1)}_{\mu\nu}(k) = -\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
+G^{(1)}_{\mu\nu}(k) = \tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
 \end{equation}
 with $\bar{h}_{\mu\nu} = h_{\mu\nu} - \tfrac{1}{2}\,\eta_{\mu\nu}\,h$
 the trace-reversed perturbation~\cite{Carroll2004,MTW1973}. This
@@ -116,22 +117,21 @@ to algebra over $\mathbb{R}$ and $4\times 4$ matrices, a regime
 where Lean 4 with Mathlib has full coverage and no manifold
 infrastructure is required.
 
-The microscopic emergent Newton constant in the user's
-parameterization is
+The microscopic emergent Newton constant is parameterized as
 \begin{equation}
 \label{eq:GNemerg-def}
 \GNemerg(\Lambdauv,\Nf,\aADW) =
    \aADW \cdot \frac{12\pi}{\Nf\,\Lambdauv^{2}},
 \end{equation}
 where the prefactor $12\pi/(\Nf\,\Lambdauv^{2})$ is the standard
-Sakharov--Adler one-loop result for $\Nf$ Dirac fermions integrated
-with hard cutoff $\Lambdauv$~\cite{Sakharov1968,Adler1982}, and
+Sakharov--Adler one-loop result for $\Nf$ two-component fermions integrated
+with a proper-time cutoff $\Lambdauv$~\cite{Sakharov1968,Adler1982}, and
 the dimensionless $\aADW$ is the ADW-specific deviation from the
 free-fermion baseline. The Sakharov--Adler limit corresponds to
 $\aADW = 1$.
 
 \paragraph*{Status of $\aADW$.}
-A directed survey of the primary ADW literature finds that no
+A survey of the primary ADW literature finds that no
 published work extracts $\aADW$ in closed form: the gap-equation
 saddle is well established (Diakonov 2011, Vladimirov--Diakonov 2012),
 the unitarity proof is rigorous (Vergeles 2025~\cite{Vergeles2025}),
@@ -145,9 +145,8 @@ only the existence of a finite, sign-definite induced $\GN$
 is universal.
 
 \paragraph*{Strategy of this paper.}
-We adopt the deep-research recommendation: ship Wave 1 with $\aADW$
-as a tracked-hypothesis dimensionless parameter constrained by three
-structural axioms inherited from the literature, positivity
+We treat $\aADW$ as a dimensionless parameter
+constrained by three assumed properties, positivity
 (Vergeles), critical-limit collapse (Vladimirov--Diakonov mean field),
 and deep-gap reduction to Sakharov--Adler (Adler 1982 normalization).
 We provide the linear ansatz $\aADW(G/\Gc) = 1 - \Gc/G$ as a
@@ -206,7 +205,7 @@ Eq.~\eqref{eq:gone-deDonder}~\cite{Carroll2004,MTW1973}. We formalize
 this as
 \begin{equation}
 \label{eq:linEinsteinDeDonder}
-G^{(1)}_{\mu\nu}(k) = -\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
+G^{(1)}_{\mu\nu}(k) = \tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
 \end{equation}
 a function of $(k^{2}, \bar{h})$ that is purely algebraic. The
 properties
@@ -219,7 +218,7 @@ $G^{(1)}(k, h_{1}+h_{2}) = G^{(1)}(k, h_{1}) + G^{(1)}(k, h_{2})$
 \item Symmetry inheritance: if $\bar{h}$ is symmetric, so is
 $G^{(1)}$ (Lean: \texttt{linEinstein\_symm}).
 \item Trace identity:
-$\eta^{\mu\nu} G^{(1)}_{\mu\nu}(k, \bar{h}) = \tfrac{1}{2}\,k^{2}\,h$
+$\eta^{\mu\nu} G^{(1)}_{\mu\nu}(k, \bar{h}) = -\tfrac{1}{2}\,k^{2}\,h$
 when $\bar{h}$ is the trace-reverse of $h$ (Lean:
 \texttt{linEinstein\_trace\_eq}).
 \end{enumerate}
@@ -229,7 +228,7 @@ In de Donder gauge, the linearized Einstein equations
 $G^{(1)}_{\mu\nu} = 8\pi\,\GNemerg\,T_{\mu\nu}$ become
 \begin{equation}
 \label{eq:gw-eom}
--\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu}(k) = 8\pi\,\GNemerg\,T_{\mu\nu}(k),
+\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu}(k) = 8\pi\,\GNemerg\,T_{\mu\nu}(k),
 \end{equation}
 i.e.\ the Klein--Gordon wave equation with source $T_{\mu\nu}$ for
 spin-2 fluctuations, identifying $\GNemerg$ as the gravitational
@@ -240,7 +239,7 @@ coupling.
 \label{sec:sakharov-adler}
 
 The Sakharov--Adler one-loop induced Einstein--Hilbert action from
-$\Nf$ free Dirac fermions with hard cutoff $\Lambdauv$
+$\Nf$ free two-component fermions with a proper-time cutoff $\Lambdauv$
 is~\cite{Sakharov1968,Adler1982,Visser2002}
 \begin{equation}
 \label{eq:Gsakharov}
@@ -251,7 +250,8 @@ where the Einstein--Hilbert action is $-(1/16\pi\GN)\int\sqrt{g}\,R$.
 Visser~\cite{Visser2002} flags that the precise numerical coefficient
 $12\pi$ is regulator-dependent (the alternative $48\pi^{2}$
 of the bare Sakharov 1968 calculation is a notational dress, not
-distinct physics); we adopt Adler's $12\pi$ throughout.
+distinct physics); we adopt $12\pi$ throughout. A Dirac field counts as two in $\Nf$, here and in
+the critical coupling below.
 
 \paragraph*{Tie-in to the ADW critical-coupling theorem.}
 The ADW critical coupling, formalized in
@@ -348,7 +348,7 @@ Model fermion content, the matching $\aADW$ values are
 \aADW^{*}(\Nf=48) = 1.273,
 \end{equation}
 all comfortably inside the natural range $\aADW \in [0.1, 10]$
-inferred from the deep-research analysis of \S\ref{sec:vergeles-structure}.
+used in \S\ref{sec:vergeles-structure}.
 The tightest natural fit is at $\Nf = 45$ (3 generations $\times$ 15
 Weyl per generation), where $\aADW^{*} \approx 1.19$ is within $19\%$
 of the Sakharov--Adler default $\aADW = 1$.
@@ -380,7 +380,7 @@ $\aADW^{*}$ values for each SM Weyl count.
 \section{Three structural Vergeles-derived properties of $\aADW$}
 \label{sec:vergeles-structure}
 
-A directed deep-research survey~\cite{Diakonov2011,VladimirovDiakonov2012,
+A survey of the literature~\cite{Diakonov2011,VladimirovDiakonov2012,
 HebeckerWetterich2003,Wetterich2022,Vergeles2025,Volovik2022Counting,
 Volovik2024Vestigial,Sakharov1968,Adler1982,Visser2002} concludes that
 \emph{no published paper} extracts $\aADW$ in closed form. The literature
@@ -429,8 +429,8 @@ properties is the linear ansatz
 \label{eq:linear-ansatz}
 \aADW^{\rm lin}(x) := 1 - \frac{1}{x}.
 \end{equation}
-Lean: \texttt{alphaADW\_linear}. The deep-research report explicitly
-\emph{flags this ansatz as not literature-endorsed}; we provide it
+Lean: \texttt{alphaADW\_linear}. The literature we read does not
+propose this ansatz; we provide it
 for the correctness-push numerical anchor below, not as a derived
 identity.
 
@@ -503,9 +503,10 @@ non-linear expansion.
 \label{sec:conclusions}
 
 Phase 6a Wave 1 ships \texttt{LinearizedEFE.lean}
-($35$ theorems, zero sorry, zero new axioms)
+($38$ theorems, zero sorry, zero new axioms)
 formalizing: (i) the linearized Einstein tensor in momentum-space
 de Donder gauge; (ii) the Sakharov--Adler closed form
+for $\Nf$ two-component fermions,
 $\GNsak = 12\pi/(\Nf\,\Lambdauv^{2})$ tied to the existing ADW
 critical coupling via the algebraic identity
 $\GNsak = (3/2\pi)\,\Gc$; (iii) the ADW emergent
@@ -531,8 +532,8 @@ defers the missing one-loop calculation to a natural follow-up.
 \bibitem{Akama1978} K.~Akama, ``An Attempt at Pregeometry,''
 Prog.\ Theor.\ Phys.\ \textbf{60}, 1900 (1978).
 
-\bibitem{Diakonov2011} D.~Diakonov, ``Towards a fermionic cosmological
-term,'' arXiv:1109.0091 (2011).
+\bibitem{Diakonov2011} D.~Diakonov, ``Towards lattice-regularized
+Quantum Gravity,'' arXiv:1109.0091 (2011).
 
 \bibitem{HebeckerWetterich2003} A.~Hebecker and C.~Wetterich,
 ``Spinor gravity,'' Phys.\ Lett.\ B \textbf{574}, 269 (2003);

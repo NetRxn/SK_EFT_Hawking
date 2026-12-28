@@ -10,7 +10,7 @@ Mirrors ``lean/SKEFTHawking/HeatKernelExpansion.lean``:
     + -12 R_μνρσ²/(12·180)
   ]
 
-References: Vassilevich, Phys. Rep. 388, 279 (2003), Eqs. (4.37)–(4.42);
+References: Vassilevich, Phys. Rep. 388, 279 (2003), Eqs. (4.26)–(4.28);
 Christensen-Duff, Nucl. Phys. B154, 301 (1979).
 """
 

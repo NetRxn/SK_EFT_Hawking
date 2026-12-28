@@ -1,10 +1,8 @@
-"""Trace-level EFE residual evaluator at representative backgrounds.
+"""The function ``8πG ρ (α − 1)`` and curvature invariants of three backgrounds.
 
 Mirrors ``efeResidualTrace`` and the at-Dirac-balanced calibration
-theorem in ``lean/SKEFTHawking/NonlinearEFE.lean``.  Numerical
-companion: closes the Lean ↔ Python bridge for
-``efeResidualTrace_at_dirac_calibration_vanishes`` and the
-linear-in-(α-1) deviation form.
+theorem in ``lean/SKEFTHawking/NonlinearEFE.lean``.  The
+function is a difference of two source terms and does not constrain the model.
 """
 
 from __future__ import annotations
@@ -12,6 +10,8 @@ from dataclasses import dataclass
 from typing import Iterable
 
 import numpy as np
+
+from src.core.constants import NONLINEAR_EFE_PARAMS
 
 
 @dataclass(frozen=True)
@@ -21,7 +21,7 @@ class BackgroundCurvature:
 
     Each canonical background contributes a different tuple; the
     trace-level EFE residual must vanish on all of them at the
-    Dirac-balanced configuration (Wave 4 main result).
+    Dirac-balanced configuration (an algebraic identity of the coefficients).
 
     Mirrors the Lean module's representative-background list
     (Wave-4 constants ``BENCHMARK_BACKGROUNDS``).
@@ -37,16 +37,16 @@ class BackgroundCurvature:
 def schwarzschild_horizon_background() -> BackgroundCurvature:
     """Schwarzschild vacuum at the horizon.
 
-    Vacuum: R = R_μν = 0; only Riemann² ≠ 0.  Kretschmann scalar at
-    horizon: K = R_μνρσ R^μνρσ = 12 (GM)² / r⁶ → 3 at r = 2GM.
-    Reference: Wald 1984 §6.1.
+    Vacuum: R = R_μν = 0; only Riemann² ≠ 0.  The Kretschmann
+    scalar is K = R_μνρσ R^μνρσ = 48 (GM)²/r⁶ = 12 r_s²/r⁶.  Lengths are in
+    units of the horizon radius r_s = 2GM, so K = 12 at the horizon.
     """
     return BackgroundCurvature(
         name="Schwarzschild_horizon",
         R=0.0,
         R_sq=0.0,
         Ricci_sq=0.0,
-        Riemann_sq=3.0,
+        Riemann_sq=NONLINEAR_EFE_PARAMS['SCHWARZSCHILD_KRETSCHMANN_AT_HORIZON'],
     )
 
 
@@ -69,15 +69,15 @@ def de_sitter_background() -> BackgroundCurvature:
 def flrw_radiation_background() -> BackgroundCurvature:
     """FLRW radiation cosmology at unit Hubble rate H = 1.
 
-    Traceless stress-energy: R = 0, but R_μν² = R_μνρσ² = 12 from the
-    Hubble-rate scaling of the radiation-dominated Friedmann equations.
+    Traceless stress-energy: R = 0. With ä/a = −H², R_μν² = 12 and
+    R_μνρσ² = 12 [(ä/a)² + H⁴] = 24.
     """
     return BackgroundCurvature(
         name="FLRW_radiation_H1",
         R=0.0,
         R_sq=0.0,
         Ricci_sq=12.0,
-        Riemann_sq=12.0,
+        Riemann_sq=24.0,
     )
 
 
