@@ -223,7 +223,7 @@
     },
     {
       "name": "SKEFTHawking.BHEntropyMicroscopic.fibonacci_horizon_satisfies_H_HorizonBoundaryCondition",
-      "claims": "§7.1 — the boundary-condition bundle is SATISFIABLE, witnessed on the Fibonacci horizon. This is what stops the five-field Prop from being vacuous",
+      "claims": "§7.1 — the five-field predicate is satisfied by a record that combines the Fibonacci S-matrix with central charge 8, which is not the Fibonacci value; no single category is shown to satisfy it",
       "declared": "2026-08-07"
     },
     {

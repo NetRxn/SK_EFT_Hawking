@@ -1246,12 +1246,24 @@ basis. The horizon boundary condition is a five-field predicate
  (positivity of the entropy functional, a positive area-law
 coefficient, monotonicity, modular invariance, and anomaly matching)
 and a five-field predicate is worth nothing if nothing satisfies it. We
-exhibit a witness: the Fibonacci horizon satisfies all five fields.
-Symmetrically, the trivially abelian horizon has $d_{\max} = 1$ and hence
-$\log d_{\max} = 0$, so it fails the positivity requirement. Together
-these establish that the predicate is neither empty nor universal. That
-is a real, if modest, thing to know about a definition, and it is what
-this layer establishes.
+exhibit a witness, but it does not describe a single category. The
+formal record stores the $S$-matrix and the chiral central charge $c_-$
+as independent entries, and the witness combines the quantum dimensions
+and $S$-matrix of the Fibonacci category with the value $c_- = 8$, which
+is not that of Fibonacci. The anomaly-matching field asks that $c_-$ be a
+multiple of $8$. The Fibonacci category has $c_- = 14/5$, and the
+development proves that this value fails. The Fibonacci horizon with its
+own central charge therefore does not satisfy the predicate. Neither does
+$\mathrm{SU}(2)_k$ at any level $k \ge 1$, since its central charge
+$3k/(k+2)$ lies strictly between $0$ and $3$; that remark is elementary
+and is not formalised here. No witness whose data all come from one
+category is constructed.
+
+In the other direction, the trivially abelian horizon has
+$d_{\max} = 1$ and hence $\log d_{\max} = 0$, so it fails the requirement of
+a positive area-law coefficient. Together these establish that the
+predicate, as a condition on the formal record, is neither empty nor
+universal. They do not establish that any modular category satisfies it.
 
 %% =====================================================================
 %% §10 — Open problems  [TO DRAFT]
@@ -1391,9 +1403,11 @@ Two hypotheses are assumed rather than proved, and both are stated where
 they are used rather than absorbed into definitions. The horizon
 boundary condition of Sec.~\ref{sec:entropy} is a five-field predicate
 (positivity, positive area-law coefficient, monotonicity, modular
-invariance, anomaly matching); it is exhibited as satisfiable by the
-Fibonacci horizon and as failed by the trivially abelian one, so it is
-neither empty nor universal. The Casini--Huerta hypothesis package
+invariance, anomaly matching). It is satisfied by a record that combines
+the Fibonacci $S$-matrix with a central charge that is not that of
+Fibonacci, and it fails for the trivially abelian horizon, so it is
+neither empty nor universal as a condition on records. No single category
+is shown to satisfy it. The Casini--Huerta hypothesis package
 assumes that the entropy functional takes the
 Holzhey--Larsen--Wilczek form on an interval. Results depending on
 either are graded \emph{Conditional}.

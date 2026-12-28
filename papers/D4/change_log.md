@@ -142,6 +142,7 @@ All four recorded in `docs/review_finding_supersessions.json`. Post-remediation:
 - Section 3 restated for braid words: 133 letters at 1/1000 and 15/4 (ln(1/(25 eps)))^3.97 below it (#418, #536, #562). The earlier statement bounded a recursion counter and not the braid word.
 - Added the citation KliuchnikovBocharovSvore2014.
 - Apex theorems for the superseded statement removed; bundle counts need regeneration.
+- The witness for the horizon boundary condition is described as a combination of data from different categories (#630).
 
 ## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
 
