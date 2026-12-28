@@ -55,6 +55,10 @@ states: the split of the energy into internal energy and `∫ n v` and the groun
 over `H²` trials (`GroundDensity`), and the constrained search in `H¹` with minimisers and Lieb
 duality. atlas-coelestis (sherrylixuecheng) has the corresponding `H¹` formula for the energy. This
 file adds spin and uses this library's Hamiltonian. It is not a port of either.
+
+`docs/audits/2026-10-17-publication-substance-construction/D10_MANY_ELECTRON_CONSTRAINED_SEARCH.md`
+has a stronger written proof, not formalised: it works in `H¹`, identifies the densities exactly and
+shows that every constrained minimum is attained.
 -/
 
 namespace SKEFTHawking.DFT
