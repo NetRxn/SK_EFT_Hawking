@@ -230,36 +230,39 @@ def test_no_active_sorry():
 
 
 SEARCH_TACTIC = re.compile(
-    r"(?<![\w.])(?:(?:exact|apply|rw|have|observe|simp|simpa|simp_all|dsimp|aesop|grind|decide)\?"
-    r"|show_term\b)(?![\w?!])"
+    r"(?<![\w.])(?:(?:exact|apply|rw|erw|observe|simp|simpa|simp_all|dsimp|aesop|grind|try"
+    r"|continuity|measurability|bv_decide)\?!?|show_term)(?![\w?])"
 )
-_COMMENT_OR_STRING = re.compile(r'/-|-/|--[^\n]*|"(?:\\.|[^"\\])*"')
+# What can start a comment, string or character in code. Strings do not exist inside a block
+# comment, where only its nesting counts.
+_OUTSIDE_COMMENT = re.compile(
+    r"""/-|--[^\n]*|\br(#*)".*?"\1|"(?:\\.|[^"\\])*"|(?<![\w'])'(?:\\.[^']*|[^'\\])'""", re.DOTALL
+)
+_INSIDE_COMMENT = re.compile(r"/-|-/")
 
 
 def _search_tactics(source: str) -> list[tuple[int, str]]:
     """`(line, tactic)` for each search tactic outside comments and strings."""
     code, depth, end = [], 0, 0
-    for token in _COMMENT_OR_STRING.finditer(source):
-        kept = source[end:token.start()]
-        code.append(kept if depth == 0 else "\n" * kept.count("\n"))
-        code.append(" " + "\n" * token.group().count("\n"))
-        if token.group() == "/-":
-            depth += 1
-        elif token.group() == "-/":
-            depth = max(depth - 1, 0)
-        elif depth and "-/" in token.group():  # `-- text -/` closes the enclosing block
-            depth -= 1
+    while token := (_INSIDE_COMMENT if depth else _OUTSIDE_COMMENT).search(source, end):
+        if depth == 0:
+            code.append(source[end:token.start()])
+        hidden_from = end if depth else token.start()
+        code.append(" " + "\n" * source.count("\n", hidden_from, token.end()))
+        depth += {"/-": 1, "-/": -1}.get(token.group(), 0)
         end = token.end()
-    code.append(source[end:] if depth == 0 else "")
+    if depth == 0:
+        code.append(source[end:])
     text = "".join(code)
     return [(text.count("\n", 0, m.start()) + 1, m.group()) for m in SEARCH_TACTIC.finditer(text)]
 
 
 def test_no_search_tactics_in_committed_proofs():
-    """`exact?` and its relatives close a goal by searching the library at every build.
+    """`exact?` and its relatives search for a proof and print it as a suggestion.
 
-    The result is a real proof, so `sorry` and axiom checks pass, and the suggestion is
-    printed as information, so the build passes too. Commit the proof it prints instead.
+    The goal is closed, so the build and the `sorry` and axiom checks pass, but the search can
+    run again at every build. Commit the proof it prints. `hint` is not checked, because it is
+    also a common name.
     """
     files = [path for library in ("SKEFTHawking", "NavierStokes")
              for path in sorted((LEAN_DIR / library).rglob("*.lean"))]
@@ -276,6 +279,12 @@ def test_no_search_tactics_in_committed_proofs():
     ("-- exact?\nby rw? -- simp?", [(2, "rw?")]),
     ("/-- doc `exact?`\n-- closes -/\nby exact?", [(3, "exact?")]),
     ('def s := "exact? -- /-"\nby exact?', [(2, "exact?")]),
+    ('/- a 5" pipe -/\nby exact?\n/- another " -/', [(2, "exact?")]),
+    ("def c := '\"'\nby exact?\ndef d := '\"'", [(2, "exact?")]),
+    ('def s := r"a\\"\nby exact?\ndef t := "b"', [(2, "exact?")]),
+    ("/- a --/ by exact?", [(1, "exact?")]),
+    ("/- a\n-- /- b -/\nexact? -/", []),
+    ("by simp?! [a]; try?", [(1, "simp?!"), (1, "try?")]),
     ("xs.find? p; l.get?; exact h; isExact? x; simp_arith", []),
 ])
 def test_search_tactic_scan(source, expected):
