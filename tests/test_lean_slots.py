@@ -14,7 +14,7 @@ import pytest
 from scripts.lean_slots.controller import Controller
 from scripts.lean_slots.proxy import LeaseGate
 from scripts.lean_slots.state import DirectoryLockBusy, Inventory, SlotError
-from scripts.lean_slots.state import atomic_json, process_start_signature
+from scripts.lean_slots.state import atomic_json, process_start_signature, read_json
 from scripts.lean_slots.supervisor import Supervisor
 
 
@@ -2234,3 +2234,305 @@ def test_prepare_blocks_absorb_before_primary_mutation(slot_repo, monkeypatch):
     assert (repo / "candidate.txt").read_text() == "candidate\n"
     assert controller.inventory.lease(1, required=False) is None
     assert controller.inventory.lease(2)["state"] == "ACTIVE"
+
+
+# #523 freshness is tested with real local bare upstreams. All builds are the
+# fixture's authoritative /usr/bin/true command, never a host Lean compilation.
+def _fresh_upstream(repo: Path, tmp_path: Path, tag: str) -> Path:
+    remote_root = tmp_path / "remote-fixtures"
+    remote_root.mkdir(exist_ok=True)
+    bare = remote_root / (tag + ".git")
+    writer = remote_root / (tag + "-writer")
+    run(tmp_path, "git", "init", "--bare", "--initial-branch=main", str(bare))
+    run(repo, "git", "remote", "add", "origin", str(bare))
+    run(repo, "git", "push", "-u", "origin", "main")
+    run(tmp_path, "git", "clone", str(bare), str(writer))
+    run(writer, "git", "config", "user.name", "Remote Writer")
+    run(writer, "git", "config", "user.email", "remote@example.invalid")
+    return writer
+
+
+def _fresh_commit(writer: Path, name: str, value: str) -> str:
+    target = writer / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(value)
+    run(writer, "git", "add", name)
+    run(writer, "git", "commit", "-m", "upstream change " + name)
+    run(writer, "git", "push", "origin", "main")
+    return run(writer, "git", "rev-parse", "HEAD")
+
+
+def test_freshness_no_change_reuses_observation(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+
+    c, repo, _ = slot_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    calls = []
+    real = f._run
+
+    def counted(command, **kwargs):
+        if command[:2] == ["git", "fetch"]:
+            calls.append(command)
+        return real(command, **kwargs)
+
+    monkeypatch.setattr(f, "_run", counted)
+    first = f.check(c, refresh=True)
+    second = f.check(Controller(c.inventory), refresh=True)
+    assert first["disposition"] == second["disposition"] == "current"
+    assert first["repositories"][0]["checked_at"] == second["repositories"][0]["checked_at"]
+    assert len(calls) == 1
+    assert not first["builds"] and not second["builds"]
+
+
+def test_freshness_document_burst_preserves_exact_epoch_then_lean_refresh(slot_repo, tmp_path):
+    from scripts.lean_slots.freshness import check
+
+    c, repo, _ = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    original = run(repo, "git", "rev-parse", "HEAD")
+    epoch = c.build()["epoch_id"]
+    for i in range(3):
+        _fresh_commit(writer, f"experiments/{i}.md", str(i))
+        receipt = check(c, refresh=True, force_fetch=True)
+        assert receipt["disposition"] == "source-equivalent-pinned"
+        assert receipt["repositories"][0]["behind"] == i + 1
+        assert receipt["repositories"][0]["epoch_id"] == epoch
+        assert receipt["repositories"][0]["primary_sha"] == original
+        assert not receipt["builds"]
+    target = _fresh_commit(writer, "lean/Test.lean", "theorem test : True := trivial\n")
+    report = check(c, refresh=False, force_fetch=True)
+    assert report["disposition"] == "refresh-needed"
+    assert run(repo, "git", "rev-parse", "HEAD") == original
+    recovered = check(c, refresh=True)
+    assert recovered["disposition"] == "refreshed"
+    assert recovered["repositories"][0]["primary_sha"] == target
+    assert recovered["repositories"][0]["epoch_matches"]
+    assert len(recovered["builds"]) == 1
+    assert not check(c, refresh=True)["builds"]
+
+
+def test_freshness_two_clients_preserve_pinned_lease_then_refresh(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots.freshness import check
+    c, repo, worktrees = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    old = run(repo, "git", "rev-parse", "HEAD")
+    c.build()
+    monkeypatch.delenv("LEAN_SLOT_OWNER_PID", raising=False)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "client-a")
+    lease = c.acquire(1, client="codex", base_ref="main")
+    c.prepare(1)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "client-b")
+    target = _fresh_commit(writer, "lean/Test.lean", "-- new\n")
+    receipt = check(Controller(c.inventory), refresh=True, force_fetch=True)
+    assert receipt["disposition"] == "deferred" and "live lease" in receipt["reason"]
+    assert run(repo, "git", "rev-parse", "HEAD") == old
+    assert run(worktrees[0], "git", "rev-parse", "HEAD") == lease["base_sha"]
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "client-a")
+    c.release(1)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "client-b")
+    assert check(Controller(c.inventory), refresh=True)["disposition"] == "refreshed"
+    assert run(repo, "git", "rev-parse", "HEAD") == target
+
+
+def test_freshness_concurrent_callers_cannot_duplicate_build(slot_repo, tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from scripts.lean_slots.freshness import check
+
+    c, repo, _ = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    _fresh_commit(writer, "lean/Test.lean", "-- new\n")
+    inside = Event()
+    proceed = Event()
+    real = Controller._build_locked
+    builds = []
+
+    def delayed(self):
+        builds.append(self.repo)
+        inside.set()
+        assert proceed.wait(10)
+        return real(self)
+
+    monkeypatch.setattr(Controller, "_build_locked", delayed)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(check, c, refresh=True, force_fetch=True)
+        assert inside.wait(10)
+        try:
+            second = check(Controller(c.inventory), refresh=True)
+            assert second["disposition"] == "deferred"
+            assert second["repositories"] == []
+            with pytest.raises(DirectoryLockBusy):
+                Controller(c.inventory).acquire(2, client="claude", base_ref="main")
+        finally:
+            proceed.set()
+        assert first.result(timeout=10)["disposition"] == "refreshed"
+    assert check(c, refresh=True)["disposition"] == "current"
+    assert len(builds) == 1
+
+
+def test_freshness_primary_dirty_and_diverged_are_preserved(slot_repo, tmp_path):
+    from scripts.lean_slots.freshness import check
+    c, repo, _ = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    old = run(repo, "git", "rev-parse", "HEAD")
+    _fresh_commit(writer, "lean/Test.lean", "-- remote\n")
+    (repo / "README.md").write_text("uncommitted local work")
+    result = check(c, refresh=True, force_fetch=True)
+    assert result["disposition"] == "blocked" and "clean main" in result["reason"]
+    assert run(repo, "git", "rev-parse", "HEAD") == old
+    run(repo, "git", "add", "README.md")
+    run(repo, "git", "commit", "-m", "local work")
+    local = run(repo, "git", "rev-parse", "HEAD")
+    result = check(c, refresh=True)
+    assert result["disposition"] == "blocked" and "ahead/divergent" in result["reason"]
+    assert run(repo, "git", "rev-parse", "HEAD") == local
+
+
+def test_freshness_offline_is_unknown_and_failed_build_no_green(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots.freshness import check
+    c, repo, _ = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    old_epoch = c.build()["epoch_id"]
+    url = run(repo, "git", "remote", "get-url", "origin")
+    run(repo, "git", "remote", "set-url", "origin", str(tmp_path / "missing.git"))
+    result = check(c, refresh=True, force_fetch=True)
+    assert result["disposition"] == "blocked"
+    assert result["repositories"][0]["upstream_status"] == "unknown"
+    assert result["repositories"][0]["upstream_sha"] is None
+    run(repo, "git", "remote", "set-url", "origin", url)
+    target = _fresh_commit(writer, "lean/Test.lean", "-- remote\n")
+    build = Controller._build_locked
+
+    def fail(self):
+        raise SlotError("fixture authoritative build failed")
+
+    monkeypatch.setattr(Controller, "_build_locked", fail)
+    result = check(c, refresh=True, force_fetch=True)
+    assert result["disposition"] == "blocked"
+    assert result["repositories"][0]["primary_sha"] == target
+    assert not result["repositories"][0]["epoch_matches"]
+    assert read_json(c.inventory.epoch_path())["epoch_id"] == old_epoch
+    monkeypatch.setattr(Controller, "_build_locked", build)
+    # A new client discovers the missed handoff/failed epoch and rebuilds without
+    # another source change or forced reset.
+    retry = check(Controller(c.inventory), refresh=True)
+    assert retry["disposition"] == "refreshed"
+    assert retry["repositories"][0]["epoch_matches"]
+
+
+def test_freshness_pair_changes_share_guard_and_rebuild_in_dependency_order(downstream_repo, tmp_path):
+    from scripts.lean_slots.freshness import check
+    from scripts.lean_slots.state import read_json
+
+    private, public, private_repo, _ = downstream_repo
+    pub_writer = _fresh_upstream(public.repo, tmp_path, "public")
+    _fresh_upstream(private_repo, tmp_path, "downstream")
+    old_private = run(private_repo, "git", "rev-parse", "HEAD")
+    public.build()
+    private.build()
+    target = _fresh_commit(pub_writer, "lean/Test.lean", "-- new public\n")
+    # Either team calls via the same shared controller code and receipt.
+    result = check(private, refresh=True, force_fetch=True)
+    assert result["disposition"] == "refreshed"
+    assert [r["repo_role"] for r in result["builds"]] == ["public", "downstream"]
+    assert read_json(private.inventory.epoch_path())["fingerprint"]["commit_sha"] == old_private
+    assert read_json(private.inventory.epoch_path())["fingerprint"]["public_dependency_sha"] == target
+    repeat = check(public, refresh=True)
+    assert repeat["disposition"] == "current"
+    assert not repeat["builds"]
+
+
+def test_freshness_dirty_slot_and_operator_code_transition_are_fail_closed(slot_repo, tmp_path):
+    from scripts.lean_slots.freshness import check
+    c, repo, worktrees = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    old = run(repo, "git", "rev-parse", "HEAD")
+    _fresh_commit(writer, "lean/Test.lean", "-- new\n")
+    (worktrees[2] / "README.md").write_text("local unpublished edits")
+    result = check(c, refresh=True, force_fetch=True)
+    assert result["disposition"] == "blocked" and "wt3 dirty" in result["reason"]
+    assert run(repo, "git", "rev-parse", "HEAD") == old
+    assert (worktrees[2] / "README.md").read_text() == "local unpublished edits"
+    run(worktrees[2], "git", "restore", "README.md")  # test fixture cleanup
+    _fresh_commit(writer, "scripts/lean_slots/controller.py", "# new policy\n")
+    result = check(c, refresh=True, force_fetch=True)
+    assert result["disposition"] == "blocked" and "operator transition" in result["reason"]
+    assert run(repo, "git", "rev-parse", "HEAD") == old
+
+
+def test_freshness_real_cli_admission_and_release_boundary(slot_repo, tmp_path, monkeypatch, capsys):
+    from scripts.lean_slots import cli
+    c, repo, _ = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    monkeypatch.setattr(cli, "managed_workspace", lambda _: True)
+    inv = str(c.inventory.source)
+    target = _fresh_commit(writer, "lean/Test.lean", "-- new\n")
+    args = ["--inventory", inv]
+    assert cli.main(args + ["acquire", "--slot", "1", "--client", "codex",
+                            "--base-ref", "main"]) == 0
+    lease = c.inventory.lease(1)
+    assert lease["base_sha"] == target
+    assert cli.main(args + ["prepare", "--slot", "1"]) == 0
+    newer = _fresh_commit(writer, "lean/Test.lean", "-- further\n")
+    # Force the later upstream observation while a live lease protects the base.
+    assert cli.main(args + ["freshness", "--refresh", "--force-fetch"]) == 1
+    assert c.inventory.lease(1)["base_sha"] == target
+    assert cli.main(args + ["release", "--slot", "1"]) == 0
+    assert run(repo, "git", "rev-parse", "HEAD") == newer
+    assert c.inventory.lease(1, required=False) is None
+
+
+def test_freshness_explicit_pinned_cli_only_with_exact_clean_local_epoch(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import cli
+    c, repo, _ = slot_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    old = run(repo, "git", "rev-parse", "HEAD")
+    c.build()
+    monkeypatch.setattr(cli, "managed_workspace", lambda _: True)
+    run(repo, "git", "remote", "set-url", "origin", str(tmp_path / "missing.git"))
+    args = ["--inventory", str(c.inventory.source), "acquire",
+            "--slot", "1", "--client", "codex", "--base-ref", "main"]
+    assert cli.main(args) == 2
+    assert cli.main(args + ["--allow-pinned"]) == 0
+    assert c.inventory.lease(1)["base_sha"] == old
+    c.release(1)
+    (repo / "README.md").write_text("dirty primary")
+    assert cli.main(args + ["--allow-pinned"]) == 2
+    assert c.inventory.lease(1, required=False) is None
+
+
+def test_freshness_managed_host_build_copy_or_unknown_defers(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+
+    c, repo, _ = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    old = run(repo, "git", "rev-parse", "HEAD")
+    _fresh_commit(writer, "lean/Test.lean", "-- remote\n")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    real = f.subprocess.check_output
+
+    def busy(command, **kwargs):
+        return "/usr/bin/rsync\n" if command[0] == "ps" else real(command, **kwargs)
+
+    monkeypatch.setattr(f.subprocess, "check_output", busy)
+    receipt = f.check(c, refresh=True, force_fetch=True)
+    assert receipt["disposition"] == "deferred"
+    assert "cache-copy" in receipt["reason"]
+    assert run(repo, "git", "rev-parse", "HEAD") == old
+
+    def unknown(command, **kwargs):
+        if command[0] == "ps":
+            raise PermissionError("test denial")
+        return real(command, **kwargs)
+
+    monkeypatch.setattr(f.subprocess, "check_output", unknown)
+    receipt = f.check(c, refresh=True)
+    assert receipt["disposition"] == "deferred"
+    assert "cannot be established" in receipt["reason"]
+    assert run(repo, "git", "rev-parse", "HEAD") == old

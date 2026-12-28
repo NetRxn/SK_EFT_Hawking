@@ -38,6 +38,8 @@ def _run(
     cwd: Path,
     check: bool = True,
     capture: bool = True,
+    timeout: float | None = None,
+    env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(
         command,
@@ -45,6 +47,8 @@ def _run(
         check=False,
         text=True,
         capture_output=capture,
+        **({"timeout": timeout} if timeout is not None else {}),
+        **({"env": env} if env is not None else {}),
     )
     if check and result.returncode:
         detail = (result.stderr or result.stdout or "command failed").strip()
@@ -429,6 +433,11 @@ class Controller:
         )
 
     def build(self) -> dict[str, Any]:
+        with self._authoritative_build_lock():
+            return self._build_locked()
+
+    def _build_locked(self) -> dict[str, Any]:
+        """Authoritative gate; caller holds the shared build lock."""
         top = Path(_git(self.repo, "rev-parse", "--show-toplevel")).resolve()
         if top != self.repo:
             raise SlotError(
@@ -440,26 +449,25 @@ class Controller:
                 "authoritative build requires a clean committed primary checkout: "
                 + ", ".join(dirty[:8])
             )
-        with self._authoritative_build_lock():
-            command = [str(item) for item in self.inventory.raw["build"]["command"]]
-            cwd = self.repo / self.inventory.raw["build"]["cwd"]
-            result = _run(command, cwd=cwd, check=False)
-            if result.returncode:
-                raise SlotError(
-                    f"authoritative build failed ({result.returncode}): "
-                    f"{(result.stderr or result.stdout).strip()}"
-                )
-            fingerprint = self._fingerprint()
-            epoch = {
-                "schema_version": SCHEMA_VERSION,
-                "repo_role": self.inventory.repo_role,
-                "published_at": now_iso(),
-                "fingerprint": fingerprint,
-                "build_command": command,
-            }
-            epoch["epoch_id"] = canonical_digest(epoch)
-            atomic_json(self.inventory.epoch_path(), epoch)
-            return epoch
+        command = [str(item) for item in self.inventory.raw["build"]["command"]]
+        cwd = self.repo / self.inventory.raw["build"]["cwd"]
+        result = _run(command, cwd=cwd, check=False)
+        if result.returncode:
+            raise SlotError(
+                f"authoritative build failed ({result.returncode}): "
+                f"{(result.stderr or result.stdout).strip()}"
+            )
+        fingerprint = self._fingerprint()
+        epoch = {
+            "schema_version": SCHEMA_VERSION,
+            "repo_role": self.inventory.repo_role,
+            "published_at": now_iso(),
+            "fingerprint": fingerprint,
+            "build_command": command,
+        }
+        epoch["epoch_id"] = canonical_digest(epoch)
+        atomic_json(self.inventory.epoch_path(), epoch)
+        return epoch
 
     def _replace_lake(self, number: int) -> None:
         source = self.repo / self.inventory.raw["build"]["cwd"] / ".lake"

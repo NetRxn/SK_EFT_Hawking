@@ -408,3 +408,21 @@ Each phase is independently reversible. A later phase may not weaken an earlier 
 - [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp) — HTTP URLs, bearer-token environment variables, and server/tool allow/deny configuration.
 - [Codex hooks documentation](https://learn.chatgpt.com/docs/hooks) — tool-hook coverage and the explicit warning that hooks are guardrails rather than a complete enforcement boundary.
 - Pinned `lean-lsp-mcp` source at release 0.26.1 — fixed-root HTTP behavior, shared LSP client, session-scoped REPL, destructive `lean_build`, bearer authentication, and disabled-tool support.
+
+### S-R — Upstream freshness and idle-boundary admission
+
+An exact successful local epoch is necessary but does not establish upstream
+freshness. The same shared controller records fetched snapshot identity and
+checks it on managed main admission and integration boundaries; heartbeat is
+never a fetch/build trigger. The operator-facing contract is the
+[upstream freshness section](../dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md#upstream-freshness-at-admission-and-integration-adr-008).
+
+A refresh is admission-safe only while the integration, all slot, lifecycle,
+and authoritative-build locks exclude competing mutations. Under that guard,
+inspect the primary and downstream sibling, ownership, dependency and worktree
+ancestry again, fast-forward only clean behind-only main, and publish each
+epoch only after its authoritative gate succeeds. A second caller reuses an
+observed snapshot instead of duplicating the build. Live leases remain pinned;
+an explicit pinned admission is not a statement about current upstream. Do not
+advance for documentation/experiment-only drift if the existing exact epoch
+still matches, and do not silently adopt controller or toolchain transitions.

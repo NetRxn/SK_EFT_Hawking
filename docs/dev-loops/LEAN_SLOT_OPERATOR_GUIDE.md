@@ -373,3 +373,41 @@ correct: quarantine is fail-closed by design. Capacity returns when its owner re
 
 The shared runtime state defaults to `<workspace>/.lean-slots/` and may be overridden for tests
 or alternate layouts with `LEAN_SLOT_STATE_DIR`.
+
+## Upstream freshness at admission and integration (ADR-008)
+
+`slotctl freshness` reports the selected primary and any registered downstream
+sibling's fetched upstream commit, check time, ahead/behind counts, changed
+paths, matching build epoch, and disposition. `slotctl freshness --refresh`
+attempts the same guarded operation used at managed-workspace admission and
+after release/integration. The shared receipt coalesces observations for sixty
+seconds; `--force-fetch` requests a fresh upstream observation. A receipt
+identifies a frozen fetched snapshot, not a promise of a stationary remote.
+
+- New managed `main` admissions check freshness automatically. Use
+  `acquire --allow-pinned` only to explicitly work on a known, locally built
+  snapshot when upstream is unavailable or an active lease prevents refresh.
+  This is not a current-upstream claim. `prepare` still enforces the exact
+  acquired commit and dependency fingerprint. Existing lease operations and
+  heartbeats never fetch.
+- Fast-forward only behind-only clean main primaries at a shared idle boundary.
+  The controller takes its existing integration, per-slot, supervisor, and
+  authoritative-build locks, and rechecks every paired inventory before
+  mutation. If any live lease, lock, dirty or divergent branch, or unaccounted
+  backend prevents the operation, defer without taking over another slot.
+  Managed refresh also defers if a host Lean build or cache-copy process is
+  observed, or the process check is unavailable.
+  Public and downstream roots share one refresh operation and build lock.
+- A behind-only delta consisting entirely of documentation, papers, or
+  experiment records does not invalidate an otherwise matching exact local
+  build epoch. Report the frozen source-equivalent snapshot; do not rewrite
+  an epoch or repeatedly build merely to chase these changes. The next real
+  build-affecting refresh includes those commits. Other paths are conservative.
+- Controller/inventory and toolchain changes require an explicit operator
+  transition, not automatic self-replacement. An offline probe reports unknown;
+  a failed build reports failure and cannot publish a successful epoch for its
+  target. Once safe, a subsequent request retries the current mismatch.
+- The operation uses the existing authoritative build and never resets a
+  worktree or copies caches from another candidate. Any external build or cache
+  copy into the selected primary must take the shared authoritative-build lock;
+  uncoordinated manual changes are outside the controller contract.
