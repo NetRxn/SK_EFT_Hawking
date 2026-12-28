@@ -1579,7 +1579,29 @@ LEGACY_DRAFT_DANGLING_REF_CEILING = 1
 #: on work nobody was asked to do. Inherited drift is frozen and itemised; a NEW drifted
 #: title fails the submission gate. **Lower this as titles are corrected; raising it
 #: needs a stated reason in the same commit.**
-BIBITEM_TITLE_DRIFT_CEILING = 5
+BIBITEM_TITLE_DRIFT_CEILING = 4
+
+#: Read by the WRONG-SOURCE leg of `bibitem_title_primary_source`: the share of a title's
+#: words with four or more letters that its cached source must contain.
+TITLE_COVERAGE_MIN = 0.9
+
+#: Fewest caches that leg must compare for its verdict to count as a measurement. A
+#: down-only floor: lower it only when caches were removed on purpose.
+TITLE_COVERAGE_FLOOR = 400
+
+#: Caches that are the right paper but whose title cannot be read from the file, with the
+#: reason. Checked by eye. May only shrink: an entry that has become readable fails the check.
+TITLE_UNREADABLE_IN_CACHE = {
+    'CastroNeto2009RMPGraphene': 'the PDF fonts drop the letters "c" and "ct"',
+    'Fierz': 'the Crossref record prints "?" for the letter β',
+}
+
+#: Cached PDFs that do not print the first author of the entry on their first three pages,
+#: with the reason. Checked by eye. May only shrink, like the list above.
+FIRST_AUTHOR_NOT_PRINTED = {
+    'BateninPreece2026': 'the deposited PDF has a placeholder in the author line',
+    'LIGOSensitivity2015': 'the author line names the collaboration only',
+}
 
 #: Cited bibkeys with NO identifiers (`primary_source_path`/`doi`/`arxiv` all None) and NO
 #: declared `citation_class` — read by `citation_primary_sources_present` (ADR-014 D7).
