@@ -99,8 +99,8 @@ This project was developed with extensive assistance from AI tools. Varying degr
   Its "Sources" section lists the adapted declarations and the changes. The licence text is the
   Apache-2.0 copy at `docs/references/lattice-gauge-dobrushin/LICENSE`.
 - **Mathlib** (Apache-2.0) by the Mathlib contributors — `lean/SKEFTHawking/ContMDiffPartitionOfUnity.lean`
-  adapts proofs from `Mathlib/Geometry/Manifold/PartitionOfUnity.lean`, copyright 2021 Yury Kudryashov,
-  at commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The changes replace smoothness of class `C^∞`
+  adapts proofs from `PartitionOfUnity.lean` and `BumpFunction.lean` in `Mathlib/Geometry/Manifold/`,
+  both copyright 2021 Yury Kudryashov, at commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The changes replace smoothness of class `C^∞`
   by class `C^n`. The licence text is the Apache-2.0 copy at
   `docs/references/lattice-gauge-dobrushin/LICENSE`.
 - **TQSim** 0.0.2 (Apache-2.0, arXiv:2307.01892), copyright 2022 Constantine Quantum

@@ -11,7 +11,7 @@ Michael R. Douglas; the upstream git history also credits Fred Rajasekaran.
 | `MarkovSemigroups/` otherwise | [`mrdouglasny/markov-semigroups`](https://github.com/mrdouglasny/markov-semigroups/tree/acf649108ea2222f4a8544a2782f448cb502492a) | `acf649108ea2222f4a8544a2782f448cb502492a` |
 | `LatticeGauge/Lattice/Sites.lean`; `AsymLatticeSites` and its instance in `Lattice/CellComplex.lean` | [`mrdouglasny/gaussian-field`](https://github.com/mrdouglasny/gaussian-field/tree/dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33) | `dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33` |
 
-Six modules are original to this repository: `MarkovSemigroups/Compat.lean`,
+Six modules were written in this repository: `MarkovSemigroups/Compat.lean`,
 `MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean`,
 `MarkovSemigroups/NearestNeighbor/ConditioningDecay.lean`,
 `LatticeGauge/UnitaryStrongCouplingDecay.lean`,
