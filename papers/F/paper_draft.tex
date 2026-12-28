@@ -873,14 +873,18 @@ holds $\chi_{\mathrm{vest}}$ at unity to within about $6\times10^{-15}$.
 
 The linearised equations of D3 contain one coupling,
 $G_N^{\mathrm{emerg}}=\alpha_{\mathrm{ADW}}\,G_N^{a_2}$, for all components of the
-metric. They hold for every positive $\alpha_{\mathrm{ADW}}$. Orbits determine the
+metric. They are expanded about flat space, which assumes that the vacuum energy is
+cancelled, and D3 supplies no mechanism for that. Under this assumption they hold for every
+positive $\alpha_{\mathrm{ADW}}$. Orbits determine the
 product of this coupling and the mass, so the post-Newtonian parameters are those of
 general relativity whatever the value of $\alpha_{\mathrm{ADW}}$, and solar-system
-tests~\cite{Will2014} do not measure it (D3 \S 3). The value matters when $G_N$ is
-compared with the cutoff, the number of fermions and the four-fermion coupling. It is
+tests~\cite{Will2014} do not measure it (D3 \S 3). The value fixes the cutoff that
+corresponds to the measured $G_N$ for a given number of fermions. The uncancelled vacuum
+energy is a second relation, from which the cutoff drops out. The value is
 not derived. In the mass-gap model it equals the four-fermion coupling in units of
 its critical value (\texttt{GappedPhaseCoefficient.gappedCoefficient\_eq}), which is
-one only at the threshold. Numbers in D3 are quoted at $\alpha_{\mathrm{ADW}}=1$ by
+one only at the threshold. In that model the coupling is $2\pi/3$ times the measured $G_N$,
+so only its ratio to the critical value is open. Numbers in D3 are quoted at $\alpha_{\mathrm{ADW}}=1$ by
 convention.
 
 At the next order the heat-kernel expansion gives the coefficients of the three
@@ -955,12 +959,9 @@ the observed value by
   \Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \;\gtrsim\; 10^{100}
 \end{equation}
 (\texttt{MicroscopicCoefficientMatch.lambdaEmergMicroscopic\_at\_planck\_natural\_far\_exceeds\_observed}),
-which is the rigorous Lean lower bound; heuristic evaluation gives
+which is a proved lower bound. Direct evaluation gives
 $\sim 10^{122}$ as the canonical Weinberg estimate~\cite{Weinberg1989}.
-The gap between $10^{100}$ and $10^{122}$ is owned to Mathlib-shipped
-fundamental-constants precision (the Lean lower bound is mathematically
-rigorous; the heuristic $10^{122}$ uses higher-precision
-constants).
+The theorem states a weaker round number than the evaluated ratio.
 
 The substrate inherits the heat-kernel $a_0$ coefficient's
 universality across emergent-gravity proposals at one-loop
@@ -991,18 +992,18 @@ proves the comparison at the natural microscopic point.
 
 \subsection{Algebraic-Lorentzian-geometry appendices}
 
-Bundle~D3 \S 22.5--\S 27 ships five algebraic-Lorentzian-geometry
-appendices on the substrate's Lorentzian-metric typeclass.
+Bundle~D3 collects its algebraic Lorentzian geometry in an appendix, on the substrate's
+Lorentzian-metric typeclass.
 Bundle~I1 \S 10 documents these as the primary algebraic-Lorentzian-
 geometry contribution (\S\ref{sec:methodology}); D3 is the supplement
 that consumes them on the substrate side.
 
-The five appendices ship machine-checked content for: the Lorentzian
+It has machine-checked content for: the Lorentzian
 metric typeclass (\texttt{LorentzianMetric}), the algebraic first
 Bianchi identity
-(\texttt{BundleRiemann.bundleRiemannAux\_first\_bianchi\_torsionfree\_apply}),
+(\texttt{BundleRiemann.bundleRiemannAux\_first\_bianchi\_torsionfree\_of\_isCovariantDerivativeOn}),
 the differential second Bianchi identity, the Penrose singularity
-hypothesis bundle with the Riccati-focusing core
+hypothesis bundle with the sign of an explicit Riccati solution
 (\texttt{PenroseSingularity.correctness\_push\_biconditional\_under\_applicable}),
 and the Hawking--Penrose / area / Kerr-family no-hair theorems
 (\texttt{NoHairTheorem.noHairTheorem\_statement}).
