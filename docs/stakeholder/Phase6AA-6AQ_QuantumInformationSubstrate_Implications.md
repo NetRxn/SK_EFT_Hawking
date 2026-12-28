@@ -12,9 +12,9 @@
 
 ## Executive Summary
 
-The earlier compilation arc proved that any quantum gate can be approximated by a sequence of basic gates, with bounds on error and length. A practitioner then asks how good the resulting gate is as a physical operation, and how well it survives a device and a network. These phases build the checked mathematics for answering that.
+The earlier compilation arc proved that any quantum gate can be approximated by a sequence of basic gates, with bounds on error and length. These phases add checked mathematics for three separate questions: how far apart two quantum operations are, what limits the readout of a device, and what a quantum network can deliver.
 
-The result is a chain. It starts from stated device or link parameters and ends in a proved interval for an error or a fidelity. Two findings about such chains matter as much as the chain itself:
+For devices and networks, D9 describes the result as a chain. It starts from stated device or link parameters and ends in a proved interval for an error or a fidelity. Two findings about such chains matter as much as the chain itself:
 
 - **An average is a weak guide to a worst case.** Randomized benchmarking measures an average fidelity. The library proves that this number can refute a claimed worst-case error budget. It proves no bound in the other direction. Published bounds exist, but they grow with the square root of the average infidelity, so they are much looser.
 - **A proof can show which assumption is wrong.** Published readout data for a superconducting qubit violate a proved floor at one of two operating points. The mathematics is checked, so the fault lies in the one physical assumption that links it to the experiment, and the chain shows exactly where that is.
@@ -94,7 +94,7 @@ The theorems named here use only Lean's three standard axioms.
 
 **For quantum networks.** The chain from fiber loss to a bound on rate is checked up to the last step. That step needs a rational bracket for a logarithm, which the library does not have yet, so the final decimals still come from outside Lean.
 
-**For compiler teams.** The error budget from compiled word to physical operation is a theorem. What remains is engineering: an implementation that can be run, and shorter words.
+**For compiler teams.** How an error in a gate's matrix carries over to the gate as a physical operation is a theorem. What remains is engineering: an implementation that can be run, and shorter words.
 
 **For quantum-information theorists.** The definitions and inequalities can be reused in other Lean projects.
 
