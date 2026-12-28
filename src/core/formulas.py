@@ -7156,7 +7156,7 @@ def w_mass_from_vev(g, v):
     Parameters
     ----------
     g : float
-        SU(2)_L gauge coupling (≈ 0.6536 at M_Z).
+        SU(2)_L gauge coupling (≈ 0.652 at M_Z).
     v : float
         EW VEV (≈ 246.22 GeV).
 
@@ -7420,7 +7420,7 @@ def quark_loop_couplings_sq(mu, lambda_uv, n_c=3):
     """Top Yukawa coupling squared and quartic coupling when only the top loop runs.
 
     g_t² = 16π²/(N_c ln(Λ²/μ²)) and λ = 2 g_t², both infinite at the cutoff. The ratio gives
-    m_H = 2 m_t up to the difference between the scales m_H and m_t.
+    m_H = 2 m_t up to the difference between the scales m_H and m_t. Not formalized.
 
     Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.10)-(2.14).
 
@@ -7445,7 +7445,7 @@ def quark_loop_couplings_sq(mu, lambda_uv, n_c=3):
 def one_loop_gauge_couplings_sq(mu, g_sq_mz, m_z):
     """Squared gauge couplings (g₁², g₂², g₃²) at the scale mu, six flavours, one loop.
 
-    16π² dg_i/d ln μ = b_i g_i³ with b = (41/6, −19/6, −7) and g₁ = g′.
+    16π² dg_i/d ln μ = b_i g_i³ with b = (41/6, −19/6, −7) and g₁ = g′. Not formalized.
 
     Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.18)-(2.19).
     """
@@ -7456,6 +7456,8 @@ def one_loop_gauge_couplings_sq(mu, g_sq_mz, m_z):
 
 def one_loop_top_higgs_running(y_sq, lam, g_sq):
     """One-loop running (d g_t²/d ln μ, dλ/d ln μ) of the Standard Model, top Yukawa only.
+
+    Not formalized.
 
     Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.16)-(2.20).
 
@@ -7477,7 +7479,9 @@ def one_loop_top_higgs_running(y_sq, lam, g_sq):
 def bilocal_quartic_estimate(g_y, scale_ratio, n_c=3):
     """Hill's one-step estimate of the quartic coupling that a top loop generates below M₀.
 
-    Solves λ = (g_Y⁴ − g_Y² λ − λ²) (N_c/4π²) ln(M₀/|μ|) for the positive λ.
+    Solves λ = (g_Y⁴ − g_Y² λ − λ²) (N_c/4π²) ln(M₀/|μ|) for the positive λ. The Yukawa coupling
+    is constant, the gauge couplings are left out, and the running is one implicit step. Not
+    formalized.
 
     Source: Hill, arXiv:2503.21518, Eq. (131).
 

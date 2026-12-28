@@ -40,6 +40,8 @@ _R_MAX = 12.0
 
 def quark_loop_masses(lambda_uv: float) -> tuple[float, float]:
     """(m_t, m_H) in GeV of the minimal model when only the top loop runs the couplings."""
+    if lambda_uv < 5e3:
+        raise ValueError("The cutoff must be at least 5 TeV.")
     m_t = brentq(lambda m: pagels_stokar_vev_sq(3, m, lambda_uv) - _V ** 2,
                  1.0, lambda_uv / np.e, xtol=1e-8)
     m_h = brentq(lambda m: m - _V * np.sqrt(quark_loop_couplings_sq(m, lambda_uv)[1]),
@@ -50,8 +52,9 @@ def quark_loop_masses(lambda_uv: float) -> tuple[float, float]:
 def compositeness_masses(lambda_uv: float, g_sq_mz: tuple = _G_SQ_MZ) -> tuple[float, float]:
     """(m_t, m_H) in GeV of the minimal model with one-loop Standard Model running.
 
-    The Yukawa and quartic couplings are infinite at lambda_uv, with the ratio that the running
-    approaches there. Each mass is evaluated at its own scale.
+    The Yukawa and quartic couplings are infinite at lambda_uv. Their ratio starts at the value
+    that the running from an infinite coupling is drawn to, so the masses do not depend on it.
+    Each mass is evaluated at its own scale.
     """
     if lambda_uv < 5e3:
         raise ValueError("The cutoff must be at least 5 TeV.")
@@ -122,7 +125,13 @@ def bilocal_yukawa(mu_over_m0: float, n_c: int = 3) -> float:
 
 
 def bilocal_scale(g_y: float = 1.0, mu: float = EW_PARAMS["M_H_GEV"] / np.sqrt(2.0)) -> float:
-    """Mass M₀ [GeV] of the binding boson for the inputs g_Y and |μ| = m_H/√2."""
+    """Mass M₀ [GeV] of the binding boson for the inputs g_Y and |μ| = m_H/√2.
+
+    g_Y is the coupling of the bound state at the scale M₀. Hill takes g_Y ≈ 1. The running
+    Yukawa coupling of the Standard Model is smaller there, which raises M₀.
+    """
+    if not 0.1 <= g_y <= 2.5:
+        raise ValueError("The Yukawa coupling must lie between 0.1 and 2.5.")
     ratio = brentq(lambda x: bilocal_yukawa(x) - g_y, 1e-4, 0.1, xtol=1e-10)
     return float(mu / ratio)
 
@@ -131,10 +140,13 @@ def higgs_mass_from_vanishing_quartic(m0: float, m_t: float = EW_PARAMS["M_TOP_G
                                       g_sq_mz: tuple = _G_SQ_MZ) -> float:
     """m_H [GeV] at one loop when the quartic coupling vanishes at m0.
 
-    The Yukawa coupling starts from √2 m_t/v at m_t. The result is λ^(1/2) v at the scale m_H.
+    The Yukawa coupling starts from √2 m_t/v at m_t, and v is held fixed. The result is
+    λ^(1/2) v at the scale m_H. Pass the running top mass of about 163 GeV. With the pole mass
+    the Yukawa coupling, and so the result, is too large. Corrections beyond one loop are not
+    included.
     """
-    if m0 <= m_t:
-        raise ValueError("M0 must exceed the top mass.")
+    if m0 < 1e3 or not 110 <= m_t <= 200:
+        raise ValueError("M0 must be at least 1 TeV and m_t between 110 and 200 GeV.")
 
     def gauge(t):
         return one_loop_gauge_couplings_sq(np.exp(t), g_sq_mz, _M_Z)

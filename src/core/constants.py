@@ -5884,16 +5884,16 @@ SM_ANOMALY = {
 EW_PARAMS = {
     # ── Measured SM electroweak parameters (PDG 2024) ───────────────
     'M_W_GEV': 80.3692,           # W boson mass (GeV/c²), PDG 2024
-    'M_Z_GEV': 91.1876,           # Z boson mass (GeV/c²), PDG 2024
+    'M_Z_GEV': 91.1880,           # Z boson mass (GeV/c²), PDG 2024
     'M_H_GEV': 125.20,            # Higgs boson mass (GeV/c²), PDG 2024 (S. Navas et al., PRD 110, 030001)
     'M_TOP_GEV': 172.57,          # Top quark mass (GeV/c²), PDG 2024 single canonical entry
     'V_EW_GEV': 246.21965,        # EW vacuum expectation value (GeV)
-    'SIN2_THETA_W': 0.23121,      # On-shell weak mixing angle sin²θ_W
+    'SIN2_THETA_W': 0.23129,      # Weak mixing angle, MS-bar at M_Z (PDG 2024)
     'G_FERMI_GEV_M2': 1.1663787e-5,  # Fermi constant (GeV⁻²)
     'ALPHA_EM_INV': 137.035999084,   # Fine structure constant⁻¹ (low-E)
-    # Canonical SM dimensionless couplings at M_Z (PDG)
-    'G_SU2': 0.6536,              # g = e/sin θ_W at M_Z
-    'G_U1Y': 0.3489,              # g' = e/cos θ_W at M_Z (hypercharge)
+    # Gauge couplings at M_Z from α⁻¹(M_Z) = 127.930 and sin²θ_W, MS-bar (PDG 2024)
+    'G_SU2': 0.6517,              # g = e/sin θ_W
+    'G_U1Y': 0.3575,              # g' = e/cos θ_W (hypercharge)
     # SM Higgs sector phenomenology (tree level)
     'LAMBDA_SM_HIGGS': 0.129,     # λ_SM = m_H²/(2v²) at tree level
     'Y_TOP': 0.9912,              # y_t = √2 m_t/v with m_t = 172.57 GeV (PDG 2024)

@@ -6,8 +6,9 @@ import math
 
 import numpy as np
 import pytest
+from scipy.linalg import eigh_tridiagonal
 
-from src.core.constants import EW_PARAMS
+from src.core.constants import EW_PARAMS, TOP_CONDENSATION
 from src.core.formulas import (
     bilocal_quartic_estimate,
     one_loop_gauge_couplings_sq,
@@ -70,7 +71,14 @@ class TestRunning:
         g = (0.127, 0.446, 1.44)
         assert one_loop_gauge_couplings_sq(91.0, g, 91.0) == pytest.approx(g)
         up = one_loop_gauge_couplings_sq(1e4, g, 91.0)
-        assert up[0] > g[0] and up[1] < g[1] and up[2] < g[2]
+        # d(1/g²)/d ln μ = −b/8π²
+        slope = [(1 / u - 1 / a) / math.log(1e4 / 91.0) * 8 * math.pi ** 2 for u, a in zip(up, g)]
+        assert slope == pytest.approx([-41 / 6, 19 / 6, 7])
+
+    def test_gauge_inputs(self):
+        # Cvetič, after Eq. (2.20)
+        assert [TOP_CONDENSATION[k] for k in ("G1_SQ_MZ", "G2_SQ_MZ", "G3_SQ_MZ")] == [
+            0.127, 0.446, 1.44]
 
     def test_yukawa_only(self):
         d_y, d_lam = one_loop_top_higgs_running(1.0, 0.0, (0.0, 0.0, 0.0))
@@ -90,7 +98,28 @@ class TestExtendedBoundState:
         assert bilocal_coupling(0.0) == pytest.approx(1.06940, abs=5e-6)
 
     def test_scale_is_six_tev(self):
+        # Hill, Eqs. (114) and (122): 5.9 TeV by an estimate, 5.23 TeV with a fit
         assert bilocal_scale(1.0, 88.0) == pytest.approx(5.99e3, rel=2e-3)
+
+    def test_default_mass_parameter_is_m_h_over_root_two(self):
+        assert bilocal_scale() == pytest.approx(
+            bilocal_scale(1.0, 88.0) * EW_PARAMS["M_H_GEV"] / math.sqrt(2) / 88.0)
+        assert bilocal_scale() == pytest.approx(6.03e3, rel=2e-3)
+
+    def test_eigenvalue_equation(self):
+        # u″ = (μ² − c e^(−2r)/r) u on a grid, lowest eigenvalue −μ²
+        mu, n, r_max = 0.1, 4000, 60.0
+        s = np.linspace(0, 1, n + 2)[1:-1]
+        r, h = r_max * s ** 2, 1 / (n + 1)
+        # u = √(r′) w turns the equation in s into a symmetric matrix
+        dr = 2 * r_max * s
+        half = 2 * r_max * np.linspace(h / 2, 1 - h / 2, n + 1)
+        diag = (1 / half[:-1] + 1 / half[1:]) / h ** 2 / dr
+        off = -1 / half[1:-1] / h ** 2 / np.sqrt(dr[:-1] * dr[1:])
+        c = math.pi * bilocal_coupling(mu)
+        low = eigh_tridiagonal(diag - c * np.exp(-2 * r) / r, off, select="i",
+                               select_range=(0, 0))[0][0]
+        assert low == pytest.approx(-mu ** 2, rel=0.01)
 
     def test_yukawa_grows_like_the_square_root(self):
         assert bilocal_yukawa(0.004) / bilocal_yukawa(0.001) == pytest.approx(2.0, rel=0.01)
@@ -105,11 +134,26 @@ class TestExtendedBoundState:
         assert lam == pytest.approx(0.23, abs=0.001)
         c = 3 / (4 * math.pi ** 2) * math.log(6000 / 88)
         assert lam == pytest.approx((1 - lam - lam ** 2) * c)
+        for g in (0.7, 1.3):
+            lam = bilocal_quartic_estimate(g, 6000 / 88)
+            assert lam == pytest.approx((g ** 4 - g ** 2 * lam - lam ** 2) * c)
 
     def test_higgs_mass_with_gauge_couplings(self):
-        # Tree-level Yukawa coupling, and the one of a running top mass of 163 GeV
-        assert higgs_mass_from_vanishing_quartic(6e3) == pytest.approx(109.8, abs=0.5)
+        # Running top mass of 163 GeV, and the pole mass, which gives too much
         assert higgs_mass_from_vanishing_quartic(6e3, 163.0) == pytest.approx(98.5, abs=0.5)
+        assert higgs_mass_from_vanishing_quartic(6e3) == pytest.approx(109.8, abs=0.5)
+
+    def test_quartic_without_gauge_couplings(self):
+        # A constant Yukawa coupling of 1: dλ/dt = 12(λ² + λ − 1)/16π² has a closed solution
+        lam, t, dt = 0.0, math.log(6e3), -1e-4
+        while t > math.log(123.0):
+            lam += dt * one_loop_top_higgs_running(1.0, lam, (0.0, 0.0, 0.0))[1]
+            t += dt
+        x = lambda y: math.log((y + (1 + math.sqrt(5)) / 2) / ((math.sqrt(5) - 1) / 2 - y))
+        assert (x(lam) - x(0.0)) / math.sqrt(5) == pytest.approx(
+            12 / (16 * math.pi ** 2) * math.log(6e3 / 123.0), rel=1e-3)
+        # Integrated, the estimate of Eq. (131) becomes 0.267, or a Higgs mass of 127 GeV
+        assert lam > bilocal_quartic_estimate(1.0, 6e3 / 123.0)
 
     def test_rejects_bad_input(self):
         with pytest.raises(ValueError):
@@ -120,6 +164,13 @@ class TestExtendedBoundState:
             bilocal_quartic_estimate(1.0, 0.5)
         with pytest.raises(ValueError):
             higgs_mass_from_vanishing_quartic(100.0)
+        with pytest.raises(ValueError):
+            higgs_mass_from_vanishing_quartic(6e3, 100.0)
+        for g_y in (0.05, 3.0):
+            with pytest.raises(ValueError):
+                bilocal_scale(g_y)
+        with pytest.raises(ValueError):
+            quark_loop_masses(1e3)
 
 
 class TestPagelsStokar:
