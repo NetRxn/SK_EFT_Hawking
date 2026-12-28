@@ -304,7 +304,7 @@ using Mathlib's existing NumberTheory.ModularForms infrastructure (~85% coverage
     caveat: three of four conjuncts are either arithmetic tautologies, hypothesis echoes,
     or retypes of the first. Mathematical connection between the four 16s is external
     (Wang 2024 via Smith homomorphism — not formalized).
-  - With/without ν_R analysis: N_f=3 with ν_R, N_f=48 without (Aristotle `b54f9611`)
+  - With/without ν_R analysis: smallest N_f is 3 with ν_R and 16 without (`without_nuR_z16_implies_T_sq`; Z16 part Aristotle `b54f9611`)
   - Rokhlin sharp (K3 σ=-16), strictly stronger than Hirzebruch (8)
 - [x] Python: rokhlin_sixteen_convergence, generation_constraints_with_without_nu_R
 - [x] Tests: test_rokhlin_bridge.py (12 tests, all pass)

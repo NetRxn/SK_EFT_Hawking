@@ -49,8 +49,8 @@ endpoints; (iv) bundle a tracked-hypothesis Prop
 \verb|H_VestigialModeIsGraviton| (positivity P1, LIGO compatibility
 P2, sub-half-deviation $|\dccap| < 1/2$ as P3') and prove four
 explicit falsifiers (natural-lower, natural-upper, $\chivest = 0$,
-$\chivest = 1/4$, the last isolating P3' independence at saturation
-$|\dccap| = 1/2$); (v) record the Phase 5y H1 caveat as the Lean
+$\chivest = 1/4$, where P1 holds and both P2 and P3' fail), with the
+bundle equivalent to P2 alone; (v) record the Phase 5y H1 caveat as the Lean
 endpoint theorem
 \verb|natural_endpoints_violate_ligo_window|, proving that neither
 endpoint of the natural range admits a GW170817-compatible $\dccap$ at
@@ -62,13 +62,13 @@ correction $\delta\omega/\omega = \GammaH \cdot \omega/\cGW^{2}$
 from \texttt{SecondOrderSK.lean}, with a frequency-resolved scan
 across the LIGO band [10\,Hz, 10\,kHz].
 
-\texttt{GravitationalWaves.lean}~(32~theorems and lemmas,
+\texttt{GravitationalWaves.lean}~(33~theorems and lemmas,
 zero sorry, zero new axioms) ships the formal layer; the Python
 pipeline at \texttt{src/gravitational\_waves/} cross-checks every
 formula with 49 pytest cases. The result is the strongest published statement
 to date that the Volovik second-sound graviton identification
 \emph{cannot} be reconciled with GW170817 unless $\chivest$ is
-fine-tuned to within $3 \times 10^{-15}$ of unity, a window of
+fine-tuned to within $6 \times 10^{-15}$ of unity, a window of
 exponentially small measure in any natural-range parameter prior.
 We outline two paths forward: a derived-DOF mechanism that pins
 $\chivest = 1$ (Phase~5y H1 follow-up), or recognition that the
@@ -293,27 +293,29 @@ $\cGW$ via $\sqrt{\chivest} > 0$ for $\chivest > 0$ and $c > 0$).
 The project's preemptive-strengthening discipline (see
 \texttt{feedback\_post\_wave\_strengthening\_audit.md} P2 bundle-
 redundancy rule) requires removing redundant conjuncts. We replace
-P3 with the load-bearing quantitative constraint
-P3' (sub-half-deviation):
+P3 with the quantitative constraint P3' (sub-half-deviation):
 \begin{equation*}
 \verb|H_VestigialModeIsGraviton|(\chivest) \;\equiv\;
 \chivest > 0 \,\wedge\, \verb|LigoSatisfied|(\dccap(\chivest))
 \,\wedge\, |\dccap(\chivest)| < 1/2.
 \end{equation*}
 P1 demands positive susceptibility, P2 is the GW170817 compatibility,
-and P3' is the load-bearing sub-half-deviation bound (genuinely
-independent of P1: $\chivest = 1/10$ satisfies P1 but
-$|\dccap(1/10)| = |{\sqrt{1/10}}-1| \approx 0.684$ violates P3').
+and P3' is the sub-half-deviation bound. P1 does not imply P3'
+($\chivest = 1/10$ satisfies P1 but
+$|\dccap(1/10)| = |{\sqrt{1/10}}-1| \approx 0.684$ violates P3'), but
+P2 implies both P1 and P3', because its cap is far below $1/2$. The
+bundle is therefore equivalent to P2 alone
+(\verb|H_VestigialModeIsGraviton_iff_ligoSatisfied|).
 
 \textbf{Theorem~E}~(\verb|H_VestigialModeIsGraviton_at_one|).
 $\chivest = 1$ discharges the bundle.
 
-\textbf{Falsifier theorems} (four; the fourth isolates P3'
-independence).
+\textbf{Falsifier theorems} (four; at the fourth, P1 holds and both
+P2 and P3' fail).
 \verb|H_VestigialModeIsGraviton_fails_at_natural_lower| (P2 fails),
 \verb|H_VestigialModeIsGraviton_fails_at_natural_upper| (P2 fails),
 \verb|H_VestigialModeIsGraviton_fails_at_zero| (P1 fails),
-\verb|H_VestigialModeIsGraviton_fails_at_quarter| (P3' fails: at
+\verb|H_VestigialModeIsGraviton_fails_at_quarter| (P3' also fails: at
 $\chivest = 1/4$, $\dccap = -1/2$ saturates the bound).
 
 The natural-range falsifiers are non-trivial: they demonstrate
@@ -390,7 +392,7 @@ identification outright: it survives at $\chivest = 1$. What it rules
 out is the identification as a \emph{generic} consequence of the
 natural range. The identification
 $\cGW = c\,\sqrt{\chivest}$ requires
-$\chivest = 1 \pm 3\times 10^{-15}$, a fine-tuning so extreme
+$\chivest = 1 \pm 6\times 10^{-15}$, a fine-tuning so extreme
 that it cannot follow from a generic UV theory, so any surviving
 version owes an account of why $\chivest$ sits exactly at unity.
 
@@ -445,7 +447,7 @@ the natural range happens to pin around 1 only by accident.
 \section{Conclusions}
 \label{sec:conclusions}
 
-Phase 6a Wave 2 ships \texttt{GravitationalWaves.lean} (21
+Phase 6a Wave 2 ships \texttt{GravitationalWaves.lean} (33
 theorems and lemmas, zero sorry, zero new axioms, zero heartbeat overrides)
 formalizing: (i) the leading-order propagation
 $\cGW = c\,\sqrt{\chivest}$ with full algebra, monotonicity, and
@@ -455,7 +457,8 @@ constraint (the compatible window located, measured, and shown
 nested inside the natural range) with both endpoint falsifier
 theorems; (iv) the
 bundled tracked hypothesis with four falsifier theorems (the fourth
-at $\chivest = 1/4$ isolating P3' independence); (v) the
+at $\chivest = 1/4$, where P2 and P3' both fail) and the equivalence of
+the bundle to the GW170817 cap; (v) the
 Phase 5y H1 caveat as the Lean endpoint theorem
 \verb|natural_endpoints_violate_ligo_window|; (vi) the
 SK--EFT dispersion correction with linearity and zero-coefficient

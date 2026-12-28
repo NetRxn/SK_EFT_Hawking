@@ -55,8 +55,9 @@ theorem dai_freed_spin_z4 : ∃ (φ : ZMod 16 ≃ ZMod 16), Function.Bijective �
 Anomaly contribution axiom: each left-handed Weyl fermion with odd ℤ₄ charge
 contributes ±1 to the anomaly index valued in ℤ₁₆.
 
-More precisely, odd charge → contribution is +1 (for left-handed);
-even charge → no contribution. All SM fermions have odd charge (sm_z4_all_odd).
+For a left-handed fermion the contribution is `+1` if the charge is `1 mod 4` and `−1` if it is
+`3 mod 4` (`MixedChargeAnomalyIndex.weylIndex_of_mod_four_eq_one` and `…_eq_three`). Even charges are
+not allowed. All SM fermions have odd charge (sm_z4_all_odd).
 -/
 theorem weyl_anomaly_unit : (1 : ZMod 16) ≠ 0 := by decide
 

@@ -116,56 +116,36 @@ PARAMETER_PROVENANCE = {
         'value': 0.5235987755982988,  # pi/6
         'unit': 'dimensionless (coefficient of D^2)',
         'tier': 'ASSUMED',
-        'source': 'PROJECT NORMALIZATION. Scaling only: Coutant & Weinfurtner, '
-                  'PRD 2017 (leading T_eff correction is O(xi^2 kappa^2/c_s^2) = O(D^2), '
-                  'KdV approximation, adiabatic regime).',
-        'detail': ('The coefficient c_1 in delta_disp = -c_1 D^2, D = xi*kappa/c_s. '
-                   'THE D^2 SCALING IS SUPPORTED; THE COEFFICIENT IS NOT DERIVED, and no '
-                   'universal value exists. Near-horizon Hamilton-Jacobi: with '
-                   'omega = (v(x)+c_s)k + (c_s xi^2/8)k^3 and the inverse-profile series '
-                   'x(u) = sum_n c^p_n u^n, the tunneling exponent is 2*pi*Res_{k=0}[x dk] '
-                   '= 2*pi*omega*(c^p_1 - 4*beta*c^p_4*omega^2 + 21*beta^2*c^p_7*omega^4 + ...) '
-                   'with beta = c_s xi^2/8 — only n = 1 (mod 3) survives the residue. The '
-                   'leading term c^p_1 = 1/kappa gives T_H = kappa/2pi EXACTLY (hence the '
-                   'robustness result), and the first dispersive term is -4*beta*c^p_4*omega^3: '
-                   'CUBIC in omega, so a non-thermal distortion rather than a temperature '
-                   'rescaling, with magnitude set by c^p_4 — a fourth-order datum of the '
-                   'velocity profile. Nothing universal multiplies D^2. pi/6 is therefore '
-                   'FIXED BY DEFINITION as this project\'s O(1) normalization; every claim '
-                   'about delta_disp in this repo and in E1/E2/D1 is a claim about that '
-                   'definition, and the manuscripts now say so.'),
+        'source': 'ADOPTED PHENOMENOLOGICAL PARAMETRIZATION: delta_disp = -c_1 D^2, '
+                  'c_1 = pi/6. Neither the quadratic form nor this coefficient is '
+                  'derived for these applications by the cited robustness studies.',
+        'detail': ('Both the functional form and coefficient are modelling choices. '
+                   'The Python evaluator and Lean definition share the expression; '
+                   'their bounds and factorization concern that definition. '
+                   'Coutant & Weinfurtner, PRD 97, 025005 (2018), arXiv:1707.09651v2, '
+                   'Eqs.39–40 give a profile-specific low-frequency temperature ratio '
+                   'tanh(pi*q_r), with an exponentially small smooth-limit departure '
+                   'in a weak-dispersive KdV model neglecting co-propagating coupling. '
+                   'This is not evidence for a nonzero leading local-D^2 temperature '
+                   'term. Coutant & Parentani, PRD 90, 121501(R) (2014), '
+                   'arXiv:1402.2514v2, Eq.10 gives the thermal mixing ratio within '
+                   'their locally linear near-horizon, weak-dispersion momentum-space '
+                   'WKB approximation; Eq.11 and the profile-perturbation analysis '
+                   'limit its interpretation. Corley & Jacobson (1996) report '
+                   'profile-dependent fitted powers, not this adopted law. '
+                   'Changing c_1 can move dispersive/dissipative ordering and crossover.'),
         'doi': None,
         'llm_verified_date': '2026-08-15',
         'llm_verified_notes': ('Entry created 2026-08-15 resolving E1 finding 2.1 and D1 '
-                               'finding 1.3. ⚠️ DO NOT ATTRIBUTE pi/6 TO CORLEY & JACOBSON: '
-                               'PRD 54, 1568 (1996) was read at page level through Sec. 5.2 '
-                               'from Lit-Search/Phase-4/primary-sources/CorleyJacobson1996.pdf. '
-                               'It is a NUMERICAL study reporting fitted powers (T_H/k_0)^p — '
-                               'p ~ 3 and 2 for smooth profiles at two temperatures, p ~ 1 for '
-                               'kinked ones, i.e. the POWER ITSELF is profile-dependent — with '
-                               'no D^2 law and no pi/6 anywhere in it. Finazzi & Parentani, '
-                               'PRD 85, 124027 (2012) is also NOT a source for it: their regime '
-                               'parameter is D = kappa*L/Lambda, carrying the profile length '
-                               'scale L, a different quantity from xi*kappa/c_s, and their '
-                               'analytic coefficients there are 1/6 and 3*sqrt(3)/8 multiplying '
-                               'D LINEARLY. Independently corroborated 2026-08-15 by a '
-                               'research-scout sweep of five primary sources at equation level: '
-                               'Coutant & Parentani (PRD 90, 121501(R), 2014; arXiv:1402.2514) '
-                               'solve the near-horizon quartic-dispersion mode equation for a '
-                               'locally linear profile and get beta = exp(-pi*omega/kappa)*alpha '
-                               'EXACTLY — T = kappa/2pi with NO D^2 term — with a correction '
-                               'appearing only once the profile departs from linear; and Del '
-                               'Porro, Liberati & Schneider (arXiv:2406.14603) get '
-                               'kappa(alpha) = kappa_KH(1 +/- (3/8)alpha^2) for a specific tanh '
-                               'profile in a DIFFERENT parameter alpha = Omega/Lambda, stating '
-                               'that the coefficient "depends crucially on the specific '
-                               'geometry". The scout found NO paper anywhere stating pi/6. '
-                               '⚠️ CITATION: the correct Coutant-Parentani 2014 reference is '
-                               'PRD 90, 121501(R), NOT "PRD 89, 124004" (an unrelated '
-                               'Kerr-Newman-NUT paper). That misprint was corrected in '
-                               'WKBAnalysis.lean:61 in 2026-04 but is STILL LIVE at '
-                               'HawkingUniversality.lean:54, WKBAnalysis.lean:175 and '
-                               'papers/D1/paper_draft.tex:561 — filed as a finding.'),
+                               'finding 1.3. That historical review identified pi/6 as a project '
+                               'normalization and withdrew its attribution to Corley & '
+                               'Jacobson (1996) or Finazzi & Parentani (2012). The subsequent '
+                               '2026-10-15 primary-body assessment also withdrew the '
+                               'claimed leading-D^2 support from Coutant & Weinfurtner '
+                               '(journal 2018, submission 2017), and qualified the 2014 '
+                               'near-horizon result by its stated approximations. '
+                               'The earlier date is retained as history, not a new '
+                               'human verification or cache-fidelity certification.'),
         'human_verified_date': None,
         'human_verified_notes': None,
         'notes': ('Canonical home: src/core/formulas.DISPERSIVE_C1, consumed by '
@@ -1252,174 +1232,72 @@ PARAMETER_PROVENANCE = {
         'notes': 'Paper 17 abstract + §SFDM merger. Model parameter, not measurement.',
     },
     'SFDM.c_s_subcluster_BK': {
-        'value': 1525,  # km/s
+        'value': 1400,  # km/s
         'unit': 'km/s',
-        'tier': 'DERIVED',
-        'source': 'Berezhiani & Khoury, PRD 92, 103510 (2015) + W1b derivation',
-        'detail': 'Sub-cluster sound speed c_s^{subcl} = sqrt(2μ/m) computed '
-                  'from BK fiducial m_DM = 0.6 eV and Λ = 0.2 meV at a '
-                  'galaxy-cluster scale (~10^14 M_sun). Derived in '
-                  'Lit-Search/Phase-5x/5x-SFDM Cluster Merger Sonic Boom *.md '
-                  'from the BK equation-of-state ρ ∝ μ^3 using μ ~ Λ(ρ/ρ0)^{1/2}.',
-        'doi': None,
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'Value and derivation traced in W1b merger-forecast '
-                              'memo; anchors all five Mach numbers in paper 17 '
-                              '§sfdm-merger (Bullet 1.77, Pandora 2.23, A520 1.51, '
-                              'El Gordo 1.64, MACS J0025 1.31).',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Paper 17 §sfdm-merger Eq. for c_s^{subcl}. Cross-checked in '
-                 'src/dark_sector/sfdm_merger_forecast.py (same value).',
+        'tier': 'THEORETICAL',
+        'source': 'Berezhiani & Khoury, PRD 92, 103510 (2015), section 9',
+        'detail': 'Central sound speed of a condensate of 10^14 M_sun at m = 0.6 eV '
+                  'and Lambda = 0.2 meV, as printed in the source. It takes a '
+                  'significant fraction of the mass to be condensed.',
+        'doi': '10.1103/PhysRevD.92.103510',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read in arXiv:1507.01019 section 9, with 3500 km/s for '
+                              '10^15 M_sun. Section 11 gives 220 km/s for 10^12 M_sun.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Mirrored in SFDMMergerForecast.c_s_subcluster_kms_fiducial.',
     },
-    'SFDM.merger_Mach_canonical': {
-        'value': {'Bullet': 1.77, 'Pandora': 2.23, 'A520': 1.51,
-                  'ElGordo': 1.64, 'MACSJ0025': 1.31},
+    'SFDM.merger_speed_ratios': {
+        'value': {'Bullet': 1.93, 'Pandora': 2.43, 'A520': 1.64,
+                  'ElGordo': 1.79, 'MACSJ0025': 1.43},
         'unit': 'dimensionless',
         'tier': 'DERIVED',
-        'source': 'W1b deep research / infall-velocity compilation',
-        'detail': 'Mach numbers M = v_infall / c_s for the five canonical '
-                  'radio-relic cluster mergers, computed using the BK '
-                  'sub-cluster sound speed (SFDM.c_s_subcluster_BK) and '
-                  'observational infall velocities (per-cluster references '
-                  'collected in the W1b SFDM-merger memo). Paper 17 uses all '
-                  'five in §sfdm-merger and Fig. money-plot-left.',
+        'source': 'Infall speeds over SFDM.c_s_subcluster_BK',
+        'detail': 'Relative speed of the two halos over the sub-cluster sound speed. '
+                  'This is not the Mach number of a front, which follows from the '
+                  'speed given to the fluid '
+                  '(SFDMMergerForecast.front_mach_of_driven_speed).',
         'doi': None,
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'Values match the SFDMMergerForecast.lean module '
-                              'and the all_canonical_mergers_supersonic Lean '
-                              'theorem. Per-cluster infall-velocity sources '
-                              'require separate human-verification audit at '
-                              'submission — collected in the Phase 5x Roadmap '
-                              'Wave 10 action list.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Tier DERIVED because v_infall is observational per-cluster but '
-                 'c_s is theoretical — the product is mixed. Paper 17 submission '
-                 'requires human verification of each per-cluster v_infall.',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Ratios recomputed. The infall speeds are those of the '
+                              'phase 5x research file. The 2700 km/s of the Bullet is '
+                              'also in arXiv:1507.01019 section 9; the other four were '
+                              'not checked against a primary source.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Computed by src.dark_sector.sfdm_merger_forecast.speed_ratio.',
     },
     'SFDM.condensate_fraction_BK': {
         'value': 0.59,
         'unit': 'dimensionless',
         'tier': 'THEORETICAL',
-        'source': 'W1b deep research / BK fiducial superfluid-fraction',
-        'detail': 'Sub-cluster condensate fraction f_c = 0.59 used by paper 17 '
-                  '§sfdm-merger to weight the Mach-jump correction. The value '
-                  'is the BK-fiducial fraction of dark matter in the superfluid '
-                  'phase at galaxy-cluster scale, derived in the W1b SFDM-merger '
-                  'memo from the BK equation-of-state at sub-cluster '
-                  'temperature/density. Source for the 0.59 value: W1b memo + '
-                  'BK2025 Phys Rep §6 (superfluid-fraction profile).',
-        'doi': None,
-        'llm_verified_date': '2026-05-01',
-        'llm_verified_notes': 'Phase 7b D5 source cleanup: cross-checked against '
-                              'paper 17 line 371 ("condensate fraction f_c = 0.59 '
-                              'gives a corrected jump ~30% in the condensate '
-                              'density seen by weak lensing"). Same fraction used '
-                              'in src/dark_sector/sfdm_merger_forecast.py.',
+        'source': 'Berezhiani & Khoury, PRD 92, 103510 (2015), eqs. (17) and (18)',
+        'detail': 'Condensed fraction at 10^14 M_sun/h for m = 0.6 eV and '
+                  'virialization at redshift zero. The source notes that eq. (18) '
+                  'holds only for free particles. The same equations give zero at '
+                  '10^15 M_sun/h.',
+        'doi': '10.1103/PhysRevD.92.103510',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Recomputed from the two equations in arXiv:1507.01019.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Paper 17 §sfdm-merger condensate-fraction weighting. Submission '
-                 'requires human verification — anchor for the corrected ~30% jump '
-                 'feeding the convergence-excess SNR forecast.',
+        'notes': 'Mirrored in SFDMMergerForecast.condensate_frac_subcluster.',
     },
-    'SFDM.shock_extent_Bullet_kpc': {
-        'value': 400,
+    'SFDM.feature_sizes_kpc': {
+        'value': (100.0, 400.0),
         'unit': 'kpc',
-        'tier': 'EXTRACTED',
-        'source': 'Bullet-cluster radio-relic geometry (W1b compilation)',
-        'detail': 'Fiducial shock extent Δr = 400 kpc for the Bullet-cluster '
-                  'sonic-boom convergence-excess forecast. The value sets the '
-                  'line-of-sight integration scale for δκ = δρ·Δr/Σ_cr. Drawn '
-                  'from the Bullet radio-relic morphology (Markevitch et al. '
-                  '2002, ApJ 567, L27 + Clowe et al. 2006, ApJ 648, L109) at '
-                  'fiducial geometry; collected in the W1b SFDM-merger memo.',
+        'tier': 'THEORETICAL',
+        'source': 'Assumed range, no source',
+        'detail': 'Smallest and largest side of the compressed region used in '
+                  'src/dark_sector/sfdm_merger_forecast.py. No simulation or '
+                  'observation of a front in the condensate gives this size.',
         'doi': None,
-        'llm_verified_date': '2026-05-01',
-        'llm_verified_notes': 'Phase 7b D5 source cleanup: cross-checked against '
-                              'paper 17 line 390 ("fiducial shock extent Δr = 400 kpc"). '
-                              'Anchor for SNR computation in §sfdm-merger Single-cluster S/N.',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'arXiv:1507.01019 section 9 and arXiv:2505.23900 '
+                              'searched: neither gives a size.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Paper 17 §sfdm-merger Single-cluster S/N. Tier EXTRACTED: '
-                 'observational scale length from radio-relic morphology, not '
-                 'a theory-derived quantity. Submission requires human verification '
-                 'against Markevitch+Clowe Bullet papers.',
-    },
-    'SFDM.D_L_Bullet_Mpc': {
-        'value': 830,
-        'unit': 'Mpc',
-        'tier': 'EXTRACTED',
-        'source': 'Bullet-cluster luminosity distance at z = 0.296',
-        'detail': 'Luminosity distance D_L = 830 Mpc to the Bullet cluster '
-                  '(z = 0.296) used as the geometric input for paper 17 §sfdm-merger '
-                  'Single-cluster S/N. Standard Λ-CDM cosmology (Planck 2018: '
-                  'H_0 = 67.4 km/s/Mpc, Ω_m = 0.315). The 830 Mpc figure is '
-                  'consistent with the standard Λ-CDM distance to z = 0.296.',
-        'doi': None,
-        'llm_verified_date': '2026-05-01',
-        'llm_verified_notes': 'Phase 7b D5 source cleanup: cross-checked against '
-                              'paper 17 line 388 ("D_L = 830 Mpc"). Standard '
-                              'cosmographic value at the Bullet redshift z = 0.296.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Paper 17 §sfdm-merger Single-cluster S/N geometry. Tier '
-                 'EXTRACTED: cosmographic value derived from observational z + '
-                 'standard cosmology, not a theory-derived quantity.',
-    },
-    'SFDM.SNR_Bullet_Euclid': {
-        'value': 0.83,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'W1b Task 9 Table 6 — Euclid Bullet single-cluster forecast',
-        'detail': 'Per-survey single-cluster signal-to-noise ratio for the '
-                  'SFDM sonic-boom convergence excess at Bullet geometry, '
-                  'forecast for Euclid weak-lensing sensitivity at the '
-                  'σ_8-normalized Σ_cr. Computed in '
-                  'src/dark_sector/sfdm_merger_forecast.py via the chain '
-                  'δρ/ρ_0 = 3M²/(M²+2) at M = 1.77, weighted by f_c = 0.59, '
-                  'integrated against Δr = 400 kpc / Σ_cr at D_L = 830 Mpc, '
-                  'compared to Euclid σ_κ per pixel. Calibration anchor for '
-                  'the SFDM-vs-CDM stacked-merger sensitivity.',
-        'doi': None,
-        'llm_verified_date': '2026-05-01',
-        'llm_verified_notes': 'Phase 7b D5 source cleanup: matches paper 17 '
-                              'Eq. line 394 (SNR_Bullet_Euclid = 0.83) and the '
-                              'W1b Task 9 Table 6 calibration. Forecast value: '
-                              'submission requires human verification against '
-                              'Euclid Reference Survey definition (Euclid '
-                              'Collaboration 2024, A&A in press).',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Paper 17 §sfdm-merger Single-cluster S/N. Tier PROJECTED: '
-                 'survey-forecast value, not a measurement (Euclid '
-                 'observations of cluster-merger SFDM signature have not yet '
-                 'been performed).',
-    },
-    'SFDM.SNR_Bullet_Roman': {
-        'value': 1.04,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'W1b Task 9 Table 6 — Roman Bullet single-cluster forecast',
-        'detail': 'Per-survey single-cluster signal-to-noise ratio for the '
-                  'SFDM sonic-boom convergence excess at Bullet geometry, '
-                  'forecast for Roman Space Telescope weak-lensing sensitivity. '
-                  'Same pipeline as SFDM.SNR_Bullet_Euclid; differs by Roman '
-                  'σ_κ per pixel and survey area. Calibration anchor for the '
-                  'SFDM stacked-merger detectability target.',
-        'doi': None,
-        'llm_verified_date': '2026-05-01',
-        'llm_verified_notes': 'Phase 7b D5 source cleanup: matches paper 17 '
-                              'Eq. line 395 (SNR_Bullet_Roman = 1.04) and the '
-                              'W1b Task 9 Table 6 calibration. Forecast value: '
-                              'submission requires human verification against '
-                              'Roman Core Community Survey definition (Spergel '
-                              'et al. 2015, arXiv:1503.03757).',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Paper 17 §sfdm-merger Single-cluster S/N. Tier PROJECTED: '
-                 'survey-forecast value (Roman launches 2027; observations of '
-                 'cluster-merger SFDM signature will follow).',
+        'notes': 'An input to the lensing estimate, varied over the range.',
     },
 
     # ════════════════════════════════════════════════════════════════
@@ -2454,9 +2332,9 @@ PARAMETER_PROVENANCE = {
         'tier': 'DERIVED',
         'source': 'Sakharov-Adler one-loop calculation (Adler RMP 54, 729 (1982) Eq. 3.3)',
         'detail': 'The numerical coefficient 12π ≈ 37.699 in G_N = 12π / (N_f Λ²) is the '
-                  'standard Sakharov-Adler result for N_f Dirac fermions integrated at one loop '
-                  'with a hard UV cutoff Λ. It comes from the loop-momentum integral '
-                  '∫ d⁴k / (2π)⁴ · 1/(k² + m²)² evaluated at hard cutoff.',
+                  'one-loop induced-gravity result for N_f two-component fermions or real scalars '
+                  'with a proper-time cutoff Λ (N Dirac fields give 6π/(N Λ²)). It is the Λ² coefficient of the curvature term of '
+                  'the proper-time regulated one-loop effective action.',
         'doi': '10.1103/RevModPhys.54.729',
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Numerical value matches direct evaluation 12π = 37.6991... and '
@@ -2602,6 +2480,39 @@ PARAMETER_PROVENANCE = {
         'human_verified_date': None,
         'human_verified_notes': '',
         'notes': 'Photon energy density in the vacuum-scale table of D5 and paper 17.',
+    },
+    'DESI_DR2_BAO.isotropic': {
+        'value': ((0.295, 7.942, 0.075),),
+        'unit': 'units of the sound horizon r_d',
+        'tier': 'MEASURED',
+        'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
+        'detail': 'Row BGS: effective redshift, D_V/r_d and its error.',
+        'doi': '10.48550/arXiv.2503.14738',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read in the cached DESI DR2 PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': '',
+        'notes': 'Distance-ratio test of matter-like vacuum energy in D5 and paper 17.',
+    },
+    'DESI_DR2_BAO.anisotropic': {
+        'value': (
+            (0.510, 13.588, 0.167, 21.863, 0.425, -0.459),
+            (0.706, 17.351, 0.177, 19.455, 0.330, -0.404),
+            (0.934, 21.576, 0.152, 17.641, 0.193, -0.416),
+            (1.321, 27.601, 0.318, 14.176, 0.221, -0.434),
+            (1.484, 30.512, 0.760, 12.817, 0.516, -0.500),
+            (2.330, 38.988, 0.531, 8.632, 0.101, -0.431),
+        ),
+        'unit': 'units of the sound horizon r_d',
+        'tier': 'MEASURED',
+        'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
+        'detail': 'Rows LRG1, LRG2, LRG3+ELG1, ELG2, QSO and Lya: effective redshift, D_M/r_d, error, D_H/r_d, error, correlation.',
+        'doi': '10.48550/arXiv.2503.14738',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read in the cached DESI DR2 PDF. The D_M/D_H column is reproduced from these values in tests/test_bao_consistency.py.',
+        'human_verified_date': None,
+        'human_verified_notes': '',
+        'notes': 'Distance-ratio test of matter-like vacuum energy in D5 and paper 17.',
     },
     'FLRW.W_MATTER': {
         'value': 0.0,
@@ -3612,20 +3523,18 @@ PARAMETER_PROVENANCE = {
         'notes': 'Used in src.strong_cp_de.NEUTRON_EDM_BOUND; consumed by ThetaVacuum constructor.',
     },
     'STRONG_CP_DE.RHO_DE_OBSERVED_EV4': {
-        'value': 2.8e-11,
+        'value': 2.55e-11,
         'unit': 'eV⁴',
         'tier': 'DERIVED',
-        'source': 'Planck 2018 + DESI 2024 cosmological-constant measurements',
-        'detail': 'Observed dark-energy density ρ_Λ ≈ (2.3 meV)⁴ ≈ 2.8e-11 eV⁴, derived '
-                  'from Planck 2018 + DESI Year-1 BAO measurements of the cosmological '
-                  'constant under flat-ΛCDM. Used as the falsification anchor for the '
-                  'Zhitnitsky topological-DE prediction.',
+        'source': 'Planck 2018 results VI, ΛCDM fit including BAO',
+        'detail': 'ρ_Λ = Ω_Λ · 3H₀²/(8πG) with H₀ = 67.66 km/s/Mpc and Ω_Λ = 0.6889, which is '
+                  '2.55e-11 eV⁴ ≈ (2.25 meV)⁴.',
         'doi': '10.1051/0004-6361/201833910',
-        'llm_verified_date': '2026-04-29',
-        'llm_verified_notes': 'Planck 2018 results VI (A&A 641, A6, 2020) and DESI Year-1 BAO release 2024.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Used in src.strong_cp_de.RHO_DE_OBSERVED_EV4; consumed by Zhitnitsky-prediction within-3-orders predicate.',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Recomputed from FLRW_PARAMS in tests/test_strong_cp_de.py.',
+        'human_verified_date': None,
+        'human_verified_notes': '',
+        'notes': 'Used in src.strong_cp_de.RHO_DE_OBSERVED_EV4 and StrongCPTopologicalDE.lean.',
     },
 
     # ── Phase 6e Wave 2 — Higher-curvature observational ceilings ─────
@@ -4106,7 +4015,7 @@ PAPER_DEPENDENCIES = {
             'adw_curvature_at_origin', 'tetrad_broken_generators',
             'graviton_polarization_count',
         ],
-        'lean_modules': ['ADWMechanism'],
+        'lean_modules': ['ADWMechanism', 'ADWEffectivePotential'],
         'platforms': [],
         'key_claims': [
             'G_c = 8π²/(N_f·Λ²) (critical coupling)',
@@ -4197,7 +4106,7 @@ PAPER_DEPENDENCIES = {
         'topic': 'Seeley-DeWitt heat-kernel expansion of the Dirac fermion determinant. '
                  'Closed-form Christensen-Duff a₀, a₂, a₄ Dirac coefficients in 4D '
                  'vacuum; Decision Gate E.2 calibration biconditional that matches the '
-                 'a₂ coefficient to LinearizedEFE.G_N_sakharov iff α_ADW = 1/4; '
+                 'a₂ coefficient to LinearizedEFE.G_N_sakharov iff α_ADW = 1/2 at the Dirac count; '
                  'tracked-hypothesis structure DiracHeatKernelAsymptotic for the PDE-level '
                  'asymptotic existence (deferred to Mathlib spin-bundle infrastructure)',
         'formulas': [
@@ -4221,15 +4130,15 @@ PAPER_DEPENDENCIES = {
                 '(4π)², equivalently (1/360)[5R² - 8Ric² - 7Riem²] '
                 '(Lean: a4_R_sq_coef, a4_Ricci_sq_coef, a4_Riemann_sq_coef + '
                 'sign theorems _pos/_neg/_neg)',
-            'Heat-kernel closed form: G_N_from_a2 = 3π/(N_f Λ²), exactly one '
-                'quarter of LinearizedEFE.G_N_sakharov = 12π/(N_f Λ²) — the factor '
-                'is the Dirac index trace (Lean: G_N_from_a2_eq_quarter_G_N_sakharov '
+            'Heat-kernel closed form: G_N_from_a2 = 6π/(N_f Λ²) for N_f Dirac fields, '
+                'half of the two-component form LinearizedEFE.G_N_sakharov = 12π/(N_f Λ²) '
+                'at the same count (Lean: G_N_from_a2_eq_half_G_N_sakharov '
                 '— substantive cross-bridge invokes LinearizedEFE.G_N_sakharov by '
                 'name)',
             'Decision Gate E.2 biconditional: G_N_from_a2 = G_N_emerg(Λ, N_f, α) '
-                'iff α = 1/4 (Lean: a2_matches_GNemerg_iff_alpha_ADW_quarter)',
+                'iff α = 1/2 (Lean: a2_matches_GNemerg_iff_alpha_ADW_half)',
             'GUT-anchor inverse: 1/G_N_from_a2 at (Λ, N_f) = (10¹⁶, 15) = '
-                '15·10³²/(3π) ≈ 1.59·10³² GeV² (Lean: G_N_from_a2_at_GUT_inverse)',
+                '15·10³²/(6π) ≈ 0.80·10³² GeV² (Lean: G_N_from_a2_at_GUT_inverse)',
             'GUT inverse below Planck-squared: 1/G_N_from_a2(GUT) < (10¹⁹)² '
                 '(Lean: G_N_from_a2_inverse_at_GUT_below_planck_squared via '
                 'norm_num + Real.pi_gt_three)',
@@ -4396,9 +4305,9 @@ PAPER_DEPENDENCIES = {
                 'correctness-push, nonlinear analogue of Wave 1 Decision Gate E.2)',
             'Substantive cross-bridge to Wave 1 + Phase 6a.1: at the Dirac+Sakharov '
                 'calibration α=1, the EFE residual at G_N = G_N_emerg(Λ, N_f, 1) '
-                '= G_N_from_a2(Λ, N_f) is identically zero '
+                '= 2·G_N_from_a2(Λ, N_f) is identically zero '
                 '(Lean: efeResidualTrace_at_dirac_calibration_vanishes — invokes '
-                'G_N_emerg_at_alpha_one + G_N_from_a2_eq_quarter_G_N_sakharov by name)',
+                'G_N_emerg_at_alpha_one + G_N_from_a2_eq_half_G_N_sakharov by name)',
             'Light deflection ratio: δθ_ADW/δθ_GR = α_ADW '
                 '(Lean: deflectionRatio); deviation linear in (α-1) '
                 '(Lean: deflectionRatio_minus_one_eq)',
@@ -4508,9 +4417,10 @@ PAPER_DEPENDENCIES = {
                 'natural_endpoints_violate_ligo_for_every_c, resting on '
                 'c_GW_relative_deviation_eq)',
             'Bundled tracked hypothesis H_VestigialModeIsGraviton: positivity ∧ LIGO '
-                'compatibility ∧ luminal propagation; discharged at χ_vest = 1 (Lean: '
-                'H_VestigialModeIsGraviton_at_one), three falsifiers at natural range '
-                'endpoints + zero',
+                'compatibility ∧ sub-half-deviation, equivalent to LIGO compatibility alone (Lean: '
+                'H_VestigialModeIsGraviton_iff_ligoSatisfied); discharged at χ_vest = 1 (Lean: '
+                'H_VestigialModeIsGraviton_at_one), four falsifiers at the natural range '
+                'endpoints, zero and one quarter',
             'GW170817-compatible χ_vest window has width 4·(3e-15) = 1.2e-14 — vanishing '
                 'measure under any natural-range prior',
             'SK-EFT dispersion correction δω/ω = γ·ω from Γ_H bridge (Lean: '

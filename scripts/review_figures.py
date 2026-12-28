@@ -766,39 +766,31 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         needs_experiments=False, expected_traces=0,
         expected_axes={}, physics_checks=[], color_keys=["sage", "amber"],
     ),
-    # Phase 5x Wave 5: SFDM cluster-merger money plot (two panels)
+    # Phase 5x Wave 5: SFDM cluster mergers
     FigureSpec(
-        name="fig_sfdm_velocity_threshold_step",
-        function="fig_sfdm_velocity_threshold_step",
-        caption="Paper 17 money plot (left) — DM-galaxy offset vs v_infall/c_s. SFDM step function at M=1 vs SIDM smooth rise vs CDM null. 5 canonical mergers overlaid.",
-        needs_experiments=False, expected_traces=4,
-        expected_axes={"xaxis": "mach", "yaxis": "offset"},
-        physics_checks=[], color_keys=["steel_blue", "amber", "dissipative"],
-    ),
-    FigureSpec(
-        name="fig_sfdm_stacked_kappa_profile",
-        function="fig_sfdm_stacked_kappa_profile",
-        caption="Paper 17 money plot (right) — stacked S/N vs N mergers for Euclid + Roman. 3σ and 5σ thresholds marked. First 3σ ~2028.",
-        needs_experiments=False, expected_traces=2,
-        expected_axes={"xaxis": "N", "yaxis": "snr"},
+        name="fig_sfdm_merger_compression",
+        function="fig_sfdm_merger_compression",
+        caption="Density excess behind a front in the Berezhiani-Khoury condensate: adiabatic with equal bodies, and the upper bound with a dense partner, for five merging clusters.",
+        needs_experiments=False, expected_traces=7,
+        expected_axes={"xaxis": "speed", "yaxis": "excess"},
         physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
-    # Phase 5x Wave 8/9: Paper 17 candidate-matrix and empirical-hook ranking
+    FigureSpec(
+        name="fig_sfdm_merger_count",
+        function="fig_sfdm_merger_count",
+        caption="Merging clusters needed for 3 sigma against the side of the compressed region, for Euclid and Roman, shape noise only.",
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "side", "yaxis": "clusters"},
+        physics_checks=[], color_keys=["steel_blue", "amber"],
+    ),
+    # Phase 5x Wave 8/9: Paper 17 candidate matrix
     FigureSpec(
         name="fig_phase5x_candidate_viability_matrix",
         function="fig_phase5x_candidate_viability_matrix",
-        caption="Paper 17 §4/§8 — Five emergent-gravity DM candidates classified by basic viability. 4/5 viable; FG torsion obstructed at tree-level EoS. Lean: phase5x_candidates_viability_matrix.",
+        caption="Paper 17 §4/§8 — Five emergent-gravity DM candidates classified by basic viability. 2/5 viable; T-0 and C-1 do not cancel the ℤ₁₆ index, and FG torsion is obstructed at tree-level EoS. Lean: phase5x_candidates_viability_matrix.",
         needs_experiments=False, expected_traces=1,
         expected_axes={"xaxis": "viability", "yaxis": "candidate"},
         physics_checks=[], color_keys=["steel_blue", "dissipative"],
-    ),
-    FigureSpec(
-        name="fig_phase5x_empirical_hook_ranking",
-        function="fig_phase5x_empirical_hook_ranking",
-        caption="Paper 17 §9 — Five empirical hooks ranked by Phase 5x detectability + timeline. Merger sonic boom top; direct nuclear recoil last (all candidates invisible). Lean: empirical_hook_ranking_strict.",
-        needs_experiments=False, expected_traces=1,
-        expected_axes={"xaxis": "priority", "yaxis": "hook"},
-        physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
     FigureSpec(
         name="fig_doublon_gate_spectrum",
@@ -855,16 +847,16 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "Adler G_N (Decision Gate E.2). Left panel: relative error "
             "|G_N_HK − G_N_lin| / G_N_lin as a function of α_ADW over "
             "[0.05, 5.0] at GUT-anchor parameters (Λ_UV, N_f) = "
-            "(10¹⁶ GeV, 15). Exact zero at α_ADW = 1 (Sakharov-Adler "
-            "baseline); ±50% pass band shaded green; the natural-"
-            "parameter band α_ADW ∈ [0.5, 1.5] sits inside. Right "
+            "(10¹⁶ GeV, 15). Exact zero at α_ADW = 1/2 (Dirac value against "
+            "the two-component form at one count); ±50% pass band shaded green, which "
+            "is α_ADW ∈ [1/3, 1]. Right "
             "panel: log-log G_N(Λ_UV) at fixed N_f = 15 over [10¹⁰, "
             "10¹⁹] GeV with horizontal CODATA G_N^obs reference and "
             "M_Pl vertical anchor (1.22 × 10¹⁹ GeV). The heat-kernel "
             "G_N(Λ_UV) crosses CODATA near M_Pl, confirming the "
             "Sakharov-Adler scale anchor. Lean: "
-            "G_N_from_a2_eq_quarter_G_N_sakharov, "
-            "a2_matches_GNemerg_iff_alpha_ADW_quarter, "
+            "G_N_from_a2_eq_half_G_N_sakharov, "
+            "a2_matches_GNemerg_iff_alpha_ADW_half, "
             "G_N_from_a2_at_GUT_inverse, "
             "G_N_from_a2_inverse_at_GUT_below_planck_squared."
         ),
@@ -1420,24 +1412,14 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_zhitnitsky_de_theta_scan",
         function="fig_zhitnitsky_de_theta_scan",
         caption=(
-            "Phase 6c Wave 1 — Zhitnitsky topological dark-energy "
-            "prediction (Van Waerbeke-Zhitnitsky 2025, arXiv:2506.14182) "
-            "vs observed ρ_DE. Left: ρ_DE = Λ_QCD⁶/M_P² scan over "
-            "Λ_QCD ∈ [1 MeV, 1 GeV] on log-log axes; observed band "
-            "(2.3 meV)⁴ ≈ 2.8e-11 eV⁴ from Planck 2018 + DESI DR2 "
-            "shown as amber stripe; PDG Λ_QCD ≈ 100 MeV vertical "
-            "reference shows the no-free-parameter Zhitnitsky "
-            "prediction sits ~240× above observed (within 3 orders). "
-            "Right: cosmological-constant-problem suppression bar chart "
-            "comparing Planck-natural M_P⁴ ≈ 10¹¹² eV⁴, Zhitnitsky "
-            "QCD-topological prediction ≈ 7e-9 eV⁴, and observed "
-            "≈ 3e-11 eV⁴ — Zhitnitsky realizes ~120 orders of magnitude "
-            "of the hierarchy suppression. Lean: "
-            "StrongCPTopologicalDE.zhitnitsky_DE_at_lambda_qcd_within_3_orders "
-            "+ zhitnitsky_DE_far_below_planck + "
-            "combined_zhitnitsky_qtheory_exceeds_observation."
+            "QCD topological vacuum density c_H²(8π/3)Λ_QCD⁶/M_P² "
+            "(arXiv:2506.14182, Eq. (7)). Left: against Λ_QCD for c_H = 1, 0.05 "
+            "and the value that matches observation. Right: ratio to the observed "
+            "density against c_H at Λ_QCD = 100 MeV. Lean: "
+            "StrongCPTopologicalDE.coefficient_of_observed + "
+            "topologicalDE_at_quark_mass_suppression."
         ),
-        needs_experiments=False, expected_traces=2,
+        needs_experiments=False, expected_traces=5,
         expected_axes={"xaxis": "Λ_QCD", "yaxis": "ρ_DE"},
         physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
@@ -1668,90 +1650,28 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         physics_checks=[],
         color_keys=["steel_blue", "amber", "carmine"],
     ),
-    # ─── Paper I2 — verified estimators + lean-tensor-categories ──────
+    # ─── Paper I2 — modular data of SU(2)_k ──────
     FigureSpec(
-        name="i2_fig1_categorical_hierarchy",
-        function="fig_i2_categorical_hierarchy",
+        name="i2_fig1_gauss_partial_sums",
+        function="fig_i2_gauss_partial_sums",
         caption=(
-            "Categorical hierarchy poset (paper I2 §3). Hasse-diagram "
-            "of Monoidal -> Braided -> Balanced -> Pivotal -> Ribbon -> "
-            "Fusion -> Modular: Mathlib substrate (steel blue) extended "
-            "with the four library-original classes (amber) — "
-            "BalancedCategory, PivotalCategory, RibbonCategory, "
-            "FusionCategory — that culminate in ModularTensorData."
+            "Partial sums of exp(pi i r^2/M) for M = 60 end at exp(pi i/4) sqrt(M)."
         ),
-        needs_experiments=False, expected_traces=1,
+        needs_experiments=False, expected_traces=2,
         expected_axes={},
         physics_checks=[],
-        color_keys=["steel_blue", "dispersive", "amber", "cross"],
+        color_keys=["steel_blue", "amber"],
     ),
     FigureSpec(
-        name="i2_fig2_module_dependencies",
-        function="fig_i2_module_dependencies",
+        name="i2_fig2_ising_twist_circle",
+        function="fig_i2_ising_twist_circle",
         caption=(
-            "lean-tensor-categories module dependency graph (paper I2 §7). "
-            "28 modules organized in 4 tiers — categorical hierarchy (4), "
-            "Hopf algebra (4), number fields (9), MTC instances (11) — "
-            "with Sankey flows from instances down through number fields "
-            "and the Hopf layer to the categorical core."
+            "Middle twists allowed for the Ising S-matrix, and the eight that are realized."
         ),
-        needs_experiments=False, expected_traces=1,
+        needs_experiments=False, expected_traces=2,
         expected_axes={},
         physics_checks=[],
-        color_keys=["amber", "Rb87", "Na23", "steel_blue"],
-    ),
-    FigureSpec(
-        name="i2_fig3_mtc_instances",
-        function="fig_i2_mtc_instances",
-        caption=(
-            "MTC instances comparison (paper I2 §6). Eight concrete "
-            "modular-tensor-category instances (SU(2)_1..5, SU(3)_2, "
-            "Ising, Fibonacci) with shipped-component status: simple-"
-            "object count, representative q-dimensions, S-matrix, "
-            "T-matrix, F-symbols, Verlinde verification, and number "
-            "field of definition."
-        ),
-        needs_experiments=False, expected_traces=1,
-        expected_axes={},
-        physics_checks=[],
-        color_keys=["dispersive", "amber", "cross"],
-    ),
-    FigureSpec(
-        name="i2_fig4_jackknife_dependencies",
-        function="fig_i2_jackknife_dependencies",
-        caption=(
-            "VerifiedJackknife theorem dependency graph (paper I2 §2). "
-            "Four project theorems "
-            "(jackknifeVariance_nonneg, autocovariance_zero_nonneg, "
-            "intAutocorrTime_uncorrelated, intAutocorrTime_ge_half) "
-            "and the Mathlib lemmas they invoke (mul_nonneg, "
-            "Finset.sum_nonneg, sq_nonneg, mul_self_nonneg). Each "
-            "project theorem is annotated with its corresponding test "
-            "in tests/test_jackknife.py."
-        ),
-        needs_experiments=False, expected_traces=1,
-        expected_axes={},
-        physics_checks=[],
-        color_keys=["amber", "dispersive", "cross"],
-    ),
-    FigureSpec(
-        name="i2_fig5_mathlib_upstream_flow",
-        function="fig_i2_mathlib_upstream_flow",
-        caption=(
-            "Mathlib upstream coordination flow (paper I2 §7). The three "
-            "relationship-building gates (R1 Zulip introduction, R2 AI-"
-            "tool-assistance disclosure, R3 PR-strategy discussion) feed "
-            "into the four-PR atomic chain (PR-1 QSqrt2/"
-            "ComputableAdjoinRoot bridge, PR-2 PivotalCategory/"
-            "RibbonCategory, PR-3 QuasitriangularBialgebra/"
-            "RibbonHopfAlgebra, PR-4+ MTC instances). A separate cool-"
-            "grey branch shows the software-only / JOSS-update fallback "
-            "if Mathlib AI-content acceptance is delayed past six months."
-        ),
-        needs_experiments=False, expected_traces=1,
-        expected_axes={},
-        physics_checks=[],
-        color_keys=["dispersive", "amber", "cross"],
+        color_keys=["steel_blue", "amber"],
     ),
     # ─── Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev figures ───
     FigureSpec(
@@ -1909,15 +1829,15 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="d11_fig3_haldane_chern",
         function="fig_d11_haldane_chern",
         caption=(
-            "D11 — Haldane Chern witness. C = −1 at t = t₂ = 1, φ = π/2, m = 1 "
-            "on a 4×4 torus (haldaneFrame_latticeChern_eq_neg_one); C = 0 at "
-            "m = 5 and m = 6. m = 5 is INSIDE the analytic window |m| < 3√3, so "
-            "mass inversion is NOT sufficient at fixed N "
-            "(haldane_massInversion_not_sufficient_at_N4). Necessity is not "
-            "certified; the flip location ≈3.3177 is numerical, not certified."
+            "D11 — Haldane model at t = t₂ = 1, φ = π/2: lattice value on a "
+            "4×4 grid (−1, 0, 0 at m = 1, 5, 6) and continuum Chern number "
+            "(−1, −1, 0; haldanePauliChern_one/_five/_six). They differ at "
+            "m = 5, inside the window |m| < 3√3 "
+            "(haldane_four_grid_ne_continuum_five). The flip location ≈3.3177 "
+            "is numerical, not certified."
         ),
         needs_experiments=False,
-        expected_traces=6,
+        expected_traces=7,
         expected_axes={"xaxis": "Semenoff mass", "yaxis": "Dirac gap"},
         physics_checks=["chern_sign_is_negative_one", "m5_inside_window_reads_zero"],
         color_keys=["steel_blue", "amber", "carmine"],
@@ -2085,11 +2005,10 @@ def generate_figures() -> dict[str, Path]:
         fig_fk_spectrum,
         fig_fk_dimensional_ladder,
         # Phase 5x Wave 5: SFDM merger money plot
-        fig_sfdm_velocity_threshold_step,
-        fig_sfdm_stacked_kappa_profile,
+        fig_sfdm_merger_compression,
+        fig_sfdm_merger_count,
         # Phase 5x Wave 8/9: Paper 17 synthesis figures
         fig_phase5x_candidate_viability_matrix,
-        fig_phase5x_empirical_hook_ranking,
         # Phase 5t Wave 9: doublon-gate spectrum + scaling
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
@@ -2160,11 +2079,8 @@ def generate_figures() -> dict[str, Path]:
         fig_i1_gap_counterexample,
         fig_i1_chirality_wall_tree,
         # Paper I2 — verified estimators + lean-tensor-categories
-        fig_i2_categorical_hierarchy,
-        fig_i2_module_dependencies,
-        fig_i2_mtc_instances,
-        fig_i2_jackknife_dependencies,
-        fig_i2_mathlib_upstream_flow,
+        fig_i2_gauss_partial_sums,
+        fig_i2_ising_twist_circle,
         # Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev
         fig_sk_length_bound_curve,
         fig_fibonacci_braid_word_t_gate_example,
@@ -2289,10 +2205,9 @@ def generate_figures() -> dict[str, Path]:
         "fig_a1_resolution_structure": fig_a1_resolution_structure,
         "fig_fk_spectrum": fig_fk_spectrum,
         "fig_fk_dimensional_ladder": fig_fk_dimensional_ladder,
-        "fig_sfdm_velocity_threshold_step": fig_sfdm_velocity_threshold_step,
-        "fig_sfdm_stacked_kappa_profile": fig_sfdm_stacked_kappa_profile,
+        "fig_sfdm_merger_compression": fig_sfdm_merger_compression,
+        "fig_sfdm_merger_count": fig_sfdm_merger_count,
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
-        "fig_phase5x_empirical_hook_ranking": fig_phase5x_empirical_hook_ranking,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
         "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
@@ -2333,11 +2248,8 @@ def generate_figures() -> dict[str, Path]:
         "fig_i1_gap_counterexample": fig_i1_gap_counterexample,
         "fig_i1_chirality_wall_tree": fig_i1_chirality_wall_tree,
         # Paper I2
-        "fig_i2_categorical_hierarchy": fig_i2_categorical_hierarchy,
-        "fig_i2_module_dependencies": fig_i2_module_dependencies,
-        "fig_i2_mtc_instances": fig_i2_mtc_instances,
-        "fig_i2_jackknife_dependencies": fig_i2_jackknife_dependencies,
-        "fig_i2_mathlib_upstream_flow": fig_i2_mathlib_upstream_flow,
+        "fig_i2_gauss_partial_sums": fig_i2_gauss_partial_sums,
+        "fig_i2_ising_twist_circle": fig_i2_ising_twist_circle,
         # Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev
         "fig_sk_length_bound_curve": fig_sk_length_bound_curve,
         "fig_fibonacci_braid_word_t_gate_example":
@@ -2481,11 +2393,10 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_fk_spectrum,
         fig_fk_dimensional_ladder,
         # Phase 5x Wave 5: SFDM merger money plot
-        fig_sfdm_velocity_threshold_step,
-        fig_sfdm_stacked_kappa_profile,
+        fig_sfdm_merger_compression,
+        fig_sfdm_merger_count,
         # Phase 5x Wave 8/9: Paper 17 synthesis figures
         fig_phase5x_candidate_viability_matrix,
-        fig_phase5x_empirical_hook_ranking,
         # Phase 5t Wave 9: doublon-gate spectrum + scaling
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
@@ -2556,11 +2467,8 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_i1_gap_counterexample,
         fig_i1_chirality_wall_tree,
         # Paper I2 — verified estimators + lean-tensor-categories
-        fig_i2_categorical_hierarchy,
-        fig_i2_module_dependencies,
-        fig_i2_mtc_instances,
-        fig_i2_jackknife_dependencies,
-        fig_i2_mathlib_upstream_flow,
+        fig_i2_gauss_partial_sums,
+        fig_i2_ising_twist_circle,
         # Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev
         fig_sk_length_bound_curve,
         fig_fibonacci_braid_word_t_gate_example,
@@ -2683,10 +2591,9 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_a1_resolution_structure": fig_a1_resolution_structure,
         "fig_fk_spectrum": fig_fk_spectrum,
         "fig_fk_dimensional_ladder": fig_fk_dimensional_ladder,
-        "fig_sfdm_velocity_threshold_step": fig_sfdm_velocity_threshold_step,
-        "fig_sfdm_stacked_kappa_profile": fig_sfdm_stacked_kappa_profile,
+        "fig_sfdm_merger_compression": fig_sfdm_merger_compression,
+        "fig_sfdm_merger_count": fig_sfdm_merger_count,
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
-        "fig_phase5x_empirical_hook_ranking": fig_phase5x_empirical_hook_ranking,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
         "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
@@ -2727,11 +2634,8 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_i1_gap_counterexample": fig_i1_gap_counterexample,
         "fig_i1_chirality_wall_tree": fig_i1_chirality_wall_tree,
         # Paper I2
-        "fig_i2_categorical_hierarchy": fig_i2_categorical_hierarchy,
-        "fig_i2_module_dependencies": fig_i2_module_dependencies,
-        "fig_i2_mtc_instances": fig_i2_mtc_instances,
-        "fig_i2_jackknife_dependencies": fig_i2_jackknife_dependencies,
-        "fig_i2_mathlib_upstream_flow": fig_i2_mathlib_upstream_flow,
+        "fig_i2_gauss_partial_sums": fig_i2_gauss_partial_sums,
+        "fig_i2_ising_twist_circle": fig_i2_ising_twist_circle,
         # Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev
         "fig_sk_length_bound_curve": fig_sk_length_bound_curve,
         "fig_fibonacci_braid_word_t_gate_example":

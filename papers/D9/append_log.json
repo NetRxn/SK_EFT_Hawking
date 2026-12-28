@@ -89,6 +89,21 @@
       "stage13_redo_required": true,
       "agent_run_id": "bundle_append-2026-06-10T20:39:59Z",
       "notes": "D9 initial lift (sourceless synthesis): QN + device-characterization certification substrate — authorized 2026-06-10"
+    },
+    {
+      "date": "2026-12-27T09:49:52Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "FDTNoiseFloor"
+      ],
+      "deregistration_rationale": "The draft used this module only for the large-deviation tail bound fdt_rare_event_tail, cited in the Discussion sentence on the companion paper. That sentence is removed. The amplifier-floor theorem the draft states is in QuantumFDTFloor, which stays registered.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-27T09:49:52Z",
+      "notes": "The draft used this module only for the large-deviation tail bound fdt_rare_event_tail, cited in the Discussion sentence on the companion paper. That sentence is removed. The amplifier-floor theorem the draft states is in QuantumFDTFloor, which stays registered."
     }
   ]
 }

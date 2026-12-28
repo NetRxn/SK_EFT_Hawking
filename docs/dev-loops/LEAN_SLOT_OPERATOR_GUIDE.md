@@ -107,14 +107,50 @@ would set. Measure on the target host before declaring a number; do not copy thi
 Scale the value with **concurrent slots**, not with repository size: the load is per live Lean
 server, and the semaphore caps that at three.
 
+### Lean version check
+
+`scripts/lean_version_check.py` compares every live checkout with the Lean version pinned on
+`origin/main`, as last fetched in the primary. It looks at each `lean-toolchain`, the version
+stamped in all of the checkout's own compiled files and in one file from each package, and the
+Lean servers, processes and slot ports in the workspace. It reads only, and never fetches or
+builds.
+
+`.lean-coordinators/live-checkouts.json` lists the live checkouts as glob patterns relative to
+the workspace. Add a checkout when it comes into use and remove it when it is retired. A pattern
+that matches nothing fails, and a checkout that is not listed is not checked. Exit 1 means drift
+or something that could not be read. Exit 2 means the workspace records themselves are missing or
+invalid. An installed plugin that differs from `origin/main` is a warning.
+
+Merge gates run it after any build step. There only the candidate can fail, judged by its own
+pin, so a toolchain change can be verified before it lands. A candidate on another version, and
+drift in any other checkout, are warnings. Missing or invalid workspace records still stop a gate.
+
 ---
 
 ## One-time activation
 
 From the primary `SK_EFT_Hawking` checkout — **always the primary**, never a worktree.
-`slotctl` resolves its inventory, state root and lease directory from the current working
-directory, so running it inside a slot addresses a different control plane and reports every
+`slotctl` resolves its inventory, state root and lease directory from the checkout that holds the
+script, so running a slot's copy addresses a different control plane and reports every
 slot `FREE`.
+
+In a managed workspace (a parent folder contains `.lean-coordinators/`), the primary is the
+checkout named by `.lean-coordinators/public-primary.json`:
+
+```json
+{"coordinator": "<folder under .lean-coordinators>", "toolchain": "<lean-toolchain text>"}
+```
+
+From any other checkout, or from the primary when its `lean-toolchain` differs from that file,
+`slotctl` refuses every command that changes slots, supervisors, sessions, client configuration
+or dispatches a worker. An inventory or state directory that belongs to another checkout is
+refused too. `build` runs from any checkout on the selected version, so merge-gate clones keep
+working. `status`, `doctor`, `dispatch-check`, `supervisor status` and `supervisor stop` work
+everywhere. If the file is missing or invalid, changes are refused in every checkout of that
+workspace.
+
+For a toolchain change, wait until every slot is released, set the new version in the file, gate
+the candidate, then move the primary to it. The primary accepts no changes in between.
 
 ```bash
 uv run python scripts/slotctl.py config render --scope both          # Codex
@@ -144,7 +180,7 @@ Bearer authentication is banked for a future shared-user deployment. To use it, 
 launching shell. Token rotation is invalid in trusted-local mode and must never occur while
 leases are active.
 
-Changing `server.client_auth` — **or editing anything under `scripts/lean_slots/`** — requires
+Changing `server.client_auth` — **or editing `scripts/slotctl.py` or anything under `scripts/lean_slots/`** — requires
 a front-door restart so the proxies load the new code: `supervisor stop`, then
 `supervisor start`. The supervisor fingerprints the loaded proxy implementation and inventory,
 so a plain `supervisor start` fails closed rather than silently reusing stale policy.
@@ -337,3 +373,108 @@ correct: quarantine is fail-closed by design. Capacity returns when its owner re
 
 The shared runtime state defaults to `<workspace>/.lean-slots/` and may be overridden for tests
 or alternate layouts with `LEAN_SLOT_STATE_DIR`.
+
+## Upstream freshness at admission and integration (ADR-008)
+
+`slotctl freshness` reports the selected primary and any registered downstream
+sibling's fetched upstream commit, check time, ahead/behind counts, changed
+paths, matching build epoch, and disposition. `slotctl freshness --refresh`
+attempts the same guarded operation used at managed-workspace admission and
+after release/integration. The shared receipt coalesces observations for sixty
+seconds; `--force-fetch` requests a fresh upstream observation. A receipt
+identifies a frozen fetched snapshot, not a promise of a stationary remote.
+
+- New managed `main` admissions check freshness automatically. Use
+  `acquire --allow-pinned` only to explicitly work on a known, locally built
+  snapshot when upstream is unavailable or an active lease prevents refresh.
+  This is not a current-upstream claim. `prepare` still enforces the exact
+  acquired commit and dependency fingerprint. Existing lease operations and
+  heartbeats never fetch.
+- Fast-forward only behind-only clean main primaries at a shared idle boundary.
+  The controller takes its existing integration, per-slot, supervisor, and
+  authoritative-build locks, and rechecks every paired inventory before
+  mutation. If any live lease, lock, dirty or divergent branch, or unaccounted
+  backend prevents the operation, defer without taking over another slot.
+  Managed refresh also defers if a host Lean build or cache-copy process is
+  observed, or the process check is unavailable.
+  Public and downstream roots share one refresh operation and build lock.
+- A behind-only delta consisting entirely of documentation, papers, or
+  experiment records does not invalidate an otherwise matching exact local
+  build epoch. Report the frozen source-equivalent snapshot; do not rewrite
+  an epoch or repeatedly build merely to chase these changes. The next real
+  build-affecting refresh includes those commits. Other paths are conservative.
+- Controller/inventory and toolchain changes require an explicit operator
+  transition, not automatic self-replacement. An offline probe reports unknown;
+  a failed build reports failure and cannot publish a successful epoch for its
+  target. Once safe, a subsequent request retries the current mismatch.
+- The operation uses the existing authoritative build and never resets a
+  worktree or copies caches from another candidate. Any external build or cache
+  copy into the selected primary must take the shared authoritative-build lock;
+  uncoordinated manual changes are outside the controller contract.
+
+An admission is frozen to its observed primary SHA, matching epoch and paired
+dependency at the controller authority, including direct controller calls.
+The exact observed upstream refs and local epochs for the whole registered pair
+are revalidated before making a current or source-equivalent claim.
+Only canonical `main` is accepted in a managed workspace. Before lease
+publication the controller takes integration, slot and build exclusions and
+revalidates that exact snapshot. A concurrent primary or epoch change retries
+without creating a lease. Explicit pinned admission records no invented
+upstream SHA. Both selected coordinator markers and toolchains must agree, and direct
+primary basenames must match the existing live-checkouts registration (a
+static basename, not a wildcard or discovered backup).
+
+Before absorbing a ready lease, fetch the current upstream parent. If that
+parent has incoming commits, has diverged, or cannot be verified, preserve the clean READY lease and its
+branch instead of integrating onto stale local main. The owner must reconcile
+the branch through reviewed remote integration/rebase, using a coordinated safe
+boundary for primary advancement; do not reset or reclaim the unresolved
+worktree. This is an explicit handoff, not automatic divergence repair. An
+ahead-only local main created by an earlier successful absorption (exact
+current local epoch, known upstream ancestor) is not divergent; already-ready
+parallel owners may continue normal serial absorption. New ordinary
+admissions wait for publication of accepted local results through the existing
+authorized Git integration path, or explicitly request a validated pinned
+snapshot. The controller never pushes. Even documentation-only upstream
+movement requires reconciliation before local absorption, to avoid creating a
+divergent branch or dropping published documents.
+
+For a managed macOS operator who wants freshness even while no local workers
+are admitting or releasing, generate the periodic one-shot job from the
+selected public primary:
+
+```bash
+.venv/bin/python scripts/slotctl.py freshness --launch-agent
+```
+
+The emitted user LaunchAgent invokes the same `freshness --refresh --quiet` at login
+and every ten minutes (quiet output on unchanged checks; the local receipt is complete). It can be installed alongside the existing login
+supervisor by the operator after reviewed local activation. There is one
+label for the paired controller, not one job per proxy, worker or provider;
+launchd does not overlap invocations of the same job, and ordinary admission
+calls share the same freshness lock and receipt. Make the existing runtime
+logs directory available, save the emitted plist under the user's
+LaunchAgents directory, and bootstrap it in the user's launchd domain using
+the normal host operator process. Check one actual scheduled receipt and
+offline behavior before declaring activation complete. Generation itself
+does not install, bootstrap, change credentials, or make any network call.
+
+At the planned idle activation boundary (not during a proof lease), the
+operator's explicit installation is the following from the selected public
+primary. These are deployment steps, not actions performed by the generator:
+
+```bash
+plist="$HOME/Library/LaunchAgents/local.leanslots.freshness.plist"
+mkdir -p "$HOME/Library/LaunchAgents" "../.lean-slots/logs"
+.venv/bin/python scripts/slotctl.py freshness --launch-agent > "$plist"
+plutil -lint "$plist"
+launchctl bootstrap "gui/$(id -u)" "$plist"
+launchctl print "gui/$(id -u)/local.leanslots.freshness"
+```
+
+Check for an existing label before bootstrap rather than replacing a running
+job. To stop the periodic trigger, the operator uses
+`launchctl bootout "gui/$(id -u)/local.leanslots.freshness"`; ordinary direct
+freshness and slot commands remain available. The job shares the selected
+coordinator's authoritative scope and cannot activate an old or mismatched
+pair.

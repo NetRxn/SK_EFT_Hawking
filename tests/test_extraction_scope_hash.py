@@ -111,6 +111,32 @@ class TestExtractionScopeHash:
         (sub / "A.lean").write_text("theorem a : True := trivial\ntheorem b : True := trivial\n")
         assert mod.compute_lean_hash() != before
 
+    @pytest.mark.parametrize("edited", ["NavierStokes.lean", "NavierStokes/Euler/A.lean"])
+    def test_an_imported_repository_library_MOVES_the_hash(self, mod, tmp_path, monkeypatch, edited):
+        lean = tmp_path / "lean"
+        (lean / "SKEFTHawking").mkdir(parents=True)
+        source = lean / edited
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("theorem a : True := trivial\n")
+        monkeypatch.setattr(mod, "LEAN_DIR", lean / "SKEFTHawking")
+        monkeypatch.setattr(mod, "LEAN_ROOT", lean)
+
+        before = mod.compute_lean_hash()
+        source.write_text("axiom a : True\n")
+        assert mod.compute_lean_hash() != before
+
+    def test_the_repository_libraries_match_the_lakefile(self, mod):
+        """A library missing from either list would keep outdated axiom closures."""
+        import re
+        import tomllib
+
+        lean = SK_ROOT / "lean"
+        declared = {row["name"] for row in tomllib.loads((lean / "lakefile.toml").read_text())["lean_lib"]}
+        assert {"SKEFTHawking", *mod.IMPORTED_LIBRARIES} == declared
+        extractor = (lean / "SKEFTHawking" / "ExtractDeps.lean").read_text()
+        listed = re.search(r"def localLibraries : List Name := \[(.*)\]", extractor).group(1)
+        assert {name.strip().lstrip("`") for name in listed.split(",")} == declared
+
 
 class TestGauntletRefreshesBeforeJudging:
     """The gauntlet's kernel-purity leg must read the POST-graft axiom closure."""

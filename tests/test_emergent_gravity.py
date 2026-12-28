@@ -85,7 +85,7 @@ class TestG_N_Emergent:
         # G_N_emerg(Λ, N_f, 1) = G_N_sakharov(Λ, N_f)
         g_emerg = G_N_emergent(1.0e16, 15, alpha_adw=1.0)
         g_sak = G_N_sakharov(1.0e16, 15)
-        assert g_emerg == pytest.approx(g_sak, rel=1e-12)
+        assert g_emerg == pytest.approx(g_sak, rel=1e-12, abs=0)
 
     def test_emerg_positive_iff_alpha_positive(self):
         # Lean: G_N_emerg_sign
@@ -379,7 +379,7 @@ class TestG_N_EmergentAtCoupling:
         n_f = 15
         g_n_at_two = G_N_emergent_at_coupling(m_p, n_f, 2.0)
         g_n_sak = G_N_sakharov(m_p, n_f)
-        assert g_n_at_two == pytest.approx(0.5 * g_n_sak)
+        assert g_n_at_two == pytest.approx(0.5 * g_n_sak, rel=1e-6, abs=0)
 
     def test_at_two_with_n_f_45_close_to_observed(self):
         # At Λ = M_P, N_f = 45, G/G_c = 2, the natural anchor:
@@ -418,7 +418,7 @@ class TestFLRWFriedmann:
         g_n = 6.6743e-11
         h_sq = hubble_squared_flrw(rho, g_n)
         expected = (8.0 * math.pi * g_n / 3.0) * rho
-        assert h_sq == pytest.approx(expected)
+        assert h_sq == pytest.approx(expected, rel=1e-6, abs=0)
 
     def test_hubble_squared_with_curvature(self):
         # H² = (8πG/3)ρ - k/a²
@@ -446,7 +446,7 @@ class TestFLRWFriedmann:
         rho = 1.0e-26
         H = 2.193e-18
         rho_dot = conservation_flrw_rate(rho, 0.0, H)
-        assert rho_dot == pytest.approx(-3.0 * H * rho)
+        assert rho_dot == pytest.approx(-3.0 * H * rho, rel=1e-6, abs=0)
 
     def test_conservation_lambda(self):
         # ρ̇ = 0 for cosmological constant (p = -ρ)

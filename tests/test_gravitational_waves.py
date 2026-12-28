@@ -33,6 +33,17 @@ from src.gravitational_waves import (
     ligo_falsification_summary,
 )
 
+# The window endpoints are (1 - cap)**2 and (1 + cap)**2 with cap = 3e-15.
+# 1 - cap rounds to the grid of spacing eps/2 below 1 (error at most eps/4)
+# and 1 + cap to the grid of spacing eps above 1 (error at most eps/2).
+# Squaring doubles those errors and adds no rounding of its own at this size,
+# so the lower endpoint is within eps/2 and the upper within eps of exact, and
+# an offset difference or a width is within 1.5 eps. Two eps is therefore a
+# bound, given a correctly rounded square. The quantities compared are about
+# 6e-15 and 1.2e-14, so the tests resolve the cap to a few percent, which is
+# all a double near 1 can carry.
+_ENDPOINT_RESOLUTION = 2 * np.finfo(float).eps
+
 
 # =====================================================================
 # c_GW core formulas
@@ -133,14 +144,45 @@ class TestLigoConstraint:
         cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
         chi_lo, chi_hi = chi_vest_window_compatible_with_ligo(cap)
         assert chi_lo < 1.0 < chi_hi
-        # window is symmetric around 1 to leading order
-        assert (1.0 - chi_lo) == pytest.approx(chi_hi - 1.0, rel=1e-3)
+        # window is symmetric around 1 to leading order. The endpoints sit
+        # within 6e-15 of 1, where doubles are spaced 2.2e-16 apart, so each
+        # offset is known only to about one spacing.
+        assert (1.0 - chi_lo) == pytest.approx(chi_hi - 1.0, rel=0, abs=_ENDPOINT_RESOLUTION)
+
+    def test_ligo_window_endpoints_match_exact_arithmetic(self):
+        """Each endpoint equals (1 ∓ cap)² in exact rationals, to rounding.
+
+        The exact value is formed as a fraction and the returned double is
+        compared with it, so no nearby doubles are subtracted. The lower
+        endpoint is within half a spacing of exact and the upper within one
+        (see the note at the top of this file); the bounds below leave a
+        factor of two. A window built from a doubled cap misses by 27
+        spacings and from a halved cap by 13.
+        """
+        from fractions import Fraction
+
+        cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
+        chi_lo, chi_hi = chi_vest_window_compatible_with_ligo(cap)
+        tau = Fraction(cap)
+        spacing = Fraction(math.ulp(1.0))
+        assert abs(Fraction(chi_lo) - (1 - tau) ** 2) <= spacing
+        assert abs(Fraction(chi_hi) - (1 + tau) ** 2) <= 2 * spacing
+        for wrong in (2 * tau, tau / 2):
+            assert abs(Fraction(chi_hi) - (1 + wrong) ** 2) > 10 * spacing
+
+    def test_ligo_window_is_exact_for_a_binary_cap(self):
+        """At cap = 1/4 nothing rounds, so the formula is pinned exactly.
+
+        This catches a wrong sign, exponent or scale at the percent level,
+        which the tests at the physical cap cannot resolve.
+        """
+        assert chi_vest_window_compatible_with_ligo(0.25) == (0.5625, 1.5625)
 
     def test_ligo_window_size_matches_2x_cap(self):
         """Width of GW170817-compatible χ window ≈ 2·cap."""
         cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
         chi_lo, chi_hi = chi_vest_window_compatible_with_ligo(cap)
-        assert (chi_hi - chi_lo) == pytest.approx(4.0 * cap, rel=1e-3)
+        assert (chi_hi - chi_lo) == pytest.approx(4.0 * cap, rel=0, abs=_ENDPOINT_RESOLUTION)
 
 
 # =====================================================================
@@ -258,13 +300,13 @@ class TestDispersionCorrection:
         d1 = dispersion_correction_from_GammaH(omega, gamma1)
         d2 = dispersion_correction_from_GammaH(omega, gamma2)
         d_sum = dispersion_correction_from_GammaH(omega, gamma1 + gamma2)
-        assert d_sum == pytest.approx(d1 + d2, rel=1e-15)
+        assert d_sum == pytest.approx(d1 + d2, rel=1e-15, abs=0)
 
     def test_dispersion_at_default_gamma(self):
         omega = GW_PARAMS["GW170817_PEAK_FREQ_HZ"]
         result = leading_dispersion_correction(omega)
         # Default γ_H is 1e-30 placeholder, ω=100 Hz → δ = 1e-28
-        assert result == pytest.approx(1e-30 * 100.0, rel=1e-15)
+        assert result == pytest.approx(1e-30 * 100.0, rel=1e-15, abs=0)
 
     def test_dispersion_grid_shape(self):
         freqs, corrections = dispersion_correction_grid()
@@ -324,7 +366,7 @@ class TestVestigialModeIsGravitonBundle:
         cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
         chi_lo, chi_hi = chi_vest_window_compatible_with_ligo(cap)
         # (1+tol)^2 - (1-tol)^2 = 4·tol
-        assert (chi_hi - chi_lo) == pytest.approx(4.0 * cap, rel=1e-9)
+        assert (chi_hi - chi_lo) == pytest.approx(4.0 * cap, rel=0, abs=_ENDPOINT_RESOLUTION)
 
 
 # =====================================================================
@@ -398,7 +440,7 @@ class TestStrengtheningPass:
         # Boundary: γ at threshold passes
         gamma_at_threshold = threshold
         result_at = dispersion_correction_from_GammaH(omega, gamma_at_threshold)
-        assert abs(result_at) == pytest.approx(tol, rel=1e-12)
+        assert abs(result_at) == pytest.approx(tol, rel=1e-12, abs=0)
 
         # Just below: passes
         gamma_below = 0.5 * threshold

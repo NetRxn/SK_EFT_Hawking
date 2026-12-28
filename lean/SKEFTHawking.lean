@@ -5,6 +5,8 @@ import SKEFTHawking.ClassicalFlowForcedLocalized
 import SKEFTHawking.ClassicalFlowForcedCompact
 import SKEFTHawking.SmoothCylinderExtent
 import SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
+import SKEFTHawking.ADW.FiniteGrassmannLinkSymmetry
+import SKEFTHawking.ADW.FiniteGrassmannAxisExchange
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialSource
@@ -43,6 +45,7 @@ import SKEFTHawking.ADW.FiniteGrassmannComplementaryMinor
 import SKEFTHawking.ADW.FiniteDeterminantSubsetDP
 import SKEFTHawking.ADW.FiniteDeterminantRawJet
 import SKEFTHawking.ADW.FiniteDiracExecutableAssembly
+import SKEFTHawking.ADW.FiniteDeterminantRankScreen
 import SKEFTHawking.ADW.FiniteDiracQuaternionSpecialization
 import SKEFTHawking.ADW.QuaternionSU2Sphere
 import SKEFTHawking.ADW.QuaternionSU2Haar
@@ -565,6 +568,8 @@ import SKEFTHawking.LDP.Contraction
 import SKEFTHawking.LDP.CramerLowerBound
 import SKEFTHawking.LDP.Varadhan
 import SKEFTHawking.LDP.LDPCompatibleSKEFT
+import SKEFTHawking.LDP.Principle
+import SKEFTHawking.LDP.FluctuationSymmetry
 import SKEFTHawking.HigherOrderSK
 import SKEFTHawking.AcousticMetric
 import SKEFTHawking.L3StationaryNozzle
@@ -603,6 +608,8 @@ import SKEFTHawking.DrinfeldDouble
 import SKEFTHawking.GaugeEmergence
 import SKEFTHawking.SO4Weingarten
 import SKEFTHawking.WetterichNJL
+import SKEFTHawking.VestigialLatticeWeight
+import SKEFTHawking.VestigialOrderParameter
 import SKEFTHawking.VestigialSusceptibility
 import SKEFTHawking.QuaternionGauge
 import SKEFTHawking.GaugeFermionBag
@@ -625,6 +632,7 @@ import SKEFTHawking.Z16AnomalyComputation
 import SKEFTHawking.GenerationConstraint
 import SKEFTHawking.HiddenSectorClassification
 import SKEFTHawking.HiddenSectorMixedCharge
+import SKEFTHawking.MixedChargeAnomalyIndex
 import SKEFTHawking.CosmologicalConstant
 import SKEFTHawking.QuasiOneDReduction
 import SKEFTHawking.DrinfeldCenterBridge
@@ -661,6 +669,8 @@ import SKEFTHawking.TetradGapEquation
 import SKEFTHawking.TetradGapNumericalBridge
 import SKEFTHawking.ScalarRungInterpretation
 import SKEFTHawking.BHLGaugeEmbedding
+import SKEFTHawking.LeptonNumberPairing
+import SKEFTHawking.ScalarBubble
 import SKEFTHawking.MajoranaRung
 import SKEFTHawking.NeutrinoMixing
 import SKEFTHawking.MajoranaRungDecoupling
@@ -671,11 +681,18 @@ import SKEFTHawking.LightQuarkHierarchyFallthrough
 import SKEFTHawking.CKMApexSubstrateConstraint
 import SKEFTHawking.CPPhaseSubstrate
 import SKEFTHawking.EWPhaseTransition
+import SKEFTHawking.ElectroweakTransitionStrength
+import SKEFTHawking.SphaleronEquilibrium
 import SKEFTHawking.EWBaryogenesisChiralityWall
 import SKEFTHawking.QSqrt2
 import SKEFTHawking.QSqrt5
 import SKEFTHawking.SU2kMTC
 import SKEFTHawking.FibonacciMTC
+import SKEFTHawking.QuadraticGaussSumEven
+import SKEFTHawking.SU2kSineSMatrix
+import SKEFTHawking.SU2kSMatrixSine
+import SKEFTHawking.SelfDualModularData
+import SKEFTHawking.FrobeniusSchurIndicator
 import SKEFTHawking.Uqsl2AffineHopf
 import SKEFTHawking.VerifiedStatistics
 import SKEFTHawking.KerrSchild
@@ -693,6 +710,8 @@ import SKEFTHawking.FigureEightKnot
 import SKEFTHawking.IsingHopfTrace
 import SKEFTHawking.EmergentGravityBounds
 import SKEFTHawking.SPTClassification
+import SKEFTHawking.GappedInterfaceStatement
+import SKEFTHawking.HypothesisAudit
 import SKEFTHawking.GaugingStep
 import SKEFTHawking.FermiPointTopology
 import SKEFTHawking.PolyQuotQ
@@ -738,7 +757,6 @@ import SKEFTHawking.A1Ext
 import SKEFTHawking.A1ExtSubstantive
 import SKEFTHawking.A1Exactness
 import SKEFTHawking.A1ModuleCat
-import SKEFTHawking.A1ExtFiveDerived
 import SKEFTHawking.ArfInvariant
 import SKEFTHawking.GMArfVanishing
 import SKEFTHawking.EvenLatticeForm
@@ -1574,6 +1592,7 @@ import SKEFTHawking.FGDualityNoGo
 import SKEFTHawking.SyntheticSmithNoGo
 import SKEFTHawking.SixteenDvdOfOrientationSpin
 import SKEFTHawking.BocksteinIntegralLift
+import SKEFTHawking.IntegralBockstein
 import SKEFTHawking.WuClass1Orientation
 import SKEFTHawking.PinPlusCertSpinSeam
 -- Phase 5q.H · N4 CLOSED: the σ÷16 legs (orientation+spin / carrier-certK) with the kron/hkron
@@ -1623,6 +1642,7 @@ import SKEFTHawking.RP4CupLadder
 import SKEFTHawking.RP4WuAssembly
 import SKEFTHawking.SingularBocksteinLeibniz
 import SKEFTHawking.RP4BocksteinAssembly
+import SKEFTHawking.RP4IntegralBockstein
 import SKEFTHawking.RP4Unconditional
 import SKEFTHawking.PinPlusGMWitness
 import SKEFTHawking.UnorientedThomCapstone
@@ -1788,10 +1808,16 @@ import SKEFTHawking.VestigialEOS
 import SKEFTHawking.ClassificationTableDark
 import SKEFTHawking.CausalSetDarkEnergy
 import SKEFTHawking.EntropicGravityDarkEnergy
+import SKEFTHawking.HolographicDarkEnergy
+import SKEFTHawking.FRScreening
+import SKEFTHawking.EmergentVacuumEnergy
+import SKEFTHawking.VestigialFreeFall
 import SKEFTHawking.JacobsonThermoGRDarkEnergy
 import SKEFTHawking.DarkSectorClassificationExtension
 import SKEFTHawking.LinearizedEFE
 import SKEFTHawking.HeatKernelExpansion
+import SKEFTHawking.CondensationGravityRatio
+import SKEFTHawking.InducedNewtonConstant
 import SKEFTHawking.HigherCurvatureStructure
 import SKEFTHawking.NonlinearDiffInvariance
 import SKEFTHawking.NonlinearEFE
@@ -1802,9 +1828,22 @@ import SKEFTHawking.DeSitterVacuumScale
 import SKEFTHawking.DeSitterHorizonEntropy
 import SKEFTHawking.AlcockPaczynskiBound
 import SKEFTHawking.ADWEffectivePotential
+import SKEFTHawking.KineticTetradPotential
+import SKEFTHawking.ADWDoubledLogPotential
+import SKEFTHawking.VacuumMagnitudeRoutes
 import SKEFTHawking.GravitationalWaves
 import SKEFTHawking.InducedPhotonSpeed
+import SKEFTHawking.PropagationCone
+import SKEFTHawking.InducedTensorSpeed
+import SKEFTHawking.RegulatorExtremal
+import SKEFTHawking.RegulatorShape
+import SKEFTHawking.ProperTimeExpansion
+import SKEFTHawking.InducedEntropyCompletion
+import SKEFTHawking.MatrixHeatTrace
+import SKEFTHawking.DiracKineticTrace
+import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
+import SKEFTHawking.HorizonModularWitness
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
 import SKEFTHawking.ContinuumCatalan
@@ -1812,6 +1851,7 @@ import SKEFTHawking.HorizonWittBoundary
 import SKEFTHawking.BHThermodynamicsFourLaws
 import SKEFTHawking.AcousticCoolingLaw
 import SKEFTHawking.EvaporationTurnoverNoGo
+import SKEFTHawking.EvaporationCutoffTerm
 import SKEFTHawking.EnergyConditions
 import SKEFTHawking.Curvature
 import SKEFTHawking.EinsteinTensor
@@ -3664,6 +3704,22 @@ import SKEFTHawking.FKLW.CliffordCCZSU8LiteralHeadline
 -- Phase 6y Track S.6 (2026-05-28): canonical-named generic SU(d) bundled-strict headline
 -- `solovayKitaev_dawson_nielsen_quantitative_generic_sud_strict_constructive_tight`.
 import SKEFTHawking.FKLW.GenericSUdQuantitative
+-- Length of the compiled Fibonacci braid word: the generic SU(d) headline at d = 2 over the free
+-- group on the two braid generators.
+import SKEFTHawking.FKLW.FibonacciBraidWordLength
+-- Solovay-Kitaev recursion in the spectral norm with explicit constants, the same step constant in
+-- every dimension, and its trapped-ion SU(4), Clifford+CCZ SU(8) and Fibonacci instances.
+import SKEFTHawking.FKLW.UnitaryCommutatorBounds
+import SKEFTHawking.FKLW.BalancedCommutatorUniform
+import SKEFTHawking.FKLW.SolovayKitaevExplicit
+import SKEFTHawking.FKLW.SolovayKitaevExplicitDense
+import SKEFTHawking.FKLW.SolovayKitaevExplicitInstances
+import SKEFTHawking.FKLW.CliffordTRotationNet
+import SKEFTHawking.FKLW.CliffordTNumericBound
+import SKEFTHawking.FKLW.FibonacciRotationNet
+import SKEFTHawking.FKLW.FibonacciNetDiagonal
+import SKEFTHawking.FKLW.FibonacciNetMiddle
+import SKEFTHawking.FKLW.FibonacciNumericBound
 -- Phase 6y Track S (Session 52, 2026-05-27): UNCONDITIONAL `expIsud` at SU(d≥2).
 -- Composes Session 42's `expIsud_of_det_predicate` with Session 49's substantive
 -- `expIsud_det_eq_one_predicate_holds` — removes the det-hypothesis from
@@ -4166,6 +4222,21 @@ import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
 import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).
 import SKEFTHawking.QuantumNetwork.ErrorBasisDiamond
+-- Certified two-sided diamond-distance bounds from exact Gaussian-integer witnesses, with worked channels.
+import SKEFTHawking.QuantumNetwork.DiamondCertificate
+import SKEFTHawking.QuantumNetwork.DiamondCertificateExamples
+-- Two channels in one unitary error basis (total-variation formula), Pauli strings on N qubits, and a pair needing an ancilla.
+import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
+import SKEFTHawking.QuantumNetwork.PauliStringDiamond
+import SKEFTHawking.QuantumNetwork.AncillaNecessity
+import SKEFTHawking.QuantumNetwork.UnitaryDiamondExact
+import SKEFTHawking.QuantumNetwork.DiamondPureAttainment
+import SKEFTHawking.QuantumNetwork.DiamondKrausCount
+import SKEFTHawking.QuantumNetwork.TraceNormCongruence
+import SKEFTHawking.QuantumNetwork.DiamondRectangular
+import SKEFTHawking.QuantumNetwork.DiamondRectangularSDP
+import SKEFTHawking.QuantumNetwork.DiamondHermitianPreserving
+import SKEFTHawking.QuantumNetwork.DiamondSDPChannelHypothesis
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
 import SKEFTHawking.QuantumNetwork.SpamProcessFidelity
 -- Phase 6AK Wave 6AK.5 (2026-06-03): code-distance error-suppression / threshold theorem (abstract QEC).
@@ -4271,6 +4342,20 @@ import SKEFTHawking.FiniteQubitPauliPhase
 import SKEFTHawking.FiniteMemoryLift
 import SKEFTHawking.FiniteRetainedReadout
 import SKEFTHawking.FiniteQubitPauliReadout
+import SKEFTHawking.FiniteKMSReversal
+import SKEFTHawking.FiniteStrategyReflection
+import SKEFTHawking.FiniteStrategyPolicy
+import SKEFTHawking.FiniteStrategySchedule
+import SKEFTHawking.FiniteQubitPauliStrategy
+import SKEFTHawking.FiniteKMSCompression
+import SKEFTHawking.FiniteQubitPauliCompression
+import SKEFTHawking.FiniteStrategyAppended
+import SKEFTHawking.FiniteStrategyPreparation
+import SKEFTHawking.FiniteRelaxation
+import SKEFTHawking.FiniteKMSComparison
+import SKEFTHawking.FiniteHistoryMoments
+import SKEFTHawking.ResponseSequenceDimension
+import SKEFTHawking.FiniteProjectiveRepeat
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
@@ -4478,6 +4563,10 @@ import SKEFTHawking.BeliefPropagationForest
 import SKEFTHawking.BeliefPropagationProbability
 import SKEFTHawking.BeliefPropagationPathMarginal
 import SKEFTHawking.BeliefPropagationTriangle
+import SKEFTHawking.BeliefPropagationCycle
+import SKEFTHawking.BeliefPropagationOneCycleGraph
+import SKEFTHawking.BeliefPropagationPositiveFailure
+import SKEFTHawking.BeliefPropagationPositiveConvergence
 
 -- Phase 6w Wave 6w.3 LDP-controlled classical-simulability headline
 -- (A1a follow-up; review-2026-06-05 D7-EV3 continuous-rate upgrade).
@@ -4490,6 +4579,10 @@ import SKEFTHawking.BeliefPropagationTriangle
 -- the loop-correction rate-function characterization (Tindall-Sels
 -- Science 392, 868 (2026) classical-simulation regime).
 import SKEFTHawking.BPLDPSimulability
+import SKEFTHawking.BeliefPropagationTreeHorizon
+import SKEFTHawking.BeliefPropagationPositiveOscillation
+import SKEFTHawking.BeliefPropagationCertified
+import SKEFTHawking.BeliefPropagationCertifiedUpdate
 
 -- Phase 6w Wave 6w.4 substrate (Antão-Sun-Fumega-Lado, PRL 136, 156601
 -- (2026); DOI 10.1103/hhdf-xpwg; arXiv:2506.05230). First-kind Chebyshev
@@ -4550,6 +4643,19 @@ import SKEFTHawking.LindbladCPSemigroup
 import SKEFTHawking.DampedTwoLevel
 import SKEFTHawking.KineticEssentialSelfAdjoint
 import SKEFTHawking.CoulombRelativeBound
+import SKEFTHawking.KatoRellichLowerBound
+import SKEFTHawking.MolecularHamiltonianCore
+import SKEFTHawking.SymmetrySectorSelfAdjoint
+import SKEFTHawking.MolecularElectronSpace
+import SKEFTHawking.KineticSobolevDomain
+import SKEFTHawking.MolecularSobolevDomain
+import SKEFTHawking.MolecularGroundState
+import SKEFTHawking.HardyInequality
+import SKEFTHawking.HydrogenFormLowerBound
+import SKEFTHawking.KatoRellichCore
+import SKEFTHawking.CoulombHardyBound
+import SKEFTHawking.HydrogenHamiltonian
+import SKEFTHawking.MolecularExplicitBound
 -- Phase 6CB (D11 materials series) — acoustic / phononic band theory
 import SKEFTHawking.AcousticBlochOperator
 import SKEFTHawking.PhononicBandGap
@@ -4586,6 +4692,10 @@ import SKEFTHawking.TopologicalBand.SphereAreaTorusFlux
 import SKEFTHawking.TopologicalBand.HaldaneContinuumField
 import SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy
 import SKEFTHawking.TopologicalBand.HaldaneContinuumChern
+import SKEFTHawking.TopologicalBand.HaldaneMeshCertificate
+import SKEFTHawking.TopologicalBand.HaldaneChernOne
+import SKEFTHawking.TopologicalBand.HaldaneChernFive
+import SKEFTHawking.TopologicalBand.HaldaneChernComparison
 import SKEFTHawking.TopologicalBand.WilsonDiracTrivial
 import SKEFTHawking.TopologicalBand.WilsonDiracPositive
 import SKEFTHawking.TopologicalBand.OccupiedPauliArea
@@ -4626,8 +4736,8 @@ import SKEFTHawking.CharSurfaceNormalShadow
 import SKEFTHawking.CharSurfaceRealization
 
 -- Phase 5q.H · E2 — the GENERAL-M ASSEMBLY WIRE: connects the CharSurface tower's minimal geometric
--- leaves to SmoothSpinManifold4.topo (2∣σ/8, the impact-11 Rokhlin node hyp:rokhlin_sigma_mod_16).
--- topo_of_bounded_charSurface / rokhlin_of_bounded_charSurface discharge topo off the [FK] congruence
+-- leaves to EvenUnimodularFormWithTwoDvd.topo (2∣σ/8, the impact-11 Rokhlin node hyp:rokhlin_sigma_mod_16).
+-- topo_of_bounded_charSurface / rokhlin_of_bounded_charSurface restate topo as the [FK] congruence
 -- + the tower's finest leaves; gmrelation_stdQuadratic generalizes GM_rp4 to the whole ℤ/16 tower. (wt2-built.)
 import SKEFTHawking.CharSurfaceRokhlinAssembly
 
@@ -5462,6 +5572,9 @@ import SKEFTHawking.PinEnhancementTorsor
 -- relation (arXiv:2311.05674 eq. 87) on `Z4Quadratic` forms gives the T, CS and CCZ exponents, with
 -- the gate written in the Clifford+T matrices of FKLW/RossSelinger.
 import SKEFTHawking.BrownPumpGate
+-- The same gate exponent for a pump carried around a torus-bundle seam: an odd number of eighths
+-- exactly when the dual order-two class has self-linking 1/2.
+import SKEFTHawking.TorusBundlePump
 -- Phase 5q.H — the blueprint's [G2]/[Q1] MEMBRANE INDEX `D·F + O(D) + d(C)`, constructed from
 -- geometric data rather than declared as a field: the ambient Freedman-Kirby membrane, its three
 -- summands as computed quantities, and the pin-minus class extracted from the index.
@@ -5471,6 +5584,8 @@ import SKEFTHawking.MembraneIndex
 -- count rules, the dark-baseline zero-false-alarm optimum, and the two-sided refutation of the
 -- folklore `miss ≥ exp(−(N_a − N_b))` form.
 import SKEFTHawking.Detection.PoissonDiscrimination
+import SKEFTHawking.Detection.PoissonFalseAlarm
+import SKEFTHawking.Detection.ColoredMatchedFilter
 -- Phase 6EA Wave 2 — Gaussian threshold discrimination algebra: the project-local upper-tail
 -- `Q` (Mathlib carries no erf/erfc/Gaussian CDF at pin), its window/Birnbaum lower tails and
 -- Mills/Chernoff upper tails, rational enclosures of `Q(2)`, and the separation-budget error
@@ -5514,6 +5629,9 @@ import SKEFTHawking.Electrothermal.ETFResponsivity
 -- quadrature composition via 6EB's algebra with the equilibrium hypothesis declared, the
 -- phonon-limited `iff` screen, and `bolometer_error_floor` — 6EC ⊕ 6EB ⊕ 6EA.
 import SKEFTHawking.Electrothermal.BolometricFloors
+import SKEFTHawking.Electrothermal.GeneralLinkFloors
+import SKEFTHawking.Electrothermal.InductiveStability
+import SKEFTHawking.Electrothermal.EnergyResolution
 -- Phase 6ED Wave 1 — honeycomb tight-binding: the structure factor in Bloch-phase coordinates
 -- (NOT chart-independent — it is the honeycomb structure factor exactly for an `IsHoneycombChart`
 -- primitive pair and its six relabelings; `structureFactor_zero_set_not_shear_invariant` refutes
@@ -5622,6 +5740,15 @@ import SKEFTHawking.FaultTolerance.CircuitFaultTripleCertificate
 import SKEFTHawking.FaultTolerance.Malignant
 import SKEFTHawking.FaultTolerance.MalignantUnionBound
 import SKEFTHawking.FaultTolerance.ConcatenatedComposition
+import SKEFTHawking.FaultTolerance.LocalStochastic
+import SKEFTHawking.FaultTolerance.ConnectedSetCount
+import SKEFTHawking.FaultTolerance.MinWeightClusters
+import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
+import SKEFTHawking.FaultTolerance.ToricCodeThreshold
+import SKEFTHawking.FaultTolerance.RepeatedMeasurementThreshold
+import SKEFTHawking.FaultTolerance.SyndromeCircuit
+import SKEFTHawking.FaultTolerance.CircuitNoiseThreshold
+import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode
 import SKEFTHawking.FaultTolerance.SteaneGeneratorDistance
@@ -5641,8 +5768,16 @@ import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.SupertranslationBound
+import SKEFTHawking.EvenUnimodularRanks
+import SKEFTHawking.A1ExtLowDegrees
+import SKEFTHawking.A1PeriodicResolution
+import SKEFTHawking.A1ExtAllDegrees
+import SKEFTHawking.SpinZ4Homotopy
+import SKEFTHawking.SpinZ4Resolution
+import SKEFTHawking.SpinZ4Ext
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

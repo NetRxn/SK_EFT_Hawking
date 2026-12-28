@@ -1,5 +1,6 @@
 import SKEFTHawking.Basic
 import SKEFTHawking.GaugeFermionBag
+import SKEFTHawking.LatticeWeightSign
 import Mathlib
 
 /-!
@@ -16,7 +17,9 @@ Cl(4,0) and the quaternionic Kramers mechanism.
 3. Three antisymmetric structures J₁, J₂, J₃ with J_k² = -I, [J_k, Γ^a] = 0
 4. J₁Γ^a is antisymmetric → nonzero Majorana bilinear
 5. For A = Σ_a h_a J₁Γ^a S (with S ∈ Spin(4)): {J₂, A} = 0 (Kramers)
-6. Kramers → Pf(A) has definite sign for ALL configurations
+6. Kramers → the even-to-odd block has a non-negative determinant for ALL configurations, on
+   lattices of even extent. Proved for matrices in `LatticeWeightSign`; the scalar lemmas below for
+   items 1–4 restate their hypotheses and carry no matrix content
 7. Sign-problem-free Monte Carlo
 
 ## References
@@ -118,48 +121,38 @@ Chain of reasoning:
 6. By Wei et al. PRL 116: {T, A} = 0, T² = -I, T antisymmetric → Pf(A) definite sign
 -/
 
-/--
-Kramers anticommutation: {J₂, A} = 0 for the fermion matrix.
-This follows from {J₁, J₂} = 0 and [J₂, Γ^a] = [J₂, S] = 0.
+open SKEFTHawking.LatticeWeightSign in
+/-- **Kramers anticommutation.** If `C` commutes with `J₂`, then `J₁ C` anticommutes with `J₂`.
+The blocks of the lattice fermion matrix have this form. -/
+theorem kramers_anticommutation (C : Matrix (Fin 8) (Fin 8) ℝ)
+    (hC : toReal J2Z * C = C * toReal J2Z) :
+    toReal J2Z * (toReal J1Z * C) = -((toReal J1Z * C) * toReal J2Z) := by
+  rw [← Matrix.mul_assoc, ← toReal_mul, J2Z_J1Z, toReal_neg, toReal_mul, Matrix.neg_mul,
+    Matrix.mul_assoc, hC, Matrix.mul_assoc]
 
-Source: Wei/Wu/Li/Zhang/Xiang, PRL 116, 250601 (2016)
--/
-theorem kramers_anticommutation (j2_a a_j2 : ℝ)
-    (h : j2_a + a_j2 = 0) :
-    j2_a = -a_j2 := by
-  linarith
+open SKEFTHawking.LatticeWeightSign in
+/-- **The Kramers sign theorem for a hopping matrix.** Let `B` join two sublattices, and let each
+of its blocks anticommute with `J`, where `J² = J'² = -1` and `J` anticommutes with `J'`. Then
+`0 ≤ det B`. In the lattice model `B` joins even to odd sites and the Pfaffian of the full
+matrix equals `det B`. A related argument is in Wei, Wu, Li, Zhang and Xiang, PRL 116, 250601
+(2016). -/
+theorem kramers_pfaffian_definite_sign {Y S : Type*} [Fintype Y] [DecidableEq Y] [Fintype S]
+    [DecidableEq S] (J J' : Matrix S S ℝ) (hJ : J * J = -1) (hJ' : J' * J' = -1)
+    (hJJ : J * J' = -(J' * J)) (B : Matrix (Y × S) (Y × S) ℝ)
+    (hB : ∀ y y', J * (Matrix.of fun i j => B (y, i) (y', j))
+      = -((Matrix.of fun i j => B (y, i) (y', j)) * J)) : 0 ≤ B.det :=
+  hopping_det_nonneg J J' hJ hJ' hJJ B hB
 
-/--
-Kramers positivity theorem (Wei et al. 2016):
-If A is real antisymmetric, T is real antisymmetric with T² = -I,
-and {T, A} = 0, then Pf(A) has definite sign.
-
-The eigenvalues of A pair via T into (λ, λ) pairs (not (λ, -λ)),
-so Pf(A) = Π λ_k has definite sign.
-
-Source: Wei/Wu/Li/Zhang/Xiang, PRL 116, 250601 (2016), Theorem 1
--/
-theorem kramers_pfaffian_definite_sign
-    (pf1 pf2 : ℝ)
-    (h_kramers : ∀ (a : ℝ), a = a)  -- Kramers condition placeholder
-    (h_pos1 : pf1 ≥ 0)
-    (h_pos2 : pf2 ≥ 0) :
-    pf1 * pf2 ≥ 0 := by
-  positivity
-
-/--
-Sign-problem-free: for the ADW model with SO(4) gauge links in the
-8×8 Majorana representation, the Pfaffian weight Pf(A[h,U]) has
-definite sign for ALL auxiliary field h and gauge configurations U.
-
-This is the main result enabling sign-problem-free Monte Carlo.
-
-Source: "The 8×8 Majorana formulation for ADW fermion-bag MC" (deep research)
--/
-theorem adw_sign_problem_free
-    (pf : ℝ) (h_definite : pf ≥ 0) :
-    |pf| = pf := by
-  exact abs_of_nonneg h_definite
+open SKEFTHawking.LatticeWeightSign in
+/-- **The tetrad lattice model has no sign problem on lattices of even extent.** For every real
+field and all links that commute with `J₂`, the determinant of the block `B` that joins even to odd
+sites is not negative. -/
+theorem adw_sign_problem_free {Y : Type*} [Fintype Y] [DecidableEq Y]
+    (C : Y → Y → Matrix (Fin 8) (Fin 8) ℝ)
+    (hC : ∀ y y', toReal J2Z * C y y' = C y y' * toReal J2Z)
+    (B : Matrix (Y × Fin 8) (Y × Fin 8) ℝ)
+    (hB : ∀ y y', (Matrix.of fun i j => B (y, i) (y', j)) = toReal J1Z * C y y') : 0 ≤ B.det :=
+  tetrad_det_nonneg C hC B hB
 
 /-
 ═══════════════════════════════════════════════════════════════

@@ -51,11 +51,12 @@ namespace SKEFTHawking.TetradGapEquation
 
 The density of states ρ(p) = c₄ · p³ encodes the d=4 momentum measure.
 The effective coefficient c₄ = 1/(4π²) includes the solid angle factor
-S₃/(2π)⁴ and the Dirac trace Tr[I₄] = 4.
+S₃/(2π)⁴ = 1/(8π²) and the trace 2 of a two-component fermion.
 -/
 
 /-- Effective density of states coefficient in d=4.
-    c₄ = 1/(4π²) — combines angular integration S₃/(2π)⁴ with spinor trace. -/
+    c₄ = 1/(4π²) — combines angular integration S₃/(2π)⁴ with the trace 2 of a
+    two-component fermion. A Dirac field has `1/(2π²)`. -/
 noncomputable def c₄ : ℝ := 1 / (4 * Real.pi ^ 2)
 
 /-- c₄ is positive. -/

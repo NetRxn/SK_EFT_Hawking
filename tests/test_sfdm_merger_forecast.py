@@ -5,17 +5,11 @@ Covers:
 - BK fiducial constants match Lean constants
 - Sound-speed formula `c_s² = 2μ/m` (Lean ref `sfdm_sound_speed_sq`)
 - Condensate fraction tables (Lean ref ``condensate_frac_*``)
-- Rankine-Hugoniot density jump at γ=2 (Lean ref ``rh_density_jump_sfdm``)
-- Condensate-fraction corrected density (Lean ref ``delta_rho_corrected``)
-- Canonical merger Mach numbers matching W1b table
-- Single-cluster S/N formula
-- Stacked S/N √N scaling (Lean ref ``snr_stacked_sq``)
-- 3σ / 5σ stacking thresholds (Lean ref ``three_sigma_threshold``)
-- Per-cluster forecast chain (Bullet exact match to W1b Table 6)
-- H₀ sensitivity table
-- Smoking-gun step function (Lean ref ``sfdm_offset_step_function``)
+- Compression for index 3 at a given collision speed, and its bound from mass
+  and momentum balance (Lean ref ``SFDMMergerForecast.compression_bound_driven``)
+- Lens distances, critical surface density and signal-to-noise
+- Dependence of the number of clusters on the feature shape
 - Hawking temperature scenarios — all below T_CMB
-- Overall assessment sanity
 """
 
 from __future__ import annotations
@@ -49,36 +43,29 @@ from src.dark_sector.sfdm_sk_eft import (
     sfdm_sound_speed_sq,
     sound_speed_kms,
 )
+from src.core.provenance import PARAMETER_PROVENANCE
 from src.dark_sector.sfdm_merger_forecast import (
     CANONICAL_MERGERS,
     EUCLID_WIDE,
-    FEATURE_EXTENT_KPC_FIDUCIAL,
-    GAMMA_SFDM_EFFECTIVE,
-    MERGER_A520,
+    FEATURE_SHAPES,
     MERGER_BULLET,
     MERGER_EL_GORDO,
-    MERGER_MACS_J0025,
-    MERGER_PANDORA,
-    ROMAN_HLSS,
-    SFDMMergerForecastAssessment,
+    SURVEYS,
+    adiabatic_excess,
     all_canonical_mergers_supersonic,
-    assess_sfdm_merger_forecast,
-    cdm_dm_galaxy_offset_kpc,
-    delta_rho_corrected,
-    delta_rho_over_rho0,
-    feature_area_arcmin2_for_merger,
-    forecast_all_canonical_mergers,
-    forecast_single_merger,
-    h0_sensitivity_table,
-    mach_number,
-    n_clusters_for_target_snr,
+    clusters_needed,
+    combined_snr,
+    cube,
+    front_mach,
+    detection_requirements,
+    forecast_all,
+    forecast_merger,
+    lens_distances_mpc,
+    lensing_snr,
+    maximum_excess,
     rankine_hugoniot_density_jump,
-    sfdm_dm_galaxy_offset_kpc,
-    sidm_dm_galaxy_offset_kpc,
     sigma_critical_g_cm2,
-    single_cluster_snr,
-    stacked_snr,
-    stacking_forecast_table,
+    speed_ratio,
 )
 
 
@@ -97,16 +84,16 @@ class TestBKFiducialConstants:
         assert LAMBDA_MEV_FIDUCIAL == 0.2
 
     def test_c_s_subcluster_matches_lean(self):
-        """Lean: ``c_s_subcluster_kms_fiducial = 1525``."""
-        assert C_S_KMS_FIDUCIAL[HaloMassClass.SUBCLUSTER] == 1525.0
+        """Lean: ``c_s_subcluster_kms_fiducial = 1400``."""
+        assert C_S_KMS_FIDUCIAL[HaloMassClass.SUBCLUSTER] == 1400.0
 
     def test_c_s_group_matches_lean(self):
         """Lean: ``c_s_group_kms_fiducial = 607``."""
-        assert C_S_KMS_FIDUCIAL[HaloMassClass.GROUP] == 607.0
+        assert C_S_KMS_FIDUCIAL[HaloMassClass.GROUP] == 557.0
 
     def test_c_s_galaxy_matches_lean(self):
         """Lean: ``c_s_galaxy_kms_fiducial = 242``."""
-        assert C_S_KMS_FIDUCIAL[HaloMassClass.GALAXY] == 242.0
+        assert C_S_KMS_FIDUCIAL[HaloMassClass.GALAXY] == 220.0
 
     def test_c_s_monotone_in_halo_mass(self):
         """Lean: ``c_s_monotone_in_halo_mass``."""
@@ -144,7 +131,7 @@ class TestSoundSpeedFormula:
         assert mu > 0
 
     def test_sound_speed_kms_lookup(self):
-        assert sound_speed_kms(HaloMassClass.SUBCLUSTER) == 1525.0
+        assert sound_speed_kms(HaloMassClass.SUBCLUSTER) == 1400.0
 
 
 # -------------------------------------------------------------------------
@@ -184,256 +171,165 @@ class TestCondensateFraction:
 
 
 # -------------------------------------------------------------------------
-# 4. Rankine-Hugoniot density jump
+# 4. Compression
 # -------------------------------------------------------------------------
 
 
-class TestRankineHugoniot:
-    def test_jump_at_M1_trivial(self):
-        """At M=1, R-H gives unity (no shock)."""
-        assert rankine_hugoniot_density_jump(1.0, 2.0) == pytest.approx(1.0)
+SPEEDS = [f * speed_ratio(m) for m in CANONICAL_MERGERS for f in (0.5, 1.0)]
 
-    def test_jump_at_M_bullet_sfdm(self):
-        """Lean: ``rh_density_jump_sfdm`` at M=1.77 → ≈1.83 (W1b 83%)."""
-        ratio = rankine_hugoniot_density_jump(1.77, 2.0)
-        assert ratio == pytest.approx(1.832, rel=1e-2)
 
-    def test_delta_rho_at_bullet(self):
-        """W1b: δρ/ρ₀ ≈ 83% at Bullet Mach 1.77 with γ=2."""
-        dr = delta_rho_over_rho0(1.77, 2.0)
-        assert dr == pytest.approx(0.832, rel=1e-2)
+class TestCompression:
+    @pytest.mark.parametrize("w", SPEEDS)
+    def test_adiabatic_excess_obeys_the_conservation_laws(self, w):
+        """Mass, momentum and energy balance with unit density, sound speed one."""
+        g, rho1 = 3.0, 1.0
+        p1 = rho1 / g
+        r = 1.0 + adiabatic_excess(w)
+        v1 = front_mach(w)
+        v2 = v1 / r
+        assert v1 - v2 == pytest.approx(w)
+        p2 = p1 + rho1 * v1**2 - r * rho1 * v2**2
+        before = v1**2 / 2 + g / (g - 1) * p1 / rho1
+        after = v2**2 / 2 + g / (g - 1) * p2 / (r * rho1)
+        assert before == pytest.approx(after)
+        assert p2 > r**3 * p1
+        assert r == pytest.approx(rankine_hugoniot_density_jump(v1))
 
-    def test_delta_rho_monotone_in_mach(self):
-        """Lean: ``delta_rho_monotone_in_mach_sfdm``."""
-        mach_vals = [1.0, 1.3, 1.5, 1.8, 2.2, 3.0]
-        dr_vals = [delta_rho_over_rho0(M, 2.0) for M in mach_vals]
-        for i in range(len(dr_vals) - 1):
-            assert dr_vals[i] <= dr_vals[i + 1]
+    @pytest.mark.parametrize("w", SPEEDS)
+    def test_maximum_is_the_cold_fluid(self, w):
+        """Mass and momentum balance with the cold pressure behind the front."""
+        r = 1.0 + maximum_excess(w)
+        v1 = w * r / (r - 1.0)
+        v2 = v1 - w
+        assert 1.0 / 3.0 + v1**2 == pytest.approx(r**3 / 3.0 + r * v2**2)
+        assert adiabatic_excess(w) < maximum_excess(w)
 
-    def test_condensate_correction_dilutes(self):
-        """Lean: condensate correction gives `f_c · δρ/ρ₀`."""
-        dr_bare = delta_rho_over_rho0(1.77, 2.0)
-        dr_corr = delta_rho_corrected(1.77, 2.0, 0.59)
-        assert dr_corr == pytest.approx(0.59 * dr_bare, rel=1e-10)
+    @pytest.mark.parametrize("merger", CANONICAL_MERGERS)
+    def test_front_is_faster_than_the_speed_ratio(self, merger):
+        """Lean: ``speed_ratio_lt_front_mach``."""
+        assert front_mach(speed_ratio(merger) / 2) > speed_ratio(merger)
 
-    def test_condensate_correction_bullet_49pct(self):
-        """W1b Block 4: Bullet corrected δρ/ρ₀ ≈ 49%."""
-        dr = delta_rho_corrected(1.77, 2.0, 0.59)
-        assert dr == pytest.approx(0.491, rel=2e-2)
+    def test_index_two_breaks_the_bound_only_below_a_threshold(self):
+        """Lean: ``density_jump_two_exceeds_bound_iff``."""
+        for mach in (1.1, 1.5, 2.0, 2.5, 2.6, 3.0, 4.0):
+            r = rankine_hugoniot_density_jump(mach, 2.0)
+            assert (r * (r * r + r + 1) > 3 * mach**2) == (mach**4 < 6 * mach**2 + 4)
 
-    def test_condensate_correction_nonneg(self):
-        """Lean: ``delta_rho_corrected_nonneg``."""
-        for M in [1.0, 1.5, 2.0, 3.0]:
-            for f_c in [0.0, 0.5, 1.0]:
-                assert delta_rho_corrected(M, 2.0, f_c) >= 0.0
+    @pytest.mark.parametrize("f", [adiabatic_excess, maximum_excess])
+    def test_no_motion_gives_no_compression(self, f):
+        assert f(0.0) == 0.0
+        assert f(1e-3) == pytest.approx(1e-3, rel=1e-2)
 
-    def test_mach_below_one_raises(self):
-        """Subsonic input must raise (no shock forms)."""
+    @pytest.mark.parametrize("f", [adiabatic_excess, maximum_excess, front_mach])
+    def test_negative_speed_raises(self, f):
         with pytest.raises(ValueError):
-            rankine_hugoniot_density_jump(0.5, 2.0)
+            f(-0.1)
 
 
 # -------------------------------------------------------------------------
-# 5. Mach numbers for canonical mergers
+# 5. Merging clusters
 # -------------------------------------------------------------------------
 
 
 class TestCanonicalMergers:
-    def test_all_canonical_supersonic(self):
+    def test_all_exceed_the_subcluster_sound_speed(self):
         """Lean: ``all_canonical_mergers_supersonic``."""
         assert all_canonical_mergers_supersonic()
 
-    def test_bullet_mach_matches_roadmap(self):
-        """W1b Table: Bullet M = 1.77 at BK fiducial."""
-        c_s = C_S_KMS_FIDUCIAL[HaloMassClass.SUBCLUSTER]
-        M = mach_number(MERGER_BULLET.v_infall_kms, c_s)
-        assert M == pytest.approx(1.77, abs=0.01)
+    def test_provenance_lists_the_speed_ratios(self):
+        listed = PARAMETER_PROVENANCE["SFDM.merger_speed_ratios"]["value"].values()
+        computed = [round(speed_ratio(m), 2) for m in CANONICAL_MERGERS]
+        assert sorted(listed) == sorted(computed)
 
-    def test_pandora_highest_mach(self):
-        """Lean: ``pandora_highest_mach``. W1b: Pandora M=2.23."""
-        c_s = C_S_KMS_FIDUCIAL[HaloMassClass.SUBCLUSTER]
-        machs = {m.name: mach_number(m.v_infall_kms, c_s) for m in CANONICAL_MERGERS}
-        assert machs[MERGER_PANDORA.name] == max(machs.values())
-        assert machs[MERGER_PANDORA.name] == pytest.approx(2.23, abs=0.01)
-
-    def test_macs_j0025_lowest_mach(self):
-        """Lean: ``macs_j0025_lowest_mach``. W1b: MACS J0025 M=1.31."""
-        c_s = C_S_KMS_FIDUCIAL[HaloMassClass.SUBCLUSTER]
-        machs = {m.name: mach_number(m.v_infall_kms, c_s) for m in CANONICAL_MERGERS}
-        assert machs[MERGER_MACS_J0025.name] == min(machs.values())
-        assert machs[MERGER_MACS_J0025.name] == pytest.approx(1.31, abs=0.01)
-
-    def test_five_canonical_targets(self):
-        assert len(CANONICAL_MERGERS) == 5
-
-    def test_canonical_names_unique(self):
-        names = [m.name for m in CANONICAL_MERGERS]
-        assert len(set(names)) == len(names)
+    @pytest.mark.parametrize("merger", CANONICAL_MERGERS)
+    def test_regime_depends_on_the_halo(self, merger):
+        """Lean: ``merger_regime_depends_on_halo``."""
+        assert speed_ratio(merger, HaloMassClass.MAIN_CLUSTER) < 1.0 < speed_ratio(merger)
 
 
 # -------------------------------------------------------------------------
-# 6. Single-cluster and stacked S/N
+# 6. Geometry
 # -------------------------------------------------------------------------
 
 
-class TestSingleClusterSNR:
-    def test_snr_formula_bullet_roman_matches_w1b(self):
-        """W1b Table 6: Bullet/Roman S/N ≈ 1.03."""
-        r = forecast_single_merger(MERGER_BULLET)
-        assert r.snr_roman == pytest.approx(1.03, abs=0.05)
+class TestGeometry:
+    def test_distance_in_a_matter_free_limit(self):
+        """At low redshift the distance is c z / H0."""
+        d_l, _, _ = lens_distances_mpc(1e-4)
+        assert d_l == pytest.approx(299792.458 / 67.4 * 1e-4, rel=1e-3)
 
-    def test_snr_formula_bullet_euclid_matches_w1b(self):
-        """W1b Table 6: Bullet/Euclid S/N ≈ 0.83."""
-        r = forecast_single_merger(MERGER_BULLET)
-        assert r.snr_euclid == pytest.approx(0.83, abs=0.05)
+    @pytest.mark.parametrize("merger", CANONICAL_MERGERS)
+    def test_flat_distances_add(self, merger):
+        """In a flat universe (1+z_s) D_LS = (1+z_s) D_S - (1+z_l) D_L."""
+        d_l, d_s, d_ls = lens_distances_mpc(merger.redshift)
+        assert 2.0 * d_ls == pytest.approx(2.0 * d_s - (1 + merger.redshift) * d_l)
 
-    def test_snr_nonneg(self):
-        for merger in CANONICAL_MERGERS:
-            r = forecast_single_merger(merger)
-            assert r.snr_euclid >= 0
-            assert r.snr_roman >= 0
-
-    def test_snr_zero_shape_noise_raises(self):
+    def test_source_in_front_raises(self):
         with pytest.raises(ValueError):
-            single_cluster_snr(0.024, 30.0, 0.0, 2.7)
+            lens_distances_mpc(1.2)
+
+    def test_distant_lens_is_inefficient(self):
+        """El Gordo lies close to the sources, so its critical density is high."""
+        bullet = sigma_critical_g_cm2(*lens_distances_mpc(MERGER_BULLET.redshift))
+        gordo = sigma_critical_g_cm2(*lens_distances_mpc(MERGER_EL_GORDO.redshift))
+        assert gordo > 3.0 * bullet
 
 
-class TestStackedSNR:
-    def test_stacked_scaling(self):
-        """Lean: ``snr_stacked_sq``: SNR_stacked² = SNR_single² · N."""
-        single = 0.83
-        for N in [1, 10, 30, 100]:
-            stacked = stacked_snr(single, N)
-            assert stacked**2 == pytest.approx(single**2 * N, rel=1e-10)
+# -------------------------------------------------------------------------
+# 7. Signal-to-noise
+# -------------------------------------------------------------------------
 
-    def test_stacked_at_N1_equals_single(self):
-        """Lean: ``snr_stacked_single``."""
-        for single in [0.5, 1.0, 2.0]:
-            assert stacked_snr(single, 1) == pytest.approx(single)
 
-    def test_stacked_monotone(self):
-        """Lean: ``snr_stacked_monotone``."""
-        single = 1.0
-        vals = [stacked_snr(single, N) for N in [1, 10, 30, 100]]
-        for i in range(len(vals) - 1):
-            assert vals[i] <= vals[i + 1]
+class TestSignalToNoise:
+    def test_zero_condensate_gives_no_signal(self):
+        """Lean: ``condensate_frac_main_cluster = 0``."""
+        assert CONDENSATE_FRACTION[HaloMassClass.MAIN_CLUSTER] == 0.0
+        assert lensing_snr(0.0, EUCLID_WIDE, 1.0) == 0.0
 
-    def test_three_sigma_threshold_bullet_roman(self):
-        """Lean: ``bullet_roman_3sigma_at_N_18``.
-        Roman Bullet (S/N ≈ 1.03) reaches 3σ by N ≈ 9-10."""
-        r = forecast_single_merger(MERGER_BULLET)
-        N = n_clusters_for_target_snr(r.snr_roman, 3.0)
-        assert 5 <= N <= 15  # tolerance band around W1b ~10
+    def test_cube_scales_with_the_square_of_its_side(self):
+        """Lean: ``lensing_snr_scales``."""
+        small = forecast_merger(MERGER_BULLET, cube(100.0))
+        large = forecast_merger(MERGER_BULLET, cube(300.0))
+        for s in SURVEYS:
+            assert large.snr[s.name] == pytest.approx(9.0 * small.snr[s.name])
 
-    def test_five_sigma_threshold_bullet_roman(self):
-        """Lean: ``bullet_roman_5sigma_at_N_50``. N ≈ 24-30."""
-        r = forecast_single_merger(MERGER_BULLET)
-        N = n_clusters_for_target_snr(r.snr_roman, 5.0)
-        assert 20 <= N <= 40
+    def test_hubble_constant_cancels(self):
+        """Depth over critical density and angular size scale oppositely."""
+        a = forecast_merger(MERGER_BULLET, cube(100.0), h0=60.0)
+        b = forecast_merger(MERGER_BULLET, cube(100.0), h0=75.0)
+        assert a.kappa != pytest.approx(b.kappa)
+        assert a.snr[EUCLID_WIDE.name] == pytest.approx(b.snr[EUCLID_WIDE.name])
 
-    def test_negative_target_raises(self):
+    def test_unequal_clusters_add_in_quadrature(self):
+        assert combined_snr((3.0, 4.0)) == pytest.approx(5.0)
+
+    @pytest.mark.parametrize("snr", [0.1, 0.5, 1.0, 2.0])
+    def test_clusters_needed_is_the_smallest_number(self, snr):
+        """Lean: ``three_sigma_iff``."""
+        n = clusters_needed((snr,))
+        assert snr**2 * n >= 9.0 - 1e-9
+        assert snr**2 * (n - 1) < 9.0
+
+    def test_zero_signal_raises(self):
         with pytest.raises(ValueError):
-            n_clusters_for_target_snr(1.0, -1.0)
+            clusters_needed((0.0, 0.0))
 
-    def test_zero_single_snr_raises(self):
-        with pytest.raises(ValueError):
-            n_clusters_for_target_snr(0.0, 3.0)
+    def test_result_depends_on_the_assumed_shape(self):
+        """The listed shapes change the number of clusters by a factor over 100."""
+        n = [d.n_low_compression for d in detection_requirements() if d.survey == EUCLID_WIDE.name]
+        assert len(n) == len(FEATURE_SHAPES)
+        assert max(n) > 100 * min(n)
 
+    def test_largest_compression_needs_fewer_clusters(self):
+        for d in detection_requirements():
+            assert d.n_high_compression <= d.n_low_compression
 
-# -------------------------------------------------------------------------
-# 7. Stacking forecast table
-# -------------------------------------------------------------------------
-
-
-class TestStackingForecastTable:
-    def test_table_has_all_N_and_surveys(self):
-        """5 N × 2 surveys = 10 rows."""
-        rows = stacking_forecast_table()
-        assert len(rows) == 10
-
-    def test_large_N_crosses_3sigma(self):
-        rows = stacking_forecast_table(N_values=(100,))
-        for row in rows:
-            assert row.reaches_3sigma
-
-    def test_small_N_fails_3sigma(self):
-        rows = stacking_forecast_table(N_values=(1,))
-        for row in rows:
-            assert not row.reaches_3sigma
+    def test_every_merger_is_included(self):
+        assert [r.merger for r in forecast_all(cube(100.0))] == list(CANONICAL_MERGERS)
 
 
 # -------------------------------------------------------------------------
-# 8. Σ_cr and H₀ sensitivity
-# -------------------------------------------------------------------------
-
-
-class TestSigmaCritical:
-    def test_bullet_sigma_cr_matches_w1b(self):
-        """W1b Block 5: Σ_cr ≈ 0.63 g/cm²."""
-        Sigma = sigma_critical_g_cm2(830.0, 1650.0, 1100.0)
-        assert Sigma == pytest.approx(0.63, rel=0.05)
-
-    def test_sigma_cr_positive(self):
-        for merger in CANONICAL_MERGERS:
-            assert sigma_critical_g_cm2(merger.D_L_mpc, merger.D_S_mpc, merger.D_LS_mpc) > 0
-
-
-class TestH0Sensitivity:
-    def test_two_rows(self):
-        """Planck + H0DN."""
-        table = h0_sensitivity_table()
-        assert len(table) == 2
-
-    def test_planck_baseline_ratio_is_one(self):
-        table = h0_sensitivity_table()
-        planck = table[0]
-        assert planck.H0_label == "Planck"
-        assert planck.sigma_cr_ratio_vs_planck == 1.0
-
-    def test_h0dn_shift_modest(self):
-        """W1b: ~8% shift, within ~5-15%."""
-        table = h0_sensitivity_table()
-        h0dn = table[1]
-        assert h0dn.H0_label == "H0DN"
-        assert 1.04 < h0dn.sigma_cr_ratio_vs_planck < 1.15
-
-
-# -------------------------------------------------------------------------
-# 9. Smoking-gun step function (Paper 17 Figure 1)
-# -------------------------------------------------------------------------
-
-
-class TestSmokingGunStepFunction:
-    def test_sfdm_subsonic_no_offset(self):
-        """Lean: ``sfdm_offset_step_function`` — subsonic gives zero."""
-        for M in [0.5, 0.8, 0.99]:
-            assert sfdm_dm_galaxy_offset_kpc(M) == 0.0
-
-    def test_sfdm_supersonic_offset(self):
-        """Lean: ``sfdm_offset_step_function`` — supersonic gives nonzero."""
-        for M in [1.1, 1.5, 2.0, 3.0]:
-            assert sfdm_dm_galaxy_offset_kpc(M) > 0.0
-
-    def test_sidm_smooth_rise(self):
-        """SIDM grows smoothly (no threshold)."""
-        offsets = [sidm_dm_galaxy_offset_kpc(M) for M in [1.0, 1.5, 2.0, 2.5, 3.0]]
-        for i in range(len(offsets) - 1):
-            assert offsets[i] <= offsets[i + 1]
-
-    def test_cdm_always_zero(self):
-        """CDM gives no DM-galaxy offset at any Mach."""
-        for M in [0.5, 1.0, 1.5, 2.0, 3.0]:
-            assert cdm_dm_galaxy_offset_kpc(M) == 0.0
-
-    def test_sfdm_discontinuity_at_M1(self):
-        """The hallmark SFDM signature: step at M=1."""
-        below = sfdm_dm_galaxy_offset_kpc(0.99)
-        above = sfdm_dm_galaxy_offset_kpc(1.01)
-        assert below == 0.0 and above > 0.0
-
-
-# -------------------------------------------------------------------------
-# 10. Hawking-temperature scenarios (pedagogical)
+# 8. Hawking-temperature scenarios (pedagogical)
 # -------------------------------------------------------------------------
 
 
@@ -454,14 +350,14 @@ class TestHawkingTemperatures:
         """Direct: T_H = ℏκ/(2π k_B)."""
         # For κ = 2e-11 s⁻¹ (MW Bondi), T_H ≈ 2.4e-23 K
         T_H = analog_hawking_temperature_K(2e-11)
-        assert T_H == pytest.approx(2.4e-23, rel=0.15)
+        assert T_H == pytest.approx(2.4e-23, rel=0.15, abs=0)
 
     def test_five_scenarios_listed(self):
         assert len(SFDM_HORIZON_SCENARIOS) == 5
 
 
 # -------------------------------------------------------------------------
-# 11. MOND + FDR noise-floor
+# 9. MOND + FDR noise-floor
 # -------------------------------------------------------------------------
 
 
@@ -470,7 +366,7 @@ class TestMONDAndFDR:
         """a_φ = √(a_N · a_0)."""
         a_N = 1e-12
         a_phi = mond_acceleration(a_N)
-        assert a_phi == pytest.approx(math.sqrt(a_N * A_0_MOND))
+        assert a_phi == pytest.approx(math.sqrt(a_N * A_0_MOND), rel=1e-6, abs=0)
 
     def test_fdr_noise_nonneg(self):
         for T_ratio in [0.0, 0.01, 0.1]:
@@ -487,34 +383,7 @@ class TestMONDAndFDR:
 
 
 # -------------------------------------------------------------------------
-# 12. Per-merger geometry helpers
-# -------------------------------------------------------------------------
-
-
-class TestFeatureAreaGeometry:
-    def test_bullet_feature_area_matches_calibration(self):
-        """400 kpc @ D_L=830 Mpc → ~2.7 arcmin²."""
-        A = feature_area_arcmin2_for_merger(MERGER_BULLET)
-        assert A == pytest.approx(2.74, rel=0.05)
-
-    def test_el_gordo_smaller_angular_area(self):
-        """Higher z → smaller angular area for same physical extent."""
-        A_bullet = feature_area_arcmin2_for_merger(MERGER_BULLET)
-        A_el_gordo = feature_area_arcmin2_for_merger(MERGER_EL_GORDO)
-        assert A_el_gordo < A_bullet
-
-    def test_a520_larger_angular_area(self):
-        """Lower z → larger angular area for same physical extent."""
-        A_bullet = feature_area_arcmin2_for_merger(MERGER_BULLET)
-        A_a520 = feature_area_arcmin2_for_merger(MERGER_A520)
-        assert A_a520 > A_bullet
-
-    def test_fiducial_feature_extent(self):
-        assert FEATURE_EXTENT_KPC_FIDUCIAL == 400.0
-
-
-# -------------------------------------------------------------------------
-# 13. Top-level assessments
+# 10. Assessment
 # -------------------------------------------------------------------------
 
 
@@ -532,73 +401,3 @@ class TestSFDMSKEFTAssessment:
     def test_subcluster_condensate_59pct(self):
         a = assess_sfdm_sk_eft()
         assert a.condensate_frac_subcluster == pytest.approx(0.59)
-
-
-class TestMergerForecastAssessment:
-    def test_assessment_is_dataclass(self):
-        a = assess_sfdm_merger_forecast()
-        assert isinstance(a, SFDMMergerForecastAssessment)
-
-    def test_verdict_is_conditional_go(self):
-        """W1b §Block 12: CONDITIONAL GO."""
-        assert assess_sfdm_merger_forecast().paper17_verdict == "CONDITIONAL GO"
-
-    def test_all_canonical_supersonic(self):
-        assert assess_sfdm_merger_forecast().all_canonical_supersonic
-
-    def test_n_mergers_five(self):
-        assert assess_sfdm_merger_forecast().n_canonical_mergers == 5
-
-    def test_bullet_euclid_snr_matches_w1b(self):
-        """Headline: Bullet Euclid S/N ≈ 0.83."""
-        a = assess_sfdm_merger_forecast()
-        assert a.bullet_single_snr_euclid == pytest.approx(0.83, abs=0.05)
-
-    def test_bullet_roman_snr_matches_w1b(self):
-        """Headline: Bullet Roman S/N ≈ 1.03."""
-        a = assess_sfdm_merger_forecast()
-        assert a.bullet_single_snr_roman == pytest.approx(1.03, abs=0.05)
-
-    def test_stacking_thresholds_in_range(self):
-        """W1b ~30 Euclid / ~20 Roman for 3σ; we get within factor 2."""
-        a = assess_sfdm_merger_forecast()
-        assert 10 <= a.n_clusters_for_3sigma_euclid <= 60
-        assert 5 <= a.n_clusters_for_3sigma_roman <= 40
-
-    def test_h0dn_sigma_cr_ratio_modest(self):
-        a = assess_sfdm_merger_forecast()
-        assert 1.03 < a.sigma_cr_ratio_h0dn_vs_planck < 1.15
-
-
-# -------------------------------------------------------------------------
-# 14. Python ↔ Lean explicit cross-checks
-# -------------------------------------------------------------------------
-
-
-class TestPythonLeanCrossChecks:
-    def test_bk_fiducial_mirrors_lean(self):
-        """Lean: m_DM_eV_fiducial = 6/10, Lambda_meV_fiducial = 2/10."""
-        assert M_DM_EV_FIDUCIAL == pytest.approx(6 / 10)
-        assert LAMBDA_MEV_FIDUCIAL == pytest.approx(2 / 10)
-
-    def test_condensate_frac_subcluster_mirror_lean(self):
-        """Lean: condensate_frac_subcluster = 59/100."""
-        assert CONDENSATE_FRACTION[HaloMassClass.SUBCLUSTER] == pytest.approx(59 / 100)
-
-    def test_delta_rho_sfdm_matches_subtractive_form(self):
-        """Lean: ``rh_density_jump_sfdm_subtractive`` — `3 - 6/(M²+2)`."""
-        for M in [1.0, 1.5, 2.0, 3.0]:
-            direct = rankine_hugoniot_density_jump(M, 2.0)
-            subtractive = 3.0 - 6.0 / (M**2 + 2.0)
-            assert direct == pytest.approx(subtractive, rel=1e-10)
-
-    def test_stacked_snr_squared_identity(self):
-        """Lean: ``snr_stacked_sq``."""
-        for N in [1, 5, 30, 100]:
-            single = 0.83
-            stacked = stacked_snr(single, N)
-            assert stacked**2 == pytest.approx(single**2 * N, rel=1e-10)
-
-    def test_gamma_sfdm_effective_equals_2(self):
-        """Lean: SFDM γ_eff = 2 throughout."""
-        assert GAMMA_SFDM_EFFECTIVE == 2.0

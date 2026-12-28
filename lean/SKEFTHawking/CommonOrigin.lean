@@ -2,7 +2,7 @@
 # Phase 5q.E Wave 5 — the "16 convergence" as a genuine COMMON ORIGIN (conditional)
 
 This is the capstone the goal actually asks for (roadmap E.1–E.5): **replace the bare
-enumeration** `RokhlinBridge.sixteen_convergence_full` ("the numeral 16 appears in four
+enumeration** `RokhlinBridge.sixteen_enumeration_of_rokhlin_hyp` ("the numeral 16 appears in four
 contexts") **with a map-composition** in which the four 16s are images of **one genuine ℤ₁₆**
 — the Pin⁺ bordism group `Ω₄^{Pin⁺}` (`SymTFT.Omega4PinPlusBordism`, a real `Quotient`, with
 `≃+ ZMod 16` and `[RP⁴]` of *exact* order 16, Kirby–Taylor 1990) — **under explicit maps**.
@@ -47,7 +47,7 @@ values at all," which the Pin⁺ signature does not). The geometric *constructio
 manifolds + the η-invariant, and the substrates' faithfulness, remain the Mathlib-absent landmark.
 Do not quote "no hypothesis" as "unconditional" in the geometric sense.
 
-## Why this is a real upgrade over `sixteen_convergence_full`
+## Why this is a real upgrade over `sixteen_enumeration_of_rokhlin_hyp`
 That theorem is an *unconditional conjunction with no maps between the four 16s*. This one
 exhibits the **explicit maps** and proves they **cohere into one ℤ₁₆** (pointwise Rokhlin=Kitaev,
 SM at the trivial class, `[RP⁴]` the order-16 generator) — the difference between "the number 16
@@ -58,7 +58,7 @@ recurs" and "these are images of one ℤ₁₆ invariant under explicit maps."
   - García-Etxebarria–Montero, JHEP 08 (2019) 003 [arXiv:1808.00009] — SM ℤ₁₆ Dai–Freed anomaly.
   - Wang (2024) — Smith homomorphism / string-bordism program.
   - `KitaevSixteenFold.lean` (the Kitaev reading), `SymTFT/PinPlusBordism4.lean` (the Pin⁺ ℤ₁₆),
-    `RokhlinBridge.lean::sixteen_convergence_full` (the enumeration this upgrades).
+    `RokhlinBridge.lean::sixteen_enumeration_of_rokhlin_hyp` (the enumeration this upgrades).
   - `docs/SIXTEEN_CONVERGENCE_STATUS.md`, `docs/roadmaps/Phase5qE_SixteenConvergence_Roadmap.md`.
 -/
 
@@ -157,8 +157,10 @@ theorem sm_spin10_count_trivial_in_bordism (S : SmithInflow) (N_f : ℕ) :
       = 0 := by decide
   rw [hcount, zero_mul, map_zero]
 
-/-- **Rokhlin: a smooth-spin bulk is the trivial class.** The K3 spin 4-manifold's Pin⁺ lift has
-`16 ∣ σ` (`σ = -16`), so its class in `Ω₄^{Pin⁺}` is `0` — Rokhlin's theorem at the bordism level. -/
+/-- In this model the class of `⟨-16⟩` is 0, because a class is the recorded integer mod 16. This is NOT
+the topological value: K3 represents `8 [RP⁴]`, the element of order 2, in `Ω₄^{Pin⁺} ≅ ℤ₁₆`
+(Kirby–Taylor), so the model's integer is not the bordism invariant on spin manifolds. It is not
+Rokhlin's theorem. -/
 theorem rokhlin_k3_trivial : Omega4PinPlusBordism.mk pinPlusK3Lift = 0 := by
   have h : omega4PinPlusBordismEquivZMod16 (Omega4PinPlusBordism.mk pinPlusK3Lift) = 0 :=
     pinPlusK3Lift_class_signature
@@ -173,10 +175,11 @@ maps (conditional on the disclosed Smith inflow `S`). Bundles:
 2. **Kitaev (facet 4):** the generator `ν=1` is the Pin⁺ bordism generator `[RP⁴]`.
 3. **Rokhlin (facet 3):** `signatureMod16 [RP⁴] = 1` — Rokhlin reads `[RP⁴]` as the generator,
    *agreeing* with Kitaev (and pointwise for all phases, `rokhlin_reads_kitaev`).
-4. **Rokhlin:** the smooth-spin K3 lift is the trivial class (`16 ∣ σ`).
+4. the model's K3 representative `⟨-16⟩` is the trivial class (`-16 ≡ 0 mod 16`; not the topological
+   value, which is `8 [RP⁴]`; see `rokhlin_k3_trivial`).
 5. **Genuineness:** `[RP⁴]` has *exact* order 16 — the shared ℤ₁₆ is real, not collapsed.
 
-This is the genuine common-origin map-composition that supersedes `sixteen_convergence_full`'s
+This is the genuine common-origin map-composition that supersedes `sixteen_enumeration_of_rokhlin_hyp`'s
 enumeration. **Conditional** on `S` (disclosed, inhabited; iso cited-true, generator pin
 conventional); **constrains-not-derives**. -/
 theorem sixteen_convergence_common_origin (S : SmithInflow) (N_f : ℕ) :

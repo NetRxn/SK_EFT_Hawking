@@ -52,3 +52,18 @@ _Initial bookkeeping created 2026-07-30T21:42:57Z by `scripts/bundle_source_mani
   - Energy resolution: new subsection with the limit for frequency-dependent noise (`Detection/ColoredMatchedFilter`, `Electrothermal/EnergyResolution`) and a comparison with three published optical sensors. Values come from `tables.py`. Citation added: Swordy2026.
   - Independent referee reading applied. The rotating-wave section is removed because no other result uses it; its Lean modules and formulas are unchanged. The relaxation crossover is given for both forms of the floor. Ratios to the proved and to the quoted noise factor are stated separately. The placeholder for an unproduced figure is removed.
   - Figure 4 added: the energy-resolution limit on one dimensionless curve with the three sensors.
+
+## 2026-12-28 — Deregister-lean-modules
+
+- Modules deregistered: `Control.BanachAveraging`, `Control.DriveCalibration`, `Control.RotatingWave`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The rotating-wave section was cut, because no other result of the paper uses it. The Lean modules stay in the library.
+
+## 2026-12-28: Apex list and citations brought in line with the draft
+
+- Apex claims reworded to match the theorem statements. `rwa_propagator_difference_bound_physical`,
+  `darkBaseline_zeroFalseAlarm_load_bearing` and `absLoopGain_criterion_unsound` are replaced by
+  `poisson_miss_ge`, `inductive_stable_iff`, `magnitudeOnly_criterion_unsound` and
+  `energy_resolution_floor`.
+- Six citations registered with their filed sources.

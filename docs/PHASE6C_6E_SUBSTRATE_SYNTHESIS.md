@@ -223,11 +223,13 @@ model's identification.*
 
 ## 5. Discretization and modelling constraints worth not rediscovering
 
-- **`3 ∣ N` grids are inadmissible** (6ED). Such grids sample `K`/`K'` where the
-  `d`-vector is purely longitudinal, the south-pole vertex gives
-  `‖d‖ + d₃ = 0`, and `lbVec` degenerates. Kills `N = 3, 6, 12, 24, …`. Two
-  recorded corrections: the earlier "branch-cut" explanation was a *symptom*,
-  not the cause, and a companion table wrongly offered `6×6` as clean.
+- **`3 ∣ N` grids are closed to the `lbVec` frame, not to the lattice invariant** (6ED). Such grids
+  sample `K`/`K'`, where the `d`-vector is purely longitudinal; at the south pole `‖d‖ + d₃ = 0` and
+  `lbVec` degenerates. A frame built from the projector exists on the `6 × 6` and `18 × 18` meshes
+  (`exists_haldaneFrame_one`, `exists_haldaneFrame_five`).
+- **Admissible link data do not certify a grid.** At `m = 5` every plaquette phase on the `4 × 4`
+  grid is inside `(−π, π)` and the lattice value still differs from the continuum one
+  (`haldane_four_grid_ne_continuum_five`).
 - **A spectral gap does NOT imply nonvanishing nearest-neighbour overlaps.**
   `AdmissibleBandFrame.overlap_ne` is an explicit structure field for exactly
   this reason.

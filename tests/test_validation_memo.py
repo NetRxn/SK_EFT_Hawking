@@ -464,6 +464,16 @@ class TestCheckKeysSpanTheirInputs:
         assert kf is not None, f"{name} is memoized but exposes no __memo_full_key__"
         return kf
 
+    @pytest.mark.parametrize("source", ["NavierStokes.lean", "NavierStokes"])
+    def test_an_imported_library_edit_moves_the_allowlist_key(self, source):
+        """An axiom added to NavierStokes reaches the closures this check judges."""
+        victim = SK_ROOT / "lean" / source
+        if victim.is_dir():
+            victim = sorted(victim.rglob("*.lean"))[0]
+        before, after = _seeded(victim, b"\n-- key-span probe\n",
+                                self._key_fn("axiom_closure_allowlist"))
+        assert before != after
+
     @pytest.mark.parametrize("check", ["axiom_closure_allowlist",
                                        "lean_docstring_refs_resolve"])
     def test_a_real_lean_edit_moves_THIS_CHECKS_key(self, check):

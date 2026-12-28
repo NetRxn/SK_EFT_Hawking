@@ -194,6 +194,11 @@ def check_parameter_provenance() -> CheckResult:
         if actual is None:
             unresolvable.append(prov_key)
             continue
+        if isinstance(actual, (tuple, list)):   # a table of numbers is compared exactly
+            compared += 1
+            if actual != entry['value']:
+                mismatches.append(f"{prov_key}: registry and code tables differ")
+            continue
         try:
             a = float(actual)
             r = float(entry['value'])
