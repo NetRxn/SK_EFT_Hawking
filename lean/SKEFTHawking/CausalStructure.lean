@@ -426,6 +426,16 @@ theorem realLineSpacetime_causalDiamond_eq (p q : ℝ) :
   show ((p : ℝ) ≤ r ∧ r ≤ q) ↔ r ∈ Set.Icc p q
   rw [Set.mem_Icc]
 
+/-- **The real-line spacetime is globally hyperbolic.** Small balls are causally convex, and the
+causal diamonds are closed bounded intervals. -/
+theorem realLineSpacetime_isGloballyHyperbolic : realLineSpacetime.IsGloballyHyperbolic := by
+  refine ⟨⟨realLineSpacetime_isCausal, fun p U hU => ?_⟩, fun p q => ?_⟩
+  · obtain ⟨e, he, hb⟩ := Metric.mem_nhds_iff.mp hU
+    refine ⟨Metric.ball p e, Metric.ball_mem_nhds p he, hb, fun q hq r hr m h1 h2 => ?_⟩
+    rw [Real.ball_eq_Ioo] at *
+    exact ⟨lt_of_lt_of_le hq.1 h1, lt_of_le_of_lt h2 hr.2⟩
+  · rw [realLineSpacetime_causalDiamond_eq]; exact isCompact_Icc
+
 /-- **Singleton at any time is a Cauchy surface in the real-line
     spacetime.** Substantive: every event `p ∈ ℝ` is connected to the
     unique `t₀` element by either `t₀ ≤ p` (causal future of `t₀`) or
@@ -446,7 +456,7 @@ theorem realLineSpacetime_singleton_isCauchySurface (t₀ : ℝ) :
 
 /-! ## §7 — Module summary marker
 
-Phase 6g Wave 1. Substantive theorems shipped (8):
+Phase 6g Wave 1. Substantive theorems shipped:
 
 §2 — Set-form projections (definitions only — no theorems counted; the
 five projection helpers `causalFuture / causalPast / chronologicalFuture
