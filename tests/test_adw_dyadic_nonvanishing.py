@@ -54,6 +54,27 @@ def _is_pair(a):
     return all(links[x] == 4 and in_h[x] == 2 for x in empty)
 
 
+def _cycle_counts(a):
+    """(cycles of H, cycles of its complement), by union-find."""
+    L, out = a.shape[0], []
+    for part in (1, 0):
+        parent = {x: x for x in itertools.product(range(L), repeat=4)}
+
+        def root(x, parent=parent):
+            while parent[x] != x:
+                x = parent[x]
+            return x
+
+        for x in list(parent):
+            for k in range(4):
+                if a[x] and int(a[x]) >> (4 + k) & 1 == part:
+                    y = list(x)
+                    y[k] = (y[k] + (-1 if a[x] >> k & 1 else 1)) % L
+                    parent[root(x)] = root(tuple(y))
+        out.append(sum(root(x) == x for x in parent))
+    return tuple(out)
+
+
 def _stabiliser_order(a):
     """Order of the stabiliser in the full group, by testing every element that can fix a pair."""
     L = a.shape[0]
@@ -162,10 +183,18 @@ def test_period_does_not_depend_on_the_box():
 
 
 def test_exchange_makes_cycle_counts_equal(pairs_l4):
-    """On orbits of size 64 the exchange is in the stabiliser, so m is even."""
+    """On orbits of size 64 the exchange is in the stabiliser, so H and its complement match."""
     for labels in dy.normalised_pairs(4, 0):
         assert labels in pairs_l4
-        assert dy.cycles(labels, 4) % 2 == 0
+        in_h, outside = _cycle_counts(_array(labels, 4))
+        assert in_h == outside
+
+
+def test_cycles_count_both_factors(pairs_l4):
+    counts = {labels: _cycle_counts(_array(labels, 4)) for labels in pairs_l4}
+    assert all(dy.cycles(labels, 4) == sum(c) for labels, c in counts.items())
+    # Some pairs separate the two factors, so counting one of them twice would be seen.
+    assert any(c[0] != c[1] for c in counts.values())
 
 
 def test_cycles_reject_a_broken_pair(pairs_l4):
@@ -179,6 +208,11 @@ def test_domain():
     for L in (2, 6, 12):
         with pytest.raises(ValueError):
             dy.evaluate(L, 0)
+    for J in (-1, 4):
+        with pytest.raises(ValueError):
+            dy.normalised_pairs(4, J)
+        with pytest.raises(ValueError):
+            dy.period_search(J)
 
 
 @pytest.mark.slow

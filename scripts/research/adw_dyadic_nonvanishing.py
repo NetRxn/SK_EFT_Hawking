@@ -364,12 +364,19 @@ def _roots(geo, max_index, h_axes):
 H_CLASSES = ((3, 2), (5, 4))
 
 
+def _check_level(J):
+    # An index above 2^3 allows more orbits than the orbit field of a label can hold.
+    if not 0 <= J <= 3:
+        raise ValueError("J must be between 0 and 3")
+
+
 def normalised_pairs(L, J):
     """All pairs of index at most 2^J on (Z/L)^4 with site 0 doubled and using its forward links.
 
     Returns {label array as bytes: multiplicity}; a label is 0 for an empty site and
     links + 16 * (H axes) for a doubled one. The multiplicity 2 or 4 counts the choices of
     H axes at site 0 that the axis permutations and the exchange make equivalent."""
+    _check_level(J)
     geo = Geometry(L, True)
     data = (geo.coordinates, geo.neighbours, geo.side, geo.offset, geo.torus)
     out = {}
@@ -509,6 +516,7 @@ def period_search(J, period=16, radius=3):
 
     Returns (nodes, stopped, open): `open` counts nodes with a full box that did not stop. If
     it is 0, every such pair is periodic under period * Z^4."""
+    _check_level(J)
     geo = Geometry(2 * radius + 1, False)
     data = (geo.coordinates, geo.neighbours, geo.side, geo.offset, geo.torus)
     nodes = stopped = unresolved = 0
