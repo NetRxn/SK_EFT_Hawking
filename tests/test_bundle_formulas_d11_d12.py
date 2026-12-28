@@ -5,9 +5,8 @@ test coverage. `validate.py --check formula_grounding` reported green because it
 resolves Lean *names*, not *values* — so nothing checked that the Python mirrors
 what the kernel proved.
 
-Two numbers made the cost concrete. `papers/D12/paper_draft.tex` asserts a
-crossover at ``N_a = 51.40`` and that the Mills ratio exceeds 1 for
-``z <~ 0.37``. Neither appears in the Lean, and neither appeared in any test —
+Two numbers made the cost concrete. The D12 material quotes a crossover in
+``N_a`` and the Mills ratio exceeding 1 for ``z <~ 0.37``. Neither appears in the Lean, and neither appeared in any test —
 they were computed once, written into prose, and never guarded. Both are pinned
 below.
 
@@ -290,19 +289,20 @@ class TestFolkloreRefutation:
             assert fails_open == (gap > math.log(4.0))
 
     def test_paper_asserted_crossover_value(self):
-        """`papers/D12/paper_draft.tex` asserts the crossover at N_a = 51.40.
+        """`papers/D12/paper_draft.tex` prints the crossover N_a = 50.70 at N_b = 50.
 
-        This number is in NEITHER the Lean NOR (before this test) any test —
-        Stage-13 BLOCKER 2.1. It is the N_a at which the gap exponent reaches
-        log 4, i.e. where the folklore form crosses from conservative to
-        fail-open. Pinned here so the prose cannot drift from the arithmetic.
+        There exp(-(N_a - N_b))/2, the average error of the click counter at zero
+        background, equals the proved floor: the gap exponent is log 2.
         """
         nb = 50.0
-        crossover = ((math.log(4.0) / (2.0 * math.sqrt(nb))) + math.sqrt(nb)) ** 2
-        assert crossover == pytest.approx(51.3959, abs=1e-3)
-        assert round(crossover, 2) == 51.40      # the value printed in the paper
+        crossover = ((math.log(2.0) / (2.0 * math.sqrt(nb))) + math.sqrt(nb)) ** 2
+        assert round(crossover, 2) == 50.70      # the value printed in the paper
         assert F.folklore_gap_exponent(crossover, nb) == pytest.approx(
-            math.log(4.0), abs=1e-9)
+            math.log(2.0), abs=1e-9)
+        assert F.poisson_avg_error_floor(crossover, nb) == pytest.approx(
+            0.5 * F.folklore_miss_floor(crossover, nb), rel=1e-9)
+        assert F.poisson_avg_error_floor(60.0, nb) / (
+            0.5 * F.folklore_miss_floor(60.0, nb)) == pytest.approx(6984, abs=1)
 
 
 class TestGaussianThresholdFloors:
@@ -336,7 +336,7 @@ class TestGaussianThresholdFloors:
                 0.5 * mathlib_form, abs=1e-14)
 
     def test_paper_asserted_mills_vacuity_root(self):
-        """`papers/D12/paper_draft.tex` asserts the Mills ratio exceeds 1 for
+        """The caption of D12's tail-bound figure says the Mills ratio exceeds 1 for
         z <~ 0.37. Like the crossover, this number is in neither the Lean nor
         (before this test) any test — Stage-13 BLOCKER 2.1.
         """
@@ -818,3 +818,36 @@ class TestCalorimeterEnergyFloor:
                 for xi in (1.0, 1 + 2 * d['beta'])]
             assert w[0] < w[1] < d['fwhm_measured']
             assert w[1] == pytest.approx(d['fwhm_device_model'], abs=0.5)
+
+    def test_load_noise_matches_quadrature_and_reduces_to_the_unloaded_limit(self):
+        """resolution_variance_ge_with_load, resolution_with_load_attained."""
+        from scipy.integrate import quad
+        a, b, load, loop, tau = 1.0, 0.01, 0.002, 12.0, 0.7
+        val, _ = quad(lambda f: 4.0 / (
+            a + b * (1 + (2 * math.pi * f * tau) ** 2)
+            + load * ((1 - loop) ** 2 + (2 * math.pi * f * tau) ** 2)), 0, math.inf)
+        assert F.energy_variance_floor_with_load(a, b, load, loop, tau) == pytest.approx(1 / val, rel=1e-6)
+        assert F.energy_variance_floor_with_load(a, b, 0.0, loop, tau) == pytest.approx(
+            tau * math.sqrt(b * (a + b)), rel=1e-12)
+
+
+class TestDecayBeforeDetection:
+    """Lean: avgError_decayedLaw, max_le_decayed_error, avgError_relaxation."""
+
+    def test_identity_against_a_direct_two_step_sum(self):
+        # false alarm a, miss m of the detector; a decayed state is reported "ground" with 1 - a
+        for p in (0.0, 0.2, 0.7, 1.0):
+            for a, m in ((0.1, 0.3), (0.02, 0.0), (0.4, 0.45)):
+                direct = 0.5 * (a + p * (1 - a) + (1 - p) * m)
+                assert F.decayed_average_error(p, 0.5 * (a + m)) == pytest.approx(direct, abs=1e-15)
+
+    def test_printed_crossover_values(self):
+        q = F.gaussian_q(1.0)
+        assert round(F.decayed_average_error(2 * q, q), 3) == 0.267
+        assert round(q, 3) == 0.159
+        assert round(-math.log(1 - 2 * q), 3) == 0.382
+
+    def test_at_least_the_larger_term_when_no_worse_than_guessing(self):
+        for p in np.linspace(0, 1, 21):
+            for b in np.linspace(0, 0.5, 11):
+                assert F.decayed_average_error(p, b) >= max(p / 2, b) - 1e-15

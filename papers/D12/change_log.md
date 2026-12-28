@@ -67,3 +67,42 @@ _Initial bookkeeping created 2026-07-30T21:42:57Z by `scripts/bundle_source_mani
   `poisson_miss_ge`, `inductive_stable_iff`, `magnitudeOnly_criterion_unsound` and
   `energy_resolution_floor`.
 - Six citations registered with their filed sources.
+
+## 2026-12-28 — Major revision of the text
+
+- Target venue: Journal of Automated Reasoning. New title. Class `article` in place of `revtex4-2`.
+- Lead result: `P_e = p/2 + (1 - p) P_det` for decay before any signal is recorded, with `P_det >= Q(E / (2 sigma_E))` (`avgError_decayedLaw`, `pulse_decision_floor`, `decayed_pulse_decision_floor`). At `p/2 = Q(1)` the average error is 0.267; the larger single term is 0.159.
+- The ceilings that take the larger of two floors assume `p <= e1`. The text gives the exact condition (`decay_le_decayedMiss_iff`) and does not use them.
+- Main chain: frequency-dependent noise and the spectrum of the thermal sensor. White noise is a special case.
+- Resolution limit: closed form in device parameters, and the form with load noise, which is Irwin--Hilton Eq. (99) at unit noise factor as a variance.
+- All modelling hypotheses are listed in one section, and the unproved statements in another.
+- Corrected attribution: the noise factor `1 + 2 beta` belongs to the quadratic approximation of Irwin and Hilton, and `1` to the linear one. The resolution limit is theirs; the paper adds the formal proof.
+- Photon counting is a short section. The average error is compared with `exp(-(N_a - N_b))/2`; the crossover at `N_b = 50` is `N_a = 50.70` (51.40 for the expression without the factor), and the ratio at (50, 60) is 6984 (3491.96).
+- New table: decision energies, load contribution and linear range of the three published sensors. The photon energy is 0.42 to 0.60 of the linear range.
+- Removed from the text: noise-equivalent-power algebra, shot noise, the quantum consistency statements, the numerical ceilings at a given matched budget, and the figure on noise bandwidth and tail bounds.
+- Figures: new `d12_fig5_decay_and_noise`; panel (B) of `d12_fig1_poisson_floor_vs_folklore` uses the factor one half.
+- Independent reading applied: the floors now also start from the circuit and heat-balance equations (`InputReferred.energy_resolution_floor`, `InputReferred.readout_error_floor`, `exists_inputReferred`); the error budget of Walter et al. at 56 ns is stated; the optical example is tied to qubits that emit optical photons, with the number for a 5 GHz qubit; thermal readout of superconducting qubits is cited; the conditions of two stability statements are complete; size, reusable parts and obstacles of the formalization are described.
+- Citations: published title of Walter2017; Lean4 and Mathlib added.
+- Added: the combined floor with load noise (`decayed_pulse_decision_floor_with_load`, `ETFModel.readout_error_floor`) and its attainment for an instantaneous deposit (`decayed_deposit_floor_attained_with_load`).
+
+## 2026-12-28 — Revision (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Revision
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Major revision of the text on 2026-12-28; registers the modules whose theorems the revised text cites. The content change is recorded in the change log entry of the same date.
+
+## 2026-12-28 — Deregister-lean-modules
+
+- Modules deregistered: `Detection.ShotNoise`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The revised text no longer uses shot-noise statements.
+
+## 2026-12-28 — Deregister-lean-modules
+
+- Modules deregistered: `Detection.NEPAlgebra`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The revised text no longer uses the noise-equivalent-power algebra.

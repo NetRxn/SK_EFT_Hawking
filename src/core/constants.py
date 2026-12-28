@@ -1603,7 +1603,8 @@ BIBITEM_TITLE_DRIFT_CEILING = 6
 #: pushes the count over this ceiling, turning the check red. **Lower this as entries are
 #: established; back-filling `citation_class` onto the residue to lower it reproduces the very
 #: defect it records.**
-CITATION_UNDECLARED_CLASS_CEILING = 74
+#: 2026-12-28: 74 -> 72, the live count on main.
+CITATION_UNDECLARED_CLASS_CEILING = 71
 
 # ═══════════════════════════════════════════════════════════════════════
 # Axiom metadata — historical record (all axioms now removed)
@@ -2824,6 +2825,17 @@ EXISTENTIAL_WITNESS_REGISTRY: dict[str, dict[str, str]] = {
                   'weighted power and unit unbiased signal, and attains variance r. '
                   'Causal-filter convergence with readout delay is not proved.',
     },
+    'resolution_with_load_attained': {
+        'status': 'anchored',
+        'witness': 'the filter of resolution_variance_attained for the sensor spectrum '
+                   'with A = 0, B = P and time constant τ r, where P = A + B + L c² and '
+                   'r = √((B + L)/P). The unit-signal and exact-variance conditions rule '
+                   'out the zero filter.',
+        'claims': 'the energy-resolution variance bound with load noise is attained',
+        'proves': 'the explicit non-causal filter is measurable, has integrable weighted '
+                  'power and unit signal, and has variance τ √((B + L)(A + B + L c²)). '
+                  'Convergence of causal filters is not proved.',
+    },
     'gap_nontrivial_exists': {
         'status': 'anchored',
         'witness': 'a fixed point Δ of `gapOperator G N_f Λ`, whose existence is the '
@@ -3116,7 +3128,9 @@ NUMERICAL_LITERAL_CEILING = 97  # inline unit-bearing values outside \input{tabl
 #: The shared census input contributed the same non-rendered definitions to 16 bundles.
 #: 2026-12-27: 7 -> 6. The rewrite of the diamond-distance text in D9 removed one.
 #: 2026-12-27: 6 -> 4, the live count after the drafts merged that day.
-SENTENCE_OVER_100_CEILING = 4
+#: 2026-12-28: 4 -> 3. Code listings are no longer counted as prose. The one removed
+#: was a Lean statement in I3.
+SENTENCE_OVER_100_CEILING = 3
 
 #: Advisory companion: sentences over 60 words. Reported, not gated — 60 words is
 #: long but defensible in a methods paragraph, and gating it would fire on correct
@@ -7252,16 +7266,19 @@ WALTER2017_READOUT = {'T1': 7.6e-6, 't_integration': 88e-9, 'fidelity': 0.992}
 
 # Optical transition-edge sensors of Swordy et al., arXiv:2611.17350v1, Table I
 # (bias points of footnote d; bath 50 mK). alpha, beta and the loop gain are at
-# constant current. Widths are FWHM in meV at a photon energy of 0.8 eV.
+# constant current. Widths are FWHM in meV at a photon energy of 0.8 eV. R_normal is the
+# normal-state resistance, bias_fraction the bias resistance as a fraction of it.
 OPTICAL_TES_BATH_TEMPERATURE = 0.050  # K
+OPTICAL_TES_SHUNT_RESISTANCE = 4.5e-3  # ohm
+OPTICAL_TES_PHOTON_ENERGY = 0.8  # eV
 OPTICAL_TES_DEVICES = {
     'TES_MC': {'T': 0.114, 'n': 4.16, 'C': 0.183e-15, 'alpha': 237.0, 'beta': 1.43,
            'loop_gain': 54.2, 'fwhm_device_model': 19.0, 'fwhm_from_noise': 21.0,
-           'fwhm_measured': 34.0},
+           'fwhm_measured': 34.0, 'R_normal': 5.37, 'bias_fraction': 0.13},
     'TES_M': {'T': 0.109, 'n': 4.04, 'C': 0.204e-15, 'alpha': 200.0, 'beta': 1.73,
           'loop_gain': 47.3, 'fwhm_device_model': 21.0, 'fwhm_from_noise': 28.0,
-          'fwhm_measured': 40.0},
+          'fwhm_measured': 40.0, 'R_normal': 5.46, 'bias_fraction': 0.11},
     'TES_S': {'T': 0.105, 'n': 4.8, 'C': 0.219e-15, 'alpha': 205.0, 'beta': 1.18,
           'loop_gain': 41.4, 'fwhm_device_model': 20.0, 'fwhm_from_noise': 30.0,
-          'fwhm_measured': 54.0},
+          'fwhm_measured': 54.0, 'R_normal': 5.75, 'bias_fraction': 0.20},
 }

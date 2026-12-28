@@ -50,6 +50,56 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-deregister-2026-12-28T09:05:21Z",
       "notes": "The rotating-wave section was cut, because no other result of the paper uses it. The Lean modules stay in the library."
+    },
+    {
+      "date": "2026-12-28T14:27:34Z",
+      "source_paper": "(none — bookkeeping)",
+      "lift_action": "Revision",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [
+        "Detection.TwoStepReadout",
+        "Detection.ColoredMatchedFilter",
+        "Detection.NoiseCovariance",
+        "Detection.PoissonFalseAlarm",
+        "Electrothermal.EnergyResolution",
+        "Electrothermal.LoadResolution",
+        "Electrothermal.GeneralLinkFloors",
+        "Electrothermal.InductiveStability"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-28T14:27:34Z",
+      "notes": "Major revision of the text on 2026-12-28; registers the modules whose theorems the revised text cites. The content change is recorded in the change log entry of the same date."
+    },
+    {
+      "date": "2026-12-28T14:27:34Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "Detection.ShotNoise"
+      ],
+      "deregistration_rationale": "The revised text no longer uses shot-noise statements.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-28T14:27:34Z",
+      "notes": "The revised text no longer uses shot-noise statements."
+    },
+    {
+      "date": "2026-12-28T17:13:30Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "Detection.NEPAlgebra"
+      ],
+      "deregistration_rationale": "The revised text no longer uses the noise-equivalent-power algebra.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-28T17:13:30Z",
+      "notes": "The revised text no longer uses the noise-equivalent-power algebra."
     }
   ]
 }

@@ -1843,8 +1843,8 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "D12: photon counting. (A) miss probability against false-alarm "
             "probability at (5,10), with the optimal rule, both proved floors and "
             "the unit-threshold counter on the floor (1-alpha) exp(-(N_a-N_b)). "
-            "(B) average error at N_b = 50: past the crossover N_a = 51.3959 the "
-            "exponential lies below the proved average-error floor."
+            "(B) average error at N_b = 50: past the crossover N_a = 50.6955 "
+            "exp(-(N_a-N_b))/2 lies below the proved average-error floor."
         ),
         needs_experiments=False,
         expected_traces=8,
@@ -1885,6 +1885,20 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         expected_traces=7,
         expected_axes={"xaxis": "loop gain", "yaxis2": "NEP / NEP without feedback"},
         physics_checks=["johnson_factor_two_at_loopgain_three", "stability_blind_pair"],
+        color_keys=["steel_blue", "amber", "carmine"],
+    ),
+    FigureSpec(
+        name="d12_fig5_decay_and_noise",
+        function="fig_d12_decay_and_noise",
+        caption=(
+            "D12: average error p/2 + (1-p) Q(z) against t/T1 for z = 1, 2, 3 with "
+            "p = 1 - exp(-t/T1) (solid), above the larger of p/2 and Q(z) alone "
+            "(dashed). At z = 1 and p/2 = Q(1) the values are 0.267 and 0.159."
+        ),
+        needs_experiments=False,
+        expected_traces=7,
+        expected_axes={"xaxis": "delay before detection", "yaxis": "average error"},
+        physics_checks=["composite_above_larger_single_term", "composite_below_one_half"],
         color_keys=["steel_blue", "amber", "carmine"],
     ),
     FigureSpec(

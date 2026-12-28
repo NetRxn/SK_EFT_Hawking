@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T11:22:15.809655",
+  "generated": "2026-12-28T11:35:31.633207",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
     "total_declarations": 59502,
@@ -2667,10 +2667,10 @@
   "python": {
     "python_modules": 143,
     "test_files": 240,
-    "pytest_cases": 8675,
+    "pytest_cases": 8679,
     "notebooks": 91,
     "papers": 42,
-    "figures": 169
+    "figures": 170
   },
   "aristotle": {
     "aristotle_proved": 312,

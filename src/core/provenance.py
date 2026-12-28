@@ -3871,8 +3871,8 @@ PARAMETER_PROVENANCE = {
 
 PAPER_DEPENDENCIES = {
     'D12': {
-        'title': 'D12: Detector Readout Metrology — kernel-verified detection floors',
-        'topic': 'Poisson/ETF/filter floors and the ceilings they impose',
+        'title': 'D12: Error floors of calorimetric qubit readout, formalized in Lean 4',
+        'topic': 'Decay before detection combined with the energy-resolution limit of a thermal sensor',
         # Extended 2026-07-31 from a hand-curated 4 to D12's full domain surface (D12
         # Stage-13 round-11 finding 2.2). Gate 4 evaluates exactly this list, so a curated
         # subset made the gate a statement about the curation, not about the bundle: it
@@ -3890,6 +3890,7 @@ PAPER_DEPENDENCIES = {
             'gaussian_tail_mills_upper',
             'johnson_current_psd', 'johnson_nep_correction_factor',
             'calorimeter_energy_variance_floor', 'link_factor_long_mean_free_path',
+            'energy_variance_floor_with_load', 'decayed_average_error',
             'matched_budget', 'nep_quadrature',
             'phonon_psd', 'phonon_psd_gamma', 'phonon_psd_gradient_factor',
             'poisson_avg_error_floor', 'poisson_bhattacharyya_coefficient',
@@ -3914,8 +3915,14 @@ PAPER_DEPENDENCIES = {
             # "all 4" -> "the full 23-formula domain surface" -> "all 27" -> 28.
             'snr_chain_window_ceiling',
         ],
-        'lean_modules': ['Electrothermal.BolometricFloors', 'Detection.FilterFloors',
-                         'Control.CompositeReadoutCeilings'],
+        'lean_modules': ['Detection.TwoStepReadout', 'Detection.ColoredMatchedFilter',
+                         'Detection.NoiseCovariance', 'Detection.MatchedFilter',
+                         'Detection.FilterFloors', 'Detection.GaussianThreshold',
+                         'Detection.PoissonDiscrimination', 'Detection.PoissonFalseAlarm',
+                         'Electrothermal.ETFModel', 'Electrothermal.EnergyResolution',
+                         'Electrothermal.LoadResolution', 'Electrothermal.BolometricFloors',
+                         'Electrothermal.GeneralLinkFloors',
+                         'Electrothermal.InductiveStability'],
         'platforms': [],
         # Explicit — D12 depends on no BEC platform, so the platform mechanism reaches
         # nothing here. Registered 2026-07-31 (round-8 finding 2.4).
@@ -3924,8 +3931,9 @@ PAPER_DEPENDENCIES = {
                        'WALTER2017_READOUT.T1', 'WALTER2017_READOUT.t_integration',
                        'WALTER2017_READOUT.fidelity'],
         'key_claims': [
-            "Mather's \"as much as 30 %\" is quoted with no stated convention; the PSD and "
-            "amplitude readings differ by 21.5 points at gamma(2,4).",
+            'P_e = p/2 + (1 - p) P_det for a decay probability p before any signal is recorded',
+            'P_det >= Q(E / (2 sigma_E)), with sigma_E the energy-resolution limit of the sensor',
+            'sigma_E^2 = 4 k_B T^2 C sqrt(x (gamma + x)), x = 1/(alpha L), without load noise',
         ],
     },
     'paper1_first_order': {

@@ -170,7 +170,8 @@ def check_bundle_figure_integrity() -> CheckResult:
         "D12": [("d12_fig1_poisson_floor_vs_folklore", "fig_d12_poisson_floor_vs_folklore"),
                 ("d12_fig2_enbw_matched_filter", "fig_d12_enbw_matched_filter"),
                 ("d12_fig3_etf_stability", "fig_d12_etf_stability"),
-                ("d12_fig4_energy_resolution", "fig_d12_energy_resolution")],
+                ("d12_fig4_energy_resolution", "fig_d12_energy_resolution"),
+                ("d12_fig5_decay_and_noise", "fig_d12_decay_and_noise")],
     }
 
     from PIL import Image
@@ -862,6 +863,10 @@ def _unscannable_closure_members(tex: Path) -> list[str]:
 _ROW_ENV_RE = re.compile(
     r"\\begin\{(tabular\*?|tabularx|array|longtable|matrix|align\*?|split)\}"
     r".*?\\end\{\1\}", re.DOTALL)
+
+
+_CODE_ENV_RE = re.compile(
+    r"\\begin\{(lstlisting|verbatim)\}.*?\\end\{\1\}", re.DOTALL)
 
 
 def _rows_as_sentences(body: str) -> str:
@@ -1652,6 +1657,7 @@ def check_bundle_sentence_length() -> CheckResult:
 
     Sentence splitting runs on comment-stripped body prose with macros blanked,
     so a `\\section{...}` or a citation does not inflate a word count.
+    `lstlisting` and `verbatim` blocks are left out, because code has no sentences.
     """
     from src.core.constants import (SENTENCE_OVER_100_CEILING,
                                     SENTENCE_OVER_60_ADVISORY)
@@ -1682,6 +1688,9 @@ def check_bundle_sentence_length() -> CheckResult:
                 r"\{(?:[+-]?\d+(?:\.\d+)*|[0-9a-f]{8})\}[ \t]*$",
                 "", body,
             )
+            # Source code is not prose. A space, not a full stop: the text on both
+            # sides stays one unit unless it ends a sentence itself.
+            body = _CODE_ENV_RE.sub(" ", body)
             body = _rows_as_sentences(body)
             body = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^{}]*\})?", " ", body)
             for sent in re.split(r"(?<=[.!?])\s+", body):

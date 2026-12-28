@@ -2067,6 +2067,15 @@ class TestSentenceLengthRatchet:
         assert not seeded.passed
         assert over_limit.message.startswith("1 sentence(s) over 100 words")
 
+        for env in ("lstlisting", "verbatim"):
+            code = f"\\begin{{{env}}}\n" + " ".join(["word"] * 101) + f"\n\\end{{{env}}}\n"
+            included.write_text(definitions + "The statement is:\n" + code)
+            assert self._run().passed, f"{env} is code, not prose"
+            # Long prose beside a listing still counts, and so does prose that runs across it.
+            included.write_text(definitions + " ".join(["word"] * 51) + "\n" + code
+                                + " ".join(["word"] * 50) + ".\n")
+            assert not self._run().passed
+
     def test_ceiling_matches_the_live_measurement(self):
         """A ratchet frozen above the live value is slack that hides a
         regression; frozen below it is a permanently red gate."""

@@ -53,7 +53,7 @@ from bundle_registry import (  # noqa: E402
 # registry's canonical title — and `complete_map` guarantees the result covers
 # the WHOLE roster, so a new bundle can never render blank here.
 _SHORT_TITLE_OVERRIDES = {
-    "D12": "Kernel-Verified Detector & Readout Metrology",
+    "D12": "Error Floors of Calorimetric Qubit Readout",
     "I3": "Verified Stochastic Calculus for Mathlib4",
 }
 _BUNDLE_TITLES = complete_map(

@@ -151,9 +151,8 @@ BUNDLES: tuple[Bundle, ...] = (
     ),
     Bundle(
         "D12", 1,
-        "Kernel-Verified Detector & Readout Metrology — From Photon "
-        "Statistics to Composite Fidelity Ceilings",
-        "PRX Quantum | Quantum | Phys. Rev. Applied", "6EA-EE",
+        "Error Floors of Calorimetric Qubit Readout, Formalized in Lean 4",
+        "Journal of Automated Reasoning", "6EA-EE",
     ),
     Bundle(
         "L1", 2,
