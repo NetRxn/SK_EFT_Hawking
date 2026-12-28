@@ -270,7 +270,7 @@ relation. The entropy `κA` is chosen here. -/
 theorem linear_horizonBC (D : SelfDualModularData) (H : HorizonMTCBC) (hd : 1 < H.d_max) (A₀ : ℝ) :
     H_HorizonBoundaryCondition H (HorizonModularData.ofModular D)
       (fun H A => H.areaLawKappa * A) A₀ where
-  positivity := fun _ hA => mul_nonneg H.areaLawKappa_nonneg hA
+  positivity := fun _ hA => mul_nonneg H.areaLawKappa_nonneg hA.le
   areaLeading := Real.log_pos hd
   areaLaw := ⟨_, Real.log_pos hd, tendsto_linear_entropy _⟩
   secondLaw := fun _ _ _ _ hA => mul_le_mul_of_nonneg_left hA H.areaLawKappa_nonneg
@@ -356,8 +356,9 @@ theorem kaulMajumdar_monotoneOn {G_N : ℝ} (hG : 0 < G_N) (c0 : ℝ) :
     nlinarith
   linarith
 
-/-- **The Kaul–Majumdar entropy is monotone from `A₀` on exactly when `A₀ ≥ 6G`.** Below `6G` the
-logarithm outweighs the area term. These are a few Planck areas, where a formula for large areas is not
+/-- **The Kaul–Majumdar entropy is monotone from `A₀` on exactly when `A₀ ≥ 6G`.** For
+`0 < A < 6G` the entropy decreases with the area, because `(3/2) log x` grows faster than `x` for
+`x < 3/2`. These are a few Planck areas, where a formula for large areas is not
 expected to hold. -/
 theorem kaulMajumdar_monotoneOn_iff {G_N : ℝ} (hG : 0 < G_N) (c0 A₀ : ℝ) :
     MonotoneOn (fun A => kaulMajumdarS A G_N c0) (Set.Ici A₀) ↔ 6 * G_N ≤ A₀ := by
@@ -381,22 +382,38 @@ theorem kaulMajumdar_monotoneOn_iff {G_N : ℝ} (hG : 0 < G_N) (c0 A₀ : ℝ) :
   rw [Real.log_div hx.ne' (by norm_num)] at hlog
   linarith
 
-/-- The Kaul–Majumdar entropy is non-negative for `c₀ ≥ 0`. -/
-theorem kaulMajumdar_nonneg {G_N A c0 : ℝ} (hG : 0 < G_N) (hA : 0 ≤ A) (hc : 0 ≤ c0) :
-    0 ≤ kaulMajumdarS A G_N c0 := by
-  unfold kaulMajumdarS
-  rcases hA.eq_or_lt with rfl | hA
-  · simpa using hc
-  have hx : 0 < A / (4 * G_N) := by positivity
-  generalize A / (4 * G_N) = x at hx
-  have h1 := Real.log_le_sub_one_of_pos (show 0 < x / 2 by positivity)
-  rw [Real.log_div hx.ne' (by norm_num)] at h1
-  have h2 := Real.log_two_lt_d9
-  have h3 := Real.log_le_sub_one_of_pos (show 0 < x / (3 / 2) by positivity)
-  rw [Real.log_div hx.ne' (by norm_num)] at h3
-  have h4 : Real.log (3 / 2) < 1 := by
-    rw [Real.log_lt_iff_lt_exp (by norm_num)]
-    linarith [Real.exp_one_gt_d9]
+/-- The Kaul–Majumdar entropy is non-negative at all positive areas exactly when
+`c₀ ≥ -(3/2)(1 - log(3/2)) ≈ -0.892`. -/
+theorem kaulMajumdar_nonneg_iff {G_N c0 : ℝ} (hG : 0 < G_N) :
+    (∀ A, 0 < A → 0 ≤ kaulMajumdarS A G_N c0) ↔ -(3 / 2) * (1 - Real.log (3 / 2)) ≤ c0 := by
+  constructor
+  · intro h
+    have h6 := h (6 * G_N) (by linarith)
+    unfold kaulMajumdarS at h6
+    have e : 6 * G_N / (4 * G_N) = 3 / 2 := by field_simp; norm_num
+    rw [e] at h6
+    linarith
+  · intro h A hA
+    unfold kaulMajumdarS
+    have hx : 0 < A / (4 * G_N) := by positivity
+    generalize A / (4 * G_N) = x at hx
+    have h3 := Real.log_le_sub_one_of_pos (show 0 < x / (3 / 2) by positivity)
+    rw [Real.log_div hx.ne' (by norm_num)] at h3
+    linarith
+
+/-- The constant of the singlet count, `kmConstant ≈ -0.082`, is in the range of
+`kaulMajumdar_nonneg_iff`. -/
+theorem kmConstant_ge : -(3 / 2) * (1 - Real.log (3 / 2)) ≤ kmConstant := by
+  have h1 : Real.log (3 / 2) ≤ 1 / 2 := by
+    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 3 / 2 by norm_num)
+    linarith
+  have h2 : 0 ≤ Real.log (2 * Real.log 2) :=
+    Real.log_nonneg (by linarith [Real.log_two_gt_d9])
+  have h3 : Real.log π ≤ 2 * Real.log 2 := by
+    rw [← Real.log_rpow two_pos]
+    exact Real.log_le_log Real.pi_pos (by norm_num; exact Real.pi_le_four)
+  have h4 := Real.log_two_lt_d9
+  unfold kmConstant
   linarith
 
 /-- The Kaul–Majumdar entropy follows the area law with coefficient `1/(4G)`. -/
@@ -458,20 +475,31 @@ theorem one_lt_su2kHorizon_d_max {k : ℕ} (hk : 2 ≤ k) : 1 < (su2kHorizon k).
   rw [e1, e2]
   exact Real.sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [Real.pi_pos]) (by linarith) (by linarith)
 
+/-- The Kaul–Majumdar entropy meets the condition, from the area `6G` on, for every horizon record with
+a quantum dimension above 1 and every modular datum with non-degenerate S-matrix. -/
+theorem kaulMajumdar_horizonBC {H : HorizonMTCBC} {M : HorizonModularData} (hd : 1 < H.d_max)
+    (hM : M.modularInvariant) {G_N c0 : ℝ} (hG : 0 < G_N)
+    (hc : -(3 / 2) * (1 - Real.log (3 / 2)) ≤ c0) :
+    H_HorizonBoundaryCondition H M (fun _ A => kaulMajumdarS A G_N c0) (6 * G_N) where
+  positivity := (kaulMajumdar_nonneg_iff hG).2 hc
+  areaLeading := Real.log_pos hd
+  areaLaw := ⟨1 / (4 * G_N), by positivity, kaulMajumdar_tendsto_area_law hG c0⟩
+  secondLaw := kaulMajumdar_monotoneOn hG c0
+  modularInvariant := hM
+
 /-- **SU(2)_k with the Kaul–Majumdar entropy meets the horizon boundary condition for every `k ≥ 2`,**
-from the area `6G` on and for every constant `c₀ ≥ 0`. The record has the quantum dimensions of
-SU(2)_k. The entropy is the formula of Kaul and Majumdar. The condition does not derive it from the
-modular data. -/
-theorem su2k_kaulMajumdar_horizonBC {k : ℕ} (hk : 2 ≤ k) {G_N c0 : ℝ} (hG : 0 < G_N) (hc : 0 ≤ c0) :
+from the area `6G` on, with the constant of the singlet count. The record and the S-matrix are those of
+SU(2)_k. The entropy part uses only that this record is not abelian (`kaulMajumdar_horizonBC`).
+
+Kaul and Majumdar derive the formula for large `k` and large area together. At a fixed `k` the count of
+spin-1/2 punctures has no logarithm for large area (`HorizonFixedLevelCount.lean`). So for a fixed `k`
+this theorem is about the formula, not about the count at that level. -/
+theorem su2k_kaulMajumdar_horizonBC {k : ℕ} (hk : 2 ≤ k) {G_N : ℝ} (hG : 0 < G_N) :
     Describes (su2kHorizon k) (su2kModular k) ∧
       H_HorizonBoundaryCondition (su2kHorizon k) (HorizonModularData.ofModular (su2kModular k))
-        (fun _ A => kaulMajumdarS A G_N c0) (6 * G_N) :=
-  ⟨su2kHorizon_describes k,
-    { positivity := fun _ hA => kaulMajumdar_nonneg hG hA hc
-      areaLeading := Real.log_pos (one_lt_su2kHorizon_d_max hk)
-      areaLaw := ⟨1 / (4 * G_N), by positivity, kaulMajumdar_tendsto_area_law hG c0⟩
-      secondLaw := kaulMajumdar_monotoneOn hG c0
-      modularInvariant := HorizonModularData.ofModular_modularInvariant _ }⟩
+        (fun _ A => kaulMajumdarS A G_N kmConstant) (6 * G_N) :=
+  ⟨su2kHorizon_describes k, kaulMajumdar_horizonBC (one_lt_su2kHorizon_d_max hk)
+    (HorizonModularData.ofModular_modularInvariant _) hG kmConstant_ge⟩
 
 theorem sineS_one_row (a : Fin 2) : sineS 1 0 a = sineS 1 0 0 := by
   rw [← SU2kConcrete.S_k1_eq_sine]

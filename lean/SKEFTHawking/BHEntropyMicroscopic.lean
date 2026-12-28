@@ -35,8 +35,7 @@ Bekenstein-Hawking entropy- a literature survey for Wave 3.md`,
    (½ Gaussian saddle + 1 SU(2)-singlet projection from the
    `I₀ − I₁` cancellation).
 3. **The leading 1/4 prefactor is a TUNING (Immirzi γ), not a
-   derivation.** Encoded as the `γ_immirzi` field of `HorizonMTCBC`
-   and discharged via the `immirziTuned` field of `IsHorizonBC`.
+   derivation.** Encoded as the `γ_immirzi` field of `HorizonMTCBC`.
 4. **The −3/2 is NOT universal across method families.** Sen 2013
    (arXiv:1205.0971) heat-kernel result for 4D Schwarzschild pure
    gravity disagrees: c_log = +(212/45 − 3) ≈ +1.71. Documented as a
@@ -436,7 +435,7 @@ theorem degenerate_S_violates_modularInvariant :
     not_ne_iff] using hdet
 
 /-- **`anomalyMatch` witness (ADW substrate).** The ADW chiral central charge
-`c₋ = 8 N_f` (`WangBridge`) satisfies the Walker–Wang Z₂ mod-8 inflow condition for
+`c₋ = 8 N_f` (`WangBridge`) is a multiple of 8 for
 every generation count `N_f`. -/
 theorem adw_chiral_charge_vanishes_mod8 (N_f : ℤ) :
     chiralAnomalyVanishesMod8 (8 * (N_f : ℝ)) :=
@@ -470,28 +469,33 @@ theorem horizon_anomalyMatch_modular_forces_three_generations
 /-! ## §4 — Tracked-hypothesis bundle `H_HorizonBoundaryCondition` -/
 
 /--
-**Tracked hypothesis: a horizon record, a modular datum and an entropy function fit together.**
+**Five requirements on a horizon record, a modular datum and an entropy function.** Each requirement
+concerns one of the three. No field relates them. `Describes` in `HorizonModularWitness.lean` states
+the relation between a record and a modular datum.
 
-  - `positivity`: the entropy is non-negative for all non-negative areas.
-  - `areaLeading`: `log d_max > 0`, so the category is not abelian.
-  - `areaLaw`: `S(A)/A` tends to a positive constant for large areas.
+  - `positivity`: the entropy is non-negative for all positive areas.
+  - `areaLeading`: `log d_max > 0`, so the record is not abelian.
+  - `areaLaw`: `S(A)/A` tends to a positive constant for large areas. The constant is not compared
+    with `log d_max`.
   - `secondLaw`: the entropy is monotone for areas from `A₀` on. An entropy formula for large areas
     need not be monotone at a few Planck areas.
-  - `modularInvariant`: the S-matrix is non-degenerate.
+  - `modularInvariant`: the S-matrix is non-degenerate. All data from `HorizonModularData.ofModular`
+    have this property.
 
 `su2k_kaulMajumdar_horizonBC` in `HorizonModularWitness.lean` shows that SU(2)_k with the
 Kaul–Majumdar entropy meets all five for every `k ≥ 2`, with `A₀ = 6G`. The condition does not select
 one category: Fibonacci (`fibonacci_horizon_satisfies_H_HorizonBoundaryCondition`) and doubled
 Fibonacci (`doubledFibonacci_witness`) meet it with a linear entropy.
 
-The requirement `8 ∣ c₋` (`HorizonModularData.anomalyMatch`) is not a field. It fixes the class of
-`c₋` modulo 8 to be trivial, which is necessary for the category to have a gapped edge. A horizon is a
-closed surface without an edge, and the entropy count does not use the requirement.
+The requirement `8 ∣ c₋` (`HorizonModularData.anomalyMatch`) is not a field, and `c₋` does not enter
+the condition. `8 ∣ c₋` is necessary, and not sufficient, for a gapped edge. The cross-section of a
+horizon is closed, so this reason does not apply to it, and the entropy count does not use the
+requirement. Whether another argument requires it is open.
 -/
 structure H_HorizonBoundaryCondition (H : HorizonMTCBC)
     (M : HorizonModularData)
     (S_horizon : HorizonMTCBC → ℝ → ℝ) (A₀ : ℝ) : Prop where
-  positivity       : ∀ A, 0 ≤ A → 0 ≤ S_horizon H A
+  positivity       : ∀ A, 0 < A → 0 ≤ S_horizon H A
   areaLeading      : 0 < H.areaLawKappa
   areaLaw          : ∃ s : ℝ, 0 < s ∧ Tendsto (fun A => S_horizon H A / A) atTop (𝓝 s)
   secondLaw        : MonotoneOn (S_horizon H) (Set.Ici A₀)
@@ -501,17 +505,17 @@ structure H_HorizonBoundaryCondition (H : HorizonMTCBC)
 
 /--
 **F1 (positivity falsifier).** Any candidate `S_horizon` violating
-`S ≥ 0` at any non-negative A is rejected.
+`S ≥ 0` at a positive A is rejected.
 -/
 theorem H_HorizonBoundaryCondition_falsifier_positivity
     (H : HorizonMTCBC) (M : HorizonModularData) (S_horizon : HorizonMTCBC → ℝ → ℝ) {A₀ : ℝ}
-    (A : ℝ) (hA : 0 ≤ A) (hneg : S_horizon H A < 0) :
+    (A : ℝ) (hA : 0 < A) (hneg : S_horizon H A < 0) :
     ¬ H_HorizonBoundaryCondition H M S_horizon A₀ := by
   intro h
   exact absurd (h.positivity A hA) (not_le.mpr hneg)
 
 /--
-**F2 (area-law falsifier).** Any candidate violating `κ_C > 0` is
+**F2 (non-abelian falsifier).** Any candidate violating `κ_C > 0` is
 rejected. This is the abelian-MTC falsifier: pure-`d_a = 1` MTCs
 (toric code, `D(ℤ_n)`) all give `d_max = 1`, hence `log d_max = 0`,
 hence `κ_C = 0`, triggering F2.
@@ -534,14 +538,24 @@ theorem H_HorizonBoundaryCondition_falsifier_secondLaw
   intro h
   exact absurd (h.secondLaw hA₁ (hA₁.trans hA) hA) (not_le.mpr hviol)
 
+/-- **F4 (area-law falsifier).** An entropy with `S(A)/A → 0` is rejected. -/
+theorem H_HorizonBoundaryCondition_falsifier_areaLaw
+    (H : HorizonMTCBC) (M : HorizonModularData) (S_horizon : HorizonMTCBC → ℝ → ℝ) {A₀ : ℝ}
+    (h0 : Tendsto (fun A => S_horizon H A / A) atTop (𝓝 0)) :
+    ¬ H_HorizonBoundaryCondition H M S_horizon A₀ := by
+  intro h
+  obtain ⟨s, hs, hlim⟩ := h.areaLaw
+  exact hs.ne' (tendsto_nhds_unique hlim h0)
+
 /--
 **F5.** The condition implies that some simple object has `quantum_dim > 1`, so the category is not
-abelian, and that the entropy is non-negative and monotone for `max 0 A₀ ≤ A₁ ≤ A₂`.
+abelian, and that the entropy is non-negative and monotone for
+`0 < A₁ ≤ A₂` with `A₀ ≤ A₁`.
 -/
 theorem H_HorizonBoundaryCondition_implies_nonabelian_envelope
     (H : HorizonMTCBC) (M : HorizonModularData) (S_horizon : HorizonMTCBC → ℝ → ℝ) {A₀ : ℝ}
     (h : H_HorizonBoundaryCondition H M S_horizon A₀)
-    {A₁ A₂ : ℝ} (hA₁ : 0 ≤ A₁) (hA₀ : A₀ ≤ A₁) (hA : A₁ ≤ A₂) :
+    {A₁ A₂ : ℝ} (hA₁ : 0 < A₁) (hA₀ : A₀ ≤ A₁) (hA : A₁ ≤ A₂) :
     (∃ a : Fin H.num_objects, 1 < H.quantum_dim a) ∧
     0 ≤ S_horizon H A₁ ∧ S_horizon H A₁ ≤ S_horizon H A₂ := by
   refine ⟨?_, h.positivity A₁ hA₁, h.secondLaw hA₀ (hA₀.trans hA) hA⟩
@@ -558,9 +572,8 @@ of `H` has `quantum_dim = 1` (abelian MTC: toric code, `D(ℤ_n)`, etc.),
 then `d_max = 1`, hence `log d_max = 0`, hence `areaLawKappa = 0`,
 hence no `S_horizon` candidate can satisfy `H_HorizonBoundaryCondition`.
 
-This is the substantive Wave 3 falsifier: \emph{abelian MTCs are ruled
-out as horizon BCs by the area-law leading-scaling condition F2}. This
-is the deep-research-§4 verdict made machine-checked.
+The requirement `areaLeading` excludes these categories by its definition. No derivation of the area law
+from the category is involved.
 -/
 theorem abelian_MTC_falsifies_H_HorizonBoundaryCondition
     (H : HorizonMTCBC) (M : HorizonModularData) (S_horizon : HorizonMTCBC → ℝ → ℝ) {A₀ : ℝ}
@@ -706,13 +719,13 @@ theorem H_HorizonBoundaryCondition_falsifier_quarterCoefficient
 theorem tendsto_linear_entropy (κ : ℝ) : Tendsto (fun A : ℝ => κ * A / A) atTop (𝓝 κ) :=
   tendsto_const_nhds.congr' ((eventually_ne_atTop 0).mono fun _ hA => (mul_div_cancel_right₀ κ hA).symm)
 
-/-- **Fibonacci meets the condition with a linear entropy.** The dimensions, the S-matrix and the
-central charge `14/5` all belong to Fibonacci. The entropy `κA` is chosen, not derived. -/
+/-- **Fibonacci meets the condition with a linear entropy.** The dimensions and the
+S-matrix belong to Fibonacci, and so does `c₋ = 14/5`, which the condition does not use. The entropy `κA` is chosen, not derived. -/
 theorem fibonacci_horizon_satisfies_H_HorizonBoundaryCondition (A₀ : ℝ) :
     H_HorizonBoundaryCondition fibonacciHorizonBC
       (HorizonModularData.mk FibonacciMTC.fibData (14 / 5))
       (fun H A => H.areaLawKappa * A) A₀ where
-  positivity := fun _ hA => mul_nonneg fibonacciHorizonBC.areaLawKappa_nonneg hA
+  positivity := fun _ hA => mul_nonneg fibonacciHorizonBC.areaLawKappa_nonneg hA.le
   areaLeading := fibonacci_horizon_areaLawKappa_pos
   areaLaw := ⟨_, fibonacci_horizon_areaLawKappa_pos, tendsto_linear_entropy _⟩
   secondLaw := fun _ _ _ _ hA =>
@@ -760,7 +773,7 @@ tracked-hypothesis bundle for the general MTC case at the horizon:
   an area `A₀` on, modularInvariant). SU(2)_k with the Kaul–Majumdar entropy meets them for `k ≥ 2`
   (`su2k_kaulMajumdar_horizonBC` in `HorizonModularWitness.lean`).
 - Falsifier theorems `H_HorizonBoundaryCondition_falsifier_*`: `_positivity`, `_logBound`,
-  `_secondLaw`. `H_HorizonBoundaryCondition_falsifier_quarterCoefficient` compares two entropy
+  `_areaLaw`, `_secondLaw`. `H_HorizonBoundaryCondition_falsifier_quarterCoefficient` compares two entropy
   functions and is not a falsifier of the condition, despite its name.
 - `H_HorizonBoundaryCondition_implies_nonabelian_envelope` — some object has dimension above 1, and
   the entropy is non-negative and monotone from `A₀` on.
