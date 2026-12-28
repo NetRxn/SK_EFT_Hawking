@@ -19,20 +19,26 @@ an action that is invariant under all such changes, then `V(e A) = |det A| V(e)`
   transforms as `E ↦ |det A| E (A⁻¹)ᵀ`.
 
 **Covariance under volume-preserving changes only.** This is weaker, and it behaves differently.
-* `exists_volume_potential_min_ne_zero` : a function of `det e` can have a global minimum with a
-  nonzero value, and no volume-preserving shear costs anything. So a nonzero value at a stationary
-  point does not by itself force a mass for the tensor mode.
+* `exists_volume_potential_min_ne_zero` : a function of `|det e|` can have a global minimum with a
+  nonzero value, taken only at `|det e| = 1`, and no volume-preserving shear costs anything. So a
+  nonzero value at a stationary point does not by itself force a mass for the tensor mode.
 
 **A term `c tr(eᵀ e)`.**
-* `contact_add_volume_shear_lt` : next to any function of `det e`, such a term makes every shear of
-  `C • 1` that keeps the volume cost energy.
-* `KineticTetradPotential.potential_minimizer_le_uniformPotential` : the potential of
-  `KineticTetradPotential`, now for every shape of the uniform tetrad. Its loop term averages
-  `log |p̂ (e₀ + e)|²` over directions at a fixed cutoff on `p`, and is not a function of `det e`, so
-  the previous theorem does not apply to it. The isotropic minimum found there is the minimum over
-  all shapes.
-* `KineticTetradPotential.uniformPotential_minimizer_lt_shear` : at that minimum a shear that keeps
-  the volume costs energy. In this model the traceless (tensor) part of the tetrad has a mass.
+* `contact_add_volume_shear_lt` : next to any function of `det e`, such a term with `c > 0` makes
+  the shears `C diag(x, x⁻¹, 1, 1)`, `x ≠ 1`, which keep the volume, cost energy.
+* `KineticTetradPotential.potential_minimizer_le_uniformPotential` : an extension of the potential of
+  `KineticTetradPotential` to every shape. That module fixes the auxiliary-field term only on
+  multiples of the identity, as `C² / (2G)`. Here it is taken to be `tr(eᵀ e) / (8G)`, which is an
+  input: `|det e|^(1/2) / (2G)` has the same isotropic value, and with it the shear below lowers the
+  energy to second order (a hand calculation for the sphere average, not proved here). The loop term
+  averages `log |p̂ (e₀ + e)|²` over directions at a fixed cutoff on `p`, and
+  is not a function of `det e`, so the previous theorem does not apply. For `e₀ ≥ 0` the isotropic
+  minimum is the minimum over all `e` with `e₀ + e` invertible.
+* `KineticTetradPotential.uniformPotential_minimizer_lt_shear` : at that minimum the shears
+  `C diag(x, x⁻¹, 1, 1)`, which keep `det e`, cost energy.
+* `KineticTetradPotential.uniformPotential_shear_ge` : the cost is at least
+  `C² e₀ (x + x⁻¹)(x + x⁻¹ - 2) / (8 G (e₀ + C))`. For `e₀ > 0` this is quadratic in `x - 1`, a mass
+  for this shear mode. At `e₀ = 0` the bound is zero and no mass is claimed.
 
 Uniform fields only. Fluctuations, mixing with kinetic terms, and a regulator that breaks the
 coordinate invariance of the action are not treated in the covariant statements.
@@ -198,16 +204,19 @@ theorem DensitizedPotential.eq_zero_of_stationary {V : Matrix (Fin n) (Fin n) �
 
 /-! ## Covariance under volume-preserving changes only -/
 
-/-- **A nonzero value at a minimum does not force a tensor mass.** The function `1 + (det e − 1)²` is
-unchanged by every volume-preserving linear coordinate change, has a global minimum at `e = 1`, and
-its value there is `1`. -/
+/-- **A nonzero value at a minimum does not force a tensor mass.** The function
+`1 + (|det e| − 1)²` is unchanged by every volume-preserving linear coordinate change, has its global
+minimum exactly at `|det e| = 1`, and its value there is `1`. -/
 theorem exists_volume_potential_min_ne_zero :
-    ∃ V : Matrix (Fin n) (Fin n) ℝ → ℝ, (∀ e A, A.det = 1 → V (e * A) = V e) ∧
-      (∀ e, V 1 ≤ V e) ∧ V 1 ≠ 0 := by
-  refine ⟨fun e => 1 + (e.det - 1) ^ 2, fun e A hA => ?_, fun e => ?_, ?_⟩
-  · simp only [Matrix.det_mul, hA, mul_one]
-  · simp only [Matrix.det_one, sub_self]
-    nlinarith [sq_nonneg (e.det - 1)]
+    ∃ V : Matrix (Fin n) (Fin n) ℝ → ℝ, (∀ e A, |A.det| = 1 → V (e * A) = V e) ∧
+      (∀ e, V 1 ≤ V e) ∧ (∀ e, V e = V 1 → |e.det| = 1) ∧ V 1 ≠ 0 := by
+  refine ⟨fun e => 1 + (|e.det| - 1) ^ 2, fun e A hA => ?_, fun e => ?_, fun e he => ?_, ?_⟩
+  · simp only [Matrix.det_mul, abs_mul, hA, mul_one]
+  · simp only [Matrix.det_one, abs_one, sub_self]
+    nlinarith [sq_nonneg (|e.det| - 1)]
+  · simp only [Matrix.det_one, abs_one, sub_self] at he
+    have h : (|e.det| - 1) ^ 2 = 0 := by linarith
+    linarith [pow_eq_zero_iff two_ne_zero |>.1 h]
   · simp
 
 end SKEFTHawking.ADW.UniformTetradCovariance
@@ -220,17 +229,37 @@ open Matrix MeasureTheory
 open SKEFTHawking.ADW.UniformTetradCovariance (shear det_shear)
 
 /-- An average over directions in four dimensions: unit vectors `p` with `⟨pᵢ pⱼ⟩ = δᵢⱼ / 4`. The
-uniform average over the sphere has these properties, and they are all that is used. -/
+uniform average over the sphere has these properties, and they are all that is used. That fact about
+the sphere is standard and is not proved here; `exists_isDirectionAverage` shows only that the
+conditions can be met. -/
 structure IsDirectionAverage (μ : Measure (Fin 4 → ℝ)) : Prop where
   prob : IsProbabilityMeasure μ
   unit : ∀ᵐ p ∂μ, ∑ i, p i ^ 2 = 1
   second : ∀ i j, ∫ p, p i * p j ∂μ = if i = j then 1 / 4 else 0
 
-/-- `|p M|²` for a direction `p` and a coefficient matrix `M`. -/
+/-- The average over the four coordinate axes satisfies `IsDirectionAverage`. -/
+theorem exists_isDirectionAverage : ∃ μ : Measure (Fin 4 → ℝ), IsDirectionAverage μ := by
+  refine ⟨(4 : ENNReal)⁻¹ • ∑ k : Fin 4, Measure.dirac (Pi.single k 1), ⟨⟨?_⟩, ?_, ?_⟩⟩
+  · simp [ENNReal.inv_mul_cancel]
+  · refine Measure.ae_smul_measure ?_ _
+    rw [← Measure.sum_fintype, Measure.ae_sum_iff]
+    intro k
+    rw [ae_dirac_iff (measurableSet_eq_fun (by fun_prop) (by fun_prop))]
+    simp [Pi.single_apply, ite_pow]
+  · intro i j
+    rw [integral_smul_measure, integral_finsetSum_measure fun k _ =>
+      integrable_dirac eNorm_lt_top]
+    simp only [integral_dirac]
+    fin_cases i <;> fin_cases j <;> simp [Pi.single_apply]
+
+/-- `|p M|²` for a direction `p` and a coefficient matrix `M`. The row index of `M` is the coordinate
+index, the transpose of the convention for the matrices above. -/
 def symbolSq (M : Matrix (Fin 4) (Fin 4) ℝ) (p : Fin 4 → ℝ) : ℝ := ∑ j, (∑ i, p i * M i j) ^ 2
 
 /-- The potential of a uniform tetrad `e` of any shape next to a fixed kinetic term `e₀`:
-`tr(eᵀ e) / (8 G) − (b/2) ⟨log |p̂ (e₀ + e)|²⟩`, for a cutoff on `p` that does not depend on `e`. -/
+`tr(eᵀ e) / (8 G) − (b/2) ⟨log |p̂ (e₀ + e)|²⟩`, for a cutoff on `p` that does not depend on `e`.
+The loop term is the one of the fermion determinant when `μ` is the uniform average over the sphere.
+The form `tr(eᵀ e) / (8 G)` is an input: `KineticTetradPotential` fixes it only for `e = C • 1`. -/
 noncomputable def uniformPotential (μ : Measure (Fin 4 → ℝ)) (G b e₀ : ℝ)
     (e : Matrix (Fin 4) (Fin 4) ℝ) : ℝ :=
   (eᵀ * e).trace / (8 * G) - b / 2 * ∫ p, Real.log (symbolSq (e₀ • 1 + e) p) ∂μ
@@ -366,7 +395,8 @@ theorem integral_log_symbolSq_le (hμ : IsDirectionAverage μ) {M : Matrix (Fin 
     integral_symbolSq hμ M, ← ha, div_self hapos.ne']
   simp
 
-/-- The potential of any shape is at least that of the isotropic tetrad with the same `tr(eᵀ e)`. -/
+/-- For `e₀ + e` invertible, the potential of any shape is at least that of the isotropic tetrad with
+the same `tr(eᵀ e)`. -/
 theorem potential_sqrt_le_uniformPotential (hμ : IsDirectionAverage μ) (hb : 0 < b) (he₀ : 0 ≤ e₀)
     {e : Matrix (Fin 4) (Fin 4) ℝ} (he : (e₀ • 1 + e).det ≠ 0) :
     0 < e₀ + √((eᵀ * e).trace / 4) ∧
@@ -416,7 +446,10 @@ theorem potential_sqrt_le_uniformPotential (hμ : IsDirectionAverage μ) (hb : 0
   rw [h2, ← hT]
   linarith
 
-/-- **The isotropic minimum is the minimum over all shapes.** -/
+/-- **The isotropic minimum is the minimum over all shapes with `e₀ + e` invertible.** Singular
+`e₀ + e` is excluded: at `e₀ + e = 0` the physical potential is `+∞`, but `log 0 = 0` in Lean would
+give a finite value. At `e₀ = 0` the minimum is not unique, because a rotation of `e` costs
+nothing. -/
 theorem potential_minimizer_le_uniformPotential (hμ : IsDirectionAverage μ) (hG : 0 < G)
     (hb : 0 < b) (he₀ : 0 ≤ e₀) {e : Matrix (Fin 4) (Fin 4) ℝ} (he : (e₀ • 1 + e).det ≠ 0) :
     uniformPotential μ G b e₀ (minimizer b e₀ G • 1) ≤ uniformPotential μ G b e₀ e := by
@@ -426,8 +459,8 @@ theorem potential_minimizer_le_uniformPotential (hμ : IsDirectionAverage μ) (h
   · rwa [h0] at h
   · exact (potential_minimizer_lt_of_pos hG hb hpos h0).le.trans h
 
-/-- The potential is strictly higher at every tetrad whose `tr(eᵀ e)` differs from the value at the
-minimum. -/
+/-- The potential is strictly higher at every tetrad with `e₀ + e` invertible whose `tr(eᵀ e)`
+differs from the value at the minimum. -/
 theorem uniformPotential_minimizer_lt (hμ : IsDirectionAverage μ) (hG : 0 < G) (hb : 0 < b)
     (he₀ : 0 ≤ e₀) {e : Matrix (Fin 4) (Fin 4) ℝ} (he : (e₀ • 1 + e).det ≠ 0)
     (hT : (eᵀ * e).trace ≠ 4 * minimizer b e₀ G ^ 2) :
@@ -441,8 +474,10 @@ theorem uniformPotential_minimizer_lt (hμ : IsDirectionAverage μ) (hG : 0 < G)
   rw [← h0, Real.sq_sqrt (by positivity)]
   ring
 
-/-- **In this model the tensor mode has a mass.** At the minimum `C`, the volume-preserving shear
-`C diag(x, x⁻¹, 1, 1)` has a higher potential for every `x > 0`, `x ≠ 1`. -/
+/-- **At the minimum a volume-preserving shear costs energy.** At the minimum `C`, the shear
+`C diag(x, x⁻¹, 1, 1)`, which keeps `det e`, has a higher potential for every `x > 0`, `x ≠ 1`. This
+is a strict inequality and says nothing about the second derivative; see
+`uniformPotential_shear_ge`. -/
 theorem uniformPotential_minimizer_lt_shear (hμ : IsDirectionAverage μ) (hG : 0 < G) (hb : 0 < b)
     (he₀ : 0 ≤ e₀) {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) :
     uniformPotential μ G b e₀ (minimizer b e₀ G • 1)
@@ -472,5 +507,64 @@ theorem uniformPotential_minimizer_lt_shear (hμ : IsDirectionAverage μ) (hG : 
     have hxx : x * x⁻¹ = 1 := mul_inv_cancel₀ hx.ne'
     have hC2 : 0 < C ^ 2 := by positivity
     nlinarith [mul_pos hC2 hpos]
+
+/-- **The cost of a shear at the minimum, from below.** Since `x + x⁻¹ - 2 = (x - 1)² / x`, the bound
+is quadratic in `x - 1` for `e₀ > 0`: this shear mode has a positive mass. For `e₀ = 0` the bound is
+zero, and a positive second derivative would need the fourth moments of `μ`, which
+`IsDirectionAverage` does not fix. -/
+theorem uniformPotential_shear_ge (hμ : IsDirectionAverage μ) (hG : 0 < G) (hb : 0 < b)
+    (he₀ : 0 ≤ e₀) {x : ℝ} (hx : 0 < x) :
+    minimizer b e₀ G ^ 2 * e₀ * (x + x⁻¹) * (x + x⁻¹ - 2) / (8 * G * (e₀ + minimizer b e₀ G))
+      ≤ uniformPotential μ G b e₀ (minimizer b e₀ G • shear x)
+        - uniformPotential μ G b e₀ (minimizer b e₀ G • 1) := by
+  have hC : 0 < minimizer b e₀ G := minimizer_pos hG hb
+  have hm : minimizer b e₀ G * (e₀ + minimizer b e₀ G) = G * b := minimizer_mul hG hb
+  rw [uniformPotential_smul_one hμ]
+  set C := minimizer b e₀ G
+  have hE : 0 < e₀ + C := by linarith
+  have hxx : x * x⁻¹ = 1 := mul_inv_cancel₀ hx.ne'
+  have hdiag : e₀ • (1 : Matrix (Fin 4) (Fin 4) ℝ) + C • shear x
+      = Matrix.diagonal ![e₀ + C * x, e₀ + C * x⁻¹, e₀ + C, e₀ + C] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [shear]
+  have hdet : (e₀ • (1 : Matrix (Fin 4) (Fin 4) ℝ) + C • shear x).det ≠ 0 := by
+    rw [hdiag, Matrix.det_diagonal, Fin.prod_univ_four]
+    simp only [Matrix.cons_val]
+    positivity
+  have htr : ((C • shear x)ᵀ * (C • shear x)).trace = C ^ 2 * (x + x⁻¹) ^ 2 := by
+    have h : ((C • shear x)ᵀ * (C • shear x)).trace = C ^ 2 * (x ^ 2 + (x⁻¹) ^ 2 + 2) := by
+      simp [shear, Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal,
+        Fin.sum_univ_four]
+      ring
+    rw [h]
+    linear_combination (-2 * C ^ 2) * hxx
+  obtain ⟨hpos, hJ⟩ := integral_log_symbolSq_le hμ hdet
+  have ha : ((e₀ • (1 : Matrix (Fin 4) (Fin 4) ℝ) + C • shear x)ᵀ
+      * (e₀ • 1 + C • shear x)).trace / 4
+      = (e₀ + C) ^ 2 + (e₀ * C * (x + x⁻¹ - 2) / 2 + C ^ 2 * ((x + x⁻¹) ^ 2 - 4) / 4) := by
+    rw [hdiag, Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal,
+      Fin.sum_univ_four]
+    simp only [Matrix.cons_val]
+    linear_combination (-C ^ 2 / 2) * hxx
+  rw [ha] at hpos hJ
+  set d := e₀ * C * (x + x⁻¹ - 2) / 2 + C ^ 2 * ((x + x⁻¹) ^ 2 - 4) / 4 with hd
+  have hE2 : 0 < (e₀ + C) ^ 2 := by positivity
+  have hlog : Real.log ((e₀ + C) ^ 2 + d) ≤ 2 * Real.log (e₀ + C) + d / (e₀ + C) ^ 2 := by
+    have h := Real.log_le_sub_one_of_pos (div_pos hpos hE2)
+    rw [Real.log_div hpos.ne' hE2.ne', Real.log_pow, add_div, div_self hE2.ne'] at h
+    push_cast at h
+    linarith
+  have h1 := mul_le_mul_of_nonneg_left (hJ.trans hlog) (by positivity : (0 : ℝ) ≤ b / 2)
+  have hbC : b = C * (e₀ + C) / G := by
+    rw [eq_div_iff hG.ne']; linarith
+  have key : C ^ 2 * e₀ * (x + x⁻¹) * (x + x⁻¹ - 2) / (8 * G * (e₀ + C))
+      = C ^ 2 * (x + x⁻¹) ^ 2 / (8 * G) - C ^ 2 / (2 * G) - b / 2 * (d / (e₀ + C) ^ 2) := by
+    rw [hbC, hd]
+    field_simp
+    ring
+  rw [key]
+  unfold uniformPotential potential
+  rw [htr]
+  linarith
 
 end SKEFTHawking.KineticTetradPotential
