@@ -9,9 +9,21 @@
 
 ---
 
+> **Corrections that govern this brief.** Where a section below disagrees, these statements win.
+>
+> - Post-Newtonian parameters are those of general relativity for every α_ADW, so §20 has no PPN prediction (#637).
+> - The order-a₄ comparison checks a change of basis. It is not a diffeomorphism or fracton no-go (#638).
+> - The horizon condition as formalised is not met by the closed-form entropy or by chiral SU(2)_k (#630).
+> - The string-net estimate has an uncomputed coefficient, and its comparison with the threshold is indicative.
+> - Levi-Civita uniqueness and one Bianchi theorem have hypotheses that cannot hold (#640).
+> - The flat-space expansion assumes that the vacuum energy is cancelled.
+> - α_ADW = 1 is a convention for quoting numbers. In the mass-gap model α_ADW = G/G_c.
+
+---
+
 ## Top-level synthesis paragraph (NEW to D3, absent from any individual source)
 
-D3 is the architectural unification of 22 source papers around a single thesis: **the BEC analog → ADW emergent gravity → BH thermodynamics → QCD strong-coupling closure are facets of one substrate predictive boundary, anchored by the heat-kernel calibration `G_N^Sak = 12π/(N_f Λ_UV²)` (Vassilevich Eq. 4.37).** No source paper makes this claim end-to-end — paper25 (L1 splash) reports the GW170817 falsifier as a stand-alone negative result; paper27 (L3 splash) reports the BCH four-laws regime partition as a stand-alone first-of-its-kind formalization; paper42b reports the cosmological-constant reproduction in isolation; paper42 reports nonlinear EFE + multi-channel PPN as a self-contained Decision Gate. **D3 is the first paper that exhibits these as five faces of a single 16-fold ADW substrate** (the same `N_f = 16` that anchors L2's modular-invariance "three generations" derivation), with the perturbative Wen-ADW deficit `G_Wen/G_c ≈ 1/6000` and the fracton-hydrodynamics → full-GR no-go positioned as the predictive-boundary closures that *force* the ADW route, not as alternatives. The QCD strong-coupling thread (papers 36-38) appears in D3 as the cross-bridge that proves the substrate carries the correct higher-form-symmetry data (CFL ℤ_3 ≡ QCD center-ℤ_3), legitimating the same substrate's gravity-emergence claim. The classical-GR backbone (Phase 6f-6g substrate roster, paper44 → I1 sidebar) supplies the missing piece: until 2026-04-29, no proof assistant had verified algebraic-first-Bianchi or Levi-Civita-Christoffel-uniqueness on indefinite-signature metrics; D3 §22.5–§27 is the first paper to consume these as a *ground floor* for the singularity / area / no-hair content shipped on the same machine-checked substrate as the emergent-gravity content above it.
+D3 is the architectural unification of 22 source papers around a single thesis: **the BEC analog → ADW emergent gravity → BH thermodynamics → QCD strong-coupling closure are facets of one substrate predictive boundary, anchored by the heat-kernel calibration `G_N^Sak = 6π/(N_f Λ_UV²)` for `N_f` Dirac fields.** No source paper makes this claim end-to-end — paper25 (L1 splash) reports the GW170817 falsifier as a stand-alone negative result; paper27 (L3 splash) reports the BCH four-laws regime partition as a stand-alone first-of-its-kind formalization; paper42b reports the cosmological-constant reproduction in isolation; paper42 reports nonlinear EFE + multi-channel PPN as a self-contained Decision Gate. **D3 is the first paper that exhibits these as five faces of a single 16-fold ADW substrate** (the same `N_f = 16` that anchors L2's modular-invariance "three generations" derivation), with the perturbative Wen-ADW deficit `G_Wen/G_c ≈ 1/6000` and the fracton-hydrodynamics → full-GR no-go positioned as the predictive-boundary closures that *force* the ADW route, not as alternatives. The QCD strong-coupling thread (papers 36-38) appears in D3 as the cross-bridge that proves the substrate carries the correct higher-form-symmetry data (CFL ℤ_3 ≡ QCD center-ℤ_3), legitimating the same substrate's gravity-emergence claim. The classical-GR backbone (Phase 6f-6g substrate roster, paper44 → I1 sidebar) supplies the missing piece: until 2026-04-29, no proof assistant had verified algebraic-first-Bianchi or Levi-Civita-Christoffel-uniqueness on indefinite-signature metrics; D3 §22.5–§27 is the first paper to consume these as a *ground floor* for the singularity / area / no-hair content shipped on the same machine-checked substrate as the emergent-gravity content above it.
 
 ---
 
@@ -19,7 +31,7 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 **Length target:** 3 pp | **Lift from:** new D3-original synthesis (no single-source lift); cross-cite all 22 sources.
 **Key claims to land:**
 - The 16-fold ADW substrate (`N_f = 16`) unifies five threads: emergent G_N (paper23), GW propagation (paper25 / L1), BH entropy (paper26), BCH four laws (paper27 / L3), and CC reproduction (paper42b).
-- D3 reports both **cleared gates** (Decision Gates E.2/E.3/E.4 biconditionals, multi-channel PPN, EC torsion below Kostelecky-Russell-Tasson) and **predictive-boundary closures** (vestigial-graviton GW170817 falsification, perturbative-Wen-ADW factor-1/6000 deficit, fracton → full-GR no-go, abelian-MTC F2 falsifier, EWBG-doubly-forbidden).
+- D3 reports both **cleared gates** (Decision Gates E.2/E.3/E.4 biconditionals, multi-channel PPN, EC torsion below Kostelecky-Russell-Tasson) and **predictive-boundary closures** (vestigial-graviton GW170817 falsification, estimated string-net coupling below the mass-gap threshold (ratio about 1/6200), fracton → full-GR no-go, abelian-MTC F2 falsifier, no standard electroweak baryogenesis in the Standard Model).
 - NO-GOs are first-class results, not footnotes (per `PAPER_STRATEGY.md` §3.5 line 259).
 **Citations carried:** Volovik2024Vestigial; Sakharov1968; Adler1980; Vassilevich2003; Akama1979; Diakonov2011; Wetterich2017; Wen2003; Bardeen-Carter-Hawking1973; Bekenstein1972/1973; Hawking1975; Kaul-Majumdar1998; Abbott2017GW170817; Kostelecky-Russell-Tasson2008.
 **Synthesis-thread (NEW to D3):** The substrate is one object; the program's predictive content is the boundary partition (cleared / falsified / structurally-blocked) on a single observable lattice.
@@ -31,13 +43,13 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 ## §2: ADW gap equation, tetrad gap, bifurcation
 **Length target:** 3 pp | **Lift from:** `paper5_adw_gap` (8 sections — Wen-QED + ADW + HS + effective potential + NJL + phase diagram + fluctuation + structural obstacles).
 **Key claims to land:**
-- ADW gap equation `G_c = 8π² / (N_f Λ²)` (the **first explicit derivation** in the literature for the tetrad-condensation gap; Lean: `ADWMechanism.lean`).
+- ADW gap equation `G_c = 4π² / (N_f Λ²)` for `N_f` Dirac fields, `8π²/(N Λ²)` for `N = 2N_f` two-component fermions (the **first explicit derivation** in the literature for the tetrad-condensation gap; Lean: `ADWMechanism.lean`).
 - Tetrad gap equation; bifurcation theorem (Lean theorem name: in `ADWMechanism` — confirm during draft).
 - Vergeles unitarity Props (cross-ref to §5 where they re-enter as one-loop machinery).
 - Phase diagram: which corner of `(N_f, Λ)` admits the tetrad-condensed phase.
 **Citations carried:** Wen2003 (emergent QED); Akama1979; Diakonov2011; Wetterich2017; Vergeles (unitarity Props); Hubbard-Stratonovich.
 **Synthesis-thread (NEW to D3):** §2 frames the gap equation as the **operational definition** of the substrate scale `Λ_UV`; subsequent sections feed this same Λ into G_N (§5), Λ_emerg (§21), |T_EC| (§22), regime partition `M_c` (§8). One scale, six observables.
-**Risks / open hypotheses:** RHMC convergence at L≥8 (paper6) is the empirical anchor — if it fails, §10 (vestigial MC) becomes a redirect note rather than a positive result.
+**Risks / open hypotheses:** whether one model supplies both the gap that sets the tetrad size and the curved background of the heat-kernel calculation is open.
 **Cross-bundle bridge:** **F §6** (substrate program scope).
 
 ---
@@ -59,7 +71,7 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 ## §4: Perturbative Wen-ADW deficit + fracton-hydrodynamics no-go
 **Length target:** 2 pp | **Lift from:** `paper3_gauge_erasure` §Universality + `paper5_adw_gap` §Structural obstacles + `paper6_vestigial` §Discussion (gravity hierarchy).
 **Key claims to land:**
-- Perturbative Wen-ADW route gives `G_Wen / G_c ≈ 1/6000` — formally closed (factor-6000 deficit makes Wen's emergent-QED-extension to gravity quantitatively unviable).
+- In the mass-gap model of the tetrad, the power-counting estimate of the coupling from Wen's construction satisfies `G_Wen / G_c ≈ 1/6200` at `α = 1/5` for two Dirac fermions (`N = 4` two-component). The tetrad-channel coefficient is not computed, and a tetrad in the kinetic term with a fixed cutoff has no threshold (`KineticTetradPotential.lean`).
 - Fracton-hydrodynamics → full GR is structurally impossible (mobility constraints break diff invariance at order a_4).
 - These are **two of the three predictive-boundary closures** that force ADW (the third being §6 vestigial-graviton falsification).
 **Citations carried:** Pretko-Radzihovsky2018 (fracton); Wen2003; Glorioso-Liu (SK hydrodynamics).
@@ -72,13 +84,13 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 ## §5: Linearized EFE + FLRW reduction + Friedmann I/II + Bianchi consistency
 **Length target:** 3 pp | **Lift from:** `paper23_linearized_efe` (7 sections) + Phase 6a W4 FLRW material.
 **Key claims to land:**
-- `G_N^emerg = α_ADW · 12π / (N_f Λ²)` — the linearized-EFE result with the tracked-hypothesis `α_ADW` (one-loop coefficient).
+- `G_N^emerg = α_ADW · 6π / (N_f Λ²)` — the linearized-EFE result with the tracked-hypothesis `α_ADW` (one-loop coefficient).
 - Sakharov-Adler closed form (cross-ref §17 heat-kernel calibration).
 - Correctness-push biconditional (Decision Gate E.1; Lean: `LinearizedEFE.lean` or `NonlinearEFE.lean`).
 - Three structural Vergeles-derived properties of α_ADW.
 - FLRW reduction: Friedmann I (`H² = (8π G_N/3) ρ`), Friedmann II (`ä/a = -(4π G_N/3)(ρ+3p)`), Bianchi consistency `∇_μ G^μν = 0` ↔ `∇_μ T^μν = 0` (Lean: `FLRWDynamics.lean`).
 **Citations carried:** Sakharov1968; Adler1980 (induced-gravity); Vergeles; Vassilevich2003 Eq. (4.37); Akama-Diakonov-Wetterich.
-**Synthesis-thread (NEW to D3):** §5 establishes the unified scale-passing identity `G_N^Sak = 12π/(N_f Λ_UV²)` that *every subsequent section uses* — the same coefficient appears in §6 (GW), §7 (BH entropy), §8 (regime partition `M_c`), §17 (heat kernel a_2), §21 (Λ_emerg from a_0), §22 (|T_EC| from spin current).
+**Synthesis-thread (NEW to D3):** §5 establishes the unified scale-passing identity `G_N^Sak = 6π/(N_f Λ_UV²)` that *every subsequent section uses* — the same coefficient appears in §6 (GW), §7 (BH entropy), §8 (regime partition `M_c`), §17 (heat kernel a_2), §21 (Λ_emerg from a_0), §22 (|T_EC| from spin current).
 **Risks / open hypotheses:** "Missing one-loop calculation" subsection in paper23 is a tracked open — D3 should report this honestly; do not bundle-redundantly restate the Vergeles Props' sufficiency.
 **Cross-bundle bridge:** **D3 §17** (heat-kernel re-derivation of the same coefficient); **F §6**.
 
@@ -121,7 +133,7 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 ## §8: BCH four laws partitioned by regime at M_c
 **Length target:** 3 pp | **Lift from:** `paper27_bh_thermodynamics_four_laws` (full content; L3 already extracted as PRL splash).
 **Key claims to land:**
-- Regime partition criterion: `M_c = (N_f Λ_UV) / (12π α_ADW)` separating Schwarzschild branch (heats up under accretion, finite-time evaporation) from ADW-extremality branch (cools toward extremality, infinite-time near-extremal asymptote).
+- Critical mass `M_c = N_f Λ_UV / (6π α_ADW)`, where `G_N M_c = 1/Λ_UV`. The first-order law heats a hole down to `M_c` exactly when `ζ ≤ 2/9` (Lean: `EvaporationTurnoverNoGo.lean`); below `M_c` the sign of `dT/dM` is not determined at this order.
 - Two-regime T_H profiles: Hawking 1975 (Schwarzschild) vs Balbinot 2005 (sonic/acoustic, constant-c Laval nozzle) with Jacobson-Koike 2002 thin-film contrast `T_H(v) = T_H(0) (1 − v²/c_⊥²)` as structural anchor.
 - Tracked-hypothesis bundle `H_RegimePartition`.
 - Four laws in two regimes (zeroth, first, second, third).
@@ -149,20 +161,12 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 
 ---
 
-## §10: Vestigial metric phase Monte Carlo (CONDITIONAL on RHMC convergence at L≥8)
-**Length target:** 2 pp | **Lift from:** `paper6_vestigial` (full content, conditionally).
-**Key claims to land (if RHMC converges at L≥8):**
-- Lattice model action, order parameters, metric signature.
-- Mean-field gap equation; metric correlator from fluctuations; phase window.
-- MC results at L=4, 6, 8 (split transition).
-- Phase diagram and order parameters.
-- Equivalence Principle violation discussion; He-3 analogy connection; gravity hierarchy.
-- Sexty-Wetterich relation; limitations.
-**Key claims to land (if RHMC fails to converge):**
-- §10 becomes a one-paragraph redirect note pointing to a stand-alone "publishable negative result" PRR paper (per `PAPER_DRAFT_MAPPING.md` line 173).
-**Citations carried:** Sexty-Wetterich2009; Volovik (He-3); paper25 (gravity hierarchy).
-**Synthesis-thread (NEW to D3):** §10 is the **empirical anchor** for §2's gap equation — without RHMC L≥8 convergence, the bifurcation theorem is unconfirmed numerically.
-**Risks / open hypotheses:** **THIS IS THE BIGGEST D3 SCOPE RISK.** RHMC at L≥8 is in flight (`paper6_vestigial` last modified 2026-04-28); convergence outcome decides whether §10 is a 2-pp positive result or a 1-paragraph redirect. Draft both branches.
+## §10: What the lattice simulations can show
+**Key claims to land:**
+- The averaged tetrad is not invariant under a local sign symmetry, so its zero mean carries no information about a phase (`VestigialLatticeWeight.lean`).
+- The invariant diagonal metric components show no sign of order in the runs at `L = 4, m = 0` and `L = 8, m = 0.05`.
+- The Binder ratios depend on coupling and bare mass through `m/√g` alone, so a coupling scan at zero bare mass cannot find a transition.
+**Open:** products of two field components on one link and closed loops of the field need their own tests. No result elsewhere in D3 depends on a lattice run.
 **Cross-bundle bridge:** **F §6** (substrate-program empirical layer).
 
 ---
@@ -198,32 +202,29 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 
 ---
 
-## §13: Electroweak phase transition order — crossover excludes baryogenesis
-**Length target:** 2 pp | **Lift from:** `paper22_ew_phase_transition` (7 sections).
+## §13: Electroweak transition: strength at leading order and the lattice endpoint
+**Length target:** 2 pp | **Lift from:** `paper22_ew_phase_transition`.
 **Key claims to land:**
-- Finite-T effective potential and order parameter.
-- High-T expansion + transition-order classifier + latent-heat consequence.
-- SM benchmark and lattice crossover threshold (Kajantie-Laine-Rummukainen-Shaposhnikov 1996 — SM is crossover at the physical Higgs mass).
-- EW baryogenesis viability — **negative**: SM crossover excludes EWBG.
-- Vacuum stability and hierarchy tracked hypotheses.
-- Bridge to Wave 1b BHL embedding (§11 cross-ref).
-**Citations carried:** Kajantie-Laine-Rummukainen-Shaposhnikov1996; Sakharov1967 (baryogenesis conditions); Cohen-Kaplan-Nelson1991 (EWBG).
-**Synthesis-thread (NEW to D3):** §13 + §13.5 together are **two doubly-forbidden no-gos** (the Sakharov-condition route to baryogenesis fails in two independent ways).
-**Risks / open hypotheses:** None major; classifier is well-bounded.
+- Leading-order potential; the minima are degenerate exactly at φ/T = 2E/(3λ) (`degenerate_iff`), a pure number.
+- A transition exists for E > 0 and 2E² < 9λc_T (`isMinOn_zero_iff_le`, `not_isMinOn_zero`); latent heat μ²φ² (`latentHeat_eq`).
+- Standard Model: strength below 0.15 (`strength_sm_lt`); a strong transition needs m_H < 49 GeV (`higgs_mass_lt_of_strong`).
+- Lattice: no transition above m_H = 72.4 ± 1.7 GeV. It enters as the hypothesis `H_LatticeEndpoint` and implies the exclusion (`sm_ewbg_forbidden_of_lattice_endpoint`).
+- The leading-order potential is not reliable at 125 GeV and cannot describe a crossover. E = 0 is a continuous transition, not a crossover.
+**Citations carried:** KLRS1996; CsikorFodorHeitger1999; DOnofrioRummukainen2016; CohenKaplanNelson1993; ProfumoRamsey2007.
+**Risks / open hypotheses:** the lattice endpoint is an external input.
 **Cross-bundle bridge:** **F §6, §10**.
 
 ---
 
-## §13.5: EWBG doubly-forbidden bridge — chirality wall × crossover
-**Length target:** 1 pp | **Lift from:** `paper33_ewbg_chirality_wall` (6 sections).
+## §13.5: Baryogenesis: what fails, what is separate, and what still works
+**Length target:** 1 pp | **Lift from:** `paper33_ewbg_chirality_wall`.
 **Key claims to land:**
-- Sphaleron suppression and decoupling.
-- Chirality-wall predicate.
-- Bridge theorem and load-bearing biconditional.
-- SM verdict: **doubly forbidden** (§13 crossover × chirality wall).
-**Citations carried:** Manton1983 (sphaleron); Klinkhamer-Manton1984; Arnold-McLerran1987.
-**Synthesis-thread (NEW to D3):** §13.5 makes the second forbidden-ness explicit alongside §13's crossover — paper33 reports it as a stand-alone PRL; D3 wires it into the §13 EWPT chain.
-**Risks / open hypotheses:** None major.
+- The standard scenario fails because of the transition (§13). Published work gives too little CP violation as a second reason.
+- The ℤ₁₆ anomaly is a condition on models that gauge ℤ₄. It is not a condition for baryogenesis, and cancelling it does not make the transition stronger.
+- Sphaleron equilibrium: B/(B−L) = 28/79 in the symmetric phase (`baryon_eq_sm`), in (12/37, 28/79] for every φ/T (`fraction_sm_mem`), so B = 0 exactly when B−L = 0.
+- A B−L asymmetry, for example from heavy Majorana neutrinos, needs no transition. Its generation is assumed, not derived.
+**Citations carried:** Gavela1994; Huet1994; WangWanYou2022; CohenKaplanNelson1993.
+**Risks / open hypotheses:** gauging ℤ₄ is an assumption beyond the Standard Model.
 **Cross-bundle bridge:** **F §6, §10**.
 
 ---
@@ -276,12 +277,12 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 **Length target:** 3 pp | **Lift from:** `paper39_heat_kernel_expansion` (7 sections).
 **Key claims to land:**
 - Heat-kernel asymptotic and Dirac coefficients `a_0, a_2, a_4` (Christensen-Duff Dirac).
-- Calibration to Sakharov-Adler: `G_N^Sak = 12π / (N_f Λ_UV²)` per Vassilevich Eq. (4.37).
+- Calibration to Sakharov-Adler: `G_N^Sak = 6π / (N_f Λ_UV²)` from the traced `a_2 = −(N_f/3)R/(4π)²` with a proper-time cutoff.
 - Decision Gate E.2 biconditional (Lean: `HeatKernelExpansion.lean`).
 - Higher-curvature `a_4` basis (forward to §18).
 - Mean-field validity discussion.
 **Citations carried:** Sakharov1968; Adler1980; Vassilevich2003 (especially Eq. 4.37 — STAGE-13 ANCHOR); Christensen-Duff1978.
-**Synthesis-thread (NEW to D3):** §17 is where the **single-coefficient identity** `G_N^Sak = 12π/(N_f Λ_UV²)` is **derived** from heat-kernel data; the same identity is **used** in §5 (linearized EFE), §8 (regime partition), §21 (Λ_emerg from a_0), §22 (|T_EC| coefficient).
+**Synthesis-thread (NEW to D3):** §17 is where the **single-coefficient identity** `G_N^Sak = 6π/(N_f Λ_UV²)` is **derived** from heat-kernel data; the same identity is **used** in §5 (linearized EFE), §8 (regime partition), §21 (Λ_emerg from a_0), §22 (|T_EC| coefficient).
 **Risks / open hypotheses:** Vassilevich Eq. (4.37) coefficient must match Lean theorem character-for-character (Stage-13 anchor; per `claims-reviewer-bundle-prompts.md` §D3 line 131-132).
 **Cross-bundle bridge:** **F §6**; **D3 §5, §8, §21, §22** (all consume).
 
@@ -354,16 +355,16 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 ## §22: Einstein-Cartan torsion + Kostelecky-Russell-Tasson bound passage
 **Length target:** 3 pp | **Lift from:** `paper43_einstein_cartan` (6 sections).
 **Key claims to land:**
-- Microscopic torsion-amplitude prediction: `|T_EC|(Λ_UV, N_f, α_EC, n_spin) = α_EC · 12π/(N_f Λ_UV²) · n_spin`.
-- At natural point `(Λ_UV, N_f, α_EC) = (M_Pl, 16, 1)` and `n_spin ≃ 1.3 × 10⁻³⁹ GeV³`: `|T_EC| ≃ 2.05 × 10⁻⁷⁷ GeV`.
-- **CRITICAL NUMERICAL ANCHOR (Stage-13):** `|T_EC| ≃ 2.05 × 10⁻⁷⁷ GeV` vs Kostelecky-Russell-Tasson 10⁻³¹ GeV bound — passes by ~46 orders of magnitude. **NOT** the older `1.3×10⁻¹¹⁴ GeV` (per `claims-reviewer-bundle-prompts.md` §D3 line 137-139 — Wave-6-fixed docstring drift; verify Lean module is on the corrected number).
+- Microscopic torsion-amplitude prediction: `|T_EC|(Λ_UV, N_f, α_EC, n_spin) = α_EC · 6π/(N_f Λ_UV²) · n_spin`.
+- At natural point `(Λ_UV, N_f, α_EC) = (M_Pl, 16, 1)` and `n_spin ≃ 1.3 × 10⁻³⁹ GeV³`: `|T_EC| ≃ 1.03 × 10⁻⁷⁶ GeV`.
+- **CRITICAL NUMERICAL ANCHOR (Stage-13):** `|T_EC| ≃ 1.03 × 10⁻⁷⁶ GeV` vs Kostelecky-Russell-Tasson 10⁻³¹ GeV bound — passes by ~45 orders of magnitude. **NOT** the older `1.3×10⁻¹¹⁴ GeV` (per `claims-reviewer-bundle-prompts.md` §D3 line 137-139 — Wave-6-fixed docstring drift; verify Lean module is on the corrected number).
 - Match-residual biconditional: `δT_EC = 0 ↔ α_EC = 1` (Lean: `EinsteinCartanExtension.lean`).
 - Cross-channel chained bound; verdict-band map.
 - Bundled tracked-Prop EC-extension witness.
 - Discussion: torsion as a soft observational signature (small but non-zero).
 **Citations carried:** Hehl1976 (EC review); Kostelecky-Russell-Tasson2008 (cosmic-axial-torsion bound); Hughes-Drever1960 (older isotropy bounds).
 **Synthesis-thread (NEW to D3):** §22 closes the Phase 6e roadmap inside D3 — the substrate is **observationally consistent with all published torsion bounds at all natural microscopic parameter points**.
-**Risks / open hypotheses:** **HIGH-RISK ANCHOR.** The 2.05×10⁻⁷⁷ vs 1.3×10⁻¹¹⁴ docstring drift was caught in Wave 6; the draft must use 2.05×10⁻⁷⁷ throughout. Run `grep -r "1.3.*10.*114" lean/` and `grep -r "1.3.*10.*114" papers/D3/` before Stage 13 to ensure no residual drift.
+**Risks / open hypotheses:** **HIGH-RISK ANCHOR.** The 1.03×10⁻⁷⁶ vs 1.3×10⁻¹¹⁴ docstring drift was caught in Wave 6; the draft must use 1.03×10⁻⁷⁶ throughout. Run `grep -r "1.3.*10.*114" lean/` and `grep -r "1.3.*10.*114" papers/D3/` before Stage 13 to ensure no residual drift.
 **Cross-bundle bridge:** **F §6**.
 
 ---
@@ -461,7 +462,7 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 | §8 | **L3** | Same regime partition + M_c criterion character-for-character |
 | §9 | **D4 §7** | QEC cross-bridge framing must match (D4 not yet drafted — D3 sets canonical) |
 | §11-§12 | **L2** | Same N_f = 16 substrate as modular-invariance anchor |
-| §17 | **all of §5/§8/§21/§22** | Single-coefficient `G_N^Sak = 12π/(N_f Λ_UV²)` identity |
+| §17 | **all of §5/§8/§21/§22** | Single-coefficient `G_N^Sak = 6π/(N_f Λ_UV²)` identity |
 | §21 | **D5 §7** | Same heat-kernel a_0 coefficient character-for-character |
 | §22.5 | **I1** | First-formalization claims primary in I1 sidebar |
 
@@ -469,8 +470,8 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 
 ## Biggest scope risks for the next session
 
-1. **§10 RHMC convergence (paper6).** Must draft both branches (positive result vs redirect note); decide at draft time which branch to keep based on empirical L≥8 status.
-2. **§22 Kostelecky-Russell-Tasson numerical anchor.** Must use `2.05×10⁻⁷⁷ GeV` throughout; the older `1.3×10⁻¹¹⁴ GeV` was a Wave-6-fixed docstring drift; pre-draft `grep` to confirm zero residual references.
+1. **§10 lattice test of the vestigial branch.** Needs invariant observables at several volumes with `m/√g` held fixed.
+2. **§22 Kostelecky-Russell-Tasson numerical anchor.** Must use `1.03×10⁻⁷⁶ GeV` throughout; the older `1.3×10⁻¹¹⁴ GeV` was a Wave-6-fixed docstring drift; pre-draft `grep` to confirm zero residual references.
 3. **§9 D4 cross-bridge canonical form.** D4 not yet drafted; D3 §9 sets the canonical QEC-holography cross-bridge framing that D4 §7 must adopt downstream — over-commit risk.
 4. **§17 Vassilevich Eq. (4.37) coefficient.** Stage-13 anchor; must match Lean `HeatKernelExpansion.lean` character-for-character — if Lean uses a different basis convention, document the conversion explicitly.
 5. **§20 multi-channel PPN ratios.** Stage-13 anchor; verify deflection-α / precession-(2α+1)/3 / ringdown-α convention against `paper42_nonlinear_efe` and the Will 2014 PPN review.

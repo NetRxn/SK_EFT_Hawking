@@ -105,16 +105,16 @@ class TestBECCanonicalCorrections:
 
     def test_delta_diss_not_hardcoded_001(self):
         # The old bug pinned EVERY BEC δ_diss to 0.01; canonical values span
-        # 1.41e-5 (Trento) … 1.59e-3 (Heidelberg), all far below 0.01.
+        # 1.66e-5 (Trento) … 1.59e-3 (Heidelberg), all far below 0.01.
         for s in bec_platform_summaries():
             assert s.delta_diss != pytest.approx(0.01)
             assert 1e-5 < s.delta_diss < 2e-3, s.name
 
     def test_delta_diss_exact_values(self):
         by = {s.name: s for s in bec_platform_summaries()}
-        assert by['Steinhauer_Rb87'].delta_diss == pytest.approx(2.3772e-5, rel=1e-3)
+        assert by['Steinhauer_Rb87'].delta_diss == pytest.approx(2.2700e-5, rel=1e-3)
         assert by['Heidelberg_K39'].delta_diss == pytest.approx(1.5925e-3, rel=1e-3)
-        assert by['Trento_Na23'].delta_diss == pytest.approx(1.4130e-5, rel=1e-3)
+        assert by['Trento_Na23'].delta_diss == pytest.approx(1.6604e-5, rel=1e-3)
 
     def test_heidelberg_diss_dominates_the_others(self):
         # Physical ordering the flat 0.01 erased: Heidelberg δ_diss ≫ the rest.

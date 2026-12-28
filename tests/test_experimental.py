@@ -37,6 +37,7 @@ class TestFrequencyPrediction:
         table = compute_prediction_table(platform, omegas_over_T_H=[1.0])
         pred = table.predictions[0]
         assert pred.omega_over_T_H == pytest.approx(1.0)
+        assert pred.n_planck == pytest.approx(1.0 / (np.e - 1.0), rel=1e-12)
         assert pred.n_total > 0
         assert pred.n_planck > 0
         assert pred.n_noise >= 0
@@ -63,6 +64,16 @@ class TestFrequencyPrediction:
         valid_corrections = {'dispersive', 'dissipative', 'noise_floor'}
         for pred in table.predictions:
             assert pred.dominant_correction in valid_corrections
+
+    @pytest.mark.parametrize('factory, before, after, low', [
+        (steinhauer_platform, 2.3, 2.4, 'dispersive'),
+        (heidelberg_platform, 0.9, 1.0, 'dissipative'),
+        (trento_platform, 3.1, 3.2, 'dispersive'),
+    ])
+    def test_noise_floor_takeover(self, factory, before, after, low):
+        """The noise floor becomes the largest change of n at these frequencies."""
+        table = compute_prediction_table(factory(), omegas_over_T_H=[before, after])
+        assert [p.dominant_correction for p in table.predictions] == [low, 'noise_floor']
 
 
 class TestPredictionTable:
@@ -241,12 +252,10 @@ class TestKappaScaling:
         # Expected: alpha_disp ≈ 2.0
         assert abs(pred.scaling_exponent_disp - 2.0) < 0.3
 
-    def test_dissipative_scaling_flat(self):
-        """Dissipative correction should be approximately constant in D."""
+    def test_dissipative_scaling_linear(self):
+        """At fixed transport coefficients the dissipative correction is linear in D."""
         pred = kappa_scaling_prediction(n_points=10)
-        # Expected: alpha_diss ≈ 0 (constant)
-        # Allow larger tolerance since the scaling is approximate
-        assert abs(pred.scaling_exponent_diss) < 1.5
+        assert pred.scaling_exponent_diss == pytest.approx(1.0, abs=0.01)
 
     def test_T_eff_ratio_near_unity(self):
         """T_eff/T_H should be close to 1 for small corrections."""

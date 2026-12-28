@@ -331,7 +331,7 @@ def third_order_analysis(verbose: bool = True) -> OrderAnalysis:
     Key qualitative features:
       1. ALL THREE are parity-even (n even) → exist without background flow
       2. The ∂⁴_x term matches the Bogoliubov superluminal dispersion ℏ²k⁴/4m²
-      3. Spectrum correction δ^(3)(ω) ∝ ω⁴ is even in frequency (unlike odd ω³ at N=2)
+      3. Spectrum correction δ^(3)(ω) ∝ ω⁴ is even in frequency (unlike N=2, which is odd)
       4. The ∂⁴_t term is purely temporal damping at fourth order
 
     Lean: thirdOrder_count (Aristotle run 3eedcabb), cumulative_count_through_3

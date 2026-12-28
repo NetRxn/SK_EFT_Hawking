@@ -130,7 +130,7 @@ content. Sibling bundles report their threads; F reports the unification.
 **Key claims to land:**
 - The substrate's complete cleared/falsified/structurally-blocked/reproduced register.
 - Cleared decision gates: E.1, E.2, E.3, E.4', PPN ratios, EC torsion, Stelle higher-curvature ceilings.
-- Falsified: GW170817 vestigial graviton ~7e14; Wen-ADW ~1/6000; fracton no-go; abelian-MTC entropy falsifier; EWBG doubly-forbidden.
+- Falsified: GW170817 vestigial graviton ~7e14; Wen-ADW ~1/6000; fracton no-go; abelian-MTC entropy falsifier; electroweak baryogenesis excluded in the SM by the absent transition (the mod-16 anomaly is a separate condition).
 - Reproduced: CC problem at ~10^122.
 - Open under tracked hypothesis: explicit one-loop α_ADW; RHMC L≥8 convergence; Higgs back-reaction; PMNS structure; figure-eight knot invariant; full WRT surgery formula.
 **Cross-bundle bridge:** D3 + D5 (negative results); D1 (open hypotheses); D2 (axiom budget).

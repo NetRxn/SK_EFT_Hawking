@@ -98,15 +98,15 @@
 ### Wave 2 — `EWBaryogenesisChiralityWall.lean` (6c.2) [Pipeline: Stages 1–14] — **SHIPPED + Stage-13-cleared 2026-04-29**
 
 **Status:** Wave 2 closed end-to-end through Stage 14. Originally shipped 2026-04-29 through Stage 12; Stage 13 was deferred under (then-current) pipeline policy. Per `feedback_stages_11_13_reflexive.md` (2026-04-30) Stages 11+13 are reflexive, and Stage 13 was run + cleared 2026-04-29 in the Phase 6c W2 reflexive re-close (`docs/phase6c_wave2_stage13_close.md`).
-- `EWBaryogenesisChiralityWall.lean`: 16 substantive theorems / 0 sorry / 0 new axioms.
+- `EWBaryogenesisChiralityWall.lean`: 19 theorems / 0 sorry / 0 new axioms.
 - `src/ew_baryogenesis/`: 3 modules (`__init__.py`, `sphaleron_computation.py`, `bridge_check.py`) + 23 pytest cases (23/23 PASS in 0.05s).
-- `papers/paper33_ewbg_chirality_wall/paper_draft.tex`: PRL paper, 4 pages, 479 KB, compiles clean.
+- `papers/paper33_ewbg_chirality_wall/paper_draft.tex`: PRL paper, 3 pages, compiles clean. Its text is newer than the Stage-13 review of 2026-04-29.
 - `fig_ewbg_allowed_region` + companion `Phase6c2_EWBaryogenesisChiralityWall_Technical.ipynb` / `_Stakeholder.ipynb`.
 - Sphaleron suppression structural form `e^{-v/T}` (Klinkhamer-Manton); chirality-wall predicate `WallIntact` / `WallCracked` over `ZMod 16`; substantive cross-bridges: `sm_no_nu_R_wall_intact` (consumes `Z16AnomalyComputation.three_gen_anomalous`) + `sm_single_gen_with_nu_R_wall_cracks` (consumes `sm_anomaly_with_nu_R`).
-- Compound `EWBGViable` predicate: cracked wall AND baryogenesis-viable. Load-bearing biconditional `ewbg_forbidden_iff_wall_intact_or_not_viable` (failure-mode attribution; constructive case-split on `anomaly = 0`).
+- Compound `EWBGViable` predicate: cracked wall AND baryogenesis-viable. Load-bearing biconditional `ewbg_forbidden_iff_wall_intact_or_not_viable` (it restates the negation of a conjunction).
 - Tracked Prop `H_KLRS_SM_Crossover` + quantitative anchor `sm_klrs_overshoot_ratio_gt_threshold` (1.5 < 125.20/72.4 ≈ 1.73 via norm_num).
-- **Correctness-push punchline `sm_no_nu_R_ewbg_doubly_forbidden`**: under H_KLRS, both SM-no-ν_R (wall intact, anomaly = 13) AND SM+3ν_R (wall cracks, anomaly = 0; transition crossover) fail `EWBGViable` independently — *not* P2 redundancy because conjuncts apply to different fermion contents.
-- EWBG_PARAMS constants (sphaleron threshold, KLRS endpoint, SM Z₁₆ representatives) + canonical `formulas.py` entries (`sphaleron_suppression`, `chirality_wall_blocks_ewbg`, `ewbg_viable`).
+- **Result:** the standard scenario fails because the transition is absent on the lattice (`sm_ewbg_forbidden_of_lattice_endpoint`, hypothesis `H_LatticeEndpoint`) and too weak at leading order (`ElectroweakTransitionStrength.strength_sm_lt`). The ℤ₁₆ anomaly is a separate condition, for models that gauge ℤ₄. `sm_no_nu_R_ewbg_doubly_forbidden` covers two fermion contents and does not say that one fails for two reasons. Its hypothesis `H_KLRS_SM_Crossover` says E = 0 and is false at the Standard Model benchmark.
+- EWBG_PARAMS constants (sphaleron threshold, KLRS endpoint, SM Z₁₆ representatives) + canonical `formulas.py` entries (`sphaleron_suppression`, `ewbg_viable`).
 - Cross-bridges in proof bodies: `Z16AnomalyComputation.three_gen_anomalous`, `Z16AnomalyComputation.sm_anomaly_with_nu_R`, `EWPhaseTransition.crossover_excludes_baryogenesis`.
 - Discipline metric: 2 retroactive theorems (post-wave ruthless audit 2026-04-29 caught two `decide`-only wrappers: `sm_no_nu_R_anomaly_canonical` strengthened to substantive cross-bridge `sm_no_nu_R_anomaly_eq_neg_three` invoking `three_gen_is_neg3`; `sm_with_3nu_R_wall_cracks` strengthened to invoke `sm_anomaly_with_nu_R` + `mul_zero` rather than collapse to `decide`). Trend: 6c.3=12, 6b.1=5, 6d.1=6, 6d.2=4, 6d.3=1, 6c.1=2, 6c.4=3, 6c.5=3, **6c.2=2**.
 
@@ -150,7 +150,7 @@
 **Estimated LOE:** 3–5 person-months
 **Risk:** Medium. Correct modeling of the chirality-wall obstruction at SM-embedding level requires careful bookkeeping.
 
-**Correctness-push highlight.** If EWBG *forbidden* by chirality-wall obstruction in SM-as-is → baryogenesis must go to leptogenesis / BSM. Directly feeds downstream model-building.
+**What follows.** The standard scenario is excluded by the transition. Leptogenesis and models with a stronger transition remain. `SphaleronEquilibrium.lean` proves the conversion of B−L into baryons.
 
 ---
 
@@ -299,7 +299,7 @@
 
 **Gate C.1 — before Wave 1 (`StrongCPTopologicalDE`) begins:** Is Phase 5x W3 Van Waerbeke-Zhitnitsky deep research available? If NO, drop deep-research prompt first and de-prioritize 6c.1 behind 6c.2 and 6c.3 until research lands.
 
-**Gate C.2 — after Wave 2 (`EWBaryogenesisChiralityWall`) ships:** Is EWBG forbidden or allowed in SM under 5z.3 transition-order result? If FORBIDDEN, push leptogenesis into backlog activation; update Phase 5z roadmap correspondence notes. If ALLOWED, document which microscopic parameter region enables it and feed to 6e nonlinear stress-energy work. **2026-04-29 RESOLUTION:** EWBG is **doubly forbidden** in SM under H_KLRS (`sm_no_nu_R_ewbg_doubly_forbidden`). Both branches fail: SM-no-ν_R chirality wall intact (anomaly = 13 mod 16); SM+3ν_R wall cracks but transition is crossover (m_H = 125.20 GeV > KLRS endpoint 72.4 GeV; overshoot 1.73). Dispatches: (a) **leptogenesis** via Phase 5z W2 sterile-neutrino seesaw + above-EWPT sphaleron conversion (preferred — already partially formalized); (b) **BSM EWBG** via extra-scalar models producing first-order EWPT. Phase 6e (nonlinear EFE) inherits the verdict; downstream model-building chooses between (a) and (b).
+**Gate C.2 — after Wave 2 (`EWBaryogenesisChiralityWall`) ships:** Is EWBG forbidden or allowed in SM under 5z.3 transition-order result? If FORBIDDEN, push leptogenesis into backlog activation; update Phase 5z roadmap correspondence notes. If ALLOWED, document which microscopic parameter region enables it and feed to 6e nonlinear stress-energy work. **Resolution:** forbidden, because of the transition. The lattice endpoint (72.4 GeV) is below the measured Higgs mass (125.20 GeV), so there is no first-order transition (`sm_ewbg_forbidden_of_lattice_endpoint`, hypothesis `H_LatticeEndpoint`), and at leading order it is about seven times too weak (`strength_sm_lt`). The ℤ₁₆ anomaly is not a reason: it constrains only models that gauge ℤ₄. What remains: (a) **leptogenesis** via Phase 5z W2 sterile-neutrino seesaw + sphaleron conversion above the crossover (preferred, partly formalized); (b) **BSM EWBG** via extra-scalar models with a first-order transition. Phase 6e (nonlinear EFE) inherits the verdict; downstream model-building chooses between (a) and (b).
 
 **Gate C.3 — before Wave 5 (`RTCasiniHuertaBounds`) begins:** Is Phase 6a.3 Gate A.2 resolved (BH entropy coefficient match)? If NO, 6c.5 is de-prioritized until 6a.3 ships.
 

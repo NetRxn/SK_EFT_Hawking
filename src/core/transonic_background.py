@@ -137,16 +137,14 @@ def heidelberg_K39() -> BECParameters:
 
 
 def trento_spin_sonic() -> BECParameters:
-    """Projected parameters for Trento two-component spin-sonic BEC.
+    """Projected parameters for a ²³Na condensate in one spin state.
 
-    In a two-component BEC (e.g., ²³Na |F=1, m_F=±1⟩), spin waves
-    propagate at a spin sound speed c_spin ≪ c_density.
+    The scattering length is that of two atoms in |f=1, m=1⟩ or in |f=1, m=-1⟩,
+    and the horizon is for the density sound.
 
-    The Hawking temperature scales as T_H ∝ κ/c_spin, so the ratio
-    T_H/T_max ∝ c_density/c_spin can be enhanced by orders of magnitude.
-    This makes the dissipative correction δ_diss potentially accessible.
-
-    Reference: Berti et al., Comptes Rendus Physique (2025)
+    This is not the spin-sonic proposal of Berti et al., Comptes Rendus Physique
+    25, 181 (2024). There the horizon is for the spin sound of an equal mixture
+    of two states, and the density sound has no horizon.
     """
     atom = ATOMS['Na23']
     exp = EXPERIMENTS['Trento']
@@ -431,7 +429,7 @@ if __name__ == "__main__":
     for name, param_fn in [
         ("Steinhauer ⁸⁷Rb", steinhauer_Rb87),
         ("Heidelberg ³⁹K", heidelberg_K39),
-        ("Trento spin-sonic ²³Na", trento_spin_sonic),
+        ("²³Na, one spin state (projected)", trento_spin_sonic),
     ]:
         print(f"\n--- {name} ---")
         params = param_fn()

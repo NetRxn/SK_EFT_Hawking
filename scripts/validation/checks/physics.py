@@ -59,9 +59,9 @@ def check_numerical_consistency() -> CheckResult:
     from src.core.constants import get_all_experiments, HBAR
 
     expected = {
-        'Steinhauer': {'c_s': 5.476e-4, 'xi': 1.334e-6, 'kappa': 4.8, 'T_H': 5.78e-12},
+        'Steinhauer': {'c_s': 5.439e-4, 'xi': 1.344e-6, 'kappa': 4.61, 'T_H': 5.60e-12},
         'Heidelberg': {'c_s': 3.919e-3, 'xi': 4.159e-7, 'kappa': 101.9, 'T_H': 1.24e-10},
-        'Trento':     {'c_s': 2.185e-3, 'xi': 1.264e-6, 'kappa': 21.4, 'T_H': 2.6e-11},
+        'Trento':     {'c_s': 2.238e-3, 'xi': 1.234e-6, 'kappa': 23.97, 'T_H': 2.91e-11},
     }
 
     tolerance = 0.05
@@ -919,30 +919,36 @@ def check_cross_path_consistency() -> CheckResult:
 
     Catches duplicate implementations that drift apart.
     """
-    from src.core.formulas import decoherence_parameter
+    from src.core.formulas import beliaev_transport_coefficients, first_order_correction
     from src.core.transonic_background import steinhauer_Rb87, solve_transonic_background
-    from src.core.constants import EXPERIMENTS
     from src.wkb.spectrum import steinhauer_platform, compute_spectrum, spectrum_summary
 
     details = []
     all_pass = True
 
-    # --- Compare delta_diss: direct formula vs spectrum_summary ---
+    # --- Compare delta_diss: SI background solver vs spectrum_summary, and
+    # spectrum_summary vs the spectrum it summarizes ---
     platform = steinhauer_platform()
     spectrum = compute_spectrum(platform)
     summ = spectrum_summary(spectrum)
     delta_diss_spectrum = summ['delta_diss_at_T_H']
 
-    gamma_eff = platform.gamma_1 + platform.gamma_2
-    delta_diss_direct = gamma_eff * (platform.T_H / platform.c_s)**2 / platform.kappa
-
-    if delta_diss_spectrum > 0 and delta_diss_direct > 0:
-        rel_diff = abs(delta_diss_spectrum - delta_diss_direct) / delta_diss_spectrum
+    params = steinhauer_Rb87()
+    kappa = solve_transonic_background(params).surface_gravity
+    rates = beliaev_transport_coefficients(
+        params.density_upstream, params.scattering_length, kappa,
+        params.sound_speed_upstream, params.healing_length)
+    others = {
+        "direct": first_order_correction(rates["Gamma_Bel"], kappa),
+        "spectrum point": spectrum.points[0].delta_diss,
+    }
+    for label, value in others.items():
+        rel_diff = abs(delta_diss_spectrum - value) / value if value > 0 else float("inf")
         ok = rel_diff < 0.005
         details.append(Detail(
-            "delta_diss: spectrum vs direct",
+            f"delta_diss: summary vs {label}",
             ok,
-            f"spectrum={delta_diss_spectrum:.4e}, direct={delta_diss_direct:.4e}, "
+            f"summary={delta_diss_spectrum:.4e}, {label}={value:.4e}, "
             f"rel_diff={rel_diff:.4f}"
         ))
         if not ok:

@@ -26,6 +26,13 @@ _PLATFORM_FACTORIES = {
     'Trento':     'trento_spin_sonic',
 }
 
+# The same configurations in the units κ = c = 1 of src/wkb/spectrum.py.
+_WKB_PLATFORM_FACTORIES = {
+    'Steinhauer': 'steinhauer_platform',
+    'Heidelberg': 'heidelberg_platform',
+    'Trento':     'trento_platform',
+}
+
 
 def _format_sci(x: float, precision: int = 1) -> str:
     """LaTeX-friendly scientific notation for small values."""
@@ -99,7 +106,7 @@ def correction_types() -> list[dict]:
         },
         {
             'correction': r'$\delta^{(2)}(\omega)$',
-            'scaling':    r'$(\omega/\Lambda)^3$',
+            'scaling':    r'$D^3 (\Gamma_H/\kappa)(\omega/\kappa)^5$',
             'omega_dep':  r'\textbf{Yes}',
             'parity':     r'\textbf{Odd}',
         },
@@ -110,6 +117,95 @@ def correction_types() -> list[dict]:
             'parity':     'Even',
         },
     ]
+
+
+def second_order_corrections(platform: str) -> dict[str, float]:
+    """First- and second-order corrections of one BEC configuration.
+
+    Units with κ = c = 1 at the horizon, so ξ = D. δ^(2) is taken at the
+    wavenumber that solves the Bogoliubov relation ω² = k²(1 + D²k²/4). It is
+    zero at k = ω.
+    """
+    import math
+
+    import src.wkb.spectrum as spectrum
+    from src.core.formulas import dispersive_correction, second_order_correction
+
+    p = getattr(spectrum, _WKB_PLATFORM_FACTORIES[platform])()
+
+    def second(omega: float) -> float:
+        k = omega * math.sqrt(2.0 / (1.0 + math.sqrt(1.0 + (p.D * omega) ** 2)))
+        return second_order_correction(k, omega, p.c_s, p.gamma_2_1, p.gamma_2_2, p.kappa)
+
+    return {
+        'D': p.D,
+        'disp': dispersive_correction(p.D),
+        'diss': p.gamma_dim,
+        'second': second(1.0),
+        'second_5': second(5.0),
+    }
+
+
+def second_order_rows(platforms: list[str]) -> list[dict]:
+    """Rows of Table 1 of Paper 2: one configuration per row."""
+    labels = {
+        'Steinhauer': r'Steinhauer ${}^{87}$Rb',
+        'Heidelberg': r'Heidelberg ${}^{39}$K',
+        'Trento': r'Trento ${}^{23}$Na',
+    }
+    rows = []
+    for p in platforms:
+        v = second_order_corrections(p)
+        rows.append({'label': labels[p], 'D': f"{v['D']:.3f}",
+                     **{k: _format_sci(v[k]) for k in ('disp', 'diss', 'second', 'second_5')}})
+    return rows
+
+
+_ATOM_LABELS = {
+    'Steinhauer': r'Steinhauer $^{87}$Rb',
+    'Heidelberg': r'Heidelberg $^{39}$K',
+    'Trento': r'Trento $^{23}$Na',
+}
+
+
+def spectral_prediction_rows(platforms: list[str]) -> list[dict]:
+    """Occupation numbers and corrections at the representative frequencies."""
+    import src.wkb.spectrum as spectrum
+    from src.experimental.predictions import compute_prediction_table
+
+    names = {'dispersive': 'dispersive', 'dissipative': 'dissipative', 'noise_floor': 'noise floor'}
+    rows = []
+    for p in platforms:
+        table = compute_prediction_table(getattr(spectrum, _WKB_PLATFORM_FACTORIES[p])())
+        for i, q in enumerate(table.predictions):
+            rows.append({
+                'platform': _ATOM_LABELS[p] if i == 0 else '',
+                'omega': f'{q.omega_over_T_H:.1f}',
+                'total': f'{q.n_total:.4f}',
+                'planck': f'{q.n_planck:.4f}',
+                'deviation': _format_sci(q.fractional_deviation),
+                'disp': _format_sci(q.delta_disp),
+                'diss': _format_sci(q.delta_diss),
+                'dominant': names[q.dominant_correction],
+            })
+    return rows
+
+
+def kappa_regime_rows(platforms: list[str]) -> list[dict]:
+    """Surface gravity over its crossover value, and the larger correction."""
+    from src.experimental.kappa_scaling import kappa_scaling_summary
+
+    summary = kappa_scaling_summary()
+    rows = []
+    for p in platforms:
+        ratio = summary[p]['kappa_ratio']
+        rows.append({
+            'platform': _ATOM_LABELS[p],
+            'ratio': f'{ratio:.1f}' if ratio >= 1 else f'{ratio:.2f}',
+            'regime': r'$\kappa > \kappa_\text{cross}$' if ratio > 1 else r'$\kappa < \kappa_\text{cross}$',
+            'dominant': summary[p]['regime'],
+        })
+    return rows
 
 
 def wkb_platform_rows(platforms: list[str]) -> list[dict]:
@@ -125,11 +221,7 @@ def wkb_platform_rows(platforms: list[str]) -> list[dict]:
     from src.wkb.connection_formula import exact_connection_formula
     from src.wkb.bogoliubov import modified_bogoliubov_coefficients
 
-    _factories = {
-        'Steinhauer': _wkb.steinhauer_platform,
-        'Heidelberg': _wkb.heidelberg_platform,
-        'Trento':     _wkb.trento_platform,
-    }
+    _factories = {name: getattr(_wkb, f) for name, f in _WKB_PLATFORM_FACTORIES.items()}
 
     platform_data: dict[str, dict] = {}
     for p in platforms:

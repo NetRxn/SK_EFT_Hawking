@@ -153,7 +153,7 @@
     },
     {
       "name": "SKEFTHawking.wrt_S2xS1_eq_rank",
-      "claims": "§5.1 — Z_WRT(S^2 x S^1) = rk(C). ⚠️ DEFINITIONAL ENCODING: the draft states this is an `rfl` sanity-check on the definitional unfolding, NOT a proof of the Verlinde-formula chain, which it says is deferred pending Mathlib",
+      "claims": "§5.1 — Z_WRT(S^2 x S^1) = rk(C). ⚠️ DEFINITIONAL ENCODING: the draft states this is an `rfl` sanity-check on the definitional unfolding",
       "declared": "2026-08-07"
     },
     {
@@ -223,8 +223,58 @@
     },
     {
       "name": "SKEFTHawking.BHEntropyMicroscopic.fibonacci_horizon_satisfies_H_HorizonBoundaryCondition",
-      "claims": "§7.1 — the five-field predicate is satisfied by a record that combines the Fibonacci S-matrix with central charge 8, which is not the Fibonacci value; no single category is shown to satisfy it",
+      "claims": "The horizon boundary condition is satisfied by the Fibonacci category with an entropy proportional to the area",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.su2k_kaulMajumdar_horizonBC",
+      "claims": "SU(2)_k with the Kaul-Majumdar entropy satisfies the horizon boundary condition for every level k >= 2, from the area 6G on",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition",
+      "claims": "A horizon whose simple objects all have dimension 1 fails the horizon boundary condition for every entropy function",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.doubledFibonacci_witness",
+      "claims": "The double of the Fibonacci category satisfies the horizon boundary condition with a linear entropy, and its central charge 0 is a multiple of 8",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.su2k_not_anomalyMatch",
+      "claims": "The central charge of SU(2)_k is not a multiple of 8 for any k >= 1",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.HorizonFixedLevelCount.log_levelCount_coefficients",
+      "claims": "The logarithm of the number of states of 2n spin-1/2 punctures at a fixed level has no term proportional to log n",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.HorizonFixedLevelCount.abs_log_levelCount_sub_le",
+      "claims": "The logarithm of the number of states of 2n spin-1/2 punctures at a fixed level is linear in n up to a bounded term",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.su2k_one_not_horizonBC",
+      "claims": "SU(2)_1 fails the horizon boundary condition for every entropy function",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.fibonacci_not_anomalyMatch",
+      "claims": "The central charge of the Fibonacci category is not a multiple of 8",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.SU2kSine.sineS_mul_transpose",
+      "claims": "The S-matrix of SU(2)_k is orthogonal at every level k",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.SU2kSine.sineS_verlinde",
+      "claims": "The Verlinde formula for the S-matrix of SU(2)_k gives the truncated Clebsch-Gordan rule at every level k, for every triple of labels",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.RTCasiniHuertaBounds.rt_entropy_pos",
@@ -280,9 +330,9 @@
   "stage10_status": "pending",
   "stage13_status": "pending",
   "stage13_redo_required": true,
-  "freshness_stale": true,
-  "source_manifest_last_regen": "2026-06-10T20:25:17Z",
-  "last_lift": "2026-05-31T15:37:22Z",
+  "freshness_stale": false,
+  "source_manifest_last_regen": "2026-12-28T11:42:39Z",
+  "last_lift": "2026-12-28T11:42:39Z",
   "stage10E_status": "shipped",
   "last_stage10E_authoring": "2026-05-23",
   "last_stage9_review": "2026-05-23T09:00:00Z",
@@ -306,7 +356,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 30,
+  "compiled_pages": 32,
   "compile_gate_ok": true,
   "critical_open": 4
 }

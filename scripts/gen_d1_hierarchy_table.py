@@ -183,7 +183,7 @@ def render_latex_rows() -> str:
     labels = {
         "Steinhauer": r"$^{87}$Rb BEC (Steinhauer/de~Nova)",
         "Heidelberg": r"$^{39}$K BEC (Heidelberg, projected)",
-        "Trento": r"spin-sonic BEC (Trento)",
+        "Trento": r"$^{23}$Na BEC, one spin state (Trento, projected)",
     }
     lines = []
     for name in PLATFORM_FACTORIES:

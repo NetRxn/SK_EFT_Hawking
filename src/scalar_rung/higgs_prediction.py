@@ -1,9 +1,8 @@
-"""Microscopic Higgs-mass prediction from the Wetterich scalar-channel
-gap equation. Phase 5z Wave 1 correctness-push anchor.
+"""Higgs mass from the mean-field gap equation of a four-fermion coupling.
 
-Implements parameter scans over (Λ_UV, N_f, G_c, λ_4) and reports the
-``ScalarRungQuantitativeMatch`` predicate (Lean: ScalarRungInterpretation.
-scalar_rung_quantitative_match_iff) over the grid.
+The model has a critical coupling. Above it the scalar mass is m_H = 2m, with m the dynamical
+fermion mass, and the excess (G − G_c)/G_c fixes m/Λ. ``required_excess_coupling`` gives the excess
+at which a chosen Higgs mass comes out, which measures how finely the coupling is tuned.
 """
 
 from __future__ import annotations
@@ -12,93 +11,47 @@ import numpy as np
 
 from src.core.constants import EW_PARAMS
 from src.core.formulas import (
-    higgs_mass_from_condensate,
+    higgs_mass_from_gap,
+    njl_excess_coupling,
     scalar_rung_quantitative_match,
 )
 
 
-def higgs_mass_scan(
-    lambda_uv_range: np.ndarray,
-    n_f: int = None,
-    g_c_range: np.ndarray = None,
-    lam4_range: np.ndarray = None,
-):
-    """Compute the microscopic m_H prediction over a 3D grid.
-
-    Defaults to the EW_PARAMS fiducials.
+def required_excess_coupling(lambda_uv, m_h: float = None):
+    """Excess (G − G_c)/G_c at which m_H = 2m has the value ``m_h``.
 
     Parameters
     ----------
-    lambda_uv_range : np.ndarray
-        UV cutoff values in GeV.
-    n_f : int, optional
-        Weyl fermion count; defaults to ``EW.N_F_FIDUCIAL`` (15).
-    g_c_range : np.ndarray, optional
-        Dimensionless 4-fermion coupling values.
-    lam4_range : np.ndarray, optional
-        Scalar-channel quartic values.
-
-    Returns
-    -------
-    np.ndarray
-        4-D array indexed by (Λ_UV, G_c, λ_4) with shape
-        (len(lambda_uv_range), len(g_c_range), len(lam4_range)).
+    lambda_uv : float or np.ndarray
+        Cutoff [GeV].
+    m_h : float, optional
+        Scalar mass [GeV], default ``EW.M_H_GEV``.
     """
-    if n_f is None:
-        n_f = EW_PARAMS["N_F_FIDUCIAL"]
-    if g_c_range is None:
-        g_c_range = np.array([EW_PARAMS["G_C_FIDUCIAL"]])
-    if lam4_range is None:
-        lam4_range = np.array([EW_PARAMS["LAMBDA_4_FIDUCIAL"]])
+    if m_h is None:
+        m_h = EW_PARAMS["M_H_GEV"]
+    return njl_excess_coupling(m_h / 2.0, lambda_uv)
 
-    grid = np.zeros((len(lambda_uv_range), len(g_c_range), len(lam4_range)))
-    for i, lambda_uv in enumerate(lambda_uv_range):
-        for j, g_c in enumerate(g_c_range):
-            for k, lam4 in enumerate(lam4_range):
-                grid[i, j, k] = higgs_mass_from_condensate(
-                    lambda_uv, n_f, g_c, lam4
-                )
-    return grid
+
+def higgs_mass_scan(lambda_uv_range: np.ndarray, excess_range: np.ndarray) -> np.ndarray:
+    """m_H [GeV] on the grid (Λ, (G − G_c)/G_c), with shape (len(Λ), len(excess))."""
+    return np.array([[higgs_mass_from_gap(e, lam) for e in excess_range]
+                     for lam in lambda_uv_range])
 
 
 def quantitative_match_grid(
     lambda_uv_range: np.ndarray,
-    g_c_range: np.ndarray,
-    lam4_range: np.ndarray,
-    n_f: int = None,
+    excess_range: np.ndarray,
     m_H_obs: float = None,
     tolerance: float = None,
-):
-    """Boolean grid: where does the microscopic m_H prediction match 125 GeV?
+) -> np.ndarray:
+    """Cells of ``higgs_mass_scan`` whose m_H is within ``tolerance`` of ``m_H_obs``.
 
-    Parameters
-    ----------
-    lambda_uv_range, g_c_range, lam4_range : np.ndarray
-        Scan ranges.
-    n_f : int, optional
-        Weyl count, default ``EW.N_F_FIDUCIAL``.
-    m_H_obs : float, optional
-        Observed Higgs mass, default ``EW.M_H_GEV``.
-    tolerance : float, optional
-        Match tolerance, default ``EW.M_H_MATCH_TOLERANCE``.
-
-    Returns
-    -------
-    np.ndarray
-        Boolean 3D array indicating which grid cells satisfy the match
-        predicate.
+    Defaults are ``EW.M_H_GEV`` and ``EW.M_H_MATCH_TOLERANCE``.
     """
-    if n_f is None:
-        n_f = EW_PARAMS["N_F_FIDUCIAL"]
     if m_H_obs is None:
         m_H_obs = EW_PARAMS["M_H_GEV"]
     if tolerance is None:
         tolerance = EW_PARAMS["M_H_MATCH_TOLERANCE"]
-
-    masses = higgs_mass_scan(lambda_uv_range, n_f, g_c_range, lam4_range)
-    match = np.zeros_like(masses, dtype=bool)
-    for idx, val in np.ndenumerate(masses):
-        match[idx] = scalar_rung_quantitative_match(
-            val, m_H_obs, tolerance
-        )
-    return match
+    masses = higgs_mass_scan(lambda_uv_range, excess_range)
+    return np.vectorize(lambda m: bool(scalar_rung_quantitative_match(m, m_H_obs, tolerance)),
+                        otypes=[bool])(masses)

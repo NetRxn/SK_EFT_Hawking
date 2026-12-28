@@ -15,7 +15,8 @@ where:
 and n_Hawking itself contains:
     - Standard Planck factor at T_H = kappa/(2*pi)
     - Dispersive correction: delta_disp = -(pi/6)*D^2
-    - Dissipative correction: delta_diss = Gamma_H/kappa (all EFT orders through third)
+    - Dissipative correction: delta_diss = Gamma_H/kappa at the horizon, plus the
+      frequency-dependent second and third orders
     - UV suppression above omega_max
 
 Lean formalization: WKBConnection.lean — spectrum_thermal_limit,
@@ -32,6 +33,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from src.wkb.connection_formula import (
+    compute_complex_turning_point,
     exact_connection_formula,
     effective_surface_gravity,
     critical_frequency,
@@ -43,7 +45,7 @@ from src.wkb.bogoliubov import (
     modified_bogoliubov_coefficients,
 )
 from src.core.formulas import (
-    damping_rate, decoherence_parameter, fdr_noise_floor,
+    decoherence_parameter, fdr_noise_floor,
     beliaev_transport_coefficients,
 )
 from src.core.transonic_background import (
@@ -168,10 +170,10 @@ def heidelberg_platform() -> PlatformParams:
 
 
 def trento_platform() -> PlatformParams:
-    """Trento 23Na spin-sonic BEC parameters derived from transonic solver."""
+    """Projected 23Na condensate in one spin state, from the transonic solver."""
     return _platform_from_solver(
         trento_spin_sonic, 'Na23', 'Trento_Na23',
-        'Trento 23Na spin-sonic BEC proposal',
+        'Trento 23Na BEC in one spin state (projected)',
     )
 
 
@@ -250,6 +252,31 @@ def planck_occupation(omega: float, T: float) -> float:
     return _canonical(omega, T)
 
 
+def spectrum_point(platform: PlatformParams, omega: float, T_env: float = 0.0) -> SpectrumPoint:
+    """Evaluate the exact WKB connection formula at one frequency."""
+    conn = exact_connection_formula(
+        omega, platform.kappa, platform.c_s, platform.xi,
+        platform.gamma_1, platform.gamma_2,
+        platform.gamma_2_1, platform.gamma_2_2,
+        platform.gamma_3_1, platform.gamma_3_2, platform.gamma_3_3,
+    )
+    bog = modified_bogoliubov_coefficients(conn, T_env)
+    n_pl = planck_occupation(omega, platform.T_H)
+    return SpectrumPoint(
+        omega=omega,
+        n_total=bog.n_total,
+        n_hawking=bog.n_hawking,
+        n_planck=n_pl,
+        n_noise=bog.n_noise,
+        T_eff=bog.T_eff,
+        delta_disp=conn.kappa_eff.delta_disp,
+        delta_diss=conn.kappa_eff.delta_diss,
+        delta_k=conn.delta_k,
+        uv_suppression=conn.uv_suppression,
+        relative_deviation=(bog.n_total - n_pl) / n_pl if n_pl > 0 else 0.0,
+    )
+
+
 def compute_spectrum(
     platform: PlatformParams,
     omega_min: float = 0.1,
@@ -276,47 +303,9 @@ def compute_spectrum(
     omega_array = np.linspace(omega_min * T_H, omega_max_factor * T_H, n_points)
     om_max = platform.omega_max
 
-    points = []
-    n_total_list = []
-    n_planck_list = []
-
-    for omega in omega_array:
-        # Exact WKB connection formula
-        conn = exact_connection_formula(
-            omega, platform.kappa, platform.c_s, platform.xi,
-            platform.gamma_1, platform.gamma_2,
-            platform.gamma_2_1, platform.gamma_2_2,
-            platform.gamma_3_1, platform.gamma_3_2, platform.gamma_3_3,
-        )
-
-        # Modified Bogoliubov coefficients
-        bog = modified_bogoliubov_coefficients(conn, T_env)
-
-        # Standard Planck for comparison
-        n_pl = planck_occupation(omega, T_H)
-
-        # Relative deviation
-        rel_dev = (bog.n_total - n_pl) / n_pl if n_pl > 0 else 0.0
-
-        point = SpectrumPoint(
-            omega=omega,
-            n_total=bog.n_total,
-            n_hawking=bog.n_hawking,
-            n_planck=n_pl,
-            n_noise=bog.n_noise,
-            T_eff=bog.T_eff,
-            delta_disp=conn.kappa_eff.delta_disp,
-            delta_diss=conn.kappa_eff.delta_diss,
-            delta_k=conn.delta_k,
-            uv_suppression=conn.uv_suppression,
-            relative_deviation=rel_dev,
-        )
-        points.append(point)
-        n_total_list.append(bog.n_total)
-        n_planck_list.append(n_pl)
-
-    n_total_arr = np.array(n_total_list)
-    n_planck_arr = np.array(n_planck_list)
+    points = [spectrum_point(platform, omega, T_env) for omega in omega_array]
+    n_total_arr = np.array([p.n_total for p in points])
+    n_planck_arr = np.array([p.n_planck for p in points])
 
     # Detectability metrics
     deviations = np.array([abs(p.relative_deviation) for p in points])
@@ -541,13 +530,11 @@ def spectrum_summary(spectrum: HawkingSpectrum) -> dict:
         Dictionary of diagnostic quantities.
     """
     p = spectrum.platform
-    k_H = p.T_H / p.c_s  # wavenumber at Wien-peak frequency omega = T_H = kappa/(2pi)
-    Gamma_H = damping_rate(
-        k_H, p.T_H, p.c_s,
-        p.gamma_1, p.gamma_2,
-        p.gamma_2_1, p.gamma_2_2,
-        p.gamma_3_1, p.gamma_3_2, p.gamma_3_3,
-    )
+    # The first-order rate is a property of the horizon, not of the mode: the
+    # same Gamma_H as in every point of the spectrum.
+    Gamma_H = compute_complex_turning_point(
+        p.T_H, p.kappa, p.c_s, p.xi, p.gamma_1, p.gamma_2,
+    ).Gamma_H
     dk = decoherence_parameter(Gamma_H, p.kappa)
     n_noise = fdr_noise_floor(dk, p.T_H)
 

@@ -26,9 +26,9 @@ Nothing else belongs here.
 | `src/bbn/__init__.py` | Phase 6b Wave 1 — BBN unified constraint framework. |
 | `src/bbn/abundances.py` | BBN observational constants — Phase 6b Wave 1. |
 | `src/bbn/candidate_checker.py` | Per-DM-candidate BBN-conformance evaluator — Phase 6b Wave 1. |
-| `src/bh_entropy/__init__.py` | Phase 6a Wave 3: Bekenstein-Hawking entropy from MTC state counting. |
-| `src/bh_entropy/entropy_coefficient.py` | Entropy coefficient + log-correction numerical evaluation. |
-| `src/bh_entropy/horizon_spectrum.py` | Horizon spectrum + falsifier-instance status reports. |
+| `src/bh_entropy/__init__.py` | Horizon entropy from state counting in modular categories. |
+| `src/bh_entropy/entropy_coefficient.py` | Leading coefficient and logarithm of the horizon entropy. |
+| `src/bh_entropy/horizon_spectrum.py` | Modular categories as candidates for the horizon. |
 | `src/bh_entropy/mtc_state_counting.py` | MTC state counting at the horizon — Verlinde-formula numerics. |
 | `src/bh_thermodynamics/__init__.py` | Phase 6a Wave 5 — BH thermodynamics four laws + regime partition. |
 | `src/bh_thermodynamics/acoustic_evolution.py` | Chosen exponential cooling and Schwarzschild temperature profiles. |
@@ -150,9 +150,9 @@ Nothing else belongs here.
 | `src/rt_ch_bounds/ch_bound_check.py` | Casini-Huerta log bound on entanglement entropy. |
 | `src/rt_ch_bounds/rt_comparison.py` | Classical RT vs W3 Kaul-Majumdar microscopic entropy. |
 | `src/scalar_rung/__init__.py` | Phase 5z Waves 1 + 1b: Scalar-rung interpretation of the Higgs bilinear. |
-| `src/scalar_rung/bhl_embedding.py` | Phase 5z Wave 1b: BHL gauge-embedding numerics. |
+| `src/scalar_rung/bhl_embedding.py` | Higgs and top masses from top-quark condensation, and Hill's extended bound state. |
 | `src/scalar_rung/ew_mass_matrix.py` | Anderson-Higgs W/Z mass matrix from the scalar-rung condensate VEV. |
-| `src/scalar_rung/higgs_prediction.py` | Microscopic Higgs-mass prediction from the Wetterich scalar-channel gap equation. Phase 5z Wave 1 correctness-push anchor. |
+| `src/scalar_rung/higgs_prediction.py` | Higgs mass from the mean-field gap equation of a four-fermion coupling. |
 | `src/second_order/__init__.py` | Second-order SK-EFT analysis (Phase 2). |
 | `src/second_order/cgl_derivation.py` | Direction D: CGL Dynamical KMS Derivation of the Fluctuation-Dissipation Relation. |
 | `src/second_order/coefficients.py` | Second-Order SK-EFT: Frequency-Dependent Corrections to Dissipative Hawking Radiation. |
@@ -428,8 +428,8 @@ Nothing else belongs here.
 | `notebooks/Phase5t_DoublonGate_Technical.ipynb` | Phase 5t: Doublon Geometric SWAP Gate — Technical Notebook — **Target:** Kiefer et al. (Nature 2026, arXiv:2507.22112) — formally verified in Lean 4. |
 | `notebooks/Phase5w_GrapheneDiracFluid_Stakeholder.ipynb` | Analog Hawking Radiation in Graphene: Executive Summary — **For:** Experimental collaborators (Dean/Lucas, Kim/Yacoby, Bandurin) |
 | `notebooks/Phase5w_GrapheneDiracFluid_Technical.ipynb` | Phase 5w Wave 2: Graphene Dirac Fluid Analog Metric — **Technical notebook** — Dirac fluid acoustic metric, Hawking temperature predictions, dissipation window analysis. |
-| `notebooks/Phase5z_MajoranaRung_Stakeholder.ipynb` | Phase 5z Wave 2: Why Neutrinos Have Tiny Masses — Stakeholder Notebook — **Plain-language goal:** Connect three deep facts about the universe — the existence of right-handed neutrinos, why neutrinos have masses 100 billion times smaller than electrons, and a strange algebraic constraint from topology — into a single coherent story, then check it line-by-line in a computer proof. |
-| `notebooks/Phase5z_MajoranaRung_Technical.ipynb` | Phase 5z Wave 2 (+2a +2b): Majorana-Rung Interpretation of the Sterile-Neutrino Seesaw — Technical Notebook — **Target:** Place the sterile-neutrino right-handed Weyl field $\nu_R$ as a $\mathbb{Z}_2$-graded rung on the SK-EFT fermionic substrate, formally verified in Lean 4 across `MajoranaRung.lean` (Wave 2 + 2b strengthening), `NeutrinoMixing.lean` (Wave 2a refactor), and `MajoranaRungDecoupling.lean` (Wave 2b new module). |
+| `notebooks/Phase5z_MajoranaRung_Stakeholder.ipynb` | Why Neutrinos Have Tiny Masses — The Standard Model has no right-handed neutrinos and gives neutrinos no mass. Oscillation experiments show that at least one neutrino has a mass of about 0.05 eV or more. That is ten million times less than the electron mass, unless all three masses are much larger than their differences. |
+| `notebooks/Phase5z_MajoranaRung_Technical.ipynb` | Right-Handed Neutrinos and the Seesaw: Technical Notebook — Numbers behind the seesaw relation, the $\mathbb{Z}_{16}$ count and neutrinoless double beta decay. The Lean statements are in `MajoranaRung.lean`, `NeutrinoMixing.lean` and `MajoranaRungDecoupling.lean`. |
 | `notebooks/Phase5z_ScalarRung_Stakeholder.ipynb` | Phase 5z Wave 1 — Stakeholder Notebook — **The question.** The Standard Model has a Higgs field whose vacuum expectation value (VEV) gives masses to the W and Z bosons and to all the matter particles via Yukawa couplings. We assume it is a *fundamental* field. But what if it is instead a *condensate* of more fundamental fermions — like Cooper pairs in a superconductor are condensates of electrons? |
 | `notebooks/Phase5z_ScalarRung_Technical.ipynb` | Phase 5z Wave 1: Scalar-Rung Interpretation of the Higgs Bilinear — Technical Notebook — **Target:** Identify the Wetterich-NJL scalar channel with the Higgs bilinear, formally verified in Lean 4 (`ScalarRungInterpretation.lean`, 20 theorems, 0 sorry). |
 | `notebooks/Phase6b2_CosmologicalPerturbations_Stakeholder.ipynb` | Phase 6b Wave 2 — Cosmological Perturbations: A Stakeholder Walkthrough — **Question:** if the natural vestigial-DE branch fails DESI at the background level (Phase 5y NO-GO), can it still produce a sensible CMB-ℓ angular power spectrum at the linear-perturbation level? In other words: even if the *equation of state* mismatches DESI, are the *perturbations* well-behaved? |

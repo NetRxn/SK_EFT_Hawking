@@ -1154,15 +1154,16 @@ We cite it accordingly and retain
 % and 10; publication metadata is Ann. Phys. 321 (2006).
 
 \paragraph{On the enumeration theorems.}
-The library ships \texttt{RokhlinBridge.sixteen\_convergence\_full} and
-\texttt{SpinRokhlinInterface.sixteen\_convergence\_unconditional} as
-indices of these occurrences. Their statements are conjunctions in which
-the Weyl count appears twice, the bordism group is represented by the
-$\mathbb{Z}/16$ arithmetic fact $16 \equiv 0$, and (in the first) the
-$16 \mid \sigma$ leg is a hypothesis rather than a conclusion. They
-index; they do not assert a common origin, and their own docstrings say
-so. We cite neither as evidence for a relationship between items 1--2
-and items 3--4.
+The library ships \texttt{RokhlinBridge.sixteen\_enumeration\_of\_rokhlin\_hyp} and
+\texttt{SpinRokhlinInterface.sixteen\_enumeration\_given\_two\_dvd} as
+indices of these occurrences. The first is vacuous. It assumes
+$16 \mid \sigma$ for every value of a record that admits any integer, and
+that assumption is false
+(\texttt{RokhlinBridge.not\_forall\_sixteen\_dvd\_signature}). The second
+assumes $2 \mid \sigma/8$ for the form in question. In both, the bordism
+group is represented by the arithmetic fact $16 \equiv 0$ in
+$\mathbb{Z}/16$. Neither asserts a common origin, and we cite neither as
+evidence for a relationship between items 1--2 and items 3--4.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{The SPT and categorical layer}

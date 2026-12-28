@@ -151,7 +151,7 @@ In the regime of interest (low temperature, large occupation number), we have
 \label{eq:gamma_estimates}
 \gamma_1 \sim \frac{\hbar}{m} \frac{n \sigma}{n_c}, \quad \gamma_2 \sim \frac{\hbar}{m} \frac{\eta}{n m c_s},
 \end{equation}
-where $\sigma$ is the scattering cross-section, $\eta$ is the shear viscosity (or bulk viscosity in a superfluid), and $m$ is the atomic mass. For $^{87}$Rb at $T \sim 100$~nK with scattering length $a_s = 5.31$~nm and density $n \sim 10^{15}$~cm$^{-3}$, the dominant dissipation mechanism is Beliaev damping of phonon modes, giving $\gamma_{\text{Bel}} \sim \sqrt{na_s^3}\,\omega^2/c_s$ evaluated at the Hawking frequency $\omega_H \sim \kappa$. For $^{23}$Na in the two-component spin-sonic configuration, the spin-channel dissipation is enhanced by the reduced spin sound speed $c_{\text{spin}} \ll c_{\text{density}}$, yielding transport coefficients that are effectively amplified by $(c_{\text{density}}/c_{\text{spin}})^2 \sim 100$.
+where $\sigma$ is the scattering cross-section, $\eta$ is the shear viscosity (or bulk viscosity in a superfluid), and $m$ is the atomic mass. For $^{87}$Rb at $T \sim 100$~nK with scattering length $a_s = 5.24$~nm and density $n \sim 10^{15}$~cm$^{-3}$, the dominant dissipation mechanism is Beliaev damping of phonon modes, giving $\gamma_{\text{Bel}} \sim \sqrt{na_s^3}\,\omega^2/c_s$ evaluated at the Hawking frequency $\omega_H \sim \kappa$. For $^{23}$Na in the two-component spin-sonic configuration, the spin-channel dissipation is enhanced by the reduced spin sound speed $c_{\text{spin}} \ll c_{\text{density}}$, yielding transport coefficients that are effectively amplified by $(c_{\text{density}}/c_{\text{spin}})^2 \sim 100$.
 
 \section{Transonic Background and Modified Wave Equation}
 \label{sec:background}
@@ -251,22 +251,22 @@ where we have integrated over the Hawking spectrum and used the mean frequency $
 
 \subsection{Numerical Estimates for $^{87}$Rb Steinhauer Setup}
 
-\begin{table}
+\begin{table*}
 \centering
 % Data rows generated from formulas.py / transonic_background.py via
 % scripts/render_paper_tables.py. DO NOT hand-edit values; regenerate
 % after any constants/formula change. Spec: papers/paper1_first_order/tables.py
 \input{tables/table1_experimental_params.tex}
-\caption{Parameters at the sonic horizon from the transonic background solver (smooth tanh velocity profile) for three analog Hawking experiments. Heidelberg and Trento are projected configurations. The model $\kappa$ is profile-dependent; Steinhauer's published $\kappa \approx 290$~s$^{-1}$ (step potential) gives $T_H \approx 0.35$~nK. The dissipative correction $\delta_{\mathrm{diss}}$ reported here is the zero-temperature Beliaev prediction; at experimentally realized temperatures the finite-$T$ Zaremba correction is $\sim\!10\times$ larger (see \S\ref{sec:results}). Note the non-monotonic $\delta_{\mathrm{diss}}$ trend: Beliaev $\Gamma_{\mathrm{Bel}} \propto \kappa^2/c_s$ so $\delta_{\mathrm{diss}} = \Gamma_{\mathrm{Bel}}/\kappa \propto \kappa/c_s$, amplifying at Heidelberg's larger $\kappa$.}
+\caption{Parameters at the sonic horizon from the transonic background solver (smooth tanh velocity profile) for three analog Hawking experiments. Heidelberg and Trento are projected configurations, and the Trento column is a $^{23}$Na condensate in one spin state. The model $\kappa$ is profile-dependent; Steinhauer's published $\kappa \approx 290$~s$^{-1}$ (step potential) gives $T_H \approx 0.35$~nK. The dissipative correction $\delta_{\mathrm{diss}}$ reported here is the zero-temperature Beliaev prediction; at experimentally realized temperatures the finite-$T$ Zaremba correction is $\sim\!10\times$ larger (see \S\ref{sec:results}). Note the non-monotonic $\delta_{\mathrm{diss}}$ trend: Beliaev $\Gamma_{\mathrm{Bel}} \propto \kappa^2/c_s$ so $\delta_{\mathrm{diss}} = \Gamma_{\mathrm{Bel}}/\kappa \propto \kappa/c_s$, amplifying at Heidelberg's larger $\kappa$.}
 \label{tab:experimental_params}
-\end{table}
+\end{table*}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig1_transonic_profiles.png}
 \caption{Transonic background profiles for three BEC analog Hawking experiments:
 Steinhauer ${}^{87}$Rb (blue), Heidelberg ${}^{39}$K (berry), and Trento ${}^{23}$Na
-spin-sonic (amber). Panels show velocity and sound speed, Mach number, and density
+in one spin state (amber). Panels show velocity and sound speed, Mach number, and density
 profiles near the sonic horizon.}
 \label{fig:transonic_profiles}
 \end{figure}
@@ -275,7 +275,7 @@ profiles near the sonic horizon.}
 \centering
 \includegraphics[width=\columnwidth]{figures/fig2_correction_hierarchy.png}
 \caption{Hierarchy of corrections to the Hawking temperature: dispersive
-$\delta_{\text{disp}}$ (green), dissipative $\delta_{\text{diss}}$ (red, Beliaev
+$\delta_{\text{disp}}$ (blue), dissipative $\delta_{\text{diss}}$ (gold, Beliaev
 $T{=}0$), and cross-term $\delta_{\text{cross}}$ (gray) for three BEC platforms
 on log scale. Dashed lines mark detector sensitivity thresholds (current
 $10^{-1}$, near-term $10^{-2}$, projected $10^{-3}$). The hierarchy is
@@ -325,14 +325,14 @@ formula $\delta_{\mathrm{diss}} = \Gamma_H/\kappa$:
 \delta_{\text{diss}}^{\text{(kin)}} = \Gamma_H^{\text{(kin)}}/\kappa
   \sim 10^{-4} \text{ to } 10^{-2}
 \end{equation}
-(using Steinhauer $\kappa \approx 4.8$ s$^{-1}$). This is $\sim 10$--$100\times$
+(using Steinhauer $\kappa \approx 4.6$ s$^{-1}$). This is $\sim 10$--$100\times$
 larger than the pure Beliaev prediction and dominates at experimentally
 realized temperatures.
 
 \paragraph*{Experimental reach.} The $\kappa$-dependence of $\Gamma_H$ makes
 the experimental reach strongly platform-dependent.
 
-For the \emph{Steinhauer} (low-$\kappa$) and \emph{Trento spin-sonic baseline}
+For the \emph{Steinhauer} (low-$\kappa$) and \emph{Trento} (one spin state)
 configurations (Table~\ref{tab:experimental_params}), both Beliaev and Zaremba
 regimes give $\delta_{\text{diss}} \lesssim 10^{-4}$, comfortably below the current
 $\Delta T/T \sim 10^{-2}$ sensitivity of Steinhauer's apparatus but reaching
@@ -355,7 +355,7 @@ $T$-independent, while $\delta_{\text{diss}}^{\text{(kin)}}$ scales with the
 thermal-cloud fraction $n_{\text{th}}/n$.
 
 \paragraph*{Note on $\kappa$ profile-dependence.}
-Table~\ref{tab:experimental_params} reports $\kappa \approx 4.8$~s$^{-1}$ for the
+Table~\ref{tab:experimental_params} reports $\kappa \approx 4.6$~s$^{-1}$ for the
 Steinhauer platform under our smooth \textit{tanh} velocity profile. Steinhauer's
 own published value is $\kappa \approx 290$~s$^{-1}$, obtained from a step
 potential; the $\sim\!60\times$ factor between the two values reflects entirely the

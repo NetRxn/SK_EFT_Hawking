@@ -174,3 +174,12 @@ deliberately not green while they stand. Findings at
 - Correct the $\kappa$ dependence of the correction ratio. The fractional dissipative shift is linear in $\kappa$, so the ratio is proportional to $\kappa$.
 - State the stimulated gain and its photon-number estimate as an ideal readout model that needs greybody, transfer and noise calibration.
 - Definitions, theorem references and benchmark numbers are unchanged. Stage 13 redo remains required.
+
+## 2026-12-28 — Scattering lengths of rubidium and sodium
+
+The condensate rows of Table I use the scattering length of the state in the
+experiment: 98.98 a_0 for two 87Rb atoms in |2,2> and 54.54 a_0 for two 23Na
+atoms in the same |1,±1> state. The crossovers are 10.69 T_eff and
+11.01 T_eff, and the cutoffs 117 T_H and 104 T_H. The sodium row is a
+condensate in one spin state and carries that name. The order of the
+corrections is the same as before.

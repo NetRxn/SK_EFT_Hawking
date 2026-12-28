@@ -7,7 +7,7 @@
 | Paper | Tables | Autogen | Sources used |
 |---|---|---|---|
 | paper1_first_order | 1 (platform params) | **1/1** | `platform_rows` |
-| paper2_second_order | 2 (platform corrections, hierarchy taxonomy) | **1/2** (T2 done; T1 deferred) | `correction_types` |
+| paper2_second_order | 2 (platform corrections, hierarchy taxonomy) | **2/2** | `second_order_rows`, `correction_types` |
 | paper3_gauge_erasure | 0 | N/A | — |
 | paper4_wkb_connection | 1 (WKB platforms) | **1/1** | `wkb_platform_rows` |
 | paper5_adw_gap | 0 | N/A | — |
@@ -21,25 +21,13 @@
 | paper14_braided_mtc | 1 (typeclass hierarchy) | **paper-authored (permanent)** | — |
 | paper15_methodology | 2 (pipeline stages, validation checks) | **2/2** | `pipeline_stages`, `validation_checks` |
 | paper16_wrt_tqft | 0 | N/A | — |
+| experimental_predictions | 4 (parameters, spectrum, kappa scaling, polariton regimes) | **3/4** | `wkb_platform_rows`, `spectral_prediction_rows`, `kappa_regime_rows` |
 
 ## Summary
 
-- **9 of 10 papers with tables fully retrofitted** (1, 4, 7, 8, 11, 12, 15; Paper 2 partial — T2 done)
+- **Papers with every table generated:** 1, 2, 4, 7, 8, 11, 12, 15
+- **Partly generated:** `experimental_predictions` (the polariton table is still typed)
 - **2 papers permanently paper-authored** (10, 14 — content that doesn't drift)
-- **1 table deferred** (Paper 2 Table 1) — blocked on a Lean theorem registered in `Phase5v_Roadmap.md` (Bogoliubov wavenumber small-k expansion), to be executed via lean-lsp/MCP in a focused session
-
-**10 autogen tables live, 6 source functions added, 1 engine feature landed (`\multicolumn` spans via `Span` class).**
-
-## Deferred retrofit work — with specific blockers
-
-### Paper 2 Table 1 — platform corrections with off-shell δ^(2)
-Needs a source that computes `δ^(2)(ω=κ)` and `δ^(2)(ω=5κ)` at Bogoliubov-corrected off-shell wavenumbers per platform. The paper's reported values are tiny (~10⁻¹²) — on-shell they'd be zero by positivity. Need to decide which off-shell dispersion relation to evaluate at. Not a framework blocker; requires a physics decision about which off-shell convention to canonicalize.
-
-### Paper 4 Table 1 — WKB parameters in natural units
-Needs a source that computes WKB-specific quantities (`δ_k(T_H)`, `n_noise(T_H)`, `ω_max/T_H`) with `c_s = κ = 1` normalization. The functions live in `src/wkb/` but none expose a single clean "give me this platform's WKB parameters" API. Adding one is a focused half-day task.
-
-### Paper 8 — pillar-based formalization summary
-Needs a pillar → module mapping. Paper 8 groups modules by semantic pillar (GS no-go / GT construction / Anomaly framework / Master synthesis / Prior infrastructure / Phase 5b additions). The `lean_module_summary` source already supports "subset of modules" queries; what's missing is the mapping itself (which modules belong to which pillar). Author-decision, not a framework gap.
 
 ## Engine feature landed this pass
 
@@ -58,10 +46,8 @@ The engine validates that spanned columns are contiguous in the column list (LaT
 
 ## Remaining inline-literal state
 
-Four papers still carry inline numerical literals outside `\input{tables/*.tex}`:
+Two papers still carry inline numerical literals outside `\input{tables/*.tex}`:
 - **Paper 1**: 2 prose literals (scientific notation in κ-discussion paragraphs, not tabular data)
-- **Paper 2**: 15 literals (Table 1 data rows; tied to deferred retrofit)
-- **Paper 4**: 13 literals (Table 1 data rows; tied to deferred retrofit)
 - **Paper 12**: 2 prose literals (κ values mentioned inline in text)
 
 Prose literals in Papers 1 and 12 are borderline — they're not tabular data but they ARE pipeline-computable. A future refinement could add `\pipelinevalue{kappa_steinhauer}`-style macros that pull from the same source functions, closing the last gap.

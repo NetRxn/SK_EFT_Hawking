@@ -26,8 +26,9 @@ Three non-perturbative effects emerge beyond the perturbative EFT treatment:
 (i) modified unitarity $|\alpha|^2 - |\beta|^2 = 1 - \delta_k$ with decoherence
 parameter $\delta_k = 2\Gamma_H/\kappa$, (ii) a fluctuation-dissipation (FDR)
 noise floor $n_\text{noise} = \delta_k/2$ mandated by the KMS condition, and
-(iii) a spectral floor where the noise dominates over Hawking radiation at
-frequencies $\omega \gtrsim 6\,T_H$. We provide platform-specific predictions
+(iii) a constant spectral floor where the noise dominates over Hawking radiation,
+above $6.4\,T_H$ for the potassium platform and above about $11\,T_H$ for the
+other two. We provide platform-specific predictions
 for Steinhauer (${}^{87}$Rb), Heidelberg (${}^{39}$K), and Trento (${}^{23}$Na)
 BEC experiments. All structural results are formally verified in Lean~4
 (29 theorems, zero \texttt{sorry}).
@@ -44,8 +45,8 @@ dynamics in Bose-Einstein condensates (BECs) provides a systematic framework
 for computing corrections to analog Hawking radiation~\cite{Unruh1981,
 Steinhauer2016, deNova2019}. In companion papers, we established the first-order
 dissipative correction $\delta_\text{diss} = \Gamma_H/\kappa$ and the
-frequency-dependent second-order correction $\delta^{(2)}(\omega) \propto \omega^3$
-arising from the SK-EFT transport coefficients.
+frequency-dependent second-order correction $\delta^{(2)}(\omega)$, which grows as
+$\omega^5$ for Bogoliubov modes, arising from the SK-EFT transport coefficients.
 
 These results were obtained within a perturbative framework where the
 Bogoliubov coefficients receive small corrections to the standard Hawking
@@ -70,7 +71,7 @@ condition) mandates a minimum occupation number
 $n_\text{noise} = \delta_k/2 = \Gamma_H/\kappa$ independent of the
 Hawking process.
 
-\item \textbf{Spectral floor.} At frequencies $\omega \gtrsim 6\,T_H$,
+\item \textbf{Spectral floor.} Above $\omega_\times \approx T_H\ln(1+1/\delta_\text{diss})$,
 the noise floor dominates over the exponentially suppressed Hawking
 radiation, creating a measurable spectral floor.
 \end{enumerate}
@@ -92,7 +93,7 @@ In the co-moving frame, the local dispersion relation is
 \Omega^2 = c_s^2 k^2 F(k^2\xi^2) + i\,\Gamma(k,\omega)\,\Omega\,,
 \end{equation}
 where $\Omega = \omega - v(x)k$ is the co-moving frequency,
-$F(x) = 1 + x$ is the Bogoliubov dispersion, and the damping rate
+$F(x) = 1 + x/4$ is the Bogoliubov dispersion with $\xi = \hbar/(mc_s)$, and the damping rate
 $\Gamma(k,\omega)$ includes all SK-EFT orders:
 \begin{equation}
 \Gamma = \gamma_1 k^2 + \gamma_2\frac{\omega^2}{c_s^2}
@@ -109,10 +110,12 @@ x_\text{tp} = x_H + i\,\delta x_\text{imag}\,,\qquad
 \delta x_\text{imag} = \frac{c_s\,\Gamma_H}{2\kappa^2}\,,
 \label{eq:turning_point}
 \end{equation}
-where $\Gamma_H = \Gamma(k_H, \omega)$ is the damping rate evaluated at
-the horizon wavenumber $k_H = \omega/c_s$. This shift is exact to all
-orders in the EFT expansion; the EFT order enters only through the
-frequency dependence of~$\Gamma_H$. The positivity and monotonicity
+where $\Gamma_H = (\gamma_1 + \gamma_2)(\kappa/c_s)^2$ is the first-order
+damping rate at the scale set by the horizon, $k = \kappa/c_s$ and
+$\omega = \kappa$. In this approximation the first-order damping does not
+follow the frequency of the mode, and neither does the shift.
+The higher orders enter through a separate, frequency-dependent term
+$\delta_\text{higher}(\omega)$ in Eq.~\eqref{eq:kappa_eff}. The positivity and monotonicity
 of the shift are formally verified in Lean~4
 (\texttt{turning\_point\_shift\_pos\_iff}: $\delta x > 0 \Leftrightarrow \Gamma_H > 0$).
 
@@ -122,7 +125,7 @@ of the shift are formally verified in Lean~4
 \caption{Imaginary shift of the WKB turning point $\delta x_\text{imag}$
 vs.\ frequency $\omega/T_H$ for three BEC platforms: Steinhauer ${}^{87}$Rb
 (blue), Heidelberg ${}^{39}$K (berry), Trento ${}^{23}$Na (amber). The
-shift grows as $\omega^2$ through $\Gamma_H \propto k_H^2$.}
+shift is constant in frequency and set by the damping at the horizon.}
 \label{fig:turning_point}
 \end{figure}
 
@@ -150,11 +153,13 @@ connection formula
 \end{equation}
 where the effective surface gravity is
 \begin{equation}
-\kappa_\text{eff}(\omega) = \frac{\kappa}{1 + \delta_\text{disp} + \delta_\text{diss}(\omega)}\,,
+\kappa_\text{eff}(\omega) = \frac{\kappa}{1 + \delta_\text{disp} + \delta_\text{diss}
++ \delta_\text{higher}(\omega)}\,,
+\label{eq:kappa_eff}
 \end{equation}
-with $\delta_\text{disp} = -(\pi/6)D^2$ (dispersive, Corley-Jacobson)
-and $\delta_\text{diss}(\omega) = \Gamma_H(\omega)/\kappa$ (dissipative,
-all EFT orders).
+with $\delta_\text{disp} = -(\pi/6)D^2$ (dispersive, Corley-Jacobson),
+$\delta_\text{diss} = \Gamma_H/\kappa$ (dissipative, first order), and
+$\delta_\text{higher}(\omega)$ the second and third orders.
 
 %═══════════════════════════════════════════════════════
 \section{Modified Unitarity and the Spectral Floor}
@@ -204,17 +209,20 @@ $n = |\beta|^2$.
 
 At high frequencies $\omega \gg T_H$, the Hawking occupation
 $n_\text{Hawking} \sim e^{-\omega/T_H}$ is exponentially suppressed,
-while the noise floor grows as $n_\text{noise} \propto \omega^2$
-(through $\Gamma_H \propto k_H^2 \propto \omega^2$). There exists
-a crossover frequency $\omega_\times$ where
+while the noise floor $n_\text{noise} = \delta_\text{diss}$ is constant.
+The two are equal at the crossover frequency
 \begin{equation}
-n_\text{noise}(\omega_\times) = n_\text{Hawking}(\omega_\times)\,.
+\omega_\times \approx T_H \ln\!\left(1 + \frac{1}{\delta_\text{diss}}\right)\,,
 \end{equation}
+up to relative corrections of order $\delta_\text{diss}$, because the exact
+relation contains $\kappa_\text{eff}/2\pi$ in place of $T_H$.
 For Heidelberg parameters ($\gamma_\text{dim} = 1.6\times10^{-3}$),
-$\omega_\times \approx 6\,T_H$. Above $\omega_\times$, the spectrum
+$\omega_\times \approx 6.4\,T_H$. Above $\omega_\times$, the spectrum
 is dominated by environment noise, not Hawking radiation. Steinhauer
 and Trento have much weaker damping ($\gamma_\text{dim} \sim 10^{-5}$),
-pushing $\omega_\times$ well beyond the UV cutoff.
+which moves $\omega_\times$ to $10.7\,T_H$ and $11.0\,T_H$. Both lie far below
+the UV cutoff of Table~\ref{tab:platforms}, but the occupation there is only
+about $2\times10^{-5}$.
 
 This spectral floor is a qualitative prediction of the exact WKB
 analysis absent from the perturbative treatment. It represents a
@@ -227,8 +235,8 @@ provides an independent observable beyond the thermal Hawking spectrum.
 \caption{Full Hawking spectrum with exact WKB corrections for three BEC
 platforms. Each panel shows total occupation $n(\omega)$ (solid), standard
 Planck $n_\text{Planck}$ (dashed), and FDR noise floor $n_\text{noise}$
-(dotted). The spectral floor where $n_\text{noise} > n_\text{Hawking}$ is
-visible at high frequencies.}
+(dotted). The vertical line marks the crossover $\omega_\times/T_H$, above which
+$n_\text{noise} > n_\text{Hawking}$.}
 \label{fig:spectrum}
 \end{figure}
 
@@ -259,7 +267,7 @@ $\delta_k \ll 1$, confirming the EFT is perturbatively valid.
 
 The noise floor provides a new experimental observable: at frequencies
 above $\omega_\times$, the occupation number transitions from
-Planckian decay to a power-law floor $\propto \omega^2$. Detecting
+Planckian decay to a constant floor. Detecting
 this transition would constitute direct evidence for the open-system
 character of the analog Hawking effect.
 
@@ -297,7 +305,7 @@ Prop \texttt{TPFConjecture}, 2026-05-19)
 \includegraphics[width=\columnwidth]{figures/fig27_exact_vs_perturbative.png}
 \caption{Fractional difference between the exact WKB occupation number
 and the perturbative EFT result, $(n_\text{exact} - n_\text{pert})/n_\text{pert}$,
-vs.\ frequency for three platforms. The divergence at high $\omega$ reflects
+vs.\ frequency for three platforms, on a logarithmic axis. The growth at high $\omega$ reflects
 the noise floor and decoherence corrections absent from the perturbative treatment.}
 \label{fig:exact_vs_pert}
 \end{figure}
@@ -310,21 +318,22 @@ The exact WKB connection formula reveals three non-perturbative effects
 that are invisible in the perturbative EFT treatment:
 
 \textit{Modified unitarity.} The decoherence parameter $\delta_k = 2\delta_\text{diss}$
-is numerically small for all BEC platforms ($\lesssim 10^{-4}$), but its
+is numerically small for all BEC platforms ($3\times10^{-5}$ to $3\times10^{-3}$), but its
 existence is a qualitative statement about the open-system nature of analog
 Hawking radiation. It implies that Hawking pairs are partially decohered by
 the microscopic environment, with entanglement degradation $\sim \delta_k/2$.
 
-\textit{Spectral floor.} The transition from Planckian decay to a power-law
-noise floor at $\omega_\times \approx 6\,T_H$ is a sharp, qualitative
+\textit{Spectral floor.} The transition from Planckian decay to a constant
+noise floor around $\omega_\times$ is a qualitative
 prediction. While the transition frequency depends on the specific damping
 rate, its existence is universal for any dissipative analog system.
 
 \textit{Consistency.} At leading order, the exact formula reduces to the
 perturbative result: $\kappa_\text{eff} = \kappa/(1 + \delta_\text{diss})$
-and $n \approx 1/(e^{2\pi\omega/\kappa_\text{eff}} - 1)$. The non-perturbative
-corrections are parametrically suppressed by $\delta_\text{diss}^2$ and
-only become significant at high frequencies or for strongly dissipative systems.
+and $n \approx 1/(e^{2\pi\omega/\kappa_\text{eff}} - 1)$. The noise floor adds
+$\delta_\text{diss}$ to this occupation. It is small against the thermal term
+at $\omega \lesssim T_H$ and becomes significant at high frequencies or for
+strongly dissipative systems.
 
 %═══════════════════════════════════════════════════════
 \section{Conclusion}
