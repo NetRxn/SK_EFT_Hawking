@@ -30,8 +30,9 @@ $\input{tables/excess_1tev.tex}$ at a cutoff of 1~TeV, by $\input{tables/excess_
 $10^{16}$~GeV. The observed mass is therefore tuned and not predicted. The fermion in the loop would have
 63~GeV, which is the mass of no known fermion. Models in which the Higgs boson is a top-quark condensate do
 not remove the problem: with a pointlike bound state the published masses are too large at every cutoff,
-and with an extended bound state the Higgs mass is an input. The gap equation, the relation between the two
-masses, the bounds on the coupling, and the tree-level $W$ and $Z$ masses are proved in Lean~4. That the
+and with an extended bound state the Higgs mass is an input. The critical coupling, the
+factor $p^2+4m^2$ of the inverse scalar propagator, two bounds on the coupling, and the tree-level $W$ and $Z$
+masses are proved in Lean~4. That the
 Higgs bilinear is the scalar channel is an assumption of the paper.
 \end{abstract}
 
@@ -146,8 +147,8 @@ mass belongs to one coupling. For $m \ll \Lambda$,
 \end{equation}
 
 On a solution of the gap equation the inverse propagator of the scalar is $p^2 + 4m^2$ times a positive loop
-integral, provided that the regulator allows a shift of the loop momentum. This gives the relation of Nambu and
-Jona-Lasinio,
+integral, provided that the regulator allows a shift of the loop momentum. Its zero at $p^2 = -4m^2$ gives the
+relation of Nambu and Jona-Lasinio,
 \begin{equation}
 m_H = 2m .
 \end{equation}
@@ -259,8 +260,8 @@ contain no \texttt{sorry} and use no axioms beyond those of Lean.
 \item On a solution of the gap equation the inverse scalar propagator is $p^2+4m^2$ times the loop integral plus
 a remainder that vanishes for a shift-invariant regulator
 (\texttt{ScalarBubble.\allowbreak inverseProp\_of\_gap},
-\texttt{ScalarBubble.\allowbreak inverseProp\_of\_gap\_of\_shift}). The remainder for the sharp cutoff is computed
-in this paper and not in Lean.
+\texttt{ScalarBubble.\allowbreak inverseProp\_of\_gap\_of\_shift}). The continuation to
+$p^2=-4m^2$, which turns the factor into a mass, and the remainder for the sharp cutoff are not formalized.
 \item For a fermion mass of 62.6~GeV, upper bounds on the coupling at cutoffs of 1~TeV and $10^{16}$~GeV
 (\texttt{ScalarBubble.\allowbreak coupling\_lt\_at\_TeV\_cutoff},
 \texttt{ScalarBubble.\allowbreak coupling\_lt\_at\_GUT\_cutoff}).
