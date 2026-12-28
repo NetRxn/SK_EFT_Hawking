@@ -6,7 +6,8 @@ import SKEFTHawking.SU2kSineSMatrix
 
 `levelCount k j p m` is the multiplicity of the object `m` in the `p`-fold fusion product of the
 object `j` of SU(2)_k. For `j = 1` (spin 1/2) and `m = 0` it is the number of states of `p` spin-1/2
-punctures on a sphere at level `k`, the quantity that Kaul and Majumdar count.
+punctures on a sphere at level `k`, the count that Kaul and Majumdar (gr-qc/0002040) use for the
+leading terms. The results on it hold for `k ≥ 1`. Sums over punctures of all spins are not treated.
 
 - `levelCount_eq_sum`: the Verlinde form `∑ l, S 0 l * S m l * (S j l / S 0 l) ^ p`, proved from the
   recursion.
@@ -15,8 +16,13 @@ punctures on a sphere at level `k`, the quantity that Kaul and Majumdar count.
   large `n`, then `a = 2 log d` and `b = 0`.
 
 So at a fixed level the logarithm of the count is linear in the number of punctures up to a bounded
-term. The term `-(3/2) log` of Kaul and Majumdar belongs to a limit in which `k` grows with the number
-of punctures. The matching count without a level is `LaplaceMethodAsymptotic.log_singletCount_sub_rate`.
+term. Kaul and Majumdar take `k` and the number of punctures `p` to infinity together, and obtain
+`-(3/2) log p`. After their Eq. (16) they say that the coefficient appears to be unaffected when `k` is
+away from its asymptotic value. For fixed `k` and `p → ∞` it is affected: it is 0.
+
+An estimate, not proved here: `p log d` differs from `p log 2` by about `p π²/(2k²)`, so the count without a
+level is a good approximation when `k` grows faster than `√p`. The count without a level is the Catalan
+number, with the rate in `LaplaceMethodAsymptotic.log_singletCount_sub_rate`.
 -/
 
 open Finset Filter Asymptotics

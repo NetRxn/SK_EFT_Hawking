@@ -13,8 +13,11 @@ through the twists.
   central charge changes sign, adds, and vanishes.
 - `HorizonModularData.ofModular`: the S-matrix and `c₋` of the same modular data.
 - `su2k_kaulMajumdar_horizonBC`: SU(2)_k with the Kaul–Majumdar entropy meets
-  `H_HorizonBoundaryCondition` for every `k ≥ 2`, from the area `6G` on. SU(2)_1 is abelian and does
+  `H_HorizonBoundaryCondition` for every `k ≥ 2`, from the area `6G` on. This is about the formula, not
+  about the count at a fixed level (`HorizonFixedLevelCount.lean`). SU(2)_1 is abelian and does
   not (`su2k_one_not_horizonBC`).
+- `kaulMajumdar_horizonBC`: the same entropy meets the condition on every non-abelian record with a
+  non-degenerate S-matrix. The condition does not tie the entropy to the category.
 - `kaulMajumdar_monotoneOn_iff`: the Kaul–Majumdar entropy is monotone from `A₀` on exactly when
   `A₀ ≥ 6G`. So the area in the previous result is the smallest possible one.
 - `su2k_not_anomalyMatch`, `fibonacci_not_anomalyMatch`, `ising_not_anomalyMatch`: SU(2)_k for every

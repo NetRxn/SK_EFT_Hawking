@@ -483,7 +483,8 @@ the relation between a record and a modular datum.
     have this property.
 
 `su2k_kaulMajumdar_horizonBC` in `HorizonModularWitness.lean` shows that SU(2)_k with the
-Kaul–Majumdar entropy meets all five for every `k ≥ 2`, with `A₀ = 6G`. The condition does not select
+Kaul–Majumdar entropy meets all five for every `k ≥ 2`, with `A₀ = 6G`. This is about the formula, not
+about the count at a fixed level, which has no logarithm (`HorizonFixedLevelCount.lean`). The condition does not select
 one category: Fibonacci (`fibonacci_horizon_satisfies_H_HorizonBoundaryCondition`) and doubled
 Fibonacci (`doubledFibonacci_witness`) meet it with a linear entropy.
 
@@ -770,13 +771,13 @@ tracked-hypothesis bundle for the general MTC case at the horizon:
   falsifiers (`fibonacci_chiral_violates_mod8`, `ising_chiral_violates_mod8`), and the
   generation bridge `horizon_anomalyMatch_modular_forces_three_generations`.
 - `H_HorizonBoundaryCondition` — five conditions (positivity, areaLeading, areaLaw, secondLaw from
-  an area `A₀` on, modularInvariant). SU(2)_k with the Kaul–Majumdar entropy meets them for `k ≥ 2`
+  an area `A₀` on, modularInvariant). SU(2)_k with the Kaul–Majumdar formula meets them for `k ≥ 2`
   (`su2k_kaulMajumdar_horizonBC` in `HorizonModularWitness.lean`).
 - Falsifier theorems `H_HorizonBoundaryCondition_falsifier_*`: `_positivity`, `_logBound`,
   `_areaLaw`, `_secondLaw`. `H_HorizonBoundaryCondition_falsifier_quarterCoefficient` compares two entropy
   functions and is not a falsifier of the condition, despite its name.
 - `H_HorizonBoundaryCondition_implies_nonabelian_envelope` — some object has dimension above 1, and
-  the entropy is non-negative and monotone from `A₀` on.
+  the entropy is non-negative and monotone at positive areas from `A₀` on.
 - `abelian_MTC_falsifies_H_HorizonBoundaryCondition` — concrete F2 path.
 - `kaulMajumdar_S_at_4GN` + `kaulMajumdar_S_pos_at_e_squared` — concrete
   numerical anchors.

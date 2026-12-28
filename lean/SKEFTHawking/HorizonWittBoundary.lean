@@ -3,7 +3,7 @@ import SKEFTHawking.SymTFTAudit.WittClass
 import Mathlib
 
 /-!
-# A requirement on the horizon central charge, up to Witt equivalence
+# A stronger requirement on the horizon central charge
 
 The requirements on `c₋` in this file are separate from `H_HorizonBoundaryCondition`, in which `c₋`
 does not enter.
@@ -14,26 +14,22 @@ does not enter.
 for every `N_f`** (`8 ∣ 8 N_f` always) — see `horizon_wave8_anomalyMatch_always`. So as a constraint
 on the ADW model it is vacuous.
 
-This module sharpens it to the genuine **SymTFT Witt-class** condition by wiring the EXISTING
-Witt-class machinery (`SymTFTAudit.WittClass`, ultimately the bulk-boundary correspondence
-`SymTFT.BulkBoundaryCorrespondence.witt_triviality_iff_has_lagrangian_algebra` and DMNO 2010):
+This module states the stronger requirement `24 ∣ c₋`, written `WittTrivial c₋`
+(`SymTFTAudit.WittClass`). It is the framing-anomaly requirement of modular invariance.
 
-- `horizon_wittTrivial_iff_three_generations` — the SHARP condition `WittTrivial (8 N_f)`
-  (equivalently `24 ∣ c₋`, the full framing-anomaly mod 24) holds **iff `3 ∣ N_f`**
+- `horizon_wittTrivial_iff_three_generations` — `WittTrivial (8 N_f)`, which is `24 ∣ 8 N_f`, holds **iff `3 ∣ N_f`**
   (UNCONDITIONAL; `SymTFTAudit.chiralCentralCharge_wittTrivial_iff_three_dvd_N_f`).
-- `wittTrivial_implies_mod8` — `24 ∣ c ⟹ 8 ∣ c`: Wave 8's `anomalyMatch` is exactly the
-  *necessary shadow* of the sharp Witt-class condition.
-- `horizon_anomalyMatch_strictly_weaker_than_witt` — the **de-vacuization**: `N_f = 1` PASSES
-  Wave 8's `chiralAnomalyVanishesMod8` but FAILS Witt-triviality (`24 ∤ 8`), so the strengthening
-  genuinely constrains beyond the mod-8 anomaly.
-- `horizon_three_generations_wittTrivial` — witness: three generations satisfy the sharp condition.
+- `wittTrivial_implies_mod8` — `24 ∣ c ⟹ 8 ∣ c`: `anomalyMatch` follows from the stronger
+  requirement.
+- `horizon_anomalyMatch_strictly_weaker_than_witt` — `N_f = 1` meets `8 ∣ c₋` and not
+  `24 ∣ c₋`, so the stronger requirement does constrain `N_f`.
+- `horizon_three_generations_wittTrivial` — witness: three generations meet the stronger requirement.
 
-**Physical reading** (cited, not re-proven here): Witt-triviality of the boundary is *equivalent*
-to the boundary admitting a gapped / Lagrangian-algebra (topological) boundary
-(Davydov–Müger–Nikshych–Ostrik 2010; `SymTFT.BulkBoundaryCorrespondence`, DMNO-conditional). Thus
-the sharp requirement `24 ∣ c₋` is the *necessary-and-sufficient* gapped-boundary condition,
-of which Wave 8's `8 ∣ c₋` is only the perturbative necessary part. The `⟺ 3 ∣ N_f` leg proven here
-is unconditional; the gapped-boundary equivalence is the cited DMNO correspondence.
+**What `WittTrivial` does not mean.** `WittTrivial c` is `24 ∣ c`. It is not triviality in the Witt group
+of modular categories, which Davydov, Müger, Nikshych and Ostrik relate to a Lagrangian algebra.
+Neither implies the other. The trivial category with `c = 8` (E₈ at level 1) is trivial in that group
+and `24 ∤ 8`. The product SU(5)₁ ⊠ SO(8)₁ ⊠ (E₈)₁² has `c = 24` and `D² = 20`, which is not a square, so it
+has no Lagrangian algebra. These two examples are not formalized here.
 
 Kernel-pure; no new axioms. `c₋ = 8 N_f` here is the ADW horizon charge of Wave 8.
 -/
