@@ -108,3 +108,5 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - The torsion amplitude is stated for an Einstein–Cartan action. The fermion loop alone gives one ninth of it.
 - References to sections of D3 follow its current numbering.
 - The logarithm of the horizon entropy is stated with its condition: the Chern–Simons level has to grow with the area (issue 647).
+- That condition is now cited to its proof, for spin-1/2 punctures and a bounded remainder (`log_spinHalfCount_iff`).
+- I3 is retired as a paper, so the roster no longer lists it. Counts of bundles are removed from the prose.
