@@ -19,7 +19,7 @@ class BackgroundCurvature:
 
     Each canonical background contributes a different tuple; the
     trace-level EFE residual must vanish on all of them at the
-    Dirac-balanced configuration (Wave 4 main result).
+    Dirac-balanced configuration (an algebraic identity of the coefficients).
 
     Mirrors the Lean module's representative-background list
     (Wave-4 constants ``BENCHMARK_BACKGROUNDS``).
@@ -67,15 +67,15 @@ def de_sitter_background() -> BackgroundCurvature:
 def flrw_radiation_background() -> BackgroundCurvature:
     """FLRW radiation cosmology at unit Hubble rate H = 1.
 
-    Traceless stress-energy: R = 0, but R_μν² = R_μνρσ² = 12 from the
-    Hubble-rate scaling of the radiation-dominated Friedmann equations.
+    Traceless stress-energy: R = 0. With ä/a = −H², R_μν² = 12 and
+    R_μνρσ² = 12 [(ä/a)² + H⁴] = 24.
     """
     return BackgroundCurvature(
         name="FLRW_radiation_H1",
         R=0.0,
         R_sq=0.0,
         Ricci_sq=12.0,
-        Riemann_sq=12.0,
+        Riemann_sq=24.0,
     )
 
 

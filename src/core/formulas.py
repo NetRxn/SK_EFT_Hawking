@@ -846,7 +846,8 @@ def adw_critical_coupling(Lambda, N_f):
 
     Args:
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermions; a Dirac field counts twice,
+            so N Dirac fields have G_c = 4π²/(N · Λ²)
 
     Returns:
         G_c (positive)
@@ -2938,7 +2939,7 @@ def fracton_total_charges(max_order, spatial_dim):
     By the Hockey Stick identity: Σ_{n=0}^{N} C(n+d-1,n) = C(N+d,d)
 
     Lean: hockey_stick_charge_count (FractonFormulas.lean)
-    Aristotle: 4528aa2b
+    Aristotle: manual
     Source: Glorioso et al., JHEP 05, 022 (2023)
 
     Args:
@@ -4607,7 +4608,7 @@ def rokhlin_sixteen_convergence():
 
     All trace to Bott periodicity: 16 = 8 × 2 (period × Pfaffian).
 
-    Lean: sixteen_convergence_full, bott_period (RokhlinBridge.lean)
+    Lean: sixteen_enumeration_given_two_dvd (SpinRokhlinInterface.lean), bott_period (RokhlinBridge.lean)
     Aristotle: manual
     Source: Rokhlin, Dokl. Akad. Nauk SSSR 84, 221 (1952); Kitaev, AIP 1134, 22 (2009)
 
@@ -7117,16 +7118,11 @@ def mexican_hat_vev(mu_sq, lam):
 def higgs_mass_from_vev(mu_sq, lam):
     """Tree-level Higgs mass from Mexican-hat potential: m_H = √(2μ²) = √(2λ) v.
 
-    The correctness-push anchor: if this value (using microscopic μ², λ
-    derived from the Wetterich substrate) lands near 125.25 GeV within
-    EW.M_H_MATCH_TOLERANCE, the scalar-rung framing is quantitative.
+    μ² and λ are inputs. The mass that a four-fermion coupling gives is ``higgs_mass_from_gap``.
 
     Lean: ScalarRungInterpretation.higgsMassSq_eq_two_lam_vev_sq
     Aristotle: pending
-    Source: Textbook tree-level result (Peskin-Schroeder §11.1). Phase 5z's
-        microscopic prediction expresses μ²(Λ_UV, N_f, G_c) and λ(Λ_UV,
-        N_f, G_c) from the Wetterich scalar-channel gap equation, making
-        the m_H value a prediction rather than a fit.
+    Source: Textbook tree-level result (Peskin-Schroeder §11.1).
 
     Parameters
     ----------
@@ -7161,7 +7157,7 @@ def w_mass_from_vev(g, v):
     Parameters
     ----------
     g : float
-        SU(2)_L gauge coupling (≈ 0.6536 at M_Z).
+        SU(2)_L gauge coupling (≈ 0.652 at M_Z).
     v : float
         EW VEV (≈ 246.22 GeV).
 
@@ -7262,51 +7258,127 @@ def yukawa_overlap_coefficient(overlap_density, vev, normalization=1.0):
     return overlap_density * normalization
 
 
-def higgs_mass_from_condensate(lambda_uv, n_f, g_c, lam4):
-    """Microscopic Higgs mass prediction from the Wetterich scalar-channel
-    gap equation + Mexican-hat quartic.
+def njl_coupling_over_critical(mass, lambda_uv):
+    """Coupling, in units of the critical one, at which the gap equation has the mass ``mass``.
 
-    Schematic leading-log form:
+    With a sharp cutoff Λ the mean-field gap equation is
 
-        m_H² ≈ (2 λ / N_f) · v_cond² (Λ_UV, N_f, G_c)
+        G_c/G = 1 − z ln(1 + 1/z),   z = (m/Λ)²
 
-    where v_cond is the scalar-channel VEV from the gap-equation
-    bifurcation. The full microscopic relation is deep-research gated
-    (``Lit-Search/Tasks/Phase5z_wetterich_njl_ew_index_structure.md``);
-    this is the baseline scan form used by
-    ``src/scalar_rung/higgs_prediction.py``.
+    so every mass needs a coupling above the critical one, and at G ≤ G_c there is
+    no condensate.
 
-    Lean: ScalarRungInterpretation.higgsMassFromCondensate_pos
-    Aristotle: pending
-    Source: Phase 5z Wave 1 correctness-push anchor. The exact form
-        resolves with O.2 deep research (scenario A vs B).
+    Lean: LeptonNumberPairing.gap_iff_coupling
+    Source: Nambu–Jona-Lasinio gap equation with a four-dimensional sharp cutoff.
 
     Parameters
     ----------
+    mass : float or array
+        Dynamical fermion mass m > 0, in the units of ``lambda_uv``.
+    lambda_uv : float or array
+        Cutoff Λ > 0.
+
+    Returns
+    -------
+    float or array
+        G/G_c > 1.
+    """
+    return 1.0 + njl_excess_coupling(mass, lambda_uv)
+
+
+def njl_excess_coupling(mass, lambda_uv):
+    """Fractional excess (G − G_c)/G_c at which the gap equation has the mass ``mass``.
+
+    With y = z ln(1 + 1/z) and z = (m/Λ)² the excess is y/(1 − y). It is computed directly,
+    because for m far below Λ it is lost to rounding in G/G_c.
+
+    Lean: LeptonNumberPairing.gap_iff_coupling
+    Source: Nambu–Jona-Lasinio gap equation with a four-dimensional sharp cutoff.
+
+    Parameters
+    ----------
+    mass : float or array
+        Dynamical fermion mass m > 0, in the units of ``lambda_uv``.
+    lambda_uv : float or array
+        Cutoff Λ > 0.
+
+    Returns
+    -------
+    float or array
+        (G − G_c)/G_c > 0.
+    """
+    mass, lambda_uv = np.asarray(mass, dtype=float), np.asarray(lambda_uv, dtype=float)
+    if not (np.all(mass > 0) and np.all(lambda_uv > 0)):
+        raise ValueError("The mass and the cutoff must be positive.")
+    z = (mass / lambda_uv) ** 2
+    y = z * np.log1p(1.0 / z)
+    excess = y / (1.0 - y)
+    return float(excess) if excess.ndim == 0 else excess
+
+
+def njl_fermion_mass(excess, lambda_uv):
+    """Dynamical fermion mass at the fractional excess coupling ``excess`` = (G − G_c)/G_c.
+
+    Inverts ``njl_excess_coupling``. The mass is 0 at and below the critical coupling.
+
+    Lean: LeptonNumberPairing.gap_iff_coupling
+    Source: Nambu–Jona-Lasinio gap equation with a four-dimensional sharp cutoff.
+
+    Parameters
+    ----------
+    excess : float
+        (G − G_c)/G_c.
     lambda_uv : float
-        UV cutoff Λ_UV [GeV].
-    n_f : int
-        Number of Weyl components (15 or 16).
-    g_c : float
-        Dimensionless 4-fermion coupling G_c (order 1).
-    lam4 : float
-        Scalar-channel quartic λ_4.
+        Cutoff Λ > 0.
 
     Returns
     -------
     float
-        Predicted m_H [GeV].
+        m, in the units of ``lambda_uv``.
     """
-    if lambda_uv <= 0 or n_f <= 0 or g_c <= 0 or lam4 <= 0:
-        raise ValueError("All microscopic parameters must be positive.")
-    # Hierarchical-suppression form: v_cond ~ Λ_UV · exp(-π² / (2 n_f g_c))
-    # (NJL gap-equation leading-log closure in 4D, dimensional regularization).
-    v_cond = lambda_uv * np.exp(-np.pi ** 2 / (2.0 * n_f * g_c))
-    m_h = np.sqrt(2.0 * lam4) * v_cond
-    return m_h
+    from scipy.optimize import brentq
+
+    if lambda_uv <= 0:
+        raise ValueError("The cutoff must be positive.")
+    if excess <= 0:
+        return 0.0
+    # log(m/Λ) is bracketed: the excess rises from 0 to infinity with m.
+    log_excess = np.log(excess)
+    if excess > njl_excess_coupling(1.0e3, 1.0):
+        raise ValueError("The mass would be more than 1000 times the cutoff.")
+    root = brentq(lambda x: np.log(njl_excess_coupling(np.exp(x), 1.0)) - log_excess,
+                  -100.0, np.log(1.0e3), xtol=1e-14, rtol=1e-14)
+    return float(lambda_uv * np.exp(root))
 
 
-def scalar_rung_quantitative_match(m_h_pred, m_h_obs=125.25, tolerance=0.5):
+def higgs_mass_from_gap(excess, lambda_uv):
+    """Scalar mass m_H = 2m of the mean-field model at the excess coupling (G − G_c)/G_c.
+
+    m_H = 2m holds for a regulator that allows a shift of the loop momentum. With the sharp cutoff
+    it has corrections of order 1/ln(Λ/m), a few percent at 1 TeV, which depend on how the loop
+    momentum is routed. Gauge couplings and the running of the Yukawa coupling are not included.
+    The fermion has half the scalar mass, 62.6 GeV for the observed Higgs mass, and no known fermion
+    has that mass.
+
+    Lean: LeptonNumberPairing.gap_iff_coupling, LeptonNumberPairing.critical_lt_of_gap
+    Source: Nambu & Jona-Lasinio, Phys. Rev. 122, 345 (1961).
+
+    Parameters
+    ----------
+    excess : float
+        (G − G_c)/G_c.
+    lambda_uv : float
+        Cutoff Λ > 0 [GeV].
+
+    Returns
+    -------
+    float
+        m_H [GeV], 0 at and below the critical coupling.
+    """
+    return 2.0 * njl_fermion_mass(excess, lambda_uv)
+
+
+def scalar_rung_quantitative_match(m_h_pred, m_h_obs=125.20, tolerance=0.5):
     """Decidable predicate for the correctness-push falsifiability anchor:
 
         quantitative_match iff |m_h_pred − m_h_obs| / m_h_obs < tolerance
@@ -7324,7 +7396,7 @@ def scalar_rung_quantitative_match(m_h_pred, m_h_obs=125.25, tolerance=0.5):
     m_h_pred : float
         Microscopic prediction for m_H [GeV].
     m_h_obs : float
-        Observed m_H [GeV], default 125.25.
+        Observed m_H [GeV], default 125.20 (PDG 2024).
     tolerance : float
         Fractional tolerance, default 0.5.
 
@@ -7339,128 +7411,93 @@ def scalar_rung_quantitative_match(m_h_pred, m_h_obs=125.25, tolerance=0.5):
 
 
 # ════════════════════════════════════════════════════════════════════
-# Phase 5z Wave 1b: BHL gauge embedding (BHLGaugeEmbedding.lean)
-# ════════════════════════════════════════════════════════════════════
-# Per O.2 verdict (Scenario A 3/5): Bardeen-Hill-Lindner / Miransky-
-# Tanabashi-Yamawaki / Hill 2025 transplant onto WetterichNJL Clifford-16
-# basis. Concrete leading-order BHL formula plus Hill 2025 bilocal
-# correction recovering m_H = 125 GeV.
+# Top-quark condensation: minimal model and Hill's extended bound state
+# Quartic convention in this block: V = (λ/2)(H†H)², so m_H = √λ v and
+# m_t = g_t v/√2 with v = 246 GeV.
 # ════════════════════════════════════════════════════════════════════
 
 
-def bhl_higgs_mass(m_t):
-    """BHL leading-order Higgs mass: ``m_H = sqrt(2) * m_t``.
+def quark_loop_couplings_sq(mu, lambda_uv, n_c=3):
+    """Top Yukawa coupling squared and quartic coupling when only the top loop runs.
 
-    The Nambu sum rule at leading large-N_c. At the BHL benchmark
-    (Λ = M_Pl, N_c = 3, IR Pendleton-Ross fixed point) yields
-    m_t ≈ 220 GeV, m_H ≈ 311 GeV.
+    g_t² = 16π²/(N_c ln(Λ²/μ²)) and λ = 2 g_t², both infinite at the cutoff. The ratio gives
+    m_H = 2 m_t up to the difference between the scales m_H and m_t. Not formalized.
 
-    Lean: BHLGaugeEmbedding.bhlHiggsMass_eq_sqrt2_times_top
-    Aristotle: manual
-    Source: Bardeen, Hill, Lindner, PRD 41, 1647 (1990), Eqs. (3.6)-(3.8);
-        Phase 5z Wave 1b correctness-push anchor.
+    Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.10)-(2.14).
 
     Parameters
     ----------
-    m_t : float
-        Top-quark mass [GeV].
+    mu, lambda_uv : float
+        Scale and cutoff [GeV], mu < lambda_uv.
+    n_c : int
+        Number of colours.
 
     Returns
     -------
-    float
-        Predicted Higgs mass [GeV].
+    tuple of float
+        (g_t², λ) at the scale mu.
     """
-    if m_t <= 0:
-        raise ValueError("Top-quark mass must be positive.")
-    return float(np.sqrt(2.0) * m_t)
+    if not 0 < mu < lambda_uv:
+        raise ValueError("The scale must be positive and below the cutoff.")
+    g_sq = 16.0 * np.pi ** 2 / (n_c * np.log(lambda_uv ** 2 / mu ** 2))
+    return float(g_sq), float(2.0 * g_sq)
 
 
-def bhl_minimal_overshoot_factor(m_h_pdg=125.20, m_t_bhl=220.0):
-    """BHL gap problem: ratio of BHL minimal m_H to PDG observed m_H.
+def one_loop_gauge_couplings_sq(mu, g_sq_mz, m_z):
+    """Squared gauge couplings (g₁², g₂², g₃²) at the scale mu, six flavours, one loop.
 
-    Quantifies the failure of the *minimal* BHL embedding (without bilocal
-    correction). Approximately 2.48× overshoot motivates Hill 2025
-    bilocal mechanism.
+    16π² dg_i/d ln μ = b_i g_i³ with b = (41/6, −19/6, −7) and g₁ = g′. Not formalized.
 
-    Lean: BHLGaugeEmbedding.bhl_minimal_overshoots_pdg
-    Aristotle: manual
-    Source: PDG 2024 Higgs mass value + BHL formula. Phase 5z Wave 1b
-        falsifiability anchor.
+    Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.18)-(2.19).
+    """
+    t = np.log(mu / m_z)
+    return tuple(g / (1.0 - 2.0 * b * g * t / (16.0 * np.pi ** 2))
+                 for g, b in zip(g_sq_mz, (41.0 / 6.0, -19.0 / 6.0, -7.0)))
+
+
+def one_loop_top_higgs_running(y_sq, lam, g_sq):
+    """One-loop running (d g_t²/d ln μ, dλ/d ln μ) of the Standard Model, top Yukawa only.
+
+    Not formalized.
+
+    Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.16)-(2.20).
 
     Parameters
     ----------
-    m_h_pdg : float
-        PDG observed m_H [GeV], default 125.20.
-    m_t_bhl : float
-        BHL benchmark top mass [GeV], default 220.
-
-    Returns
-    -------
-    float
-        ``m_H_BHL / m_H_PDG``.
+    y_sq, lam : float
+        Top Yukawa coupling squared and quartic coupling.
+    g_sq : tuple of float
+        (g₁², g₂², g₃²) at the same scale.
     """
-    return bhl_higgs_mass(m_t_bhl) / m_h_pdg
+    g1, g2, g3 = g_sq
+    k = 16.0 * np.pi ** 2
+    d_y_sq = 2.0 * y_sq * (4.5 * y_sq - 8.0 * g3 - 2.25 * g2 - 17.0 / 12.0 * g1) / k
+    d_lam = (12.0 * (lam ** 2 + y_sq * lam - y_sq ** 2) - (9.0 * g2 + 3.0 * g1) * lam
+             + 2.25 * g2 ** 2 + 1.5 * g2 * g1 + 0.75 * g1 ** 2) / k
+    return d_y_sq, d_lam
 
 
-def bilocal_correction_factor(phi_zero, phi_inf):
-    """Hill 2025 bilocal wave-function dilution factor: ``φ(0) / φ(∞)``.
+def bilocal_quartic_estimate(g_y, scale_ratio, n_c=3):
+    """Hill's one-step estimate of the quartic coupling that a top loop generates below M₀.
 
-    The order parameter resolving the BHL gap problem. Near critical
-    coupling the dilution factor is exponentially suppressed; at the
-    Hill natural composite scale ~ 6 TeV the factor takes the value
-    that recovers m_H = 125 GeV from the BHL minimal m_H ≈ 311 GeV.
+    Solves λ = (g_Y⁴ − g_Y² λ − λ²) (N_c/4π²) ln(M₀/|μ|) for the positive λ. The Yukawa coupling
+    is constant, the gauge couplings are left out, and the running is one implicit step. Not
+    formalized.
 
-    Lean: BHLGaugeEmbedding.bilocalDilution_pos
-    Aristotle: manual
-    Source: Hill, "Natural Top Quark Condensation (a Redux),"
-        arXiv:2503.21518 (2025), §3.
+    Source: Hill, arXiv:2503.21518, Eq. (131).
 
     Parameters
     ----------
-    phi_zero : float
-        Wave-function at zero separation, > 0.
-    phi_inf : float
-        Asymptotic wave-function value, > 0.
-
-    Returns
-    -------
-    float
-        Dilution factor in (0, 1) for spread bilocals; equals 1 in the
-        pointlike limit.
+    g_y : float
+        Yukawa coupling of the top quark.
+    scale_ratio : float
+        M₀/|μ| > 1.
     """
-    if phi_zero <= 0 or phi_inf <= 0:
-        raise ValueError("Wave-function values must be positive.")
-    return float(phi_zero / phi_inf)
-
-
-def bilocal_corrected_higgs_mass(dilution, m_t):
-    """Hill 2025 bilocal-corrected BHL Higgs mass:
-    ``m_H = (φ(0)/φ(∞)) * sqrt(2) * m_t``.
-
-    The mechanism by which BHL recovers m_H = 125 GeV: at dilution
-    ≈ 0.402 with m_t = 220 GeV, m_H ≈ 125 GeV.
-
-    Lean: BHLGaugeEmbedding.bilocalCorrectedHiggsMass_pos
-    Aristotle: manual
-    Source: Hill, arXiv:2503.21518 (2025); BHL Eq. (3.6)-(3.8) with
-        Hill bilocal correction. Phase 5z Wave 1b 125-GeV-recovery
-        mechanism.
-
-    Parameters
-    ----------
-    dilution : float
-        Wave-function dilution `φ(0)/φ(∞)` ∈ (0, 1].
-    m_t : float
-        Top-quark mass [GeV].
-
-    Returns
-    -------
-    float
-        Corrected Higgs mass [GeV].
-    """
-    if dilution <= 0 or m_t <= 0:
-        raise ValueError("Dilution and top mass must be positive.")
-    return float(dilution * bhl_higgs_mass(m_t))
+    if g_y <= 0 or scale_ratio <= 1:
+        raise ValueError("The Yukawa coupling must be positive and M0 must exceed |mu|.")
+    c = n_c / (4.0 * np.pi ** 2) * np.log(scale_ratio)
+    b = 1.0 + c * g_y ** 2
+    return float((-b + np.sqrt(b ** 2 + 4.0 * c ** 2 * g_y ** 4)) / (2.0 * c))
 
 
 def pagels_stokar_vev_sq(n_c, m_t, lambda_uv):
@@ -7497,8 +7534,8 @@ def pagels_stokar_vev_sq(n_c, m_t, lambda_uv):
 # Phase 5z Wave 2: Majorana-rung interpretation (MajoranaRung.lean +
 #                  NeutrinoMixing.lean)
 # ════════════════════════════════════════════════════════════════════
-# Embedding III per Lit-Search/Phase-5z O.3 verdict: fundamental ν_R,
-# M_R as Z₁₆-invariant condensate scale (open derivation flagged).
+# The right-handed neutrino is a fundamental field and M_R is an input.
+# A Majorana mass breaks the ℤ₄ symmetry behind the count modulo 16.
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -7507,10 +7544,11 @@ def seesaw_neutrino_mass(y, v, m_r):
 
         m_ν = y² v² / M_R
 
-    where y is the Dirac neutrino Yukawa, v is the EW VEV, and M_R is the
-    heavy Majorana mass. In Embedding III (Phase 5z Wave 2), M_R is a
-    Z₁₆-invariant condensate scale; the substrate-bridge derivation
-    M_R = Λ_ADW is a tracked-hypothesis (informal).
+    where y is the Dirac neutrino Yukawa in L = −y ℓ̄ H̃ ν_R + h.c., M_R is the
+    heavy Majorana mass, and v = ⟨H⁰⟩ = 174.1 GeV is the expectation value of
+    the neutral Higgs component, so that the Dirac mass is m_D = y v. In terms
+    of the usual 246 GeV this is v = V_EW/√2, the convention in which the
+    top-quark Yukawa coupling is √2 m_t/V_EW ≈ 0.99.
 
     Lean: MajoranaRung.seesawNeutrinoMass_def
     Aristotle: pending
@@ -7523,7 +7561,7 @@ def seesaw_neutrino_mass(y, v, m_r):
     y : float
         Dirac neutrino Yukawa coupling (dimensionless).
     v : float
-        EW vacuum expectation value [GeV].
+        Expectation value ⟨H⁰⟩ = V_EW/√2 [GeV].
     m_r : float
         Heavy Majorana mass M_R [GeV]. Must be positive.
 
@@ -7544,7 +7582,7 @@ def seesaw_m_r_from_observed(y, v, m_nu):
 
         M_R = y² v² / m_ν
 
-    Used by Wave 2 to map (y, m_ν_observed) → M_R prediction band.
+    The convention for v is that of `seesaw_neutrino_mass`: v = V_EW/√2 = 174.1 GeV.
 
     Lean: (no current grounding theorem — FormulaRefSweep DROP 2026-06-13) (no current grounding theorem — FormulaRefSweep DROP 2026-06-13)
     Aristotle: pending
@@ -7555,7 +7593,7 @@ def seesaw_m_r_from_observed(y, v, m_nu):
     y : float
         Dirac neutrino Yukawa coupling.
     v : float
-        EW VEV [GeV].
+        Expectation value ⟨H⁰⟩ = V_EW/√2 [GeV].
     m_nu : float
         Observed light neutrino mass [GeV]. Must be positive.
 
@@ -7574,7 +7612,7 @@ def m_nu_heaviest_from_atmospheric_splitting(delta_m_sq_31_ev2):
 
         m₃ = √|Δm²_31|
 
-    With NuFit-6.0 |Δm²_31| ≈ 2.515e-3 eV² this gives m₃ ≈ 0.0501 eV.
+    With NuFit-6.0 |Δm²_31| ≈ 2.513e-3 eV² this gives m₃ ≈ 0.0501 eV.
 
     Lean: (no current grounding theorem — FormulaRefSweep DROP 2026-06-13) (no current grounding theorem — FormulaRefSweep DROP 2026-06-13)
     Aristotle: pending
@@ -7600,13 +7638,14 @@ def pmns_unitary_matrix(theta_12, theta_13, theta_23, delta_cp,
     """PMNS matrix in PDG standard parameterization (radians input).
 
     Returns the 3×3 complex unitary matrix
-        U = R₂₃(θ₂₃) · diag(1, 1, e^{−iδ_CP}) · R₁₃(θ₁₃) · diag(1, 1, e^{iδ_CP})
+        U = R₂₃(θ₂₃) · diag(1, 1, e^{iδ_CP}) · R₁₃(θ₁₃) · diag(1, 1, e^{−iδ_CP})
             · R₁₂(θ₁₂) · diag(e^{iα₁/2}, e^{iα₂/2}, 1)
     in the canonical PDG factorization. Charged-lepton phase shifts are
     not absorbed here (they would act as left-multiplication by another
-    diagonal phase matrix). The Majorana phases α₁, α₂ default to 0 to
-    yield the Dirac-only PMNS matrix; supplying them gives the full
-    Majorana-extended form.
+    diagonal phase matrix). The Majorana phases α₁, α₂ default to 0.
+    That is the CP-conserving choice of Majorana phases. It does not turn
+    Majorana neutrinos into Dirac neutrinos, for which these phases are
+    unphysical.
 
     Lean: NeutrinoMixing.star_mul_self_eq_one (structure-level)
     Aristotle: pending
@@ -7621,7 +7660,7 @@ def pmns_unitary_matrix(theta_12, theta_13, theta_23, delta_cp,
     delta_cp : float
         Dirac CP-violating phase in radians.
     alpha_1, alpha_2 : float
-        Majorana phases in radians. Default 0 for Dirac-only PMNS.
+        Majorana phases in radians. Default 0.
 
     Returns
     -------
@@ -7686,6 +7725,44 @@ def m_beta_beta_effective(pmns_matrix, m_nu_diag):
     return float(np.abs(np.sum(pmns_matrix[0, :] ** 2 * m_nu)))
 
 
+def m_beta_beta_range(sin2_theta_12, sin2_theta_13, m_nu_diag):
+    """Smallest and largest m_ββ over all Majorana phases.
+
+    The three terms |U_ei|² m_i of m_ββ = |Σ U_ei² m_i| have free relative
+    phases, so with their sum S and the largest one M
+
+        max(0, 2M − S) ≤ m_ββ ≤ S,
+
+    and both ends are reached. The moduli are |U_e1|² = c₁₂² c₁₃²,
+    |U_e2|² = s₁₂² c₁₃² and |U_e3|² = s₁₃².
+
+    Not formalized. It is the triangle inequality for three complex numbers.
+    Aristotle: pending
+    Source: LEGEND-1000 design report, arXiv:2107.11462, Eq. (5) for m_ββ.
+
+    Parameters
+    ----------
+    sin2_theta_12, sin2_theta_13 : float
+        sin²θ₁₂ and sin²θ₁₃.
+    m_nu_diag : array-like
+        The masses (m_1, m_2, m_3), in any unit.
+
+    Returns
+    -------
+    tuple of float
+        (minimum, maximum) of m_ββ in the unit of the masses.
+    """
+    if not (0 <= sin2_theta_12 <= 1 and 0 <= sin2_theta_13 <= 1):
+        raise ValueError("sin² of an angle must be in [0, 1].")
+    m_nu = np.asarray(m_nu_diag, dtype=float)
+    if m_nu.shape != (3,) or np.any(m_nu < 0):
+        raise ValueError("m_nu_diag must hold three non-negative masses.")
+    c13_sq = 1 - sin2_theta_13
+    terms = m_nu * np.array([(1 - sin2_theta_12) * c13_sq, sin2_theta_12 * c13_sq, sin2_theta_13])
+    total = float(np.sum(terms))
+    return max(0.0, 2 * float(np.max(terms)) - total), total
+
+
 def majorana_decoupling_suppression(energy_gev, lambda_adw_gev, k):
     """Appelquist-Carazzone decoupling suppression factor (E/Λ_ADW)^k.
 
@@ -7732,15 +7809,14 @@ def weinberg_induced_neutrino_mass(v_ew_gev, lambda_adw_gev, c_wilson=0.1):
 
         m_ν ≈ c_wilson · v² / Λ_ADW
 
-    where ``c_wilson`` is the Weinberg-operator Wilson coefficient. The default
+    where v = ⟨H⁰⟩ = V_EW/√2 = 174.1 GeV and ``c_wilson`` is the coefficient in
+    L = (c/2Λ)(ℓH)(ℓH) + h.c. The default
     ``c_wilson = 0.1`` matches the SILH natural value
     `C ~ N_f / (16π²) ~ 0.1` adopted in `MajoranaRungDecoupling.naturalC`
     (Phase 5z Wave 2a deep research, Hill 2024 Entropy + Giudice-Grojean-
-    Pomarol-Rattazzi 2007 transplant). At v = 246.22 GeV, Λ_ADW = 10^14 GeV,
-    and c_wilson = 0.1: m_ν ≈ 0.0606 eV — the atmospheric mass scale.
-
-    Setting ``c_wilson = 1`` recovers the bare order-of-magnitude estimate
-    `v² / Λ_ADW ≈ 0.6 eV`.
+    Pomarol-Rattazzi 2007 transplant). At Λ_ADW = 10^14 GeV and
+    c_wilson = 0.1 this gives m_ν ≈ 0.030 eV, and with c_wilson = 1 it gives
+    0.30 eV. The mass scale of atmospheric oscillations is 0.050 eV.
 
     Lean: NeutrinoMixing.PMNSMatrix (structural)
     Aristotle: pending
@@ -7750,7 +7826,7 @@ def weinberg_induced_neutrino_mass(v_ew_gev, lambda_adw_gev, c_wilson=0.1):
     Parameters
     ----------
     v_ew_gev : float
-        Electroweak VEV v [GeV]. Must be positive.
+        Expectation value ⟨H⁰⟩ = V_EW/√2 [GeV]. Must be positive.
     lambda_adw_gev : float
         Substrate scale Λ_ADW [GeV]. Must be positive.
     c_wilson : float
@@ -7776,10 +7852,11 @@ def majorana_rung_z16_compatibility_index(n_nu_r):
 
         index = (N mod 16)
 
-    Each ν_R Weyl carries Z₁₆ charge +1; for N_gen = 3 the total +3
-    saturates the SM-without-ν_R hidden-sector requirement (45 ≡ -3 mod 16
-    + 3 ν_R contributions = 48 ≡ 0 mod 16). Embedding III (Phase 5z Wave 2)
-    locks this branch.
+    Each ν_R Weyl fermion counts +1. Three of them cancel the index of the
+    45 other fermions of the Standard Model, since 45 + 3 = 48 ≡ 0 mod 16.
+    The index is an obstruction only if the Z₄ symmetry with charge
+    X = 5(B − L) − 4Y (with Q = T₃ + Y) is imposed as an exact symmetry that may be gauged.
+    A Majorana mass for ν_R breaks this symmetry.
 
     Lean: MajoranaRung.majorana_rung_compatible_with_hidden_singlet (Z₁₆ bridge)
     Aristotle: pending
@@ -7907,8 +7984,8 @@ def symmetric_gap_from_smg(lambda_smg_gev, c_i=1.0):
 # high-T expansion: V_T(phi, T) = (1/2) (c_T T^2 - mu^2) phi^2
 #                                 - (1/3) E T phi^3
 #                                 + (1/4) lam phi^4
-# with order parameter `E` distinguishing first-order (E > 0) from
-# crossover (E = 0).
+# For E > 0 the transition is first-order. For E = 0 it is continuous.
+# The lattice crossover cannot be seen in this potential.
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -7917,7 +7994,7 @@ def ew_finite_t_potential(phi, T, mu_sq, lam, c_T, E):
 
     Lean: EWPhaseTransition.finiteTPotential
     Aristotle: manual
-    Source: Anderson & Hall, PRD 64, 1995 (1995); Quiros lectures
+    Source: Anderson & Hall, PRD 45, 2685 (1992); Quiros lectures
         (hep-ph/9901312). Phase 5z Wave 3.
 
     Parameters
@@ -7971,7 +8048,10 @@ def ew_thermal_mass_sq(T, mu_sq, c_T):
 
 
 def ew_critical_temperature(mu_sq, c_T):
-    """Critical temperature `T_c = sqrt(mu^2 / c_T)` of the EW transition.
+    """Temperature `sqrt(mu^2 / c_T)` at which the thermal mass vanishes.
+
+    A first-order transition happens above it, at
+    `ew_transition_temperature`.
 
     Lean: EWPhaseTransition.criticalTemperature_pos
     Aristotle: manual
@@ -7993,14 +8073,94 @@ def ew_critical_temperature(mu_sq, c_T):
     return float(np.sqrt(mu_sq / c_T))
 
 
+def ew_gauge_cubic(m_W, m_Z, v):
+    """One-loop cubic coefficient of the W and Z bosons.
+
+    ``E = 3 (2 m_W^3 + m_Z^3) / (4 pi v^3)``. The factor 3 belongs to the
+    1/3 in `ew_finite_t_potential`.
+
+    Lean: ElectroweakTransitionStrength.gaugeCubic,
+          ElectroweakTransitionStrength.strength_sm
+    Aristotle: manual
+    Source: Quiros lectures, hep-ph/9901312
+
+    Parameters
+    ----------
+    m_W, m_Z, v : float
+        Boson masses and Higgs expectation value in the same unit.
+
+    Returns
+    -------
+    float
+        Cubic coefficient (dimensionless).
+    """
+    return float(3.0 * (2.0 * m_W ** 3 + m_Z ** 3) / (4.0 * np.pi * v ** 3))
+
+
+def ew_transition_strength(E, lam):
+    """Field after the transition divided by the temperature.
+
+    ``v/T = 2 E / (3 lambda)``, from the degeneracy of the two minima of
+    `ew_finite_t_potential`.
+
+    Lean: EWPhaseTransition.transitionStrength,
+          ElectroweakTransitionStrength.degenerate_iff
+    Aristotle: manual
+
+    Parameters
+    ----------
+    E : float
+        Cubic coefficient (≥ 0).
+    lam : float
+        Quartic coupling, > 0.
+
+    Returns
+    -------
+    float
+        v/T (dimensionless).
+    """
+    if lam <= 0:
+        raise ValueError("lambda must be positive.")
+    return float(2.0 * E / (3.0 * lam))
+
+
+def ew_transition_temperature(E, mu_sq, lam, c_T):
+    """Temperature at which the two minima are degenerate.
+
+    ``T = sqrt(mu^2 / (c_T - 2 E^2 / (9 lambda)))``. It exists for
+    ``2 E^2 < 9 lambda c_T`` and equals `ew_critical_temperature` for E = 0.
+
+    Lean: EWPhaseTransition.transitionTemperature,
+          ElectroweakTransitionStrength.isMinOn_zero_iff_le
+    Aristotle: manual
+
+    Parameters
+    ----------
+    E, mu_sq, lam, c_T : float
+        Potential parameters.
+
+    Returns
+    -------
+    float
+        Transition temperature [GeV].
+    """
+    if mu_sq <= 0 or lam <= 0 or c_T <= 0:
+        raise ValueError("Mass-squared, lambda, and c_T must be positive.")
+    gap = c_T - 2.0 * E ** 2 / (9.0 * lam)
+    if gap <= 0:
+        raise ValueError("The broken phase is stable at every temperature.")
+    return float(np.sqrt(mu_sq / gap))
+
+
 def ew_latent_heat(E, mu_sq, lam, c_T):
-    """Latent heat at LO: `L = E^2 T_c^2 / (2 lambda)`.
+    """Latent heat of the transition, ``mu^2 phi^2``.
 
-    Crossover (E = 0) yields zero latent heat; first-order (E > 0) yields
-    strictly positive latent heat. Order parameter directly controls
-    energy released at the transition.
+    ``phi`` is the field after the transition, `ew_transition_strength`
+    times `ew_transition_temperature`. Without a cubic term it is zero.
 
-    Lean: EWPhaseTransition.latentHeat_nonneg, latentHeat_zero_iff_crossover
+    Lean: EWPhaseTransition.latentHeat,
+          ElectroweakTransitionStrength.latentHeat_eq,
+          EWPhaseTransition.latentHeat_zero_iff_crossover
     Aristotle: manual
 
     Parameters
@@ -8015,18 +8175,51 @@ def ew_latent_heat(E, mu_sq, lam, c_T):
     float
         Latent heat [GeV^4].
     """
-    if mu_sq <= 0 or lam <= 0 or c_T <= 0:
-        raise ValueError("Mass-squared, lambda, and c_T must be positive.")
-    T_c = ew_critical_temperature(mu_sq, c_T)
-    return float(E ** 2 * T_c ** 2 / (2.0 * lam))
+    phi = ew_transition_strength(E, lam) * ew_transition_temperature(
+        E, mu_sq, lam, c_T)
+    return float(mu_sq * phi ** 2)
+
+
+def sphaleron_baryon_fraction(n_gen=3, n_higgs=1, x=0.0):
+    """Fraction of B-L that is in baryons while sphalerons are fast.
+
+    At ``x = v/T = 0`` it is ``(8N + 4m) / (22N + 13m)``. For the Standard
+    Model it falls from 28/79 to 12/37 as x grows. Baryon number is
+    therefore zero exactly when B-L is zero.
+
+    Lean: SphaleronEquilibrium.fraction,
+          SphaleronEquilibrium.baryon_eq_at,
+          SphaleronEquilibrium.fraction_sm_mem
+    Aristotle: manual
+    Source: Burnier, Laine, Shaposhnikov, hep-ph/0511246 (one Higgs doublet,
+        any x); Buchmuller, Peccei, Yanagida, hep-ph/0502169 (x = 0)
+
+    Parameters
+    ----------
+    n_gen, n_higgs : int
+        Numbers of generations and Higgs doublets.
+    x : float
+        Higgs field divided by the temperature.
+
+    Returns
+    -------
+    float
+        B / (B - L) in equilibrium.
+    """
+    N, m, y = float(n_gen), float(n_higgs), 3.0 * float(x) ** 2
+    a = 2.0 * N + m + 4.0
+    return float(
+        4.0 * ((2.0 * N + m) * (2.0 * a + y) + y * a)
+        / ((22.0 * N + 13.0 * m) * (2.0 * a + y) + 13.0 * y * a))
 
 
 # ════════════════════════════════════════════════════════════════════
-# Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall
+# Electroweak baryogenesis and the Z₁₆ anomaly
 # (EWBaryogenesisChiralityWall.lean)
 # ════════════════════════════════════════════════════════════════════
-# Bridges the chirality-wall pillar (Z₁₆ anomaly cancellation) and the
-# EW phase-transition pillar (Phase 5z.3) to the SM EWBG verdict.
+# The strength of the transition decides whether the standard scenario
+# works. The Z₁₆ anomaly is a separate condition on models that gauge the
+# discrete Z₄ symmetry.
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -8060,65 +8253,61 @@ def sphaleron_suppression(v, T):
     return float(math.exp(-v / T))
 
 
-def chirality_wall_blocks_ewbg(z16_anomaly):
-    """Whether the chirality-wall obstruction blocks EWBG.
+def z16_anomaly_nonzero(z16_anomaly):
+    """Whether the Z₁₆ class of a fermion content is non-zero.
 
-    Returns True iff the Z₁₆ anomaly is nontrivial (mod 16). The
-    chirality-wall cancellation requirement (Phase 5p
-    `gauging_requires_z16_cancellation`) demands ``z16_anomaly ≡ 0
-    (mod 16)`` for the lattice gauging step to proceed.
+    A non-zero class means that the discrete Z₄ symmetry ``5(B-L) - 4Y``
+    cannot be gauged with this content alone. It is not a condition on
+    baryogenesis: a global Z₄ symmetry does not need it to vanish.
 
     Lean: EWBaryogenesisChiralityWall.WallIntact,
-          ewbg_forbidden_if_wall_intact
+          gauging_requires_z16_cancellation
     Aristotle: manual
-    Source: Wang et al., PRD 106, 045013 (2022) — Z₁₆ classification
+    Source: Garcia-Etxebarria & Montero, arXiv:1808.00009
 
     Parameters
     ----------
     z16_anomaly : int
-        Total Z₁₆ anomaly contribution (mod 16). For SM-no-ν_R:
-        45 → 13 (mod 16) ≠ 0. For SM+3ν_R: 48 → 0 (mod 16).
+        Number of Weyl fermions, or their class mod 16. It is 45 for three
+        generations and 48 with three right-handed neutrinos.
 
     Returns
     -------
     bool
-        True if the wall is intact (anomaly ≠ 0 mod 16); False if
-        the wall cracks (anomaly cancels).
+        True if the class is non-zero.
     """
     return (int(z16_anomaly) % 16) != 0
 
 
 def ewbg_viable(z16_anomaly, E, mu_sq, lam, c_T, threshold=None):
-    """Compound EWBG viability predicate: chirality wall cracks AND
-    transition is baryogenesis-viable (first-order, sphaleron-decoupled).
+    """Whether two separate conditions hold together.
 
-    Bridges the chirality-wall pillar (Z₁₆ anomaly cancellation) and
-    the phase-transition pillar (`is_baryogenesis_viable`). EWBG fails
-    if either condition fails.
+    (a) The Z₁₆ anomaly cancels, which matters if the discrete Z₄ symmetry
+    is gauged. (b) The transition is strong enough for baryogenesis
+    (`is_baryogenesis_viable`). Only (b) is a condition on baryogenesis.
 
     Lean: EWBaryogenesisChiralityWall.EWBGViable,
-          ewbg_forbidden_iff_wall_intact_or_not_viable
+          EWBaryogenesisChiralityWall.ewbg_forbidden_iff_wall_intact_or_not_viable
     Aristotle: manual
 
     Parameters
     ----------
     z16_anomaly : int
-        Total Z₁₆ anomaly contribution.
+        Number of Weyl fermions, or their class mod 16.
     E, mu_sq, lam, c_T : float
-        EW phase-transition potential parameters.
+        Potential parameters.
     threshold : float, optional
-        Sphaleron decoupling threshold, default 1.0.
+        Lower bound on v/T, default 1.0.
 
     Returns
     -------
     bool
-        True iff the wall cracks AND the transition is
-        baryogenesis-viable.
+        True if both conditions hold.
     """
     from src.ew_phase_transition.baryogenesis_compatibility import (
         is_baryogenesis_viable,
     )
-    if chirality_wall_blocks_ewbg(z16_anomaly):
+    if z16_anomaly_nonzero(z16_anomaly):
         return False
     return bool(is_baryogenesis_viable(E, mu_sq, lam, c_T, threshold=threshold))
 
@@ -9077,43 +9266,47 @@ def bh_entropy_kaul_majumdar(area, G_N=None, c0=0.0):
     return leading - 1.5 * np.log(leading) + float(c0)
 
 
-def bh_entropy_leading_coefficient(gamma_immirzi=0.27392803876474):
-    """Leading 1/4 coefficient as a function of the Immirzi γ tuning.
+def immirzi_from_counting(states_per_spin):
+    """Immirzi parameter at which a count of punctures gives S = A/(4 G_N) + O(ln A).
 
-    In the Kaul-Majumdar derivation, the leading coefficient is
+    Solves sum_k g_k exp(-pi gamma sqrt(k(k+2))) = 1 over the spins k/2, k >= 1, where g_k
+    is the number of states that a puncture of spin k/2 contributes. Not formalized.
 
-        κ_leading(γ) = γ_DL / γ · (1/4)
+    Source: Meissner, gr-qc/0407052, Eqs. (7)-(11), for g_k = 2, which is also the count of
+        Domagala and Lewandowski, gr-qc/0407051; Mitra, arXiv:1406.5524, Eqs. (21)-(23),
+        for g_k = k + 1.
 
-    where γ_DL ≈ 0.2375 is the Domagala-Lewandowski reference. By
-    construction κ_leading(γ_DL) = 1/4 and κ_leading(γ_Meissner) = 1/4
-    when γ is set by demanding match to A/(4 G_N). The function exposes
-    the tuning explicitly: feeding any other γ produces a deviation
-    from 1/4 in proportion to γ_DL/γ.
+    Parameters
+    ----------
+    states_per_spin : callable
+        g_k as a function of an integer array k.
+    """
+    k = np.arange(1, 400)
+    weight, root = states_per_spin(k) * np.ones(len(k)), np.pi * np.sqrt(k * (k + 2.0))
+    lo, hi = 0.05, 2.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if np.sum(weight * np.exp(-mid * root)) > 1.0 else (lo, mid)
+    return float(0.5 * (lo + hi))
 
-    Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi (structure field).
-          The 1/4-tuning hypothesis is documented at the prose level (Wave 3
-          paper §4) but is NOT yet a Lean predicate — there is no
-          `IsHorizonBC.immirziTuned` discharge in the shipped module. The
-          structural anchor consumed by Wave 3 is
-          `kaul_majumdar_leading_matches_G_N_emerg`, which bundles
-          `LinearizedEFE.G_N_emerg_pos` with `kaulMajumdar_S_at_4GN`.
-    Aristotle: pending
-    Source: Kaul SIGMA 8, 005 (2012) Table 2; Domagala-Lewandowski
-            CQG 21, 5233-5244 (2004) gr-qc/0407051; Meissner CQG 21,
-            5245-5252 (2004) gr-qc/0407052.
+
+def bh_entropy_leading_coefficient(gamma_immirzi, gamma_count=0.23753295796592):
+    """Leading coefficient of S/(A/G_N) at a given Immirzi parameter: gamma_count/(4 gamma).
+
+    gamma_count is the value that a count of states requires for 1/4, see
+    ``immirzi_from_counting``. The 1/4 is a choice of gamma and not a result.
+
+    Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi (structure field)
+    Source: Meissner, gr-qc/0407052, Eq. (10)
 
     Parameters
     ----------
     gamma_immirzi : float
-        Immirzi parameter (default Meissner ≈ 0.2739).
-
-    Returns
-    -------
-    float
-        Leading coefficient κ_leading(γ).
+        Immirzi parameter.
+    gamma_count : float
+        Value of the count. The default is that of Domagala, Lewandowski and Meissner.
     """
-    GAMMA_DL = 0.23753295796592
-    return float(GAMMA_DL / float(gamma_immirzi)) * 0.25
+    return 0.25 * float(gamma_count) / float(gamma_immirzi)
 
 
 def log_correction_coefficient_su2k():
@@ -9143,47 +9336,67 @@ def log_correction_coefficient_su2k():
 
 
 def log_correction_coefficient_per_mtc(mtc_name):
-    """Per-MTC log-correction coefficient — known values + open conjectures.
+    """Coefficient of ln(A) in the logarithm of a horizon state count.
 
-    Returns the published log-A coefficient for a named MTC if known,
-    else None (with a status string indicating "conjectural" / "no public
-    derivation"). For SU(2)_k, the value is −3/2 (Kaul-Majumdar). For
-    Fibonacci, Ising, D(S₃), no published derivation pins the coefficient,
-    per the Wave 3 deep-research return. Wave 3 ships these as Outcome-3
-    tracked-hypothesis instances.
+    For p equal punctures in one fixed modular category the Verlinde formula is a
+    finite sum of p-th powers. The terms of largest modulus are periodic in p up to
+    the factor d^p, so ln N = p ln d + O(1) at every p with N > 0, and the
+    coefficient is 0. For spin-1/2 punctures of SU(2) at level k(p),
+    ln N = p ln 2 - (3/2) ln p + O(1) holds exactly when k grows at least like the
+    square root of p.
 
-    Lean: (no current grounding theorem — FormulaRefSweep DROP 2026-06-13) (per-instance)
-    Aristotle: pending
-    Source: Wave 3 deep-research return §4 Table; arXiv:1201.6102 §6.
+    Lean: HorizonFixedLevelCount.log_levelCount_coefficients (SU(2) at fixed level,
+          spin 1/2, even p), HorizonLevelGrowth.log_spinHalfCount_iff (growing level,
+          spin 1/2, even p). The other categories are not formalized.
+    Aristotle: manual
+    Source: Mitra, arXiv:1406.5524, Eqs. (85)-(86), for SU(2) with and without a
+            growing level; Kaul-Majumdar, arXiv:gr-qc/0002040; Verlinde, Nucl. Phys.
+            B 300, 360 (1988)
 
     Parameters
     ----------
     mtc_name : str
-        One of {'SU2k', 'Fibonacci', 'Ising', 'DS3', 'ToricCode',
-                'Sen4DSchwarzschild'}.
+        One of {'SU2k', 'Fibonacci', 'Ising', 'DS3', 'ToricCode'}. 'SU2k' stands
+        for a level that grows with the number of punctures.
 
     Returns
     -------
     dict
-        {'value': float or None, 'status': 'known' / 'conjectural' / 'falsifier',
-         'source': citation key}.
+        {'value': float, 'count': 'growing level' / 'fixed category' / 'one state'}.
     """
     table = {
-        'SU2k': {'value': -1.5, 'status': 'known', 'source': 'KaulMajumdar2000'},
-        'Sen4DSchwarzschild': {'value': 1.7111111, 'status': 'known',
-                               'source': 'Sen2013Schwarzschild'},
-        'Fibonacci': {'value': None, 'status': 'conjectural',
-                      'source': 'Wave 3 deep-research §4: no public derivation'},
-        'Ising': {'value': None, 'status': 'conjectural',
-                  'source': 'Wave 3 deep-research §4: no public derivation'},
-        'DS3': {'value': None, 'status': 'conjectural',
-                'source': 'Wave 3 deep-research §4: no public derivation'},
-        'ToricCode': {'value': None, 'status': 'falsifier',
-                      'source': 'Abelian MTC ⇒ log d_max = 0 ⇒ F2 falsifier'},
+        'SU2k': {'value': log_correction_coefficient_su2k(), 'count': 'growing level'},
+        'Fibonacci': {'value': 0.0, 'count': 'fixed category'},
+        'Ising': {'value': 0.0, 'count': 'fixed category'},
+        'DS3': {'value': 0.0, 'count': 'fixed category'},
+        'ToricCode': {'value': 0.0, 'count': 'one state'},
     }
     if mtc_name not in table:
         raise KeyError(f"Unknown MTC: {mtc_name!r}; expected one of {list(table)}")
     return table[mtc_name]
+
+
+def log_area_to_log_radius_coefficient(c_area, per_mass=True):
+    """Coefficient of ln(a) that corresponds to c_area ln(A), with A proportional to a^2.
+
+    A count of states per unit of area becomes a count per unit of mass after
+    multiplication by dA/dM, which is proportional to a. This adds one.
+
+    Source: Sen, arXiv:1205.0971, footnote 3 and Eqs. (4.1)-(4.3)
+
+    Parameters
+    ----------
+    c_area : float
+        Coefficient of ln(A) in a count of states per unit of area.
+    per_mass : bool
+        Convert to the number of states per unit of mass.
+
+    Returns
+    -------
+    float
+        2 c_area, plus 1 if per_mass.
+    """
+    return 2.0 * float(c_area) + (1.0 if per_mass else 0.0)
 
 
 def mtc_area_law_kappa(log_d_max, prefactor=1.0):
@@ -9193,8 +9406,8 @@ def mtc_area_law_kappa(log_d_max, prefactor=1.0):
     area coefficient for an MTC scales with the largest-quantum-dimension
     anyon as κ_C = c · log d_max for some O(1) constant c (model-dependent).
 
-    Abelian MTCs (toric code, D(Z_n), all d_a = 1) give κ_C = 0 and fail
-    F2 (area-law leading scaling) — Wave 3 falsifier-instance check.
+    Abelian MTCs (toric code, D(Z_n), all d_a = 1) give κ_C = 0: a fixed
+    label contributes at most one state.
 
     Lean: BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition
     Aristotle: pending
@@ -9215,68 +9428,40 @@ def mtc_area_law_kappa(log_d_max, prefactor=1.0):
     return float(prefactor) * float(log_d_max)
 
 
-def mtc_horizon_falsifier_status(mtc_name, log_d_max=None,
-                                  area_law_kappa_min=1.0e-12):
-    """Falsifier-instance status check for the H_HorizonBoundaryCondition bundle.
+def horizon_category_conditions(s_matrix, c_minus, tol=1.0e-9):
+    """Conditions on a modular category at the horizon, computed from its data.
 
-    Returns the F1-F5 pass/fail/conjectural status for a named MTC at the
-    horizon. Implements the Wave 3 tracked-hypothesis falsifier checks:
+    The first two belong to ``H_HorizonBoundaryCondition``. Its other conditions
+    concern the entropy function. The divisibility of the central charge is a
+    separate requirement.
 
-      F1 (positivity)         — universal: passes by construction
-      F2 (area-law κ > 0)     — fails if MTC is abelian (log d_max = 0)
-      F3 (2nd-law monotonicity) — universal under non-decreasing area
-      F4 (modular invariance) — testable via formalized S, T matrices
-                                (passes for Fib, Ising, SU(2)_k)
-      F5 (anomaly match mod 8) — conjectural across all MTCs (ADW bulk)
-
-    Lean: BHEntropyMicroscopic.H_HorizonBoundaryCondition.falsifier_*
-    Aristotle: pending
-    Source: Wave 3 deep-research §7.
+    Lean: BHEntropyMicroscopic.H_HorizonBoundaryCondition,
+          BHEntropyMicroscopic.chiralAnomalyVanishesMod8,
+          HorizonModularWitness.su2k_not_anomalyMatch
+    Aristotle: manual
+    Source: Kitaev, Annals of Physics 321, 2 (2006), arXiv:cond-mat/0506438
 
     Parameters
     ----------
-    mtc_name : str
-        MTC tag.
-    log_d_max : float, optional
-        Override log d_max. If None, looked up from constants.
-    area_law_kappa_min : float
-        Threshold for F2 (numerical positivity floor).
+    s_matrix : array_like
+        S-matrix with the unit object first.
+    c_minus : float
+        Chiral central charge.
+    tol : float
+        Numerical tolerance.
 
     Returns
     -------
     dict
-        Status per falsifier {'F1': str, ..., 'F5': str}.
+        {'nonabelian', 'nondegenerate', 'eight_divides_c_minus'}, all bool.
     """
-    table = {
-        'SU2k': {'log_d_max': None, 'F4': 'passes (Verlinde S-matrix)',
-                 'F5': 'conjectural (anomaly inflow not formalized)'},
-        'Fibonacci': {'log_d_max': 0.4812118250596034,
-                      'F4': 'passes (FibonacciMTC.lean)',
-                      'F5': 'conjectural'},
-        'Ising': {'log_d_max': 0.34657359027997264,
-                  'F4': 'passes (IsingBraiding.lean)',
-                  'F5': 'conjectural'},
-        'DS3': {'log_d_max': 1.0986122886681098,
-                'F4': 'passes (S3CenterAnyons.lean)',
-                'F5': 'conjectural'},
-        'ToricCode': {'log_d_max': 0.0,
-                      'F4': 'passes (abelian DZ2)',
-                      'F5': 'conjectural'},
-    }
-    if mtc_name not in table:
-        raise KeyError(f"Unknown MTC: {mtc_name!r}; expected one of {list(table)}")
-    entry = table[mtc_name]
-    log_d = entry['log_d_max'] if log_d_max is None else float(log_d_max)
-    kappa = float('nan') if log_d is None else mtc_area_law_kappa(log_d)
-    f2 = ('passes' if (log_d is not None and kappa > area_law_kappa_min)
-          else ('FAILS (abelian / log d_max = 0)' if log_d == 0.0
-                else 'free input (SU2_k k-dependent)'))
+    S = np.asarray(s_matrix)
+    dims = np.real(S[0] / S[0, 0])
+    remainder = float(c_minus) % 8.0
     return {
-        'F1_positivity': 'passes (universal)',
-        'F2_areaLeading': f2,
-        'F3_secondLaw': 'passes (monotonicity in A)',
-        'F4_modularInvariance': entry['F4'],
-        'F5_anomalyMatch': entry['F5'],
+        'nonabelian': bool(dims.max() > 1.0 + tol),
+        'nondegenerate': bool(abs(np.linalg.det(S)) > tol),
+        'eight_divides_c_minus': bool(min(remainder, 8.0 - remainder) < tol),
     }
 
 
@@ -10195,8 +10380,8 @@ def torsion_amplitude_ec(Lambda_UV, N_f, alpha_EC, n_spin):
 
     with `N_f` a count of Dirac fields.  For every `α_EC` this equals
     `G_N^emerg(Λ_UV, N_f, α_EC/2) · n_spin` (cross-bridge to Phase 6a.1,
-    Lean `torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n`).  The cosmological-background-bath
-    spin density is `n_s ~ T_CMB³ ≃ 1.3×10⁻³⁹ GeV³` (from
+    Lean `torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n`).  The spin-density scale is
+    `n_s = T_CMB³ ≃ 1.3×10⁻³⁸ GeV³`, an upper estimate (from
     EINSTEIN_CARTAN_PARAMS).
 
     Lean: EinsteinCartanExtension.torsionAmplitude
@@ -10255,8 +10440,8 @@ def torsion_observational_bound_satisfied(Lambda_UV, N_f, alpha_EC=1.0,
         Lammerzahl, PRD 64, 084014 (2001)).
 
     At the natural microscopic point `(Λ_UV, N_f, α_EC) = (M_Pl, 16, 1)`
-    the predicted amplitude `|T_EC| ≃ 1.3×10⁻³⁹ × 6π/(16·(1.221e19)²)
-    ≃ 1.0×10⁻⁷⁷ GeV` sits ~46 orders of magnitude below Kostelecky —
+    the predicted amplitude `|T_EC| ≃ 1.3×10⁻³⁸ × 6π/(16·(1.221e19)²)
+    ≃ 1.0×10⁻⁷⁶ GeV` sits ~45 orders of magnitude below Kostelecky —
     i.e. trivially satisfied at all natural parameter points.
 
     Lean: EinsteinCartanExtension.torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky
@@ -11620,6 +11805,36 @@ def poisson_dark_baseline_miss_optimum(n_a: float) -> float:
     return float(np.exp(-n_a))
 
 
+def poisson_miss_floor(n_a: float, n_b: float, alpha: float) -> float:
+    """
+    Miss-probability floor at false-alarm probability alpha, for n_b <= n_a:
+
+        (1 - alpha) * exp(-(n_a - n_b))
+
+    Attained by the unit-threshold counter, whose alpha is 1 - exp(-n_b).
+
+    Lean: poisson_miss_ge, poisson_miss_unit_eq (Detection/PoissonFalseAlarm.lean)
+    """
+    return (1.0 - alpha) * float(np.exp(-(n_a - n_b)))
+
+
+def poisson_miss_floor_relative_entropy(n_a: float, n_b: float, alpha: float) -> float:
+    """
+    Relative-entropy miss floor at false-alarm probability alpha < 1, n_a, n_b > 0:
+
+        exp(-(D + h(alpha)) / (1 - alpha)),  D = n_a - n_b - n_b ln(n_a / n_b)
+
+    with h the binary entropy in nats.
+
+    Lean: poisson_miss_ge_relEntropy, ratio_le_relEntropy_iff
+          (Detection/PoissonFalseAlarm.lean)
+    """
+    d = n_a - n_b - n_b * float(np.log(n_a / n_b))
+    h = 0.0 if alpha <= 0.0 else -(alpha * float(np.log(alpha))
+                                   + (1.0 - alpha) * float(np.log1p(-alpha)))
+    return float(np.exp(-(d + h) / (1.0 - alpha)))
+
+
 def gaussian_q(z: float) -> float:
     """
     Upper standard-normal tail Q(z) = ∫_z^∞ φ(x) dx.
@@ -11960,6 +12175,40 @@ def johnson_current_psd(k_B: float, temperature: float, resistance: float) -> fl
           (Electrothermal/BolometricFloors.lean)
     """
     return 4.0 * k_B * temperature / resistance
+
+
+def link_factor_long_mean_free_path(temp_ratio: float, n_index: float) -> float:
+    """
+    Thermal-link factor for carriers with a mean free path long compared with the
+    link: gamma = (1 + r^-(n+1)) / 2, r = T_bolo / T_bath.
+
+    Source: McCammon (2005), Eq. (18), referred to the bolometer temperature.
+    Lean: phononPSDGamma (gamma enters the theorems as a parameter)
+          (Electrothermal/BolometricFloors.lean)
+    """
+    return 0.5 * (1.0 + temp_ratio ** (-(n_index + 1.0)))
+
+
+def calorimeter_energy_variance_floor(
+    k_B: float, temperature: float, heat_capacity: float, gamma: float,
+    alpha: float, loop_gain: float, xi: float = 1.0,
+) -> float:
+    """
+    Least variance of an unbiased linear estimate of an instantaneous energy
+    deposit, tau sqrt(B (A + B)), written in device parameters:
+
+        4 k_B T^2 C sqrt(x (gamma + x)),   x = xi / (alpha * loop_gain)
+
+    with A = 4 gamma k_B T^2 G, B = xi * 4 k_B T P_J / L^2, P_J = L G T / alpha and
+    tau = C / G. alpha and the loop gain are taken at constant current; xi is the
+    Johnson-noise factor (1 for beta = 0, 1 + 2 beta in the linear approximation).
+
+    Lean: resolution_variance_ge, resolution_variance_attained
+          (Detection/ColoredMatchedFilter.lean),
+          energy_resolution_floor (Electrothermal/EnergyResolution.lean)
+    """
+    x = xi / (alpha * loop_gain)
+    return 4.0 * k_B * temperature ** 2 * heat_capacity * float(np.sqrt(x * (gamma + x)))
 
 
 def johnson_nep_correction_factor(loop_gain: float) -> float:
@@ -13225,3 +13474,23 @@ def d8_compilation_length_bounds(epsilon, k):
         "kmm_length": 50400 * k + 812,
         "kmm_squared_error": 9 * (2 * np.exp2(-2 * k) + 2 * np.sqrt(2) * np.exp2(-k)),
     }
+
+
+def first_order_evaporation_temperature(x, zeta):
+    """First-order temperature of a hole on an induced-gravity substrate.
+
+    ``4πT/Λ_UV = (1 − 6ζ/x²)/x`` with ``x = 2 G_N M Λ_UV = 2M/M_c``. The leading
+    term is Hawking's ``1/(8π G_N M)`` and ζ is the one-loop coefficient,
+    1/45 for minimally coupled real scalars and 7/180 for fermions at α_ADW = 1
+    without the graviton loop. The law decreases on x ≥ 2 exactly for ζ ≤ 2/9.
+
+    Lean: SKEFTHawking.EvaporationTurnoverNoGo.reducedTemp,
+      SKEFTHawking.EvaporationTurnoverNoGo.heating_above_critical_iff,
+      SKEFTHawking.EvaporationTurnoverNoGo.reducedTemp_lt_max
+    Aristotle: manual
+    Source: Fursaev, Phys. Rev. D 51, 5352 (1995), hep-th/9412161, Eq. (24).
+    """
+    x = np.asarray(x, dtype=float)
+    if np.any(~(x > 0)):
+        raise ValueError("x = 2M/M_c must be positive")
+    return (1.0 - 6.0 * zeta / x**2) / x

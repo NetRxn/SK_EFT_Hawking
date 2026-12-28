@@ -1133,12 +1133,14 @@ ARISTOTLE_THEOREMS = {
     'ddMul_one_left': 'run_20260329_211117',
     'ddMul_one_right': 'run_20260329_211117',
 
-    # Phase 5 Section 9C — FractonFormulas.lean (45 by Aristotle)
+    # Phase 5 Section 9C — FractonFormulas.lean
     'symmetric_tensor_components': '4528aa2b',
     'charge_scalar_one_component': '4528aa2b',
     'dipole_d_components': '4528aa2b',
     'quadrupole_3d_six_components': '4528aa2b',
-    'hockey_stick_charge_count': '4528aa2b',
+    # Run 4528aa2b proved only that the total equals its own definition. The theorem now
+    # states the hockey-stick identity and is proved by hand, so no run covers it.
+    'hockey_stick_charge_count': 'manual',
     'charge_count_at_least_linear': '4528aa2b',
     'total_conserved_with_momentum_energy': '4528aa2b',
     'dipole_quadratic_dispersion': '4528aa2b',
@@ -1345,7 +1347,7 @@ ARISTOTLE_THEOREMS = {
     'su2k1_modular': '78dcc5f4',
     'su2k2_modular': '78dcc5f4',
     # Phase 5c Wave 7: SpinBordism.lean (1 theorem, Aristotle 78dcc5f4)
-    'rokhlin_from_bordism': '78dcc5f4',
+    'sixteen_dvd_signature_of_generator': '78dcc5f4',
     # Phase 5c Wave 5: RestrictedUq.lean (1 theorem, Aristotle 78dcc5f4)
     'uqToSmallUq_E': '78dcc5f4',
     # Phase 5c: VerifiedJackknife.lean (2 theorems, Aristotle 78dcc5f4)
@@ -1458,7 +1460,7 @@ ARISTOTLE_REGISTRY_UNRESOLVED_CEILING = 14
 #: strictly worse than a dangling reference. The bundle drafts that supersede them (D3,
 #: F) are corrected and carry ZERO unresolved references. Lower this ceiling when the
 #: legacy corpus is retired or rewritten.
-LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 87
+LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 86
 
 #: Provenance entries with no comparable value in code (`_lookup_provenance_value`
 #: returns None, or the value is non-numeric). Frozen 2026-08-05 at the live count.
@@ -1513,7 +1515,7 @@ LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 87
 #: the signal — I1 finding 2.1 added three well-sourced entries and the honest response
 #: under the old resolver was to raise the limit. Read a forced raise as evidence about
 #: the instrument before accepting it as evidence about the corpus.
-PROVENANCE_UNRESOLVABLE_CEILING = 55
+PROVENANCE_UNRESOLVABLE_CEILING = 51
 
 #: Population FLOOR for `seed_residue_absent`'s corpus scan: the number of
 #: `papers/AutomatedReviews/*/*.md` documents it must reach before a "no residue" verdict
@@ -1538,8 +1540,8 @@ REVIEW_CORPUS_DOC_FLOOR = 404
 #:
 #: A RATCHET: bundles hard-fail, legacy drafts are frozen and may only shrink. A NEW
 #: broken legacy draft FAILS; raising this needs a stated reason in the same commit.
-#: PR #252 restored compilation for legacy papers 7 and 8.
-LEGACY_DRAFT_LATEX_BROKEN_CEILING = 8
+#: PR #252 restored compilation for legacy papers 7 and 8, and PR #668 for paper 22.
+LEGACY_DRAFT_LATEX_BROKEN_CEILING = 7
 
 #: Legacy (non-bundle) drafts carrying a `\ref` whose `\label` exists nowhere in the
 #: draft's input closure — each renders as a literal `??` to a reader.
@@ -2833,6 +2835,13 @@ EXISTENTIAL_WITNESS_REGISTRY: dict[str, dict[str, str]] = {
         'claims': 'the diatomic crystal has a phononic band gap',
         'proves': 'that, against the defined branches',
     },
+    'resolution_variance_attained': {
+        'status': 'anchored',
+        'witness': 'the non-causal filter H = 2 τ √(B (A + B)) / thermalSensorPSD; '
+                   'unit signal and the stated variance together exclude H = 0.',
+        'claims': 'the energy-resolution limit of a linear filter is attained',
+        'proves': 'that, for non-causal filters',
+    },
     'ucd_unbounded': {
         'status': 'anchored',
         'witness': 'n with `upper_crit_dim n > d`; unboundedness of a PROJECT function, '
@@ -3006,7 +3015,7 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
 # 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
-COUNT_LITERAL_CEILING = 72       # hardcoded "N theorems/modules/sorry" in paper prose
+COUNT_LITERAL_CEILING = 71       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -3018,7 +3027,7 @@ COUNT_LITERAL_CEILING = 72       # hardcoded "N theorems/modules/sorry" in paper
 #: ratchet would push it far past 95 and force a re-baseline of a shared constant across
 #: drafts nobody is remediating, which is how a ceiling ends up raised to whatever a
 #: widened pattern produced. Two kinds, two constants, neither absorbing the other's debt.
-SPELLED_CENSUS_CEILING = 63
+SPELLED_CENSUS_CEILING = 62
                                  # 107 -> 106 on 2026-08-11: the I1 restructuring deleted a
                                  # count literal from prose. Lowered in the same commit, per
                                  # the rule above — a ratchet that keeps headroom stops being one.
@@ -3067,7 +3076,7 @@ SIMP_PROJECTION_ALLOWLIST = frozenset({
 #: either. Two instruments on one population, which is this project's own rule.
 SIMP_PROJECTION_CEILING = 7
 
-NUMERICAL_LITERAL_CEILING = 98  # inline unit-bearing values outside \input{tables/}
+NUMERICAL_LITERAL_CEILING = 97  # inline unit-bearing values outside \input{tables/}
 
 #: Sentences over 100 words in bundle body prose (TODO-D7, the readability half).
 #:
@@ -3127,11 +3136,12 @@ SENTENCE_OVER_100_CEILING = 4
 #: number is advisory in both directions and never gates.
 SENTENCE_OVER_60_ADVISORY = 220
 # ⚠️ RAISED 116 -> 117 on 2026-08-09, with the rationale this block demands.
-# D6 §7's new threshold section states the certified bound `2.73 \times 10^{-5}`
+# D6's threshold section states the certified bound `2.73 \times 10^{-5}`
 # inside a displayed equation. That value is not a project measurement to be routed
 # through a macro: it is the constant the Lean theorem itself asserts
-# (`steaneAGPThreshold_gt : steaneAGPThreshold > 2.73e-5`) and the published rigorous
-# bound of the primary source (AGP 2006). Moving it into `counts.tex` would make a
+# (`steanePublishedThreshold_gt : steanePublishedThreshold > 2.73e-5`, with
+# `steanePublishedThreshold = 1/36511`) and the published rigorous bound of the primary
+# source (AGP 2006, Theorem 3). `steaneAGPThreshold = 1/35235` is the pair-only value. Moving it into `counts.tex` would make a
 # theorem's own statement depend on a regenerated file.
 #
 # ⚠️ It is flagged by the `\times 10^` leg of `NUMERICAL_LITERAL_RE`, whose docstring
@@ -3235,14 +3245,15 @@ MODELING_ASSUMPTION_THEOREMS: dict[str, dict[str, str]] = {
                   'the vacuity machine-checked instead of a skippable docstring caveat, and it breaks '
                   'the build the moment any of H1–H3 is given a real type. That break is the intended '
                   'alarm and it has already fired once, correctly: the statement formerly included '
-                  '`H4_abp_splitting`, which was rebuilt 2026-07-21 from `True` into the genuine '
-                  '`Nonempty SpinBordismData` and consequently dropped from this conjunction. The '
-                  'conjunction shrank because the substrate GREW.',
+                  '`H4_abp_splitting`, which is now `Nonempty SpinBordismData` rather than `True` '
+                  'and is therefore not in this conjunction. That Prop is also provable '
+                  '(`h4_abp_splitting_holds`).',
         'discloses': 'the module-head VACUITY DISCLOSURE (ExtBordismBridge.lean §head) + this theorem\'s '
                      'own docstring; the genuine content of the lane is the A(1)-Ext computation '
                      '(A1Ext.lean), the arithmetic step in `generation_constraint_chain`, and — for the '
-                     'spin-bordism step — the real disclosed Prop `H4_abp_splitting` with its real '
-                     'consumer `rokhlin_from_H4` (16 ∣ σ via SpinBordism.rokhlin_from_bordism).',
+                     'spin-bordism step — `H4_abp_splitting`, which is provable '
+                     '(`h4_abp_splitting_holds`) and so assumes nothing. The bordism results H1–H4 are '
+                     'named after are cited, not formalized.',
     },
     'cyl_brown_eq': {
         'lean_name': 'cyl_brown_eq', 'module': 'PinPlusCharPairData',
@@ -3468,57 +3479,19 @@ MODELING_ASSUMPTION_THEOREMS: dict[str, dict[str, str]] = {
 # Downgrade escape hatch for `tracked_hypothesis_ledger` (R3): a consumed
 # tracked Prop that is genuinely NOT load-bearing (e.g. discharged within its
 # own module, or a purely-local intermediate) is listed here with a reason
-# instead of getting a full HYPOTHESIS_REGISTRY entry. Currently empty — every
-# consumed tracked Prop is a real registry entry. (ADR-004 W7 finding L1: the
+# instead of getting a full HYPOTHESIS_REGISTRY entry. (ADR-004 W7 finding L1: the
 # check referenced this dict via getattr-default; now it exists explicitly.)
 TRACKED_HYPOTHESIS_NON_LOAD_BEARING: dict[str, str] = {
+    'H4_abp_splitting': (
+        'Proved in its own module: `ExtBordismBridge.h4_abp_splitting_holds`. The Prop is '
+        '`Nonempty SpinBordismData`, and ℤ with the homomorphism n ↦ -16n is such a datum, so '
+        'assuming it assumes nothing. It does not state that Ω^Spin_4 ≅ ℤ or that the signature of a '
+        'spin 4-manifold is divisible by 16; those are cited (Anderson-Brown-Peterson; Rokhlin), '
+        'not formalized. No bordism group is defined in the module.'
+    ),
 }
 
 HYPOTHESIS_REGISTRY: dict[str, dict] = {
-    'abp_splitting_degree4_spin_bordism': {
-        'tier': 'discharge_future',
-        'statement': 'The degree-4 output of the Anderson-Brown-Peterson splitting exists as data: '
-            'there is an abelian group `Bordism` with an isomorphism `isoZ : Bordism ≃+ ℤ` (this is '
-            'Ω^Spin_4 ≅ ℤ), a signature homomorphism `signature : Bordism →+ ℤ`, and the K3 '
-            'normalisation `signature (isoZ.symm 1) = -16`. Formalized as '
-            '`ExtBordismBridge.H4_abp_splitting := Nonempty SpinBordism.SpinBordismData`.',
-        'status': 'REMEDIATED 2026-07-21 and newly registered. Until that date `H4_abp_splitting` was '
-            'literally `:= True` — a prose marker with zero formal content — and the module falsely '
-            'claimed it was tracked here. It was rebuilt (not renamed, not narrowed) into the genuine '
-            'Prop above, which is non-vacuous and LOAD-BEARING: `rokhlin_from_H4` consumes it to derive '
-            '16 ∣ σ via the already-proved `SpinBordism.rokhlin_from_bordism`. This registry entry makes '
-            'the module\'s formerly-false "tracked in HYPOTHESIS_REGISTRY" claim TRUE for H4. Its '
-            'siblings H1_ko_cohomology / H2_change_of_rings / H3_ass_collapses remain `:= True` and are '
-            'therefore deliberately NOT registered — a `True` marker has nothing to track (see '
-            'MODELING_ASSUMPTION_THEOREMS["extBordismBridge_hypotheses_are_vacuous"]).',
-        'eliminability': 'very_hard',
-        'elimination_path': 'Requires Thom-spectrum / stable-homotopy infrastructure absent from Mathlib '
-            'v4.29.1 and in-tree (ADR-003, trigger-gated): the Thom spectrum MSpin, its 2-local splitting '
-            'as a wedge of suspensions of ko and Eilenberg-MacLane spectra, and π_4. Constructing any '
-            '`SpinBordismData` in-tree would discharge it outright.',
-        'dependent_theorems': ['SKEFTHawking.rokhlin_from_H4'],
-        'atlas_impact_note': 'The `dependent_theorems` list is LEAN-VERIFIED, not hand-written (the '
-            '2026-07-21 atlas-integrity discipline: a hand-written list becomes a fake `frontier_impact`). '
-            'Exactly TWO in-tree declarations take an `H4_abp_splitting` binder — '
-            '`ExtBordismBridge.rokhlin_from_H4` and `ExtBordismBridge.generation_constraint_chain`. Only '
-            'the first is listed, because `generation_constraint_chain` `clear`s its `h4` binder and '
-            'closes by `omega` from `24 ∣ 8 * N_f` alone: the binder is decorative and the theorem gains '
-            'NO content from it. Advertised impact is therefore 1, and 1 is what is real.',
-        'module': 'ExtBordismBridge.lean (H4_abp_splitting, rokhlin_from_H4); the packaged structure '
-            'lives in SpinBordism.lean:46 (SpinBordismData) with SpinBordism.rokhlin_from_bordism.',
-        'source': 'Anderson, Brown, Peterson, "The structure of the Spin cobordism ring", Ann. Math. 86 '
-            '(1967) 271; Milnor, "On simply connected 4-manifolds" (1958) for σ(K3) = -16.',
-        'risk': 'Low mathematically (ABP is a classical, universally-accepted theorem) — but UNPROVEN '
-            'in-tree and carried honestly as a disclosed hypothesis, NOT asserted as a theorem. NOTE the '
-            'historical-provenance tangle recorded in the H4 docstring: the ABP computation historically '
-            'used Rokhlin-equivalent facts. There is no CIRCULARITY in the formal development (the '
-            'hypothesis implies Rokhlin here, and nothing in-tree proves the hypothesis from Rokhlin), '
-            'but the entry should not be cited as an independent re-derivation of Rokhlin.',
-        'prose': 'The spin-bordism input to the Phase-5q generation-constraint chain — Ω^Spin_4 ≅ ℤ with '
-            'the K3 generator of signature -16 — is supplied by the Anderson-Brown-Peterson splitting in '
-            'degree 4. The project does not formalize ABP; it states its degree-4 output as a disclosed '
-            'hypothesis and proves what follows from it (Rokhlin, 16 ∣ σ).',
-    },
     'he3a_moving_eta_nonzero': {
         'tier': 'discharge_future',
         'statement': 'The APS η-invariant (regularized spectral asymmetry of the non-zero spectrum) of '
@@ -3710,11 +3683,11 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     'rokhlin_sigma_mod_16': {
         'tier': 'external_boundary',
         'statement': 'For any closed smooth spin 4-manifold M, 16 | σ(M)',
-        'status': 'active (8|σ proven & unconditional; the irreducible topological factor 2|σ/8 is carried as the tracked input topo)',  # CORRECTION 2026-06-13: 16|σ is a kernel-pure theorem over the SmoothSpinManifold4 interface GIVEN topo:2|σ/8 — it is NOT unconditional (16|σ is false for general even unimodular forms: E₈ has σ=8). The earlier 'discharged'/'UNCONDITIONAL' wording overstated this. 8|σ (van der Blij) IS unconditional & proven; the mod-16 factor is irreducibly geometric (Guillou-Marin / Â-genus-even), NOT a lattice Arf (see RokhlinArfNoGo.lean).
+        'status': 'active (8|σ proven & unconditional; the irreducible topological factor 2|σ/8 is carried as the tracked input topo)',  # CORRECTION 2026-06-13: 16|σ is a kernel-pure theorem over the EvenUnimodularFormWithTwoDvd interface GIVEN topo:2|σ/8 — it is NOT unconditional (16|σ is false for general even unimodular forms: E₈ has σ=8). The earlier 'discharged'/'UNCONDITIONAL' wording overstated this. 8|σ (van der Blij) IS unconditional & proven; the mod-16 factor is irreducibly geometric (Guillou-Marin / Â-genus-even), NOT a lattice Arf (see RokhlinArfNoGo.lean).
         'eliminability': 'very_hard',
         'elimination_path': 'Phase 5q.B (Route B) DECOMPOSED this opaque hypothesis into the narrow '
-            'SmoothSpinManifold4 interface (SpinRokhlinInterface.lean) and PROVED 16|σ as a kernel-pure '
-            'theorem over it: SmoothSpinManifold4.rokhlin, via even-unimodular + 8|σ composed with 2|σ/8 '
+            'EvenUnimodularFormWithTwoDvd interface (SpinRokhlinInterface.lean) and PROVED 16|σ as a kernel-pure '
+            'theorem over it: EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig, via even-unimodular + 8|σ composed with 2|σ/8 '
             '(sixteen_dvd_latticeSig_of_eight_dvd_of_topo = rokhlin_from_serre_plus_topology on latticeSig). '
             'INTERFACE REWIRED (2026-06-04): the signature is now the GENUINE latticeSig of the intersection '
             'form (sig := latticeSig form, closing the prior free-unconnected-integer gap), and the algebraic '
@@ -3748,25 +3721,26 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
             'binary Hilbert reciprocity [quaternary_sqdisc_iso_iff_ternary + hilbertGlobalProd_eq_one] '
             'transported through the explicit congruence A=PᵀdiagP). Hence eight_dvd_latticeSig (8|σ for every '
             'even unimodular form) and sixteen_dvd_latticeSig (16|σ given 2|σ/8) are UNCONDITIONAL. The '
-            'SmoothSpinManifold4 structure no longer carries the eight_dvd field — SmoothSpinManifold4.rokhlin '
+            'EvenUnimodularFormWithTwoDvd structure no longer carries the eight_dvd field — EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig '
             '(16|σ) is derived from even_unimod + topo (2|σ/8) ALONE. The ONLY remaining interface input is the '
             'genuinely-topological factor 2|σ/8 (Â-genus even / geometric Guillou-Marin characteristic-surface '
             'Arf — NOT the lattice Arf(redQuad), which is content-free [≡0]; RokhlinArfNoGo.lean). All kernel-pure '
             '{propext,Classical.choice,Quot.sound}, axiom_closure_allowlist GREEN. '
-            'sixteen_convergence_unconditional is the companion to sixteen_convergence_full with the 16|σ '
-            'conjunct now a full theorem, not an assumed h_rokhlin. Full living decomposition: '
+            'sixteen_enumeration_given_two_dvd is the companion to sixteen_enumeration_of_rokhlin_hyp with the '
+            '16|σ conjunct derived from the assumed 2|σ/8. The hypothesis of the latter is false '
+            '(not_forall_sixteen_dvd_signature), so that theorem is vacuous. Full living decomposition: '
             'docs/dev-loops/Phase5qB/LAB_NOTEBOOK.md.',
         'dependent_theorems': [
-            'SKEFTHawking.SmoothSpinManifold4.rokhlin',
-            'SKEFTHawking.SmoothSpinManifold4.eight_dvd_sig',
+            'SKEFTHawking.EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig',
+            'SKEFTHawking.EvenUnimodularFormWithTwoDvd.eight_dvd_sig',
             'SKEFTHawking.hasWeakIsotropicVector',
             'SKEFTHawking.hasIsotropicVector',
             'SKEFTHawking.weakIsotropic_rank_four',
             'SKEFTHawking.eight_dvd_latticeSig',
             'SKEFTHawking.sixteen_dvd_latticeSig',
             'SKEFTHawking.sixteen_dvd_latticeSig_of_eight_dvd_of_topo',
-            'SKEFTHawking.sixteen_convergence_unconditional',
-            'SKEFTHawking.sixteen_convergence_full',
+            'SKEFTHawking.sixteen_enumeration_given_two_dvd',
+            'SKEFTHawking.sixteen_enumeration_of_rokhlin_hyp',
             'SKEFTHawking.z16_anomaly_without_nu_R',
         ],
         'module': 'SpinRokhlinInterface (Phase 5q.B, rewired to latticeSig); E8Signature + LatticeSignatureCongr + BlockSignature + GeneratorNondeg + LatticeSigBlock + RokhlinClassification (signature calculus, classification route); LatticePrimitive + EvenLatticeForm (classification scaffolding [E1]/[E2]); LatticeSignature (latticeSig); RokhlinBridge (legacy hypothesis form)',
@@ -3974,9 +3948,9 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     'characteristic_square_mod_8': {
         'tier': 'external_boundary',
         'statement': 'For any unimodular symmetric bilinear form and any characteristic vector c, c^T M c ≡ σ(M) mod 8',
-        'status': 'superseded_on_wiring_path',  # Phase 5q.B 2026-06-04: the SmoothSpinManifold4 interface no longer routes through this; it carries the precise 8|latticeSig form directly (classification route). Retained as a valid alternate algebraic formulation.
+        'status': 'superseded_on_wiring_path',  # Phase 5q.B 2026-06-04: the EvenUnimodularFormWithTwoDvd interface no longer routes through this; it carries the precise 8|latticeSig form directly (classification route). Retained as a valid alternate algebraic formulation.
         'eliminability': 'hard',
-        'elimination_path': 'SUPERSEDED ON THE WIRING PATH (2026-06-04): the rewired SmoothSpinManifold4 '
+        'elimination_path': 'SUPERSEDED ON THE WIRING PATH (2026-06-04): the rewired EvenUnimodularFormWithTwoDvd '
             'interface no longer consumes this characteristic-vector formulation (serre_even_unimodular_mod8 '
             'used it only at c=0, i.e. only to extract 8|σ). The interface now carries the precise residual '
             'eight_dvd : 8 | latticeSig form directly, whose discharge target is the even-unimodular '
@@ -4027,18 +4001,18 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     },
     'H_KLRS_SM_Crossover': {
         'tier': 'external_boundary',
-        'statement': 'The cubic coefficient of the leading-order finite-temperature potential p is zero. The Higgs mass does not occur in the predicate, and it fails for smBenchmarkParams (E = 0.01). The lattice result about the full theory, with the Higgs mass, is EWBaryogenesisChiralityWall.H_LatticeEndpoint.',
+        'statement': 'The cubic coefficient of the leading-order finite-temperature potential p is zero. The Higgs mass does not occur in the predicate, and it fails for smBenchmarkParams (E = 0.029). The lattice result about the full theory, with the Higgs mass, is EWBaryogenesisChiralityWall.H_LatticeEndpoint.',
         'status': 'active',
         'eliminability': 'hard',
-        'elimination_path': 'Requires formalizing finite-temperature lattice thermodynamics infrastructure (Wilson-flow gradient + dimensional reduction at T ≳ T_c + lattice artifact extrapolation) to derive the KLRS 1996 / CFH 1999 endpoint at m_H = 72.4 ± 1.7 GeV from continuum perturbation theory. Out of scope for the Lean library; replication is the standard validation path. The quantitative anchor sm_klrs_overshoot_ratio_gt_threshold (1.5 < 125.20/72.4 ≈ 1.73) provides a falsifiable physical-input lever: if a future lattice study revises the endpoint upward to m_H > 83.5 GeV, the overshoot would drop below 1.5 and the hypothesis would weaken.',
+        'elimination_path': 'Not dischargeable for the Standard Model, because it fails at the benchmark. Theorems about the Standard Model take H_LatticeEndpoint instead (sm_ewbg_forbidden_of_lattice_endpoint).',
         'dependent_theorems': [
             'SKEFTHawking.EWBaryogenesisChiralityWall.sm_with_3nu_R_ewbg_forbidden_under_klrs',
             'SKEFTHawking.EWBaryogenesisChiralityWall.sm_no_nu_R_ewbg_doubly_forbidden',
         ],
         'module': 'EWBaryogenesisChiralityWall',
         'source': 'Kajantie, Laine, Rummukainen, Shaposhnikov, PRL 77, 2887 (1996), arXiv:hep-ph/9605288 (initial endpoint); refined by Csikor, Fodor, Heitger, PRL 82, 21 (1999), arXiv:hep-ph/9809291 (m_H endpoint = 72.4 ± 1.7 GeV).',
-        'risk': 'Extremely low — KLRS / CFH are well-established lattice results, replicated by independent groups (Aoki et al., Bödeker et al.) and consistent with continuum dimensional-reduction analyses. The crossover verdict at m_H = 125.20 GeV is universally accepted in the EWBG community.',
-        'circularity_note': 'None. The hypothesis is a downstream lattice result that takes the SM gauge + Higgs sector as input and produces a thermodynamic verdict; no logical dependency on theorems within the project.',
+        'risk': 'High if it is read as the lattice result. It describes only the leading-order potential, and a theorem that assumes it says nothing about parameters with E > 0, such as the Standard Model benchmark.',
+        'circularity_note': 'None. It is a condition on one parameter of the potential.',
     },
     'H_ScalarChannelIsTetradBifurcationOutput': {
         'statement': 'For a ScalarChannel s arising from the TetradGapEquation supercritical branch and a UV cutoff Λ_UV, the condensate VEV satisfies √(μ²/λ) ≤ Λ_UV (no super-UV condensates).',
@@ -4050,7 +4024,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
             'SKEFTHawking.ScalarRungInterpretation.bridge_excludes_super_uv_vev',
         ],
         'module': 'ScalarRungInterpretation',
-        'source': 'Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Disclosed in paper20 (papers/paper20_scalar_rung/paper_draft.tex L181, L368). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.',
+        'source': 'Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.',
         'risk': 'Low — the kinematic constraint √(μ²/λ) ≤ Λ_UV is a generic effective-field-theory consistency requirement (no super-UV condensates) and is expected to hold for any ScalarChannel that genuinely emerges from the tetrad gap-equation supercritical branch. The hypothesis is genuinely non-trivial (can fail for super-UV scalar channels) but is structurally aligned with EFT validity. The contrapositive `bridge_excludes_super_uv_vev` provides explicit falsifiability.',
         'circularity_note': 'None. The hypothesis cleanly separates the qualitative bifurcation-output identification (currently external) from the algebraic Mexican-hat consequences (proved in Lean). No circular dependency on any downstream theorem.',
         'tier': 'discharge_future',
@@ -4153,7 +4127,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'External lattice-positivity input giving α_ADW > 0 in the broken phase.',
     },
     'H_PMNSAnglesFromExactSubstrate': {
-        'statement': 'A PMNS matrix exhibits exact substrate μ-τ row symmetry (holds at θ₂₃ = π/4; NuFit-6.0 best fit 49.1° does NOT satisfy it — row magnitudes differ by ≈0.1).',
+        'statement': 'The rows of the PMNS matrix for μ and τ have equal magnitudes. This holds when θ₂₃ = π/4 and either θ₁₃ = 0 or cos δ = 0. The NuFit-6.0 best fit for normal ordering (θ₂₃ = 43.3°, δ = 212°) does not satisfy it: the magnitudes differ by up to 0.13.',
         'status': 'active', 'tier': 'headline', 'eliminability': 'hard',
         'module': 'NeutrinoMixing',
         'elimination_path': 'WAVE2-OPEN-2: derive exact μ-τ symmetry from the substrate (vs assume); gates the PMNS prediction (paper40).',
@@ -5037,7 +5011,7 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'SKEFTHawking.PinPlusResidualGate.spinOfSigMul16_sig',
         ],
         'nogo_kind': 'structural_forcing',
-        'false_statement': 'Opening DualSpinFromW into DualSpinConstruction (Vspace/ιV/Vspin/hcob/hcover fields) makes the dual-spin supply a genuine geometric obligation not derivable from the conclusion. FALSE (gate round 12): on an unpinned ambient, Nonempty (DualSpinConstruction PUnit sigM) ↔ 32 ∣ sigM — every field including hcob inhabits from bare arithmetic (the σ-onto realization engine spinOfSigMul16 supplies genuine SmoothSpinManifold4 witnesses for every multiple of 16), and modulo the presentation row the whole opened supply ⟺ the hfwd conclusion. The mechanism: amb is a FREE TopCat field. Consequence (binding round-12 spec 1): dA supply claims pass by DATA INSPECTION only — amb must be TopCat.of b.W of the actual tethered witness and edge the geometric ∂E(V); statement-shape audits are insufficient at every opening depth.',
+        'false_statement': 'Opening DualSpinFromW into DualSpinConstruction (Vspace/ιV/Vspin/hcob/hcover fields) makes the dual-spin supply a genuine geometric obligation not derivable from the conclusion. FALSE (gate round 12): on an unpinned ambient, Nonempty (DualSpinConstruction PUnit sigM) ↔ 32 ∣ sigM — every field including hcob inhabits from bare arithmetic (the σ-onto realization engine spinOfSigMul16 supplies genuine EvenUnimodularFormWithTwoDvd witnesses for every multiple of 16), and modulo the presentation row the whole opened supply ⟺ the hfwd conclusion. The mechanism: amb is a FREE TopCat field. Consequence (binding round-12 spec 1): dA supply claims pass by DATA INSPECTION only — amb must be TopCat.of b.W of the actual tethered witness and edge the geometric ∂E(V); statement-shape audits are insufficient at every opening depth.',
         'memory': '[[project_5qH_nonhausdorff_substrate_bug]]',
     },
     'hker-opener-supplyGeo-is-non-reducing': {
@@ -5057,7 +5031,7 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'SKEFTHawking.PinPlusKTHkerAmbPinGate.isClosedEmbedding_empty',
         ],
         'nogo_kind': 'structural_forcing',
-        'false_statement': 'Pinning the ambient — requiring amb x hx = TopCat.of b.W of the genuine tethered witness, as binding round-12 spec 1 demands — restores geometric content to the dA/hker dual-spin supply, so an amb-pinned KTSharpnessSupplyGeo variant would be real progress on hker. FALSE (2026-07-27, lead): the conclusion-equivalence holds at EVERY Hausdorff ambient W, not just the trivial PUnit of the round-12 exhibit — nonempty_dualSpinFromW_iff_thirtytwo_dvd proves Nonempty (DualSpinFromW W sigM) ↔ 32 ∣ sigM for all T2 W, and dualSpinFamily_iff_pointwise_thirtytwo_dvd lifts it to an arbitrary ambient FAMILY (the strongest pin the spec could ask for). MECHANISM (the structural root, deeper than the round-12 amb note): SmoothSpinManifold4 is PURE LATTICE DATA (rank/form/even_unimod/topo) with NO underlying space, so in DualSpinFromW the topological half (Vspace/iotaV/hclosed) and the arithmetic half (Vspin/hdouble) are DISCONNECTED BY CONSTRUCTION — the empty submanifold closed-embeds into any T2 W (isClosedEmbedding_empty) while spinOfSigMul16 supplies the lattice. CONSEQUENCE: hker cannot be discharged through ANY shape built over SmoothSpinManifold4 + a bare embedded Vspace; the interface cannot express "V is the w1(W)-dual submanifold AND Vspin is its intersection lattice". A genuine hker discharge needs an interface carrying the submanifold and DERIVING its lattice (the SpinSigmaAtomPkg pattern: fundamental class + H2 basis + Poincare duality on an actual manifold) plus the w1-duality tie. Do NOT dispatch amb-pinning as an hker brick.',
+        'false_statement': 'Pinning the ambient — requiring amb x hx = TopCat.of b.W of the genuine tethered witness, as binding round-12 spec 1 demands — restores geometric content to the dA/hker dual-spin supply, so an amb-pinned KTSharpnessSupplyGeo variant would be real progress on hker. FALSE (2026-07-27, lead): the conclusion-equivalence holds at EVERY Hausdorff ambient W, not just the trivial PUnit of the round-12 exhibit — nonempty_dualSpinFromW_iff_thirtytwo_dvd proves Nonempty (DualSpinFromW W sigM) ↔ 32 ∣ sigM for all T2 W, and dualSpinFamily_iff_pointwise_thirtytwo_dvd lifts it to an arbitrary ambient FAMILY (the strongest pin the spec could ask for). MECHANISM (the structural root, deeper than the round-12 amb note): EvenUnimodularFormWithTwoDvd is PURE LATTICE DATA (rank/form/even_unimod/topo) with NO underlying space, so in DualSpinFromW the topological half (Vspace/iotaV/hclosed) and the arithmetic half (Vspin/hdouble) are DISCONNECTED BY CONSTRUCTION — the empty submanifold closed-embeds into any T2 W (isClosedEmbedding_empty) while spinOfSigMul16 supplies the lattice. CONSEQUENCE: hker cannot be discharged through ANY shape built over EvenUnimodularFormWithTwoDvd + a bare embedded Vspace; the interface cannot express "V is the w1(W)-dual submanifold AND Vspin is its intersection lattice". A genuine hker discharge needs an interface carrying the submanifold and DERIVING its lattice (the SpinSigmaAtomPkg pattern: fundamental class + H2 basis + Poincare duality on an actual manifold) plus the w1-duality tie. Do NOT dispatch amb-pinning as an hker brick.',
         'memory': '[[project_5qH_nonhausdorff_substrate_bug]]',
     },
     'novikov-substrate-synthetic-inhabitation': {
@@ -5884,73 +5858,80 @@ SM_ANOMALY = {
 EW_PARAMS = {
     # ── Measured SM electroweak parameters (PDG 2024) ───────────────
     'M_W_GEV': 80.3692,           # W boson mass (GeV/c²), PDG 2024
-    'M_Z_GEV': 91.1876,           # Z boson mass (GeV/c²), PDG 2024
+    'M_Z_GEV': 91.1880,           # Z boson mass (GeV/c²), PDG 2024
     'M_H_GEV': 125.20,            # Higgs boson mass (GeV/c²), PDG 2024 (S. Navas et al., PRD 110, 030001)
     'M_TOP_GEV': 172.57,          # Top quark mass (GeV/c²), PDG 2024 single canonical entry
     'V_EW_GEV': 246.21965,        # EW vacuum expectation value (GeV)
-    'SIN2_THETA_W': 0.23121,      # On-shell weak mixing angle sin²θ_W
+    'SIN2_THETA_W': 0.23129,      # Weak mixing angle, MS-bar at M_Z (PDG 2024)
     'G_FERMI_GEV_M2': 1.1663787e-5,  # Fermi constant (GeV⁻²)
     'ALPHA_EM_INV': 137.035999084,   # Fine structure constant⁻¹ (low-E)
-    # Canonical SM dimensionless couplings at M_Z (PDG)
-    'G_SU2': 0.6536,              # g = e/sin θ_W at M_Z
-    'G_U1Y': 0.3489,              # g' = e/cos θ_W at M_Z (hypercharge)
+    # Gauge couplings at M_Z from α⁻¹(M_Z) = 127.930 and sin²θ_W, MS-bar (PDG 2024)
+    'G_SU2': 0.6517,              # g = e/sin θ_W
+    'G_U1Y': 0.3575,              # g' = e/cos θ_W (hypercharge)
     # SM Higgs sector phenomenology (tree level)
     'LAMBDA_SM_HIGGS': 0.129,     # λ_SM = m_H²/(2v²) at tree level
     'Y_TOP': 0.9912,              # y_t = √2 m_t/v with m_t = 172.57 GeV (PDG 2024)
-    # ── ADW-substrate fiducial values (Wave 1 parameter sweep) ──────
-    # These are PROJECTED — not measured, but used as the natural
-    # Wetterich / ADW substrate scale choices for the m_H microscopic
-    # prediction scan in src/scalar_rung/higgs_prediction.py.
-    'LAMBDA_UV_FIDUCIAL_GEV': 1.0e16,  # GUT-like UV cutoff (GeV)
+    # ── Substrate reference values, not read by the Higgs-mass scan ──
+    'LAMBDA_UV_FIDUCIAL_GEV': 1.0e16,  # GUT-like UV cutoff (GeV), chosen
     'N_F_FIDUCIAL': 15,               # SM Weyl fermion count / generation (no ν_R)
     'N_F_WITH_NU_R': 16,              # With ν_R — matches ℤ₁₆ classification
-    'G_C_FIDUCIAL': 1.0,              # Critical 4-fermion coupling (dimensionless)
-    'LAMBDA_4_FIDUCIAL': 0.13,        # Scalar-channel quartic (near λ_SM_HIGGS)
     # Correctness-push threshold: order-of-magnitude match to m_H = 125 GeV
     'M_H_MATCH_TOLERANCE': 0.5,       # ±50% = "quantitative match"
+}
+
+
+# Squared gauge couplings at M_Z that Bardeen, Hill and Lindner used (1990), g₁ = g′.
+# Quoted from Cvetič, Rev. Mod. Phys. 71, 513 (1999), after Eq. (2.20).
+TOP_CONDENSATION = {
+    'G1_SQ_MZ': 0.127,
+    'G2_SQ_MZ': 0.446,
+    'G3_SQ_MZ': 1.44,
 }
 
 
 # ════════════════════════════════════════════════════════════════════
 # Phase 5z Wave 2: Majorana Rung — Sterile-Neutrino + PMNS parameters
 #
-# Embedding III (Hybrid) per Lit-Search/Phase-5z O.3 verdict:
-# fundamental Lean ν_R : SterileNeutrino with M_R as a Z₁₆-invariant
-# condensate scale; Λ_ADW → M_R derivation flagged as a tracked
-# hypothesis (open in primary literature).
+# The right-handed neutrino is a fundamental field and M_R is an input.
+# A Majorana mass breaks the ℤ₄ symmetry behind the count modulo 16. That
+# M_R comes from pairing in the substrate is the hypothesis
+# H_MR_FromPairingGap.
 #
 # Oscillation parameters: NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216,
-# arXiv:2410.05380), normal ordering (NO), 2024 update.
+# arXiv:2410.05380), Table 1, the variant that includes the IceCube and
+# Super-Kamiokande atmospheric data (IC24 with SK-atm).
 # 0νββ bounds: KamLAND-Zen 800 (arXiv:2406.11438), LEGEND-1000 PCDR
 # (arXiv:2107.11462).
 #
-# Phase 5z Wave 2 (MajoranaRung.lean, NeutrinoMixing.lean) consumes
-# these via src/majorana_rung/.
+# Used by the seesaw and mixing functions in src/core/formulas.py, which
+# mirror MajoranaRung.lean and NeutrinoMixing.lean.
 # ════════════════════════════════════════════════════════════════════
 
 MAJORANA_PARAMS = {
-    # ── Type-I seesaw scale (Embedding III: M_R = Λ_ADW open hypothesis) ─
-    'M_R_FIDUCIAL_GEV': 1.0e14,           # Fiducial heavy Majorana mass (Type-I seesaw central)
-    'M_R_LOWER_BOUND_GEV': 1.0e9,         # Lower edge with y ≈ y_e electron-like Yukawa
-    'M_R_UPPER_BOUND_GEV': 1.0e15,        # Upper edge with O(1) Yukawa
-    # ── NuFit-6.0 oscillation parameters (NO; 2024 global fit) ──────
-    'DELTA_M_SQ_21_EV2': 7.42e-5,         # Δm²_solar (eV²)
-    'DELTA_M_SQ_31_EV2': 2.515e-3,        # |Δm²_atm| (eV², NO)
-    'THETA_12_DEG': 33.41,                # Solar mixing angle (deg)
-    'THETA_13_DEG': 8.54,                 # Reactor mixing angle (deg)
-    'THETA_23_DEG': 49.1,                 # Atmospheric mixing angle (deg, NO)
-    'DELTA_CP_DEG': 197.0,                # Dirac CP-violating phase (deg)
+    # ── Type-I seesaw scale ─────────────────────────────────────────
+    'M_R_FIDUCIAL_GEV': 1.0e14,           # Reference heavy Majorana mass
+    'M_R_LOWER_BOUND_GEV': 1.0e9,         # Lower end of the scan (y ≈ 1.3e-3 for m₃)
+    'M_R_UPPER_BOUND_GEV': 1.0e15,        # Upper end of the scan (y ≈ 1.3 for m₃)
+    # ── NuFit-6.0, Table 1, IC24 with SK atmospheric data ───────────
+    'DELTA_M_SQ_21_EV2': 7.49e-5,         # Δm²_21 (eV²), both orderings
+    'DELTA_M_SQ_31_EV2': 2.513e-3,        # Δm²_31 (eV², NO)
+    'DELTA_M_SQ_32_IO_EV2': 2.484e-3,     # |Δm²_32| (eV², IO)
+    'THETA_12_DEG': 33.68,                # Solar mixing angle (deg), both orderings
+    'THETA_13_DEG': 8.56,                 # Reactor mixing angle (deg, NO)
+    'THETA_13_IO_DEG': 8.59,              # Reactor mixing angle (deg, IO)
+    'THETA_23_DEG': 43.3,                 # Atmospheric mixing angle (deg, NO)
+    'DELTA_CP_DEG': 212.0,                # Dirac CP-violating phase (deg, NO)
     # ── 0νββ bounds (existing + projected) ───────────────────────────
-    'M_BB_KAMLAND_ZEN_MEV_LOWER': 28.0,   # Most-stringent NME bound (meV)
-    'M_BB_KAMLAND_ZEN_MEV_UPPER': 122.0,  # Conservative NME bound (meV)
-    'M_BB_LEGEND_MEV_LOWER': 9.0,         # LEGEND-1000 99.7% CL discovery sensitivity (meV)
-    'M_BB_LEGEND_MEV_UPPER': 21.0,        # LEGEND-1000 conservative-NME discovery (meV)
+    'M_BB_KAMLAND_ZEN_MEV_LOWER': 28.0,   # Limit with the largest NME (meV)
+    'M_BB_KAMLAND_ZEN_MEV_UPPER': 122.0,  # Limit with the smallest NME (meV)
+    'M_BB_LEGEND_MEV_LOWER': 9.0,         # LEGEND-1000 99.7% CL discovery sensitivity, largest NME (meV)
+    'M_BB_LEGEND_MEV_UPPER': 21.0,        # The same with the smallest NME (meV)
     # ── Wave 2 fiducial Yukawa range for seesaw m_ν predictions ──────
-    'Y_NU_LOWER': 1.0e-3,                 # Electron-Yukawa-like neutrino Yukawa
+    'Y_NU_LOWER': 1.0e-3,                 # Lower end of the Yukawa scan
     'Y_NU_UPPER': 1.0,                    # O(1) "natural" neutrino Yukawa
     # ── Light neutrino mass scale anchors (from Δm² + lightest = 0) ──
     'M_NU_HEAVIEST_EV': 0.0501,           # √|Δm²_31| ≈ 0.05 eV (NO, m_lightest → 0)
-    'M_NU_NEXT_EV': 0.00861,              # √Δm²_21 ≈ 8.61 meV
+    'M_NU_NEXT_EV': 0.00865,              # √Δm²_21 ≈ 8.65 meV
     # ── Wave 4: Symmetric-Mass-Generation (SMG) substrate-bridge parameters ─
     # Deep-research-anchored values per Lit-Search/Phase-5z/Phase 5z Wave 4 —
     # SMG Substrate Phase Diagram.md §2 (verdict 2026-04-27).
@@ -5977,17 +5958,17 @@ MAJORANA_PARAMS = {
 
 
 # ════════════════════════════════════════════════════════════════════
-# Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall bridge parameters
+# Electroweak baryogenesis: threshold, lattice endpoint and ℤ₁₆ classes
 #
-# Bridges 5z.3 EWPhaseTransition (transition order) + ChiralityWallMaster
-# (Z₁₆ anomaly cancellation) to the SM EWBG verdict.
+# The threshold and the endpoint decide whether the standard scenario works.
+# The ℤ₁₆ class is a separate condition on models that gauge the discrete ℤ₄.
 #
 # Sphaleron decoupling threshold: v(T_c)/T_c > 1 (Cohen-Kaplan-Nelson 1993).
-# KLRS lattice m_H crossover threshold: m_H = 72.4 ± 1.7 GeV (Csikor-Fodor-
-# Heitger 1999, refining KLRS 1996 m_H = 72 ± 2 GeV).
-# SM Z₁₆ anomaly representatives:
-#   No ν_R: 3 × 15 = 45 ≡ 13 (mod 16) ≠ 0       → wall intact (SMFermionData)
-#   With ν_R: 3 × 16 = 48 ≡ 0 (mod 16)          → wall cracks (Z16AnomalyComputation)
+# Lattice endpoint of the first-order line: m_H = 72.4 ± 1.7 GeV
+# (Csikor-Fodor-Heitger 1999).
+# SM ℤ₁₆ anomaly representatives:
+#   No ν_R: 3 × 15 = 45 ≡ 13 (mod 16) ≠ 0       (SMFermionData)
+#   With ν_R: 3 × 16 = 48 ≡ 0 (mod 16)          (Z16AnomalyComputation)
 # ════════════════════════════════════════════════════════════════════
 
 EWBG_PARAMS = {
@@ -6014,8 +5995,8 @@ EWBG_PARAMS = {
     'SM_M_H_GEV': 125.20,
     # ── Z₁₆ anomaly representatives ──────────────────────────────────
     # SM-no-ν_R: 3 generations × 15 components each = 45; 45 mod 16 = 13 (= -3 mod 16).
-    'SM_Z16_ANOMALY_NO_NU_R': 13,             # = 3 × 15 mod 16; chirality wall intact
-    # SM+3ν_R: 3 × 16 = 48; 48 mod 16 = 0. Chirality wall cracks.
+    'SM_Z16_ANOMALY_NO_NU_R': 13,             # = 3 × 15 mod 16
+    # SM+3ν_R: 3 × 16 = 48; 48 mod 16 = 0.
     'SM_Z16_ANOMALY_WITH_3NU_R': 0,
     # ── EWBG verdict thresholds ──────────────────────────────────────
     # SM m_H (125.20 GeV) > KLRS threshold (72.4 GeV) by ~73% → SM transition
@@ -6323,8 +6304,7 @@ GW_PARAMS = {
 # closed form yielding the −3/2 log coefficient (½ Gaussian saddle +
 # 1 SU(2)-singlet projection); the leading 1/4 prefactor is a tuning
 # (Immirzi parameter γ), not a derivation. Sen 2013 (arXiv:1205.0971)
-# explicitly disagrees with −3/2 for 4D Schwarzschild pure gravity, so
-# −3/2 universality is restricted to the Cardy-saddle subfamily.
+# finds a logarithm of the opposite sign for 4D Schwarzschild in pure gravity.
 #
 # Phase 6a Wave 3 (BHEntropyMicroscopic.lean) consumes these via
 # src/bh_entropy/.
@@ -6356,21 +6336,21 @@ BH_ENTROPY_PARAMS = {
     # NOT as a derived theorem.
     'BH_ENTROPY_LEADING_COEFFICIENT': 0.25,
     # ── Immirzi parameter values (Kaul-Majumdar / LQG literature) ────
-    # Distinct counting prescriptions yield distinct γ with the same
-    # −3/2 log coefficient. Per arXiv:1201.6102 §5 the −3/2 is structural
-    # while γ is scheme-dependent.
-    'IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI': 0.23753295796592,  # gr-qc/0407051
-    'IMMIRZI_GAMMA_MEISSNER': 0.27392803876474,              # gr-qc/0407052
-    'IMMIRZI_GAMMA_DEFAULT': 0.27392803876474,               # Meissner (recent)
+    # Value at which S = A/(4 G_N) + O(ln A). It depends on how many states a
+    # puncture contributes, see formulas.immirzi_from_counting.
+    'IMMIRZI_GAMMA_TWO_STATES': 0.23753295796592,  # Meissner, gr-qc/0407052, Eq. (8)
+    'IMMIRZI_GAMMA_ALL_STATES': 0.27406685823283,  # 2j+1 states, arXiv:1406.5524, Eq. (23)
     # ── Log-correction structural coefficient ────────────────────────
     # c_log = −1/2 (Gaussian saddle) − 1 (SU(2) singlet projection from
     # I_0 − I_1 cancellation) = −3/2. Universal within the Cardy-saddle
-    # / single-CFT / microcanonical / A-independent-c family. Sen 2013
-    # (arXiv:1205.0971) heat-kernel result for 4D Schwarzschild gives
-    # +(212/45 − 3) ln a ≈ +1.71 ln a — explicit disagreement.
+    # / single-CFT / microcanonical / A-independent-c family. These are
+    # coefficients of ln(A).
     'LOG_CORRECTION_KAUL_MAJUMDAR_SU2K': -1.5,
     'LOG_CORRECTION_GAUSSIAN_SADDLE': -0.5,
     'LOG_CORRECTION_SINGLET_PROJECTION': -1.0,
+    # Sen (arXiv:1205.0971), 4D Schwarzschild: coefficient of ln(a) with A ∝ a²,
+    # singlet states per unit of mass. The loop-gravity value in this variable
+    # and ensemble is −2.
     'LOG_CORRECTION_SEN_4D_SCHWARZSCHILD': 1.7111111,        # 212/45 - 3
     # ── MTC zoo (formalized in SU2kFusion / IsingBraiding / ...) ─────
     # Quantum dimensions + global dim D² used by the area-law leading
@@ -6384,7 +6364,7 @@ BH_ENTROPY_PARAMS = {
     'ISING_D_SIGMA': 1.4142135623730951,                     # √2
     'ISING_LOG_D_MAX': 0.34657359027997264,                  # (1/2) log 2
     'ISING_EDGE_C_MOD8': 0.5,                                # chiral c_-
-    # Toric code (abelian — falsifier instance: d_a = 1 ∀a)
+    # Toric code (abelian: d_a = 1 ∀a)
     'TORIC_CODE_GLOBAL_DIM_SQ': 4.0,
     'TORIC_CODE_LOG_D_MAX': 0.0,                             # all d_a = 1
     # D(S₃) (S3CenterAnyons.lean): 8 anyons, d = 1,1,2,3,3,2,2,2; D² = 36
@@ -6392,20 +6372,6 @@ BH_ENTROPY_PARAMS = {
     'DS3_LOG_D_MAX': 1.0986122886681098,                     # log 3
     # SU(2)_k for k ∈ {2, 3, 4} — k=2 reproduces Ising via SU(2)/Z₂.
     # D²(SU(2)_k) = (k+2)/(2 sin²(π/(k+2))). Computed inline in tests.
-    # ── Falsifier thresholds ─────────────────────────────────────────
-    # F2 (area-law leading scaling): κ > 0 required. Abelian MTCs all
-    # have d_max = 1 ⇒ log d_max = 0 ⇒ κ = 0 ⇒ F2 falsifies.
-    'AREA_LAW_KAPPA_MIN_POSITIVE': 1.0e-12,                  # numerical pos cap
-    # F4 (modular invariance): horizon S, T must satisfy (ST)³ = S² and
-    # S² = (charge conjugation). Tested per-MTC via SU2kFusion.
-    # F5 (anomaly-match mod 8): bulk-Z₂ → boundary chiral c_- mod 8.
-    # ── Correctness-push tolerance ───────────────────────────────────
-    # Coefficient match: |κ_leading − 1/(4 G_N^emerg)| / [1/(4 G_N)] < tol.
-    # 0.10 = ±10% to absorb Immirzi-tuning O(1) ambiguity (DL vs Meissner).
-    'BH_ENTROPY_COEFFICIENT_MATCH_TOLERANCE': 0.10,
-    # Log-correction match: tolerance on c_log against −3/2 anchor.
-    # Tighter (0.01) because c_log is structural, not tuned.
-    'LOG_CORRECTION_MATCH_TOLERANCE': 0.01,
     # ── Horizon-area natural anchors (for the asymptotic regime) ─────
     # A/(4 ℓ_P²) ≫ 1 is required for the Kaul-Majumdar saddle to apply.
     # Solar-mass Schwarzschild: r_s = 2.95 km, A ≈ 1.09e8 m², A/(4 ℓ_P²) ≈ 1.04e77.
@@ -6745,7 +6711,9 @@ DIFF_INVARIANCE_PARAMS = {
 #        - light deflection δθ = 4 G_N M / b · α_ADW
 #        - perihelion precession ratio
 #        - ringing-frequency shift δω/ω
-#      All proportional to (α_ADW − 1) · GR baseline; vanishes at α_ADW = 1.
+#      Each ratio is proportional to (α_ADW − 1) at a FIXED cutoff. With the measured
+#      Newton constant held fixed α_ADW drops out (StaticSource.gamma_eq_one,
+#      static_field_eq_of_mul_eq), so these are not tests of α_ADW.
 #
 # References:
 # - Wald, *General Relativity*, §4.2 — variational derivation of EFE
@@ -6765,7 +6733,7 @@ NONLINEAR_EFE_PARAMS = {
     # α_ADW = 1 is the Sakharov-Adler baseline: G_N_emerg equals the
     # two-component form, which is the heat-kernel a_2 value for half
     # as many Dirac fields (Decision Gate E.2). Wave 4
-    # observable signatures vanish at α_ADW = 1 by construction;
+    # ratios at fixed cutoff vanish at α_ADW = 1 by construction;
     # the natural-parameter band is [0.1, 10] (covers SM N_f).
     'ALPHA_ADW_CALIBRATED': 1.0,
     'ALPHA_ADW_NATURAL_MIN': 0.1,
@@ -6777,9 +6745,8 @@ NONLINEAR_EFE_PARAMS = {
     'EFE_RESIDUAL_TOLERANCE': 1.0e-12,
     # ── T_emerg vs T_matter deviation channel ────────────────────────
     # At α_ADW ≠ 1, T_emerg_trace − T_matter_trace = (α_ADW − 1) · ρ_ADW
-    # (substrate-amplitude channel). The "observable detection" band
-    # rejects detections smaller than 0.5% — sets the resolution floor
-    # for any post-Newtonian constraint test.
+    # (substrate-amplitude channel). This is a threshold
+    # for comparing the two traces numerically, not an experimental limit.
     'T_EMERG_DEVIATION_DETECT_FLOOR': 5.0e-3,  # 0.5% deviation floor
     # ── Observable-signature scales (representative astrophysical) ────
     # Light deflection at solar limb (Eddington 1919 + GW170817 calib):
@@ -6812,11 +6779,12 @@ NONLINEAR_EFE_PARAMS = {
     'DE_SITTER_RICCI_SQ_AT_UNIT_H': 36.0,
     'DE_SITTER_RIEMANN_SQ_AT_UNIT_H': 24.0,
     # FLRW radiation: w = 1/3, traceless T → R = 0; R_μν² and R_μνρσ²
-    # set by Hubble rate. Unit H = 1: R_μν² = 12 H⁴, R_μνρσ² = 12 H⁴.
+    # set by Hubble rate. Unit H = 1: R_μν² = 12 H⁴,
+    # R_μνρσ² = 12 [(ä/a)² + H⁴] = 24 H⁴ with ä/a = −H².
     'FLRW_RAD_R_AT_UNIT_H': 0.0,
     'FLRW_RAD_R_SQ_AT_UNIT_H': 0.0,
     'FLRW_RAD_RICCI_SQ_AT_UNIT_H': 12.0,
-    'FLRW_RAD_RIEMANN_SQ_AT_UNIT_H': 12.0,
+    'FLRW_RAD_RIEMANN_SQ_AT_UNIT_H': 24.0,
     # ── Parameter scan grid (T_emerg vs T_matter visualisation) ──────
     'ALPHA_SCAN_POINTS': 21,  # α ∈ [0.1, 10.0], log-spaced
     'PARAMETER_SCAN_POINTS': 16,
@@ -6915,11 +6883,12 @@ EINSTEIN_CARTAN_PARAMS = {
     # Looser than Kostelecky but cross-channel-independent.
     'TORSION_BOUND_HUGHES_DREVER_GEV': 1.0e-29,
     # ── Cosmological background spin density ─────────────────────────
-    # Degenerate spinor bath at T ≃ T_CMB = 2.725 K = 2.35×10⁻¹³ GeV
-    # gives n_s ~ T_CMB³ ≃ 1.3×10⁻³⁹ GeV³ (each Weyl species, summed
-    # over SM Dirac species). Used as the ambient-bath spin density
-    # for the Wave 6 torsion-amplitude prediction.
-    'COSMOLOGICAL_SPIN_DENSITY_GEV3': 1.3e-39,
+    # The scale T_CMB³ at T_CMB = 2.725 K = 2.35×10⁻¹³ GeV. It is an
+    # upper estimate, not the density of one species: the relic
+    # neutrinos and antineutrinos of three flavours have number density
+    # 6·(3/4)·ζ(3)/π²·(4/11)·T_CMB³ ≃ 0.20 T_CMB³, and an unpolarized
+    # bath has no net spin density.
+    'COSMOLOGICAL_SPIN_DENSITY_GEV3': 1.3e-38,
     'T_CMB_GEV': 2.35e-13,
     # ── α_EC (Einstein-Cartan dimensionless coefficient) ─────────────
     # Inherited from the Wave 1–5 ADW Sakharov-Adler calibration:
@@ -7287,3 +7256,25 @@ def get_all_experiments():
         bg = solve_transonic_background(params)
         results[name] = (params, bg)
     return results
+
+
+# Superconducting-qubit readout of Walter et al., Phys. Rev. Applied 7, 054020 (2017):
+# relaxation time, longest integration time, and F = 1 - P(e|g) - P(g|e) at that time.
+WALTER2017_READOUT = {'T1': 7.6e-6, 't_integration': 88e-9, 'fidelity': 0.992}
+
+
+# Optical transition-edge sensors of Swordy et al., arXiv:2611.17350v1, Table I
+# (bias points of footnote d; bath 50 mK). alpha, beta and the loop gain are at
+# constant current. Widths are FWHM in meV at a photon energy of 0.8 eV.
+OPTICAL_TES_BATH_TEMPERATURE = 0.050  # K
+OPTICAL_TES_DEVICES = {
+    'TES_MC': {'T': 0.114, 'n': 4.16, 'C': 0.183e-15, 'alpha': 237.0, 'beta': 1.43,
+           'loop_gain': 54.2, 'fwhm_device_model': 19.0, 'fwhm_from_noise': 21.0,
+           'fwhm_measured': 34.0},
+    'TES_M': {'T': 0.109, 'n': 4.04, 'C': 0.204e-15, 'alpha': 200.0, 'beta': 1.73,
+          'loop_gain': 47.3, 'fwhm_device_model': 21.0, 'fwhm_from_noise': 28.0,
+          'fwhm_measured': 40.0},
+    'TES_S': {'T': 0.105, 'n': 4.8, 'C': 0.219e-15, 'alpha': 205.0, 'beta': 1.18,
+          'loop_gain': 41.4, 'fwhm_device_model': 20.0, 'fwhm_from_noise': 30.0,
+          'fwhm_measured': 54.0},
+}

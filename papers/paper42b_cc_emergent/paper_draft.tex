@@ -71,7 +71,8 @@ leading Seeley--DeWitt heat-kernel
 coefficients $a_{0}, a_{2}$ produce, respectively, a cosmological-
 constant scale $\Lambdaemerg \sim a_{0}(\Nf)\cdot\LambdaUV^{4}$ and
 the Sakharov-Adler induced Newton constant
-$\GNsak = 12\pi/(\Nf\,\LambdaUV^{2})$ \cite{Vassilevich2003}.
+$\GNsak = 6\pi/(\Nf\,\LambdaUV^{2})$ for $\Nf$ Dirac fields
+\cite{Vassilevich2003}.
 
 The natural question is whether the emergent
 $\Lambdaemerg$ matches the Planck-2018 observed cosmological
@@ -135,8 +136,9 @@ The microscopic Newton constant under the ADW substrate-rescaling is
 \end{equation}
 where $\aADW$ is the dimensionless ADW coefficient
 \cite{Vergeles2025}; at the Sakharov-Adler calibration $\aADW=1$
-this matches the Phase~6a.1 emergent Newton constant
-$\GNem(\LambdaUV,\Nf,1)=\GNsak$ \cite{LinearizedEFE2026}.
+this is the Phase~6a.1 emergent Newton constant
+$\GNem(\LambdaUV,2\Nf,1)$ \cite{LinearizedEFE2026}, whose fermion number counts
+two-component fields, so that a Dirac field counts twice.
 
 The match residual measures the algebraic discrepancy between the
 ADW-rescaled microscopic Newton constant and the heat-kernel
@@ -258,15 +260,12 @@ The Lean theorem
 closes by these two directions in our module.
 
 The substantive cross-bridge to Phase~6a.1 is the calibration witness
-\texttt{gNMicroscopic\_at\_alpha\_one\_eq\_G\_N\_emerg}: at $\aADW=1$,
+\texttt{gNMicroscopic\_at\_alpha\_one\_eq\_G\_N\_emerg\_at\_half}: at $\aADW=1$,
 the microscopic Newton constant equals
-$\GNem(\LambdaUV,\Nf,1)$. The Lean proof body invokes both
-\texttt{LinearizedEFE.G\_N\_emerg\_at\_alpha\_one}
-\cite{LinearizedEFE2026} and
-\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_G\_N\_sakharov}
-\cite{Roehm2026Wave1} by name, a load-bearing P6 cross-module
-bridge integrity per
-\texttt{feedback\_python\_lean\_refs\_drift.md}.
+$\GNem(\LambdaUV,\Nf,\tfrac12)$ \cite{LinearizedEFE2026}. The half is the ratio of the
+two field counts, by
+\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_half\_G\_N\_sakharov}
+\cite{Roehm2026Wave1}.
 
 \section{Stelle-basis higher-curvature aggregate}
 
@@ -279,7 +278,7 @@ density via
 satisfies the closed-form aggregate identity
 \begin{equation}
   \alpha(\Nf)+\beta(\Nf)+\gamma(\Nf)
-    \;=\; -\frac{7\,\Nf}{810}\cdot\frac{1}{(4\pi)^{2}},
+    \;=\; -\frac{7\,\Nf}{360}\cdot\frac{1}{(4\pi)^{2}},
   \label{eq:stelle-sum}
 \end{equation}
 established by the Lean theorem
@@ -341,14 +340,10 @@ The companion Python pipeline at
 The build is reproducible from a clean baseline by
 \texttt{rm -rf .lake/build \&\& lake build SKEFTHawking.ExtractDeps}.
 
-The single substantive cross-bridge to Phase~6a.1 invokes
-\texttt{LinearizedEFE.G\_N\_emerg\_at\_alpha\_one}; the
-cross-bridge to Wave~1 invokes
-\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_G\_N\_sakharov};
-the cross-bridge to Wave~2 unfolds the Wave~2 definitions
-\texttt{a4\_alpha}, \texttt{a4\_beta}, \texttt{a4\_gamma} (P6
-drift-protection per
-\texttt{feedback\_python\_lean\_refs\_drift.md}) and closes by
+The link to the linearised equations and to Wave~1 is
+\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_half\_G\_N\_sakharov};
+the link to Wave~2 unfolds the definitions
+\texttt{a4\_alpha}, \texttt{a4\_beta}, \texttt{a4\_gamma} and closes by
 \texttt{ring} on the rational aggregate (theorem
 \texttt{higherCurvature\_stelle\_sum\_eq}); the sign-aggregate
 corollary \texttt{higherCurvature\_stelle\_sum\_negative}

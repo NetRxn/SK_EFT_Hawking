@@ -26,9 +26,9 @@ Nothing else belongs here.
 | `src/bbn/__init__.py` | Phase 6b Wave 1 — BBN unified constraint framework. |
 | `src/bbn/abundances.py` | BBN observational constants — Phase 6b Wave 1. |
 | `src/bbn/candidate_checker.py` | Per-DM-candidate BBN-conformance evaluator — Phase 6b Wave 1. |
-| `src/bh_entropy/__init__.py` | Phase 6a Wave 3: Bekenstein-Hawking entropy from MTC state counting. |
-| `src/bh_entropy/entropy_coefficient.py` | Entropy coefficient + log-correction numerical evaluation. |
-| `src/bh_entropy/horizon_spectrum.py` | Horizon spectrum + falsifier-instance status reports. |
+| `src/bh_entropy/__init__.py` | Horizon entropy from state counting in modular categories. |
+| `src/bh_entropy/entropy_coefficient.py` | Leading coefficient and logarithm of the horizon entropy. |
+| `src/bh_entropy/horizon_spectrum.py` | Modular categories as candidates for the horizon. |
 | `src/bh_entropy/mtc_state_counting.py` | MTC state counting at the horizon — Verlinde-formula numerics. |
 | `src/bh_thermodynamics/__init__.py` | Phase 6a Wave 5 — BH thermodynamics four laws + regime partition. |
 | `src/bh_thermodynamics/acoustic_evolution.py` | Chosen exponential cooling and Schwarzschild temperature profiles. |
@@ -94,12 +94,12 @@ Nothing else belongs here.
 | `src/emergent_gravity/vergeles_unitarity.py` | Vergeles unitarity sanity check for ADW NG-mode → linearized Einstein. |
 | `src/equivalence_principle/__init__.py` | Phase 6c Wave 3 — Equivalence-Principle classification of Phase 5x DM mechanisms. |
 | `src/equivalence_principle/mechanism_classifier.py` | EP-violation classifier — Phase 6c Wave 3. |
-| `src/ew_baryogenesis/__init__.py` | Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall bridge. |
-| `src/ew_baryogenesis/bridge_check.py` | Bridge predicate evaluation: chirality-wall × phase-transition → EWBG verdict. |
+| `src/ew_baryogenesis/__init__.py` | Electroweak baryogenesis in the Standard Model. |
+| `src/ew_baryogenesis/bridge_check.py` | The two conditions evaluated for the Standard Model. |
 | `src/ew_baryogenesis/sphaleron_computation.py` | Sphaleron rate / decoupling helpers for the EWBG bridge. |
 | `src/ew_phase_transition/__init__.py` | Phase 5z Wave 3: Electroweak phase transition on the scalar rung. |
-| `src/ew_phase_transition/baryogenesis_compatibility.py` | EW baryogenesis viability classifier. |
-| `src/ew_phase_transition/order_classifier.py` | First-order vs crossover transition classifier over parameter grids. |
+| `src/ew_phase_transition/baryogenesis_compatibility.py` | Strength condition for electroweak baryogenesis. |
+| `src/ew_phase_transition/order_classifier.py` | Order of the transition in the leading-order potential. |
 | `src/ew_phase_transition/potential.py` | Finite-T effective potential for the EW phase transition. |
 | `src/experimental/__init__.py` | Experimental prediction package for BEC analog Hawking radiation. |
 | `src/experimental/doublon_gate.py` | Phase 5t Wave 9 — Doublon geometric gate exact diagonalization (Python cross-validation layer). |
@@ -150,9 +150,9 @@ Nothing else belongs here.
 | `src/rt_ch_bounds/ch_bound_check.py` | Casini-Huerta log bound on entanglement entropy. |
 | `src/rt_ch_bounds/rt_comparison.py` | Classical RT vs W3 Kaul-Majumdar microscopic entropy. |
 | `src/scalar_rung/__init__.py` | Phase 5z Waves 1 + 1b: Scalar-rung interpretation of the Higgs bilinear. |
-| `src/scalar_rung/bhl_embedding.py` | Phase 5z Wave 1b: BHL gauge-embedding numerics. |
+| `src/scalar_rung/bhl_embedding.py` | Higgs and top masses from top-quark condensation, and Hill's extended bound state. |
 | `src/scalar_rung/ew_mass_matrix.py` | Anderson-Higgs W/Z mass matrix from the scalar-rung condensate VEV. |
-| `src/scalar_rung/higgs_prediction.py` | Microscopic Higgs-mass prediction from the Wetterich scalar-channel gap equation. Phase 5z Wave 1 correctness-push anchor. |
+| `src/scalar_rung/higgs_prediction.py` | Higgs mass from the mean-field gap equation of a four-fermion coupling. |
 | `src/second_order/__init__.py` | Second-order SK-EFT analysis (Phase 2). |
 | `src/second_order/cgl_derivation.py` | Direction D: CGL Dynamical KMS Derivation of the Fluctuation-Dissipation Relation. |
 | `src/second_order/coefficients.py` | Second-Order SK-EFT: Frequency-Dependent Corrections to Dissipative Hawking Radiation. |
@@ -304,6 +304,7 @@ Nothing else belongs here.
 | `scripts/replay_smooth_core_constraints.py` | Bounded symbolic pressure test of the conditional smooth core in issue #258. |
 | `scripts/repo_state_probe.py` | Live repo-state probe — the LIVE ANCHOR for an autonomous /goal loop (Move 1 of the Live-Anchor redesign; spec docs/dev-loops/LIVE_ANCHOR_REDESIGN_SPEC.md). |
 | `scripts/research/adw_covering_sign_survey.py` | Sign survey for all-linear covering components of the pure-cosmological ADW reference. |
+| `scripts/research/adw_dyadic_nonvanishing.py` | The cosmological reference coefficient c_V is not zero on (Z/L)^4 for L = 4, 8, 16, ... |
 | `scripts/research/adw_embedded_components.py` | Which coverings of the 4-cube occur as lattice components, and what their signed counts are. |
 | `scripts/research/adw_matching_contraction.py` | Exact signed colouring count of an axis-labelled bipartite regular graph, in the matching basis. |
 | `scripts/research/cylinder_optics.py` | Independent symbolic metric, geodesic, optical and timelike junction checks for #258. Coordinates: (t,r,phi,z). Unit normal points to increasing proper radius r. Ricci convention R_{mn}=d_a G^a_mn-d_n G^a_ma+G^a_ab G^b_mn-G^a_nb G^b_ma. Einstein sign G=+8πG T. Units c=1. |
@@ -427,16 +428,16 @@ Nothing else belongs here.
 | `notebooks/Phase5t_DoublonGate_Technical.ipynb` | Phase 5t: Doublon Geometric SWAP Gate — Technical Notebook — **Target:** Kiefer et al. (Nature 2026, arXiv:2507.22112) — formally verified in Lean 4. |
 | `notebooks/Phase5w_GrapheneDiracFluid_Stakeholder.ipynb` | Analog Hawking Radiation in Graphene: Executive Summary — **For:** Experimental collaborators (Dean/Lucas, Kim/Yacoby, Bandurin) |
 | `notebooks/Phase5w_GrapheneDiracFluid_Technical.ipynb` | Phase 5w Wave 2: Graphene Dirac Fluid Analog Metric — **Technical notebook** — Dirac fluid acoustic metric, Hawking temperature predictions, dissipation window analysis. |
-| `notebooks/Phase5z_MajoranaRung_Stakeholder.ipynb` | Phase 5z Wave 2: Why Neutrinos Have Tiny Masses — Stakeholder Notebook — **Plain-language goal:** Connect three deep facts about the universe — the existence of right-handed neutrinos, why neutrinos have masses 100 billion times smaller than electrons, and a strange algebraic constraint from topology — into a single coherent story, then check it line-by-line in a computer proof. |
-| `notebooks/Phase5z_MajoranaRung_Technical.ipynb` | Phase 5z Wave 2 (+2a +2b): Majorana-Rung Interpretation of the Sterile-Neutrino Seesaw — Technical Notebook — **Target:** Place the sterile-neutrino right-handed Weyl field $\nu_R$ as a $\mathbb{Z}_2$-graded rung on the SK-EFT fermionic substrate, formally verified in Lean 4 across `MajoranaRung.lean` (Wave 2 + 2b strengthening), `NeutrinoMixing.lean` (Wave 2a refactor), and `MajoranaRungDecoupling.lean` (Wave 2b new module). |
+| `notebooks/Phase5z_MajoranaRung_Stakeholder.ipynb` | Why Neutrinos Have Tiny Masses — The Standard Model has no right-handed neutrinos and gives neutrinos no mass. Oscillation experiments show that at least one neutrino has a mass of about 0.05 eV or more. That is ten million times less than the electron mass, unless all three masses are much larger than their differences. |
+| `notebooks/Phase5z_MajoranaRung_Technical.ipynb` | Right-Handed Neutrinos and the Seesaw: Technical Notebook — Numbers behind the seesaw relation, the $\mathbb{Z}_{16}$ count and neutrinoless double beta decay. The Lean statements are in `MajoranaRung.lean`, `NeutrinoMixing.lean` and `MajoranaRungDecoupling.lean`. |
 | `notebooks/Phase5z_ScalarRung_Stakeholder.ipynb` | Phase 5z Wave 1 — Stakeholder Notebook — **The question.** The Standard Model has a Higgs field whose vacuum expectation value (VEV) gives masses to the W and Z bosons and to all the matter particles via Yukawa couplings. We assume it is a *fundamental* field. But what if it is instead a *condensate* of more fundamental fermions — like Cooper pairs in a superconductor are condensates of electrons? |
 | `notebooks/Phase5z_ScalarRung_Technical.ipynb` | Phase 5z Wave 1: Scalar-Rung Interpretation of the Higgs Bilinear — Technical Notebook — **Target:** Identify the Wetterich-NJL scalar channel with the Higgs bilinear, formally verified in Lean 4 (`ScalarRungInterpretation.lean`, 20 theorems, 0 sorry). |
 | `notebooks/Phase6b2_CosmologicalPerturbations_Stakeholder.ipynb` | Phase 6b Wave 2 — Cosmological Perturbations: A Stakeholder Walkthrough — **Question:** if the natural vestigial-DE branch fails DESI at the background level (Phase 5y NO-GO), can it still produce a sensible CMB-ℓ angular power spectrum at the linear-perturbation level? In other words: even if the *equation of state* mismatches DESI, are the *perturbations* well-behaved? |
 | `notebooks/Phase6b2_CosmologicalPerturbations_Technical.ipynb` | Phase 6b Wave 2 — Cosmological Perturbations Around Emergent Backgrounds — **Lean module:** `lean/SKEFTHawking/CosmologicalPerturbations.lean` |
 | `notebooks/Phase6c1_StrongCPDarkEnergy_Stakeholder.ipynb` | Phase 6c Wave 1: The QCD Vacuum, the Strong-CP Angle and Dark Energy — **A non-specialist tour of two puzzles that involve the QCD vacuum.** |
 | `notebooks/Phase6c1_StrongCPDarkEnergy_Technical.ipynb` | Phase 6c Wave 1: Strong-CP / Topological Dark Energy — Technical Notebook — Companion to `papers/paper32_strong_cp_de/paper_draft.tex`. |
-| `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Stakeholder.ipynb` | Phase 6c Wave 2: Why the Standard Model can't make the universe's matter — Stakeholder — **The question:** Could the Standard Model alone explain why the universe contains more matter than antimatter? |
-| `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Technical.ipynb` | Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall — Technical Notebook — Companion to `papers/paper33_ewbg_chirality_wall/paper_draft.tex`. |
+| `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Stakeholder.ipynb` | Why the standard mechanism for making matter fails in the Standard Model — **The question:** could the Standard Model alone explain why the universe contains more matter than antimatter? |
+| `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Technical.ipynb` | Electroweak baryogenesis and the ℤ₁₆ anomaly: technical notebook — Companion to `papers/paper33_ewbg_chirality_wall/paper_draft.tex`. |
 | `notebooks/Phase6c3_EquivalencePrinciple_Stakeholder.ipynb` | Phase 6c Wave 3: When Things Fall, Do They All Fall the Same? — **A non-specialist tour of the equivalence principle and what it can — and cannot — tell us about dark matter.** |
 | `notebooks/Phase6c3_EquivalencePrinciple_Technical.ipynb` | Phase 6c Wave 3: Equivalence-Principle Classification of Phase 5x DM Mechanisms — Technical Notebook — Companion to `papers/paper34_equivalence_principle/paper_draft.tex`. |
 | `notebooks/Phase6c4_QECHolography_Stakeholder.ipynb` | Phase 6c Wave 4: Black Holes as Quantum Error-Correcting Codes — **A non-specialist tour of Hayden-Preskill scrambling, code distance, and why anyons matter for black-hole information.** |

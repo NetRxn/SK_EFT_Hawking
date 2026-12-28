@@ -12,14 +12,19 @@ through the twists.
 - `SelfDualModularData.conj`, `tensor`, `double`: complex conjugate, product and `D ⊠ D̄`. The
   central charge changes sign, adds, and vanishes.
 - `HorizonModularData.ofModular`: the S-matrix and `c₋` of the same modular data.
-- `su2k_not_horizonBC`, `fibonacci_not_horizonBC`, `ising_not_horizonBC`: SU(2)_k for every
-  `k ≥ 1`, Fibonacci and Ising violate `H_HorizonBoundaryCondition`, for every horizon record and
-  every entropy function, because `c₋` is not a multiple of 8. This is a statement about the
-  requirement `8 ∣ c₋`. It does not show that a horizon with such data is inconsistent.
-- `doubledFibonacci_witness`: the doubled Fibonacci data satisfy all five requirements, with the
-  dimensions, the S-matrix and `c₋ = 0` belonging together. The entropy is chosen, not derived.
-- `kaulMajumdar_not_horizonBC`: the full Kaul–Majumdar entropy violates the condition, which asks for
-  monotonicity at every area. It is monotone from `A/(4G) = 3/2` on (`kaulMajumdar_monotoneOn`).
+- `su2k_kaulMajumdar_horizonBC`: SU(2)_k with the Kaul–Majumdar entropy meets
+  `H_HorizonBoundaryCondition` for every `k ≥ 2`, from the area `6G` on. This is about the formula, not
+  about the count at a fixed level (`HorizonFixedLevelCount.lean`). SU(2)_1 is abelian and does
+  not (`su2k_one_not_horizonBC`).
+- `kaulMajumdar_horizonBC`: the same entropy meets the condition on every non-abelian record with a
+  non-degenerate S-matrix. The condition does not tie the entropy to the category.
+- `kaulMajumdar_monotoneOn_iff`: the Kaul–Majumdar entropy is monotone from `A₀` on exactly when
+  `A₀ ≥ 6G`. So the area in the previous result is the smallest possible one.
+- `su2k_not_anomalyMatch`, `fibonacci_not_anomalyMatch`, `ising_not_anomalyMatch`: SU(2)_k for every
+  `k ≥ 1`, Fibonacci and Ising do not meet the separate requirement `8 ∣ c₋`. This does not show that
+  a horizon with such data is inconsistent.
+- `doubledFibonacci_witness`: the doubled Fibonacci data meet the condition with a linear entropy, and
+  they meet `8 ∣ c₋` as well, with `c₋ = 0`. The entropy is chosen, not derived.
 
 `SelfDualModularData` is numerical data that obey necessary relations. The relations do not guarantee
 that a category exists. For example, `isingAny 0` has the Ising S-matrix with `c = 0`, so its anomaly
@@ -175,7 +180,7 @@ theorem double_c : D.double.c = 0 := by
 
 end SelfDualModularData
 
-open SelfDualModularData BHEntropyMicroscopic
+open SelfDualModularData BHEntropyMicroscopic SKEFTHawking.SU2kSine
 
 namespace BHEntropyMicroscopic
 
@@ -218,13 +223,10 @@ theorem HorizonModularData.anomalyMatch_iff_gauss_sum (D : SelfDualModularData) 
       linear_combination 8 * h
     exact_mod_cast h'
 
-/-- A central charge strictly between 0 and 8 violates the horizon boundary condition, for every
-horizon record and every entropy function. -/
-theorem not_horizonBC_of_c_between {D : SelfDualModularData} (h0 : 0 < D.c) (h8 : D.c < 8)
-    (H : HorizonMTCBC) (S_horizon : HorizonMTCBC → ℝ → ℝ) :
-    ¬ H_HorizonBoundaryCondition H (HorizonModularData.ofModular D) S_horizon := by
-  intro h
-  obtain ⟨k, hk⟩ := h.anomalyMatch
+/-- A central charge strictly between 0 and 8 is not a multiple of 8. -/
+theorem not_anomalyMatch_of_c_between {D : SelfDualModularData} (h0 : 0 < D.c) (h8 : D.c < 8) :
+    ¬ (HorizonModularData.ofModular D).anomalyMatch := by
+  rintro ⟨k, hk⟩
   change (D.c : ℝ) = 8 * (k : ℝ) at hk
   have hk' : D.c = 8 * (k : ℚ) := by exact_mod_cast hk
   rw [hk'] at h0 h8
@@ -234,48 +236,48 @@ theorem not_horizonBC_of_c_between {D : SelfDualModularData} (h0 : 0 < D.c) (h8 
   have h2' : k < 1 := by exact_mod_cast h2
   omega
 
-/-- **SU(2)_k violates the horizon boundary condition at every level `k ≥ 1`**, because
-`0 < 3k/(k+2) < 3`. -/
-theorem su2k_not_horizonBC {k : ℕ} (hk : 0 < k) (H : HorizonMTCBC)
-    (S_horizon : HorizonMTCBC → ℝ → ℝ) :
-    ¬ H_HorizonBoundaryCondition H (HorizonModularData.ofModular (su2kModular k)) S_horizon := by
+/-- **SU(2)_k does not meet `8 ∣ c₋` at any level `k ≥ 1`**, because `0 < 3k/(k+2) < 3`. -/
+theorem su2k_not_anomalyMatch {k : ℕ} (hk : 0 < k) :
+    ¬ (HorizonModularData.ofModular (su2kModular k)).anomalyMatch := by
   have hc : (su2kModular k).c = 3 * k / (k + 2) := rfl
   have hk' : (0 : ℚ) < k := by exact_mod_cast hk
-  refine not_horizonBC_of_c_between ?_ ?_ H S_horizon
+  refine not_anomalyMatch_of_c_between ?_ ?_
   · rw [hc]; positivity
   · rw [hc, div_lt_iff₀ (by positivity)]; linarith
 
-/-- Fibonacci, with its own central charge `14/5`, violates the horizon boundary condition. -/
-theorem fibonacci_not_horizonBC (H : HorizonMTCBC) (S_horizon : HorizonMTCBC → ℝ → ℝ) :
-    ¬ H_HorizonBoundaryCondition H (HorizonModularData.ofModular fibModular) S_horizon := by
+/-- Fibonacci, with its own central charge `14/5`, does not meet `8 ∣ c₋`. -/
+theorem fibonacci_not_anomalyMatch : ¬ (HorizonModularData.ofModular fibModular).anomalyMatch := by
   have hc : fibModular.c = 14 / 5 := rfl
-  exact not_horizonBC_of_c_between (by rw [hc]; norm_num) (by rw [hc]; norm_num) H S_horizon
+  exact not_anomalyMatch_of_c_between (by rw [hc]; norm_num) (by rw [hc]; norm_num)
 
-/-- Ising, with its own central charge `1/2`, violates the horizon boundary condition. -/
-theorem ising_not_horizonBC (H : HorizonMTCBC) (S_horizon : HorizonMTCBC → ℝ → ℝ) :
-    ¬ H_HorizonBoundaryCondition H (HorizonModularData.ofModular isingModular) S_horizon := by
+/-- Ising, with its own central charge `1/2`, does not meet `8 ∣ c₋`. -/
+theorem ising_not_anomalyMatch : ¬ (HorizonModularData.ofModular isingModular).anomalyMatch := by
   have hc : isingModular.c = 1 / 2 := rfl
-  exact not_horizonBC_of_c_between (by rw [hc]; norm_num) (by rw [hc]; norm_num) H S_horizon
+  exact not_anomalyMatch_of_c_between (by rw [hc]; norm_num) (by rw [hc]; norm_num)
+
+/-- Doubled modular data meet `8 ∣ c₋`, because `c₋ = 0`. -/
+theorem double_anomalyMatch (D : SelfDualModularData) :
+    (HorizonModularData.ofModular D.double).anomalyMatch :=
+  ⟨0, by
+    change ((D.double.c : ℚ) : ℝ) = 8 * ((0 : ℤ) : ℝ)
+    rw [D.double_c]; norm_num⟩
 
 /-- The horizon record `H` has the number of objects and the quantum dimensions of the modular data
 `D`. The unit, the dominant object and the Immirzi parameter are not compared. -/
 def Describes (H : HorizonMTCBC) (D : SelfDualModularData) : Prop :=
   ∃ h : H.num_objects = D.n, ∀ a, ((H.quantum_dim a : ℝ) : ℂ) = D.d (Fin.cast h a)
 
-/-- Doubled modular data satisfy the horizon boundary condition with the linear entropy, on every
-horizon record that has a quantum dimension above 1. `H` need not be related to `D`: `Describes` states
-that relation. The entropy `κA` is chosen here. The condition does not derive it from the modular
-data, and `areaLeading` constrains only `d_max`. -/
-theorem double_horizonBC (D : SelfDualModularData) (H : HorizonMTCBC) (hd : 1 < H.d_max) :
-    H_HorizonBoundaryCondition H (HorizonModularData.ofModular D.double)
-      (fun H A => H.areaLawKappa * A) where
-  positivity := fun A hA => mul_nonneg H.areaLawKappa_nonneg hA
+/-- Any modular data meet the horizon boundary condition with the linear entropy, on every horizon
+record that has a quantum dimension above 1. `H` need not be related to `D`: `Describes` states that
+relation. The entropy `κA` is chosen here. -/
+theorem linear_horizonBC (D : SelfDualModularData) (H : HorizonMTCBC) (hd : 1 < H.d_max) (A₀ : ℝ) :
+    H_HorizonBoundaryCondition H (HorizonModularData.ofModular D)
+      (fun H A => H.areaLawKappa * A) A₀ where
+  positivity := fun _ hA => mul_nonneg H.areaLawKappa_nonneg hA.le
   areaLeading := Real.log_pos hd
-  secondLaw := fun _ _ hA => mul_le_mul_of_nonneg_left hA H.areaLawKappa_nonneg
+  areaLaw := ⟨_, Real.log_pos hd, tendsto_linear_entropy _⟩
+  secondLaw := fun _ _ _ _ hA => mul_le_mul_of_nonneg_left hA H.areaLawKappa_nonneg
   modularInvariant := HorizonModularData.ofModular_modularInvariant _
-  anomalyMatch := ⟨0, by
-    change ((D.double.c : ℚ) : ℝ) = 8 * ((0 : ℤ) : ℝ)
-    rw [D.double_c]; norm_num⟩
 
 /-- Quantum dimensions of Fibonacci. -/
 noncomputable def fibDims : Fin 2 → ℝ := ![1, Real.goldenRatio]
@@ -318,41 +320,19 @@ theorem doubledFibonacci_describes : Describes doubledFibonacciHorizon fibModula
   rw [Complex.ofReal_mul, key, key]
   rfl
 
-/-- The doubled Fibonacci data satisfy all five requirements, with the linear entropy. -/
-theorem doubledFibonacci_horizonBC :
-    H_HorizonBoundaryCondition doubledFibonacciHorizon
-      (HorizonModularData.ofModular fibModular.double) (fun H A => H.areaLawKappa * A) :=
-  double_horizonBC fibModular doubledFibonacciHorizon (by
-    have := Real.one_lt_goldenRatio
-    change 1 < Real.goldenRatio ^ 2
-    nlinarith)
-
-/-- **The horizon boundary condition can be met by data from one source.** The record has the
-dimensions of doubled Fibonacci, and the S-matrix and `c₋` are those of the same data. -/
-theorem doubledFibonacci_witness :
+/-- **Doubled Fibonacci meets the condition and `8 ∣ c₋`.** The record has its dimensions, and the
+S-matrix and `c₋ = 0` are those of the same data. -/
+theorem doubledFibonacci_witness (A₀ : ℝ) :
     Describes doubledFibonacciHorizon fibModular.double ∧
       H_HorizonBoundaryCondition doubledFibonacciHorizon
-        (HorizonModularData.ofModular fibModular.double) (fun H A => H.areaLawKappa * A) :=
-  ⟨doubledFibonacci_describes, doubledFibonacci_horizonBC⟩
+        (HorizonModularData.ofModular fibModular.double) (fun H A => H.areaLawKappa * A) A₀ ∧
+      (HorizonModularData.ofModular fibModular.double).anomalyMatch :=
+  ⟨doubledFibonacci_describes, linear_horizonBC _ _ (by
+    have := Real.one_lt_goldenRatio
+    change 1 < Real.goldenRatio ^ 2
+    nlinarith) _, double_anomalyMatch _⟩
 
 /-! ## The Kaul–Majumdar entropy and monotonicity -/
-
-/-- **The Kaul–Majumdar entropy does not satisfy the horizon boundary condition**, for any horizon
-record, any modular data and any constant `c₀`. The condition asks for monotonicity in all areas,
-and `x - (3/2) log x` is larger at `x = 1` than at `x = 2`, with `x = A/(4G)`. Both areas are positive,
-so the failure does not come from the value of `Real.log` at or below zero. They are a few Planck
-areas, where a formula for large areas is not expected to hold. -/
-theorem kaulMajumdar_not_horizonBC (H : HorizonMTCBC) (M : HorizonModularData) {G_N : ℝ}
-    (hG : 0 < G_N) (c0 : ℝ) :
-    ¬ H_HorizonBoundaryCondition H M (fun _ A => kaulMajumdarS A G_N c0) := by
-  intro h
-  have h1 : kaulMajumdarS (4 * G_N) G_N c0 ≤ kaulMajumdarS (2 * (4 * G_N)) G_N c0 :=
-    h.secondLaw (by linarith)
-  have h4 : (4 * G_N) ≠ 0 := by positivity
-  unfold kaulMajumdarS at h1
-  rw [div_self h4, mul_div_assoc, div_self h4, Real.log_one, mul_one] at h1
-  have := Real.log_two_gt_d9
-  linarith
 
 /-- The Kaul–Majumdar entropy is monotone once `A/(4G) ≥ 3/2`. -/
 theorem kaulMajumdar_monotoneOn {G_N : ℝ} (hG : 0 < G_N) (c0 : ℝ) :
@@ -378,6 +358,161 @@ theorem kaulMajumdar_monotoneOn {G_N : ℝ} (hG : 0 < G_N) (c0 : ℝ) :
     rw [e, mul_div_assoc', div_le_iff₀ hx]
     nlinarith
   linarith
+
+/-- **The Kaul–Majumdar entropy is monotone from `A₀` on exactly when `A₀ ≥ 6G`.** For
+`0 < A < 6G` the entropy decreases with the area, because `(3/2) log x` grows faster than `x` for
+`x < 3/2`. These are a few Planck areas, where a formula for large areas is not
+expected to hold. -/
+theorem kaulMajumdar_monotoneOn_iff {G_N : ℝ} (hG : 0 < G_N) (c0 A₀ : ℝ) :
+    MonotoneOn (fun A => kaulMajumdarS A G_N c0) (Set.Ici A₀) ↔ 6 * G_N ≤ A₀ := by
+  refine ⟨fun h => ?_, fun h => (kaulMajumdar_monotoneOn hG c0).mono (Set.Ici_subset_Ici.2 h)⟩
+  by_contra hlt
+  rw [not_le] at hlt
+  have h4 : 0 < 4 * G_N := by positivity
+  set A := max A₀ (4 * G_N)
+  have hA6 : A < 6 * G_N := max_lt hlt (by linarith)
+  have hA4 : 4 * G_N ≤ A := le_max_right _ _
+  have hle : kaulMajumdarS A G_N c0 ≤ kaulMajumdarS (6 * G_N) G_N c0 :=
+    h (le_max_left _ _ : A₀ ≤ A) hlt.le hA6.le
+  have hx : 0 < A / (4 * G_N) := div_pos (h4.trans_le hA4) h4
+  have hx32 : A / (4 * G_N) < 3 / 2 := by rw [div_lt_iff₀ h4]; linarith
+  have hy : 6 * G_N / (4 * G_N) = 3 / 2 := by field_simp; norm_num
+  unfold kaulMajumdarS at hle
+  rw [hy] at hle
+  generalize A / (4 * G_N) = x at hx hx32 hle
+  have hlog := Real.log_lt_sub_one_of_pos (show 0 < x / (3 / 2) by positivity)
+    (by rw [Ne, div_eq_one_iff_eq (by norm_num)]; exact hx32.ne)
+  rw [Real.log_div hx.ne' (by norm_num)] at hlog
+  linarith
+
+/-- The Kaul–Majumdar entropy is non-negative at all positive areas exactly when
+`c₀ ≥ -(3/2)(1 - log(3/2)) ≈ -0.892`. -/
+theorem kaulMajumdar_nonneg_iff {G_N c0 : ℝ} (hG : 0 < G_N) :
+    (∀ A, 0 < A → 0 ≤ kaulMajumdarS A G_N c0) ↔ -(3 / 2) * (1 - Real.log (3 / 2)) ≤ c0 := by
+  constructor
+  · intro h
+    have h6 := h (6 * G_N) (by linarith)
+    unfold kaulMajumdarS at h6
+    have e : 6 * G_N / (4 * G_N) = 3 / 2 := by field_simp; norm_num
+    rw [e] at h6
+    linarith
+  · intro h A hA
+    unfold kaulMajumdarS
+    have hx : 0 < A / (4 * G_N) := by positivity
+    generalize A / (4 * G_N) = x at hx
+    have h3 := Real.log_le_sub_one_of_pos (show 0 < x / (3 / 2) by positivity)
+    rw [Real.log_div hx.ne' (by norm_num)] at h3
+    linarith
+
+/-- The constant of the singlet count, `kmConstant ≈ -0.082`, is in the range of
+`kaulMajumdar_nonneg_iff`. -/
+theorem kmConstant_ge : -(3 / 2) * (1 - Real.log (3 / 2)) ≤ kmConstant := by
+  have h1 : Real.log (3 / 2) ≤ 1 / 2 := by
+    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 3 / 2 by norm_num)
+    linarith
+  have h2 : 0 ≤ Real.log (2 * Real.log 2) :=
+    Real.log_nonneg (by linarith [Real.log_two_gt_d9])
+  have h3 : Real.log π ≤ 2 * Real.log 2 := by
+    rw [← Real.log_rpow two_pos]
+    exact Real.log_le_log Real.pi_pos (by norm_num; exact Real.pi_le_four)
+  have h4 := Real.log_two_lt_d9
+  unfold kmConstant
+  linarith
+
+/-- The Kaul–Majumdar entropy follows the area law with coefficient `1/(4G)`. -/
+theorem kaulMajumdar_tendsto_area_law {G_N : ℝ} (hG : 0 < G_N) (c0 : ℝ) :
+    Filter.Tendsto (fun A => kaulMajumdarS A G_N c0 / A) Filter.atTop (nhds (1 / (4 * G_N))) := by
+  have h4 : 0 < 4 * G_N := by positivity
+  have hx : Filter.Tendsto (fun A : ℝ => A / (4 * G_N)) Filter.atTop Filter.atTop :=
+    Filter.tendsto_id.atTop_div_const h4
+  have h1 := (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero).comp hx
+  have h2 : Filter.Tendsto (fun A : ℝ => c0 / A) Filter.atTop (nhds 0) :=
+    Filter.tendsto_id.const_div_atTop c0
+  have h3 := ((h1.const_mul (3 / 2 / (4 * G_N))).const_sub (1 / (4 * G_N))).add h2
+  simp only [mul_zero, sub_zero, add_zero] at h3
+  refine h3.congr' ((Filter.eventually_gt_atTop 0).mono fun A hA => ?_)
+  have hA' := hA.ne'
+  simp only [Function.comp, id, kaulMajumdarS]
+  field_simp
+
+/-- Quantum dimensions of SU(2)_k: `sin((j+1)π/(k+2)) / sin(π/(k+2))`. -/
+noncomputable def su2kDims (k : ℕ) (j : Fin (k + 1)) : ℝ := sineS k 0 j / sineS k 0 0
+
+/-- Horizon record of SU(2)_k. -/
+noncomputable def su2kHorizon (k : ℕ) : HorizonMTCBC where
+  num_objects := k + 1
+  num_pos := k.succ_pos
+  quantum_dim := su2kDims k
+  quantum_dim_pos := fun a => div_pos (sineS_vacuum_pos k a) (sineS_vacuum_pos k 0)
+  unit_obj := 0
+  quantum_dim_unit := div_self (sineS_vacuum_pos k 0).ne'
+  d_max := Finset.univ.sup' Finset.univ_nonempty (su2kDims k)
+  d_max_attained := by
+    obtain ⟨a, _, ha⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (su2kDims k)
+    exact ⟨a, ha.symm⟩
+  d_max_upper := fun a => Finset.le_sup' (su2kDims k) (Finset.mem_univ a)
+  dominant_obj := 0
+  γ_immirzi := 1
+  γ_pos := one_pos
+
+theorem su2kHorizon_describes (k : ℕ) : Describes (su2kHorizon k) (su2kModular k) :=
+  ⟨rfl, fun _ => rfl⟩
+
+/-- For `k ≥ 2` the spin-1/2 object of SU(2)_k has dimension `2 cos(π/(k+2)) > 1`. -/
+theorem one_lt_su2kHorizon_d_max {k : ℕ} (hk : 2 ≤ k) : 1 < (su2kHorizon k).d_max := by
+  refine lt_of_lt_of_le ?_ ((su2kHorizon k).d_max_upper (⟨1, by omega⟩ : Fin (k + 1)))
+  change 1 < su2kDims k ⟨1, by omega⟩
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  rw [su2kDims, one_lt_div (sineS_vacuum_pos k 0), sineS_apply, sineS_apply]
+  have hs : 0 < √(2 / ((k : ℝ) + 2)) := by positivity
+  refine mul_lt_mul_of_pos_left ?_ hs
+  set x := π / ((k : ℝ) + 2)
+  have hx0 : 0 < x := by positivity
+  have hx4 : x ≤ π / 4 := by
+    apply div_le_div_of_nonneg_left Real.pi_pos.le (by norm_num) (by linarith)
+  have e1 : (((0 : Fin (k + 1)) : ℕ) + 1 : ℝ) * (((0 : Fin (k + 1)) : ℕ) + 1 : ℝ) * π / ((k : ℝ) + 2) = x := by
+    simp [x]
+  have e2 : (((0 : Fin (k + 1)) : ℕ) + 1 : ℝ) * (((⟨1, by omega⟩ : Fin (k + 1)) : ℕ) + 1 : ℝ) * π /
+      ((k : ℝ) + 2) = 2 * x := by
+    simp only [x, Fin.val_zero, Nat.cast_zero, Nat.cast_one]; ring
+  rw [e1, e2]
+  exact Real.sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [Real.pi_pos]) (by linarith) (by linarith)
+
+/-- The Kaul–Majumdar entropy meets the condition, from the area `6G` on, for every horizon record with
+a quantum dimension above 1 and every modular datum with non-degenerate S-matrix. -/
+theorem kaulMajumdar_horizonBC {H : HorizonMTCBC} {M : HorizonModularData} (hd : 1 < H.d_max)
+    (hM : M.modularInvariant) {G_N c0 : ℝ} (hG : 0 < G_N)
+    (hc : -(3 / 2) * (1 - Real.log (3 / 2)) ≤ c0) :
+    H_HorizonBoundaryCondition H M (fun _ A => kaulMajumdarS A G_N c0) (6 * G_N) where
+  positivity := (kaulMajumdar_nonneg_iff hG).2 hc
+  areaLeading := Real.log_pos hd
+  areaLaw := ⟨1 / (4 * G_N), by positivity, kaulMajumdar_tendsto_area_law hG c0⟩
+  secondLaw := kaulMajumdar_monotoneOn hG c0
+  modularInvariant := hM
+
+/-- **SU(2)_k with the Kaul–Majumdar entropy meets the horizon boundary condition for every `k ≥ 2`,**
+from the area `6G` on, with the constant of the singlet count. The record and the S-matrix are those of
+SU(2)_k. The entropy part uses only that this record is not abelian (`kaulMajumdar_horizonBC`).
+
+Kaul and Majumdar derive the formula for large `k` and large area together. At a fixed `k` the count of
+spin-1/2 punctures has no logarithm for large area (`HorizonFixedLevelCount.lean`). So for a fixed `k`
+this theorem is about the formula, not about the count at that level. -/
+theorem su2k_kaulMajumdar_horizonBC {k : ℕ} (hk : 2 ≤ k) {G_N : ℝ} (hG : 0 < G_N) :
+    Describes (su2kHorizon k) (su2kModular k) ∧
+      H_HorizonBoundaryCondition (su2kHorizon k) (HorizonModularData.ofModular (su2kModular k))
+        (fun _ A => kaulMajumdarS A G_N kmConstant) (6 * G_N) :=
+  ⟨su2kHorizon_describes k, kaulMajumdar_horizonBC (one_lt_su2kHorizon_d_max hk)
+    (HorizonModularData.ofModular_modularInvariant _) hG kmConstant_ge⟩
+
+theorem sineS_one_row (a : Fin 2) : sineS 1 0 a = sineS 1 0 0 := by
+  rw [← SU2kConcrete.S_k1_eq_sine]
+  fin_cases a <;> simp [S_k1]
+
+/-- SU(2)_1 is abelian, so it does not meet the condition with any entropy. -/
+theorem su2k_one_not_horizonBC (M : HorizonModularData) (S_horizon : HorizonMTCBC → ℝ → ℝ) (A₀ : ℝ) :
+    ¬ H_HorizonBoundaryCondition (su2kHorizon 1) M S_horizon A₀ :=
+  abelian_MTC_falsifies_H_HorizonBoundaryCondition _ _ _ fun a =>
+    (div_eq_one_iff_eq (sineS_vacuum_pos 1 0).ne').2 (sineS_one_row a)
 
 end BHEntropyMicroscopic
 

@@ -169,7 +169,8 @@ def check_bundle_figure_integrity() -> CheckResult:
                 ("d11_fig4_effective_medium", "fig_d11_effective_medium")],
         "D12": [("d12_fig1_poisson_floor_vs_folklore", "fig_d12_poisson_floor_vs_folklore"),
                 ("d12_fig2_enbw_matched_filter", "fig_d12_enbw_matched_filter"),
-                ("d12_fig3_etf_stability", "fig_d12_etf_stability")],
+                ("d12_fig3_etf_stability", "fig_d12_etf_stability"),
+                ("d12_fig4_energy_resolution", "fig_d12_energy_resolution")],
     }
 
     from PIL import Image
@@ -1094,8 +1095,9 @@ _AMBIGUOUS_MODULE_BASENAMES = frozenset({
 #: 2026-11-22: 146 after reconciling D4 empty lifts and adding exact proof
 #: provenance to D4, D8 and D9. The predicate is unchanged.
 #: 2026-12-27: 137 after D5 dropped the modules that its rewritten draft does not use.
-#: 2026-12-27: 136, the live count. The predicate is unchanged.
-LEAN_MODULE_ABSENT_CEILING = 136
+#: 2026-12-28: 133, the live count. The predicate is unchanged.
+#: 2026-12-27: 134, the live count. The predicate is unchanged.
+LEAN_MODULE_ABSENT_CEILING = 133
 
 
 def _deregistered_detail(dropped: dict[str, list[str]]) -> Detail:
@@ -3332,7 +3334,7 @@ _CLAIM_NUMERAL_RE = re.compile(r"(?<![\w.^])(\d+\.\d+|\d{2,})(?![\w])")
 #: that no machine-readable statement in their chain carries, and that can only be
 #: strengthened. Lower it by restating the claim over what the theorem proves, or by
 #: proving the quantity; never by widening the noise list above.
-APEX_CLAIM_NUMERAL_CEILING = 30
+APEX_CLAIM_NUMERAL_CEILING = 24
 
 #: Down-only floor on how many apex claims this check actually SCORES.
 #:
@@ -3418,7 +3420,7 @@ def check_apex_theorem_claims_grounded() -> CheckResult:
        reader nothing they did not have. Compared on alphanumerics only, so
        `"Critical coupling pos."` is caught too.
     3. **Numerals appear in the statement** (RATCHETED at
-       `APEX_CLAIM_NUMERAL_CEILING`; live population 30). See that constant for what an
+       `APEX_CLAIM_NUMERAL_CEILING`; live population 28). See that constant for what an
        entry does and does not prove.
 
     Legs 1 and 2 are hard rather than ratcheted precisely BECAUSE their live population

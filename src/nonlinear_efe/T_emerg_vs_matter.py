@@ -87,7 +87,7 @@ def deviation_detectable_at_floor(
 
     Returns ``True`` iff ``|deviation/ρ| > detect_floor`` (default:
     ``NONLINEAR_EFE_PARAMS['T_EMERG_DEVIATION_DETECT_FLOOR'] = 5e-3``).
-    Falsifies the calibrated reading at the observable level.
+    A numerical comparison of the two traces, not an experimental test.
 
     Lean: NonlinearEFE.emergentStressEnergyTrace_eq_matter_iff_alpha_unity
     """

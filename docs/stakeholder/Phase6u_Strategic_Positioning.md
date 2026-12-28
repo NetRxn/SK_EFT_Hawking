@@ -136,9 +136,9 @@ Surface the three Mathlib-PR-quality lemmas listed under Audience 3 to Mathlib4.
 
 When D4 (Topological Quantum Computation) is finalized in Phase 7 absorption, §9.6–§9.8 will be rewritten as the multi-alphabet showcase using the Phase 6u generic substrate. The Fibonacci-specific §9.6–§9.7 (currently sourced from Phase 6t) will be elevated to two-of-N instances of the universal statement.
 
-### Long-term: Industry Partnerships
+### Long-term: Verified Baselines
 
-The kernel-verified Clifford+T compiler is a candidate for direct industry engagement. The Lean specification could serve as a verifiable baseline for production compilation toolchains (Q#, Qiskit, gridsynth). This is downstream of the D4 publication.
+The Lean specification of the kernel-verified Clifford+T compiler could serve as a verifiable baseline for production compilation toolchains (Q#, Qiskit, gridsynth). This is downstream of the D4 publication.
 
 ---
 

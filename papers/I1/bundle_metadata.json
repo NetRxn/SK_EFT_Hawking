@@ -12,19 +12,24 @@
       "declared": "2026-08-07"
     },
     {
+      "name": "SKEFTHawking.ElectroweakTransitionStrength.degenerate_iff",
+      "claims": "§5 WORKED CASE 3: correct proofs of the wrong statement. The definition of baryogenesis viability compared a pure number with an energy. This derivation from the potential gives the strength 2E/(3λ) of the transition and is the check that exposed the fault",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint",
+      "claims": "§5: the corrected exclusion. The lattice endpoint enters as a hypothesis about the full theory, and the anomaly is not used",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.HypothesisAudit.klrs_fails_at_benchmark",
+      "claims": "§5: the earlier hypothesis is false at the Standard Model parameters",
+      "declared": "2026-12-27"
+    },
+    {
       "name": "SKEFTHawking.EWBaryogenesisChiralityWall.sm_no_nu_R_ewbg_doubly_forbidden",
-      "claims": "§5 WORKED CASE 3 — a conjunction over two fermion contents whose unfolded form spans two Z16 decision problems, two copies of the phase-transition condition and four bundled positivity fields. Decomposed into structural sub-lemmas, which exposed a sphaleron-rate assumption no registry recorded; it was then discharged as two theorems rather than registered as an axiom. ⚠️ Correction 2026-08-11: an earlier wording claimed the monolith 'failed both interactive tactics and Aristotle (OUT_OF_BUDGET after six hours)' and that nine sub-lemmas closed in one batch. NO Aristotle run exists for this module and none can — the registry's last entry predates the module by three weeks. The closure chain runs through FIVE named lemmas, not nine. See ARCHITECTURE_TODOs D49.",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.EWBaryogenesisChiralityWall.ewbg_forbidden_iff_wall_intact_or_not_viable",
-      "claims": "§5 — the sub-lemma that surfaced a HIDDEN dependency: a fourth-pillar sphaleron-rate hypothesis assumed but unrecorded in AXIOM_METADATA. A monolithic proof would have hidden it indefinitely",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.EWBaryogenesisChiralityWall.sphaleronSuppression_le_one",
-      "claims": "§5 — and the resolution: the implicit dependency promoted to an explicit THEOREM rather than a new axiom (the suppression factor lies in [0,1] under v/T >= 0)",
-      "declared": "2026-08-07"
+      "claims": "§5: the original theorem, true and no support for the claim about the Standard Model",
+      "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.WaveEquation1D.add_isClassicalWaveSolution",
@@ -71,7 +76,7 @@
     "ceiling": 38,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 37,
+  "compiled_pages": 36,
   "compile_gate_ok": true,
   "stage13_review_doc_note": "Repointed 2026-08-14 (I1 Stage-13 finding 8.1). `last_stage13_review` previously read 2026-06-10T19:30:00Z with `stage13_review_doc` 'docs/audits/stage13_attribution_sweep_2026-06-10.md#i1' — that document has NO {#i1} anchor and no I1 section (its bundle sections are L1, D5, D1, E1, E2, D3, D8, L3, D4, D6, D7, paper10, D2/L2/F, D9). Under READINESS_GATES.md's resolution order clause (a) the metadata date wins, so the bundle was credited with a review that had no document — the S5 class I1 §10.5 itself teaches. Both fields now name the newest review on disk that actually covers I1.",
   "stage13_redo_required_note": "Set true 2026-08-14 (I1 Stage-13 finding 8.2). The draft was restructured to twelve numbered sections in fa6b91ce on 2026-08-11, and remediated again on 2026-08-14; the 2026-08-12 review predates the latter. Stage-13 green also remains procedurally unavailable while stage9_status/stage10_status are `pending` (WAVE_EXECUTION_PIPELINE.md Stage-13 rule 0, enforced by bundle_reviewer_stage_ordering) and while the draft carries work markers (bundle_todo_free_before_green reports 9). Running Stages 9 and 10, and deciding the three deferred lifts (_phase6n_W2b, _phase6o_W2a, _phase6o_W3a), are operator-reserved.",

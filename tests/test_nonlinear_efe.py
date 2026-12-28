@@ -180,7 +180,12 @@ class TestBackgroundCurvatures:
         assert bg.R == 0.0
         assert bg.R_sq == 0.0
         assert bg.Ricci_sq == 12.0
-        assert bg.Riemann_sq == 12.0
+        assert bg.Riemann_sq == 24.0
+
+    def test_gauss_bonnet_combination(self):
+        # R_μνρσ² − 4 R_μν² + R² = 24 H² ä/a, with ä/a = +1 (de Sitter), −1 (radiation).
+        for bg, accel in ((de_sitter_background(), 1.0), (flrw_radiation_background(), -1.0)):
+            assert bg.Riemann_sq - 4 * bg.Ricci_sq + bg.R_sq == 24.0 * accel
 
     @pytest.mark.parametrize(
         "bg_factory",

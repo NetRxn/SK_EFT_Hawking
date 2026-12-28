@@ -54,7 +54,7 @@ For every theorem shipped across Waves 6w.1 - 6w.6:
 3. **Axiom hygiene (Invariant #15):** zero new project-local axioms.
 4. **Citation hygiene (Invariant #11):** all primary sources cached.
 5. **Bundle-target identification (Invariant #14):** all PAPER_DRAFT_MAPPING rows added.
-6. **No private-repo leaks:** pre-commit hook clean on all commits.
+6. **Pre-commit hook clean** on all commits.
 
 ## Acceptance criteria (Wave 6w.7 + Phase 6w closure)
 

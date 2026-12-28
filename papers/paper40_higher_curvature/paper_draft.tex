@@ -37,8 +37,9 @@ $\{\Rsq,\, \Csq,\, \GB\}$ basis~\cite{Stelle1977}, where
 $\Csq$ is the Weyl-tensor-squared and $\GB$ the Gauss--Bonnet Euler
 density (topological in $4$D~\cite{Lovelock1971}). The closed-form
 coefficients $(\alpha, \beta, \gamma)$ at fermion count $\Nf$ are
-fixed by a $3\times 3$ linear-system solve, with sign-definite
-behaviour: $\alpha < 0,\ \beta < 0,\ \gamma > 0$ for any $\Nf > 0$.
+fixed by a $3\times 3$ linear-system solve: $\alpha = 0$, as the conformal
+invariance of the massless Dirac action requires, with $\beta < 0$ and
+$\gamma > 0$ for any $\Nf > 0$.
 The substantive cross-bridge to Wave~1 is encoded as a Lean
 \texttt{ring}-closing identity. We then formalize a numerical
 correctness-push that compares the predicted dimensionless
@@ -49,7 +50,7 @@ speed-of-graviton, Hulse--Taylor binary-pulsar period decay,
 Eöt-Wash short-range gravity, and the Cassini post-Newtonian solar-system
 test. The Hulse--Taylor pulsar bound is the tightest at
 $|\beta| \lesssim 10^{59}$; the predicted Wave~1 coefficients sit at
-$\mathcal{O}(10^{-3})$, some $62$ orders of magnitude below. The
+$\mathcal{O}(10^{-3})$, some $61$ orders of magnitude below. The
 \texttt{HigherCurvatureStructure.lean} module ships
 \higherCurvatureThms{} substantive theorems, zero \texttt{sorry}, and
 zero new axioms; the Python mirror in \texttt{src/higher\_curvature/}
@@ -78,8 +79,8 @@ expansion
 with the Christensen--Duff--Vassilevich rational
 coefficients
 $(c_R,\, c_{\mathrm{Ric}},\, c_{\mathrm{Riem}}) =
-  \big(-\tfrac{5}{12 \cdot 180},\, \tfrac{7}{12 \cdot 180},\,
-       -\tfrac{12}{12 \cdot 180}\big)$.
+  \big(\tfrac{30}{12 \cdot 180},\, -\tfrac{48}{12 \cdot 180},\,
+       -\tfrac{42}{12 \cdot 180}\big)$.
 At the local effective-action level only \emph{two} combinations of
 these scalars survive in $4$D: the trace-free Weyl-squared
 $\Csq = \Riem - 2\Ric + \tfrac{1}{3}\Rsq$ and an arbitrary Ricci-trace
@@ -90,7 +91,7 @@ of motion.
 
 The Wave~2 deliverable is twofold:
 (i)~the closed-form basis change to Stelle's
-$\{\Rsq, \Csq, \GB\}$ representation with sign-definite coefficients,
+$\{\Rsq, \Csq, \GB\}$ representation, in which the $\Rsq$ coefficient vanishes,
 formalized as a \texttt{ring}-closing identity at the density level;
 (ii)~the correctness-push comparison of the resulting dimensionless
 couplings against current observational ceilings.
@@ -148,52 +149,43 @@ the linear system
 \end{equation}
 Solving Eq.~\eqref{eq:linsys} yields the closed forms
 \begin{equation}
-  \alpha = -\frac{\Nf}{324\,(4\pi)^{2}}, \quad
-  \beta  = -\frac{41\, \Nf}{4320\,(4\pi)^{2}}, \quad
-  \gamma = +\frac{17\, \Nf}{4320\,(4\pi)^{2}}.
+  \alpha = 0, \quad
+  \beta  = -\frac{\Nf}{20\,(4\pi)^{2}}, \quad
+  \gamma = +\frac{11\, \Nf}{360\,(4\pi)^{2}}.
   \label{eq:abg}
 \end{equation}
-Three sign-definite Lean theorems
-(\texttt{a4\_alpha\_neg}, \texttt{a4\_beta\_neg},
-\texttt{a4\_gamma\_pos}) encode the immediate consequence
+Three Lean theorems
+(\texttt{a4\_alpha\_eq\_zero}, \texttt{a4\_beta\_neg},
+\texttt{a4\_gamma\_pos}) record the values and signs
 \begin{equation}
   \Nf > 0 \;\Longrightarrow\;
-    \alpha(\Nf) < 0,\ \beta(\Nf) < 0,\ \gamma(\Nf) > 0.
+    \alpha(\Nf) = 0,\ \beta(\Nf) < 0,\ \gamma(\Nf) > 0,
 \end{equation}
-The positive sign of the topological coefficient $\gamma$ is the
-fingerprint of the chiral-anomaly contribution to the
-Euler density: $\gamma > 0$ couples the Christensen--Duff Dirac
-sector to the topological sector with a definite orientation.
+and the triple is the only one that reproduces the density
+(\texttt{a4\_stelle\_triple\_unique}).
+These are the trace-anomaly coefficients of a massless Dirac field: $1/20$
+for the Weyl term and $11/360$ for the Euler term. The coefficient of $\Rsq$
+vanishes because the massless Dirac action is conformally invariant.
 
 \subsection*{Main basis-change identity}
 
 The substantive cross-bridge between the original 3-scalar basis and
 Stelle's $\{\Rsq, \Csq, \GB\}$ basis is the Lean theorem
-\begin{verbatim}
-theorem
-a4_density_eq_a4_density_in_RC2GB_basis
-  (N_f R_sq Ricci_sq Riemann_sq : ℝ) :
-  a4_density N_f R_sq Ricci_sq Riemann_sq
-    =
-  a4_density_in_RC2GB_basis
-    N_f R_sq Ricci_sq Riemann_sq
-\end{verbatim}
-proved by \texttt{ring} after unfolding the Wave~1 coefficients
+\texttt{a4\_density\_eq\_a4\_density\_in\_RC2GB\_basis}: for all real
+$\Nf$, $\Rsq$, $\Ric$ and $\Riem$, the densities of Eqs.~\eqref{eq:a4}
+and~\eqref{eq:a4stelle} are equal. It is proved by \texttt{ring} after unfolding the Wave~1 coefficients
 \texttt{a4\_R\_sq\_coef}, \texttt{a4\_Ricci\_sq\_coef},
 \texttt{a4\_Riemann\_sq\_coef}, the Wave~2 coefficients
 \texttt{a4\_alpha}, \texttt{a4\_beta}, \texttt{a4\_gamma}, and the
-definitions \texttt{weylSquared4D}, \texttt{gaussBonnet4D}. This is
-drift-protection per the project's
-\texttt{feedback\_python\_lean\_refs\_drift.md} memo: the proof body
-literally invokes the Wave~1 names, so any future renaming would break
-the build immediately.
+definitions \texttt{weylSquared4D}, \texttt{gaussBonnet4D}. The proof uses the Wave~1 definitions by name, so
+a change to them would break it.
 
 \section{Observational ceilings on dimensionless higher-curvature
 couplings}
 \label{sec:bounds}
 
 In the Stelle truncation
-$L = (1/16\pi G_N)\big(R + \alpha \Rsq + \beta \Csq\big)$ the
+$L = R/(16\pi G_N) + \alpha \Rsq + \beta \Csq$ the
 dimensionless coefficients $(\alpha, \beta)$ are bounded by four
 canonical observations, translated into action-coefficient ceilings via
 the EFT framework of~\cite{CalmetCapozzielloPryer2017,Berti2015}:
@@ -207,8 +199,10 @@ the EFT framework of~\cite{CalmetCapozzielloPryer2017,Berti2015}:
   \item Cassini post-Newtonian solar-system
     (\cite{BertottiIessTortora2003}): $|\beta| \lesssim 10^{62}$
 \end{itemize}
-The Hulse--Taylor pulsar bound is tightest by $\sim 3$ orders of
-magnitude. We formalize the four bounds as Lean definitions
+The Hulse--Taylor pulsar bound is the tightest, by two orders of magnitude.
+The induced couplings are the $a_4$ coefficients times half the logarithm of the
+ratio of the squared cutoff to a squared infrared scale. That factor is at most a few hundred,
+even for a Planck-scale cutoff and a horizon-scale infrared limit, so we compare the coefficients themselves. We formalize the four bounds as Lean definitions
 \texttt{hc\_bound\_LIGO}, \texttt{hc\_bound\_SRG},
 \texttt{hc\_bound\_pulsar}, \texttt{hc\_bound\_cassini}.
 
@@ -220,56 +214,49 @@ magnitude. We formalize the four bounds as Lean definitions
   \caption{Higher-curvature predictions vs observational ceilings.
     \textbf{Left:} Magnitudes of the three Wave~1 Dirac $a_4$ Christensen--Duff
     coefficients (per $(4\pi)^{-2}$) at SM-relevant fermion counts
-    $\Nf \in \{24, 27, 100\}$; the $\Riem$ coefficient dominates at every
+    $\Nf \in \{24, 27, 100\}$; the $\Ric$ coefficient is the largest at every
     $\Nf$. \textbf{Right:} log-scale comparison to the four canonical
     observational ceilings; the Hulse--Taylor pulsar bound is tightest
     at $|\beta| \lesssim 10^{59}$, and the predicted $\mathcal{O}(10^{-3})$
-    coefficient sits $\sim 62$ orders of magnitude below.
+    coefficient sits $\sim 61$ orders of magnitude below.
     Lean: \texttt{higher\_curvature\_below\_pulsar\_bound};
     \texttt{higher\_curvature\_predictions\_strictly\_positive};
     \texttt{H\_HigherCurvatureWithinObservationalBounds\_pulsar\_witness}.}
   \label{fig:obsbounds}
 \end{figure}
 
-The structural Wave~2 correctness-push is encoded as the Lean theorem
-\begin{verbatim}
-theorem higher_curvature_below_pulsar_bound
-  {N_f : ℝ} (hN_pos : 0 < N_f) (hN_max : N_f ≤ 100) :
-  |a4_R_sq_coef N_f|       < hc_bound_pulsar ∧
-  |a4_Ricci_sq_coef N_f|   < hc_bound_pulsar ∧
-  |a4_Riemann_sq_coef N_f| < hc_bound_pulsar
-\end{verbatim}
-proved by combining (i)~the bound $\fbox{1 < (4\pi)^2}$ from
+The comparison is the Lean theorem
+\texttt{higher\_curvature\_below\_pulsar\_bound}: for $0 < \Nf \le 100$,
+\begin{equation}
+  |c_R|,\ |c_{\mathrm{Ric}}|,\ |c_{\mathrm{Riem}}| \;<\; 10^{59}.
+\end{equation}
+It is
+proved by combining (i)~the bound $1 < (4\pi)^2$ from
 \texttt{Real.pi\_gt\_three} and \texttt{nlinarith} (helper lemmas
 \texttt{fourPiSq\_gt\_one} and \texttt{fourPiSqInv\_lt\_one});
-(ii)~the trivial numerical estimate
-$100 \cdot 12 / (12 \cdot 180) \cdot 1 < 1$; and
-(iii)~the chain $1 < 10^{59}$.
+(ii)~the bound of one on each rational coefficient, so that each
+product is at most $100$; and (iii)~the comparison $100 < 10^{59}$.
 The proof body invokes the Wave~1 \texttt{a4\_R\_sq\_coef},
 \texttt{a4\_Ricci\_sq\_coef}, \texttt{a4\_Riemann\_sq\_coef} by name
 (P6 cross-module bridge integrity).
 
-The 3-conjunct bundle is \emph{not} a P2-redundancy: each conjunct
-invokes a distinct Wave~1 coefficient and a distinct positivity proof
-(the $R^2$ and $\Riem$ coefficients are negative and need an
-explicit \texttt{abs\_neg} step; the $\Ric$ coefficient is positive
-and uses \texttt{abs\_of\_pos} directly).
+The three coefficients have different signs (the $\Rsq$ coefficient is positive; the $\Ric$ and $\Riem$ coefficients are
+negative).
 
-\paragraph*{Anchoring the "62 orders below" claim.}
-At the SM-with-$\nu_R$ count $\Nf = 27$ the dominant Riemann${}^2$
-coefficient evaluates to
+\paragraph*{The size of the gap.}
+At the SM-with-$\nu_R$ count $\Nf = 27$ the largest coefficient, that of $\Ric$, evaluates to
 \begin{equation}
-  |c_{\mathrm{Riem}}(\Nf=27)|
-  \;=\; \frac{27}{180\,(4\pi)^{2}}
+  |c_{\mathrm{Ric}}(\Nf=27)|
+  \;=\; \frac{27}{45\,(4\pi)^{2}}
   \;\approx\; \input{tables/c_riem_anchor_at_Nf_27.tex}\unskip,
   \label{eq:c-riem-numeric}
 \end{equation}
-and the same form bounds the smaller $|c_R|, |c_{\mathrm{Ric}}|$
+and the same form bounds the smaller $|c_R|, |c_{\mathrm{Riem}}|$
 in the same dimensionless natural-units convention.  Comparing
 against the binary-pulsar ceiling $|\beta| \lesssim 10^{59}$ gives
 $10^{59}/(\input{tables/c_riem_anchor_at_Nf_27.tex}\unskip) \approx
 \input{tables/c_riem_pulsar_orders_below.tex}\unskip$, i.e.\ the
-predicted coupling sits ${\sim}62$ orders of magnitude below the
+predicted coupling sits ${\sim}61$ orders of magnitude below the
 tightest observational bound.  The numerical anchors are
 autogenerated from \texttt{papers/paper40\_higher\_curvature/tables.py}
 SCALARS spec (regenerate via
@@ -317,7 +304,7 @@ The module
     \texttt{gaussBonnet\_minus\_weyl} algebraic identity (2 theorems).
   \item[§2] Stelle-basis coefficients \texttt{a4\_alpha},
     \texttt{a4\_beta}, \texttt{a4\_gamma} (definitions) plus
-    sign-definiteness for $\Nf > 0$ (3 theorems).
+    their values and signs for $\Nf > 0$, and uniqueness of the triple.
   \item[§3] Density-level definitions \texttt{a4\_density},
     \texttt{a4\_density\_in\_RC2GB\_basis}, plus the substantive
     basis-change identity \texttt{a4\_density\_eq\_a4\_density\_in\_RC2GB\_basis}
@@ -346,19 +333,18 @@ Wave~1 numerics.
 
 The Wave~1 Christensen--Duff Dirac $a_4$ coefficient triple is
 re-expressed in Stelle's canonical $\{\Rsq, \Csq, \GB\}$ basis with
-closed-form sign-definite Stelle coefficients
-$(\alpha, \beta, \gamma)$. The basis change is recorded as a Lean
+closed-form coefficients: $\alpha$ vanishes, $\beta$ is negative and
+$\gamma$ is positive. The basis change is recorded as a Lean
 \texttt{ring} identity at the density level (cross-bridge to Wave~1).
 A correctness-push theorem certifies that, in the natural fermion-count
 window $0 < \Nf \le 100$, every predicted dimensionless higher-curvature
-coefficient sits $\sim 62$ orders of magnitude below the tightest
+coefficient sits $\sim 61$ orders of magnitude below the tightest
 observational ceiling (Hulse--Taylor binary pulsar), leaving no tension
 with current observation. The complementary falsifier rules out the
 trivial reading.
 
-Wave~3 (\texttt{NonlinearDiffInvariance.lean}) consumes the
-$\{\Rsq, \Csq, \GB\}$ basis to formalize order-by-order
-diffeomorphism invariance of the heat-kernel effective action. Every
+Wave~3 (\texttt{NonlinearDiffInvariance.lean}) checks the change of basis
+between $\{\Rsq, \Ric, \Riem\}$ and $\{\Rsq, \Csq, \GB\}$. Every
 coefficient triple defines a diffeomorphism-invariant $a_4$ density, so
 invariance does not test the emergent-gravity model. The predictions are
 the values of the coefficients.

@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-28T02:20:18.050253",
+  "generated": "2026-12-28T07:26:38.404376",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59188,
-    "theorems_total": 33207,
-    "theorems_substantive": 33181,
+    "total_declarations": 59418,
+    "theorems_total": 33346,
+    "theorems_substantive": 33320,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33114,
+    "theorems_kernel_substantive": 33253,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2621,
+    "modules": 2628,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -787,6 +787,7 @@
       "SKEFTHawking.FermiHubbardDimer",
       "SKEFTHawking.FermiPointTopology",
       "SKEFTHawking.FermionBag4D",
+      "SKEFTHawking.FermionLoopTorsion",
       "SKEFTHawking.FibonacciBraiding",
       "SKEFTHawking.FibonacciMTC",
       "SKEFTHawking.FibonacciQuintetTrueRep",
@@ -882,6 +883,7 @@
       "SKEFTHawking.GTWeylDoublet",
       "SKEFTHawking.GammaStirling",
       "SKEFTHawking.GappedInterfaceStatement",
+      "SKEFTHawking.GappedPhaseCoefficient",
       "SKEFTHawking.GateCompilation",
       "SKEFTHawking.GaugeEmergence",
       "SKEFTHawking.GaugeErasure",
@@ -936,6 +938,8 @@
       "SKEFTHawking.HohenbergKohnVariational",
       "SKEFTHawking.HolographicCFunctionMTC",
       "SKEFTHawking.HolographicDarkEnergy",
+      "SKEFTHawking.HorizonFixedLevelCount",
+      "SKEFTHawking.HorizonLevelGrowth",
       "SKEFTHawking.HorizonModularWitness",
       "SKEFTHawking.HorizonWittBoundary",
       "SKEFTHawking.HubbardStratonovichRHMC",
@@ -1611,6 +1615,7 @@
       "SKEFTHawking.QuantumGroupHopf",
       "SKEFTHawking.QuantumGroupInstantiation",
       "SKEFTHawking.QuantumGroupMeta",
+      "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
       "SKEFTHawking.QuantumNetwork.AncillaNecessity",
       "SKEFTHawking.QuantumNetwork.Basic",
       "SKEFTHawking.QuantumNetwork.BellDiagonalSwap",
@@ -2430,6 +2435,7 @@
       "SKEFTHawking.SpinZ4Homotopy",
       "SKEFTHawking.SpinZ4Resolution",
       "SKEFTHawking.SplitHyperbolic",
+      "SKEFTHawking.StaticSource",
       "SKEFTHawking.StdSimplexLocPath",
       "SKEFTHawking.SteenrodA1",
       "SKEFTHawking.StimulatedHawking",
@@ -2584,6 +2590,7 @@
       "SKEFTHawking.TopologicalBand.WilsonDiracTrivial",
       "SKEFTHawking.ToricCodeCenter",
       "SKEFTHawking.TorusAngularPeriod",
+      "SKEFTHawking.TorusBundleLayerPath",
       "SKEFTHawking.TorusBundlePump",
       "SKEFTHawking.TorusChartVelocity",
       "SKEFTHawking.TorusCliffordClosing",
@@ -2639,8 +2646,8 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17643,
-    "structures": 603,
+    "definitions": 17693,
+    "structures": 605,
     "instances": 1102,
     "inductives": 136,
     "native_decide_decl_closure": 420,
@@ -2653,14 +2660,14 @@
   },
   "python": {
     "python_modules": 143,
-    "test_files": 237,
-    "pytest_cases": 8523,
+    "test_files": 238,
+    "pytest_cases": 8656,
     "notebooks": 91,
     "papers": 42,
-    "figures": 167
+    "figures": 169
   },
   "aristotle": {
-    "aristotle_proved": 313,
+    "aristotle_proved": 312,
     "aristotle_runs": 40
   }
 }

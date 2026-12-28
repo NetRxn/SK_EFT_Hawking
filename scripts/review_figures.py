@@ -804,39 +804,31 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_higgs_mass_parameter_scan",
         function="fig_higgs_mass_parameter_scan",
         caption=(
-            "Phase 5z Wave 1 — microscopic Higgs-mass prediction over the "
-            "(Λ_UV, G_c) plane at fiducial N_f=15 and λ_4=0.13. Heatmap shows "
-            "log₁₀ m_H [GeV] from the schematic Wetterich scalar-channel gap "
-            "equation. Gold contour: the m_H = 125.25 GeV target with the "
-            "EW.M_H_MATCH_TOLERANCE = 50% band overlay. Any region within "
-            "the gold band activates Gate Z.1 GO (quantitative scalar-rung "
-            "EWSB); absence over a wide natural range is the structural-only "
-            "Gate Z.1 NO-GO verdict. Lean: scalar_rung_quantitative_EWSB_iff_m_H_matches."
+            "Excess (G − G_c)/G_c of the four-fermion coupling over its critical "
+            "value at which the mean-field scalar mass m_H = 2m equals the "
+            "observed Higgs mass, against the cutoff. The band is m_H within "
+            "EW.M_H_MATCH_TOLERANCE of the observed mass. The labelled points are "
+            "1 TeV, 10 TeV and 10^16 GeV. The fermion has half the scalar mass. Lean: LeptonNumberPairing.gap_iff_coupling."
         ),
-        needs_experiments=False, expected_traces=3,
-        expected_axes={"xaxis": "Λ_UV", "yaxis": "G_c"},
-        physics_checks=[], color_keys=["amber"],
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "Cutoff Λ", "yaxis": "(G − G"},
+        physics_checks=[], color_keys=["steel_blue"],
     ),
     FigureSpec(
         name="fig_ew_transition_phase_diagram",
         function="fig_ew_transition_phase_diagram",
         caption=(
-            "Phase 5z Wave 3 — EW phase transition. Left panel: V_T(φ) "
-            "at three temperatures (T = 0 broken phase, T = T_c/2, "
-            "T = 1.5 T_c symmetric phase) at the SM benchmark "
-            "(m_H = 125 GeV, λ = 0.13, c_T = 0.4, E = 0.01); "
-            "T_c ≈ 139 GeV. Curves normalized to unit max-abs for clarity. "
-            "Right panel: first-order vs crossover partition over the "
-            "(m_H, E) plane: shaded region (E > 0) is first-order; "
-            "white line at E = 0 is crossover. Star: SM benchmark "
-            "(m_H = 125.20, E = 0.01). Vertical dashed line at m_H = 72 GeV "
-            "(Kajantie-Laine-Rummukainen-Shaposhnikov 1996 lattice "
-            "crossover threshold). Lean: thermalMassSq_neg_below_T_c, "
-            "first_order_and_crossover_disjoint, "
-            "crossover_excludes_baryogenesis."
+            "Electroweak transition in the leading-order potential. Left: "
+            "V/T⁴ just above, at and just below the transition "
+            "temperature, with the measured masses and couplings. At the "
+            "transition the two minima have the same depth. Right: the "
+            "strength v/T = 2E/(3λ) against the cubic coefficient at the "
+            "measured λ. The Standard Model value (star) is about 0.15, "
+            "and baryogenesis needs about 1 (dashed line). Lean: "
+            "degenerate_iff, isMinOn_zero_iff_le, strength_sm_lt."
         ),
         needs_experiments=False, expected_traces=5,
-        expected_axes={"xaxis": "φ", "yaxis": "V_T"},
+        expected_axes={"xaxis": "φ", "yaxis": "V"},
         physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
     ),
     FigureSpec(
@@ -956,7 +948,7 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "natural-parameter prediction lands. Right panel: 2D headroom "
             "heatmap of log10(Kostelecky / |T_EC|) over the (Λ_UV, N_f) "
             "plane at α_EC = 1; the natural point (M_Pl, N_f=16) is marked "
-            "with a star — the prediction sits ~46 orders of magnitude "
+            "with a star — the prediction sits ~45 orders of magnitude "
             "below Kostelecky. Wave 6 correctness-push: torsion-bound "
             "matched at all natural microscopic parameter points. Lean: "
             "torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky, "
@@ -1177,80 +1169,63 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_ewbg_allowed_region",
         function="fig_ewbg_allowed_region",
         caption=(
-            "Phase 6c Wave 2 — EW baryogenesis verdict over the "
-            "(chirality wall × transition order) decomposition. Left "
-            "panel: 2×2 outcome matrix. Wall × transition combinations "
-            "give one allowed quadrant (cracked wall + first-order "
-            "strong, BSM target marker, gold star) and three forbidden "
-            "quadrants (gray): SM-as-is sits at (intact wall + "
-            "crossover), doubly forbidden (red ✗); SM+3ν_R at (cracked "
-            "wall + crossover), transition-blocked under H_KLRS "
-            "(steel-blue diamond). Right panel: the (m_H, cubic E) "
-            "phase diagram with the KLRS lattice endpoint at "
-            "m_H = 72.4 GeV (CFH 1999, refining KLRS 1996). The full "
-            "SM at m_H = 125.20 GeV sits to the right of the endpoint "
-            "(overshoot ratio ≈ 1.73); strict-LO E = 0.01 first-order "
-            "is moot because lattice corrections drive E → 0 for "
-            "m_H > endpoint. Lean: ewbg_forbidden_iff_wall_intact_or_"
-            "not_viable, sm_no_nu_R_ewbg_doubly_forbidden, "
-            "sm_klrs_overshoot_ratio_gt_threshold."
+            "Electroweak baryogenesis and sphaleron conversion. Left: "
+            "leading-order v/T against the Higgs mass. The shaded region "
+            "is above the endpoint of the first-order line on the lattice "
+            "at 72.4 GeV (Csikor, Fodor and Heitger 1999), where there is "
+            "no transition. The measured mass (star) is inside it. "
+            "Baryogenesis needs v/T of about 1 (dashed line). Right: the "
+            "fraction of B−L that is in baryons while sphalerons are fast, "
+            "against φ/T. For one Higgs doublet it falls from 28/79 "
+            "towards 12/37. Lean: strength_sm, higgs_mass_lt_of_strong, "
+            "baryon_eq_at, fraction_sm_mem."
         ),
-        needs_experiments=False, expected_traces=6,
-        expected_axes={"xaxis": "m_H", "yaxis": "E"},
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "m_H", "yaxis": "v / T"},
         physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
     ),
     FigureSpec(
-        name="fig_bhl_bilocal_correction",
-        function="fig_bhl_bilocal_correction",
+        name="fig_top_condensation_masses",
+        function="fig_top_condensation_masses",
         caption=(
-            "Phase 5z Wave 1b — BHL gap problem and Hill 2025 bilocal "
-            "correction. Left panel: bilocal-corrected m_H = (φ(0)/φ(∞)) "
-            "√2 m_t versus dilution at the BHL benchmark m_t = 220 GeV. "
-            "BHL minimal (dilution = 1) overshoots PDG (125.20 GeV) by "
-            "~2.5×; Hill 2025 dilution ≈ 0.402 recovers PDG within 1 GeV. "
-            "Right panel: required dilution to match PDG m_H as function "
-            "of m_t. BHL benchmark m_t = 220 GeV (dashed cross) vs. "
-            "PDG m_t = 172.57 GeV (dotted amber) frame the natural BHL "
-            "dilution range. Lean: bhl_minimal_overshoots_pdg, "
-            "bilocal_correction_can_match_pdg."
+            "Top-quark condensation. Left: top and Higgs masses of the minimal model with one-loop "
+            "running (lines) and the published values of Table I in Cvetic (1999) (points), "
+            "against the cutoff. Dashed: measured masses. Right: relative excess of the coupling "
+            "over its critical value at the observed Higgs mass, against the momentum cutoff of "
+            "the pointlike model and against the mass of the binding boson in Hill's extended "
+            "bound state. Both curves take the Higgs mass as an input. The minimal model of the "
+            "left panel does not reach it. The point marks the mass at which the bound state "
+            "has a Yukawa coupling of 1."
         ),
-        needs_experiments=False, expected_traces=4,
-        expected_axes={"xaxis": "dilution", "yaxis": "m_H"},
+        needs_experiments=False, expected_traces=7,
+        expected_axes={"xaxis": "Cutoff", "yaxis": "Mass"},
         physics_checks=[], color_keys=["steel_blue", "amber", "cross"],
     ),
     FigureSpec(
         name="fig_seesaw_y_m_r_band",
         function="fig_seesaw_y_m_r_band",
         caption=(
-            "Phase 5z Wave 2 — Type-I seesaw (y, M_R) plane. Three diagonal "
-            "contours mark fixed light-neutrino masses m_ν via "
-            "m_ν = y² v² / M_R: m₃ ≈ 0.0501 eV (atmospheric anchor, NO), "
-            "m₂ ≈ 8.61 meV (solar anchor), and m_ν = 0.1 eV (cosmology cap). "
-            "Shaded band: natural seesaw region between m₃ and the 0.1 eV cap. "
-            "Star: top-Yukawa anchor at GUT scale (canonical seesaw point). "
-            "Diamond: Wave-2 lower scan anchor (Y_NU_LOWER × M_R_LOWER_BOUND). "
-            "Lean: MajoranaRung.seesawNeutrinoMass_strictMono_inv_M_R."
+            "Heavy Majorana mass M_R = y² v²/m_ν against the Yukawa coupling y, with v = "
+            "174.1 GeV, for m_ν = 0.050 eV (√Δm²₃₁, solid) and 0.0087 eV (√Δm²₂₁, dashed). "
+            "Dotted line: the top-quark Yukawa coupling in the same convention. Lean: "
+            "MajoranaRung.seesawNeutrinoMass_strictMono_inv_M_R."
         ),
-        needs_experiments=False, expected_traces=6,
+        needs_experiments=False, expected_traces=2,
         expected_axes={"xaxis": "y", "yaxis": "M_R"},
-        physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
+        physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
         name="fig_m_beta_beta_vs_m_lightest",
         function="fig_m_beta_beta_vs_m_lightest",
         caption=(
-            "Phase 5z Wave 2 — m_ββ vs m_lightest 'lobster plot' at NuFit-6.0 "
-            "best-fit angles. Both NO and IO bands shown, swept over the full "
-            "Majorana-phase Monte Carlo. Horizontal bands: KamLAND-Zen 800 "
-            "current bound (28-122 meV at 90% CL, NME spread) and LEGEND-1000 "
-            "projected discovery reach (9-21 meV). Wave-2 conclusion (deep "
-            "research §4): IO is fully discoverable by LEGEND-1000; most of "
-            "NO is out of reach. Embedding-agnostic across I/II/III. "
-            "Lean: NeutrinoMixing.PMNSMatrix."
+            "Range of m_ββ over all Majorana phases against the lightest neutrino mass, for "
+            "normal and inverted ordering at the best fit of NuFit-6.0. Grey bands: spread "
+            "over nuclear matrix elements of the KamLAND-Zen upper limit (28 to 122 meV, 90% "
+            "CL) and of the LEGEND-1000 discovery sensitivity (9 to 21 meV, 99.7% CL)."
         ),
         needs_experiments=False, expected_traces=2,
         expected_axes={"xaxis": "m_lightest", "yaxis": "m_ββ"},
-        physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
+        physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
         name="fig_G_N_emerg_parameter_scan",
@@ -1304,40 +1279,31 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_entropy_coefficient_vs_spectrum",
         function="fig_entropy_coefficient_vs_spectrum",
         caption=(
-            "Phase 6a Wave 3 — Bekenstein-Hawking leading-coefficient κ_leading(γ) "
-            "as a function of the Immirzi tuning γ. The 1/4 prefactor in S = A/(4G_N) "
-            "is structurally a TUNING (not a derivation): distinct counting "
-            "prescriptions produce distinct γ values that 'tune' to 1/4 under their "
-            "own normalizations. Domagala-Lewandowski γ ≈ 0.2375 (gr-qc/0407051) "
-            "and Meissner γ ≈ 0.2739 (gr-qc/0407052) are both shown. The MTC zoo "
-            "in the right panel records log d_max for Fibonacci, Ising, D(S₃), "
-            "and toric code (the abelian falsifier with log d_max = 0 ⇒ F2 fail). "
-            "Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi field; "
-            "BHEntropyMicroscopic.kaul_majumdar_log_coefficient."
+            "Entropy per A/G against the Immirzi parameter for two counts of the states of a "
+            "puncture. With two states per puncture (Domagala and Lewandowski, gr-qc/0407051; "
+            "Meissner, gr-qc/0407052) the coefficient is 1/4 at 0.2375. With 2j+1 states for "
+            "spin j (Mitra, arXiv:1406.5524) it is 1/4 at 0.2741. "
+            "Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi."
         ),
-        needs_experiments=False, expected_traces=3,
-        expected_axes={"xaxis": "γ", "yaxis": "κ_leading"},
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "γ", "yaxis": "S / (A/G)"},
         physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
         name="fig_log_correction_signature",
         function="fig_log_correction_signature",
         caption=(
-            "Phase 6a Wave 3 — log-correction coefficient signature across "
-            "schemes. The Kaul-Majumdar SU(2)_k value c_log = −3/2 "
-            "decomposes structurally as (−1/2 from the Gaussian saddle) + "
-            "(−1 from the SU(2)-singlet projection via the I₀ − I₁ cancellation, "
-            "Kaul-Majumdar Eq. (15)). The Sen 4D Schwarzschild heat-kernel result "
-            "(arXiv:1205.0971) gives c_log = +(212/45 − 3) ≈ +1.71, explicitly "
-            "DISAGREEING with the −3/2 anchor — universality fails outside the "
-            "Cardy-saddle subfamily. Per the Wave 3 deep-research return, no "
-            "published derivation pins c_log for Fibonacci, Ising, or D(S₃) "
-            "(Outcome-3 conjectural). Toric code fails F2 (abelian, log d_max = 0). "
-            "Lean: BHEntropyMicroscopic.sen_4d_disagrees_with_kaul_majumdar; "
-            "BHEntropyMicroscopic.kaul_majumdar_log_decomposition."
+            "ln N − p ln d for an even number p of equal punctures with quantum dimension d, from "
+            "the Verlinde formula. Grey: the σ object of the Ising category, the τ object of the "
+            "Fibonacci category and an object of dimension 3 in D(S₃). Colour: spin-1/2 "
+            "punctures of SU(2), d = 2cos(π/(k+2)), at level k = 30 and at k = p. In a fixed "
+            "category the curve tends to a constant, at level 30 beyond p ≈ 400. For k = p it "
+            "falls with slope −3/2 in ln p. Lean: "
+            "HorizonFixedLevelCount.log_levelCount_coefficients, "
+            "HorizonLevelGrowth.log_spinHalfCount_iff (both for spin 1/2)."
         ),
-        needs_experiments=False, expected_traces=1,
-        expected_axes={"xaxis": "scheme", "yaxis": "c_log"},
+        needs_experiments=False, expected_traces=5,
+        expected_axes={"xaxis": "Number of punctures p", "yaxis": "ln N − p ln d"},
         physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
@@ -1351,6 +1317,18 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         ),
         needs_experiments=False, expected_traces=3,
         expected_axes={"xaxis": "Time", "yaxis": "T_H"},
+        physics_checks=[], color_keys=["amber", "steel_blue"],
+    ),
+    FigureSpec(
+        name="fig_first_order_evaporation_law",
+        function="fig_first_order_evaporation_law",
+        caption=(
+            "First-order temperature law against M/M_c for scalars and fermions, "
+            "with Hawking's law for reference. Markers show the maxima; to the "
+            "left of M_c the sign of dT/dM is not determined at this order."
+        ),
+        needs_experiments=False, expected_traces=5,
+        expected_axes={"xaxis": "Mass", "yaxis": "T"},
         physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
@@ -1609,11 +1587,10 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="i1_fig6_chirality_wall_tree",
         function="fig_i1_chirality_wall_tree",
         caption=(
-            "Chirality-wall axiom decomposition tree (paper I1 §5). "
-            "The original monolithic sm_no_nu_R_ewbg_doubly_forbidden "
-            "(50-term goal, Aristotle-intractable) decomposes into 2 "
-            "obstructions × 3 sub-lemmas = 9 leaves, each ≤ 12 terms; "
-            "all 9 closed in a single Aristotle priority batch."
+            "Dependencies of sm_no_nu_R_ewbg_doubly_forbidden (paper I1). "
+            "The theorem joins one statement for 45 Weyl fermions and one for "
+            "48. Each uses two declarations of the module "
+            "EWBaryogenesisChiralityWall."
         ),
         needs_experiments=False, expected_traces=1,
         expected_axes={},
@@ -1833,17 +1810,16 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="d12_fig1_poisson_floor_vs_folklore",
         function="fig_d12_poisson_floor_vs_folklore",
         caption=(
-            "D12 — the folklore photon-counting floor exp(−N_diff) fails in TWO "
-            "directions, both plotted. (A) false-strict as a miss bound: the "
-            "realizable unit-threshold counter misses at exp(−N_a), under the "
-            "folklore value by exp(N_b) — certified 148× at (5,10). (B) "
-            "exponentially fail-open as an average-error screen beyond the "
-            "crossover N_a = 51.3959, where the gap exponent exceeds log 4."
+            "D12: photon counting. (A) miss probability against false-alarm "
+            "probability at (5,10), with the optimal rule, both proved floors and "
+            "the unit-threshold counter on the floor (1-alpha) exp(-(N_a-N_b)). "
+            "(B) average error at N_b = 50: past the crossover N_a = 51.3959 the "
+            "exponential lies below the proved average-error floor."
         ),
         needs_experiments=False,
-        expected_traces=10,
-        expected_axes={"xaxis": "source rate", "yaxis": "miss probability"},
-        physics_checks=["folklore_fails_both_directions", "shading_only_past_crossover"],
+        expected_traces=8,
+        expected_axes={"xaxis": "false-alarm probability", "yaxis": "miss probability"},
+        physics_checks=["optimal_rule_above_both_floors", "unit_counter_on_ratio_floor", "shading_only_past_crossover"],
         color_keys=["steel_blue", "amber", "carmine"],
     ),
     FigureSpec(
@@ -1853,7 +1829,7 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "D12 — ENBW·T ≥ 1/2 realizability floor, saturated by the matched "
             "boxcar (the LEAST element, enbw_mul_window_isLeast) with the "
             "DC-matched ramp at 2/3. Right: the Gaussian tail Q(z) inside its "
-            "certified Chernoff/Mills upper and Birnbaum–Feller lower envelopes "
+            "Chernoff and Mills upper and Gordon lower bounds "
             "— upper curves are BOUNDS, not probabilities (Mills exceeds 1 for "
             "z ≲ 0.37, where it is vacuous)."
         ),
@@ -1877,8 +1853,23 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         ),
         needs_experiments=False,
         expected_traces=7,
-        expected_axes={"xaxis": "loop gain", "yaxis2": "true / naive"},
+        expected_axes={"xaxis": "loop gain", "yaxis2": "NEP / NEP without feedback"},
         physics_checks=["johnson_factor_two_at_loopgain_three", "stability_blind_pair"],
+        color_keys=["steel_blue", "amber", "carmine"],
+    ),
+    FigureSpec(
+        name="d12_fig4_energy_resolution",
+        function="fig_d12_energy_resolution",
+        caption=(
+            "D12: energy-resolution limit [x(gamma+x)]^(1/4) on one dimensionless "
+            "curve, with three published optical sensors placed at xi = 1 + 2 beta: "
+            "width from measured noise and width measured with photons. All points "
+            "lie above the curve."
+        ),
+        needs_experiments=False,
+        expected_traces=3,
+        expected_axes={"xaxis": "αℒ/ξ", "yaxis": "scaled energy width"},
+        physics_checks=["all_points_above_limit"],
         color_keys=["steel_blue", "amber", "carmine"],
     ),
 ]
@@ -1969,8 +1960,8 @@ def generate_figures() -> dict[str, Path]:
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
         fig_higgs_mass_parameter_scan,
-        # Phase 5z Wave 1b: BHL gap problem + Hill bilocal correction
-        fig_bhl_bilocal_correction,
+        # Phase 5z Wave 1b: top-quark condensation
+        fig_top_condensation_masses,
         # Phase 5z Wave 3: EW phase transition phase diagram
         fig_ew_transition_phase_diagram,
         # Phase 6c Wave 2: EWBG ↔ chirality wall verdict
@@ -2012,6 +2003,7 @@ def generate_figures() -> dict[str, Path]:
         fig_log_correction_signature,
         # Phase 6a Wave 5: BH thermodynamics regime partition
         fig_T_H_evolution_regime_partition,
+        fig_first_order_evaporation_law,
         # Phase 6c Wave 3: EP-violation matrix
         fig_ep_violation_matrix,
         # Phase 6d Wave 1: Polyakov-loop deconfinement + Walker-Wang
@@ -2050,6 +2042,7 @@ def generate_figures() -> dict[str, Path]:
         fig_d11_haldane_chern, fig_d11_effective_medium,
         fig_d12_poisson_floor_vs_folklore, fig_d12_enbw_matched_filter,
         fig_d12_etf_stability,
+        fig_d12_energy_resolution,
     )
     from src.core.transonic_background import (
         steinhauer_Rb87, heidelberg_K39, trento_spin_sonic,
@@ -2165,7 +2158,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
-        "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
+        "fig_top_condensation_masses": fig_top_condensation_masses,
         "fig_ew_transition_phase_diagram": fig_ew_transition_phase_diagram,
         "fig_ewbg_allowed_region": fig_ewbg_allowed_region,
         "fig_seesaw_y_m_r_band": fig_seesaw_y_m_r_band,
@@ -2187,6 +2180,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_entropy_coefficient_vs_spectrum": fig_entropy_coefficient_vs_spectrum,
         "fig_log_correction_signature": fig_log_correction_signature,
         "fig_T_H_evolution_regime_partition": fig_T_H_evolution_regime_partition,
+        "fig_first_order_evaporation_law": fig_first_order_evaporation_law,
         "fig_ep_violation_matrix": fig_ep_violation_matrix,
         "fig_polyakov_loop_deconfinement": fig_polyakov_loop_deconfinement,
         "fig_gmor_relation_verification": fig_gmor_relation_verification,
@@ -2226,6 +2220,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_d12_poisson_floor_vs_folklore": fig_d12_poisson_floor_vs_folklore,
         "fig_d12_enbw_matched_filter": fig_d12_enbw_matched_filter,
         "fig_d12_etf_stability": fig_d12_etf_stability,
+        "fig_d12_energy_resolution": fig_d12_energy_resolution,
     }
 
     paths = {}
@@ -2355,8 +2350,8 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
         fig_higgs_mass_parameter_scan,
-        # Phase 5z Wave 1b: BHL gap problem + Hill bilocal correction
-        fig_bhl_bilocal_correction,
+        # Phase 5z Wave 1b: top-quark condensation
+        fig_top_condensation_masses,
         # Phase 5z Wave 3: EW phase transition phase diagram
         fig_ew_transition_phase_diagram,
         # Phase 6c Wave 2: EWBG ↔ chirality wall verdict
@@ -2398,6 +2393,7 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_log_correction_signature,
         # Phase 6a Wave 5: BH thermodynamics regime partition
         fig_T_H_evolution_regime_partition,
+        fig_first_order_evaporation_law,
         # Phase 6c Wave 3: EP-violation matrix
         fig_ep_violation_matrix,
         # Phase 6d Wave 1: Polyakov-loop deconfinement + Walker-Wang
@@ -2437,6 +2433,7 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_d11_haldane_chern, fig_d11_effective_medium,
         fig_d12_poisson_floor_vs_folklore, fig_d12_enbw_matched_filter,
         fig_d12_etf_stability,
+        fig_d12_energy_resolution,
     )
     from src.core.transonic_background import (
         steinhauer_Rb87, heidelberg_K39, trento_spin_sonic,
@@ -2549,7 +2546,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
-        "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
+        "fig_top_condensation_masses": fig_top_condensation_masses,
         "fig_ew_transition_phase_diagram": fig_ew_transition_phase_diagram,
         "fig_ewbg_allowed_region": fig_ewbg_allowed_region,
         "fig_seesaw_y_m_r_band": fig_seesaw_y_m_r_band,
@@ -2571,6 +2568,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_entropy_coefficient_vs_spectrum": fig_entropy_coefficient_vs_spectrum,
         "fig_log_correction_signature": fig_log_correction_signature,
         "fig_T_H_evolution_regime_partition": fig_T_H_evolution_regime_partition,
+        "fig_first_order_evaporation_law": fig_first_order_evaporation_law,
         "fig_ep_violation_matrix": fig_ep_violation_matrix,
         "fig_polyakov_loop_deconfinement": fig_polyakov_loop_deconfinement,
         "fig_gmor_relation_verification": fig_gmor_relation_verification,
@@ -2610,6 +2608,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_d12_poisson_floor_vs_folklore": fig_d12_poisson_floor_vs_folklore,
         "fig_d12_enbw_matched_filter": fig_d12_enbw_matched_filter,
         "fig_d12_etf_stability": fig_d12_etf_stability,
+        "fig_d12_energy_resolution": fig_d12_energy_resolution,
     }
 
     issues: list[CheckIssue] = []

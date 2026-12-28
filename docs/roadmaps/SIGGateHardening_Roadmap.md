@@ -35,7 +35,7 @@
 - **#25**: reconcile ChangeOfRings module docstring ("H2 DISCHARGED") with the now-honest `_TODO`; delete/disclose the two identity-wrappers.
 
 ## Standing rules
-No axiom/native_decide/sorry/maxHeartbeats. Detectors ship calibration whitelist + unit tests (`tests/test_substrate_integrity_gates.py`). Stage only own paths; never push unless asked. Don't reference the private RD repo. Lean edits → rebuild lib + ExtractDeps + lean_deps regen (force `_run_extraction()`).
+No axiom/native_decide/sorry/maxHeartbeats. Detectors ship calibration whitelist + unit tests (`tests/test_substrate_integrity_gates.py`). Stage only own paths; never push unless asked. Lean edits → rebuild lib + ExtractDeps + lean_deps regen (force `_run_extraction()`).
 
 ## Status
 | Phase | Status |

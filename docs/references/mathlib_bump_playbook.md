@@ -12,10 +12,10 @@ the one that saves days:
 
 ## Provenance
 
-Derived from the v4.29.1 → v4.32.0 bump executed 2026-07-28/29 across both repos:
+Derived from the v4.29.1 → v4.32.0 bump executed 2026-07-28/29:
 Mathlib `5e932f97` → `81a5d257`, PhysLib `085dab8f` → `c4843367`, repl `v4.29.0` → `v4.32.0`,
 toolchain `leanprover/lean4:v4.29.1` → `v4.32.0`. ~23 waves, ~150 files, 430+ errors.
-Outcome: public `lake build SKEFTHawking.ExtractDeps` 10785/10785 green, private 8860/8860 green,
+Outcome: `lake build SKEFTHawking.ExtractDeps` 10785/10785 green,
 `validate.py` 49/49, zero `sorry`, zero new axioms, zero statements weakened.
 
 The library below was accumulated live during that bump. **Try these before deriving anything.**

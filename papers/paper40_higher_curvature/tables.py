@@ -39,18 +39,17 @@ def _format_sci(x: float, sig: int = 4) -> str:
 
 SCALARS = {
     'c_riem_anchor_at_Nf_27': {
-        'description': 'paper40 §5 anchor: |c_Riem(N_f=27)| = 27/(180·(4π)²) '
+        'description': 'paper40 §5 anchor: |c_Ric(N_f=27)| = 27/(45·(4π)²) '
                        '— largest predicted dimensionless higher-curvature '
                        'coefficient at SM-with-νᴿ fermion count, consumed '
                        'by `higher_curvature_predicted_in_observational_band` '
-                       'and the §5 "62 orders below" headline.',
+                       'and the §5 comparison.',
         'value': lambda: _format_sci(_largest_at(27), sig=4),
     },
     'c_riem_pulsar_orders_below': {
-        'description': 'paper40 §5: separation between predicted |c_Riem(27)| '
+        'description': 'paper40 §5: separation between predicted |c_Ric(27)| '
                        'and the tightest observational ceiling '
-                       'HC_BOUND_PULSAR_C_SQ = 10^59 (the "62 orders below" '
-                       'headline).',
+                       'HC_BOUND_PULSAR_C_SQ = 10^59.',
         'value': lambda: f'10^{{{int(59 + abs(__import__("math").log10(_largest_at(27))))}}}',
     },
 }

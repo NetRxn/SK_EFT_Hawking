@@ -2,7 +2,7 @@
 
 **Status:** OPEN (2026-06-01). Bundle-target **D6 §6**. Closes the analytic frontier deferred by Phase 6AE (DONE) — the trace-norm triangle, mixed-state distinguishability (Uhlmann fidelity + Fuchs–van de Graaf), CPTP contractivity (data processing), and the diamond norm. This fully unblocks arbitrary-state certification. User greenlit full 6AF-1→5 via autonomous `/goal`, research risk accepted.
 
-**Inherited (do NOT re-litigate):** pin v4.29.1/`5e932f97`; CONCRETE finite-dim route on `Matrix (Fin n) (Fin n) ℂ` (no Stinespring); `open scoped ComplexOrder` (+ `Matrix.Norms.L2Operator`/`MatrixOrder` where the C*-structure is needed). Kernel-pure `{propext, Classical.choice, Quot.sound}`; **NO sorry, NO new project-local axiom** (fence intractable steps as documented deferred lemmas with the precise blocker); no `maxHeartbeats`; Stage-9 per wave (root-import + ExtractDeps + update_counts); leak discipline; preemptive-strengthening checklist before each theorem (load-bearing statements, no tautologies).
+**Inherited (do NOT re-litigate):** pin v4.29.1/`5e932f97`; CONCRETE finite-dim route on `Matrix (Fin n) (Fin n) ℂ` (no Stinespring); `open scoped ComplexOrder` (+ `Matrix.Norms.L2Operator`/`MatrixOrder` where the C*-structure is needed). Kernel-pure `{propext, Classical.choice, Quot.sound}`; **NO sorry, NO new project-local axiom** (fence intractable steps as documented deferred lemmas with the precise blocker); no `maxHeartbeats`; Stage-9 per wave (root-import + ExtractDeps + update_counts); preemptive-strengthening checklist before each theorem (load-bearing statements, no tautologies).
 
 ## Build-on (shipped 6AE substrate — use by name)
 `QuantumNetwork/MixedState.lean`: `IsDensityOperator`, `traceNorm A = ∑√eig(AᴴA)` (via `traceNormOf` on the PSD witness), `traceDist = ½‖ρ−σ‖₁`, structural lemmas; **`trace_cfc`** (`(hM.cfc f).trace = ∑(f(eig):ℂ)`), **`isHermitian_mul_self_eq_cfc_sq`**, **`map_eigenvalues_conjTranspose_mul_self`**, **`traceNorm_posSemidef`** (PSD⟹‖A‖₁=tr A — the linchpin), `traceNorm_density_eq_one`. `QuantumNetwork/DiamondNorm.lean`: `partialTrace` + `trace_partialTrace`, `choiMatrix`.
@@ -25,7 +25,7 @@
 | **6AF-4** | CPTP channel (instantiate `CompletelyPositiveMap` on `CStarMatrix`/`Matrix` + trace-preservation) + **trace-distance CONTRACTIVITY** `D(Φρ,Φσ)≤D(ρ,σ)` (data processing) | FKLW C*-bridge + 6AF-2 | **hardest — 1–2 wk, genuine risk** |
 | **6AF-5** | **`diamondNorm`** `‖Φ‖_◇ = sup_ρ ‖(Φ⊗id)ρ‖₁`: tensor channel `Φ⊗id`, bounded sup (compactness), norm axioms, submultiplicativity, Choi characterization | FKLW compactness + RTReplicaTrick sup-attainment + `choiMatrix` | ~1–2 wk |
 
-**OUT:** infinite-dim / von Neumann algebra generality; SDP solver; private/product content; demand/GTM.
+**OUT:** infinite-dim / von Neumann algebra generality; SDP solver.
 
 **DONE:** 6AF-1→5 proven (trace-distance metric + bounds, fidelity + FvdG, CPTP contractivity, diamond norm + properties) OR any genuinely-intractable step fenced as a documented deferred lemma with the precise blocker; all modules kernel-pure + root-imported + counts regenerated; D6 §6 + preprint extended (compile-clean); fresh-context Stage-13 FULLY CLEAN.
 

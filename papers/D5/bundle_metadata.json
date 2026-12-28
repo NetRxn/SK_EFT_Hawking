@@ -57,32 +57,32 @@
       "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.HolographicDarkEnergy.crossing_is_downward",
+      "name": "SKEFTHawking.HolographicDarkEnergy.Universe.crossing_is_downward",
       "claims": "Holographic dark energy: w can cross -1 only from above to below",
       "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.HolographicDarkEnergy.phantom_forever",
+      "name": "SKEFTHawking.HolographicDarkEnergy.Universe.phantom_forever",
       "claims": "Holographic dark energy: once w <= -1 it stays below -1",
       "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.HolographicDarkEnergy.exists_crossing",
+      "name": "SKEFTHawking.HolographicDarkEnergy.Witness.exists_crossing",
       "claims": "Holographic dark energy: an explicit solution with a crossing exists",
       "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.HolographicDarkEnergy.not_quintomB",
+      "name": "SKEFTHawking.HolographicDarkEnergy.Universe.not_quintomB",
       "claims": "Holographic dark energy: no such model is on the same side of -1 at all times as a fit that rises through -1",
       "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.HolographicDarkEnergy.deriv_w_neg_of_isEventHorizon",
+      "name": "SKEFTHawking.HolographicDarkEnergy.Universe.deriv_w_neg_of_isEventHorizon",
       "claims": "Holographic dark energy: on the event horizon w falls at every time for 0 < k <= 2",
       "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.HolographicDarkEnergy.one_side",
+      "name": "SKEFTHawking.HolographicDarkEnergy.HubbleUniverse.one_side",
       "claims": "Holographic dark energy: with the Hubble length as horizon w does not cross -1",
       "declared": "2026-12-27"
     },
@@ -164,8 +164,8 @@
   "stage13_status": "pending",
   "stage13_redo_required": true,
   "freshness_stale": false,
-  "source_manifest_last_regen": "2026-12-27T08:18:18Z",
-  "last_lift": "2026-12-27T08:18:18Z",
+  "source_manifest_last_regen": "2026-12-28T06:36:15Z",
+  "last_lift": "2026-12-28T06:36:15Z",
   "last_stage9_review": "2026-05-01-r3",
   "last_stage10_review": "2026-05-06T23:55:00Z",
   "last_stage13_review": "2026-06-10T19:30:00Z",

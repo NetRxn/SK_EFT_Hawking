@@ -42,12 +42,12 @@ than the metric $g_{\mu\nu}$. Hehl-style EC theory gives the algebraic
 Cartan torsion equation $T^{a}_{\mu\nu} \propto \GN\cdot S^{a}_{\mu\nu}$;
 at the scalar-amplitude level the Wave~6 prediction is
 $|\TEC|(\LambdaUV,\Nf,\aEC,\nspin)
-   = \aEC\cdot 12\pi/(\Nf\,\LambdaUV^{2})\cdot\nspin$.
+   = \aEC\cdot 6\pi/(\Nf\,\LambdaUV^{2})\cdot\nspin$ for $\Nf$ Dirac fields.
 The substantive load-bearing claim is a Lean theorem: at the natural
 microscopic point $(\LambdaUV,\Nf,\aEC) = (\MPl,16,1)$ and the
-cosmological-bath spin density $\nspin \simeq 1.3\times 10^{-39}\,
-\mathrm{GeV}^{3}$, the prediction $|\TEC| \simeq 2\times 10^{-77}\,
-\mathrm{GeV}$ sits more than~46 orders of magnitude below the
+spin-density scale $\nspin \simeq 1.3\times 10^{-38}\,
+\mathrm{GeV}^{3}$, the prediction $|\TEC| \simeq 1\times 10^{-76}\,
+\mathrm{GeV}$ sits about~45 orders of magnitude below the
 tightest published Kostelecký-Russell-Tasson cosmic-axial-torsion
 bound $\TKost = 10^{-31}\,\mathrm{GeV}$. The Lean proof is closed and
 zero-sorry; we ship a companion Python pipeline reproducing the
@@ -92,7 +92,7 @@ torsion observational bounds: Kostelecký-Russell-Tasson
 \cite{Lammerzahl2001} ($\THD = 10^{-29}\,\mathrm{GeV}$).
 
 We formalize the answer in the Lean~4 proof assistant: the prediction
-sits ~46 orders of magnitude below Kostelecký at all natural
+sits ~45 orders of magnitude below Kostelecký at all natural
 parameter points. The Wave~6 result is therefore not a structural
 surprise but a quantitative consistency check, a non-trivial
 falsifiability anchor for the ADW emergent-gravity programme.
@@ -106,7 +106,7 @@ Wave~5 microscopic-coefficient match \cite{Roehm2026Wave5}, the
 substrate-rescaled emergent Newton constant is
 \begin{equation}
   \GN^{\mathrm{micro}}(\LambdaUV,\Nf,\aEC)
-    \;=\; \aEC \cdot \frac{12\pi}{\Nf\,\LambdaUV^{2}},
+    \;=\; \aEC \cdot \frac{6\pi}{\Nf\,\LambdaUV^{2}},
   \label{eq:GNmicro}
 \end{equation}
 where $\aEC$ is the dimensionless ADW coefficient
@@ -117,12 +117,18 @@ At the scalar-amplitude level the Wave~6 EC torsion prediction is
     \;=\; \GN^{\mathrm{micro}}(\LambdaUV,\Nf,\aEC)\cdot\nspin,
   \label{eq:TEC}
 \end{equation}
-where $\nspin$ is the background spin density.
+where $\nspin$ is the background spin density. If the action of the connection is
+Einstein--Cartan with the emergent constant, $\aEC$ equals the coefficient of the
+Newton constant. The one-loop action of minimally coupled Dirac fields has a term in the
+totally antisymmetric torsion that is nine times larger, so the loop alone gives one ninth
+of that value. The numbers below use the Einstein--Cartan value.
 
-The cosmological-bath spin density at $T = T_{\mathrm{CMB}} =
-2.725\,\mathrm{K} = 2.35\times 10^{-13}\,\mathrm{GeV}$ is
-$\nspin \simeq T_{\mathrm{CMB}}^{3} \simeq 1.3\times 10^{-39}\,
-\mathrm{GeV}^{3}$, encoded as
+For the cosmological background we use the scale
+$\nspin = T_{\mathrm{CMB}}^{3} \simeq 1.3\times 10^{-38}\,\mathrm{GeV}^{3}$ at
+$T_{\mathrm{CMB}} = 2.725\,\mathrm{K} = 2.35\times 10^{-13}\,\mathrm{GeV}$. It is an
+upper estimate. The relic neutrinos and antineutrinos of three flavours have
+number density about $0.20\,T_{\mathrm{CMB}}^{3}$, and an unpolarized bath has no
+net spin density. The value is encoded as
 \texttt{COSMOLOGICAL\_SPIN\_DENSITY\_GEV3} in
 \texttt{src/core/constants.py}.
 
@@ -173,18 +179,16 @@ amplitude is strictly less than the Kostelecký bound:
 \end{theorem}
 
 The proof uses the Mathlib bound $\pi < 3.15$
-(\texttt{Real.pi\_lt\_d2}) to establish $12\pi\cdot 13 < 491.4$;
+(\texttt{Real.pi\_lt\_d2}) to establish $6\pi\cdot 13 < 245.7$;
 combined with $\MPl^{2} = 144\cdot 10^{36}\,\mathrm{GeV}^{2}$ and
-$\nspin = 13/10^{40}\,\mathrm{GeV}^{3}$, the chain
+$\nspin = 13/10^{39}\,\mathrm{GeV}^{3}$, the chain
 \begin{align*}
   |\TEC|(\MPl,16,1)
-  &= \frac{12\pi\cdot 13}{16\cdot 144\cdot 10^{76}} \\
-  &< \frac{491.4}{2304\cdot 10^{76}}
+  &= \frac{6\pi\cdot 13}{16\cdot 144\cdot 10^{75}} \\
+  &< \frac{245.7}{2304\cdot 10^{75}}
   \;<\; \frac{1}{10^{31}}
 \end{align*}
-is closed via cross-multiplication
-(\texttt{div\_lt\_div\_iff$_{0}$}) and the substantive expansion
-$2304 \leq 2304\cdot 10^{45}$ (using $10^{45} \geq 1$). The Lean
+is closed by numerical normalisation and linear arithmetic. The Lean
 theorem
 \texttt{torsion\-AtCosmological\-Background\-\_at\-\_planck\-\_natural\-\_below\-\_kostelecky}
 is closed via this chain in
@@ -195,10 +199,10 @@ is closed via this chain in
 Computed in the companion Python pipeline at full numerical
 precision:
 \begin{equation}
-  |\TEC|(\MPl,16,1) \;\simeq\; 2.05\times 10^{-77}\,\mathrm{GeV}.
+  |\TEC|(\MPl,16,1) \;\simeq\; 1.03\times 10^{-76}\,\mathrm{GeV}.
 \end{equation}
 The headroom below the Kostelecký bound is therefore
-$\log_{10}(\TKost/|\TEC|) \simeq 45.7$, approximately~46 orders of
+$\log_{10}(\TKost/|\TEC|) \simeq 45.0$, about~45 orders of
 magnitude of consistency margin.
 
 \subsection{Cross-channel chained bound}
@@ -247,7 +251,7 @@ magnitude at every natural parameter point.
   where the natural-parameter prediction lands.
   Right panel: 2D headroom heatmap of $\log_{10}(\TKost/|\TEC|)$
   over the $(\LambdaUV,\Nf)$ plane at $\aEC = 1$; the natural
-  point $(\MPl, \Nf=16)$ is marked with a star (headroom $\simeq 46$
+  point $(\MPl, \Nf=16)$ is marked with a star (headroom $\simeq 45$
   decades). Wave~6 correctness-push: torsion-bound matched at all
   natural microscopic parameter points.}
   \label{fig:torsion-bound}
@@ -274,13 +278,12 @@ closes by these two directions.
 
 The substantive cross-bridge to Phase~6a.1 is the calibration
 witness
-\texttt{torsionAmplitude\_at\_alpha\_one\_eq\_G\_N\_emerg\_times\_n}:
-at $\aEC = 1$, the torsion amplitude equals $\GNem(\LambdaUV,\Nf,1)
-\cdot\nspin$. The Lean proof body invokes Wave~5's
-\texttt{gNMicroscopic\_at\_alpha\_one\_eq\_G\_N\_emerg}
-\cite{Roehm2026Wave5} by name, a load-bearing P6 cross-module
-bridge integrity per
-\texttt{feedback\_python\_lean\_refs\_drift.md}.
+\texttt{torsionAmplitude\_at\_alpha\_one\_eq\_G\_N\_emerg\_at\_half\_times\_n}:
+at $\aEC = 1$, the torsion amplitude equals $\GNem(\LambdaUV,\Nf,\tfrac12)
+\cdot\nspin$. The fermion number in $\GNem$ counts two-component fields and a Dirac
+field counts twice, which gives the half. The proof uses Wave~5's
+\texttt{gNMicroscopic\_eq\_G\_N\_emerg\_at\_half\_alpha}
+\cite{Roehm2026Wave5}.
 
 \section{Bundled tracked-Prop EC-extension witness}
 
@@ -307,7 +310,7 @@ A common motivation for the absence of torsion-related observational
 constraints in the ADW emergent-gravity literature is the tacit
 assumption that torsion is ``small''. Wave~6 quantifies this: at
 the natural microscopic point, the predicted amplitude is
-$\simeq 2\times 10^{-77}\,\mathrm{GeV}$, which is~46 orders of
+$\simeq 1\times 10^{-76}\,\mathrm{GeV}$, which is~45 orders of
 magnitude below the Kostelecký bound. Three structural observations
 follow:
 
@@ -320,10 +323,10 @@ amplitude rather than via cancellation.
 
 \item \emph{Linear in spin density}: $|\TEC|$ scales linearly with
 $\nspin$, so any astrophysical environment with much higher spin
-density (e.g.\ inside neutron stars, $\nspin \sim m_{n}^{3} \sim
-10^{-3}\,\mathrm{GeV}^{3}$) would still produce
-$|\TEC| \sim 10^{-39}\,\mathrm{GeV}$ at $\MPl$ cutoff, still
-8 orders of magnitude below Kostelecký. Local environments do not
+density (e.g.\ inside neutron stars, $\nspin \sim
+10^{-3}\,\mathrm{GeV}^{3}$ at nuclear density) would still produce
+$|\TEC| \sim 10^{-41}\,\mathrm{GeV}$ at $\MPl$ cutoff, still
+10 orders of magnitude below Kostelecký. Local environments do not
 alter the verdict.
 
 \item \emph{Inverse in $\Nf\,\LambdaUV^{2}$}: lowering the cutoff
@@ -336,11 +339,9 @@ natural parameter regime.
 
 The Wave~6 result is therefore observationally \emph{conservative}:
 torsion is structurally present but quantitatively too small to be
-observed by current Lorentz-violation precision tests. This is
-consistent with the broader Phase~6e finding that the ADW emergent-
-gravity programme is observationally consistent at the macroscopic
-level: a static source has post-Newtonian parameter $\gamma = 1$ for
-every nonzero value of $\alpha_{\mathrm{ADW}}$.
+observed by current Lorentz-violation precision tests. In the static weak-field limit the
+post-Newtonian parameter $\gamma$ is also one for every nonzero value of
+$\alpha_{\mathrm{ADW}}$. The cosmological term is not explained.
 
 \section{Method of Lean formalization}
 
@@ -358,8 +359,7 @@ build is reproducible from a clean baseline by
 \texttt{rm -rf .lake/build \&\& lake build SKEFTHawking.ExtractDeps}.
 
 The substantive cross-bridges are: (i) Wave~5's
-\texttt{gNMicroscopic\_at\_alpha\_one\_eq\_G\_N\_emerg} (P6
-cross-module integrity at $\aEC = 1$); (ii) Wave~1's
+\texttt{gNMicroscopic\_eq\_G\_N\_emerg\_at\_half\_alpha}; (ii) Wave~1's
 \texttt{G\_N\_from\_a2\_pos} (forward direction of the match
 biconditional). The proof of the main correctness-push theorem
 rearranges via \texttt{div\_lt\_div\_iff$_{0}$} and closes by
@@ -373,7 +373,7 @@ heartbeat overrides, no \texttt{sorry}.
 Wave~6 closes the Phase~6e roadmap with the verdict that the ADW
 emergent-gravity programme is observationally consistent with all
 published torsion bounds at all natural microscopic parameter
-points. The predicted torsion amplitude is small ($\sim 10^{-77}\,
+points. The predicted torsion amplitude is small ($\sim 10^{-76}\,
 \mathrm{GeV}$ at $\MPl$ cutoff) but \emph{non-zero}, providing a
 testable structural signature should future Lorentz-invariance
 precision tests improve by 30+ orders of magnitude. The match
