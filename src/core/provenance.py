@@ -1568,50 +1568,14 @@ PARAMETER_PROVENANCE = {
         'notes': 'Theoretical extension; ν_R itself is not observed. Used only under '
                  'Embedding I in Phase 5z Wave 2 follow-up.',
     },
-    'EW.G_C_FIDUCIAL': {
-        'value': 1.0,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'ADW / NJL tetrad gap-equation critical-coupling nominal unit',
-        'detail': 'Fiducial dimensionless 4-fermion coupling G_c for the scalar channel. '
-                  'Phase 5z Wave 1 m_H scan sweeps G_c over (0.1 — 10) at fixed Λ_UV; '
-                  'G_c = 1.0 is the order-unity anchor point. Maps to physical g_EH via '
-                  'the NJL-ADW correspondence (WetterichNJL.lean: g_EH = 16 g_njl).',
-        'doi': None,
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PROJECTED; no primary source. Order-unity choice motivated by '
-                              'ADW critical-coupling calculations and TetradGapEquation bifurcation point.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Parameter sweep variable. Correctness-push conclusions depend on range, '
-                 'not this single value.',
-    },
-    'EW.LAMBDA_4_FIDUCIAL': {
-        'value': 0.13,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Tuned to tree-level SM quartic λ_SM_HIGGS for baseline m_H scan',
-        'detail': 'Fiducial scalar-channel quartic λ_4 matched to λ_SM_HIGGS = 0.129 at the '
-                  'matching scale, giving the "expected" microscopic value under the '
-                  'scalar-rung identification. Phase 5z Wave 1 scan sweeps 0.01 — 1.0.',
-        'doi': None,
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PROJECTED; baseline value only. Full scan in '
-                              'src/scalar_rung/higgs_prediction.py.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Deliberately chosen near SM value to highlight deviations from the '
-                 'substrate-driven microscopic prediction.',
-    },
     'EW.M_H_MATCH_TOLERANCE': {
         'value': 0.5,
         'unit': 'dimensionless (fractional)',
         'tier': 'PROJECTED',
         'source': 'Phase 5z Wave 1 correctness-push operational threshold',
         'detail': 'Order-of-magnitude match tolerance for the Higgs microscopic prediction. '
-                  'If |m_H_predicted − 125.25 GeV| / 125.25 < 0.5 over a natural parameter range, '
-                  'the scalar-rung framing is "quantitatively compatible" with 125 GeV. '
-                  'Otherwise the framing is structural-only. Defines Gate Z.1 activation.',
+                  'A mean-field m_H within this fraction of EW.M_H_GEV counts as a match in '
+                  'quantitative_match_grid and sets the band of fig_higgs_mass_parameter_scan.',
         'doi': None,
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PROJECTED — operational choice for the falsifiability anchor. '
@@ -2433,7 +2397,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'MEASURED',
         'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
         'detail': 'Row BGS: effective redshift, D_V/r_d and its error.',
-        'doi': '10.48550/arXiv.2503.14738',
+        'doi': '10.1103/PhysRevD.112.083515',
         'llm_verified_date': '2026-12-27',
         'llm_verified_notes': 'Read in the cached DESI DR2 PDF.',
         'human_verified_date': None,
@@ -2453,7 +2417,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'MEASURED',
         'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
         'detail': 'Rows LRG1, LRG2, LRG3+ELG1, ELG2, QSO and Lya: effective redshift, D_M/r_d, error, D_H/r_d, error, correlation.',
-        'doi': '10.48550/arXiv.2503.14738',
+        'doi': '10.1103/PhysRevD.112.083515',
         'llm_verified_date': '2026-12-27',
         'llm_verified_notes': 'Read in the cached DESI DR2 PDF. The D_M/D_H column is reproduced from these values in tests/test_bao_consistency.py.',
         'human_verified_date': None,

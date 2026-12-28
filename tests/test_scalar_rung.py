@@ -16,7 +16,9 @@ from src.core.formulas import (
     z_mass_from_vev,
     ew_mass_ratio_cos_theta_w,
     yukawa_overlap_coefficient,
-    higgs_mass_from_condensate,
+    higgs_mass_from_gap,
+    njl_coupling_over_critical,
+    njl_excess_coupling,
     scalar_rung_quantitative_match,
 )
 from src.scalar_rung import (
@@ -24,6 +26,7 @@ from src.scalar_rung import (
     cos_theta_w_consistency,
     higgs_mass_scan,
     quantitative_match_grid,
+    required_excess_coupling,
 )
 
 
@@ -141,85 +144,76 @@ class TestYukawaOverlap:
         assert 0.5 < y_top < 1.5
 
 
-class TestHiggsMassFromCondensate:
-    """Microscopic m_H prediction (correctness-push anchor)."""
+class TestHiggsMassFromGap:
+    """m_H = 2m with m from the mean-field gap equation."""
 
-    def test_positive_at_natural_params(self):
-        # Lean: higgsMassFromCondensate_pos
-        mh = higgs_mass_from_condensate(
-            lambda_uv=EW_PARAMS["LAMBDA_UV_FIDUCIAL_GEV"],
-            n_f=EW_PARAMS["N_F_FIDUCIAL"],
-            g_c=EW_PARAMS["G_C_FIDUCIAL"],
-            lam4=EW_PARAMS["LAMBDA_4_FIDUCIAL"],
-        )
-        assert mh > 0.0
+    @pytest.mark.parametrize("ratio", [1e-14, 1e-6, 1e-2, 0.5, 1.0, 3.0])
+    def test_mass_solves_the_gap_equation_integral(self, ratio):
+        """The closed form against the momentum integral it comes from, at 60 digits.
 
-    def test_monotone_in_lambda_uv(self):
-        # Larger Λ_UV ⇒ larger v_cond ⇒ larger m_H (at fixed N_f, G_c, λ_4)
-        params = dict(n_f=15, g_c=1.0, lam4=0.13)
-        mh1 = higgs_mass_from_condensate(lambda_uv=1e15, **params)
-        mh2 = higgs_mass_from_condensate(lambda_uv=1e16, **params)
-        assert mh2 > mh1
+        Lean: LeptonNumberPairing.gap_iff_coupling
+        """
+        mp = pytest.importorskip("mpmath")
+        with mp.workdps(60):
+            m = mp.mpf(ratio)
+            # Λ = 1. The integral of k³/(k² + m²) over [0, 1] is 1/2 at m = 0.
+            integral = mp.quad(lambda k: k ** 3 / (k ** 2 + m ** 2), [0, m, 1] if m < 1 else [0, 1])
+            excess = float((mp.mpf(1) / 2 - integral) / integral)
+        assert njl_excess_coupling(ratio, 1.0) == pytest.approx(excess, rel=1e-10)
 
-    def test_negative_inputs_rejected(self):
+    def test_no_condensate_at_or_below_the_critical_coupling(self):
+        assert higgs_mass_from_gap(0.0, 1e3) == 0.0
+        assert higgs_mass_from_gap(-0.1, 1e3) == 0.0
+        assert higgs_mass_from_gap(1e-9, 1e3) > 0.0
+
+    def test_mass_equals_cutoff_at_known_coupling(self):
+        # z = 1: G/G_c = 1/(1 − ln 2)
+        assert njl_coupling_over_critical(1.0, 1.0) == pytest.approx(1 / (1 - np.log(2)))
+
+    @pytest.mark.parametrize("lambda_uv", [1e3, 1e4, 1e16, 1e19])
+    def test_round_trip(self, lambda_uv):
+        excess = required_excess_coupling(lambda_uv)
+        assert higgs_mass_from_gap(excess, lambda_uv) == pytest.approx(EW_PARAMS["M_H_GEV"], rel=1e-9)
+
+    def test_required_tuning(self):
+        assert required_excess_coupling(1e3) == pytest.approx(2.22e-2, rel=5e-3)
+        assert required_excess_coupling(1e4) == pytest.approx(3.98e-4, rel=5e-3)
+        assert required_excess_coupling(1e16) == pytest.approx(2.56e-27, rel=5e-3)
+
+    def test_invalid_inputs_rejected(self):
         with pytest.raises(ValueError):
-            higgs_mass_from_condensate(-1.0, 15, 1.0, 0.13)
+            njl_excess_coupling(0.0, 1e3)
         with pytest.raises(ValueError):
-            higgs_mass_from_condensate(1e16, 0, 1.0, 0.13)
+            njl_excess_coupling(1.0, -1.0)
+        with pytest.raises(ValueError):
+            higgs_mass_from_gap(0.1, 0.0)
+        with pytest.raises(ValueError):
+            higgs_mass_from_gap(1e12, 1.0)
 
-    def test_quantitative_match_at_125(self):
-        # The match predicate fires at m_H near the PDG value
-        m_h_obs = EW_PARAMS["M_H_GEV"]
-        tol = 0.5
-        assert bool(scalar_rung_quantitative_match(m_h_obs, m_h_obs, tol))
-        assert not bool(scalar_rung_quantitative_match(0.0, m_h_obs, tol))
-        # Falsifiability anchor: at the fiducial fiducials, the prediction
-        # is many orders of magnitude off — a structural-only verdict
-        mh_fiducial = higgs_mass_from_condensate(
-            EW_PARAMS["LAMBDA_UV_FIDUCIAL_GEV"],
-            EW_PARAMS["N_F_FIDUCIAL"],
-            EW_PARAMS["G_C_FIDUCIAL"],
-            EW_PARAMS["LAMBDA_4_FIDUCIAL"],
-        )
-        assert not bool(scalar_rung_quantitative_match(mh_fiducial, m_h_obs, tol))
+    def test_match_predicate(self):
+        # Lean: ScalarRungInterpretation.scalar_rung_match_excludes_far_predictions
+        m_h = EW_PARAMS["M_H_GEV"]
+        assert scalar_rung_quantitative_match(m_h, m_h, 0.5)
+        assert not scalar_rung_quantitative_match(0.0, m_h, 0.5)
 
 
 class TestParameterScans:
-    """Grid scans for the correctness-push anchor."""
+    """Grids over the cutoff and the excess coupling."""
 
-    def test_scan_returns_correct_shape(self):
-        lam_uv = np.array([1e14, 1e15, 1e16])
-        g_c = np.array([0.5, 1.0, 2.0])
-        lam4 = np.array([0.05, 0.13])
-        out = higgs_mass_scan(lam_uv, n_f=15, g_c_range=g_c,
-                              lam4_range=lam4)
-        assert out.shape == (3, 3, 2)
+    def test_scan_shape_and_monotonicity(self):
+        lam = np.array([1e3, 1e4, 1e5])
+        excess = np.array([-0.1, 1e-3, 1e-2])
+        out = higgs_mass_scan(lam, excess)
+        assert out.shape == (3, 3)
+        assert (out[:, 0] == 0).all()
+        assert (np.diff(out[:, 1:], axis=0) > 0).all()
+        assert (np.diff(out, axis=1) > 0).all()
 
-    def test_scan_default_uses_fiducials(self):
-        # Default n_f, g_c, lam4 are EW_PARAMS fiducials → 1×1×1 along
-        # the latter two axes
-        lam_uv = np.array([1e15, 1e16])
-        out = higgs_mass_scan(lam_uv)
-        assert out.shape == (2, 1, 1)
-        assert (out > 0).all()
-
-    def test_match_grid_is_boolean(self):
-        lam_uv = np.array([1e14])
-        g_c = np.array([1.0, 100.0])
-        lam4 = np.array([0.13])
-        match = quantitative_match_grid(lam_uv, g_c, lam4)
+    def test_match_grid_finds_only_the_tuned_cell(self):
+        lam = np.array([1e4])
+        excess = np.array([-1e-2, required_excess_coupling(1e4), 1e-2])
+        match = quantitative_match_grid(lam, excess)
         assert match.dtype == bool
-        assert match.shape == (1, 2, 1)
+        assert match.tolist() == [[False, True, False]]
 
-    def test_match_grid_finds_no_match_at_natural_params(self):
-        # Confirms the open question: natural-parameter range gives
-        # structural-only result (no quantitative EWSB)
-        lam_uv = np.array([1e14, 1e15, 1e16])
-        g_c = np.array([EW_PARAMS["G_C_FIDUCIAL"]])
-        lam4 = np.array([EW_PARAMS["LAMBDA_4_FIDUCIAL"]])
-        match = quantitative_match_grid(lam_uv, g_c, lam4)
-        # No fiducial cell matches at 50% tolerance — Gate Z.1 may fire
-        # NO unless larger parameter sweep reveals a matching region
-        assert match.dtype == bool
-        # At least one cell exists, structurally
-        assert match.size > 0
+

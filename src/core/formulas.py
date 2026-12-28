@@ -7262,51 +7262,125 @@ def yukawa_overlap_coefficient(overlap_density, vev, normalization=1.0):
     return overlap_density * normalization
 
 
-def higgs_mass_from_condensate(lambda_uv, n_f, g_c, lam4):
-    """Microscopic Higgs mass prediction from the Wetterich scalar-channel
-    gap equation + Mexican-hat quartic.
+def njl_coupling_over_critical(mass, lambda_uv):
+    """Coupling, in units of the critical one, at which the gap equation has the mass ``mass``.
 
-    Schematic leading-log form:
+    With a sharp cutoff Λ the mean-field gap equation is
 
-        m_H² ≈ (2 λ / N_f) · v_cond² (Λ_UV, N_f, G_c)
+        G_c/G = 1 − z ln(1 + 1/z),   z = (m/Λ)²
 
-    where v_cond is the scalar-channel VEV from the gap-equation
-    bifurcation. The full microscopic relation is deep-research gated
-    (``Lit-Search/Tasks/Phase5z_wetterich_njl_ew_index_structure.md``);
-    this is the baseline scan form used by
-    ``src/scalar_rung/higgs_prediction.py``.
+    so every mass needs a coupling above the critical one, and at G ≤ G_c there is
+    no condensate.
 
-    Lean: ScalarRungInterpretation.higgsMassFromCondensate_pos
-    Aristotle: pending
-    Source: Phase 5z Wave 1 correctness-push anchor. The exact form
-        resolves with O.2 deep research (scenario A vs B).
+    Lean: LeptonNumberPairing.gap_iff_coupling
+    Source: Nambu–Jona-Lasinio gap equation with a four-dimensional sharp cutoff.
 
     Parameters
     ----------
+    mass : float or array
+        Dynamical fermion mass m > 0, in the units of ``lambda_uv``.
+    lambda_uv : float or array
+        Cutoff Λ > 0.
+
+    Returns
+    -------
+    float or array
+        G/G_c > 1.
+    """
+    return 1.0 + njl_excess_coupling(mass, lambda_uv)
+
+
+def njl_excess_coupling(mass, lambda_uv):
+    """Fractional excess (G − G_c)/G_c at which the gap equation has the mass ``mass``.
+
+    With y = z ln(1 + 1/z) and z = (m/Λ)² the excess is y/(1 − y). It is computed directly,
+    because for m far below Λ it is lost to rounding in G/G_c.
+
+    Lean: LeptonNumberPairing.gap_iff_coupling
+    Source: Nambu–Jona-Lasinio gap equation with a four-dimensional sharp cutoff.
+
+    Parameters
+    ----------
+    mass : float or array
+        Dynamical fermion mass m > 0, in the units of ``lambda_uv``.
+    lambda_uv : float or array
+        Cutoff Λ > 0.
+
+    Returns
+    -------
+    float or array
+        (G − G_c)/G_c > 0.
+    """
+    mass, lambda_uv = np.asarray(mass, dtype=float), np.asarray(lambda_uv, dtype=float)
+    if np.any(mass <= 0) or np.any(lambda_uv <= 0):
+        raise ValueError("The mass and the cutoff must be positive.")
+    z = (mass / lambda_uv) ** 2
+    y = z * np.log1p(1.0 / z)
+    excess = y / (1.0 - y)
+    return float(excess) if excess.ndim == 0 else excess
+
+
+def njl_fermion_mass(excess, lambda_uv):
+    """Dynamical fermion mass at the fractional excess coupling ``excess`` = (G − G_c)/G_c.
+
+    Inverts ``njl_excess_coupling``. The mass is 0 at and below the critical coupling.
+
+    Lean: LeptonNumberPairing.gap_iff_coupling
+    Source: Nambu–Jona-Lasinio gap equation with a four-dimensional sharp cutoff.
+
+    Parameters
+    ----------
+    excess : float
+        (G − G_c)/G_c.
     lambda_uv : float
-        UV cutoff Λ_UV [GeV].
-    n_f : int
-        Number of Weyl components (15 or 16).
-    g_c : float
-        Dimensionless 4-fermion coupling G_c (order 1).
-    lam4 : float
-        Scalar-channel quartic λ_4.
+        Cutoff Λ > 0.
 
     Returns
     -------
     float
-        Predicted m_H [GeV].
+        m, in the units of ``lambda_uv``.
     """
-    if lambda_uv <= 0 or n_f <= 0 or g_c <= 0 or lam4 <= 0:
-        raise ValueError("All microscopic parameters must be positive.")
-    # Hierarchical-suppression form: v_cond ~ Λ_UV · exp(-π² / (2 n_f g_c))
-    # (NJL gap-equation leading-log closure in 4D, dimensional regularization).
-    v_cond = lambda_uv * np.exp(-np.pi ** 2 / (2.0 * n_f * g_c))
-    m_h = np.sqrt(2.0 * lam4) * v_cond
-    return m_h
+    from scipy.optimize import brentq
+
+    if lambda_uv <= 0:
+        raise ValueError("The cutoff must be positive.")
+    if excess <= 0:
+        return 0.0
+    # log(m/Λ) is bracketed: the excess rises from 0 to infinity with m.
+    log_excess = np.log(excess)
+    if excess > njl_excess_coupling(1.0e3, 1.0):
+        raise ValueError("The mass would be more than 1000 times the cutoff.")
+    root = brentq(lambda x: np.log(njl_excess_coupling(np.exp(x), 1.0)) - log_excess,
+                  -100.0, np.log(1.0e3), xtol=1e-14, rtol=1e-14)
+    return float(lambda_uv * np.exp(root))
 
 
-def scalar_rung_quantitative_match(m_h_pred, m_h_obs=125.25, tolerance=0.5):
+def higgs_mass_from_gap(excess, lambda_uv):
+    """Scalar mass m_H = 2m of the mean-field model at the excess coupling (G − G_c)/G_c.
+
+    m_H = 2m holds for a regulator that respects momentum shifts. With the sharp cutoff it has
+    corrections that vanish with m/Λ. Gauge couplings and the running of the Yukawa coupling,
+    which are not included, change the relation (``bhl_leading_order_m_h``).
+
+    Lean: LeptonNumberPairing.gap_iff_coupling
+    Source: Nambu & Jona-Lasinio, Phys. Rev. 122, 345 (1961).
+
+    Parameters
+    ----------
+    excess : float
+        (G − G_c)/G_c.
+    lambda_uv : float
+        Cutoff Λ > 0 [GeV].
+
+    Returns
+    -------
+    float
+        m_H [GeV], 0 at and below the critical coupling.
+    """
+    return 2.0 * njl_fermion_mass(excess, lambda_uv)
+
+
+def scalar_rung_quantitative_match(m_h_pred, m_h_obs=125.20, tolerance=0.5):
     """Decidable predicate for the correctness-push falsifiability anchor:
 
         quantitative_match iff |m_h_pred − m_h_obs| / m_h_obs < tolerance
@@ -7324,7 +7398,7 @@ def scalar_rung_quantitative_match(m_h_pred, m_h_obs=125.25, tolerance=0.5):
     m_h_pred : float
         Microscopic prediction for m_H [GeV].
     m_h_obs : float
-        Observed m_H [GeV], default 125.25.
+        Observed m_H [GeV], default 125.20 (PDG 2024).
     tolerance : float
         Fractional tolerance, default 0.5.
 

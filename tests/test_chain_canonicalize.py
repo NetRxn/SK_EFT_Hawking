@@ -18,7 +18,7 @@ from chain_canonicalize import (  # noqa: E402
 
 class FakeIndex:
     node_ids = {
-        "formula:higgs_mass_from_condensate",
+        "formula:higgs_mass_from_gap",
         "lean:SKEFTHawking.TetradGapEquation.gap_nontrivial_exists",
         "module:SKEFTHawking.TetradGapEquation",
         "param:EW.M_H_GEV",
@@ -47,7 +47,7 @@ class FakeIndex:
         return target.split(".")[0] == "EWBG_PARAMS"
 
     def closest_formula(self, target):
-        return "higgs_mass_from_condensate" if target == "higgs_mass_from_condensat" else None
+        return "higgs_mass_from_gap" if target == "higgs_mass_from_ga" else None
 
     def normalize_bibkey(self, target):
         m = re.match(r"^([A-Za-z]+)(\d{4})$", target)
@@ -58,13 +58,13 @@ IDX = FakeIndex()
 
 
 def test_formula_resolved():
-    r = canonicalize_link("formula", "higgs_mass_from_condensate", IDX)
-    assert r.status == RESOLVED and r.target_id == "formula:higgs_mass_from_condensate"
+    r = canonicalize_link("formula", "higgs_mass_from_gap", IDX)
+    assert r.status == RESOLVED and r.target_id == "formula:higgs_mass_from_gap"
 
 
 def test_formula_renamed_suggested():
-    r = canonicalize_link("formula", "higgs_mass_from_condensat", IDX)
-    assert r.status == SUGGESTED and r.suggestions == ["formula:higgs_mass_from_condensate"]
+    r = canonicalize_link("formula", "higgs_mass_from_ga", IDX)
+    assert r.status == SUGGESTED and r.suggestions == ["formula:higgs_mass_from_gap"]
 
 
 def test_theorem_qualified_resolved():

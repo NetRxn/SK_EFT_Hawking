@@ -10,6 +10,7 @@ and BHL-class quantitative-scope numerics.
 from src.scalar_rung.higgs_prediction import (
     higgs_mass_scan,
     quantitative_match_grid,
+    required_excess_coupling,
 )
 from src.scalar_rung.ew_mass_matrix import (
     anderson_higgs_w_z_masses,
@@ -26,6 +27,7 @@ from src.scalar_rung.bhl_embedding import (
 __all__ = [
     "higgs_mass_scan",
     "quantitative_match_grid",
+    "required_excess_coupling",
     "anderson_higgs_w_z_masses",
     "cos_theta_w_consistency",
     "bhl_minimal_prediction",
