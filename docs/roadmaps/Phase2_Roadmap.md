@@ -106,13 +106,13 @@ The CGL FDR then gives the correct pairing:
 - γ₃ = β₀ · i₂  (level 3 dissipation ↔ level 2 temporal noise)
 - γ_{1,2} = β₀ · i₃  (level 3 dissipation ↔ level 2 spatial noise)
 
-At second order, the parity-breaking monomials s₁ (∂_x³, odd n) and s₃ (∂_t²∂_x, odd n) ARE odd-derivative dissipative terms. The second-order FDR j_tx·β = s₁+s₃ pairs the cross-noise with these odd-parity terms — consistent with CGL.
+With time reversal the terms s₁ and s₃ vanish. For a condensate that moves through a gas at rest, s₃ is a damping term of level 3 and s₁ still vanishes. `QuadraticDynamicalKMS.lean` has the complete list (#763).
 
 #### Impact Assessment
 
-- **Lean formalization:** `FirstOrderKMS` and `FullSecondOrderKMS` structures need revision to separate conservative and dissipative retarded coefficients. The uniqueness theorems (proved by Aristotle) remain valid as algebraic results but their physical interpretation changes.
-- **Python numerics:** Unchanged — the physical predictions (δ_diss, δ^(2), WKB spectrum) depend on the total transport coefficients, not on the conservative/dissipative decomposition.
-- **Paper claims:** No overstatements found. The second-order FDR is already labeled "CONJECTURE" and Direction D is described as "remains open." Minor wording fix needed in paper line 79 ("dissipative" → "real-sector").
+- **Lean formalization:** `FirstOrderKMS` and `FullSecondOrderKMS` are not consequences of the KMS symmetry, and an action that satisfies both the symmetry and `FirstOrderKMS` is zero. The uniqueness theorems hold as algebra and do not describe damping. Replacement: #763.
+- **Python numerics:** The formula Γ_H = (γ₁+γ₂)(κ/c)² keeps its form with the two damping terms ψ_a∂_t∂_x²ψ_r and ψ_a∂_t³ψ_r. The corrections of second and higher order do not.
+- **Paper claims:** The printed first-order action does not damp sound. Paper 1 is corrected. Paper 2, D1 and I1 follow with #763.
 - **Existing proofs (40/40):** All remain valid. They prove algebraic consistency of the stated axioms; the reinterpretation doesn't invalidate them.
 
 #### Implementation Plan
@@ -265,7 +265,7 @@ Phase 2 imports `SKDoubling.lean` to access `FirstOrderCoeffs`, `SKFields`, and 
 
 ### Experimental Prospects
 
-The spectral distortion δ^(2)(ω) ∝ ω³ is suppressed by (ω/Λ)³ relative to the Hawking temperature. For current experiments with ω_H/Λ ~ 0.02-0.04, this gives δ^(2) ~ 10⁻⁶ to 10⁻⁵ — well below current sensitivity. However, in spin-sonic systems with reduced sound speed, the ratio ω_H/Λ could be enhanced, potentially making the spectral distortion observable.
+The spectral distortion δ^(2)(ω) ∝ ω³ is suppressed by (ω/Λ)³ relative to the Hawking temperature. For current experiments with ω_H/Λ ~ 0.02-0.04, this gives δ^(2) ~ 10⁻⁶ to 10⁻⁵ — well below current sensitivity. A reduced speed of sound raises ω_H/Λ, and the expansion fails when this ratio reaches one.
 
 ---
 

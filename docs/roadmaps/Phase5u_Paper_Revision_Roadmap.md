@@ -177,8 +177,8 @@ reimplementing a computation that diverges from the canonical chain).
 **Deliverables — all DONE 2026-04-13:**
 - [x] Refactored `fig_correction_hierarchy` to call `beliaev_transport_coefficients` +
   `compute_dissipative_correction` canonically.
-- [x] Removed the hardcoded `enhancement = 100.0` for Trento. Spin-sonic enhancement
-  stays in `fig_spin_sonic_enhancement` (fig4), where it belongs; fig2 shows the
+- [x] Removed the hardcoded `enhancement = 100.0` for Trento. A slow spin sound raises
+  D by the same factor, so no figure shows the factor alone; fig2 shows the
   platform baseline.
 - [x] Y-axis range now auto-sized from actual data span (covers 10⁻¹⁰ to 10⁰
   including Heidelberg's δ_diss = 1.6×10⁻³ and the sensitivity bands at 10⁻¹/10⁻²/10⁻³).

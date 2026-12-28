@@ -137,7 +137,7 @@ Phase 3's spectral predictions are immediately relevant to three experimental pr
 
 - **Heidelberg K-39**: Best platform for kappa-scaling test (Feshbach-tunable scattering length). Our predictions provide the exact spectral shape to fit against, including the noise floor threshold.
 
-- **Trento Na-23 spin-sonic**: Qualitatively different two-component system with enhanced dissipative corrections (spin-sonic enhancement factor ~100x). Our third-order corrections are largest here.
+- **Trento Na-23 spin-sonic**: Two-component system with a second, slower sound. A slow sound raises the effect of damping and the ratio of healing length to horizon width by the same factor.
 
 - **Paris polariton (Falque et al.)**: Already observed negative-energy modes (PRL 2025). Spontaneous Hawking detection likely 2026-2027. Our noise floor prediction sets the detection threshold.
 

@@ -146,7 +146,8 @@ Overall high quality — the corrected KMS hypothesis discovery (FirstOrderKMS v
 was a genuine mathematical insight.
 
 **HawkingUniversality.lean (9 theorems):** 3 Aristotle-proved. Includes the spin-sonic
-enhancement and kappa-crossing theorems. No issues.
+enhancement and kappa-crossing theorems. The enhancement factor also multiplies D
+(`KappaScaling.lean`), so it holds only while D < 1.
 
 ### Phase 2: High Quality
 

@@ -165,7 +165,7 @@ For a BEC with Beliaev damping rate γ_B ~ (na³)^{1/2} ω²/c (where a is the s
 
 δ_diss ~ (na³)^{1/2} (T_H/T_max)² ~ 10⁻⁶ to 10⁻⁴
 
-in current experiments — comparable to or larger than the dispersive correction, but still below experimental sensitivity. However, in two-component spin-sonic systems (Berti et al. 2025), the spin-sound speed c_spin ≪ c_density dramatically enhances the ratio T_H/T_max, potentially making δ_diss experimentally accessible.
+in current experiments — comparable to or larger than the dispersive correction, but still below experimental sensitivity. In two-component spin-sonic systems (Berti et al. 2025) a small c_spin raises Γ_H/κ by (c_density/c_spin)² at fixed κ and γ. It raises D by the same factor, so the gain is limited by D < 1 (`KappaScaling.lean`).
 
 The sign of δ_diss is physically meaningful: if dissipation REDUCES T_eff, Hawking radiation is more robust than expected against UV modifications (good news for trans-Planckian problem); if it INCREASES T_eff, there is an anomalous heating effect from dissipative fluctuations.
 

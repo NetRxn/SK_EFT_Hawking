@@ -118,7 +118,7 @@
 
 **Enhancements:**
 - [x] **κ-scaling crossing prediction:** Formalized in HawkingUniversality.lean — `kappaCrossing_pos`, `kappa_crossing_is_crossing` (κ* = 6A·c_s²/(π·ξ²), proved positive and crossing)
-- [x] **Spin-sonic enhancement theorem:** Formalized in HawkingUniversality.lean — `spinSonicEnhancement_pos`, `spinSonic_enhancement_exact` (ratio proof: (c_d/c_s)² exact at leading order)
+- [x] **Spin-sonic enhancement theorem:** Formalized in HawkingUniversality.lean — `spinSonicEnhancement_pos`, `spinSonic_enhancement_exact` (ratio proof: (c_d/c_s)² exact at leading order). The same factor multiplies D (`KappaScaling.lean`), so the gain is limited by D < 1
 - [x] **Bogoliubov coefficient bound:** Formalized in WKBAnalysis.lean — `bogoliubov_correction_bounded`, `bogoliubov_correction_perturbative` (δ_diss ≤ 1 when Γ_H ≤ κ), `secondOrder_vanishes_on_shell_with_positivity`
 
 **Where they go:** Extended `HawkingUniversality.lean` (4 new theorems) and `WKBAnalysis.lean` (3 new theorems)

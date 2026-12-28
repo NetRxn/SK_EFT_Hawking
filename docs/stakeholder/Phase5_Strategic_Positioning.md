@@ -87,7 +87,7 @@ Phase 4 validated numerically, closed dead ends, and built the experimental brid
 
 2. **Paris polariton (Bramati-Jacquet):** Most active experimental effort. Horizons demonstrated (PRL 2025). Tier 1 predictions ready; Tier 2 requires data collaboration.
 
-3. **Trento spin-sonic (Carusotto-Ferrari):** Blueprint published, ERC funded, timeline ~2028-31. Our spin-sonic enhancement (×100 in δ_diss) is directly relevant.
+3. **Trento spin-sonic (Carusotto-Ferrari):** Blueprint published, ERC funded, timeline ~2028-31. A slow spin sound raises the effect of damping and D by the same factor, which limits the gain to D < 1.
 
 4. **QSimFP consortium:** Quantum simulation of fundamental physics. Our formally verified predictions package is exactly the type of theory input they need.
 
