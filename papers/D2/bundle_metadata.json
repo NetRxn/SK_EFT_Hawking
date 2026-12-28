@@ -254,6 +254,14 @@
       "claims": "Ext section: stem 4 has dimension one for every s at least 2, an input to the differential argument on paper"
     },
     {
+      "name": "SKEFTHawking.A1.SpinZ4.exact_zero",
+      "claims": "Ext section: the resolution is exact in homological degree zero, over the augmentation"
+    },
+    {
+      "name": "SKEFTHawking.A1.SpinZ4.stem_mod_four",
+      "claims": "Ext section: every generator of the resolution has stem congruent to 0 or 1 modulo 4"
+    },
+    {
       "name": "SKEFTHawking.A1.SpinZ4.stem_five_h0_tower",
       "claims": "Ext section: the stem-5 generators are joined by Sq1 coefficients in the differential"
     },

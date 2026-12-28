@@ -488,8 +488,11 @@ groups computed from this resolution satisfy
 \end{equation}
 and they vanish in stem $6$ for every $s$
 (\texttt{A1.SpinZ4.finrank\_stem\_five}, \texttt{subsingleton\_stem\_six}).
-The derived $\mathrm{Ext}$ in the library carries no internal grading, so the
-grading here is read from the resolution. The four
+In Lean, each dimension is that of the space of maps of internal degree $t$ from
+the $s$-th term of the resolution to $\mathbb{F}_2$. The coboundary vanishes on
+these maps because the resolution is minimal
+(\texttt{coboundary\_eq\_zero}), so they are the cohomology of the graded complex.
+The derived $\mathrm{Ext}$ in the library carries no internal grading. The four
 classes in stem $5$ are joined by coefficients $Sq^1$ in the differential of
 the resolution (\texttt{stem\_five\_h0\_tower}). This is how multiplication by
 $h_0$, which detects multiplication by $2$, appears in a minimal resolution.
@@ -501,7 +504,8 @@ No Adams differential changes stem $5$. Its inputs are machine-checked
 stem $5$, because stem $6$ is zero. Stem $4$ has one class for each $s \ge 2$,
 joined by $h_0$, so multiplication by $h_0$ is injective on it. Stem $3$ is
 zero, so stem $4$ stays unchanged as long as no differential leaves stem $5$.
-Suppose that none does before page $r$. For $x$ in stem $5$,
+Suppose that none does before page $r$. The differentials are linear over $h_0$, so
+for $x$ in stem $5$,
 $h_0^4\,d_r(x) = d_r(h_0^4x) = 0$, and hence $d_r(x) = 0$.
 
 The step from \eqref{eq:ext-stem-five} to the bordism group is not
@@ -510,10 +514,12 @@ formalized. It uses the following:
 \item the identification of the bordism group with the fifth homotopy group of
 $\mathrm{MSpin} \wedge \Sigma^{-2}\mathbb{RP}^{\infty}_{2}$, and the Thom
 isomorphism, which identifies the cohomology of the second factor with $M$;
-\item the Anderson--Brown--Peterson splitting (H4), the cohomology of
+\item the Anderson--Brown--Peterson splitting (H4), by which $\mathrm{MSpin}$ agrees
+with $\mathrm{ko}$ at the prime $2$ below degree $8$, the cohomology of
 $\mathrm{ko}$ (H1) and change of rings (H2);
-\item convergence of the Adams spectral sequence (H3), and the fact that $h_0$
-detects multiplication by $2$;
+\item convergence of the Adams spectral sequence to the $2$-completion (H3), the
+linearity of its differentials over $h_0$, and the fact that $h_0$ detects
+multiplication by $2$;
 \item the absence of odd torsion.
 \end{itemize} The Lean statements in this subsection use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
@@ -708,7 +714,7 @@ $n > 1$. We cite it for the arithmetic remark and nothing else. The
 physical statement (that an internally consistent $\nu_R$-free
 extension requires $\mathbb{Z}_{16}$-charged matter or a gravitational
 route) is Garc\'ia-Etxebarria and Montero's. It rests on the bordism
-group computed in Refs.~\cite{TachikawaYonekura2018,Campbell2017}, not on a
+group, which they take from Ref.~\cite{TachikawaYonekura2018}, not on a
 computation of ours.
 
 Likewise \texttt{Z16AnomalyComputation.dai\_freed\_spin\_z4}, which is
@@ -1281,7 +1287,7 @@ say, and no result of this paper rests on them.
 $\operatorname{Hom}_A(A^{\mathrm{rank}}, \mathbb{F}_2)$ has
 $\mathbb{F}_2$-dimension $\mathrm{rank}$. This counts homomorphisms from a
 free module. It does not prove the $A(1) \to A$ change-of-rings adjunction,
-hypothesis H2 below, which remains open.
+item H2 below, which remains open.
 \item \texttt{Z16AnomalyComputation.hidden\_sector\_required}. Statement:
 every nonzero element of $\mathbb{Z}/16$ has a nonzero additive inverse.
 \item \texttt{Z16AnomalyComputation.dai\_freed\_spin\_z4}. Statement:
@@ -1316,25 +1322,32 @@ Section~\ref{sec:signatures} cites the kernel-pure literal-matrix chain
 instead.
 \end{itemize}
 
-\subsection{Tracked hypotheses and open conjectures}
+\subsection{Results not formalized and open conjectures}
 
-Four algebraic-topology results enter as tracked hypotheses. All are
-established mathematics with standard published proofs, tracked only
-because Mathlib lacks the corresponding infrastructure. The interface
+Four algebraic-topology results, labelled H1--H4, are needed to pass from the
+$\mathrm{Ext}$ computation of Section~\ref{sec:ext} to homotopy groups. All are
+established mathematics with published proofs, and none is formalized. The
+library's declarations with these labels carry no content:
+\texttt{H1\_ko\_cohomology}, \texttt{H2\_change\_of\_rings} and
+\texttt{H3\_ass\_collapses} are defined as \texttt{True}, and
+\texttt{H4\_abp\_splitting} is provable as stated and does not mention
+$\mathrm{MSpin}$. No result of this paper is conditional on them. The interface
 principle \texttt{FreeCommutingInterface} is different. It is not
 established mathematics, the library neither proves nor refutes it, and
 no theorem here assumes it.
 \begin{itemize}
 \item \textbf{H1}: the ko-cohomology computation~\cite{Adams1974}.
-\item \textbf{H2}: the Hom-tensor change-of-rings adjunction
-$\mathrm{Hom}_A(A \otimes_{A(1)} M, N) \cong \mathrm{Hom}_{A(1)}(M,N)$.
-\textbf{Open}, as above.
+\item \textbf{H2}: change of rings,
+$\mathrm{Ext}_A(A \otimes_{A(1)} M, \mathbb{F}_2) \cong
+\mathrm{Ext}_{A(1)}(M,\mathbb{F}_2)$, which follows from the Hom-tensor
+adjunction and the freeness of $A$ as a right $A(1)$-module. \textbf{Open}, as
+above.
 \item \textbf{H3}: convergence of the Adams spectral sequence.
 \item \textbf{H4}: the Anderson--Brown--Peterson splitting of
 $\mathrm{MSpin}$ at the prime $2$~\cite{ABP1967}.
 \end{itemize}
 The $\mathrm{Ext}$ computation of Section~\ref{sec:ext} is not among these. It is
-proved, with standard axioms only. The isomorphism
+proved for the explicit resolution, with standard axioms only. The isomorphism
 $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$ is cited.
 
 The two Golterman--Shamir conditions C4 and C5 are physics conjectures
@@ -1386,8 +1399,8 @@ reason.
 
 Three items would materially change the ledger of
 \S\ref{sec:vacuity-ledger}. Formalising the $A(1) \to A$ adjunction as
-an isomorphism, rather than a dimension identity, would discharge H2 and
-is the smallest of the three. Mathlib cobordism infrastructure would
+an isomorphism, rather than a dimension identity, together with the freeness of
+$A$ over $A(1)$, would discharge H2 and is the smallest of the three. Mathlib cobordism infrastructure would
 turn \texttt{dai\_freed\_spin\_z4} from a placeholder into a theorem and
 would make item 2 of \S\ref{sec:sixteens} internal rather than imported.
 The Smith homomorphism together with
