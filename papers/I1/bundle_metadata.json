@@ -12,19 +12,24 @@
       "declared": "2026-08-07"
     },
     {
+      "name": "SKEFTHawking.ElectroweakTransitionStrength.degenerate_iff",
+      "claims": "§5 WORKED CASE 3: correct proofs of the wrong statement. The definition of baryogenesis viability compared a pure number with an energy. This derivation from the potential gives the strength 2E/(3λ) of the transition and is the check that exposed the fault",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint",
+      "claims": "§5: the corrected exclusion. The lattice endpoint enters as a hypothesis about the full theory, and the anomaly is not used",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.HypothesisAudit.klrs_fails_at_benchmark",
+      "claims": "§5: the earlier hypothesis is false at the Standard Model parameters",
+      "declared": "2026-12-27"
+    },
+    {
       "name": "SKEFTHawking.EWBaryogenesisChiralityWall.sm_no_nu_R_ewbg_doubly_forbidden",
-      "claims": "§5 WORKED CASE 3 — a conjunction over two fermion contents whose unfolded form spans two Z16 decision problems, two copies of the phase-transition condition and four bundled positivity fields. Decomposed into structural sub-lemmas, which exposed a sphaleron-rate assumption no registry recorded; it was then discharged as two theorems rather than registered as an axiom. ⚠️ Correction 2026-08-11: an earlier wording claimed the monolith 'failed both interactive tactics and Aristotle (OUT_OF_BUDGET after six hours)' and that nine sub-lemmas closed in one batch. NO Aristotle run exists for this module and none can — the registry's last entry predates the module by three weeks. The closure chain runs through FIVE named lemmas, not nine. See ARCHITECTURE_TODOs D49.",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.EWBaryogenesisChiralityWall.ewbg_forbidden_iff_wall_intact_or_not_viable",
-      "claims": "§5 — the sub-lemma that surfaced a HIDDEN dependency: a fourth-pillar sphaleron-rate hypothesis assumed but unrecorded in AXIOM_METADATA. A monolithic proof would have hidden it indefinitely",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.EWBaryogenesisChiralityWall.sphaleronSuppression_le_one",
-      "claims": "§5 — and the resolution: the implicit dependency promoted to an explicit THEOREM rather than a new axiom (the suppression factor lies in [0,1] under v/T >= 0)",
-      "declared": "2026-08-07"
+      "claims": "§5: the original theorem, true and no support for the claim about the Standard Model",
+      "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.WaveEquation1D.add_isClassicalWaveSolution",

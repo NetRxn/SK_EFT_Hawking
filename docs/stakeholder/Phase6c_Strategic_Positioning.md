@@ -49,7 +49,7 @@ Phase 6c shifts the strategy: each wave constructs a *bridge* to a famous open p
 
 ### 4. RT vs Kaul-Majumdar Structural Note (Wave 5)
 
-**What:** Classical Ryu-Takayanagi ($A/(4 G_N)$, no log) and the project's microscopic Kaul-Majumdar ($-3/2 \log$) agree only on the knife-edge $A = 4 G_N$. Anywhere else, they differ by $(3/2)\log(A/(4 G_N))$. Sen's 4D Schwarzschild log coefficient ($+77/45$) is *different* from Kaul-Majumdar's ($-3/2$) — log universality is FALSE across regularizations.
+**What:** Classical Ryu-Takayanagi ($A/(4 G_N)$, no log) and the project's microscopic Kaul-Majumdar ($-3/2 \log$) agree only on the knife-edge $A = 4 G_N$. Anywhere else, they differ by $(3/2)\log(A/(4 G_N))$. Sen finds $+77/45\,\log a$ for 4D Schwarzschild, with $A \propto a^2$, where the Kaul-Majumdar count gives $-2\log a$ in the same ensemble. The logarithm depends on the microscopic theory.
 
 **Why it matters strategically:** Quantum-gravity model-builders frequently quote classical RT without log corrections. This note is a small, rigorous reminder that the leading-order formula is provably *not* the full story for the project's substrate. The point isn't to refute RT; it's to make explicit that the *log coefficient* is a microscopic-theory signature, distinguishing competing approaches.
 
@@ -91,7 +91,7 @@ Phase 6c shifts the strategy: each wave constructs a *bridge* to a famous open p
 ### Note: RT vs Kaul-Majumdar
 - 7 Lean theorems + 29 tests + 3-page note
 - Target: arXiv informal note (not a full paper)
-- Novel contribution: knife-edge biconditional + Sen non-universality witness
+- Novel contribution: knife-edge biconditional + comparison with Sen's logarithm
 - Companion notebooks: `Phase6c5_RTCasiniHuerta_Technical.ipynb` + `_Stakeholder.ipynb`
 
 ---

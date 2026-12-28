@@ -762,3 +762,59 @@ class TestRecurrenceThresholdAgainstFrozenPairs:
             f"{_RECURRENCE_MIN_OVERLAP}; update this pin and the guard's docstring, which "
             f"currently says it detects none")
 
+
+
+class TestPoissonMissFloors:
+    """Miss floors at a fixed false-alarm probability, against the exact optimal test."""
+
+    @staticmethod
+    def _optimal_miss(na, nb, alpha):
+        # Neyman-Pearson: randomize between neighbouring count thresholds.
+        from scipy.stats import poisson
+        k = np.arange(0, 200)
+        return float(np.interp(alpha, poisson.sf(k - 1, nb)[::-1], poisson.cdf(k - 1, na)[::-1]))
+
+    @pytest.mark.parametrize("na,nb", [(10.0, 5.0), (6.0, 5.0), (60.0, 50.0), (3.0, 0.5)])
+    def test_both_floors_lie_below_the_optimal_test(self, na, nb):
+        for alpha in (1e-3, 0.01, 0.1, 0.5, 0.9):
+            best = self._optimal_miss(na, nb, alpha)
+            assert F.poisson_miss_floor(na, nb, alpha) <= best * (1 + 1e-9)
+            assert F.poisson_miss_floor_relative_entropy(na, nb, alpha) <= best * (1 + 1e-9)
+
+    def test_unit_threshold_counter_attains_the_first_floor(self):
+        na, nb = 10.0, 5.0
+        alpha = 1.0 - np.exp(-nb)
+        assert F.poisson_miss_floor(na, nb, alpha) == pytest.approx(np.exp(-na), rel=1e-9)
+
+    def test_values_at_one_percent_false_alarm(self):
+        assert F.poisson_miss_floor(10.0, 5.0, 0.01) == pytest.approx(0.00667, abs=5e-5)
+        assert F.poisson_miss_floor_relative_entropy(10.0, 5.0, 0.01) == pytest.approx(0.20, abs=5e-3)
+
+
+class TestCalorimeterEnergyFloor:
+    """The closed form against direct quadrature of the optimal-filter integral."""
+
+    def test_closed_form_matches_quadrature(self):
+        from scipy.integrate import quad
+        kB, T, C, G, gamma, alpha, loop, xi = 1.38e-23, 0.114, 1.83e-16, 1.58e-12, 0.507, 237.0, 54.2, 3.86
+        a = F.phonon_psd_gamma(kB, T, G, gamma)
+        b = xi * 4 * kB * T * (loop * G * T / alpha) / loop ** 2
+        tau = C / G
+        # f = u / tau; the integrand is scaled by a to keep it of order one
+        val, _ = quad(lambda u: 4 * a / (a + b * (1 + (2 * math.pi * u) ** 2)), 0, math.inf)
+        assert F.calorimeter_energy_variance_floor(kB, T, C, gamma, alpha, loop, xi) == pytest.approx(
+            a * tau / val, rel=1e-6)
+
+    def test_floor_increases_with_the_johnson_factor(self):
+        v = [F.calorimeter_energy_variance_floor(1.0, 1.0, 1.0, 0.5, 100.0, 20.0, x) for x in (1.0, 2.0, 4.0)]
+        assert v[0] < v[1] < v[2]
+
+    def test_published_sensors(self):
+        from src.core.constants import OPTICAL_TES_BATH_TEMPERATURE as Tb, OPTICAL_TES_DEVICES
+        for d in OPTICAL_TES_DEVICES.values():
+            g = F.link_factor_long_mean_free_path(d['T'] / Tb, d['n'])
+            w = [2 * math.sqrt(2 * math.log(2) * F.calorimeter_energy_variance_floor(
+                1.380649e-23, d['T'], d['C'], g, d['alpha'], d['loop_gain'], xi)) / 1.602176634e-22
+                for xi in (1.0, 1 + 2 * d['beta'])]
+            assert w[0] < w[1] < d['fwhm_measured']
+            assert w[1] == pytest.approx(d['fwhm_device_model'], abs=0.5)
