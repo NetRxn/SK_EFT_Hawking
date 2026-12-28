@@ -103,10 +103,10 @@
 - `papers/paper33_ewbg_chirality_wall/paper_draft.tex`: PRL paper, 4 pages, 479 KB, compiles clean.
 - `fig_ewbg_allowed_region` + companion `Phase6c2_EWBaryogenesisChiralityWall_Technical.ipynb` / `_Stakeholder.ipynb`.
 - Sphaleron suppression structural form `e^{-v/T}` (Klinkhamer-Manton); chirality-wall predicate `WallIntact` / `WallCracked` over `ZMod 16`; substantive cross-bridges: `sm_no_nu_R_wall_intact` (consumes `Z16AnomalyComputation.three_gen_anomalous`) + `sm_single_gen_with_nu_R_wall_cracks` (consumes `sm_anomaly_with_nu_R`).
-- Compound `EWBGViable` predicate: cracked wall AND baryogenesis-viable. Load-bearing biconditional `ewbg_forbidden_iff_wall_intact_or_not_viable` (failure-mode attribution; constructive case-split on `anomaly = 0`).
+- Compound `EWBGViable` predicate: cracked wall AND baryogenesis-viable. Load-bearing biconditional `ewbg_forbidden_iff_wall_intact_or_not_viable` (it restates the negation of a conjunction).
 - Tracked Prop `H_KLRS_SM_Crossover` + quantitative anchor `sm_klrs_overshoot_ratio_gt_threshold` (1.5 < 125.20/72.4 ≈ 1.73 via norm_num).
-- **Correctness-push punchline `sm_no_nu_R_ewbg_doubly_forbidden`**: under H_KLRS, both SM-no-ν_R (wall intact, anomaly = 13) AND SM+3ν_R (wall cracks, anomaly = 0; transition crossover) fail `EWBGViable` independently — *not* P2 redundancy because conjuncts apply to different fermion contents.
-- EWBG_PARAMS constants (sphaleron threshold, KLRS endpoint, SM Z₁₆ representatives) + canonical `formulas.py` entries (`sphaleron_suppression`, `chirality_wall_blocks_ewbg`, `ewbg_viable`).
+- **Result:** the standard scenario fails because the transition is absent on the lattice (`sm_ewbg_forbidden_of_lattice_endpoint`, hypothesis `H_LatticeEndpoint`) and too weak at leading order (`ElectroweakTransitionStrength.strength_sm_lt`). The ℤ₁₆ anomaly is a separate condition, for models that gauge ℤ₄. `sm_no_nu_R_ewbg_doubly_forbidden` covers two fermion contents and does not say that one fails for two reasons. Its hypothesis `H_KLRS_SM_Crossover` says E = 0 and is false at the Standard Model benchmark.
+- EWBG_PARAMS constants (sphaleron threshold, KLRS endpoint, SM Z₁₆ representatives) + canonical `formulas.py` entries (`sphaleron_suppression`, `ewbg_viable`).
 - Cross-bridges in proof bodies: `Z16AnomalyComputation.three_gen_anomalous`, `Z16AnomalyComputation.sm_anomaly_with_nu_R`, `EWPhaseTransition.crossover_excludes_baryogenesis`.
 - Discipline metric: 2 retroactive theorems (post-wave ruthless audit 2026-04-29 caught two `decide`-only wrappers: `sm_no_nu_R_anomaly_canonical` strengthened to substantive cross-bridge `sm_no_nu_R_anomaly_eq_neg_three` invoking `three_gen_is_neg3`; `sm_with_3nu_R_wall_cracks` strengthened to invoke `sm_anomaly_with_nu_R` + `mul_zero` rather than collapse to `decide`). Trend: 6c.3=12, 6b.1=5, 6d.1=6, 6d.2=4, 6d.3=1, 6c.1=2, 6c.4=3, 6c.5=3, **6c.2=2**.
 
@@ -150,7 +150,7 @@
 **Estimated LOE:** 3–5 person-months
 **Risk:** Medium. Correct modeling of the chirality-wall obstruction at SM-embedding level requires careful bookkeeping.
 
-**Correctness-push highlight.** If EWBG *forbidden* by chirality-wall obstruction in SM-as-is → baryogenesis must go to leptogenesis / BSM. Directly feeds downstream model-building.
+**What follows.** The standard scenario is excluded by the transition. Leptogenesis and models with a stronger transition remain. `SphaleronEquilibrium.lean` proves the conversion of B−L into baryons.
 
 ---
 

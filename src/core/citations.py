@@ -2286,7 +2286,8 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/BardeenHillLindner.json',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex'],
         'provides': [],
         'notes': 'Top-quark condensate / dynamical EWSB foundational paper. '
                  'Pre-arXiv; DOI-only verification path. doi_verified '
@@ -2328,7 +2329,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/Hill2025Redux.pdf',
         'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
-                    'lean/SKEFTHawking/BHLGaugeEmbedding.lean'],
+                    'lean/SKEFTHawking/BHLGaugeEmbedding.lean',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex'],
         'provides': [],
         'notes': 'Hill 2025 redux: bilocal H^i(x,y) ∼ ψ̄_R(x) ψ_L^i(y) with '
                  'internal wave-function ϕ(r). The dilution factor '
@@ -2357,7 +2359,9 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/CsikorFodorHeitger1999.pdf',
         'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex',
-                    'papers/I1/paper_draft.tex'],
+                    'papers/I1/paper_draft.tex',
+                    'papers/F/paper_draft.tex',
+                    'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         'notes': 'CFH 1999 lattice analysis: refined the KLRS96 SM EWPT '
                  'crossover threshold to m_H = 72.4 ± 1.7 GeV. The 72 GeV '
@@ -2378,7 +2382,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/KLRS1996.pdf',
         'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex',
-                    'papers/I1/paper_draft.tex'],
+                    'papers/I1/paper_draft.tex',
+                    'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         # ⚠️ NOTE REWRITTEN TO THE SOURCE 2026-08-14 (I1 Stage-13 finding 1.3). The
         # previous note read "crossover for m_H >~ 72 GeV … canonical crossover
@@ -2405,8 +2410,9 @@ CITATION_REGISTRY = {
         'arxiv': '1508.07161',
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/DOnofrioRummukainen2016.pdf',
-        'used_in': ['papers/D3/paper_draft.tex'],
+        'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/DOnofrioRummukainen2016.pdf',
+        'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex',
+                    'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         'notes': 'D\'Onofrio-Rummukainen 2016 (arXiv:1508.07161, title '
                  'title-matched against arXiv API 2026-06-10) — the lattice '
@@ -2491,7 +2497,9 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/PDG2024.abstract.txt',
         'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
-                    'src/core/provenance.py'],
+                    'src/core/provenance.py',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex',
+                    'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         'notes': 'PDG 2024 Review of Particle Physics. Source for '
                  'EW.M_W_GEV / M_Z_GEV / M_H_GEV / V_EW_GEV / SIN2_THETA_W / '
@@ -6038,6 +6046,54 @@ CITATION_REGISTRY = {
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper16_graphene_sk_eft/paper_draft.tex`. Title not present in source bibitem.',
     },
 
+    'BuchmullerPecceiYanagida2005': {
+        'authors': 'Buchmuller, W., Peccei, R. D., and Yanagida, T.',
+        'title': 'Leptogenesis as the origin of matter',
+        'journal': 'Annu. Rev. Nucl. Part. Sci.',
+        'volume': 55,
+        'page': '311',
+        'year': 2005,
+        'doi': '10.1146/annurev.nucl.55.090704.151558',
+        'arxiv': 'hep-ph/0502169',
+        'doi_verified': True,
+        'inprep': False,
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Chemical-potential conditions in equilibrium (Sec. 2.5) and leptogenesis. Bibliographic data from INSPIRE record 676999.',
+    },
+
+    'BurnierLaineShaposhnikov2006': {
+        'authors': 'Burnier, Y., Laine, M., and Shaposhnikov, M.',
+        'title': 'Baryon and lepton number violation rates across the electroweak crossover',
+        'journal': 'JCAP',
+        'volume': '02',
+        'page': '007',
+        'year': 2006,
+        'doi': '10.1088/1475-7516/2006/02/007',
+        'arxiv': 'hep-ph/0511246',
+        'doi_verified': True,
+        'inprep': False,
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Baryon fraction of B-L for a nonzero Higgs field. Bibliographic data from INSPIRE record 698489.',
+    },
+
+    'FukugitaYanagida1986': {
+        'authors': 'Fukugita, M. and Yanagida, T.',
+        'title': 'Baryogenesis Without Grand Unification',
+        'journal': 'Phys. Lett. B',
+        'volume': 174,
+        'page': '45',
+        'year': 1986,
+        'doi': '10.1016/0370-2693(86)91126-3',
+        'arxiv': None,
+        'doi_verified': True,
+        'inprep': False,
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Leptogenesis: lepton number from Majorana masses converted by electroweak processes (abstract, INSPIRE record 226949).',
+    },
+
     'CohenKaplanNelson1993': {
         'authors': 'Cohen, A. G., Kaplan, D. B., and Nelson, A. E.',
         'title': 'Progress in Electroweak Baryogenesis',
@@ -6050,7 +6106,9 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/CohenKaplanNelson1993.pdf',
-        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex',
+                    'papers/I1/paper_draft.tex'],
         'provides': [],
         'notes': 'Phase 6i Wave 6: original auto-generated stub had a malformed hyperlink-format DOI (\"10.1146/annurev.ns.43.120193.000331}{...\") which broke Crossref verification. Cleaned to canonical DOI; arXiv hep-ph/9302210 added; doi_verified flipped to True. Primary-sources cache fetched via arxiv-pdf back-fill in Wave 6 (387 KB PDF at Phase-6c/primary-sources/CohenKaplanNelson1993.pdf).',
     },
@@ -7306,7 +7364,8 @@ CITATION_REGISTRY = {
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/ProfumoRamsey2007.pdf',
-        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex'],
         'provides': [],
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper33_ewbg_chirality_wall/paper_draft.tex`.',
     },
