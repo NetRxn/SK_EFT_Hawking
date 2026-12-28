@@ -1528,7 +1528,7 @@ PARAMETER_PROVENANCE = {
                               'hierarchy.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Reference scale. MAJORANA entries cite it.',
+        'notes': 'Reference scale. GRAV.LAMBDA_UV_GUT_GEV refers to it.',
     },
     'EW.N_F_FIDUCIAL': {
         'value': 15,
