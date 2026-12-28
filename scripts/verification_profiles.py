@@ -229,6 +229,11 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                 continue
             if path in _GRAPH_DATA - {"lean/lean_deps.json"}:
                 continue
+            if fnmatchcase(path, "papers/*/bundle_counts.tex") and (ROOT / path).is_file():
+                # Three generated numbers. Their own check compares them with a fresh
+                # derivation; the manuscript that prints them has not changed.
+                checks.add("bundle_counts_fresh")
+                continue
             if path in _EXTRACTOR:
                 active.add("lean-deep")
                 tests.add("tests/test_extraction_scope_hash.py::TestExtractionScopeHash")
@@ -339,6 +344,9 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                                              "scripts/validation/_config.py", "scripts/validate_helpers.py"}:
             checks.update(("formula_grounding", "native_decide_regression", "placeholder_not_cited",
                            "existential_witness_disclosure"))
+        if active & {"lean-deep", "papers"}:
+            # Either side can move a paper's own theorem count without touching the file.
+            checks.add("bundle_counts_fresh")
         if "papers" in active:
             checks.add("placeholder_not_cited")
         if "src/core/constants.py" in paths:
@@ -392,8 +400,8 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     if checks:
         # Keep the normal paper compilation cache and notebook content cache for iteration.
         # The chain and axiom checks require a fresh verdict from their real inputs.
-        fresh = {"counts_fresh", "chain_backing_targets_resolve", "axiom_closure_allowlist",
-                 "nogo_substrate_integrity",
+        fresh = {"counts_fresh", "bundle_counts_fresh", "chain_backing_targets_resolve",
+                 "axiom_closure_allowlist", "nogo_substrate_integrity",
                  "vacuous_statement_audit", "existential_witness_disclosure", "lean_zero_sorry"}
         ordinary = checks - fresh
         for selected, flags in ((ordinary, []), (checks & fresh, ["--no-memo"])):
