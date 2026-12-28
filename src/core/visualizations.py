@@ -8503,7 +8503,7 @@ def fig_c_GW_vs_ligo_constraint():
         marker=dict(symbol="star", size=18,
                     color=COLORS["amber"],
                     line=dict(width=1, color="black")),
-        text=["GW170817-compatible<br>(χ_vest = 1 ± 3×10⁻¹⁵)"],
+        text=["GW170817-compatible<br>(χ_vest = 1 ± 6×10⁻¹⁵)"],
         textposition="bottom right",
         textfont=dict(size=10),
         showlegend=False,
