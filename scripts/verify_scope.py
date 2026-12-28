@@ -212,11 +212,20 @@ def main(argv: list[str] | None = None) -> int:
     select.add_argument("--profile", choices=PROFILES, action="append", help="run a workflow by name (repeatable)")
     select.add_argument("--merge-gate", action="store_true", help="verify affected workflows on a clean candidate")
     select.add_argument("--full-gate", action="store_true", help="opt in to the full integration backstop")
+    parser.add_argument("--workspace", type=Path,
+                        help="read-only live workspace context for an explicit merge or full gate")
     parser.add_argument("--plan", action="store_true", help="print the commands without running them")
     args = parser.parse_args(argv)
     try:
         notices = []
         candidate = None
+        if args.workspace is not None and not (args.merge_gate or args.full_gate):
+            raise ValueError("--workspace requires --merge-gate or --full-gate.")
+        workspace = args.workspace.resolve(strict=True) if args.workspace is not None else None
+        if workspace is not None and not workspace.is_dir():
+            raise ValueError("--workspace must name a directory.")
+        if workspace is not None:
+            print(f"Read-only live workspace context: {workspace}")
         if args.since is not None and (args.profile or args.full_gate):
             raise ValueError("--since cannot narrow an explicit profile or the full backstop.")
         if args.merge_gate:
@@ -246,8 +255,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.merge_gate or args.full_gate:
             # A toolchain change replaces the compiled files, so check them after any build.
             after = next((i for i, (_, argv) in enumerate(steps, 1) if "scripts/slotctl.py" in argv), 0)
-            steps.insert(after, ("Lean version of the candidate and live checkouts",
-                                 ["uv", "run", "python", "scripts/lean_version_check.py", "--candidate", "."]))
+            version_check = ["uv", "run", "python", "scripts/lean_version_check.py", "--candidate", "."]
+            if workspace is not None:
+                version_check += ["--workspace", str(workspace)]
+            steps.insert(after, ("Lean version of the candidate and live checkouts", version_check))
 
         commands = {}
         for label, args_list in steps:
@@ -280,8 +291,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"\nRunning {label}", flush=True)
             start = time.monotonic()
             env = os.environ.copy()
+            env.pop("SKEFT_LIVE_WORKSPACE", None)
             if "pytest" in command:
                 env.pop("PYTEST_ADDOPTS", None)
+                if workspace is not None:
+                    # Only the live MCP classification test consumes this read-only context.
+                    env["SKEFT_LIVE_WORKSPACE"] = str(workspace)
             full_pytest = command[-3:] == ("-m", "", "-q")
             if "pytest" in command and (full_pytest or any(arg.startswith("tests/e2e") for arg in command)):
                 env["SKEFT_REQUIRE_BROWSER"] = "1"

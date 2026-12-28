@@ -494,3 +494,60 @@ def test_version_check_follows_the_build_in_both_gates(repo, monkeypatch, capsys
         check = out.index("lean_version_check.py --candidate .")
         assert check < out.index("other.py")
         assert not build or out.index("slotctl.py build") < check
+
+
+@pytest.mark.parametrize("gate", ["--merge-gate", "--full-gate"])
+def test_explicit_workspace_context_only_reaches_version_and_pytest(repo, monkeypatch, gate):
+    from types import SimpleNamespace
+
+    commit_policy(repo)
+    workspace = repo.parent / f"{repo.name}-live workspace"
+    workspace.mkdir()
+    steps = [
+        ("pytest", ["uv", "run", "python", "-m", "pytest", "-q", "tests/test_lean_slots.py"]),
+        ("validation", ["uv", "run", "python", "scripts/validate.py", "--check", "probe"]),
+    ]
+    monkeypatch.setattr(verify_scope, "_plan", lambda *_, **__: (list(steps), []))
+    monkeypatch.setattr(verify_scope, "_full_plan", lambda: list(steps))
+    monkeypatch.setenv("SKEFT_LIVE_WORKSPACE", "/stale-context")
+    monkeypatch.setenv("LEAN_SLOT_CONFIG", "/existing-config")
+    monkeypatch.setenv("LEAN_SLOT_STATE_DIR", "/existing-state")
+    monkeypatch.setenv("PYTEST_ADDOPTS", "-k one_case")
+    original = subprocess.run
+    seen = []
+
+    def record(command, **kwargs):
+        if command[0] == "uv":
+            seen.append((tuple(command), kwargs["env"]))
+            return SimpleNamespace(returncode=0)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(verify_scope.subprocess, "run", record)
+    for explicit in (True, False):
+        seen.clear()
+        args = [gate, "--workspace", str(workspace)] if explicit else [gate]
+        assert verify_scope.main(args) == 0
+        version, pytest_command, validation = seen
+        assert ("--workspace" in version[0]) is explicit
+        if explicit:
+            assert version[0][-2:] == ("--workspace", str(workspace.resolve()))
+            assert pytest_command[1]["SKEFT_LIVE_WORKSPACE"] == str(workspace.resolve())
+        else:
+            assert "SKEFT_LIVE_WORKSPACE" not in pytest_command[1]
+        assert "SKEFT_LIVE_WORKSPACE" not in version[1]
+        assert "SKEFT_LIVE_WORKSPACE" not in validation[1]
+        assert "PYTEST_ADDOPTS" not in pytest_command[1]
+        assert ("scripts.merge_pytest" in pytest_command[0]) is (gate == "--merge-gate")
+        assert "--require-measured" in validation[0]
+        for _, env in seen:
+            assert env["LEAN_SLOT_CONFIG"] == "/existing-config"
+            assert env["LEAN_SLOT_STATE_DIR"] == "/existing-state"
+        # The parent context itself is not modified.
+        assert verify_scope.os.environ["SKEFT_LIVE_WORKSPACE"] == "/stale-context"
+
+
+def test_workspace_flag_requires_gate_and_existing_directory(repo, capsys):
+    assert verify_scope.main(["--profile", "python", "--workspace", str(repo), "--plan"]) == 2
+    assert "--workspace requires" in capsys.readouterr().err
+    assert verify_scope.main(["--full-gate", "--workspace", str(repo / "absent"), "--plan"]) == 2
+    assert verify_scope.main(["--full-gate", "--workspace", str(repo / "base.md"), "--plan"]) == 2
