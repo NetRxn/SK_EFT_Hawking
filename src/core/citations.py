@@ -2261,7 +2261,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/GiesScherer.pdf',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'Gies-Lippoldt RG-NJL companion. Bibkey is a project-local '
                  'shorthand (not the literal author surname). doi_verified '
@@ -2499,6 +2499,8 @@ CITATION_REGISTRY = {
     'PeskinSchroeder': {
         'authors': 'Peskin, M. E., Schroeder, D. V.',
         'title': 'An Introduction to Quantum Field Theory',
+        'citation_class': 'textbook',
+        'exempt_reason': 'Textbook without DOI. Verified by ISBN 978-0201503975 (OpenLibrary record).',
         'journal': 'textbook',
         'volume': None,
         'page': None,

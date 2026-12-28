@@ -112,7 +112,7 @@ This is the single flagship wave of Phase 5z: paper-bearing, program-bearing, an
 **Deliverables (SHIPPED):**
 - ✅ `lean/SKEFTHawking/ScalarRungInterpretation.lean` — **18 theorems, 0 sorry, 0 new axioms**; build clean via `lake build SKEFTHawking.ExtractDeps` (8431 jobs)
 - ✅ `tests/test_scalar_rung.py` — **24 tests** covering Mexican-hat / Anderson-Higgs / Yukawa overlap / microscopic m_H scan / quantitative-match predicate
-- ✅ Flagship paper `papers/paper20_scalar_rung/paper_draft.tex` — **4 pages**, compiles clean, "Scalar, Tetrad, and Majorana Condensates on a Single Fermionic Substrate"
+- ✅ Flagship paper `papers/paper20_scalar_rung/paper_draft.tex` — **4 pages**, compiles clean, "The Higgs Bilinear as the Scalar Channel of a Four-Fermion Interaction: Formal Statements and the Tuning of the Higgs Mass"
 - ✅ Figure `fig_higgs_mass_parameter_scan` in `visualizations.py` — excess coupling (G − G_c)/G_c that gives the observed Higgs mass, against the cutoff
 - ✅ Inventory delta: **+18 thms, +1 Lean module, +3 Python modules** (`scalar_rung/__init__.py`, `higgs_prediction.py`, `ew_mass_matrix.py`), **+1 test file, +1 paper, +1 figure**. Total project: **3976 thms (+18), 167 modules (+1), 0 sorry, 1 axiom unchanged**.
 - ✅ Stage 1 (constants/provenance): `EW_PARAMS` dict (17 entries) + 13 new `PARAMETER_PROVENANCE` entries (PDG 2024 / DERIVED / PROJECTED tiers); `parameter_provenance` check passes
