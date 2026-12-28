@@ -2777,6 +2777,24 @@ class TestApexTheoremClaimsGrounded:
         assert not r.passed
         assert any(d.name == "claim_numeral_absent" for d in r.details)
 
+    #: Its statement bounds a potential by `0.01`, which Lean prints as `1e-2`.
+    SMALL_DECIMAL = "SKEFTHawking.FRScreening.not_canScreen"
+
+    @pytest.mark.parametrize("claimed, found", [
+        ("0.01", True), ("0.02", False), ("0.0", False), ("0.001", False)])
+    def test_a_small_decimal_is_found_only_at_its_own_value(
+            self, tmp_path, monkeypatch, claimed, found):
+        self._setup(tmp_path, monkeypatch, [
+            {"name": self.SMALL_DECIMAL, "claims": f"no potential up to {claimed} suppresses it"}])
+        monkeypatch.setattr(bru, "APEX_CLAIM_NUMERAL_CEILING", 0)
+        assert bru.check_apex_theorem_claims_grounded().passed is found
+
+    def test_small_decimals_are_compared_by_value_not_as_text(self):
+        assert bru._states_small_decimal("0.010", "x < 1e-2")
+        assert not bru._states_small_decimal("0.01", "x < 1.2e-2")
+        assert not bru._states_small_decimal("12", "x < 1.2e-2")
+        assert not bru._states_small_decimal("10.0", "x < 1e14")
+
     def test_SECTION_AND_YEAR_refs_are_not_treated_as_claimed_quantities(
             self, tmp_path, monkeypatch):
         """A pointer into the corpus is not a quantity the theorem asserts. Requiring
