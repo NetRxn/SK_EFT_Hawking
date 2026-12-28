@@ -4643,6 +4643,9 @@ import SKEFTHawking.MolecularHamiltonian
 import SKEFTHawking.HohenbergKohnUniqueness
 import SKEFTHawking.HohenbergKohnVariational
 import SKEFTHawking.LevyLiebFunctional
+import SKEFTHawking.ElectronDensity
+import SKEFTHawking.ExternalPotentialEnergy
+import SKEFTHawking.LevyLiebElectrons
 import SKEFTHawking.LindbladGenerator
 import SKEFTHawking.GKSLStructure
 import SKEFTHawking.LindbladSemigroup
@@ -5641,6 +5644,9 @@ import SKEFTHawking.Electrothermal.BolometricFloors
 import SKEFTHawking.Electrothermal.GeneralLinkFloors
 import SKEFTHawking.Electrothermal.InductiveStability
 import SKEFTHawking.Electrothermal.EnergyResolution
+import SKEFTHawking.Electrothermal.LoadResolution
+import SKEFTHawking.Detection.NoiseCovariance
+import SKEFTHawking.Detection.TwoStepReadout
 -- Phase 6ED Wave 1 — honeycomb tight-binding: the structure factor in Bloch-phase coordinates
 -- (NOT chart-independent — it is the honeycomb structure factor exactly for an `IsHoneycombChart`
 -- primitive pair and its six relabelings; `structureFactor_zero_set_not_shear_invariant` refutes

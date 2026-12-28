@@ -15,7 +15,7 @@ identification (Wave 1) extended by BHL gauge embedding (Wave 1b).
 
 Per O.2 verdict (Scenario A, strength 3/5): Wave 3 proceeds with
 *direct SU(2)-indexed finite-T potential* — i.e., the daughter Higgs
-doublet `H^i = ψ̄_R ψ_L^i` produced by the BHL transplant carries SM
+doublet, the conjugate of `t̄_R ψ_L` (`BHLGaugeEmbedding`), carries SM
 gauge structure, so the finite-T effective potential
 `V_T(H, T) = (1/2) μ²(T) |H|² + (1/4) λ |H|⁴ - (1/3) E |H|³ T`
 is well-defined as a function of `H = (h₁, h₂)` with H^† H = |H|².
@@ -255,26 +255,14 @@ theorem transition_order_unfolds_to_cubic_sign (p : EWFiniteTParams) :
   · unfold IsFirstOrderEW; rfl
   · unfold IsCrossoverEW; rfl
 
-/-! ## 6. Bridge to Wave 1b (BHL embedding) -/
+/-! ## 6. Two values of the potential -/
 
-/-- Bridge theorem: a `EWFiniteTParams` produced by the Wave 1b BHL
-embedding (with quartic `lam` matching the BHL-corrected Higgs sector)
-generates a finite-T potential whose mass-squared has the standard
-form. This certifies that Wave 3 is a strict refinement of Wave 1b:
-the BHL-class scalar rung carries the finite-T thermal corrections
-without abandoning the substrate identification. -/
-theorem ew_finite_T_built_on_bhl
-    (p : EWFiniteTParams) (T : ℝ) :
-    finiteTPotential p 0 T = 0 := by
+/-- The potential is normalized to zero at zero field, for every temperature. -/
+theorem finiteTPotential_zero_field (p : EWFiniteTParams) (T : ℝ) : finiteTPotential p 0 T = 0 := by
   unfold finiteTPotential
   ring
 
-/-- BHL Higgs mass at zero temperature is preserved as the
-zero-temperature limit of the finite-T potential's broken-phase
-mass-squared coefficient. This is a key compatibility witness:
-at `T = 0`, the finite-T potential reduces to the Mexican hat,
-whose stiffness around the broken minimum gives the (squared)
-Higgs mass. -/
+/-- At zero temperature the potential is the usual quartic one. -/
 theorem zero_temperature_recovers_zero_T_potential
     (p : EWFiniteTParams) (φ : ℝ) :
     finiteTPotential p φ 0 = -(1/2) * p.mu_sq * φ^2 + (1/4) * p.lam * φ^4 := by

@@ -4,9 +4,10 @@ import SKEFTHawking.QuantumNetwork.NumericalBounds
 /-!
 # Readout-window relaxation envelope (Phase 6AQ, Wave 1)
 
-The assignment-error floor imposed by relaxation during a finite measurement window: for a
-readout window of duration `t ≥ 0` on a qubit with relaxation time `T₁ > 0`, the excited-state
-decay probability is `p_decay(t,T₁) = 1 − e^{−t/T₁}`. This completes the device-characterization
+The assignment-error floor imposed by relaxation before the outcome is fixed: a qubit with relaxation
+time `T₁ > 0` that waits for a time `t ≥ 0` has decayed with probability `p_decay(t,T₁) = 1 − e^{−t/T₁}`.
+The time `t` is the delay before detection, not the integration window: a decay during the recording
+leaves part of the signal, and this module does not treat it. This completes the device-characterization
 envelope family: the same universally-stated coherence parameters that bound *gate* performance
 (`CoherenceFidelity` — coherence-limited fidelity ceiling) here bound *readout* performance. The
 formal family link is `readoutDecayProb_eq_cohGamma`: the readout decay probability **is** the
@@ -20,10 +21,10 @@ amplitude-damping weight `γ(t,T₁)` of the coherence channel, evaluated at the
   `expNeg_enclosure` — both endpoints rational at rational `t/T₁`, no floating-point `exp`),
   and the averaged-assignment floor with the uniform-prior model prefactor `½`.
 * *Literature-cited layer* — the identification of `p_decay` with the device's excited-branch
-  misassignment probability `ε₁`. This holds under the standard dispersive-readout model
-  (QND-ideal readout, no re-excitation, a relaxation event during the window flips the recorded
-  outcome): Gambetta et al., PRA **76**, 012325 (2007); Walter et al., PRApplied **7**, 054020
-  (2017). That identification is a modelling step and is **never** part of a theorem statement
+  misassignment probability `ε₁`. It holds if an excited state that decays before detection is read as
+  the ground state and no other error reduces `ε₁` below `p_decay`. Measured transition errors for a whole
+  integration window (Walter et al., PRApplied **7**, 054020 (2017)) are a different quantity. The
+  identification is a modelling step and is **never** part of a theorem statement
   below — the floor theorems take `p_decay ≤ ε₁` as an explicit hypothesis.
 
 Invariants (Phase 6AQ): kernel-pure `{propext, Classical.choice, Quot.sound}`; zero sorry;

@@ -181,8 +181,9 @@ that are not differentiable.
 
 /-- **First Bianchi identity for a torsion-free connection on the tangent bundle.** Suppose
 `cov W y (V y) − cov V y (W y) = mlieBracket I V W y` whenever `V` and `W` are differentiable at `y`,
-the fields `X`, `Y`, `Z` are differentiable, their brackets are differentiable at `x`, and `cov` is
-additive at `x` on the three pairs of fields that occur. Then `R(X,Y)Z + R(Y,Z)X + R(Z,X)Y = 0` at
+the fields `X`, `Y`, `Z` are differentiable and of class `C^(minSmoothness 𝕜 2)` at `x`, which is `C²`
+over `ℝ`, their brackets are differentiable at `x`, and `cov` is additive at `x` on the three pairs of
+fields that occur. Then `R(X,Y)Z + R(Y,Z)X + R(Z,X)Y = 0` at
 `x`. Torsion-freeness is asked of differentiable fields only, as in Mathlib's `torsion_eq_zero_iff`. -/
 theorem bundleRiemannAux_first_bianchi_torsionfree_apply
     (cov : (Π x : M, TangentSpace I x) →
