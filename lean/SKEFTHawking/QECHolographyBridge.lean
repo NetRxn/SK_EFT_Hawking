@@ -349,7 +349,7 @@ noncomputable def trivialAbelianHorizonBC : HorizonMTCBC where
   d_max_attained := ⟨⟨0, by decide⟩, rfl⟩
   d_max_upper := fun _ => le_refl _
   dominant_obj := ⟨0, by decide⟩
-  γ_immirzi := 0.27392803876474
+  γ_immirzi := 0.27406685823283
   γ_pos := by norm_num
 
 /-- **Trivial abelian HP code**: encodes on the only object (unit). -/
