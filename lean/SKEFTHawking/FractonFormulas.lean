@@ -107,25 +107,26 @@ theorem quadrupole_3d_six_components :
     binomial 4 2 = 6 := by
   rfl
 
-/-
-PROBLEM
-**Total multipole charges: Hockey Stick identity.**
-    Sum_{n=0}^{N} C(n + d - 1, n) = C(N + d, d).
-    This is the total number of independently conserved multipole charge
-    components from order 0 through order N.
-    Source: sk_eft.py, FractonSymmetry.total_multipole_charges (line 165-174)
-
-PROVIDED SOLUTION
-: By the Hockey Stick (Christmas Stocking) identity,
-sum_{n=0}^{N} C(n + d - 1, d - 1) = C(N + d, d).
-Proof by induction on N: base case N=0 gives C(d-1, d-1) = 1 = C(d, d).
-Inductive step uses Pascal's rule: C(N+1+d, d) = C(N+d, d) + C(N+d, d-1).
-
-Unfold conserved_charges_fracton — this is literally the definition. It should be rfl or simp [conserved_charges_fracton].
--/
+/-- **Total multipole charges: the hockey-stick identity.** The components of the multipole charges of
+orders `0` to `N` in `d` dimensions, `C(n + d - 1, n)` at order `n`, add up to
+`conserved_charges_fracton d N`, which is defined as `C(N + d, d)`.
+Source: sk_eft.py, FractonSymmetry.total_multipole_charges -/
 theorem hockey_stick_charge_count (N d : Nat) (hd : d ≥ 1) :
-    conserved_charges_fracton d N = binomial (N + d) d :=
-  rfl
+    conserved_charges_fracton d N = ∑ n ∈ Finset.range (N + 1), binomial (n + d - 1) n := by
+  have hb : ∀ m k, binomial m k = m.choose k := by
+    intro m
+    induction m with
+    | zero => intro k; cases k <;> rfl
+    | succ m ih =>
+      intro k
+      cases k with
+      | zero => rfl
+      | succ k => rw [Nat.choose_succ_succ, ← ih, ← ih]; rfl
+  obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
+  unfold conserved_charges_fracton
+  rw [hb, ← add_assoc, ← Nat.sum_range_add_choose]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  rw [hb, ← add_assoc, Nat.add_sub_cancel, Nat.choose_symm_add]
 
 /-
 PROBLEM
