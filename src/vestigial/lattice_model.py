@@ -13,6 +13,14 @@ The auxiliary action per site:
     S_aux = sum_x (1/2G) delta_ab e^a_mu(x) e^b_mu(x)
          = sum_x (1/2G) Tr(e^T e)
 
+Normalization, in the default Euclidean signature: at e = C * 1 the action is
+d * C^2 / (2G) per site. The potential V_eff(C) of formulas.adw_effective_potential
+has the tree term C^2 / (2G). The G of this module is therefore d = 4 times the G of
+V_eff. With euclidean=False, Tr(e^T eta e) = (d - 2) C^2 and the factor is d - 2 = 2.
+
+This action has no fermion loop, so the model sampled from it alone has no
+critical coupling. A critical coupling belongs to V_eff.
+
 Reference: Vladimirov-Diakonov, PRD 86, 104019 (2012)
 Reference: Volovik, JETP Lett. 119, 330 (2024)
 """
@@ -63,8 +71,11 @@ class LatticeParams:
 
     @property
     def G_c(self) -> float:
-        """Critical coupling from mean-field: G_c = 8 pi^2 / (N_f Lambda^2).
-        On the lattice with Lambda = pi/a = pi (a=1): G_c = 8 / N_f.
+        """Critical coupling of V_eff(C): G_c = 8 pi^2 / (N_f Lambda^2).
+        At the lattice cutoff Lambda = pi/a = pi (a=1): G_c = 8 / N_f.
+
+        This is in the normalization of V_eff. The G of this class is that of
+        S_aux, so compare it with d * G_c (see the module docstring).
         See also: formulas.adw_critical_coupling() for the continuum version."""
         # Lattice version: Lambda = pi, so G_c = 8*pi^2 / (N_f * pi^2) = 8/N_f
         return 8.0 / self.N_f

@@ -9,6 +9,8 @@ Validates:
 6. GL free energy consistency with full CW potential
 """
 
+from dataclasses import replace
+
 import pytest
 import numpy as np
 from src.adw.ginzburg_landau import (
@@ -224,6 +226,15 @@ class TestPhaseClassification:
         a_phase = [p for p in phases if p.phase_type == GLPhaseType.A_PHASE][0]
         assert b_phase.free_energy < a_phase.free_energy
 
+    def test_b_phase_energy_is_the_gap_equation_minimum(self):
+        """At e = C * 1 the energy is V_eff itself, not a multiple of it."""
+        from src.adw.gap_equation import GapEquationParams, solve_gap_equation
+        G = 2.0 * critical_coupling(1.0, 4)
+        phases = classify_gl_phases(compute_gl_coefficients(G, 1.0, 4))
+        b_phase = [p for p in phases if p.phase_type == GLPhaseType.B_PHASE][0]
+        minimum = solve_gap_equation(GapEquationParams(G=G, Lambda=1.0, N_f=4)).global_minimum
+        assert b_phase.free_energy == pytest.approx(minimum.V_eff, rel=1e-12)
+
     def test_a_phase_lower_energy_than_polar(self):
         """A-phase has lower free energy than polar for G > G_c."""
         G_c = critical_coupling(1.0, 4)
@@ -414,17 +425,26 @@ class TestGLFreeEnergy:
         e_zero = np.zeros((4, 4))
         assert gl_free_energy_general(coeffs, e_zero) == pytest.approx(0.0)
 
-    def test_b_phase_consistency(self):
-        """GL free energy for B-phase matches classify_gl_phases result."""
-        G_c = critical_coupling(1.0, 4)
-        coeffs = compute_gl_coefficients(2.0 * G_c, 1.0, 4)
+    @pytest.mark.parametrize("ratio", [0.5, 1.02, 2.0])
+    def test_isotropic_energy_matches_effective_potential(self, ratio):
+        """For e = C * 1 the GL energy is the small-C expansion of V_eff.
 
-        # GL free energy at C=1 for B-phase
-        e_B = np.eye(4) * 0.3  # Small C for GL validity
-        f_gl = gl_free_energy_general(coeffs, e_B)
+        The quartic coefficient is evaluated at C = 0.1 Lambda. There the two agree up
+        to the C^6 term of V_eff. At smaller C only the quadratic term is compared.
+        """
+        from src.adw.gap_equation import effective_potential
+        G = ratio * critical_coupling(1.0, 4)
+        coeffs = compute_gl_coefficients(G, 1.0, 4)
+        V_eff = effective_potential(0.1, G, 1.0, 4)
+        f_gl = gl_free_energy_general(coeffs, 0.1 * np.eye(4))
+        # Next term of the expansion: (N_f / 32 pi^2) * (2 / 3) * C^6 / Lambda^2 in size.
+        next_term = 4 / (32 * np.pi**2) * (2 / 3) * 0.1**6
+        assert f_gl == pytest.approx(V_eff, abs=1.1 * next_term)
 
-        # Should be computable without error
-        assert np.isfinite(f_gl)
+        small = 1e-4
+        quadratic = 0.5 * coeffs.alpha * small**2
+        assert gl_free_energy_general(coeffs, small * np.eye(4)) == pytest.approx(
+            quadratic, rel=1e-4)
 
     def test_alpha_positive_gives_positive_energy(self):
         """When alpha > 0, F_GL > 0 for small tetrad."""
@@ -583,11 +603,9 @@ class TestFluctuationCorrection:
         assert result.correction_magnitude >= 0
 
     def test_a_phase_not_stabilized(self):
-        """A-phase is NOT stabilized by fluctuation corrections.
+        """The assumed corrections keep the B-phase below the A-phase.
 
-        This is the key physics result: unlike He-3 where spin
-        fluctuations stabilize the A-phase, ADW's real tetrad
-        gauge structure prevents A-phase stabilization.
+        This follows from their positive signs. It is not a physics result.
         """
         result = self._get_correction()
         assert result.a_phase_stabilized is False
@@ -600,12 +618,20 @@ class TestFluctuationCorrection:
                 f"A-phase incorrectly stabilized at G/G_c = {ratio}"
             )
 
+    def test_phase_order_is_the_sign_of_the_assumed_coefficients(self):
+        """The A-phase wins exactly when beta_2 + beta_3 + beta_4 is negative."""
+        G_c = critical_coupling(1.0, 4)
+        coeffs = compute_gl_coefficients(2.0 * G_c, 1.0, 4)
+        shift = sum(self._get_correction().beta_i_corrected[1:4])
+        for offset, a_wins in [(1e-3, False), (-1e-3, True)]:
+            changed = replace(coeffs, beta_4=coeffs.beta_4 - shift + offset)
+            result = compute_fluctuation_corrections(changed)
+            assert result.a_phase_stabilized is a_wins
+
     def test_real_field_degeneracy_preserved(self):
         """Fluctuation corrections preserve I_2 = I_3 and I_1 = I_5 degeneracies.
 
-        This is the structural reason the B-phase ground state is
-        protected: the real-field degeneracies cannot be broken by
-        one-loop corrections because they are enforced by SO(3,1).
+        These identities hold for real fields. They do not fix the phase order.
         """
         result = self._get_correction()
         # beta_1 = beta_5 preserved

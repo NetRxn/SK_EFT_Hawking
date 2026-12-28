@@ -1,7 +1,17 @@
 """Ginzburg-Landau Phase Classification for ADW Tetrad Condensation, and the
-G/G_c phase diagram. Key result: the isotropic B-phase is the ground state
-throughout — the anisotropic A-phase is never favoured — as in weak-coupling
-He-3.
+G/G_c phase diagram. The ordering of the phases rests on an assumed rule for
+anisotropic tetrads: each condensed direction adds a quarter of V_eff(C).
+
+The rule follows from neither ADW interaction. V_eff(C) treats C as a mass gap,
+a single number, and does not say what an anisotropic tetrad costs. With the rule
+the isotropic B-phase is lowest whenever V_eff has a negative minimum, so the
+ordering is an input of this module and not a result.
+
+A four-fermion interaction with a tetrad that multiplies the kinetic term does fix
+the cost of a shape, V(e) = tr(e^T e)/(8G) - (b/2) <log |p e|^2>, with the average
+over directions p. By Jensen's inequality the isotropic shape is then the lowest at
+every G. That model has no critical coupling (KineticTetradPotential.lean), so it
+does not support the G/G_c dependence computed here.
 
 Extends the ADW/He-3 structural analogy from qualitative to quantitative
 by computing the Ginzburg-Landau beta_i analogs for the tetrad effective
@@ -17,7 +27,7 @@ A-phase (ABM state) with gap nodes.
 For the ADW tetrad e^a_mu (4x4 real matrix), the analogous GL expansion
 near the critical coupling G_c is:
 
-    F_GL = alpha(G) * Tr(e e^T) + sum_i beta_i * I_i(e)
+    F_GL = (alpha(G) / 8) * Tr(e e^T) + sum_i beta_i * I_i(e)
 
 where I_i are invariant polynomials under SO(3,1) x GL(4), and the
 coefficients alpha, beta_i are computed by expanding V_eff(C) from the
@@ -30,7 +40,7 @@ Phase classification:
       Analogous to He-3 A (Anderson-Brinkman-Morel state)
     - "Polar" phase: one direction condensed, three gapped
 
-Lean: ADWMechanism.lean (gl_expansion_structure, phase_classification)
+No Lean theorem covers this module.
 """
 
 from dataclasses import dataclass, field
@@ -57,7 +67,9 @@ from src.adw.hubbard_stratonovich import TetradField
 class GLCoefficients:
     """Ginzburg-Landau coefficients for the tetrad free energy.
 
-    F_GL = alpha * Tr(e e^T) + sum_i beta_i * I_i(e)
+    F_GL = (alpha / 8) * Tr(e e^T) + sum_i beta_i * I_i(e)
+
+    For e = C * 1 this is the small-C expansion (alpha / 2) C^2 + beta_eff C^4 of V_eff(C).
 
     The alpha coefficient changes sign at G = G_c (onset of condensation).
     The beta_i are quartic coefficients controlling the ground state structure.
@@ -182,9 +194,8 @@ class FluctuationCorrection:
         delta_beta_i ~ (N_f / (4 pi^2)) * Lambda^{-2} * f_i(G/G_c)
     where f_i are dimensionless functions depending on the invariant structure.
 
-    For the real tetrad (SO(3,1) x GL(4)), the fluctuation corrections
-    preserve the I_2 = I_3 degeneracy, so they cannot break the B > A
-    energy ordering. This is fundamentally different from He-3.
+    The f_i used here are assumed positive functions, not derived ones, so an
+    unchanged phase order is a consequence of that choice.
 
     Attributes:
         beta_i_bare: Mean-field beta_i values [beta_1,...,beta_5]
@@ -290,8 +301,6 @@ def invariant_polynomials() -> list[InvariantPolynomial]:
     reduce to three (I_2 = I_3, I_1 = I_5 for real fields). We keep
     all five for structural comparison with the He-3 complex case.
 
-    Lean: gl_invariant_count
-
     Returns:
         List of 5 InvariantPolynomial objects with values for B and A phases.
     """
@@ -343,13 +352,12 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     """Compute Ginzburg-Landau coefficients from the Coleman-Weinberg potential.
 
     The effective potential V_eff(C) is expanded near C = 0:
-        V_eff = (1/2) alpha * C^2 + (1/4) beta_eff * C^4 + ...
+        V_eff = (1/2) alpha * C^2 + beta_eff * C^4 + ...
 
     The quadratic coefficient:
         alpha = 1/G - N_f Lambda^2 / (8 pi^2) = 1/G - 1/G_c
 
-    The quartic coefficient comes from the fourth derivative of V_eff at C=0.
-    For the Coleman-Weinberg potential with logarithmic running:
+    The quartic coefficient runs logarithmically with C. For the Coleman-Weinberg potential:
 
         V_eff(C) = C^2/(2G) - (N_f/32pi^2)[Lambda^2 C^2 + Lambda^4 ln(1 + C^2/Lambda^2)
                                            - C^4 ln(1 + Lambda^2/C^2)]
@@ -367,11 +375,9 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
         Tr(e e^T) = 4 C^2
         All quartic invariants are polynomials in C^2
 
-    The key structural result: the CW potential favors the isotropic
-    (B-phase) ansatz because it maximizes the fermion determinant
-    (all eigenvalues of the Dirac operator are equal).
-
-    Lean: gl_alpha_sign_change, gl_beta_from_cw
+    V_eff(C) is a function of one number. It fixes only the sum of the quartic terms
+    at e = C * delta, which must be beta_eff C^4. The distribution below over the five
+    invariants is a convention for general tetrads, not a derivation.
 
     Args:
         G: ADW coupling constant
@@ -393,28 +399,21 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     C_eval = 0.1 * Lambda
     beta_eff = N_f / (32.0 * np.pi**2) * (np.log((Lambda / C_eval)**2) + 0.5)
 
-    # Distribution among invariants:
-    # For the real tetrad, only 3 invariants are independent (I_1=I_5, I_2=I_3).
-    # The CW potential depends only on det(e) and Tr(e e^T), which constrains:
+    # Distribution among invariants. For the real tetrad only 3 are independent
+    # (I_1 = I_5, I_2 = I_3). At e = C * 1, I_1 = I_5 = 16 C^4 and I_2 = I_3 = I_4 = 4 C^4.
+    # Each invariant carries one fifth of beta_eff C^4 there, so that the five terms add up
+    # to it. The equal shares are a convention.
     #
-    # The isotropic CW potential distributes as:
-    #   beta_1: Tr(e e^T)^2 term — from expanding C^4 = (Tr(e e^T)/4)^2
-    #   beta_2: Tr((e e^T)^2) — from the determinant expansion
-    #   beta_3 = beta_2 (real-field identity)
-    #   beta_4: Tr((e^T e)^2) — from internal Lorentz contraction
-    #   beta_5 = beta_1 (real-field identity)
-    #
-    # The truncated form F = alpha n C^2 + beta_eff n^2 C^4 has its minimum at
-    # -alpha^2 / (4 beta_eff) for every number n of condensed directions, so it does not
-    # select a phase. The ground state is taken from the full potential, n V_eff(C), which is
-    # lowest at n = 4.
-
-    # Distribute beta_eff among the five invariants.
-    # The CW potential structure (via det(e) and Tr(e e^T)) gives:
-    beta_1 = beta_eff / 16.0   # Coefficient of I_1 = (Tr(e e^T))^2
-    beta_2 = beta_eff / 4.0    # Coefficient of I_2 = Tr((e e^T)^2)
+    # With this convention and n condensed directions the truncated form is
+    #   F = (alpha n / 8) C^2 + beta_eff n (n + 6) C^4 / 40,
+    # with minimum -5 alpha^2 n / (32 beta_eff (n + 6)). That is lowest at n = 4, but the
+    # convention decides it: with I_1 and I_5 alone all n would be degenerate. The phase
+    # energies come from the assumed rule (n / 4) V_eff(C) of `_full_cw_free_energy` instead.
+    share = beta_eff / 5.0
+    beta_1 = share / 16.0      # Coefficient of I_1 = (Tr(e e^T))^2
+    beta_2 = share / 4.0       # Coefficient of I_2 = Tr((e e^T)^2)
     beta_3 = beta_2            # I_3 = I_2 for real fields
-    beta_4 = beta_eff / 4.0    # Coefficient of I_4 = Tr((e^T e)^2)
+    beta_4 = share / 4.0       # Coefficient of I_4 = Tr((e^T e)^2)
     beta_5 = beta_1            # I_5 = I_1 for real fields
 
     return GLCoefficients(
@@ -444,10 +443,11 @@ def _full_cw_free_energy(G: float, Lambda: float, N_f: int,
     for the ansatz e = C * diag(1,...,1,0,...,0) with n_condensed
     nonzero entries.
 
-    The full V_eff for an ansatz with n condensed directions each at scale C:
-        V = n * V_eff(C)
+    Assumed rule for n condensed directions, each at scale C:
+        V = (n / 4) * V_eff(C)
 
-    The factor of n accounts for the trace over condensed directions.
+    The factor makes the isotropic case n = 4 equal to V_eff(C). For n < 4 the rule is
+    not derived (see the module docstring), and it alone sets the order of the phases.
 
     Args:
         G: ADW coupling
@@ -463,7 +463,7 @@ def _full_cw_free_energy(G: float, Lambda: float, N_f: int,
         return 0.0
 
     params = GapEquationParams(G=G, Lambda=Lambda, N_f=N_f)
-    return n * float(solve_gap_equation(params).global_minimum.V_eff)
+    return n / 4.0 * float(solve_gap_equation(params).global_minimum.V_eff)
 
 
 def classify_gl_phases(coefficients: GLCoefficients) -> list[PhaseClassification]:
@@ -473,11 +473,9 @@ def classify_gl_phases(coefficients: GLCoefficients) -> list[PhaseClassification
     GL approximation and the full CW potential, then determines which
     phase is the ground state.
 
-    The key result: the B-phase (isotropic) is always the ground state
-    for the single-component CW potential, analogous to weak-coupling
-    He-3 where the B-phase wins.
-
-    Lean: gl_b_phase_ground_state
+    Under the assumed rule of `_full_cw_free_energy` the B-phase (isotropic) is
+    the lowest whenever V_eff has a negative minimum. This is an input of the
+    model, not a comparison derived from an interaction.
 
     Args:
         coefficients: GL coefficients from compute_gl_coefficients
@@ -569,10 +567,8 @@ def compute_phase_diagram(Lambda: float, N_f: int,
     above G_c (condensed), computing the ground state at each point.
 
     The result: for G < G_c, the pre-geometric phase wins (alpha > 0).
-    For G > G_c, the B-phase (isotropic) is the ground state because
-    the CW potential is maximized by equal eigenvalues.
-
-    Lean: gl_phase_diagram_structure
+    For G > G_c, the B-phase (isotropic) is the lowest by the assumed rule of
+    `_full_cw_free_energy`.
 
     Args:
         Lambda: UV cutoff
@@ -648,8 +644,6 @@ def he3_comparison() -> list[He3Comparison]:
     - He-3 A-phase is stabilized by strong-coupling feedback (spin fluctuations);
       no analogous mechanism identified for ADW
 
-    Lean: he3_structural_comparison
-
     Returns:
         List of He3Comparison entries.
     """
@@ -680,9 +674,11 @@ def he3_comparison() -> list[He3Comparison]:
             he3_analog="GL beta_i from BCS pairing interaction",
             structural_match=True,
             note=(
-                "Both derived by expanding the effective potential to "
-                "fourth order in the order parameter near T_c (or G_c). "
-                "CW potential plays the role of the BCS free energy."
+                "Both use a quartic expansion of the effective potential near "
+                "T_c (or G_c), with the CW potential in the role of the BCS "
+                "free energy. The BCS beta_i are derived. The CW potential "
+                "fixes one quartic number, and its distribution over the five "
+                "invariants is a convention."
             ),
         ),
         He3Comparison(
@@ -690,9 +686,9 @@ def he3_comparison() -> list[He3Comparison]:
             he3_analog="B-phase: A_{ai} = Delta * R_{ai} (isotropic, ground state at P=0)",
             structural_match=True,
             note=(
-                "In both systems, the isotropic phase is the ground state "
-                "in the weak-coupling limit. The B-phase maximizes the "
-                "gap (fermion determinant in ADW, pairing gap in He-3)."
+                "In He-3 the isotropic phase is the weak-coupling ground state. "
+                "In this module the same order is an assumption about "
+                "anisotropic tetrads, not a result."
             ),
         ),
         He3Comparison(
@@ -769,11 +765,10 @@ def he3_comparison() -> list[He3Comparison]:
             note=(
                 "Structural mismatch: In He-3, spin fluctuations near a "
                 "ferromagnetic instability selectively enhance beta_2 and "
-                "beta_4, breaking the B > A energy ordering. In ADW, the "
-                "Gaussian tetrad fluctuation corrections preserve the "
-                "real-field degeneracies (I_2 = I_3, I_1 = I_5) and cannot "
-                "selectively enhance anisotropic invariants. The SO(3,1) "
-                "Lorentz gauge structure has no magnetic channel analog."
+                "beta_4, breaking the B > A energy ordering. For ADW no "
+                "magnetic channel has been identified. The corrections in this "
+                "module are assumed positive, so they keep the phase order "
+                "by construction."
             ),
         ),
         He3Comparison(
@@ -781,13 +776,12 @@ def he3_comparison() -> list[He3Comparison]:
             he3_analog="Ferromagnetic instability stabilizes A-phase at high P",
             structural_match=False,
             note=(
-                "Absent in ADW. In He-3, proximity to a ferromagnetic "
+                "None identified in ADW. In He-3, proximity to a ferromagnetic "
                 "instability provides the spin fluctuation feedback that "
-                "stabilizes the A-phase at elevated pressures. ADW has no "
-                "analog of this instability: the four-fermion interaction "
-                "does not couple to a magnetic channel, and the non-compact "
-                "SO(3,1) gauge group forbids a ferromagnetic-type divergence. "
-                "The A-phase remains unstabilized at all couplings."
+                "stabilizes the A-phase at elevated pressures. No analog of "
+                "this instability is known for the ADW four-fermion "
+                "interaction. That is not a proof that the A-phase cannot be "
+                "stabilized: the phase order in this module is assumed."
             ),
         ),
     ]
@@ -816,36 +810,26 @@ def compute_fluctuation_corrections(
 
         delta_beta_i = (N_f / (4 pi^2)) * Lambda^{-2} * f_i(G/G_c)
 
-    where f_i are dimensionless functions determined by the quartic vertex
-    structure of the Coleman-Weinberg potential.
+    where f_i are dimensionless functions. They are assumed here, not computed
+    from a loop integral: each is a positive constant times one common
+    susceptibility factor.
 
-    Critical structural result:
-    For the real tetrad field with gauge group SO(3,1) x GL(4), the
-    fluctuation corrections preserve the real-field degeneracies:
-        delta_beta_2 = delta_beta_3   (because I_2 = I_3 for real fields)
-        delta_beta_1 = delta_beta_5   (because I_1 = I_5 for real fields)
+    For real fields I_1 = I_5 and I_2 = I_3, and the f_i respect this:
+        delta_beta_1 = delta_beta_5,  delta_beta_2 = delta_beta_3.
+    These identities do not fix the order of the phases.
 
-    These degeneracies are enforced by the real orthogonality of SO(3,1),
-    not by fine-tuning. As a result, the corrected beta_i maintain the
-    same ground-state selection as the bare (mean-field) values: B-phase
-    remains the ground state.
+    Phase order in the quartic form: for n condensed directions
+        F = (alpha n / 8) C^2 + [(beta_1 + beta_5) n^2 + (beta_2 + beta_3 + beta_4) n] C^4,
+    so for alpha < 0 and positive quartic coefficients the isotropic phase (n = 4)
+    is below the A-phase (n = 3) exactly when beta_2 + beta_3 + beta_4 > 0. The
+    assumed distribution of the bare beta_i and the assumed f_i are all positive,
+    so `a_phase_stabilized` is False for every coupling. That is an input of this
+    function. A correction that made the sum negative would reverse the order, and
+    nothing here excludes one.
 
-    This is DIFFERENT from He-3 because:
-    (a) No analog of spin fluctuation feedback — the ADW four-fermion
-        interaction does not have a magnetic channel that could selectively
-        enhance specific beta_i and break the real-field degeneracy.
-    (b) The gauge symmetry structure is different — SO(3,1) Lorentz symmetry
-        (non-compact, real representations) vs SO(3)_S spin-orbit symmetry
-        (compact, complex representations). The non-compact structure forbids
-        the ferromagnetic instability analog.
-    (c) The CW potential vertex structure is determined solely by det(e)
-        and Tr(e e^T), which are symmetric under permutation of eigenvalues.
-        No vertex can selectively enhance anisotropic invariants.
-
-    Result: A-phase remains unstabilized. The structural mismatch between
-    ADW and He-3 is fundamental, not an artifact of mean-field approximation.
-
-    Lean: gl_fluctuation_no_a_stabilization
+    In He-3 the spin fluctuation feedback changes the beta_i selectively. No
+    analogous channel has been identified for ADW, which is not a proof that
+    there is none.
 
     Args:
         coefficients: GL coefficients from compute_gl_coefficients
@@ -897,20 +881,13 @@ def compute_fluctuation_corrections(
     else:
         xi = 0.0
 
-    # The key point: for the real tetrad, all f_i are proportional
-    # to the SAME vertex structure (det + trace), so the corrections
-    # are uniform up to the same factors as the bare values.
-    #
-    # f_1 = f_5 (from I_1 = I_5 for real fields)
-    # f_2 = f_3 (from I_2 = I_3 for real fields)
-    # f_4 proportional to f_2 (from the Tr((e^T e)^2) vertex structure)
-    #
-    # This proportionality is the reason the B-phase ground state is
-    # protected against fluctuation corrections in ADW.
-    f_1 = xi * 0.5   # Trace-squared channel
-    f_2 = xi * 1.0   # Double-trace channel
+    # Assumed values, all positive multiples of xi. Only f_1 = f_5 and f_2 = f_3
+    # are fixed, by I_1 = I_5 and I_2 = I_3 for real fields. The numbers are not
+    # derived, and their signs keep the order of the phases (see the docstring).
+    f_1 = xi * 0.5   # Trace-squared channel (assumed)
+    f_2 = xi * 1.0   # Double-trace channel (assumed)
     f_3 = f_2        # Real-field degeneracy: I_3 = I_2
-    f_4 = xi * 1.0   # Internal-contraction channel
+    f_4 = xi * 1.0   # Internal-contraction channel (assumed)
     f_5 = f_1        # Real-field degeneracy: I_5 = I_1
 
     delta_beta = [
@@ -934,14 +911,13 @@ def compute_fluctuation_corrections(
     #
     # For ADW, check if the corrected beta_i change the ground state
     # by comparing the corrected B-phase and A-phase free energies.
-    # F_B ~ alpha * 4 + (beta_1 * 16 + beta_2 * 4 + beta_3 * 4
+    # F_B = (alpha / 8) * 4 C^2 + (beta_1 * 16 + beta_2 * 4 + beta_3 * 4
     #                     + beta_4 * 4 + beta_5 * 16) * C^4
-    # F_A ~ alpha * 3 + (beta_1 * 9 + beta_2 * 3 + beta_3 * 3
+    # F_A = (alpha / 8) * 3 C^2 + (beta_1 * 9 + beta_2 * 3 + beta_3 * 3
     #                     + beta_4 * 3 + beta_5 * 9) * C^4
     #
-    # The ratio of quartic contributions determines ground state.
-    # Since delta_beta preserves the relative structure (due to
-    # real-field degeneracy), the B-phase remains favored.
+    # The minimum is -alpha^2 n^2 / (256 beta_eff), so the phase with the smaller
+    # beta_eff / n^2 is lower.
     beta_eff_B_corrected = (
         beta_corrected[0] * 16
         + beta_corrected[1] * 4
@@ -957,29 +933,22 @@ def compute_fluctuation_corrections(
         + beta_corrected[4] * 9
     )
 
-    # A-phase would be stabilized if its effective quartic coupling
-    # became smaller than B-phase's (lower quartic = deeper minimum
-    # for the same alpha). Since n_B > n_A, B-phase always has more
-    # negative F_min = -alpha^2 / (4 * beta_eff_phase).
-    # A-phase wins only if beta_eff_A / n_A^2 < beta_eff_B / n_B^2,
-    # i.e., if corrections selectively reduce beta_eff_A.
-    # For real tetrad: this cannot happen because the corrections
-    # are proportional to bare values.
+    # beta_eff_A / 9 - beta_eff_B / 16 = (beta_2 + beta_3 + beta_4) / 12, so the
+    # A-phase is lower only if that sum is negative.
     a_stabilized = bool(
         beta_eff_A_corrected / 9.0 < beta_eff_B_corrected / 16.0
     )
 
     mechanism = (
-        "Gaussian tetrad fluctuation corrections to GL beta_i. "
-        "For the real tetrad with SO(3,1) x GL(4) gauge symmetry, "
-        "the one-loop corrections preserve the real-field degeneracies "
-        "(delta_beta_2 = delta_beta_3, delta_beta_1 = delta_beta_5) "
-        "and cannot selectively enhance anisotropic invariants. "
-        "Unlike He-3, where spin fluctuations near a ferromagnetic "
-        "instability break the B > A ordering (BAM mechanism), "
-        "ADW has no analog magnetic channel. "
-        "The A-phase remains unstabilized: this is a fundamental "
-        "structural mismatch, not a mean-field artifact."
+        "Assumed fluctuation corrections to GL beta_i, one positive constant "
+        "per invariant times a common susceptibility factor. "
+        "They respect the real-field identities "
+        "(delta_beta_2 = delta_beta_3, delta_beta_1 = delta_beta_5). "
+        "The A-phase remains unstabilized because beta_2 + beta_3 + beta_4 "
+        "stays positive, which follows from the assumed signs and is not a "
+        "derived result. In He-3, spin fluctuations near a ferromagnetic "
+        "instability change the beta_i selectively; no analogous channel "
+        "has been identified for ADW."
     )
 
     return FluctuationCorrection(
@@ -1000,8 +969,11 @@ def gl_free_energy_general(coefficients: GLCoefficients,
                             tetrad: np.ndarray) -> float:
     """Evaluate the GL free energy for a general tetrad matrix.
 
-    F_GL = alpha * Tr(e e^T) + beta_1 * I_1 + beta_2 * I_2
+    F_GL = (alpha / 8) * Tr(e e^T) + beta_1 * I_1 + beta_2 * I_2
            + beta_3 * I_3 + beta_4 * I_4 + beta_5 * I_5
+
+    For e = C * 1, Tr(e e^T) = 4 C^2, so the quadratic term is the (alpha / 2) C^2 of
+    V_eff(C). For any other shape the value is a convention (see compute_gl_coefficients).
 
     Args:
         coefficients: GL coefficients
@@ -1010,7 +982,7 @@ def gl_free_energy_general(coefficients: GLCoefficients,
     Returns:
         GL free energy value.
     """
-    quadratic = coefficients.alpha * float(np.trace(tetrad @ tetrad.T))
+    quadratic = coefficients.alpha / 8.0 * float(np.trace(tetrad @ tetrad.T))
 
     quartic = (
         coefficients.beta_1 * _eval_invariant_I1(tetrad)
@@ -1028,8 +1000,6 @@ def independent_invariant_count_real() -> int:
 
     For real e^a_mu: I_1 = I_5 and I_2 = I_3, giving 3 independent.
     For complex e: all 5 are independent (He-3 case).
-
-    Lean: gl_real_invariant_count
 
     Returns:
         3 (for real tetrad)

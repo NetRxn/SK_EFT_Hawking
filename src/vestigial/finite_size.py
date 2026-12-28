@@ -247,6 +247,10 @@ def finite_size_scaling(
     susceptibilities. Then finds crossing points and susceptibility peaks
     to determine whether the vestigial phase is a genuine thermodynamic phase.
 
+    The ratio is G / G_c with the G_c of V_eff at Lambda = 1. The G of S_aux has
+    another normalization (see lattice_model), and the sampled action has no
+    fermion loop. The ratio is a label for G here, not a distance to a transition.
+
     Args:
         lattice_sizes: List of L values to simulate.
         coupling_range: (min, max) G/G_c range.

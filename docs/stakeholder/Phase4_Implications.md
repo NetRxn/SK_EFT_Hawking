@@ -105,7 +105,7 @@ This addresses the question "can fluid systems carry enough information to encod
 
 **Fracton-gravity bootstrap (item 3A):** 60% excess cubic vertices at nonlinear order. DOF gap = d-1, positive for all d >= 2 (formally verified for d=2..8). Gap grows with dimension. Route closed for full GR.
 
-**A-phase stabilization (item 1C):** Fluctuation corrections to GL beta_i preserve the I_2 = I_3 degeneracy, preventing A-phase stabilization. The structural mismatch with He-3 (no spin fluctuation feedback analog) is fundamental, not a mean-field artifact.
+**A-phase stabilization (item 1C):** Open. The order of the tetrad phases rests on an assumed energy rule for anisotropic tetrads, and the fluctuation corrections to GL beta_i are assumed positive, which keeps that order. No analog of the He-3 spin fluctuation feedback has been identified for ADW. That is not a proof that the A-phase cannot be stabilized.
 
 ---
 

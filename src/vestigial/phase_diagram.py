@@ -102,6 +102,9 @@ def scan_coupling(
 ) -> PhaseDiagramResult:
     """Scan coupling constant G/G_c to map the phase diagram.
 
+    For method="monte_carlo" the ratio is only a label for G: G_c is that of
+    V_eff, and the G of S_aux has another normalization (see lattice_model).
+
     Args:
         method: "mean_field" or "monte_carlo".
         Lambda: UV cutoff.

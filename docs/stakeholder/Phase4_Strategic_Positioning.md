@@ -30,7 +30,7 @@ Phase 3 closed the gauge wall at the standard hydro layer (gauge erasure theorem
 The ADW mechanism (Phase 3) works at mean-field but faces 4 structural obstacles at the fermion bootstrap level. Phase 4 addresses this by testing the WEAKER target: vestigial gravity (Level 1). Result: vestigial phase exists in mean-field + Euclidean MC. The gravity hierarchy is now:
 
 - **Level 1 (vestigial):** Numerically confirmed. EP violation predicted. Lorentzian extension requires contour deformation (sign problem severe: <sign> ~ exp(-22)). Production finite-size scaling at L=4,6,8 is Phase 5 priority.
-- **Level 2 (full tetrad):** Mean-field validated (Phase 3). B-phase is ground state; A-phase unstabilizable (fluctuation corrections preserve degeneracies). Four structural obstacles remain.
+- **Level 2 (full tetrad):** Mean-field validated (Phase 3). The isotropic B-phase as ground state is an assumption of the phase model, not a result. Four structural obstacles remain.
 - **Level 3 (UV-complete):** Blocked by chirality wall + Grassmann-bosonic incompatibility.
 
 The fracton-gravity route to spin-2 is closed at nonlinear order (bootstrap gap = 60%, d-1 excess DOF, formally verified for d=2..8). ADW remains the only route to full nonlinear gravity.

@@ -18,7 +18,7 @@ Nothing else belongs here.
 | `src/adw/__init__.py` | Akama-Diakonov-Wetterich (ADW) Mean-Field Gap Equation. |
 | `src/adw/fluctuations.py` | Fluctuation Analysis and Nambu-Goldstone Mode Counting, with a Vergeles mode-counting consistency check. |
 | `src/adw/gap_equation.py` | Gap Equation Solver for ADW Tetrad Condensation. |
-| `src/adw/ginzburg_landau.py` | Ginzburg-Landau Phase Classification for ADW Tetrad Condensation, and the G/G_c phase diagram. Key result: the isotropic B-phase is the ground state throughout — the anisotropic A-phase is never favoured — as in weak-coupling He-3. |
+| `src/adw/ginzburg_landau.py` | Ginzburg-Landau Phase Classification for ADW Tetrad Condensation, and the G/G_c phase diagram. The ordering of the phases rests on an assumed rule for anisotropic tetrads: each condensed direction adds a quarter of V_eff(C). |
 | `src/adw/hubbard_stratonovich.py` | Hubbard-Stratonovich Decomposition of the ADW 8-Fermion Interaction. |
 | `src/adw/tetrad_gap_solver.py` | Scalar NJL gap curves with finite-precision failure propagation. |
 | `src/adw/tetrad_observables.py` | Tetrad and Metric Order Parameter Observables. |
