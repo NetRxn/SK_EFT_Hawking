@@ -1532,7 +1532,8 @@ def check_bundle_counts_fresh() -> CheckResult:
     ⚠️ **A bundle with no declared apexes emits no file, and that is not a failure** — its
     substrate is UNKNOWN, and a `0` in a manuscript would be a confident wrong number.
     It is reported, and the missing `\\input` fails that draft's compile, which is the
-    loud path.
+    loud path. An existing file with no measurable derived body is instead a binding
+    freshness failure: it can still be read by a manuscript.
     """
     try:
         import render_bundle_counts as rbc
@@ -1550,11 +1551,14 @@ def check_bundle_counts_fresh() -> CheckResult:
             f"could not derive per-bundle counts ({exc}) — UNVERIFIED, not fresh")])
 
     details: List[Detail] = []
-    stale, missing, undeclared, ok = [], [], [], 0
+    stale, missing, undeclared, unmeasurable, ok = [], [], [], [], 0
     for code, body in rendered.items():
         target = _H.PAPERS_DIR / code / "bundle_counts.tex"
         if body is None:
-            undeclared.append(code)
+            if target.exists() or target.is_symlink():
+                unmeasurable.append(code)
+            else:
+                undeclared.append(code)
             continue
         if not target.is_file():
             missing.append(code)
@@ -1569,6 +1573,12 @@ def check_bundle_counts_fresh() -> CheckResult:
             "undeclared", True,
             f"{len(undeclared)} bundle(s) declare no apexes, so no counts file is emitted "
             f"(substrate UNKNOWN, not zero): {', '.join(sorted(undeclared))}", warning=True))
+    for code in sorted(unmeasurable):
+        details.append(Detail(
+            f"unmeasurable:{code}", False,
+            f"{code}: bundle_counts.tex exists but has no measurable derived body — "
+            f"repair the declared apexes or remove the unsupported artifact and review its "
+            f"manuscript inputs; UNVERIFIED, not fresh", measured=False))
     if not ok and not stale and not missing:
         return CheckResult(passed=False, measured=False, details=details + [Detail(
             "seam", False,
@@ -1586,10 +1596,10 @@ def check_bundle_counts_fresh() -> CheckResult:
             f"closure — the paper is quoting a substrate figure it no longer has. Run "
             f"scripts/render_bundle_counts.py"))
     details.append(Detail(
-        "summary", not (stale or missing),
-        f"{ok}/{ok + len(stale) + len(missing)} declared bundle(s) carry a current "
-        f"bundle_counts.tex"))
-    return CheckResult(passed=not (stale or missing), details=details)
+        "summary", not (stale or missing or unmeasurable),
+        f"{ok}/{ok + len(stale) + len(missing)} measurable declared bundle(s) carry a current "
+        f"bundle_counts.tex; {len(unmeasurable)} existing artifact(s) have no measurable body"))
+    return CheckResult(passed=not (stale or missing or unmeasurable), details=details)
 
 
 # ═══════════════════════════════════════════════════════════════════════

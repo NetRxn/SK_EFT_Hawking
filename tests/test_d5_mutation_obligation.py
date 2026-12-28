@@ -842,13 +842,15 @@ MUTATION_VERIFIED: dict[str, tuple[str, str]] = {
     ),
     "bundle_counts_fresh": (
         "test_d5_freshness.py",
-        "5 mutations (TODO-D9 root cause, 2026-08-09). Per-bundle substrate figures "
+        "7 controls (TODO-D9 root cause, 2026-08-09). Per-bundle substrate figures "
         "generated from the apex closure, because the PROJECT-wide "
         "\\substantivetheorems was used for PAPER-scoped claims: E2 stated 26 329 "
         "against a verified chain of 6 theorems, E1 against 11. Legs: live tree fresh; "
         "a hand-edited count is STALE and named; an absent file for a DECLARED bundle "
         "fails; an undeclared bundle emits no file and that is NOT a failure (substrate "
-        "UNKNOWN, not zero); and an empty population is UNVERIFIED rather than fresh. "
+        "UNKNOWN, not zero); an empty population is UNVERIFIED rather than fresh; "
+        "and an existing artifact with no measurable body fails by name in both an "
+        "empty and a partially measured population. "
         "Derivation is delegated wholly to render_bundle_counts.build() so no second "
         "resolver can disagree, per the chain_canonicalize precedent",
     ),

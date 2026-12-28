@@ -210,3 +210,84 @@ def test_lean_slot_operator_guide_routes_to_controller_observers():
     assert any("tests/test_lean_slots.py" in argv and
                "tests/test_lean_version_check.py" in argv for argv in commands)
     assert not any("scripts/slotctl.py" in argv and "build" in argv for argv in commands)
+
+
+def _merge_selection(paths):
+    steps, _ = profiles.plan(paths, merge=True)
+    commands = [argv for _, argv in steps]
+    return commands, {argv[i + 1] for argv in commands if "scripts/validate.py" in argv
+                      for i, value in enumerate(argv) if value == "--check"}
+
+
+def test_generated_paper_counts_run_their_own_check_and_not_the_paper_suites():
+    tracked = sorted(p.relative_to(profiles.ROOT).as_posix()
+                     for p in profiles.ROOT.glob("papers/*/bundle_counts.tex"))
+    assert tracked
+    commands, checks = _merge_selection(tracked)
+    assert checks == {"bundle_counts_fresh"}
+    assert not any("pytest" in argv for argv in commands)
+    assert ["--no-memo"] == [v for argv in commands for v in argv if v == "--no-memo"]
+    # The narrow route is only for the generated numbers.
+    for path in ("papers/D1/paper_draft.tex", "papers/NO_SUCH_BUNDLE/bundle_counts.tex"):
+        _, checks = _merge_selection([*tracked, path])
+        assert {"paper_latex_compiles", "bundle_counts_fresh"} <= checks, path
+
+
+@pytest.mark.parametrize("path", ["lean/SKEFTHawking/Basic.lean", "papers/D1/bundle_metadata.json",
+                                  "scripts/render_bundle_counts.py",
+                                  "scripts/validation/checks/freshness.py"])
+def test_everything_that_can_move_a_paper_count_checks_it(path):
+    assert "bundle_counts_fresh" in _merge_selection([path])[1]
+
+
+@pytest.mark.parametrize("relative", ["papers/NO_SUCH_BUNDLE/bundle_counts.tex",
+                                      "papers/AutomatedReviews/bundle_counts.tex",
+                                      "papers/D1/nested/bundle_counts.tex"])
+def test_existing_off_roster_or_nested_count_artifact_keeps_paper_route(relative, tmp_path, monkeypatch):
+    monkeypatch.setattr(profiles, "ROOT", tmp_path)
+    target = tmp_path / relative
+    target.parent.mkdir(parents=True)
+    target.write_text("not a measured bundle count")
+    commands, checks = _merge_selection([relative])
+    assert {"paper_latex_compiles", "bundle_counts_fresh"} <= checks
+    assert any("tests/test_d5_papers_prose.py" in argv for argv in commands)
+    if "AutomatedReviews" in relative:
+        assert "bundle_stage13_claim_consistent" in checks
+
+
+def test_deleted_registered_count_artifact_keeps_paper_route(tmp_path, monkeypatch):
+    monkeypatch.setattr(profiles, "ROOT", tmp_path)
+    _, checks = _merge_selection(["papers/D1/bundle_counts.tex"])
+    assert {"paper_latex_compiles", "bundle_counts_fresh"} <= checks
+
+
+def test_symlinked_registered_count_artifact_keeps_paper_route(tmp_path, monkeypatch):
+    monkeypatch.setattr(profiles, "ROOT", tmp_path)
+    target = tmp_path / "papers/D1/bundle_counts.tex"
+    target.parent.mkdir(parents=True)
+    other = tmp_path / "not-a-count.tex"
+    other.write_text("not an actual generated file")
+    target.symlink_to(other)
+    _, checks = _merge_selection(["papers/D1/bundle_counts.tex"])
+    assert {"paper_latex_compiles", "bundle_counts_fresh"} <= checks
+
+
+def test_registered_counts_mixed_with_lean_retains_exact_existing_gates():
+    commands, checks = _merge_selection(["papers/D1/bundle_counts.tex",
+                                        "lean/SKEFTHawking/Basic.lean"])
+    assert {"lean_zero_sorry", "axiom_closure_allowlist", "bundle_counts_fresh",
+            "existential_witness_disclosure"} <= checks
+    assert any(argv[-2:] == ["scripts/slotctl.py", "build"] for argv in commands)
+    assert not any("--check" in argv and "bundle_counts_fresh" in argv and
+                   "--no-memo" not in argv for argv in commands)
+
+
+def test_registered_count_with_symlinked_bundle_directory_keeps_paper_route(tmp_path, monkeypatch):
+    monkeypatch.setattr(profiles, "ROOT", tmp_path)
+    (tmp_path / "papers").mkdir()
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    (other / "bundle_counts.tex").write_text("not an actual registered file")
+    (tmp_path / "papers/D1").symlink_to(other, target_is_directory=True)
+    _, checks = _merge_selection(["papers/D1/bundle_counts.tex"])
+    assert {"paper_latex_compiles", "bundle_counts_fresh"} <= checks
