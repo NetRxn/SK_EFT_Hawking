@@ -27,7 +27,7 @@ Read in this order. A higher row wins over a lower one.
 | Question | Read | Do not rely on |
 |---|---|---|
 | What is proved, under which hypotheses | the statement of the declaration, with every definition and structure it mentions unfolded | its name, docstring, module header, the `claims` text in `bundle_metadata.json`, a roadmap, this guide |
-| What a source says | the source at the page or equation, from the primary-source cache | an abstract, a registry entry, another paper's account of it |
+| What a source says | the source at the page or equation, from `Lit-Search/` in the workspace, or the arXiv copy if that is absent. Name the version, since equation numbers move | an abstract, a registry entry, another paper's account of it |
 | What a number is | the canonical function in `src/core/formulas.py`, run with the inputs the sentence names, and compared with the theorem behind it | a value in a figure, a review, a draft or an issue |
 | What was recently corrected, or is being corrected | the correction issues and pull requests that name the bundle, with their comments | silence: an issue you could not open is not an issue that does not exist |
 | What is settled as false | `KERNEL_NOGO_REGISTRY` in `src/core/constants.py`, and the theorem each entry names | the prose summary alone |
@@ -35,7 +35,8 @@ Read in this order. A higher row wins over a lower one.
 
 Print live statements for the declarations a bundle leans on. Start from `apex_theorems` in its
 `bundle_metadata.json` and every Lean name in its draft, then read the neighbours in the same
-modules, because a correction often arrives as a new declaration beside an old one:
+modules, because a correction often arrives as a new declaration beside an old one, or in a new
+module. Match on a module or a full name, since a broad pattern prints a great deal:
 
 ```bash
 uv run --no-sync python - 'REGEX' <<'PY'
@@ -51,12 +52,15 @@ PY
 The printed type names definitions without unfolding them. Open the `.lean` source for each
 definition, structure and class it mentions.
 
-Find corrections, open and closed. Search each bundle that shares the claim, and also the
-subject, since an issue does not always name the bundle:
+Find corrections, open and closed. Start with the bundle's "make the bundle ready to submit" issue
+and its comments. Then search each bundle that shares the claim, and the subject as well, since an
+issue does not always name the bundle. An error from this command is not an empty result:
 
 ```bash
-gh api -X GET search/issues -f q='repo:NetRxn/SK_EFT_Hawking "<BUNDLE>"' -f per_page=100 \
-  --jq '.items[] | "\(.number) \(.state) \(.title)"'
+for kind in issue pull-request; do
+  gh api -X GET search/issues -f q="repo:NetRxn/SK_EFT_Hawking is:$kind \"<BUNDLE or subject>\"" \
+    -f per_page=100 --jq '.items[] | "\(.number) \(.state) \(.title)"'
+done
 gh api repos/NetRxn/SK_EFT_Hawking/issues/<N>
 gh api repos/NetRxn/SK_EFT_Hawking/issues/<N>/comments
 ```
@@ -64,11 +68,12 @@ gh api repos/NetRxn/SK_EFT_Hawking/issues/<N>/comments
 **An issue tells you where to look. It is not a verdict.** Check its argument against the
 statement or the source yourself.
 
-- If the draft and the proof agree and an open issue disputes the proof, the claim is contested.
-  Report that, with the issue and your own reading of the argument. Agreement with a disputed
-  theorem is not a pass.
-- If the draft is ahead of the proof on this branch because the correction is in an open pull
-  request, read the statement there, and report what must land first.
+- If the draft and the proof agree and an open issue disputes the proof, check the argument. If it
+  holds, the sentence is wrong even though it matches the proof. If you cannot settle it, report
+  the claim as contested. Agreement with a disputed theorem is not a pass.
+- If the draft is right but the proof it needs is in an open pull request, read the statement there
+  and report what must land first. If the proof is here and only other text is pending, the
+  sentence passes.
 - If you cannot reach GitHub, say that corrections were not checked.
 
 A finding that a claim is missing, underived or wrong follows
@@ -188,7 +193,8 @@ spectral convention.
 **Where to look:** `lean/SKEFTHawking/GenerationConstraint.lean`,
 `lean/SKEFTHawking/WangBridge.lean`, `lean/SKEFTHawking/ModularInvarianceConstraint.lean`,
 `lean/SKEFTHawking/Z16AnomalyComputation.lean`, `lean/SKEFTHawking/RokhlinBridge.lean`,
-`lean/SKEFTHawking/AlgebraicRokhlin.lean`, `lean/SKEFTHawking/SPTClassification.lean`,
+`lean/SKEFTHawking/AlgebraicRokhlin.lean`, `lean/SKEFTHawking/RokhlinHMRankFour.lean`,
+`lean/SKEFTHawking/EvenUnimodularRanks.lean`, `lean/SKEFTHawking/SPTClassification.lean`,
 `lean/SKEFTHawking/TPFEvasion.lean`; `docs/SIXTEEN_CONVERGENCE_STATUS.md` and
 `docs/PERMANENT_TRACKED_HYPOTHESES.md`, both checked against the statements.
 
@@ -358,7 +364,7 @@ consumer of the readout envelopes.
 `lean/SKEFTHawking/MolecularExplicitBound.lean`,
 `lean/SKEFTHawking/HohenbergKohnUniqueness.lean`,
 `lean/SKEFTHawking/LevyLiebFunctional.lean`, `lean/SKEFTHawking/LindbladGenerator.lean`,
-`lean/SKEFTHawking/LindbladCPSemigroup.lean`,
+`lean/SKEFTHawking/LindbladSemigroup.lean`, `lean/SKEFTHawking/LindbladCPSemigroup.lean`,
 `lean/SKEFTHawking/NEGFTransportCertificate.lean`; `papers/D10/prior_art_novelty.md` and
 `ATTRIBUTION.md`.
 
@@ -380,7 +386,8 @@ consumer of the readout envelopes.
 ### D11. Kernel-Verified Topological Band Theory & Metamaterial Substrate
 
 **Where to look:** `lean/SKEFTHawking/TopologicalBand/`, in particular `FHSLatticeGauge`,
-`HaldaneContinuumChern` and `HaldaneChernComparison`; `lean/SKEFTHawking/GrapheneBand/`;
+`HaldaneContinuumChern` and `HaldaneChernComparison`; `lean/SKEFTHawking/GrapheneBand/`, in
+particular `HaldaneWitness`;
 `lean/SKEFTHawking/PhononicBandGap.lean`, `lean/SKEFTHawking/ExceptionalPoint.lean`,
 `lean/SKEFTHawking/EffectiveMediumBounds.lean`; `papers/D11/prior_art_novelty.md`.
 
@@ -389,7 +396,8 @@ consumer of the readout envelopes.
   equates two of them, find the theorem that does so, and list its models, parameters and meshes.
 - The sign, from the definition, with the parameters and grid that belong to it.
 - What a failed or coarse-grid value shows. If the text gives a reason, check it on the sampled
-  data against the admissibility condition in the source paper.
+  data against the admissibility condition in the source paper. The Lean frames and that paper may
+  use "admissible" for different conditions, so say which one the sentence means.
 - Whether a restriction on grids comes from the invariant or from one formula for the frame.
 - Whether a classification or phase boundary is claimed from isolated grid values.
 - What the refutation theorems establish, and whether part of it is elementary linear algebra.
@@ -445,7 +453,8 @@ between band structure and hydrodynamics.
 ### L2. Three generations from modular invariance
 
 **Where to look:** `lean/SKEFTHawking/WangBridge.lean`,
-`lean/SKEFTHawking/GenerationConstraint.lean`, `lean/SKEFTHawking/A1Ext.lean`,
+`lean/SKEFTHawking/GenerationConstraint.lean`,
+`lean/SKEFTHawking/EvenUnimodularRanks.lean`, `lean/SKEFTHawking/A1Ext.lean`,
 `lean/SKEFTHawking/A1ExtSubstantive.lean`; the proposal the framing condition is taken from.
 
 **Examine:**
