@@ -2814,6 +2814,16 @@ EXISTENTIAL_WITNESS_REGISTRY: dict[str, dict[str, str]] = {
     },
 
     # ── anchored: a trivial witness does NOT satisfy these ──
+    'resolution_variance_attained': {
+        'status': 'anchored',
+        'witness': 'H(f) = 2 r / thermalSensorPSD A B τ f, cast to ℂ, with '
+                   'r = τ √(B (A + B)) > 0. The unit-signal and exact-variance '
+                   'conditions rule out the zero filter.',
+        'claims': 'the colored-noise energy-resolution variance bound is attained',
+        'proves': 'the explicit non-causal filter is measurable, has integrable '
+                  'weighted power and unit unbiased signal, and attains variance r. '
+                  'Causal-filter convergence with readout delay is not proved.',
+    },
     'gap_nontrivial_exists': {
         'status': 'anchored',
         'witness': 'a fixed point Δ of `gapOperator G N_f Λ`, whose existence is the '
