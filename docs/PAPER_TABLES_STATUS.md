@@ -7,7 +7,7 @@
 | Paper | Tables | Autogen | Sources used |
 |---|---|---|---|
 | paper1_first_order | 1 (platform params) | **1/1** | `platform_rows` |
-| paper2_second_order | 2 (platform corrections, hierarchy taxonomy) | **1/2** (T2 done; T1 deferred) | `correction_types` |
+| paper2_second_order | 2 (platform corrections, hierarchy taxonomy) | **2/2** | `second_order_rows`, `correction_types` |
 | paper3_gauge_erasure | 0 | N/A | — |
 | paper4_wkb_connection | 1 (WKB platforms) | **1/1** | `wkb_platform_rows` |
 | paper5_adw_gap | 0 | N/A | — |

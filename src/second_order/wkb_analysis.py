@@ -136,7 +136,7 @@ class WKBParameters:
         gamma_2_1: Second-order coefficient γ_{2,1} (cubic spatial).
         gamma_2_2: Second-order coefficient γ_{2,2} (temporal-spatial).
         F_disp: Dispersion modification function F(x) where ω² = c_s²k²·F(k²ξ²).
-            Default: Bogoliubov F(x) = 1 + x.
+            The default is the Bogoliubov relation, F(x) = 1 + x/4 for ξ = ℏ/(m·c_s).
         n_points: Number of spatial points for WKB integration.
     """
     profile: TransonicProfile
@@ -145,7 +145,7 @@ class WKBParameters:
     gamma_2_1: float = 0.0
     gamma_2_2: float = 0.0
     F_disp: Callable[[float], float] = field(
-        default_factory=lambda: (lambda x: 1.0 + x)  # Bogoliubov
+        default_factory=lambda: (lambda x: 1.0 + x / 4.0)  # Bogoliubov
     )
     n_points: int = 4000
 
@@ -204,7 +204,7 @@ def dispersion_relation(
     gamma_2: float,
     gamma_2_1: float = 0.0,
     gamma_2_2: float = 0.0,
-    F_disp: Callable[[float], float] = lambda x: 1.0 + x,
+    F_disp: Callable[[float], float] = lambda x: 1.0 + x / 4.0,
 ) -> complex:
     """Evaluate the local dispersion relation in the co-moving frame.
 
@@ -311,8 +311,8 @@ def local_wavenumber(
         # Dispersive correction (Bogoliubov)
         k0 = k_analytic
         if abs(k0) > 0 and abs(c_eff) > 1e-10 * c_local:
-            F_prime = 1.0  # dF/dx for Bogoliubov F(x) = 1+x → F'=1
-            delta_k_disp = -c_local**2 * k0**3 * p.xi**2 * F_prime / (2 * c_eff)
+            F_prime = 0.25  # dF/dx for Bogoliubov F(x) = 1 + x/4
+            delta_k_disp = -c_local * k0**3 * p.xi**2 * F_prime / (2 * c_eff)
         else:
             delta_k_disp = 0.0
 
@@ -565,7 +565,7 @@ def heidelberg_params() -> WKBParameters:
 
 
 def trento_params() -> WKBParameters:
-    """WKB parameters for Trento ²³Na spin-sonic, derived from transonic solver."""
+    """WKB parameters for a ²³Na condensate in one spin state, from the transonic solver."""
     return _wkb_params_from_solver(trento_spin_sonic, 'Na23')
 
 

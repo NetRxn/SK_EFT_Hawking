@@ -2081,7 +2081,7 @@ def generate_figures() -> dict[str, Path]:
     for label, param_fn in [
         ("⁸⁷Rb (Steinhauer)", steinhauer_Rb87),
         ("³⁹K (Heidelberg)", heidelberg_K39),
-        ("²³Na spin-sonic (Trento)", trento_spin_sonic),
+        ("²³Na, one spin state (projected)", trento_spin_sonic),
     ]:
         params = param_fn()
         bg = solve_transonic_background(params)
@@ -2467,7 +2467,7 @@ def run_structural_checks() -> list[CheckIssue]:
     for label, param_fn in [
         ("⁸⁷Rb (Steinhauer)", steinhauer_Rb87),
         ("³⁹K (Heidelberg)", heidelberg_K39),
-        ("²³Na spin-sonic (Trento)", trento_spin_sonic),
+        ("²³Na, one spin state (projected)", trento_spin_sonic),
     ]:
         params = param_fn()
         bg = solve_transonic_background(params)

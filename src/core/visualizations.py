@@ -351,8 +351,8 @@ def fig_parameter_space() -> go.Figure:
 
     D_grid, GK_grid = np.meshgrid(D_range, gamma_kappa)
 
-    # δ_disp ~ D², δ_diss ~ γ/κ
-    delta_disp = D_grid**2
+    # |δ_disp| = (π/6)·D², δ_diss = γ/κ
+    delta_disp = (np.pi / 6) * D_grid**2
     delta_diss = GK_grid
 
     # Total correction magnitude
@@ -378,19 +378,22 @@ def fig_parameter_space() -> go.Figure:
     ))
 
     # Experimental points
+    from src.wkb.spectrum import steinhauer_platform, heidelberg_platform, trento_platform
+
     exp_points = [
-        ("⁸⁷Rb (Steinhauer)", -1.4, -5.5, COLORS["Rb87"]),
-        ("³⁹K (Heidelberg)", -1.2, -4.5, COLORS["K39"]),
-        ("²³Na spin-sonic", -1.0, -2.0, COLORS["Na23"]),
+        ("⁸⁷Rb (Steinhauer)", steinhauer_platform(), COLORS["Rb87"], "middle left"),
+        ("³⁹K (Heidelberg)", heidelberg_platform(), COLORS["K39"], "top center"),
+        ("²³Na, one spin state", trento_platform(), COLORS["Na23"], "middle right"),
     ]
-    for label, log_D, log_gk, color in exp_points:
+    for label, platform, color, position in exp_points:
+        log_D, log_gk = np.log10(platform.D), np.log10(platform.gamma_dim)
         fig.add_trace(go.Scatter(
             x=[log_D], y=[log_gk],
             mode="markers+text",
             marker=dict(size=14, color=color, line=dict(width=2, color="black"),
                        symbol="star"),
-            text=[label], textposition="top center",
-            textfont=dict(size=11, color=color),
+            text=[label], textposition=position,
+            textfont=dict(size=13, color="black"),
             showlegend=False,
             hovertemplate=f"{label}<br>D~10^{{{log_D:.1f}}}<br>γ/κ~10^{{{log_gk:.1f}}}<extra></extra>",
         ))
@@ -398,14 +401,14 @@ def fig_parameter_space() -> go.Figure:
     # EFT validity boundary
     fig.add_vline(x=0, line=dict(color="red", width=2, dash="dash"),
                   annotation_text="EFT breakdown (D=1)",
-                  annotation_position="top left",
-                  annotation_font=dict(color="red", size=11))
+                  annotation_position="bottom left",
+                  annotation_font=dict(color="white", size=12))
 
     # Sensitivity thresholds
-    for val, label in [(-1, "1% sensitivity"), (-2, "0.1%"), (-3, "0.01%")]:
+    for val, label in [(-1, "10% sensitivity"), (-2, "1%"), (-3, "0.1%")]:
         fig.add_hline(y=val, line=dict(color="#CCC", width=1, dash="dot"),
-                      annotation_text=label, annotation_position="right",
-                      annotation_font=dict(size=9, color="#999"))
+                      annotation_text=label, annotation_position="top left",
+                      annotation_font=dict(size=11, color="white"))
 
     fig.update_xaxes(title_text="log₁₀(D) — Adiabaticity parameter")
     fig.update_yaxes(title_text="log₁₀(γ/κ) — Dissipation strength")
@@ -957,23 +960,16 @@ def fig_on_shell_vanishing() -> go.Figure:
 
     Shows δ^(2)(k) for fixed ω, with the acoustic shell at k = ω/c_s marked.
     The positivity constraint γ_{2,2} = -γ_{2,1} produces exact cancellation
-    at k = ω/c_s, with a cubic residual from Bogoliubov dispersion.
+    at k = ω/c_s, with a residual of order (ωξ/c_s)²/4 from Bogoliubov dispersion.
     """
-    omega_val = 100.0  # representative frequency
-    c_s = 1.0
-    kappa = 50.0
-    gamma_21 = 0.5
-
-    k_range = np.linspace(0.5 * omega_val / c_s, 1.5 * omega_val / c_s, 400)
-    k_acoustic = omega_val / c_s
-
-    # δ^(2) = γ_{2,1}·k·(k² - ω²/c_s²) / κ  (with γ_{2,2} = -γ_{2,1})
-    delta_2 = gamma_21 * k_range * (k_range**2 - omega_val**2 / c_s**2) / kappa
+    # δ^(2)·κc_s³/(γ_{2,1}ω³) = r(r² - 1), r = k c_s/ω  (with γ_{2,2} = -γ_{2,1})
+    ratio = np.linspace(0.5, 1.5, 400)
+    delta_2 = ratio * (ratio**2 - 1)
 
     fig = go.Figure()
 
     fig.add_trace(go.Scatter(
-        x=k_range / k_acoustic, y=delta_2,
+        x=ratio, y=delta_2,
         mode="lines",
         name="δ<sup>(2)</sup>(k) with γ<sub>2,2</sub> = −γ<sub>2,1</sub>",
         line=dict(color=COLORS["dissipative"], width=3),
@@ -989,16 +985,12 @@ def fig_on_shell_vanishing() -> go.Figure:
     # Zero line
     fig.add_hline(y=0, line=dict(color="rgba(0,0,0,0.3)", width=1))
 
-    # Shade the "observable" region (off-shell, Bogoliubov)
-    fig.add_vrect(x0=0.95, x1=1.05,
-                  fillcolor="rgba(46, 134, 171, 0.1)",
-                  line_width=0,
-                  annotation_text="Near-shell<br>~10⁻⁸–10⁻¹²",
-                  annotation_position="bottom left",
-                  annotation_font=dict(size=9, color=COLORS["Rb87"]))
+    fig.add_annotation(x=1.0, y=0, ax=-90, ay=-50, showarrow=True, arrowhead=2,
+                       text="Bogoliubov modes:<br>k just below ω/c<sub>s</sub>",
+                       font=dict(size=12))
 
     fig.update_xaxes(title_text="k / k<sub>acoustic</sub>")
-    fig.update_yaxes(title_text="δ<sup>(2)</sup> — Second-order correction")
+    fig.update_yaxes(title_text="δ<sup>(2)</sup> · κc<sub>s</sub>³ / (γ<sub>2,1</sub>ω³)")
 
     apply_layout(fig,
         height=400, width=650,
@@ -1419,7 +1411,7 @@ def main():
     for label, param_fn, key in [
         ("⁸⁷Rb (Steinhauer)", steinhauer_Rb87, "Rb87"),
         ("³⁹K (Heidelberg)", heidelberg_K39, "K39"),
-        ("²³Na spin-sonic (Trento)", trento_spin_sonic, "Na23"),
+        ("²³Na, one spin state (projected)", trento_spin_sonic, "Na23"),
     ]:
         params = param_fn()
         bg = solve_transonic_background(params)
@@ -1623,9 +1615,8 @@ def fig_damping_rate_third_order(
     g21 = coeffs['gamma_2_1']
     g22 = coeffs['gamma_2_2']
 
-    # Third-order coefficients: scale ~ gamma_dim * xi^2 / c_s^2
-    Gamma_Bel = coeffs['Gamma_Bel']
-    g31 = Gamma_Bel * (xi / cs)**2 / (2 * coeffs['k_H']**4)
+    # Third-order coefficients: two more derivatives at the cutoff 1/xi
+    g31 = g1 * xi**2
     g32 = -g31
     g33 = g31 * 0.5  # subdominant
 
@@ -1701,7 +1692,7 @@ def fig_spectral_correction_comparison(
 ) -> go.Figure:
     """Side-by-side comparison of second-order (odd) and third-order (even) spectral corrections.
 
-    Left panel: delta^(2)(omega) ~ omega^3 (odd in frequency).
+    Left panel: delta^(2)(omega) ~ omega^5 for Bogoliubov modes (odd in frequency).
     Right panel: delta^(3)(omega) ~ omega^4 (even in frequency).
     Demonstrates the parity alternation in the spectral domain.
     """
@@ -1722,9 +1713,7 @@ def fig_spectral_correction_comparison(
     g21 = coeffs['gamma_2_1']
     g22 = coeffs['gamma_2_2']
 
-    Gamma_Bel = coeffs['Gamma_Bel']
-    k_H = coeffs['k_H']
-    g31 = Gamma_Bel * (xi / cs)**2 / (2 * k_H**4)
+    g31 = coeffs['gamma_1'] * xi**2
     g32 = -g31
     g33 = g31 * 0.5
 
@@ -1733,32 +1722,25 @@ def fig_spectral_correction_comparison(
     fig = make_subplots(
         rows=1, cols=2,
         subplot_titles=(
-            "<b>(a)</b> delta<sup>(2)</sup>(omega) ~ omega<sup>3</sup> (odd)",
+            "<b>(a)</b> delta<sup>(2)</sup>(omega) ~ omega<sup>5</sup> (odd)",
             "<b>(b)</b> delta<sup>(3)</sup>(omega) ~ omega<sup>4</sup> (even)",
         ),
         horizontal_spacing=0.15,
     )
 
-    # Second-order correction: evaluate OFF-shell (k = 2*omega/c_s) to show odd symmetry.
-    # On the acoustic shell (k = omega/c_s), positivity constraint gamma_2_2 = -gamma_2_1
-    # makes delta^(2) vanish identically — that's correct physics but invisible in a plot.
-    k_off = 2.0  # off-shell factor: k = k_off * omega/c_s
-    delta_2 = np.array([
-        second_order_correction(k_off * abs(w) / cs, w, cs, g21, g22, kappa)
-        for w in omega_range
-    ])
+    # Second-order correction on the Bogoliubov relation
+    # omega^2 = c_s^2 k^2 (1 + xi^2 k^2 / 4), k with the sign of omega. At
+    # k = omega/c_s it vanishes, because gamma_2_2 = -gamma_2_1.
+    y = (omega_range * xi / cs) ** 2
+    k_bog = omega_range / cs * np.sqrt(2 / (1 + np.sqrt(1 + y)))
+    delta_2 = second_order_correction(k_bog, omega_range, cs, g21, g22, kappa)
     fig.add_trace(go.Scatter(
         x=omega_range / kappa, y=delta_2,
-        mode="lines", name="delta<sup>(2)</sup> (odd, off-shell)",
+        mode="lines", name="delta<sup>(2)</sup> (odd)",
         line=dict(color=COLORS["Heidelberg"], width=2.5),
         showlegend=True,
     ), row=1, col=1)
     fig.add_hline(y=0, line=dict(color="rgba(0,0,0,0.3)", width=0.5), row=1, col=1)
-    fig.add_annotation(
-        x=0.25, y=0.15, xref="paper", yref="paper",
-        text="Evaluated off-shell (k=2omega/c_s).<br>On-shell: vanishes by positivity.",
-        showarrow=False, font=dict(size=9, color="#888"),
-    )
 
     # Third-order correction
     delta_3 = np.array([
@@ -2153,8 +2135,8 @@ def fig_erasure_survey() -> go.Figure:
 def fig_complex_turning_point() -> go.Figure:
     """Imaginary part of the WKB turning point vs omega/T_H for all 3 platforms.
 
-    Shows how the turning point shifts into the complex plane as a function
-    of frequency, driven by the SK-EFT damping rate.
+    The shift is constant in frequency: it is set by the damping rate at the
+    horizon, Gamma_H = (gamma_1 + gamma_2)(kappa/c_s)^2.
     """
     from src.wkb.connection_formula import compute_complex_turning_point
     from src.wkb.spectrum import steinhauer_platform, heidelberg_platform, trento_platform

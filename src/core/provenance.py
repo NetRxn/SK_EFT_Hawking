@@ -167,26 +167,21 @@ PARAMETER_PROVENANCE = {
         'notes': None,
     },
     'Rb87.a_s': {
-        'value': 5.31e-9,  # LLM-VERIFIED: 100.4 a_0 from van Kempen, NOT 109 a_0
+        'value': 5.238e-9,
         'unit': 'm',
         'tier': 'MEASURED',
         'source': 'van Kempen et al., PRL 88, 093201 (2002)',
-        'detail': 'Page 2: "aF=2 = +100.4(1)a0" for the F=2 hyperfine state. '
-                  'Steinhauer uses |F=2, mF=2> (confirmed in Wang 2017 Table II). '
-                  '100.4 a_0 × 5.2918e-11 m/a_0 = 5.313e-9 m ≈ 5.31 nm.',
+        'detail': 'Scattering length of two atoms in |f=2, m=2>, the state in the experiment '
+                  '(Wang et al. 2017, Table II). This pair has the largest spin projection, so it '
+                  'scatters only in the triplet potential. The paper gives a_T = 98.98(4) a_0, '
+                  'which is 5.238 nm. Its 100.4(1) a_0 is for total spin F = 2 of two atoms in '
+                  'f = 1.',
         'doi': '10.1103/PhysRevLett.88.093201',
-        'llm_verified_date': '2026-03-31',
-        'llm_verified_notes': 'LLM read arXiv:cond-mat/0110610 (van Kempen 2002). Page 2: '
-                              '"aF=2 = +100.4(1)a0". This is the F=2 channel scattering length. '
-                              'Code currently uses 109 a_0 = 5.77 nm — THIS IS WRONG. '
-                              '109 a_0 does not appear in van Kempen; it may be from an older '
-                              'reference or a different channel. The pure triplet is 98.98 a_0. '
-                              'Impact: ~4% change in c_s (0.571 → 0.548 mm/s with corrected omega_perp).',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Table I and text of arXiv:cond-mat/0110610.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'CODE HAS WRONG VALUE: 109 a_0 = 5.77 nm. Correct: 100.4 a_0 = 5.31 nm. '
-                 'Impact is ~8% in a_s, ~4% in c_s. Secondary to the omega_perp 4× error '
-                 'but still needs fixing for publication accuracy.',
+        'notes': None,
     },
 
     # ── K-39 atomic properties ─────────────────────────────────────
@@ -245,27 +240,21 @@ PARAMETER_PROVENANCE = {
         'notes': None,
     },
     'Na23.a_s': {
-        'value': 2.75e-9,
+        'value': 2.886e-9,
         'unit': 'm',
         'tier': 'MEASURED',
         'source': 'Knoop et al., PRA 83, 042704 (2011)',
-        'detail': 'Na-23 triplet scattering length a_T = 54.54(20) a_0 '
-                  '(Knoop et al. 2011, high-precision Feshbach spectroscopy). '
-                  'Older value: 52.98 a_0 (Tiesinga et al. 1996). '
-                  '2.75 nm ≈ 52 a_0 — matches older reference. '
-                  'With Knoop: 54.54 a_0 = 2.887 nm.',
+        'detail': 'Scattering length of two atoms in the same state |f=1, m=1> or |f=1, m=-1> at '
+                  'zero field: 54.54(20) a_0, which is 2.886 nm. The triplet value is '
+                  '64.30(40) a_0. For one atom in each of the two states it is 50.78(40) a_0.',
         'doi': '10.1103/PhysRevA.83.042704',
-        'llm_verified_date': '2026-03-31',
-        'llm_verified_notes': 'Standard Na-23 value. 52 a_0 = 2.75 nm matches Tiesinga 1996. '
-                              'More recent Knoop 2011 gives 54.54(20) a_0 = 2.887 nm. '
-                              'Difference is ~5%. Code uses the older value. '
-                              'For PROJECTED Trento experiment, precision doesn\'t matter — '
-                              'but for publication, should cite Knoop 2011.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Value 2.75 nm (52 a_0) is from older Tiesinga 1996. '
-                 'More precise Knoop 2011: 54.54 a_0 = 2.887 nm. ~5% difference. '
-                 'Acceptable for projected experiment.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Conclusion and reference [46] of arXiv:1102.0572.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'For a gas in one spin state. In an equal mixture of the two states the density '
+                 'sound has the mean of 54.54 and 50.78 a_0, and the spin sound has half the '
+                 'difference.',
     },
 
     # ── Steinhauer experimental parameters ─────────────────────────
@@ -415,22 +404,22 @@ PARAMETER_PROVENANCE = {
         'unit': 'm^-1',
         'tier': 'PROJECTED',
         'source': 'NEEDS IDENTIFICATION',
-        'detail': 'Trento (Carusotto/Ferrari group) proposed spin-sonic Hawking '
-                  'in Berti et al., Comptes Rendus Physique 25 (2025). '
-                  'Paper uses dimensionless parameters only — no experimental density published.',
+        'detail': 'A choice. No Hawking experiment with sodium exists. The proposal of Berti et al., '
+                  'Comptes Rendus Physique 25, 181 (2024), is for spin modes of a mixture and '
+                  'gives no density.',
         'doi': None,
         'llm_verified_date': '2026-03-31',
-        'llm_verified_notes': 'PROJECTED — Trento spin-sonic is a theoretical proposal (Berti 2025). Paper uses dimensionless params only, no experimental density published. 1e8 m⁻¹ is an arbitrary projection.',
+        'llm_verified_notes': 'PROJECTED — a choice.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'PROJECTED: Spin-sonic horizon is a theoretical proposal, not realized.',
+        'notes': None,
     },
     'Trento.velocity_upstream': {
         'value': 1.6e-3,
         'unit': 'm/s',
         'tier': 'PROJECTED',
         'source': 'NEEDS IDENTIFICATION',
-        'detail': 'Projected value for hypothetical spin-sonic experiment.',
+        'detail': 'A choice, for a flow at about 0.7 of the density sound speed.',
         'doi': None,
         'llm_verified_date': '2026-03-31',
         'llm_verified_notes': 'PROJECTED — no Trento Hawking experiment. 1.6 mm/s chosen for Mach ~ 0.73 at projected sound speed.',
@@ -446,7 +435,7 @@ PARAMETER_PROVENANCE = {
         'detail': 'Projected value. Same unsourced 500 Hz as other platforms.',
         'doi': None,
         'llm_verified_date': '2026-03-31',
-        'llm_verified_notes': 'PROJECTED — no Trento Hawking experiment. 500 Hz is unsourced (same issue as Steinhauer). Trento two-component Na-23 would have different confinement.',
+        'llm_verified_notes': 'PROJECTED — a choice.',
         'human_verified_date': None,
         'human_verified_notes': None,
         'notes': 'PROJECTED: Same unsourced 500 Hz. Trento uses two-component Na-23 '
@@ -3909,7 +3898,7 @@ PAPER_DEPENDENCIES = {
     },
     'paper2_second_order': {
         'title': 'Paper 2: Second-Order SK-EFT (PRD)',
-        'topic': 'Frequency-dependent ω³ correction, counting formula, CGL FDR',
+        'topic': 'Frequency-dependent second-order correction, counting formula, CGL FDR',
         'formulas': [
             'count_coefficients', 'enumerate_monomials',
             'second_order_correction', 'damping_rate',
@@ -3918,7 +3907,7 @@ PAPER_DEPENDENCIES = {
         'platforms': ['Steinhauer', 'Heidelberg', 'Trento'],
         'key_claims': [
             'count(N) = ⌊(N+1)/2⌋ + 1 (transport coefficient counting)',
-            'δ^(2)(ω) ∝ ω³ (frequency-dependent spectral distortion)',
+            'δ^(2)(ω) ∝ ω⁵ for Bogoliubov modes (frequency-dependent spectral distortion)',
             'Positivity: (γ_{2,1}+γ_{2,2})² ≤ 4γ₂γ_x β',
             'CGL FDR derivation at arbitrary order',
         ],

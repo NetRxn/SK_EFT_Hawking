@@ -47,7 +47,6 @@ from typing import Optional
 
 import numpy as np
 
-from src.core.constants import HBAR, K_B
 from src.core.formulas import hawking_temperature
 
 
@@ -104,7 +103,7 @@ class SecondOrderCoeffs:
 
     Physical meaning:
         gamma_2_1: Coefficient of ψ_a · ∂³_x ψ_r.
-            Cubic spatial dispersion/damping. Generates ω³ corrections
+            Cubic spatial dispersion/damping. Contributes ω³ to the damping rate
             in the dispersion relation. Analogous to third-order dispersion
             in nonlinear optics.
 
@@ -161,7 +160,7 @@ class ThirdOrderCoeffs:
             highest purely temporal term at this order.
 
     Spectral correction: δ^(3)(ω) ∝ ω⁴ — EVEN in frequency.
-    (Second-order was ∝ ω³, ODD in frequency.)
+    (Second order is ODD in frequency.)
     This alternation continues: odd N → even ω-power, even N → odd ω-power.
 
     Units: [m⁴/s] (one additional spatial derivative beyond second order).
@@ -377,7 +376,7 @@ def hawking_correction_third_order(
     δ^(3)(ω) = [γ_{3,1}·k⁴ + γ_{3,2}·ω²k²/c_s² + γ_{3,3}·ω⁴/c_s⁴] / κ
 
     Key physics:
-    1. The correction is ∝ ω⁴ — EVEN in frequency (unlike odd ω³ at N=2)
+    1. The correction is ∝ ω⁴ — EVEN in frequency (unlike N=2, which is odd)
     2. Parity-preserving: exists without background flow
     3. The γ_{3,1} term has the same k⁴ structure as Bogoliubov dispersion
 
@@ -479,55 +478,3 @@ def spectral_distortion(
     n_actual = planck_spectrum(omega, T_eff)
 
     return (n_actual - n_planck) / n_planck
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Experimental parameter sets (extending Phase 1)
-# ═══════════════════════════════════════════════════════════════════
-
-def estimate_second_order_coeffs_beliaev(
-    n: float,
-    a_s: float,
-    m: float,
-    c_s: float,
-    kappa: float,
-) -> SecondOrderCoeffs:
-    """Estimate second-order transport coefficients from Beliaev damping theory.
-
-    The first-order coefficients are related to the Beliaev damping rate:
-        γ_Bel = √(n·a_s³) · κ² / c_s
-
-    At second order, dimensional analysis and the derivative structure give:
-        γ_{2,1} ~ γ_Bel · (ξ/c_s)  [one extra ∂_x → one power of 1/c_s]
-        γ_{2,2} ~ γ_Bel · (ξ/c_s)  [one extra ∂_t∂_x → similar scaling]
-
-    where ξ = ℏ/(m·c_s) is the healing length.
-
-    CAVEAT: These are order-of-magnitude estimates. The exact numerical
-    prefactors require a microscopic UV matching calculation (Bogoliubov theory
-    → SK-EFT coefficients). This is a direction for future work.
-
-    Args:
-        n: Condensate density (1/length in 1D, 1/length³ in 3D).
-        a_s: s-wave scattering length.
-        m: Atomic mass.
-        c_s: Sound speed.
-        kappa: Surface gravity.
-
-    Returns:
-        Estimated second-order coefficients.
-    """
-    xi = HBAR / (m * c_s)  # healing length
-
-    # Beliaev damping rate
-    gas_param = n * a_s**3  # dimensionless gas parameter (1D analog)
-    gamma_bel = np.sqrt(gas_param) * kappa**2 / c_s
-
-    # Second-order coefficients (dimensional estimate)
-    # Extra derivative → extra factor of ξ/c_s ~ 1/Λ_UV
-    suppression = xi / c_s  # ~ 1/Λ_UV, the EFT expansion parameter
-
-    gamma_2_1 = gamma_bel * suppression  # order-of-magnitude
-    gamma_2_2 = gamma_bel * suppression  # order-of-magnitude
-
-    return SecondOrderCoeffs(gamma_2_1=gamma_2_1, gamma_2_2=gamma_2_2)

@@ -14,7 +14,7 @@ from src.graphene.wkb_spectrum import compute_graphene_spectrum
 _BEC_LABELS = {
     "Steinhauer": r"$^{87}$Rb BEC (Steinhauer/de~Nova)",
     "Heidelberg": r"$^{39}$K BEC (Heidelberg, projected)",
-    "Trento": r"spin-sonic BEC (Trento)",
+    "Trento": r"$^{23}$Na BEC, one spin state (Trento, projected)",
 }
 
 

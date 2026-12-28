@@ -53,7 +53,7 @@ def bec_platform_summaries() -> list:
     factories = {
         'Steinhauer_Rb87': (steinhauer_Rb87, steinhauer_platform, 'Steinhauer ⁸⁷Rb (Technion)', True),
         'Heidelberg_K39': (heidelberg_K39, heidelberg_platform, 'Heidelberg ³⁹K (projected)', False),
-        'Trento_Na23': (trento_spin_sonic, trento_platform, 'Trento ²³Na spin-sonic (projected)', False),
+        'Trento_Na23': (trento_spin_sonic, trento_platform, '²³Na, one spin state (projected)', False),
     }
 
     for name, (factory, wkb_factory, desc, realized) in factories.items():

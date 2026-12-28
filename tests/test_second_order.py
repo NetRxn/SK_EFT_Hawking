@@ -120,3 +120,47 @@ class TestWKB:
         assert params.profile.kappa > 0
         assert params.profile.c_s > 0
         assert params.profile.D < 0.5  # adiabatic regime
+
+
+class TestSecondOrderEstimate:
+    """The Beliaev estimate of the second-order coefficient and Table 1 of paper 2."""
+
+    def test_independent_of_the_unit_of_time(self):
+        """γ_{2,1} is in m³/s, so in milliseconds its number is 1000 times smaller."""
+        from src.core.formulas import beliaev_transport_coefficients
+
+        si = beliaev_transport_coefficients(1e8, 5e-9, 5.0, 5e-4, 1e-6)
+        ms = beliaev_transport_coefficients(1e8, 5e-9, 5.0e-3, 5e-7, 1e-6)
+        for key in ("gamma_1", "gamma_2_1"):
+            assert ms[key] == pytest.approx(si[key] / 1000, rel=1e-12, abs=0)
+
+    def test_agrees_with_the_estimate_in_horizon_units(self):
+        """γ_{2,1} k³/κ equals Γ D/(2κ), the value that PlatformParams uses."""
+        from src.core.formulas import beliaev_transport_coefficients
+
+        kappa, c, xi = 5.0, 5e-4, 1e-6
+        tc = beliaev_transport_coefficients(1e8, 5e-9, kappa, c, xi)
+        got = tc["gamma_2_1"] * (kappa / c) ** 3 / kappa
+        want = tc["Gamma_Bel"] / kappa * (kappa * xi / c) / 2
+        assert got == pytest.approx(want, rel=1e-12, abs=0)
+
+    @pytest.mark.parametrize("platform", ["Steinhauer", "Heidelberg", "Trento"])
+    def test_table_follows_the_leading_term(self, platform):
+        """δ⁽²⁾(ω) ≈ -(D³/8)(Γ/κ)(ω/κ)⁵ for Bogoliubov modes."""
+        from scripts.paper_tables.sources import second_order_corrections
+
+        v = second_order_corrections(platform)
+        lead = -v["D"] ** 3 / 8 * v["diss"]
+        assert v["second"] == pytest.approx(lead, rel=1e-3, abs=0)
+        assert v["second_5"] == pytest.approx(lead * 5**5, rel=1e-2, abs=0)
+
+    def test_default_dispersion_is_bogoliubov(self):
+        """ħ²ω² = c²ħ²k² + (ħ²k²/2m)² for ξ = ħ/(mc)."""
+        from src.second_order.wkb_analysis import dispersion_relation
+
+        hbar, m, c = 1.05e-34, 1.4e-25, 5e-4
+        xi = hbar / (m * c)
+        k = 0.7 / xi
+        omega = np.sqrt(c**2 * k**2 + (hbar * k**2 / (2 * m)) ** 2)
+        residual = dispersion_relation(k, omega, 0.0, c, xi, 0.0, 0.0)
+        assert abs(residual) < 1e-12 * omega**2

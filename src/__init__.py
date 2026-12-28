@@ -4,7 +4,7 @@ A unified project encompassing:
   - Phase 1 (first-order): Two transport coefficients (gamma_1, gamma_2),
     frequency-independent delta_diss = Gamma_H/kappa correction.
   - Phase 2 (second-order): Two additional coefficients (gamma_{2,1}, gamma_{2,2}),
-    frequency-dependent omega^3 spectral distortion, WKB mode analysis.
+    frequency-dependent spectral distortion, WKB mode analysis.
   - Phase 3 (third-order + gauge erasure + exact WKB + ADW gravity):
     * Third-order EFT with parity alternation theorem.
     * Non-Abelian gauge erasure theorem (universal structural result).

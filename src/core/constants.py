@@ -43,7 +43,7 @@ ATOMS = {
     'Rb87': {
         'label': '⁸⁷Rb',
         'mass': 1.443160648e-25,    # kg (86.909180531 u)
-        'a_s': 5.31e-9,             # m (100.4 a₀, F=2; van Kempen PRL 88, 093201)
+        'a_s': 5.238e-9,            # m (98.98 a₀, atoms in f=2, m=2; van Kempen PRL 88, 093201)
     },
     'K39': {
         'label': '³⁹K',
@@ -53,7 +53,7 @@ ATOMS = {
     'Na23': {
         'label': '²³Na',
         'mass': 3.8175458e-26,      # kg (22.9897692820 u)
-        'a_s': 2.75e-9,             # m (≈ 52 a₀, triplet; Tiesinga 1996)
+        'a_s': 2.886e-9,            # m (54.54 a₀, atoms in f=1, m=±1; Knoop PRA 83, 042704)
     },
 }
 
@@ -83,7 +83,7 @@ EXPERIMENTS = {
         'omega_perp': 2 * np.pi * 500, # rad/s (PROJECTED — unsourced)
     },
     'Trento': {
-        'description': 'Trento ²³Na spin-sonic BEC (PROJECTED — theoretical proposal)',
+        'description': '²³Na BEC in one spin state (PROJECTED — no experiment exists)',
         'atom': 'Na23',
         'density_upstream': 1e8,       # m⁻¹ (PROJECTED)
         'velocity_upstream': 1.6e-3,   # m/s (PROJECTED)

@@ -971,8 +971,8 @@ def beliaev_transport_coefficients(n_1D, a_s, kappa, c_s, xi):
     Aristotle: manual (UV matching; Lean verifies the EFT structure)
     Source: original (UV matching procedure)
 
-    Second-order coefficients are suppressed by ξ/c_s:
-        γ_{2,1} scale ~ Γ_Bel · (ξ/c_s) / (2·k_H³)
+    One more spatial derivative at the cutoff 1/ξ gives a factor ξ:
+        γ_{2,1} ~ γ₁·ξ = Γ_Bel · D / (2·k_H³),   D = κξ/c_s
         γ_{2,2} = -γ_{2,1}  (positivity constraint)
 
     Args:
@@ -994,8 +994,7 @@ def beliaev_transport_coefficients(n_1D, a_s, kappa, c_s, xi):
     gamma_2 = gamma_1  # KMS: equal splitting at leading order
 
     # Second-order transport coefficients [m³/s]
-    Gamma_Bel_2nd = Gamma_Bel * xi / c_s
-    gamma_2_1 = Gamma_Bel_2nd / (2 * k_H**3)
+    gamma_2_1 = gamma_1 * xi
     gamma_2_2 = -gamma_2_1  # Positivity constraint
 
     return {

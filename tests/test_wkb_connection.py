@@ -676,8 +676,16 @@ class TestSpectrum:
         for pt in spec.points:
             assert abs(pt.relative_deviation) < 0.01  # < 1% in measured range
 
+    def test_summary_reports_the_values_of_the_spectrum(self):
+        """delta_diss and the noise floor do not depend on frequency."""
+        for spec in platform_predictions().values():
+            summary = spectrum_summary(spec)
+            for pt in spec.points:
+                assert pt.delta_diss == pytest.approx(summary['delta_diss_at_T_H'], rel=1e-12, abs=0)
+                assert pt.n_noise == pytest.approx(summary['n_noise_at_T_H'], rel=1e-12, abs=0)
+
     def test_trento_has_smallest_damping(self):
-        """Trento spin-sonic has smallest dissipative correction."""
+        """The sodium row has the smallest dissipative correction."""
         specs = platform_predictions()
         s_trento = spectrum_summary(specs['trento'])
         s_stein = spectrum_summary(specs['steinhauer'])

@@ -202,7 +202,7 @@ def heidelberg_si() -> SIPlatformParams:
 
 
 def trento_si() -> SIPlatformParams:
-    """Projected Trento 23Na spin-sonic parameters in SI units.
+    """Projected parameters of a 23Na condensate in one spin state, in SI units.
 
     PROJECTED: Berti et al., Comptes Rendus Physique (2025) is a theoretical
     proposal in dimensionless units. No experiment gives kappa here.
@@ -213,7 +213,7 @@ def trento_si() -> SIPlatformParams:
         kappa_si=200.0,
         n_atoms=500000,
         bec_lifetime=5.0,
-        description="Trento 23Na spin-sonic BEC proposal (projected)",
+        description="23Na BEC in one spin state (projected)",
     )
 
 
