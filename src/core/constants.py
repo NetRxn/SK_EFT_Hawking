@@ -1460,7 +1460,7 @@ ARISTOTLE_REGISTRY_UNRESOLVED_CEILING = 14
 #: strictly worse than a dangling reference. The bundle drafts that supersede them (D3,
 #: F) are corrected and carry ZERO unresolved references. Lower this ceiling when the
 #: legacy corpus is retired or rewritten.
-LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 90
+LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 85
 
 #: Provenance entries with no comparable value in code (`_lookup_provenance_value`
 #: returns None, or the value is non-numeric). Frozen 2026-08-05 at the live count.
@@ -3068,7 +3068,7 @@ SIMP_PROJECTION_ALLOWLIST = frozenset({
 #: either. Two instruments on one population, which is this project's own rule.
 SIMP_PROJECTION_CEILING = 7
 
-NUMERICAL_LITERAL_CEILING = 98  # inline unit-bearing values outside \input{tables/}
+NUMERICAL_LITERAL_CEILING = 97  # inline unit-bearing values outside \input{tables/}
 
 #: Sentences over 100 words in bundle body prose (TODO-D7, the readability half).
 #:

@@ -2130,7 +2130,8 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/ADW.json',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
+                    'papers/paper21_majorana_rung/paper_draft.tex'],
         'provides': [],
         'notes': 'Original Akama pregeometry composite-metric paper. '
                  'Foundational for the ADW mechanism in this project. '
@@ -2152,7 +2153,8 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/WetterichSpinor2013.pdf',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
+                    'papers/paper21_majorana_rung/paper_draft.tex'],
         'provides': [],
         'notes': 'Wetterich Lecture Notes Physics 863 chapter on spinor '
                  'gravity (Proceedings of the 6th Aegean Summer School, '
@@ -2662,7 +2664,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/WanWang2020.pdf',
-        'used_in': ['papers/D5/paper_draft.tex', 'papers/paper17_dark_sector/paper_draft.tex', 'papers/paper21_majorana_rung/paper_draft.tex'],
+        'used_in': ['papers/D5/paper_draft.tex', 'papers/paper17_dark_sector/paper_draft.tex'],
         'provides': [],
         'notes': 'Wan-Wang Ultra-Unification anomaly tower: 15 ≡ -1 mod 16 per '
                  'no-ν_R generation. Verified via CrossRef DOI lookup 2026-04-25.',
@@ -2820,7 +2822,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/BallThorne1994.pdf',
-        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex'],
+        'used_in': ['lean/SKEFTHawking/MajoranaRungDecoupling.lean'],
         'provides': [],
         'notes': 'Wilsonian-EFT rigorous proof of AC decoupling with '
                  'explicit (E/M)^k bounds. Cited as the post-2000 sharper '
@@ -2840,8 +2842,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/GiudiceGrojeanPomarolRattazzi2007.pdf',
-        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex',
-                    'lean/SKEFTHawking/MajoranaRungDecoupling.lean'],
+        'used_in': ['lean/SKEFTHawking/MajoranaRungDecoupling.lean'],
         'provides': [],
         'notes': 'SILH framework: source for naturalC = N_f / (16π²) '
                  'estimate adopted in MajoranaRungDecoupling.naturalC. '
@@ -2859,8 +2860,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/Hill2024Bilocal.pdf',
-        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex',
-                    'lean/SKEFTHawking/MajoranaRungDecoupling.lean'],
+        'used_in': ['lean/SKEFTHawking/MajoranaRungDecoupling.lean'],
         'provides': [],
         'notes': 'Bilocal NJL form-factor analysis: source for the bound-'
                  'state coefficient form used in Wave 2b naturalC. Verifies '
@@ -2881,7 +2881,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/CiriglianoMasterFormula2018.pdf',
-        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex'],
+        'used_in': ['lean/SKEFTHawking/MajoranaRungDecoupling.lean'],
         'provides': [],
         'notes': 'SMEFT master formula for 0νββ: rigorous EFT chain LNV → '
                  'SMEFT → LEFT → χEFT → nuclear ME. Cited in Wave 2b '

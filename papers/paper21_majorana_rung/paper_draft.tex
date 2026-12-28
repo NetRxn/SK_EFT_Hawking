@@ -3,568 +3,360 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{siunitx}
 \usepackage{hyperref}
 
-% Canonical counts pipeline (Phase 5v: freshness gate).
 \input{../../docs/counts.tex}
 
-\newcommand{\SterileNu}{\nu_R}
-\newcommand{\HeavyMaj}{M_R}
-\newcommand{\LightNu}{m_\nu}
-\newcommand{\LambdaADW}{\Lambda_{\rm ADW}}
-\newcommand{\PMNSMatrix}{U_{\rm PMNS}}
+\newcommand{\MR}{M_R}
 \newcommand{\mbb}{m_{\beta\beta}}
-
-% Characters used in the Lean listings.
-\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
-\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
-\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
-\DeclareUnicodeCharacter{2102}{\ensuremath{\mathbb{C}}}
-\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
-\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
-\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\newcommand{\BL}{B\!-\!L}
 
 \begin{document}
 
-\title{The Majorana Rung on the SK-EFT Hawking Substrate:\\
-A Formal Bridge from $\mathbb{Z}_{16}$-Anomaly Cancellation to the
-Sterile-Neutrino Seesaw}
+\title{Heavy Neutrino Masses from Pairing: What a Composite Substrate Has to Supply}
 
 \author{SK-EFT Hawking Research Program}
 
 \date{\today}
 
 \begin{abstract}
-We report a Lean~4 formalization that places the sterile-neutrino
-right-handed Weyl field $\SterileNu$ as a $\mathbb{Z}_2$-graded rung on
-the same fermionic substrate that hosts the scalar (Higgs) and tetrad
-condensates of our Phase 5z program (Wave 1, \texttt{ScalarRungInterpretation.lean})
-and Phase 4y program (\texttt{TetradGapEquation.lean}). The module
-\texttt{MajoranaRung.lean} (zero sorry, zero
-new axioms) realizes the \emph{Embedding-III hybrid} construction
-recommended by our deep-research scoping report: $\SterileNu$ is a
-fundamental Lean field carrying $\mathbb{Z}_{16}$ charge $+1$, and the
-heavy Majorana mass $\HeavyMaj$ is a free input. No source derives it from a
-condensate scale of the Akama-Diakonov-Wetterich (ADW) substrate. We prove what
-such a derivation requires: a pairing interaction may conserve lepton number,
-but its vacuum must break it, and in a mean-field model with a sharp cutoff a
-mass at one percent of the cutoff needs a coupling within $0.11$ percent of the
-critical one. The
-$\mathbb{Z}_{16}$ singlet-branch bridge to our prior
-\texttt{HiddenSectorClassification.lean} and \texttt{Z16AnomalyComputation.lean}
-infrastructure is proved directly: three fundamental
-$\SterileNu$ Weyl fermions saturate the proved
-$\mathrm{SM}_{\rm w/o\nu_R}$ deficit
-$45 \equiv -3 \pmod{16}$ to reach $48 \equiv 0 \pmod{16}$,
-matching observed anomaly cancellation without a hidden TQFT/CFT
-sector. The Type-I seesaw mass relation $\LightNu = y^2 v^2 / \HeavyMaj$
-is formalized algebraically with a strict-monotonicity-in-$\HeavyMaj$
-theorem and a falsifiability-anchor predicate
-\texttt{IsObservedSeesawMatch}. A companion module
-\texttt{NeutrinoMixing.lean} provides a
-HepLean-style structure note for the PMNS matrix as a
-$3\!\times\!3$ unitary on $\mathbb{C}$, with tracked hypotheses
-\texttt{H\_PMNSAnglesFromExactSubstrate} (exact-symmetry limit) and
-\texttt{H\_PMNSAnglesFromSubstrate\_eps} (tolerance-parameterized) for the open
-$\theta_{23} \approx \pi/4$-from-substrate-symmetry conjecture, plus
-parametric Dirac-vs-Majorana predicates over Majorana-phase data
-$\alpha : \mathrm{Fin}\, 2 \to \mathbb{R}$ with provable disjointness. We
-report two embedding-agnostic phenomenological figures: the seesaw
-$(y, \HeavyMaj)$-band against NuFit-6.0 oscillation anchors, and the
-$\mbb$-vs-$m_{\rm lightest}$ "lobster plot" for $0\nu\beta\beta$
-against the current KamLAND-Zen 800 bound and the projected LEGEND-1000
-reach. We surface five honest $WAVE2$-$OPEN$ flags for which no
-primary literature closes the derivation. The $\mathbb{Z}_{16}$ bridge
-theorem is the load-bearing formal-verification deliverable; the
-seesaw and PMNS structure notes lift the surrounding infrastructure
-to the same machine-checked standard.
+The seesaw relation explains small neutrino masses by a large Majorana mass
+$\MR$ of right-handed neutrinos, but it does not say where $\MR$ comes from. We
+ask what a fermionic substrate must supply if pairing is to produce it. The
+pairing interaction may conserve $\BL$, but the vacuum must break it. In
+mean-field theory with a sharp cutoff, every value of $\MR$ corresponds to
+exactly one coupling, so the gap equation predicts a mass only when the coupling
+is known. A mass at one percent of the cutoff needs a coupling within $0.11$
+percent of its critical value. These statements are proved in Lean~4. No
+calculation of the coupling from a substrate action is known to us, and we do not
+claim that the substrate produces a Majorana mass. We also state the condition
+under which an anomaly requires three right-handed neutrinos, and we compare the
+light masses with oscillation data and with searches for neutrinoless double beta
+decay. Those data constrain the light masses and not the origin of $\MR$.
 \end{abstract}
 
 \maketitle
 
-%% ================================================================
 \section{Introduction}
 \label{sec:intro}
 
-The Standard Model with three generations is anomaly-free under all
-local symmetries but acquires a global $\mathbb{Z}_{16}$
-($\mathrm{Pin}^+$ Dai-Freed) anomaly when $\nu_R$ is absent: each
-generation contributes $+15$ Weyl components, summing to
-$45 \equiv -3 \pmod{16}$ over three generations~\cite{GarciaEtxebarriaMontero2019,WanWang2020}.
-Anomaly cancellation requires either three additional $\nu_R$ Weyl
-fermions (each carrying $\mathbb{Z}_{16}$ charge $+1$, restoring
-$48 \equiv 0 \pmod{16}$)~\cite{KawasakiYanagida2023} or another hidden sector of index
-$+3 \pmod{16}$. Topological order alone is not such a sector, because a
-symmetric topological field theory has an even
-index~\cite{CordovaOhmori2020,Wang2021}. Our prior
-formalization (\texttt{Z16AnomalyComputation.lean},
-\texttt{HiddenSectorClassification.lean}) proved both halves of this
-ladder in Lean~4: \texttt{three\_nu\_R\_cancel\_three\_gen} and
-\texttt{three\_singlets\_satisfy\_hidden\_sector}.
+Oscillation data require neutrino masses with
+$\sqrt{\Delta m^2_{31}} \simeq 0.050$~eV and
+$\sqrt{\Delta m^2_{21}} \simeq 0.0087$~eV~\cite{NuFit60}. The type-I seesaw
+relation gives such masses if right-handed neutrinos $\nu_R$ have a Majorana mass
+$\MR$ far above the electroweak scale~\cite{MohapatraSmirnov2006}. The value of
+$\MR$ is an input.
 
-The sterile-neutrino Type-I seesaw, in turn, generates the observed
-light-neutrino mass scale $\LightNu \sim 0.05$~eV via
-$\LightNu = y^2 v^2 / \HeavyMaj$ with $\HeavyMaj$ in the
-$10^9$--$10^{15}$~GeV range~\cite{MohapatraSmirnov2006}. Within the
-Akama-Diakonov-Wetterich substrate framework that hosts the tetrad
-gap equation of Phase~3-4 (\texttt{TetradGapEquation.lean},
-\texttt{ADWMechanism.lean}), $\HeavyMaj$ could be identified
-with a condensate scale $\LambdaADW$ that breaks lepton number.
-However, no primary source in the
-ADW~\cite{ADW}, Wetterich-spinor-gravity~\cite{WetterichSpinor2013,WetterichSpinor2022},
-or Volovik fermionic-quartet~\cite{Volovik2024Spinor} literature closes
-the derivation $\LambdaADW \to \HeavyMaj$.
+In models where the metric is a condensate of more fundamental
+fermions~\cite{ADW,WetterichSpinor2013,Volovik2024Spinor}, it is natural to ask
+whether the same fermions can also pair into a Majorana condensate that sets
+$\MR$. We know of no source that derives $\MR$ in this way. This paper states what
+a derivation needs. Section~\ref{sec:count} gives the anomaly argument for three
+right-handed neutrinos and the symmetry it assumes. Section~\ref{sec:seesaw}
+fixes the convention of the seesaw relation and the size of $\MR$.
+Section~\ref{sec:pairing} contains the main results on pairing.
+Sections~\ref{sec:composite}, \ref{sec:mixing} and~\ref{sec:decay} discuss a
+composite $\nu_R$, the mixing matrix and double beta decay.
+Table~\ref{tab:lean} lists the statements that are proved in Lean~4~\cite{Lean4}
+with Mathlib~\cite{Mathlib}.
 
-This work formalizes the Wave-2 deliverables of the Phase~5z roadmap:
-the Majorana rung on the same fermionic substrate as the Higgs and
-tetrad rungs, plus a structure-note PMNS module. We adopt the
-\emph{Embedding-III hybrid} prescription recommended by our deep-research
-scoping report: $\SterileNu$ is a fundamental Lean field whose UV
-interpretation as an ADW-substrate bound state acts only on amplitudes
-and not on the Lean type signature. The origin of $\HeavyMaj$ in
-pairing is an explicit hypothesis (\texttt{H\_MR\_FromPairingGap}), not a
-theorem.
+\section{When an anomaly requires three right-handed neutrinos}
+\label{sec:count}
 
-%% ================================================================
-\section{The $\mathbb{Z}_{16}$ Singlet-Branch Bridge}
-\label{sec:z16-bridge}
+The gauge group of the Standard Model has no anomaly with or without $\nu_R$. A
+condition on the number of fermions appears when a further symmetry is imposed.
+Let
+\begin{equation}
+  X = 5(\BL) - 4Y ,
+\end{equation}
+with hypercharge normalized by $Q = T_3 + Y$.
+Written as left-handed fields, all fermions of the Standard Model and $\bar\nu_R$
+have $X = 1$ modulo $4$. If the $\mathbb{Z}_4$ symmetry generated by $X$ is exact
+and may be gauged, each two-component fermion contributes one unit to an anomaly
+that is defined modulo
+$16$~\cite{GarciaEtxebarriaMontero2019,KawasakiYanagida2023}. Three generations
+without right-handed neutrinos give
+\begin{equation}
+  3 \times 15 = 45 \equiv 13 \pmod{16},
+\end{equation}
+and three right-handed neutrinos bring the total to $48 \equiv 0$. Another sector
+of index $3$ modulo $16$ would also do. Topological order alone is not such a
+sector, because a symmetric topological field theory has an even
+index~\cite{CordovaOhmori2020,Wang2021}. Topological order of index $2$ together
+with one right-handed neutrino has been proposed~\cite{Wang2021}.
 
-The sterile-neutrino structure is encoded as
-\begin{verbatim}
-structure SterileNeutrino where
-  generation : Fin 3
+The Lean theorems prove the arithmetic modulo $16$. That each fermion counts one
+unit, and that the total must vanish, are taken from the cited work.
 
-def z16Charge (_ : SterileNeutrino) : ZMod 16 := 1
-\end{verbatim}
-Each instance carries $\mathbb{Z}_{16}$ charge $+1$; the assignment
-is locked by the proved Garcia-Etxebarria-Montero
-tower~\cite{GarciaEtxebarriaMontero2019} and the project-existing
-\texttt{Z16AnomalyComputation.three\_nu\_R\_cancel\_three\_gen}
-($48 \equiv 0 \pmod{16}$).
+A Majorana mass term has $X = 2$ modulo $4$, so the $\mathbb{Z}_4$ symmetry does not
+allow it. The count and a Majorana mass are therefore compatible only if the
+vacuum breaks the symmetry. A scalar field of charge two can do
+this~\cite{KawasakiYanagida2023}. Section~\ref{sec:pairing} treats the case in
+which a pair of right-handed neutrinos plays that role.
 
-The load-bearing bridge theorem is
-\begin{verbatim}
-theorem majorana_rung_compatible_with_hidden_singlet :
-  ((3 : Nat) : ZMod 16) = 3 ∧
-  ((45 + 3 : Nat) : ZMod 16) = 0
-\end{verbatim}
-proved by direct invocation of
-\texttt{HiddenSectorClassification.three\_singlets\_satisfy\_hidden\_sector}
-and the Wave-2 \texttt{majorana\_rung\_saturates\_hidden\_sector}.
-This is the formal statement that Embedding III adds zero IR cost
-relative to the with-$\nu_R$ branch: three fundamental $\SterileNu$
-Weyl saturate the SM-without-$\nu_R$ deficit, with no separate hidden
-TQFT/CFT content required~\cite{WanWang2020}.
-
-In an alternative branch, topological order of index $2$ together with one
-right-handed neutrino supplies the deficit~\cite{Wang2021}. We do not
-study that branch here, and we know of no source that connects it to a
-substrate condensate.
-
-%% ================================================================
-\section{The Type-I Seesaw on the Majorana Rung}
+\section{The seesaw relation}
 \label{sec:seesaw}
 
-Heavy Majorana mass data is bundled in
-\begin{verbatim}
-structure MajoranaRungData where
-  M_R : Fin 3 → ℝ
-  M_R_pos : ∀ i, 0 < M_R i
-\end{verbatim}
-The Type-I seesaw light-neutrino mass is the noncomputable definition
+With the Yukawa coupling $-y\,\bar\ell\tilde H\nu_R + \mathrm{h.c.}$ and
+$v = \langle H^0\rangle = 174.1$~GeV, the Dirac mass is $m_D = yv$. For one
+generation and $\MR \gg m_D$ the light mass is
 \begin{equation}
-  \LightNu = \frac{y^2 v^2}{\HeavyMaj}, \qquad
-  \mathtt{seesawNeutrinoMass}\,m\,y\,v\,i \equiv y^2 v^2 / m.M_R\, i,
+  m_\nu = \frac{y^2 v^2}{\MR} .
+  \label{eq:seesaw}
 \end{equation}
-formalized as \texttt{seesawNeutrinoMass} with five algebraic theorems:
-non-negativity (any real $y, v$); strict positivity for $y, v \neq 0$;
-zero-iff-Yukawa-or-VEV-vanishes; and the Type-I-seesaw-signature
-strict monotonicity
-\begin{equation*}
-  m_1.\HeavyMaj < m_2.\HeavyMaj \;\Rightarrow\;
-  \mathtt{seesawNeutrinoMass}\,m_2 > \mathtt{seesawNeutrinoMass}\,m_1
-\end{equation*}
-(at fixed nonzero $y, v$). The latter is the only structurally
-distinctive seesaw consequence (heavy mass suppresses light mass);
-all five theorems are direct algebraic consequences of $M_R > 0$.
+In this convention the top quark has $y \simeq 0.99$. The mass falls when $\MR$
+grows and vanishes only with $y$ or $v$.
 
-Figure~\ref{fig:seesaw-y-m-r-band} shows the (y, $\HeavyMaj$) plane
-with NuFit-6.0~\cite{NuFit60} oscillation anchors. The natural seesaw
-band runs between the atmospheric mass anchor $m_3 \approx 0.05$~eV
-(NO best fit) and the cosmology cap $\LightNu \lesssim 0.1$~eV.
+Figure~\ref{fig:seesaw} shows $\MR$ against $y$ for the two masses measured in
+oscillations. For $m_\nu = 0.050$~eV and $y = 1$, $\MR$ is $6\times10^{14}$~GeV. A
+coupling of $10^{-3}$ needs $6\times10^{8}$~GeV. A coupling as large as that of the
+top quark together with $\MR = 10^{16}$~GeV gives $0.003$~eV, which is too small
+for either splitting.
 
 \begin{figure}[t]
   \includegraphics[width=\columnwidth]{figures/fig_seesaw_y_m_r_band.png}
-  \caption{Type-I seesaw $(y, \HeavyMaj)$-plane against NuFit-6.0
-    oscillation anchors. The shaded band marks the natural-seesaw
-    region between the $m_3 \approx 0.05$~eV atmospheric contour and
-    the $\LightNu \lesssim 0.1$~eV cosmology cap. The star marks the
-    canonical Type-I anchor $(y_{\rm top}, \LambdaADW \!\sim\! 10^{16}~{\rm GeV})$;
-    the diamond marks the Wave-2 lower-scan anchor.
-    Lean reference: \texttt{MajoranaRung.seesawNeutrinoMass\_strictMono\_inv\_M\_R}.}
-  \label{fig:seesaw-y-m-r-band}
+  \caption{Heavy Majorana mass $\MR$ against the Yukawa coupling $y$ from
+    Eq.~(\ref{eq:seesaw}) with $v = 174.1$~GeV. Solid line:
+    $m_\nu = \sqrt{\Delta m^2_{31}}$. Dashed line:
+    $m_\nu = \sqrt{\Delta m^2_{21}}$. Dotted line: the top-quark coupling.}
+  \label{fig:seesaw}
 \end{figure}
 
-%% ================================================================
-\section{A Majorana Mass from Pairing}
-\label{sec:open-1}
+At energies below $\MR$ the heavy field leaves the operator
+$(c/2\Lambda)(\ell H)(\ell H)$ with $c/\Lambda = y^2/\MR$. Experiments with light
+neutrinos see only this combination. They cannot measure $\MR$ separately, and
+they cannot tell whether it is a parameter of the Lagrangian or the result of
+pairing.
 
-We know of no source that derives $\HeavyMaj$ from the ADW substrate. This
-section states what such a derivation has to supply.
+\section{A Majorana mass from pairing}
+\label{sec:pairing}
 
-\paragraph{Symmetry.} The Majorana bilinear $P = \nu_R^T C \nu_R$ carries
-lepton number $-2$. A substrate that conserves lepton number therefore cannot
-contain an explicit Majorana mass $P^\dagger + P$
-(\texttt{mass\_term\_conserved\_iff}). It can contain the pairing interaction
-$P^\dagger P$, which is neutral (\texttt{pairing\_conserved}). In a state that
-also has the symmetry, $\langle P\rangle = 0$
-(\texttt{expectation\_eq\_zero}). A Majorana mass from an interaction that
-conserves lepton number therefore needs spontaneous breaking. The same holds for
-the $\mathbb{Z}_4$ subgroup, under which $P$ changes sign
-(\texttt{expectation\_eq\_zero\_of\_odd}). An interaction that gaps the
-right-handed neutrinos without breaking these symmetries, as in symmetric mass
-generation, therefore gives no Majorana mass, neither to
-them nor to the light neutrinos. Three right-handed neutrinos cannot be gapped
-alone in this way. Their class $3 \in \mathbb{Z}_{16}$ is odd, and a gapped phase
-that keeps the symmetry would have to carry it, but a symmetric topological field
-theory has an even class~\cite{CordovaOhmori2020}. Pairing that breaks lepton
-number spontaneously is
-known for contact interactions~\cite{Abada1990,BarenboimRasero2011}. Breaking a
-$\mathbb{Z}_4$ symmetry spontaneously to give the heavy masses has also been
-proposed~\cite{KawasakiYanagida2023}.
+\paragraph{Symmetry.} The Majorana bilinear $P = \nu_R^T C \nu_R$ has
+$\BL = -2$. We use $\BL$ and not lepton number, because lepton number alone has an
+anomaly with the weak gauge fields and cannot be gauged. A substrate that conserves
+$\BL$ cannot contain an explicit Majorana mass $P^\dagger + P$. It can contain the
+pairing interaction $P^\dagger P$, which is neutral. In a state that also has the
+symmetry, $\langle P\rangle = 0$. A Majorana mass from an interaction that
+conserves $\BL$ therefore needs spontaneous breaking. The same holds for the
+$\mathbb{Z}_4$ symmetry of Sec.~\ref{sec:count}, under which $P$ changes sign.
 
-\paragraph{Mean field.} For an attractive interaction, the one-loop potential
-with cutoff $\LambdaADW$ is a function of $|\Delta|$, where $\Delta$ is the
-complex gap. Above the critical coupling $G_c$ its minima form a circle
-$|\Delta| = \HeavyMaj > 0$, and a rotation by lepton number that changes the phase
-of $\Delta$ moves each minimum to another one (\texttt{exists\_minimum\_circle},
-\texttt{broken\_in\_mean\_field}). If the symmetry is a global $U(1)$, a
-Goldstone boson follows~\cite{BarenboimRasero2011}. If it is gauged, the gauge boson becomes massive. If it
-is $\mathbb{Z}_4$, there are domain walls instead~\cite{KawasakiYanagida2023}.
+An interaction that gaps the right-handed neutrinos without breaking these
+symmetries, as in symmetric mass generation, therefore gives no Majorana mass,
+neither to them nor to the light neutrinos. Three right-handed neutrinos cannot be
+gapped alone in this way. Their index $3$ is odd, and a gapped phase that keeps the
+symmetry would have to carry it, but a symmetric topological field theory has an
+even index~\cite{CordovaOhmori2020}.
+
+Pairing of neutrinos by contact interactions has been studied
+before~\cite{Abada1990,BarenboimRasero2011}.
+
+\paragraph{Mean field.} For an attractive interaction, the one-loop potential with
+cutoff $\Lambda$ is a function of $|\Delta|$, where $\Delta$ is the complex gap.
+Above the critical coupling $G_c$ its minima form a circle
+$|\Delta| = \MR > 0$. A rotation that changes the phase of $\Delta$ moves each
+minimum to another one. If $\BL$ is a global symmetry, a Goldstone boson
+follows~\cite{BarenboimRasero2011}. If it is gauged, its gauge boson becomes
+massive. If only the $\mathbb{Z}_4$ symmetry is present, there are domain walls
+instead~\cite{KawasakiYanagida2023}.
 
 \paragraph{Size of the mass.} The gap equation gives
 \begin{equation}
   \frac{G}{G_c} = \frac{1}{1 - x\ln(1 + 1/x)}, \qquad
-  x = \left(\frac{\HeavyMaj}{\LambdaADW}\right)^2 .
+  x = \left(\frac{\MR}{\Lambda}\right)^2 .
+  \label{eq:gap}
 \end{equation}
-Every positive mass solves it for exactly one coupling
-(\texttt{gap\_iff\_coupling}). If the generations decouple, any three heavy masses can therefore be
-obtained from three couplings (\texttt{exists\_pairing\_couplings}), and the gap
-equation predicts a mass only if the coupling is known. It also shows how close to critical the coupling must
-be. A mass at or below one percent of the cutoff, such as
-$\HeavyMaj = 10^{14}$~GeV for $\LambdaADW = 10^{16}$~GeV, needs $G$ within
-$0.11$ percent of $G_c$ (\texttt{coupling\_lt\_of\_mass\_le}). This
+Every positive mass solves it for exactly one coupling. If the generations
+decouple, any three heavy masses can be obtained from three couplings. The gap
+equation predicts a mass only if the coupling is known.
+
+Equation~(\ref{eq:gap}) also shows how close to critical the coupling must be. A
+mass at or below one percent of the cutoff, such as $\MR = 10^{14}$~GeV for
+$\Lambda = 10^{16}$~GeV, needs $G$ within $0.11$ percent of $G_c$. The mass is
+below the cutoff exactly when $G < G_c/(1-\ln 2) \simeq 3.26\,G_c$. This
 four-dimensional cutoff model has no exponential suppression of the type
-$e^{-1/(2(G/G_c-1))}$. That
-expression is smaller than the solution at every coupling above
-$G_c$ (\texttt{exponential\_lt\_gap}).
+$e^{-1/(2(G/G_c-1))}$. That expression, times the cutoff, is smaller than the
+solution at every coupling above $G_c$.
 
 \paragraph{What is open.} The sign and the size of the pairing coupling have not
-been computed for the ADW action, so we do not claim that the substrate produces
-a Majorana mass. The theorems are in \texttt{LeptonNumberPairing.lean}, except
-\texttt{exists\_pairing\_couplings}, which is in \texttt{MajoranaRung.lean}. They
-treat the mean-field potential, not its derivation from a four-fermion action.
+been computed for a substrate with a composite metric, so we do not claim that such
+a substrate produces a Majorana mass. The theorems treat the mean-field potential,
+not its derivation from a four-fermion action.
 
-Other parts of the program that are not derived are stated as named
-hypotheses: the
-\texttt{H\_ScalarChannelIsTetradBifurcationOutput} hypothesis in
-\texttt{ScalarRungInterpretation.lean} and the
-\texttt{H\_VestigialRelicCarriesZ16Charge} hypothesis in
-\texttt{DarkSectorSynthesis.lean}.
+\section{If the right-handed neutrino is composite}
+\label{sec:composite}
 
-%% ================================================================
-\section{The PMNS Structure Note}
-\label{sec:pmns}
-
-The companion module \texttt{NeutrinoMixing.lean} defines a
-HepLean-style~\cite{TooBySmithHepLean} PMNS structure
-\begin{verbatim}
-structure PMNSMatrix where
-  toMatrix : Matrix (Fin 3) (Fin 3) ℂ
-  isUnitary : toMatrix ∈ Matrix.unitaryGroup (Fin 3) ℂ
-\end{verbatim}
-together with element accessors, the unitarity identities
-$\PMNSMatrix^\dagger \PMNSMatrix = \PMNSMatrix \PMNSMatrix^\dagger
-= \mathbb{1}$, and the identity-matrix non-emptiness witness. The
-Dirac-vs-Majorana physical interpretation is exposed as
-\emph{parametric Prop predicates} over candidate Majorana-phase data
-$\alpha : \mathrm{Fin}\, 2 \to \mathbb{R}$:
-\texttt{IsDiracPMNS V $\alpha$} requires every $\alpha\, k = 0$
-(rephased away in the Dirac realization), while
-\texttt{IsMajoranaPMNS V $\alpha$} requires $\exists\, k,\ \alpha\, k \neq 0$
-(at least one phase is physically non-trivial in the Majorana
-realization). The PMNS matrix structure is identical in both cases;
-the realization is a property of the Majorana-phase data. We ship
-disjointness (\texttt{not\_isDiracPMNS\_and\_isMajoranaPMNS}) and the
-zero-phase witness for the Dirac realization
-(\texttt{isDiracPMNS\_of\_zero\_phases}), eliminating the structural
-tautology of an unparameterized \texttt{:= True} encoding.
-
-The full PMNS standard parameterization
-$U_{\rm PMNS} = R_{23}(\theta_{23}) U_\delta R_{13}(\theta_{13})
-U_\delta^{-1} R_{12}(\theta_{12}) \cdot
-\mathrm{diag}(e^{i\alpha_1/2}, e^{i\alpha_2/2}, 1)$
-is provided as a Python implementation
-(\texttt{src/core/formulas.py:pmns\_unitary\_matrix}) and validated
-against $|U_{e3}|^2 = \sin^2\theta_{13}$ and unitarity to machine
-precision. The Lean construction of \texttt{standParam} with
-unitarity proof is a follow-up wave (Wave 2b or later).
-
-The Wave 2a refactor splits the substrate-symmetry hypothesis into an
-exact-limit form and a tolerance-parameterized form:
-\begin{verbatim}
-def H_PMNSAnglesFromExactSubstrate
-    (V : PMNSMatrix) : Prop :=
-  ∀ i, ‖get V 1 i‖ = ‖get V 2 i‖
-
-def H_PMNSAnglesFromSubstrate_eps
-    (V : PMNSMatrix) (ε : ℝ) : Prop :=
-  ∀ i, |‖get V 1 i‖ - ‖get V 2 i‖| ≤ ε
-\end{verbatim}
-These encode the WAVE2-OPEN-2 conjecture: the PMNS $\mu$-$\tau$ row is
-substrate-symmetric, motivating $\theta_{23} \approx \pi/4$ from a
-putative substrate $\mu$-$\tau$ exchange symmetry. The empirical
-NuFit-6.0 best fit $\theta_{23} \approx 49.1^\circ$ is close to but
-not exactly $\pi/4$, so the hypotheses are non-trivial; the lemmas
-\texttt{identity\_does\_not\_satisfy\_exact\_substrate\_hypothesis} and
-\texttt{identity\_does\_not\_satisfy\_eps\_substrate\_hypothesis} confirm
-non-vacuity by exhibiting explicit failures on the identity PMNS (the
-latter for any $\varepsilon < 1$).
-No primary source closes the derivation~\cite{Volovik2024Spinor}.
-
-%% ================================================================
-\section{Effective Majorana Mass and 0$\nu\beta\beta$ Outlook}
-\label{sec:0nbb}
-
-The effective Majorana mass probed by neutrinoless double-beta decay
-is the embedding-agnostic combination
+A right-handed neutrino that is itself a bound state with scale $\Lambda$ looks
+fundamental at energies $E \ll \Lambda$. In an effective theory one expects
+amplitudes to differ from those of a fundamental $\nu_R$ by
 \begin{equation}
-  \mbb = \left| \sum_{i=1}^{3} U_{ei}^2 \, m_i \right|.
+  |A_{\rm composite}(E) - A_{\rm fundamental}(E)| \le C\,(E/\Lambda)^k ,
+  \label{eq:decoupling}
 \end{equation}
-Figure~\ref{fig:m-bb-vs-m-lightest} shows the standard "lobster plot"
-of $\mbb$ against the lightest neutrino mass $m_{\rm lightest}$,
-swept over the full range of Majorana phases at NuFit-6.0~\cite{NuFit60}
-best-fit angles. Both normal ordering (NO) and inverted ordering
-(IO) bands are shown.
+with $k = 1$ when $\BL$ is broken, because an operator of dimension five is then
+allowed, and $k = 2$ when it is conserved. The decoupling theorem proves
+suppression of this kind for heavy fields in renormalizable
+theories~\cite{AppelquistCarazzone1975}. For a bound state of the substrate it is
+an assumption. In the Lean development both bounds are hypotheses, and no theorem
+derives them. The coefficient $C$ is also not computed. The estimate
+$C = N_f/16\pi^2 \simeq 0.1$ for sixteen fermions is a loop factor.
+
+For $E = 80$~GeV and $\Lambda = 10^{14}$~GeV the ratio $E/\Lambda$ is
+$8\times10^{-13}$, so direct effects of compositeness would be far too small to
+observe. The dimension-five operator matters only through the neutrino mass. With
+$c = 0.1$ it gives $m_\nu = c\,v^2/\Lambda \simeq 0.03$~eV at the same scale,
+close to the scale of atmospheric oscillations. Since $c$ and $\Lambda$ are both
+choices, this is a consistency check and not a prediction.
+
+\section{The mixing matrix}
+\label{sec:mixing}
+
+The mixing matrix $U$ is unitary and is an input here. Its two Majorana phases are
+physical for Majorana neutrinos and unphysical for Dirac neutrinos. Setting them to
+zero gives Majorana neutrinos with these phases at a value that conserves $CP$. It
+does not give Dirac neutrinos.
+
+A symmetry of the substrate that exchanges $\mu$ and $\tau$ would constrain $U$.
+The weakest form is equality of the two rows in magnitude,
+\begin{equation}
+  |U_{\mu i}| = |U_{\tau i}|, \qquad i = 1, 2, 3 .
+  \label{eq:mutau}
+\end{equation}
+In the standard parametrization the third entry requires
+$\theta_{23} = 45^\circ$. At that angle
+\begin{equation}
+  |U_{\mu 1}|^2 - |U_{\tau 1}|^2 = \sin 2\theta_{12}\,\sin\theta_{13}\,\cos\delta ,
+\end{equation}
+so Eq.~(\ref{eq:mutau}) also needs $\theta_{13} = 0$ or $\cos\delta = 0$, given the
+measured $\theta_{12}$. Exchange symmetry of the mass matrix itself gives
+$\theta_{13} = 0$~\cite{MohapatraSmirnov2006}, which is excluded.
+
+NuFit-6.0 finds $\theta_{23} = 43.3^\circ$ and $\delta = 212^\circ$ for normal
+ordering when the IceCube and Super-Kamiokande atmospheric data are
+included~\cite{NuFit60}. The rows then differ by up to $0.13$ in magnitude. The
+three-standard-deviation ranges include $\theta_{23} = 45^\circ$ and
+$\delta = 270^\circ$, so the data allow Eq.~(\ref{eq:mutau}) at that level. We know
+of no derivation of this symmetry from a substrate.
+
+\section{Neutrinoless double beta decay}
+\label{sec:decay}
+
+If light Majorana neutrinos dominate the decay, its rate depends on
+\begin{equation}
+  \mbb = \left|\sum_{i=1}^{3} U_{ei}^2\, m_i\right| .
+\end{equation}
+Let $S$ be the sum of the three moduli $|U_{ei}|^2 m_i$ and $M$ the largest of
+them. As the Majorana phases vary, $\mbb$ takes all values from
+$\max(0, 2M - S)$ to $S$. Figure~\ref{fig:mbb} shows this range for both mass
+orderings at the best-fit angles and splittings.
 
 \begin{figure}[t]
   \includegraphics[width=\columnwidth]{figures/fig_m_beta_beta_vs_m_lightest.png}
-  \caption{Effective Majorana mass $\mbb$ against the lightest neutrino
-    mass $m_{\rm lightest}$. Both the NO and IO bands span the full
-    Majorana-phase Monte Carlo at NuFit-6.0~\cite{NuFit60} best-fit
-    angles. Horizontal bands: KamLAND-Zen 800~\cite{KamLANDZen800}
-    current 90\% CL bound (28-122~meV; NME spread) and LEGEND-1000
-    99.7\% CL projected discovery reach (9-21~meV)~\cite{LEGEND1000}.
-    The IO band is fully discoverable by LEGEND-1000; the NO band is
-    almost entirely out of reach. The result is embedding-agnostic
-    across I/II/III. Lean reference: \texttt{NeutrinoMixing.PMNSMatrix}.}
-  \label{fig:m-bb-vs-m-lightest}
+  \caption{Range of $\mbb$ over all Majorana phases against the lightest neutrino
+    mass, for normal and inverted ordering at the best fit of
+    NuFit-6.0~\cite{NuFit60}. The grey bands show the spread of one experimental
+    number over nuclear matrix elements: the upper limit of
+    KamLAND-Zen~\cite{KamLANDZen800} (28 to 122~meV, 90\% confidence) and the
+    projected discovery sensitivity of LEGEND-1000~\cite{LEGEND1000} (9 to 21~meV,
+    99.7\% confidence).}
+  \label{fig:mbb}
 \end{figure}
 
-The conclusions are: (i)~the IO band lies entirely within the LEGEND-1000
-reach, so non-observation of $0\nu\beta\beta$ in LEGEND-1000 disfavors
-IO under any embedding; (ii)~the NO band is largely out of reach and
-$\mbb$ provides essentially no embedding discrimination; (iii)~the
-KamLAND-Zen 800 bound has already excluded the quasi-degenerate (QD)
-hierarchy region for any embedding. There is no embedding-distinguishing
-$\mbb$ prediction in any current ADW/Volovik or Wetterich-spinor-gravity
-source~\cite{ADW,WetterichSpinor2013,Volovik2024Spinor} (deep research
-\S 4); the figure encodes the embedding-agnostic phenomenology only.
+For inverted ordering $\mbb$ is at least 18~meV. LEGEND-1000 projects a discovery
+sensitivity between 9 and 21~meV after ten years, depending on the nuclear matrix
+element~\cite{LEGEND1000}. At the upper end of that range it would miss the lowest
+values of the inverted ordering. For normal ordering $\mbb$
+is below 9~meV when the lightest mass is below 6.7~meV, and it can vanish when the
+lightest mass is between 2.3 and 6.4~meV. The absence of a signal would not show
+that neutrinos are Dirac particles.
 
-%% ================================================================
-\section{Wave 2b Quantitative Decoupling Bound for Embedding I vs III}
-\label{sec:decoupling}
+KamLAND-Zen finds $\mbb < 28$ to $122$~meV, and from this a lightest mass below 84
+to 353~meV~\cite{KamLANDZen800}. Three nearly equal masses are thus excluded for
+some matrix elements and mass values, but not in general. At a common mass of
+200~meV the phases can lower $\mbb$ to 71~meV.
 
-A Wave 2a deep-research return on the IR-equivalence of Embedding I (fundamental
-$\SterileNu$) and Embedding III (substrate-bound $\SterileNu$) confirms that the
-Appelquist-Carazzone decoupling theorem~\cite{AppelquistCarazzone1975,BallThorne1994}
-applies cleanly, with leading operator dimension $\Delta = 5$ (Weinberg-like,
-LNV) or $\Delta = 6$ (generic), giving the schematic bound
-\begin{equation}
-  |\mathrm{amp}_{\rm III}(E) - \mathrm{amp}_{\rm I}(E)|
-    \;\le\; C \cdot (E / \LambdaADW)^k,
-  \qquad k \in \{1, 2\}.
-\end{equation}
-The natural Wilson-coefficient estimate is $C \sim N_f/(16\pi^2) \simeq 0.1$ for
-ADW-style substrates with $N_f \simeq 16$, transplanted from the SILH counting
-of Giudice-Grojean-Pomarol-Rattazzi~\cite{GiudiceGrojeanPomarolRattazzi2007} and
-the bilocal-NJL form-factor analysis of Hill~\cite{Hill2024Bilocal}. The
-substrate-specific value of $C$ has not been computed in primary literature for
-ADW; we honestly flag this as the residual gap.
+These statements do not depend on the origin of $\MR$. We know of no model with a
+composite metric that predicts $\mbb$.
 
-The Wave 2b Lean module \texttt{MajoranaRungDecoupling.lean} ships:
-\begin{itemize}
-\item A \texttt{DecouplingRegime} structure encoding $0 < E$, $0 < \LambdaADW$,
-  $10 E < \LambdaADW$ (robust hierarchy), plus three substantive
-  numerical-inequality predicates excluding cosmological-scale failure modes:
-  \texttt{not\_vestigial} ($\Lambda_{\rm QCD} \simeq 0.2~\mathrm{GeV} < E$,
-  excluding the vestigial-gravity regime~\cite{Volovik2024Spinor}),
-  \texttt{not\_cosmological} ($H_0 \simeq 1.4 \cdot 10^{-42}~\mathrm{GeV} < E$,
-  excluding the Klinkhamer-Volovik q-theory regime), and
-  \texttt{weakly\_coupled\_matter} ($\LambdaADW < M_{\rm Pl} \simeq 10^{19}~\mathrm{GeV}$,
-  sub-Planckian substrate scale, excluding the Wetterich/Reuter-Saueressig
-  FRG strong-coupling regime). At $E = M_W$ and
-  $\LambdaADW = 10^{14}$~GeV, all three failure-mode predicates are
-  numerically satisfied (discharged via \texttt{norm\_num} in
-  \texttt{decouplingRegime\_at\_electroweak\_scale}).
-\item A \texttt{SubstrateData} structure parameterizing the substrate by
-  $(\LambdaADW, \Lambda_{\rm UV}, N_f)$.
-\item Two tracked-hypothesis Props:
-  \texttt{H\_DecouplingBoundDim6} (generic, $k=2$) and
-  \texttt{H\_DecouplingBoundDim5\_LNV} (LNV-conditional, $k=1$, dim-5
-  Weinberg-operator channel).
-\item A non-vacuity witness \texttt{decouplingRegime\_at\_electroweak\_scale}
-  showing the canonical EW point $(E, \LambdaADW) = (80~\mathrm{GeV}, 10^{14}~\mathrm{GeV})$
-  satisfies the regime predicate.
-\item A consistency witness \texttt{H\_DecouplingBoundDim6\_consistent} showing
-  the trivially-zero amplitude difference satisfies the bound for any
-  \texttt{SubstrateData}.
-\item A \texttt{H\_DecouplingBoundDim6\_isBigOWith} restatement using Mathlib's
-  \texttt{Asymptotics.IsBigOWith} API for compatibility with downstream
-  asymptotic-analysis infrastructure.
-\end{itemize}
+\section{Formal statements}
+\label{sec:formal}
 
-\textbf{Empirical leverage.} For $E = M_W \simeq 80$~GeV and $\LambdaADW
-= 10^{14}$~GeV, the leading dim-5 (LNV) suppression is
-$(E/\LambdaADW) \simeq 8 \times 10^{-13}$, corresponding to
-$m_\nu \sim C \cdot v^2 / \LambdaADW \simeq 0.06$~eV
-(at the SILH natural Wilson coefficient $C \simeq N_f/(16\pi^2) \simeq 0.1$,
-implemented as the default in
-\texttt{src/core/formulas.py:weinberg\_induced\_neutrino\_mass}) within
-the LEGEND-1000~\cite{LEGEND1000} reach. The dim-6 (generic) suppression
-is $(E/\LambdaADW)^2 \simeq 6 \times 10^{-25}$, far below DUNE/Hyper-K NSI
-sensitivity~\cite{CiriglianoMasterFormula2018}. The phenomenological signature
-of decoupling is therefore the same as ordinary Type-I seesaw. It is the
-\emph{correct} behavior, not an embedding-distinguishing feature.
-
-\textbf{Independence (not refinement).} An auxiliary lemma
-\texttt{dim6\_tighter\_than\_dim5\_in\_decoupling\_regime} establishes
-$(E/\LambdaADW)^2 \le E/\LambdaADW$ in the decoupling regime, confirming that
-the dim-6 bound is \emph{tighter} (smaller upper bound) than dim-5. The two
-bounds apply in different regimes. The dim-6 bound applies when both the action
-and the vacuum preserve $U(1)_L$, which forbids the Weinberg operator. The dim-5
-bound applies when either of them breaks it, as it does for a seesaw mass from
-pairing. Neither regime implies the other.
-
-%% ================================================================
-\section{Formal Verification Summary}
-\label{sec:formal-verification}
-
-\begin{table}[t]
-\centering
-\begin{tabular}{lcc}
-\toprule
-Module & Theorems & Sorry \\
-\midrule
-\texttt{MajoranaRung.lean} & $16$ & $0$ \\
-\texttt{LeptonNumberPairing.lean} & $21$ & $0$ \\
-\texttt{NeutrinoMixing.lean} & $11$ & $0$ \\
-\texttt{MajoranaRungDecoupling.lean} & $7$ & $0$ \\
-\midrule
-Total & $55$ & $0$ \\
-\bottomrule
+\begin{table*}[t]
+\caption{Statements of this paper that are proved in Lean, with the theorem names.
+  The first two rows are in \texttt{MajoranaRung.lean}, the last two in
+  \texttt{NeutrinoMixing.lean} and \texttt{MajoranaRungDecoupling.lean}. The theorem
+  \texttt{exists\_pairing\_couplings} is in \texttt{MajoranaRung.lean}, and the other
+  theorems on pairing are in \texttt{LeptonNumberPairing.lean}.}
+\label{tab:lean}
+\begin{ruledtabular}
+\begin{tabular}{p{0.52\textwidth}p{0.42\textwidth}}
+Statement & Theorem \\
+\hline
+$45 + 3 \equiv 0$ modulo 16 & \texttt{majorana\_rung\_compatible\_with\_hidden\_singlet} \\
+The seesaw mass vanishes only with $y$ or $v$, and falls when $\MR$ grows &
+  \texttt{seesawNeutrinoMass\_zero\_iff}, \texttt{seesawNeutrinoMass\_strictMono\_inv\_M\_R} \\
+$P^\dagger + P$ is conserved only if $P = 0$, and $P^\dagger P$ is always conserved &
+  \texttt{mass\_term\_conserved\_iff}, \texttt{pairing\_conserved} \\
+A symmetric state has $\langle P\rangle = 0$ &
+  \texttt{expectation\_eq\_zero}, \texttt{expectation\_eq\_zero\_of\_odd} \\
+Above $G_c$ the minima form a circle, and the vacuum breaks the symmetry &
+  \texttt{exists\_minimum\_circle}, \texttt{broken\_in\_mean\_field} \\
+Each mass has exactly one coupling, and three masses have three couplings &
+  \texttt{gap\_iff\_coupling}, \texttt{exists\_pairing\_couplings} \\
+A mass of at most $\Lambda/100$ needs $G < 1.0011\,G_c$ &
+  \texttt{coupling\_lt\_of\_mass\_le} \\
+$\MR < \Lambda$ exactly when $G < G_c/(1-\ln 2)$ & \texttt{lt\_cutoff\_iff} \\
+The exponential expression is below the solution & \texttt{exponential\_lt\_gap} \\
+Equal rows are the case of zero tolerance &
+  \texttt{H\_PMNSAnglesFromExactSubstrate\_iff\_eps\_zero} \\
+$(E/\Lambda)^2 \le E/\Lambda$ for $10E < \Lambda$ &
+  \texttt{dim6\_tighter\_than\_dim5\_in\_decoupling\_regime} \\
 \end{tabular}
-\caption{Theorems in the modules of this paper. The project total is \totaltheorems\ theorems across \leanmodules\
-modules with \sorrycount\ sorry and \axiomcount\ axioms.}
-\label{tab:formal-summary}
-\end{table}
+\end{ruledtabular}
+\end{table*}
 
-The Lean modules are summarized in Table~\ref{tab:formal-summary}.
-Beyond the load-bearing $\mathbb{Z}_{16}$ singlet-branch bridge,
-the formalization includes: (i)~five seesaw theorems (positivity,
-nonzero-positivity, zero-iff, monotonicity, defining identity);
-(ii)~the theorems on pairing and the gap equation of
-Sec.~\ref{sec:open-1}; (iii)~the
-\texttt{IsObservedSeesawMatch} falsifiability anchor with its
-$M_R$-too-large witness, mirroring Wave 1's $v$-too-large anchor for
-the Higgs prediction.
+Table~\ref{tab:lean} gives the correspondence between the text and the Lean
+theorems. The theorems on symmetry are stated for an operator $N$ and a bilinear
+$P$ with $[N,P] = -2P$. They apply to $\BL$ and to lepton number alike.
+The mixing matrix is defined as a unitary $3\times3$ matrix, as the quark mixing matrix
+is in HepLean~\cite{TooBySmithHepLean}.
 
-The PMNS module ships eleven theorems: two unitarity identities
-($\PMNSMatrix^\dagger \PMNSMatrix = \mathbb{1}$ both ways), the
-identity-PMNS diagonal/off-diagonal structural pair, the parametric
-Dirac-vs-Majorana triple
-(\texttt{IsMajoranaPMNS\_of\_majoranaRungData} bridge to the
-\texttt{MajoranaRung} module given non-trivial Majorana-phase data,
-\texttt{not\_isDiracPMNS\_and\_isMajoranaPMNS} disjointness, and
-\texttt{isDiracPMNS\_of\_zero\_phases} for the rephased-away
-realization), the exact-vs-tolerance equivalence at $\varepsilon = 0$
-and the exact-implies-eps refinement, and the two non-vacuity witnesses
-(\texttt{identity\_does\_not\_satisfy\_exact\_substrate\_hypothesis} and
-\texttt{identity\_does\_not\_satisfy\_eps\_substrate\_hypothesis})
-for WAVE2-OPEN-2. The full standard PMNS parameterization with
-unitarity proof is intentionally deferred per the roadmap "structure
-note" scope; the structural type and bridge are the Wave-2 deliverable.
+The following are hypotheses and not theorems: that the heavy masses solve the gap
+equation (\texttt{H\_MR\_FromPairingGap}), the two bounds of
+Eq.~(\ref{eq:decoupling}) (\texttt{H\_DecouplingBoundDim5\_LNV} and
+\texttt{H\_DecouplingBoundDim6}), and Eq.~(\ref{eq:mutau}), exactly or up to a
+tolerance (\texttt{H\_PMNSAnglesFromExactSubstrate},
+\texttt{H\_PMNSAnglesFromSubstrate\_eps}). The range of $\mbb$, the condition on
+$\cos\delta$ and all numerical values are computed outside Lean.
 
-\subsection*{Cross-validation layer}
+The Lean library contains \totaltheorems\ theorems, with \sorrycount\ unfinished
+proofs and \axiomcount\ axioms beyond those of Lean.
 
-A Python cross-validation layer in
-\texttt{tests/test\_majorana\_rung.py} (40 tests across 7 classes)
-exercises every Wave-2 formula against NuFit-6.0 anchors,
-deep-research seesaw-band scaling, the $\mathbb{Z}_{16}$
-counting bridge, and the parameter-band consistency checks. All
-tests pass.
-
-%% ================================================================
-\section{Open Hypotheses and Scope Boundary}
-\label{sec:scope-boundary}
-
-We surface five WAVE2-OPEN flags drawn from the deep-research scoping
-report; none of these is closed in primary literature.
-
-\begin{enumerate}
-\item[\textbf{O-1}] The pairing coupling of the ADW substrate in the
-  Majorana channel, its sign included. The parameters
-  $(\Lambda_{\rm UV}, N_f, G_c)$ leave $\HeavyMaj$ as a fit parameter
-  in all current sources~\cite{ADW,WetterichSpinor2013,Volovik2024Spinor}.
-\item[\textbf{O-2}] PMNS angles from substrate overlaps. In particular
-  $\theta_{23} \approx \pi/4$ from a substrate $\mu$-$\tau$ exchange
-  symmetry. The closest published results are texture-level
-  motivations, not derivations. Encoded as
-  \texttt{H\_PMNSAnglesFromExactSubstrate} (exact-symmetry limit) and
-  \texttt{H\_PMNSAnglesFromSubstrate\_eps} (tolerance-parameterized).
-\item[\textbf{O-3}] Majorana phases from composite-operator structure
-  (Embedding II, in which the Majorana mass comes from a composite operator).
-  Unrealized in any source we located.
-\item[\textbf{O-4}] $\mbb$ tied algebraically to a single condensate
-  scale, distinguishing Embedding II from I. The hope that the
-  composite operator $\langle\nu_L^T C \nu_L\rangle$ predicts an
-  embedding-distinguishing $\mbb$ is unrealized.
-\item[\textbf{O-5}] $\nu_R$-as-substrate-bound-state IR-equivalence
-  map between Embeddings I and III. The interpretive claim that
-  Embeddings I and III give identical IR amplitudes is conjectural.
-\end{enumerate}
-
-The Wave-2 scope deliberately excludes: (i)~the full PMNS phenomenology
-program (CKM-like fitting, leptogenesis dynamics, mass-hierarchy
-fitting); (ii)~the Embedding-II composite-operator construction with
-explicit hidden TQFT formalization; (iii)~the
-\texttt{NeutrinoMixing.standParam} construction with unitarity proof.
-
-%% ================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-The Majorana rung is now machine-verified at the same standard as
-the scalar (Wave 1) and tetrad (Phase 4y) rungs of the SK-EFT
-fluid-based-gravity Landau hierarchy. The load-bearing $\mathbb{Z}_{16}$
-singlet-branch bridge proves directly from existing project
-infrastructure with no new axioms. The Type-I seesaw mass relation
-is formalized algebraically with the Type-I-signature
-strict-monotonicity-in-$M_R$ theorem. The PMNS structure note lifts
-the surrounding mixing-matrix infrastructure to the Mathlib
-\texttt{Matrix.unitaryGroup} idiom. Five honest WAVE2-OPEN flags
-are surfaced as comment markers and tracked-hypothesis predicates,
-preventing downstream consumers from mistaking a parametric
-identification for a derived theorem. The result completes Track B
-of the Phase 5z roadmap; Track C
-(\texttt{EWPhaseTransition.lean}) and the BHL-bridge quantitative
-extension (\texttt{BHLGaugeEmbedding.lean}, Wave 1b) are unblocked
-by the Wave 1+2 deliverables and the resolved Open Question O.2 of
-the roadmap.
+If the substrate conserves $\BL$, pairing gives right-handed neutrinos a Majorana
+mass only when the vacuum breaks $\BL$, and the $\mathbb{Z}_4$ symmetry behind the
+count modulo $16$ with it. In
+mean-field theory the mass is then as free as the coupling, and a mass far below the
+cutoff needs a coupling very close to critical. A substrate explains the scale of
+neutrino masses only if its action fixes that coupling. The next step is the sign
+and the size of the four-fermion coupling in the Majorana channel. Neither
+oscillations nor double beta decay can replace that calculation, because they
+measure $y^2/\MR$ and not $\MR$.
 
-%% ================================================================
 \begin{thebibliography}{99}
+
+\bibitem{NuFit60}
+I.~Esteban, M.~C.~Gonzalez-Garcia, M.~Maltoni, I.~Martinez-Soler,
+J.~P.~Pinheiro and T.~Schwetz, ``NuFit-6.0: updated global analysis
+of three-flavor neutrino oscillations,'' JHEP~\textbf{12}, 216
+(2024); arXiv:2410.05380;
+DOI:~\href{https://doi.org/10.1007/JHEP12(2024)216}{10.1007/JHEP12(2024)216}.
+
+\bibitem{MohapatraSmirnov2006}
+R.~N.~Mohapatra and A.~Y.~Smirnov, ``Neutrino mass and new physics,''
+Annu.~Rev.~Nucl.~Part.~Sci.~\textbf{56}, 569 (2006); hep-ph/0603118;
+DOI:~\href{https://doi.org/10.1146/annurev.nucl.56.080805.140534}{10.1146/annurev.nucl.56.080805.140534}.
 
 \bibitem{ADW}
 K.~Akama, ``An attempt at pregeometry: gravity with composite metric,''
@@ -576,26 +368,31 @@ C.~Wetterich, ``Spinor gravity and diffeomorphism invariance on the
 lattice,'' Lect.~Notes~Phys.~\textbf{863}, 67 (2013); arXiv:1201.2871;
 DOI:~\href{https://doi.org/10.1007/978-3-642-33036-0_4}{10.1007/978-3-642-33036-0\_4}.
 
-\bibitem{WetterichSpinor2022}
-C.~Wetterich, ``Pregeometry and spontaneous time-space asymmetry,''
-JHEP~\textbf{06}, 069 (2022); arXiv:2101.11519;
-DOI:~\href{https://doi.org/10.1007/JHEP06(2022)069}{10.1007/JHEP06(2022)069}.
-
 \bibitem{Volovik2024Spinor}
 G.~E.~Volovik, ``Fermionic quartet and vestigial gravity,''
 JETP~Lett.~\textbf{119}, 330 (2024); arXiv:2312.09435;
 DOI:~\href{https://doi.org/10.1134/S002136402460006X}{10.1134/S002136402460006X}.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and
+programming language,'' Lect.~Notes~Comput.~Sci.~\textbf{12699}, 625
+(2021); DOI:~\href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Mathlib}
+The Mathlib Community, ``The Lean Mathematical Library,''
+Proc.~CPP~2020, 367 (2020);
+DOI:~\href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}.
 
 \bibitem{GarciaEtxebarriaMontero2019}
 I.~Garc\'ia-Etxebarria and M.~Montero, ``Dai-Freed anomalies in
 particle physics,'' JHEP~\textbf{08}, 003 (2019); arXiv:1808.00009;
 DOI:~\href{https://doi.org/10.1007/JHEP08(2019)003}{10.1007/JHEP08(2019)003}.
 
-\bibitem{WanWang2020}
-Z.~Wan and J.~Wang, ``Beyond Standard Models and Grand Unifications:
-anomalies, topological terms, and dynamical constraints via
-cobordisms,'' JHEP~\textbf{07}, 062 (2020); arXiv:1910.14668;
-DOI:~\href{https://doi.org/10.1007/JHEP07(2020)062}{10.1007/JHEP07(2020)062}.
+\bibitem{KawasakiYanagida2023}
+M.~Kawasaki and T.~T.~Yanagida, ``Dai-Freed anomaly in the
+standard model and topological inflation,'' JHEP~\textbf{11}, 106
+(2023); arXiv:2304.10100;
+DOI:~\href{https://doi.org/10.1007/JHEP11(2023)106}{10.1007/JHEP11(2023)106}.
 
 \bibitem{CordovaOhmori2020}
 C.~C\'ordova and K.~Ohmori, ``Anomaly constraints on gapped phases with
@@ -605,39 +402,6 @@ arXiv:1912.13069.
 \bibitem{Wang2021}
 J.~Wang, ``Unified model beyond grand unification,''
 Phys.~Rev.~D~\textbf{103}, 105024 (2021); arXiv:2012.15860.
-
-\bibitem{KawasakiYanagida2023}
-M.~Kawasaki and T.~T.~Yanagida, ``Dai-Freed anomaly in the
-standard model and topological inflation,'' JHEP~\textbf{11}, 106
-(2023); arXiv:2304.10100;
-DOI:~\href{https://doi.org/10.1007/JHEP11(2023)106}{10.1007/JHEP11(2023)106}.
-
-\bibitem{MohapatraSmirnov2006}
-R.~N.~Mohapatra and A.~Y.~Smirnov, ``Neutrino mass and new physics,''
-Annu.~Rev.~Nucl.~Part.~Sci.~\textbf{56}, 569 (2006); hep-ph/0603118;
-DOI:~\href{https://doi.org/10.1146/annurev.nucl.56.080805.140534}{10.1146/annurev.nucl.56.080805.140534}.
-
-\bibitem{NuFit60}
-I.~Esteban, M.~C.~Gonzalez-Garcia, M.~Maltoni, I.~Martinez-Soler,
-J.~P.~Pinheiro and T.~Schwetz, ``NuFit-6.0: updated global analysis
-of three-flavor neutrino oscillations,'' JHEP~\textbf{12}, 216
-(2024); arXiv:2410.05380;
-DOI:~\href{https://doi.org/10.1007/JHEP12(2024)216}{10.1007/JHEP12(2024)216}.
-
-\bibitem{KamLANDZen800}
-KamLAND-Zen Collaboration (S.~Abe \emph{et al.}), ``Search for
-Majorana neutrinos with the complete KamLAND-Zen dataset,''
-Phys.~Rev.~Lett.~\textbf{135}, 262501 (2025); arXiv:2406.11438;
-DOI:~\href{https://doi.org/10.1103/jkf6-48j8}{10.1103/jkf6-48j8}.
-
-\bibitem{LEGEND1000}
-LEGEND Collaboration (N.~Abgrall \emph{et al.}), ``LEGEND-1000
-Preconceptual Design Report,'' arXiv:2107.11462 (2021).
-
-\bibitem{TooBySmithHepLean}
-J.~Tooby-Smith, ``HepLean: digitalising high energy physics,''
-Comput.~Phys.~Commun.~\textbf{308}, 109457 (2025); arXiv:2405.08863;
-DOI:~\href{https://doi.org/10.1016/j.cpc.2024.109457}{10.1016/j.cpc.2024.109457}.
 
 \bibitem{Abada1990}
 A.~Abada, A.~Le~Yaouanc, L.~Oliver, O.~P\`ene and J.-C.~Raynal,
@@ -655,42 +419,20 @@ T.~Appelquist and J.~Carazzone, ``Infrared singularities and
 massive fields,'' Phys.~Rev.~D~\textbf{11}, 2856 (1975);
 DOI:~\href{https://doi.org/10.1103/PhysRevD.11.2856}{10.1103/PhysRevD.11.2856}.
 
-\bibitem{BallThorne1994}
-R.~D.~Ball and R.~S.~Thorne, ``The decoupling theorem in effective
-scalar field theory,'' arXiv:hep-th/9404156 (1994).
+\bibitem{KamLANDZen800}
+KamLAND-Zen Collaboration (S.~Abe \emph{et al.}), ``Search for
+Majorana neutrinos with the complete KamLAND-Zen dataset,''
+Phys.~Rev.~Lett.~\textbf{135}, 262501 (2025); arXiv:2406.11438;
+DOI:~\href{https://doi.org/10.1103/jkf6-48j8}{10.1103/jkf6-48j8}.
 
-\bibitem{GiudiceGrojeanPomarolRattazzi2007}
-G.~F.~Giudice, C.~Grojean, A.~Pomarol and R.~Rattazzi, ``The
-strongly-interacting light Higgs,'' JHEP~\textbf{06}, 045 (2007);
-hep-ph/0703164;
-DOI:~\href{https://doi.org/10.1088/1126-6708/2007/06/045}{10.1088/1126-6708/2007/06/045}.
+\bibitem{LEGEND1000}
+LEGEND Collaboration (N.~Abgrall \emph{et al.}), ``LEGEND-1000
+Preconceptual Design Report,'' arXiv:2107.11462 (2021).
 
-\bibitem{Hill2024Bilocal}
-C.~T.~Hill, ``Bilocal field theory for composite scalar bosons,''
-Entropy~\textbf{26}, 146 (2024); arXiv:2310.14750;
-DOI:~\href{https://doi.org/10.3390/e26020146}{10.3390/e26020146}.
-
-\bibitem{CiriglianoMasterFormula2018}
-V.~Cirigliano, W.~Dekens, J.~de~Vries, M.~L.~Graesser and
-E.~Mereghetti, ``A neutrinoless double beta decay master formula
-from effective field theory,'' JHEP~\textbf{12}, 097 (2018);
-arXiv:1806.02780;
-DOI:~\href{https://doi.org/10.1007/JHEP12(2018)097}{10.1007/JHEP12(2018)097}.
-
-\bibitem{PDG2024}
-S.~Navas \emph{et al.} (Particle Data Group), ``Review of Particle
-Physics,'' Phys.~Rev.~D~\textbf{110}, 030001 (2024);
-DOI:~\href{https://doi.org/10.1103/PhysRevD.110.030001}{10.1103/PhysRevD.110.030001}.
-
-\bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and
-programming language,'' Lect.~Notes~Comput.~Sci.~\textbf{12699}, 625
-(2021); DOI:~\href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
-
-\bibitem{Mathlib}
-The Mathlib Community, ``The Lean Mathematical Library,''
-Proc.~CPP~2020, 367 (2020);
-DOI:~\href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}.
+\bibitem{TooBySmithHepLean}
+J.~Tooby-Smith, ``HepLean: digitalising high energy physics,''
+Comput.~Phys.~Commun.~\textbf{308}, 109457 (2025); arXiv:2405.08863;
+DOI:~\href{https://doi.org/10.1016/j.cpc.2024.109457}{10.1016/j.cpc.2024.109457}.
 
 \end{thebibliography}
 

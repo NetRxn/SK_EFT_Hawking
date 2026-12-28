@@ -1,46 +1,12 @@
-This is LuaHBTeX, Version 1.24.0 (TeX Live 2026)  (format=lualatex 2026.3.22)  25 APR 2026 11:19
- restricted system commands enabled.
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 04:18
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
 **paper_draft.tex
 (./paper_draft.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
-Lua module: luaotfload 2024-12-03 v3.29 Lua based OpenType font support
-Lua module: lualibs 2023-07-13 v2.76 ConTeXt Lua standard libraries.
-Lua module: lualibs-extended 2023-07-13 v2.76 ConTeXt Lua libraries -- extended 
-collection.
-luaotfload | conf : Root cache directory is "/Users/johnroehm/Library/texlive/20
-26/texmf-var/luatex-cache/generic/names".
-luaotfload | init : Loading fontloader "fontloader-2023-12-28.lua" from kpse-res
-olved path "/usr/local/texlive/2026/texmf-dist/tex/luatex/luaotfload/fontloader-
-2023-12-28.lua".
-Lua-only attribute luaotfload@noligature = 1
-luaotfload | init : Context OpenType loader version 3.134
-Inserting `luaotfload.node_processor' in `pre_linebreak_filter'.
-Inserting `luaotfload.node_processor' in `hpack_filter'.
-Inserting `luaotfload.glyph_stream' in `glyph_stream_provider'.
-Inserting `luaotfload.define_font' in `define_font'.
-Lua-only attribute luaotfload_color_attribute = 2
-luaotfload | conf : Root cache directory is "/Users/johnroehm/Library/texlive/20
-26/texmf-var/luatex-cache/generic/names".
-Inserting `luaotfload.harf.strip_prefix' in `find_opentype_file'.
-Inserting `luaotfload.harf.strip_prefix' in `find_truetype_file'.
-Removing  `luaotfload.glyph_stream' from `glyph_stream_provider'.
-Inserting `luaotfload.harf.glyphstream' in `glyph_stream_provider'.
-Inserting `luaotfload.harf.finalize_vlist' in `post_linebreak_filter'.
-Inserting `luaotfload.harf.finalize_hlist' in `hpack_filter'.
-Inserting `luaotfload.cleanup_files' in `wrapup_run'.
-Inserting `luaotfload.harf.finalize_unicode' in `finish_pdffile'.
-Inserting `luaotfload.glyphinfo' in `glyph_info'.
-Lua-only attribute luaotfload.letterspace_done = 3
-Inserting `luaotfload.aux.set_sscale_dimens' in `luaotfload.patch_font'.
-Inserting `luaotfload.aux.set_font_index' in `luaotfload.patch_font'.
-Inserting `luaotfload.aux.patch_cambria_domh' in `luaotfload.patch_font'.
-Inserting `luaotfload.aux.fixup_fontdata' in `luaotfload.patch_font_unsafe'.
-Inserting `luaotfload.aux.set_capheight' in `luaotfload.patch_font'.
-Inserting `luaotfload.aux.set_xheight' in `luaotfload.patch_font'.
-Inserting `luaotfload.rewrite_fontname' in `luaotfload.patch_font'.
-Inserting `tracingstacklevels' in `input_level_string'. (/usr/local/texlive/202
-6/texmf-dist/tex/latex/revtex/revtex4-2.cls
+(/usr/local/texlive/2026/texmf-dist/tex/latex/revtex/revtex4-2.cls
 Document Class: revtex4-2 2022/06/05 4.2f (https://journals.aps.org/revtex/ for
  documentation)
  Copyright (c) 2019 American Physical Society.
@@ -57,18 +23,18 @@ LaTeX Info: Redefining \@centercr on input line 356.
 Class revtex4-2 Info: Repairing hyperref-unfriendly LaTeX definition of \mpfoot
 note on input line 492.
 Class revtex4-2 Info: Repairing broken LateX \@sect on input line 814.
-\intertabularlinepenalty=\count273
-\@tbpen=\count274
+\intertabularlinepenalty=\count275
+\@tbpen=\count276
 \@arstrutbox@hline=\box53
 Class revtex4-2 Info: Repairing broken LaTeX \@xbitor on input line 1845.
 Class revtex4-2 Info: Making \typeout \long on input line 2110.
 ltxfront[2022/06/05 4.2f frontmatter package (AO,DPC,MD)]
-\c@affil=\count275
-\c@collab=\count276
+\c@affil=\count277
+\c@collab=\count278
 \absbox=\box54
 ltxgrid[2022/06/05 4.2f page grid package (portions licensed from W. E. Baxter 
 web at superscript.com)]
-\c@linecount=\count277
+\c@linecount=\count279
 \output@latex=\toks17
 \box@size@1=\box55
 \box@size@2=\box56
@@ -79,22 +45,22 @@ web at superscript.com)]
 \column@recovered=\box60
 \pagesofar=\box61
 \footsofar=\box62
-\pagegrid@col=\count278
+\pagegrid@col=\count280
 Class revtex4-2 Info: Overriding \@vspace, \@vspacer, \@no@pgbk, \@newline, and
  \\  on input line 5676.
-\c@part=\count279
-\c@section=\count280
-\c@subsection=\count281
-\c@subsubsection=\count282
-\c@paragraph=\count283
-\c@subparagraph=\count284
+\c@part=\count281
+\c@section=\count282
+\c@subsection=\count283
+\c@subsubsection=\count284
+\c@paragraph=\count285
+\c@subparagraph=\count286
 \abovecaptionskip=\skip49
 \belowcaptionskip=\skip50
-\c@figure=\count285
+\c@figure=\count287
 \fbox@1=\box63
-\c@table=\count286
+\c@table=\count288
 \fbox@2=\box64
-\c@video=\count287
+\c@video=\count289
 \fbox@4=\box65
 \@bibdataout=\write3
 \widetext@top=\box66
@@ -129,7 +95,7 @@ Package: natbib 2010/09/13 8.31b (PWD, AO)
 \bibhang=\skip51
 \bibsep=\skip52
 LaTeX Info: Redefining \cite on input line 694.
-\c@NAT@ctr=\count288
+\c@NAT@ctr=\count290
 )
 Class revtex4-2 Info: Repairing natbib's \BibitemShut on input line 7676.
 
@@ -137,9 +103,7 @@ Class revtex4-2 Info: Repairing natbib's \BibitemShut on input line 7676.
 Package: revsymb4-2 2022/06/05 4.2f (https://journals.aps.org/revtex/ for docum
 entation)
 LaTeX Info: Redefining \REV@mathfrak on input line 128.
-)
-luaotfload | db : Font names database loaded from /Users/johnroehm/Library/texli
-ve/2026/texmf-var/luatex-cache/generic/names/luaotfload-names.luc.gz)
+))
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsmath.sty
 Package: amsmath 2025/07/09 v2.17z AMS math features
 \@mathmargin=\skip53
@@ -151,25 +115,25 @@ Package: amstext 2024/11/17 v2.01 AMS text
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsgen.sty
 File: amsgen.sty 1999/11/30 v2.0 generic functions
 \@emptytoks=\toks19
-\ex@=\dimen147
+\ex@=\dimen148
 )
 LaTeX Info: Redefining \text on input line 28.
 )
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsbsy.sty
 Package: amsbsy 1999/11/29 v1.2d Bold Symbols
-\pmbraise@=\dimen148
+\pmbraise@=\dimen149
 )
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsopn.sty
 Package: amsopn 2022/04/08 v2.04 operator names
 )
-\inf@bad=\count289
-LaTeX Info: Redefining \frac on input line 235.
-\uproot@=\count290
-\leftroot@=\count291
+\inf@bad=\count291
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count292
+\leftroot@=\count293
 LaTeX Info: Redefining \overline on input line 398.
 LaTeX Info: Redefining \colon on input line 409.
-\classnum@=\count292
-\DOTSCASE@=\count293
+\classnum@=\count294
+\DOTSCASE@=\count295
 LaTeX Info: Redefining \ldots on input line 495.
 LaTeX Info: Redefining \dots on input line 498.
 LaTeX Info: Redefining \cdots on input line 619.
@@ -179,30 +143,30 @@ LaTeX Info: Redefining \big on input line 721.
 LaTeX Info: Redefining \Big on input line 722.
 LaTeX Info: Redefining \bigg on input line 723.
 LaTeX Info: Redefining \Bigg on input line 724.
-\big@size=\dimen149
+\big@size=\dimen150
 LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
 LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
-\macc@depth=\count294
+\macc@depth=\count296
 LaTeX Info: Redefining \bmod on input line 904.
 LaTeX Info: Redefining \pmod on input line 909.
 LaTeX Info: Redefining \smash on input line 939.
 LaTeX Info: Redefining \relbar on input line 969.
 LaTeX Info: Redefining \Relbar on input line 970.
-\c@MaxMatrixCols=\count295
+\c@MaxMatrixCols=\count297
 \dotsspace@=\muskip18
-\c@parentequation=\count296
-\dspbrk@lvl=\count297
+\c@parentequation=\count298
+\dspbrk@lvl=\count299
 \tag@help=\toks20
-\row@=\count298
-\column@=\count299
-\maxfields@=\count300
+\row@=\count300
+\column@=\count301
+\maxfields@=\count302
 \andhelp@=\toks21
-\eqnshift@=\dimen150
-\alignsep@=\dimen151
-\tagshift@=\dimen152
-\tagwidth@=\dimen153
-\totwidth@=\dimen154
-\lineht@=\dimen155
+\eqnshift@=\dimen151
+\alignsep@=\dimen152
+\tagshift@=\dimen153
+\tagwidth@=\dimen154
+\totwidth@=\dimen155
+\lineht@=\dimen156
 \@envbody=\toks22
 \multlinegap=\skip54
 \multlinetaggap=\skip55
@@ -239,104 +203,40 @@ Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
 (/usr/local/texlive/2026/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
 File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
 )
-Package graphics Info: Driver file: luatex.def on input line 106.
+Package graphics Info: Driver file: pdftex.def on input line 106.
 
-(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics-def/luatex.def
-File: luatex.def 2025/09/29 v1.2f Graphics/color driver for luatex
+(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics-def/pdftex.def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
 ))
-\Gin@req@height=\dimen156
-\Gin@req@width=\dimen157
+\Gin@req@height=\dimen157
+\Gin@req@width=\dimen158
 )
 (/usr/local/texlive/2026/texmf-dist/tex/latex/booktabs/booktabs.sty
 Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
-\heavyrulewidth=\dimen158
-\lightrulewidth=\dimen159
-\cmidrulewidth=\dimen160
-\belowrulesep=\dimen161
-\belowbottomsep=\dimen162
-\aboverulesep=\dimen163
-\abovetopsep=\dimen164
-\cmidrulesep=\dimen165
-\cmidrulekern=\dimen166
-\defaultaddspace=\dimen167
-\@cmidla=\count301
-\@cmidlb=\count302
-\@aboverulesep=\dimen168
-\@belowrulesep=\dimen169
-\@thisruleclass=\count303
-\@lastruleclass=\count304
-\@thisrulewidth=\dimen170
+\heavyrulewidth=\dimen159
+\lightrulewidth=\dimen160
+\cmidrulewidth=\dimen161
+\belowrulesep=\dimen162
+\belowbottomsep=\dimen163
+\aboverulesep=\dimen164
+\abovetopsep=\dimen165
+\cmidrulesep=\dimen166
+\cmidrulekern=\dimen167
+\defaultaddspace=\dimen168
+\@cmidla=\count303
+\@cmidlb=\count304
+\@aboverulesep=\dimen169
+\@belowrulesep=\dimen170
+\@thisruleclass=\count305
+\@lastruleclass=\count306
+\@thisrulewidth=\dimen171
 )
-(/usr/local/texlive/2026/texmf-dist/tex/latex/siunitx/siunitx.sty
-Package: siunitx 2025-07-09 v3.4.14 A comprehensive (SI) units package
-\l__siunitx_number_uncert_offset_int=\count305
-\l__siunitx_number_exponent_fixed_int=\count306
-\l__siunitx_number_min_decimal_int=\count307
-\l__siunitx_number_min_integer_int=\count308
-\l__siunitx_number_round_precision_int=\count309
-\l__siunitx_number_lower_threshold_int=\count310
-\l__siunitx_number_upper_threshold_int=\count311
-\l__siunitx_number_group_first_int=\count312
-\l__siunitx_number_group_size_int=\count313
-\l__siunitx_number_group_minimum_int=\count314
-\l__siunitx_angle_tmp_dim=\dimen171
-\l__siunitx_angle_marker_box=\box70
-\l__siunitx_angle_unit_box=\box71
-\l__siunitx_compound_count_int=\count315
-
-(/usr/local/texlive/2026/texmf-dist/tex/latex/translations/translations.sty
-Package: translations 2022/02/05 v1.12 internationalization of LaTeX2e packages
- (CN)
-
-(/usr/local/texlive/2026/texmf-dist/tex/latex/etoolbox/etoolbox.sty
-Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
-\etb@tempcnta=\count316
-)
-(/usr/local/texlive/2026/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
-Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
-)
-
-(/usr/local/texlive/2026/texmf-dist/tex/generic/infwarerr/infwarerr.sty
-Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
-)
-(/usr/local/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty
-Package: iftex 2024/12/12 v1.0g TeX engine tests
-)
-(/usr/local/texlive/2026/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
-Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
-)
-Package pdftexcmds Info: \pdf@primitive is available.
-Package pdftexcmds Info: \pdf@ifprimitive is available.
-Package pdftexcmds Info: \pdfdraftmode found.
-\pdftexcmds@toks=\toks25
-))
-\l__siunitx_table_tmp_box=\box72
-\l__siunitx_table_tmp_dim=\dimen172
-\l__siunitx_table_column_width_dim=\dimen173
-\l__siunitx_table_integer_box=\box73
-\l__siunitx_table_decimal_box=\box74
-\l__siunitx_table_uncert_box=\box75
-\l__siunitx_table_before_box=\box76
-\l__siunitx_table_after_box=\box77
-\l__siunitx_table_before_dim=\dimen174
-\l__siunitx_table_carry_dim=\dimen175
-\l__siunitx_unit_tmp_int=\count317
-\l__siunitx_unit_position_int=\count318
-\l__siunitx_unit_total_int=\count319
-
-(/usr/local/texlive/2026/texmf-dist/tex/latex/tools/array.sty
-Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
-\col@sep=\dimen176
-\ar@mcellbox=\box78
-\extrarowheight=\dimen177
-\NC@list=\toks26
-\extratabsurround=\skip56
-\backup@length=\skip57
-\ar@cellbox=\box79
-))
 (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2026-01-29 v7.01p Hypertext links for LaTeX
 
+(/usr/local/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty
+Package: iftex 2024/12/12 v1.0g TeX engine tests
+)
 (/usr/local/texlive/2026/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
 Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
 )
@@ -345,7 +245,21 @@ Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
 )
 (/usr/local/texlive/2026/texmf-dist/tex/generic/pdfescape/pdfescape.sty
 Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
 )
+(/usr/local/texlive/2026/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/infwarerr/infwarerr.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+))
 (/usr/local/texlive/2026/texmf-dist/tex/latex/hycolor/hycolor.sty
 Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
 )
@@ -367,25 +281,33 @@ Package nameref Warning: The definition of \label has changed!
 (nameref)                Replacing it with the kernel definition on input line 
 161.
 
-\c@section@level=\count320
-) (/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/stringenc.sty
+\c@section@level=\count307
+) (/usr/local/texlive/2026/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count308
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/stringenc.sty
 Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
 )
 )
-\@linkdim=\dimen178
-\Hy@linkcounter=\count321
-\Hy@pagecounter=\count322
+\@linkdim=\dimen172
+\Hy@linkcounter=\count309
+\Hy@pagecounter=\count310
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/pd1enc.def
 File: pd1enc.def 2026-01-29 v7.01p Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
 )
 (/usr/local/texlive/2026/texmf-dist/tex/generic/intcalc/intcalc.sty
 Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
 )
-\Hy@SavedSpaceFactor=\count323
+\Hy@SavedSpaceFactor=\count311
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/puenc.def
 File: puenc.def 2026-01-29 v7.01p Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
 )
 Package hyperref Info: Hyper figures OFF on input line 4201.
 Package hyperref Info: Link nesting OFF on input line 4206.
@@ -395,9 +317,9 @@ Package hyperref Info: Backreferencing OFF on input line 4221.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4468.
 LaTeX Info: Redefining \href on input line 4718.
-\c@Hy@tempcnt=\count324
+\c@Hy@tempcnt=\count312
 LaTeX Info: Redefining \url on input line 4807.
-\XeTeXLinkMargin=\dimen179
+\XeTeXLinkMargin=\dimen173
 
 (/usr/local/texlive/2026/texmf-dist/tex/generic/bitset/bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
@@ -406,9 +328,9 @@ Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
 Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
 )
 ))
-\Fld@menulength=\count325
-\Field@Width=\dimen180
-\Fld@charsize=\dimen181
+\Fld@menulength=\count313
+\Field@Width=\dimen174
+\Fld@charsize=\dimen175
 Package hyperref Info: Hyper figures OFF on input line 6084.
 Package hyperref Info: Link nesting OFF on input line 6089.
 Package hyperref Info: Hyper index ON on input line 6092.
@@ -416,16 +338,16 @@ Package hyperref Info: backreferencing OFF on input line 6099.
 Package hyperref Info: Link coloring OFF on input line 6104.
 Package hyperref Info: Link coloring with OCG OFF on input line 6109.
 Package hyperref Info: PDF/A mode OFF on input line 6114.
-\Hy@abspage=\count326
-\c@Item=\count327
-\c@Hfootnote=\count328
+\Hy@abspage=\count314
+\c@Item=\count315
+\c@Hfootnote=\count316
 )
-Package hyperref Info: Driver (autodetected): hluatex.
+Package hyperref Info: Driver (autodetected): hpdftex.
 
-(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/hluatex.def
-File: hluatex.def 2026-01-29 v7.01p Hyperref driver for luaTeX
-\Fld@listcount=\count329
-\c@bookmark@seq@number=\count330
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/hpdftex.def
+File: hpdftex.def 2026-01-29 v7.01p Hyperref driver for pdfTeX
+\Fld@listcount=\count317
+\c@bookmark@seq@number=\count318
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
 Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
@@ -436,66 +358,53 @@ Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
 Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 84.
 )
-\Hy@SectionHShift=\skip58
+\Hy@SectionHShift=\skip56
 ) (../../docs/counts.tex)
-Class revtex4-2 Info: Unrecognized array package. Please update this document c
-lass! (Proceeding with fingers crossed.) on input line 19.
-Class revtex4-2 Info: cite was not loaded (OK!) on input line 19.
-Class revtex4-2 Info: mcite was not loaded (OK!) on input line 19.
-Class revtex4-2 Info: multicol was not loaded (OK!) on input line 19.
-Package translations Info: No language package found. I am going to use `englis
-h' as default language. on input line 19.
+Class revtex4-2 Info: Unrecognized LaTeX tabular. Please update this document c
+lass! (Proceeding with fingers crossed.) on input line 14.
+Class revtex4-2 Info: cite was not loaded (OK!) on input line 14.
+Class revtex4-2 Info: mcite was not loaded (OK!) on input line 14.
+Class revtex4-2 Info: multicol was not loaded (OK!) on input line 14.
 
-(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/color.sty
-Package: color 2025/01/14 v1.3e Standard LaTeX Color (DPC)
-
-(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics-cfg/color.cfg
-File: color.cfg 2016/01/02 v1.6 sample color configuration
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count319
 )
-Package color Info: Driver file: luatex.def on input line 149.
+(/private/var/folders/qn/14hsg1xs2cdg_017yb6f9wq40000gn/T/o21/paper_draft.aux)
+\openout1 = `paper_draft.aux'.
 
-(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/mathcolor.ltx))
-(/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-luatex.def
-File: l3backend-luatex.def 2025-10-09 L3 backend support: PDF output (LuaTeX)
-\l__color_backend_stack_int=\count331
-Inserting `l3color' in `luaotfload.parse_color'.)
-(./paper_draft.aux)
-\openout1 = paper_draft.aux
-
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 19.
-LaTeX Font Info:    ... okay on input line 19.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 14.
+LaTeX Font Info:    ... okay on input line 14.
 
 (/usr/local/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count332
-\scratchdimen=\dimen182
-\scratchbox=\box80
-\nofMPsegments=\count333
-\nofMParguments=\count334
-\everyMPshowfont=\toks27
-\MPscratchCnt=\count335
-\MPscratchDim=\dimen183
-\MPnumerator=\count336
-\makeMPintoPDFobject=\count337
-\everyMPtoPDFconversion=\toks28
+\scratchcounter=\count320
+\scratchdimen=\dimen176
+\scratchbox=\box70
+\nofMPsegments=\count321
+\nofMParguments=\count322
+\everyMPshowfont=\toks25
+\MPscratchCnt=\count323
+\MPscratchDim=\dimen177
+\MPnumerator=\count324
+\makeMPintoPDFobject=\count325
+\everyMPtoPDFconversion=\toks26
 ) (/usr/local/texlive/2026/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -505,28 +414,23 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-(/usr/local/texlive/2026/texmf-dist/tex/latex/translations/translations-basic-d
-ictionary-english.trsl
-File: translations-basic-dictionary-english.trsl (english translation file `tra
-nslations-basic-dictionary')
-)
-Package translations Info: loading dictionary `translations-basic-dictionary' f
-or `english'. on input line 19.
-Package hyperref Info: Link coloring OFF on input line 19.
- (./paper_draft.out) (./paper_draft.out)
+Package hyperref Info: Link coloring OFF on input line 14.
+
+(/private/var/folders/qn/14hsg1xs2cdg_017yb6f9wq40000gn/T/o21/paper_draft.out)
+(/private/var/folders/qn/14hsg1xs2cdg_017yb6f9wq40000gn/T/o21/paper_draft.out)
 \@outlinefile=\write4
+\openout4 = `paper_draft.out'.
 
-\openout4 = paper_draft.out
-Class revtex4-2 Info: Taking \maketitle back from hyperref on input line 19.
+Class revtex4-2 Info: Taking \maketitle back from hyperref on input line 14.
+\openout3 = `paper_draftNotes.bib'.
 
-\openout3 = paper_draftNotes.bib
-LaTeX Font Info:    Trying to load font information for U+msa on input line 31.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 24.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 31.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 24.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -536,885 +440,164 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 Class revtex4-2 Warning: Assuming \noaffiliation for authors.
 
 
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\\' on input line 74.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 74.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 74.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 74.
-
-
-Underfull \hbox (badness 3792) in paragraph at lines 80--93
-[]\TU/lmr/m/n/10 The Stan-dard Model with three gen-er-a-tions is
+Underfull \hbox (badness 10000) in paragraph at lines 43--49
+[]\OT1/cmr/m/n/10 Oscillation data re-quire neu-trino masses with
  []
 
-
-Underfull \hbox (badness 1762) in paragraph at lines 80--93
-\TU/lmr/m/n/10 each gen-er-a-tion con-tributes $\OT1/cmr/m/n/10 +15$ \TU/lmr/m/
-n/10 Weyl com-po-nents,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 80--93
-\TU/lmr/m/n/10 prior for-mal-iza-tion (\TU/lmtt/m/n/10 Z16AnomalyComputation.lea
-n\TU/lmr/m/n/10 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 80--93
-\TU/lmtt/m/n/10 HiddenSectorClassification.lean\TU/lmr/m/n/10 ) proved
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 80--93
-\TU/lmr/m/n/10 both halves of this lad-der in Lean 4:
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 80--93
-\TU/lmtt/m/n/10 three_nu_R_cancel_three_gen \TU/lmr/m/n/10 and
- []
-
-
-Underfull \hbox (badness 1057) in paragraph at lines 107--116
-\TU/lmr/m/n/10 fermionic sub-strate as the Higgs and tetrad rungs,
- []
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 118.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 118.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 118.
-
-
-Overfull \hbox (16.5pt too wide) in paragraph at lines 127--127
-[]\TU/lmtt/m/n/10 def z16Charge (_ : SterileNeutrino) : ZMod 16 := 1[] 
- []
-
-
-Underfull \hbox (badness 2173) in paragraph at lines 128--133
-\TU/lmr/m/n/10 Each in-stance car-ries $\U/msb/m/n/10 Z[]$ \TU/lmr/m/n/10 charge
- $\OT1/cmr/m/n/10 +1$\TU/lmr/m/n/10 ; the as-sign-
- []
-
-
-Underfull \hbox (badness 4013) in paragraph at lines 128--133
-\TU/lmr/m/n/10 ment is locked by the proved Garcia-Etxebarria-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 128--133
-\TU/lmr/m/n/10 Montero tower [[]] and the project-existing
- []
-
-
-Overfull \hbox (11.25pt too wide) in paragraph at lines 128--133
-\TU/lmtt/m/n/10 Z16AnomalyComputation.three_nu_R_cancel_three_gen
- []
-
-
-Overfull \hbox (37.5pt too wide) in paragraph at lines 139--139
-[]\TU/lmtt/m/n/10 theorem majorana_rung_compatible_with_hidden_singlet :[] 
- []
-
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-[1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-Underfull \hbox (badness 10000) in paragraph at lines 140--147
-\TU/lmr/m/n/10 proved by di-rect in-vo-ca-tion of
- []
-
-
-Overfull \hbox (84.75pt too wide) in paragraph at lines 140--147
-\TU/lmtt/m/n/10 HiddenSectorClassification.three_singlets_satisfy_hidden_sector
- []
-
-
-Overfull \hbox (19.64pt too wide) in paragraph at lines 140--147
-\TU/lmr/m/n/10 and the Wave-2 \TU/lmtt/m/n/10 majorana_rung_saturates_hidden_sec
-tor\TU/lmr/m/n/10 .
- []
-
-
-Underfull \hbox (badness 2744) in paragraph at lines 140--147
-\TU/lmr/m/n/10 fun-da-men-tal $\OML/cmm/m/it/10 []$ \TU/lmr/m/n/10 Weyl sat-u-r
-ate the SM-without-$\OML/cmm/m/it/10 []$
- []
-
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-
-Overfull \hbox (24.71396pt too wide) detected at line 169
-[][][]\OML/cmm/m/it/10 m[] \OT1/cmr/m/n/10 = []\OML/cmm/m/it/10 ;  [] m y v i \
-OMS/cmsy/m/n/10  \OML/cmm/m/it/10 y[]v[]=m:M[] i;
- []
-
-
-Overfull \hbox (85.25252pt too wide) detected at line 177
-\OML/cmm/m/it/10 m[]:M[] < m[]:M[]  \OMS/cmsy/m/n/10 )  [] \OML/cmm/m/it/10 m[]
- > [] m[]
- []
-
-<figures/fig_seesaw_y_m_r_band.png, id=108, 2409.0pt x 1606.0pt>
+<figures/fig_seesaw_y_m_r_band.png, id=73, 2409.0pt x 1806.75pt>
 File: figures/fig_seesaw_y_m_r_band.png Graphic file (type png)
 <use figures/fig_seesaw_y_m_r_band.png>
-Package luatex.def Info: figures/fig_seesaw_y_m_r_band.png  used on input line 
-188.
-(luatex.def)             Requested size: 246.0pt x 163.99117pt.
-
-Underfull \hbox (badness 10000) in paragraph at lines 219--225
-[]\TU/lmr/m/n/10 When the sub-strate ex-plic-itly vi-o-lates $\OML/cmm/m/it/10 
-U\OT1/cmr/m/n/10 (1)[]$\TU/lmr/m/n/10 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 219--225
-\TU/lmr/m/n/10 the qual-i-ta-tive form of $\OML/cmm/m/it/10 M[]$ \TU/lmr/m/n/10
- is the stan-dard
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 219--225
-\TU/lmr/m/n/10 NJL/BCS \TU/lmr/m/it/10 dimensional-transmutation \TU/lmr/m/n/10
- ex-po-nen-
- []
-
-
-Underfull \hbox (badness 3601) in paragraph at lines 219--225
-\TU/lmtt/m/n/10 MajoranaRung.H_MR_FromADWSubstrate_BCS_LNV\TU/lmr/m/n/10 , pa-
- []
-
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ≠ (U+2260) in font [lmmono10-regular]:!
-Missing character: There is no ≠ (U+2260) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-
-Overfull \hbox (29.8pt too wide) in paragraph at lines 234--234
-[]    \TU/lmtt/m/n/10 (m : MajoranaRungData) (Λ_ADW G_LV : ℝ󰀀) : Prop :=[
-] 
- []
-
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-Missing character: There is no ∃ (U+2203) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-Missing character: There is no ∃ (U+2203) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-
-Underfull \hbox (badness 10000) in paragraph at lines 234--234
-[]    \TU/lmtt/m/n/10 ∀󰀀 i, m.M_R i = Λ_ADW * Real.exp(-1/(2*(G_M-
- []
-
-
-Underfull \hbox (badness 3128) in paragraph at lines 236--250
-\TU/lmr/m/n/10 it holds iff the sub-strate car-ries a non-vanishing
- []
-
-
-Underfull \hbox (badness 3396) in paragraph at lines 236--250
-\TU/lmr/m/n/10 en-codes su-per-crit-i-cal-ity (in units where the crit-i-
- []
-
-
-Underfull \hbox (badness 1755) in paragraph at lines 236--250
-\TU/lmr/m/n/10 cal cou-pling is nor-mal-ized to unity). The Wave
- []
-
-
-Underfull \hbox (badness 7133) in paragraph at lines 236--250
-\TU/lmr/m/n/10 2b Lean mod-ule ships the ob-struc-tion the-o-rem
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 236--250
-\TU/lmtt/m/n/10 lepton_number_symmetry_obstructs_BCS_form \TU/lmr/m/n/10 as
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 236--250
-\TU/lmtt/m/n/10 L_conserving_substrate_obstructs_BCS_form \TU/lmr/m/n/10 dis-
- []
-
-[2
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ≠ (U+2260) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-Missing character: There is no ∃ (U+2203) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ∧ (U+2227) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-<./figures/fig_seesaw_y_m_r_band.png>]
-Underfull \hbox (badness 7722) in paragraph at lines 251--257
-[]\TU/lmr/m/n/10 Two fur-ther re-fine-ment the-o-rems are shipped:
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 251--257
-\TU/lmtt/m/n/10 M_R_pos_under_BCS_form \TU/lmr/m/n/10 (the BCS ex-po-nen-
- []
-
-
-Underfull \hbox (badness 6220) in paragraph at lines 251--257
-\TU/lmr/m/n/10 tial is strictly pos-i-tive, hence so is $\OML/cmm/m/it/10 M[]$\
-TU/lmr/m/n/10 ) and
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 251--257
-\TU/lmtt/m/n/10 M_R_lt_substrate_under_BCS_form \TU/lmr/m/n/10 (the BCS ex-
- []
-
-
-Underfull \hbox (badness 3407) in paragraph at lines 251--257
-\TU/lmr/m/n/10 po-nen-tial is strictly bounded above by 1, hence
- []
-
-
-Underfull \hbox (badness 2005) in paragraph at lines 258--266
-[]\TU/lmr/m/n/10 This Wave 2b strength-en-ing pat-tern fol-lows the
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 258--266
-\TU/lmr/m/n/10 project’s tracked-hypothesis prece-dent [[]]: the
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 258--266
-\TU/lmtt/m/n/10 H_ScalarChannelIsTetradBifurcationOutput \TU/lmr/m/n/10 hy-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 258--266
-\TU/lmr/m/n/10 poth-e-sis in \TU/lmtt/m/n/10 ScalarRungInterpretation.lean\TU/l
-mr/m/n/10 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 258--266
-\TU/lmr/m/n/10 the \TU/lmtt/m/n/10 H_MixedChannelZ16Cancels \TU/lmr/m/n/10 hy-po
-th-e-sis
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 258--266
-\TU/lmr/m/n/10 in \TU/lmtt/m/n/10 HiddenSectorMixedCharge.lean\TU/lmr/m/n/10 , 
-and the
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 258--266
-\TU/lmtt/m/n/10 H_VestigialRelicCarriesZ16Charge \TU/lmr/m/n/10 hy-poth-e-sis in
-
- []
-
-Missing character: There is no ℂ (U+2102) in font [lmmono10-regular]:!
-Missing character: There is no ℂ (U+2102) in font [lmmono10-regular]:!
-Missing character: There is no ∈ (U+2208) in font [lmmono10-regular]:!
-Missing character: There is no ℂ (U+2102) in font [lmmono10-regular]:!
-Missing character: There is no ∈ (U+2208) in font [lmmono10-regular]:!
-Missing character: There is no ℂ (U+2102) in font [lmmono10-regular]:!
-Missing character: There is no ∈ (U+2208) in font [lmmono10-regular]:!
-Missing character: There is no ℂ (U+2102) in font [lmmono10-regular]:!
-Missing character: There is no ∈ (U+2208) in font [lmmono10-regular]:!
-Missing character: There is no ℂ (U+2102) in font [lmmono10-regular]:!
-
-Overfull \hbox (32.6pt too wide) in paragraph at lines 277--277
-[]  \TU/lmtt/m/n/10 isUnitary : toMatrix ∈󰀀 Matrix.unitaryGroup (Fin 3) 
-ℂ󰀀[] 
- []
-
-
-Underfull \hbox (badness 2020) in paragraph at lines 278--294
-\OT1/cmr/m/n/10 0$ \TU/lmr/m/n/10 (at least one phase is phys-i-cally non-trivia
-l —
- []
-
-
-Underfull \hbox (badness 2012) in paragraph at lines 278--294
-\TU/lmr/m/n/10 ture is iden-ti-cal in both cases; the re-al-iza-tion is
- []
-
-
-Underfull \hbox (badness 1092) in paragraph at lines 278--294
-\TU/lmr/m/n/10 a prop-erty of the Majorana-phase data. We ship
- []
-
-
-Underfull \hbox (badness 5203) in paragraph at lines 278--294
-\TU/lmr/m/n/10 dis-joint-ness (\TU/lmtt/m/n/10 not_isDiracPMNS_and_isMajoranaPMN
-S\TU/lmr/m/n/10 )
- []
-
-
-Underfull \hbox (badness 3679) in paragraph at lines 295--304
-\OML/cmm/m/it/10 R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 []\OT1/cmr/m/n/10 )\OML/
-cmm/m/it/10 U[]R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 []\OT1/cmr/m/n/10 )\OML/cm
-m/m/it/10 U[]R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 []\OT1/cmr/m/n/10 ) \OMS/cms
-y/m/n/10  []\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 e[]; e[]; \OT1/cmr/m/n/10 1)$
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 295--304
-\TU/lmr/m/n/10 is pro-vided as a Python im-ple-men-ta-tion
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 295--304
-\TU/lmr/m/n/10 (\TU/lmtt/m/n/10 src/core/formulas.py:pmns_unitary_matrix\TU/lmr
-/m/n/10 )
- []
-
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ε (U+03B5) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ε (U+03B5) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ≤ (U+2264) in font [lmmono10-regular]:!
-Missing character: There is no ε (U+03B5) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ≤ (U+2264) in font [lmmono10-regular]:!
-Missing character: There is no ε (U+03B5) in font [lmmono10-regular]:!
-
-Underfull \hbox (badness 1092) in paragraph at lines 316--326
-\TU/lmr/m/n/10 These en-code the WAVE2-OPEN-2 con-jec-ture: the
- []
-
-
-Underfull \hbox (badness 6047) in paragraph at lines 316--326
-\TU/lmr/m/n/10 PMNS $\OML/cmm/m/it/10 $\TU/lmr/m/n/10 -$\OML/cmm/m/it/10 $ \T
-U/lmr/m/n/10 row is substrate-symmetric, mo-ti-vat-
- []
-
-
-Underfull \hbox (badness 1014) in paragraph at lines 316--326
-\TU/lmr/m/n/10 ing $\OML/cmm/m/it/10 [] \OMS/cmsy/m/n/10  \OML/cmm/m/it/10 =\OT1/cmr/m/n/10 4$ \TU/lmr/m/n/10 from a pu-ta-tive sub-strate $\OML/cmm/m/it/10 $\TU/lmr/m/n/10 -$\OML/cmm/m/it/10 $ \TU/lmr/m/n/10 ex-
- []
-
-
-Underfull \hbox (badness 2799) in paragraph at lines 316--326
-\TU/lmr/m/n/10 change sym-me-try. The em-pir-i-cal NuFit-6.0 best
- []
-
-
-Underfull \hbox (badness 1389) in paragraph at lines 316--326
-\TU/lmr/m/n/10 fit $\OML/cmm/m/it/10 [] \OMS/cmsy/m/n/10  \OT1/cmr/m/n/10 49\
-OML/cmm/m/it/10 :\OT1/cmr/m/n/10 1[]$ \TU/lmr/m/n/10 is close to but not ex-actl
-y $\OML/cmm/m/it/10 =\OT1/cmr/m/n/10 4$\TU/lmr/m/n/10 ,
- []
-
-
-Underfull \hbox (badness 8094) in paragraph at lines 316--326
-\TU/lmr/m/n/10 so the hy-pothe-ses are non-trivial; the lem-mas
- []
-
-
-Overfull \hbox (27.0pt too wide) in paragraph at lines 316--326
-\TU/lmtt/m/n/10 identity_does_not_satisfy_exact_substrate_hypothesis
- []
-
-
-Overfull \hbox (34.84pt too wide) in paragraph at lines 316--326
-\TU/lmr/m/n/10 and \TU/lmtt/m/n/10 identity_does_not_satisfy_eps_substrate_hypot
-hesis
- []
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 328.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\nu' on input line 328.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\beta' on input line 328.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\beta' on input line 328.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 328.
-
-<figures/fig_m_beta_beta_vs_m_lightest.png, id=132, 2409.0pt x 1606.0pt>
+Package pdftex.def Info: figures/fig_seesaw_y_m_r_band.png  used on input line 
+117.
+(pdftex.def)             Requested size: 246.0pt x 184.49007pt.
+[1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
+
+LaTeX Warning: A float is stuck (cannot be placed); try class option [floatfix]
+ on input line 142.
+
+[2 <./figures/fig_seesaw_y_m_r_band.png>]
+<figures/fig_m_beta_beta_vs_m_lightest.png, id=141, 2409.0pt x 1806.75pt>
 File: figures/fig_m_beta_beta_vs_m_lightest.png Graphic file (type png)
 <use figures/fig_m_beta_beta_vs_m_lightest.png>
-Package luatex.def Info: figures/fig_m_beta_beta_vs_m_lightest.png  used on inp
-ut line 343.
-(luatex.def)             Requested size: 246.0pt x 163.99117pt.
+Package pdftex.def Info: figures/fig_m_beta_beta_vs_m_lightest.png  used on inp
+ut line 253.
+(pdftex.def)             Requested size: 246.0pt x 184.49007pt.
 
-Underfull \hbox (badness 1221) in paragraph at lines 370--375
-\TU/lmr/m/n/10 (substrate-bound $\OML/cmm/m/it/10 []$\TU/lmr/m/n/10 ) con-firms
- that the Appelquist-
+Underfull \hbox (badness 1874) in paragraph at lines 264--271
+[]\OT1/cmr/m/n/10 For in-verted or-der-ing $\OML/cmm/m/it/10 m[]$ \OT1/cmr/m/n/
+10 is at least 18 meV.
  []
 
-[3
-Missing character: There is no ℂ (U+2102) in font [lmmono10-regular]:!
-Missing character: There is no ∈ (U+2208) in font [lmmono10-regular]:!
-Missing character: There is no ℂ (U+2102) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ε (U+03B5) in font [lmmono10-regular]:!
-Missing character: There is no ℝ (U+211D) in font [lmmono10-regular]:!
-Missing character: There is no ∀ (U+2200) in font [lmmono10-regular]:!
-Missing character: There is no ≤ (U+2264) in font [lmmono10-regular]:!
-Missing character: There is no ε (U+03B5) in font [lmmono10-regular]:!
-]
 
-LaTeX Warning: A float is stuck (cannot be placed); try class option [floatfix]
- on input line 375.
-
-
-Overfull \hbox (1.48059pt too wide) detected at line 379
-[][][]\OMS/cmsy/m/n/10 j[][]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 E\OT1/cmr/m/n/10 
-) \OMS/cmsy/m/n/10 ^^@ [][]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 E\OT1/cmr/m/n/10 )\OMS/cmsy/m/n/10 j    \OML/cmm/m/it/10 C \OMS/cmsy/m/n/10  \OT1/cmr/m/n/10 (\OML/cmm/m/it/10 E=\OT1/cmr/m/n/10 [])[]\OML/cmm/m/it/10 ;  k \OMS/cmsy/m/n/10 2 f\OT1/cmr/m/n/10 1\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 2\OMS/cmsy/m/n/10 g\OML/cmm/m/it/10 :
- []
-
-
-Underfull \hbox (badness 5245) in paragraph at lines 379--386
-\TU/lmr/m/n/10 The nat-u-ral Wilson-coefficient es-ti-mate is $\OML/cmm/m/it/10
- C \OMS/cmsy/m/n/10 
- []
-
-
-Underfull \hbox (badness 2556) in paragraph at lines 379--386
-\OML/cmm/m/it/10 N[]=\OT1/cmr/m/n/10 (16\OML/cmm/m/it/10 []\OT1/cmr/m/n/10 ) \
-OMS/cmsy/m/n/10 ' \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 1$ \TU/lmr
-/m/n/10 for ADW-style sub-strates with
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 387--388
-[]\TU/lmr/m/n/10 The Wave 2b Lean mod-ule
- []
-
-
-Underfull \hbox (badness 1342) in paragraph at lines 389--402
- []\TU/lmr/m/n/10 A \TU/lmtt/m/n/10 DecouplingRegime \TU/lmr/m/n/10 struc-ture 
-en-cod-ing $\OT1/cmr/m/n/10 0 \OML/cmm/m/it/10 <
- []
-
-
-Underfull \hbox (badness 6110) in paragraph at lines 389--402
- \TU/lmr/m/n/10 pred-i-cates ex-clud-ing cosmological-scale fail-ure
- []
-
-
-Underfull \hbox (badness 1735) in paragraph at lines 389--402
- \OML/cmm/m/it/10 E$\TU/lmr/m/n/10 , ex-clud-ing the vestigial-gravity regime [[]]),
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 404--408
- []\TU/lmr/m/n/10 Two tracked-hypothesis Props:
- []
-
-
-Underfull \hbox (badness 6876) in paragraph at lines 404--408
- \TU/lmtt/m/n/10 H_DecouplingBoundDim5_LNV \TU/lmr/m/n/10 (LNV-conditional,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 408--411
- []\TU/lmr/m/n/10 A non-vacuity wit-ness
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 408--411
- \TU/lmtt/m/n/10 decouplingRegime_at_electroweak_scale
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 411--414
- []\TU/lmr/m/n/10 A con-sis-tency wit-ness
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 411--414
- \TU/lmtt/m/n/10 H_DecouplingBoundDim6_consistent \TU/lmr/m/n/10 show-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 414--417
- \TU/lmr/m/n/10 API for com-pat-i-bil-ity with down-stream
- []
-
-
-Underfull \hbox (badness 4792) in paragraph at lines 419--431
-\TU/lmr/m/n/10 sup-pres-sion is $\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 E=\OT1/cmr/m
-/n/10 []) \OMS/cmsy/m/n/10 ' \OT1/cmr/m/n/10 8 \OMS/cmsy/m/n/10  \OT1/cmr/m/n
-/10 10[]$\TU/lmr/m/n/10 , cor-re-
- []
-
-
-Underfull \hbox (badness 3769) in paragraph at lines 419--431
-\TU/lmr/m/n/10 spond-ing to $\OML/cmm/m/it/10 m[] \OMS/cmsy/m/n/10  \OML/cmm/m
-/it/10 C \OMS/cmsy/m/n/10  \OML/cmm/m/it/10 v[]=\OT1/cmr/m/n/10 [] \OMS/cmsy/
-m/n/10 ' \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 06$ \TU/lmr/m/n/10 
-eV
- []
-
-
-Underfull \hbox (badness 6995) in paragraph at lines 419--431
-\TU/lmr/m/n/10 (at the SILH nat-u-ral Wil-son co-ef-fi-cient $\OML/cmm/m/it/10 
-C \OMS/cmsy/m/n/10 '
- []
-
-
-Underfull \hbox (badness 1675) in paragraph at lines 419--431
-\OML/cmm/m/it/10 N[]=\OT1/cmr/m/n/10 (16\OML/cmm/m/it/10 []\OT1/cmr/m/n/10 ) \
-OMS/cmsy/m/n/10 ' \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 1$\TU/lmr/
-m/n/10 , im-ple-mented as the de-fault in
- []
-
-
-Overfull \hbox (25.64pt too wide) in paragraph at lines 419--431
-\TU/lmtt/m/n/10 src/core/formulas.py:weinberg_induced_neutrino_mass\TU/lmr/m/n/
-10 )
- []
-
-
-Underfull \hbox (badness 1308) in paragraph at lines 419--431
-\TU/lmr/m/n/10 (generic) sup-pres-sion is $\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 E=\OT1/cmr/m/n/10 [])[] \OMS/cmsy/m/n/10 ' \OT1/cmr/m/n/10 6 \OMS/cmsy/m/n/10  \OT1/cmr/m/n/10 10[]$\TU/lmr/m/n/10 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 432--440
-[]\TU/lmr/bx/n/10 In-de-pen-dence (not re-fine-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 432--440
-\TU/lmr/bx/n/10 ment). \TU/lmr/m/n/10 An aux-il-iary lemma
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 432--440
-\TU/lmtt/m/n/10 dim6_tighter_than_dim5_in_decoupling_regime
- []
-
-
-Overfull \hbox (19.0713pt too wide) in paragraph at lines 447--458
- []$[]$ 
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 464--464
-[]\TU/lmr/m/n/9 TA-BLE I. []Wave 2 Lean-formalization counts af-ter
- []
-
-
-Underfull \hbox (badness 5908) in paragraph at lines 464--464
-\TU/lmr/m/n/9 Wave 2a ac-cu-racy round and Wave 2b strength-en-
- []
-
-
-Underfull \hbox (badness 1112) in paragraph at lines 464--464
-\TU/lmr/m/n/9 ing. All three mod-ules build clean un-der \TU/lmtt/m/n/9 lake bui
-ld
- []
-
-
-Underfull \hbox (badness 1515) in paragraph at lines 468--478
-\OML/cmm/m/it/10 M[] < \OT1/cmr/m/n/10 []$ \TU/lmr/m/n/10 un-der the bridge, an
-d the bridge-
- []
-
-[4<./figures/fig_m_beta_beta_vs_m_lightest.png>]
-
-LaTeX Warning: A float is stuck (cannot be placed); try class option [floatfix]
- on input line 479.
-
-
-Underfull \hbox (badness 1776) in paragraph at lines 479--494
-[]\TU/lmr/m/n/10 The PMNS mod-ule ships eleven the-o-rems: two
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 479--494
-\TU/lmr/m/n/10 the identity-PMNS di-ag-o-nal/off-diagonal struc-
- []
-
-
-Underfull \hbox (badness 1584) in paragraph at lines 479--494
-\TU/lmr/m/n/10 tural pair, the para-met-ric Dirac-vs-Majorana triple
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 479--494
-\TU/lmr/m/n/10 (\TU/lmtt/m/n/10 IsMajoranaPMNS_of_majoranaRungData \TU/lmr/m/n/
-10 bridge to
- []
-
-
-Underfull \hbox (badness 5331) in paragraph at lines 479--494
-\TU/lmr/m/n/10 phase data, \TU/lmtt/m/n/10 not_isDiracPMNS_and_isMajoranaPMNS
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 479--494
-\TU/lmr/m/n/10 dis-joint-ness, and \TU/lmtt/m/n/10 isDiracPMNS_of_zero_phases
- []
-
-
-Underfull \hbox (badness 6396) in paragraph at lines 479--494
-\TU/lmr/m/n/10 for the rephased-away re-al-iza-tion), the exact-vs-
- []
-
-
-Underfull \hbox (badness 1721) in paragraph at lines 479--494
-\TU/lmr/m/n/10 eps re-fine-ment, and the two non-vacuity wit-nesses
- []
-
-
-Overfull \hbox (30.89pt too wide) in paragraph at lines 479--494
-\TU/lmr/m/n/10 (\TU/lmtt/m/n/10 identity_does_not_satisfy_exact_substrate_hypoth
-esis
- []
-
-
-Overfull \hbox (38.73pt too wide) in paragraph at lines 479--494
-\TU/lmr/m/n/10 and \TU/lmtt/m/n/10 identity_does_not_satisfy_eps_substrate_hypot
-hesis\TU/lmr/m/n/10 )
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 497--503
-[]\TU/lmr/m/n/10 A Python cross-validation layer in
- []
-
-
-Underfull \hbox (badness 5741) in paragraph at lines 497--503
-\TU/lmtt/m/n/10 tests/test_majorana_rung.py \TU/lmr/m/n/10 (40 tests across 7
- []
-
-
-Underfull \hbox (badness 1521) in paragraph at lines 512--517
- []$\OML/cmm/m/it/10 M[] \OT1/cmr/m/n/10 = \OML/cmm/m/it/10 c \OMS/cmsy/m/n/10 
- \OT1/cmr/m/n/10 []$ \TU/lmr/m/n/10 for any per-generation co-
- []
-
-
-Underfull \hbox (badness 3547) in paragraph at lines 512--517
- \TU/lmr/m/n/10 ef-fi-cient $\OML/cmm/m/it/10 c \OMS/cmsy/m/n/10 2 \OT1/cmr/m/n
-/10 (0\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 1]$\TU/lmr/m/n/10 . Sub-strate pa-ram-e
--ters
- []
-
-
-Underfull \hbox (badness 3250) in paragraph at lines 512--517
- \TU/lmr/m/n/10 all cur-rent sources [[], [], []]. En-coded as
- []
-
-
-Underfull \hbox (badness 1484) in paragraph at lines 517--523
- \TU/lmr/m/n/10 sym-me-try. The clos-est pub-lished re-sults are
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 517--523
- \TU/lmr/m/n/10 coded as \TU/lmtt/m/n/10 H_PMNSAnglesFromExactSubstrate
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 517--523
- \TU/lmr/m/n/10 (exact-symmetry limit) and
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 517--523
- \TU/lmtt/m/n/10 H_PMNSAnglesFromSubstrate_eps \TU/lmr/m/n/10 (tolerance-
- []
-
-
-Underfull \hbox (badness 2057) in paragraph at lines 529--532
- []$\OML/cmm/m/it/10 []$\TU/lmr/m/n/10 -as-substrate-bound-state IR-equivalence
- map
- []
-
-
-Underfull \hbox (badness 1275) in paragraph at lines 534--539
-[]\TU/lmr/m/n/10 The Wave-2 scope de-lib-er-ately ex-cludes: (i) the
- []
-
-
-Underfull \hbox (badness 2027) in paragraph at lines 534--539
-\TU/lmr/m/n/10 full PMNS phe-nomenol-ogy pro-gram (CKM-like fit-
- []
-
-
-Underfull \hbox (badness 1629) in paragraph at lines 534--539
-\TU/lmr/m/n/10 ting, lep-to-ge-n-e-sis dy-nam-ics, mass-hierarchy fit-ting);
+Underfull \hbox (badness 1895) in paragraph at lines 288--288
+[]\OT1/cmr/m/n/9 TABLE I. []Statements of this pa-per that are proved in Lean, 
+with the the-o-rem names. The first two rows
  []
 
 
-Underfull \hbox (badness 1394) in paragraph at lines 534--539
-\TU/lmr/m/n/10 with ex-plicit hid-den TQFT for-mal-iza-tion; (iii) the
+Underfull \hbox (badness 10000) in paragraph at lines 296--297
+[]\OT1/cmtt/m/n/9 seesawNeutrinoMass[]zero[]iff\OT1/cmr/m/n/9 ,
  []
 
-[5]
-Underfull \hbox (badness 3612) in paragraph at lines 586--589
- []\TU/lmr/m/n/9 I. García-Etxebarria and M. Mon-tero, ``Dai-Freed
- []
 
-
-Underfull \hbox (badness 3954) in paragraph at lines 591--595
- []\TU/lmr/m/n/9 Z. Wan and J. Wang, ``Be-yond Stan-dard Mod-
+Underfull \hbox (badness 10000) in paragraph at lines 323--330
+[]\OT1/cmr/m/n/10 The fol-low-ing are hy-pothe-ses and not the-o-
  []
 
 
-Underfull \hbox (badness 4391) in paragraph at lines 591--595
- \TU/lmr/m/n/9 els and Grand Uni-fi-ca-tions: anoma-lies, topo-log-
+Underfull \hbox (badness 1107) in paragraph at lines 323--330
+\OT1/cmr/m/n/10 rems: that the heavy masses solve the gap equa-
  []
 
 
-Underfull \hbox (badness 3657) in paragraph at lines 591--595
- \TU/lmr/m/n/9 i-cal terms, and dy-nam-i-cal con-straints via cobor-
+Underfull \hbox (badness 10000) in paragraph at lines 323--330
+\OT1/cmr/m/n/10 tion (\OT1/cmtt/m/n/10 H[]MR[]FromPairingGap\OT1/cmr/m/n/10 ), 
+the two bounds
  []
 
 
-Underfull \hbox (badness 3690) in paragraph at lines 591--595
- \TU/lmr/m/n/9 disms,'' JHEP \TU/lmr/bx/n/9 07\TU/lmr/m/n/9 , 062 (2020); arXiv:
-1910.14668;
+Underfull \hbox (badness 10000) in paragraph at lines 323--330
+\OT1/cmr/m/n/10 of Eq. ([]5[]) (\OT1/cmtt/m/n/10 H[]DecouplingBoundDim5[]LNV \O
+T1/cmr/m/n/10 and
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 597--601
- []\TU/lmr/m/n/9 M. Kawasaki and T. T. Yanagida, ``Dai-Freed
+Underfull \hbox (badness 2644) in paragraph at lines 323--330
+\OT1/cmtt/m/n/10 H[]DecouplingBoundDim6\OT1/cmr/m/n/10 ), and Eq. ([]6[]), ex-a
+ctly or
  []
-
 
-Underfull \hbox (badness 2717) in paragraph at lines 597--601
- \TU/lmr/m/n/9 fla-tion,'' JHEP \TU/lmr/bx/n/9 11\TU/lmr/m/n/9 , 106 (2023); arX
-iv:2304.10100;
+[3 <./figures/fig_m_beta_beta_vs_m_lightest.png>]
+Underfull \hbox (badness 3746) in paragraph at lines 350--355
+ []\OT1/cmr/m/n/9 I. Es-te-ban, M. C. Gonzalez-Garcia, M. Mal-toni,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 603--606
- \TU/lmr/m/n/9 569 (2006); hep-ph/0603118; DOI: []10.1146/an-
+Underfull \hbox (badness 10000) in paragraph at lines 357--360
+ \OT1/cmr/m/n/9 569 (2006); hep-ph/0603118; DOI: []10.1146/an-
  []
 
 
-Underfull \hbox (badness 3701) in paragraph at lines 608--613
- []\TU/lmr/m/n/9 I. Es-te-ban, M. C. Gonzalez-Garcia, M. Mal-toni,
+Underfull \hbox (badness 10000) in paragraph at lines 382--385
+ []\OT1/cmr/m/n/9 The Math-lib Com-mu-nity, ``The Lean Math-e-
  []
 
 
-Underfull \hbox (badness 5316) in paragraph at lines 645--649
- \TU/lmr/m/n/9 045 (2007); hep-ph/0703164; DOI: []10.1088/1126-
+Underfull \hbox (badness 5741) in paragraph at lines 382--385
+ \OT1/cmr/m/n/9 mat-i-cal Li-brary,'' Proc. CPP 2020, 367 (2020);
  []
 
 
-Underfull \hbox (badness 4792) in paragraph at lines 656--661
- \TU/lmr/m/n/9 and E. Mereghetti, ``A neu-tri-no-less dou-ble beta
+Underfull \hbox (badness 3557) in paragraph at lines 387--390
+ []\OT1/cmr/m/n/9 I. Garc^^S^^Pa-Etxebarria and M. Mon-tero, ``Dai-Freed
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 656--661
- \TU/lmr/m/n/9 de-cay mas-ter for-mula from ef-fec-tive field the-
+Underfull \hbox (badness 10000) in paragraph at lines 392--396
+ []\OT1/cmr/m/n/9 M. Kawasaki and T. T. Yanagida, ``Dai-Freed
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 656--661
- \TU/lmr/m/n/9 ory,'' JHEP \TU/lmr/bx/n/9 12\TU/lmr/m/n/9 , 097 (2018); arXiv:18
-06.02780;
+Underfull \hbox (badness 2680) in paragraph at lines 392--396
+ \OT1/cmr/m/n/9 fla-tion,'' JHEP \OT1/cmr/bx/n/9 11\OT1/cmr/m/n/9 , 106 (2023);
+ arXiv:2304.10100;
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 673--676
- []\TU/lmr/m/n/9 The Math-lib Com-mu-nity, ``The Lean Math-e-
+Underfull \hbox (badness 1389) in paragraph at lines 398--401
+ []\OT1/cmr/m/n/9 C. C^^Sordova and K. Ohmori, ``Anomaly con-straints
  []
 
 
-Underfull \hbox (badness 5802) in paragraph at lines 673--676
- \TU/lmr/m/n/9 mat-i-cal Li-brary,'' Proc. CPP 2020, 367 (2020);
+Underfull \hbox (badness 2253) in paragraph at lines 398--401
+ \OT1/cmr/m/n/9 on gapped phases with dis-crete chi-ral sym-me-try,''
  []
 
-No file paper_draft.bbl.
-[6] (./paper_draft.aux)
+(/private/var/folders/qn/14hsg1xs2cdg_017yb6f9wq40000gn/T/o21/paper_draft.bbl)
+[4]
+(/private/var/folders/qn/14hsg1xs2cdg_017yb6f9wq40000gn/T/o21/paper_draft.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `paper_draft.out' has not changed.
-(rerunfilecheck)             Checksum: B95220EA0E0BE5ED8B0DAD6C9B353FBB;3568.
-)
-
-Here is how much of LuaTeX's memory you used:
- 16059 strings out of 476076
- 195338,794899 words of node,token memory allocated
- 609 words of node memory still in use:
-   10 hlist, 2 vlist, 2 rule, 1 glue, 4 kern, 1 glyph, 20 attribute, 57 glue_spe
-c, 20 attribute_list, 3 pdf_action nodes
-   avail lists: 1:1,2:746,3:1180,4:168,5:1129,6:100,7:19978,8:55,9:813,10:25,11:
-1312
- 38244 multiletter control sequences out of 65536+600000
- 71 fonts using 4813047 bytes
- 73i,8n,76p,763b,1063s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmroman10-bold.otf>
-</usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmroman10-italic.ot
-f></usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmmono10-regular.
-otf></usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmroman9-bold.o
-tf></usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmroman9-italic.
-otf></usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmmono9-regular
-.otf></usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmroman9-regul
-ar.otf></usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmroman10-re
-gular.otf></usr/local/texlive/2026/texmf-dist/fonts/opentype/public/lm/lmroman12
--bold.otf></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cme
-x10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi1
-0.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.p
-fb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb>
-</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></u
-sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/
-local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></usr/loca
-l/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/te
-xlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texliv
-e/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/20
-26/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2026/t
-exmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2026/tex
-mf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2026/texmf-
-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2026/texmf-dis
-t/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/texmf-dist/
-fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/local/texlive/2026/texmf-di
-st/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_draft.pdf (6 pages, 579417 bytes).
-
-PDF statistics: 327 PDF objects out of 1000 (max. 8388607)
- 264 compressed objects within 3 object streams
- 47 named destinations out of 1000 (max. 1048576)
- 113 words of extra memory for PDF output out of 10000 (max. 100000000)
+(rerunfilecheck)             Checksum: E2AD3152859BC3441A2E34D1AB3B32F9;2354.
+ ) 
+Here is how much of TeX's memory you used:
+ 11894 strings out of 467525
+ 177996 string characters out of 5418982
+ 625167 words of memory out of 5000000
+ 40628 multiletter control sequences out of 15000+600000
+ 634461 words of font info for 67 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 75i,11n,79p,602b,518s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb
+></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb><
+/usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></
+usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex9.pfb
+></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb>
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></
+usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></us
+r/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/
+local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/lo
+cal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/loca
+l/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/t
+exlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texl
+ive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive
+/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/
+2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/20
+26/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2026
+/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2026/t
+exmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/te
+xmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2026/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/texmf
+-dist/fonts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2026/texmf-d
+ist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on /private/var/folders/qn/14hsg1xs2cdg_017yb6f9wq40000gn/T/o21/
+paper_draft.pdf (4 pages, 563149 bytes).
+PDF statistics:
+ 298 PDF objects out of 1000 (max. 8388607)
+ 236 compressed objects within 3 object streams
+ 48 named destinations out of 1000 (max. 500000)
+ 107 words of extra memory for PDF output out of 10000 (max. 10000000)
 
