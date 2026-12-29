@@ -281,6 +281,12 @@ def main(argv: list[str] | None = None) -> int:
             print("Local feedback. Use --merge-gate on the clean candidate before integration.")
         if args.plan or not commands:
             return 0
+        receipt_expected=None
+        if candidate and os.environ.get("LEAN_MERGE_RECEIPT_STORE"):
+            if notices:
+                raise ValueError("Exact machine receipt unavailable: unresolved NOT CERTIFIED scope notices.")
+            from merge_receipt import preflight_public_gate
+            receipt_expected=preflight_public_gate(candidate)
         if any("scripts/slotctl.py" in cmd and "build" in cmd for cmd in commands):
             _require_build_checkout()
         before = _tree_state()
@@ -322,9 +328,9 @@ def main(argv: list[str] | None = None) -> int:
         if failed:
             print("Failed:", ", ".join(failed), file=sys.stderr)
             return 1
-        if candidate and os.environ.get("LEAN_MERGE_RECEIPT_STORE"):
+        if receipt_expected is not None:
             from merge_receipt import emit_public_gate
-            receipt = emit_public_gate(candidate, measurements)
+            receipt = emit_public_gate(candidate, measurements, receipt_expected)
             print("Exact machine receipt:", receipt["path"], receipt["sha256"])
         print("Passed:", ", ".join(commands.values()))
         return 0

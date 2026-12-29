@@ -76,27 +76,50 @@ def _publish(directory, name, data):
     return {"path": str(target), "sha256": hashlib.sha256(raw).hexdigest()}
 
 
-def emit_public_gate(candidate, measurements):
+def preflight_public_gate(candidate):
     setting = os.environ.get("LEAN_MERGE_RECEIPT_STORE")
     if not setting:
         return None
     _, base, head = candidate
     _require(all(re.fullmatch(r"[0-9a-f]{40}", x) for x in (base, head)),
              "invalid exact gate identity")
-    session = next((os.environ.get(k) for k in ("LEAN_SLOT_OWNER_SESSION",
-                     "CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID") if os.environ.get(k)), None)
-    _require(bool(session) and not os.environ.get("LEAN_SLOT_OWNER_PID"),
-             "registered merge receipt producer requires an actual session")
-    author = "session:" + hashlib.sha256(session.encode()).hexdigest()
-    _require(bool(measurements) and all(type(m["exit_code"]) is int and m["exit_code"]==0
-             for m in measurements), "merge receipt requires successful measured checks")
+    ids={os.environ[k] for k in ("CODEX_THREAD_ID","CLAUDE_CODE_SESSION_ID") if os.environ.get(k)}
+    _require(len(ids)==1 and not os.environ.get("LEAN_SLOT_OWNER_PID"),
+             "registered merge receipt producer requires an actual provider session")
+    session=next(iter(ids))
+    _require(not os.environ.get("LEAN_SLOT_OWNER_SESSION") or
+             os.environ["LEAN_SLOT_OWNER_SESSION"]==session,"native receipt producer session override mismatch")
+    producer="session:"+hashlib.sha256(session.encode()).hexdigest()
     path = _directory(Path(setting))
     for part in ("public",base,head,"independent"):
-        parent=path;path=parent/part
-        try: path.mkdir(mode=0o700); _sync(parent)
-        except FileExistsError: pass
-        _directory(path)
-    identity=dict(role="public",head=head,base=base,public_dependency=None,author=author)
+        path=_directory(path/part)
+    identity=dict(role="public",head=head,base=base,public_dependency=None)
+    raw=_read(path/"candidate.json");authoring=json.loads(raw,object_pairs_hook=_pairs)
+    _require(type(authoring) is dict and set(authoring)==set(identity)|{"author","case_id","artifact"}
+             and all(authoring[k]==v for k,v in identity.items())
+             and isinstance(authoring["author"],str) and re.fullmatch(r"session:[0-9a-f]{64}",authoring["author"]),
+             "native authoring case identity mismatch")
+    binding=authoring["artifact"]
+    _require(type(binding) is dict and set(binding)=={"path","sha256"}
+             and binding["path"]==str(path/"authoring-evidence.txt"),"foreign native authoring artifact")
+    evidence=_read(path/"authoring-evidence.txt")
+    _require(bool(evidence.strip()) and hashlib.sha256(evidence).hexdigest()==binding["sha256"]==authoring["case_id"],
+             "native authoring case artifact mismatch")
+    handoff=json.loads(evidence,object_pairs_hook=_pairs)
+    _require(type(handoff) is dict and set(handoff)==set(identity)|{"author_session","native_task","handoff"}
+             and all(handoff[k]==v for k,v in identity.items()) and handoff["author_session"]==authoring["author"]
+             and isinstance(handoff["native_task"],str) and bool(handoff["native_task"].strip())
+             and isinstance(handoff["handoff"],str) and bool(handoff["handoff"].strip()),
+             "native authoring task handoff mismatch")
+    return path,dict(**identity,producer=producer,candidate_sha256=hashlib.sha256(raw).hexdigest())
+
+
+def emit_public_gate(candidate, measurements, expected):
+    current=preflight_public_gate(candidate)
+    _require(current is not None and current==expected,"native authoring case changed during gate")
+    path,identity=current
+    _require(bool(measurements) and all(type(m["exit_code"]) is int and m["exit_code"]==0
+             for m in measurements), "merge receipt requires successful measured checks")
     value=dict(**identity,measurements=measurements)
     target=path/"scope-measurement.json"
     if os.path.lexists(target):
