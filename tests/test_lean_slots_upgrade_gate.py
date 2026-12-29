@@ -44,6 +44,17 @@ def test_managed_missing_refuses(tmp_path):
         with gate.authorize("build"):
             raise RuntimeError("unknown")
     assert calls==["claim","uncertain"]
+    calls.clear()
+    with pytest.raises(RuntimeError):
+        with gate.authorize("admission"):
+            raise RuntimeError("before publication")
+    assert calls==["claim","finish"]
+    calls.clear()
+    with pytest.raises(RuntimeError):
+        with gate.authorize("admission"):
+            u.admission_mutation_started()
+            raise RuntimeError("after publication started")
+    assert calls==["claim","uncertain"]
 
 def test_invalid_provider_and_standalone(tmp_path):
     inv,reg,provider=inventory(tmp_path)

@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from .upgrade_gate import Gate, controller_authorized
+from .upgrade_gate import Gate, controller_authorized, admission_mutation_started
 
 from .state import (
     SCHEMA_VERSION,
@@ -312,6 +312,7 @@ class Controller:
         lease["quarantine_reason"] = reason
         lease["quarantined_at"] = now_iso()
         if create:
+            admission_mutation_started()
             exclusive_json(self.inventory.lease_path(number), lease)
         else:
             # Quarantining is the CONTROLLER acting, not the owner reporting in. Refreshing
@@ -411,10 +412,12 @@ class Controller:
                                         client=client, owner=owner, ticket=_ticket)
             if reason is not None:
                 admission.check_ticket_live(_ticket)
+                admission_mutation_started()
                 self._quarantine(number, lease, reason, create=True)
                 raise SlotError(f"wt{number} quarantined; {reason}")
             lease["admission"] = stamp
             admission.check_ticket_live(_ticket)
+            admission_mutation_started()
             exclusive_json(self.inventory.lease_path(number), lease)
             admission.granted(admission_state, stamp, _ticket)
             return lease

@@ -77,20 +77,21 @@ class Gate:
         if active is not None:
             # Acquire invokes refresh; absorb invokes the upstream observation sub-operation.
             # The provider must authorize both together in the outer claim.
-            _require(active[0]==self.identity and ((active[1]=="admission" and kind=="refresh") or (active[1]=="absorb" and kind=="observe")),
+            _require(active["identity"]==self.identity and ((active["kind"]=="admission" and kind=="refresh") or (active["kind"]=="absorb" and kind=="observe")),
                      "unexpected nested upgrade authority")
             yield
             return
         reply=self.call("claim",kind=kind,**identity)
         token=reply.get("token")
         _require(isinstance(token,str) and re.fullmatch(r"[0-9a-f]{32}",token),"missing authority token")
-        active_token=_ACTIVE.set((self.identity,kind,token))
+        record={"identity":self.identity,"kind":kind,"token":token,"uncertain":kind!="admission"}
+        active_token=_ACTIVE.set(record)
         try:
             yield
         except BaseException:
             # Never guess that failure was before a mutation. Provider must
             # reconcile actual outcome and can clear only a proved safe one.
-            self.call("uncertain",token=token)
+            self.call("uncertain" if record["uncertain"] else "finish",token=token)
             raise
         else:
             self.call("finish",token=token)
@@ -108,3 +109,13 @@ def controller_authorized(kind, *, slot=False):
                 return fn(self,*args,**kwargs)
         return guarded
     return wrap
+
+def admission_mutation_started():
+    active=_ACTIVE.get()
+    if active is not None and active["kind"]=="admission":
+        active["uncertain"]=True
+
+def admission_refresh_completed():
+    active=_ACTIVE.get()
+    if active is not None and active["kind"]=="admission":
+        active["uncertain"]=False
