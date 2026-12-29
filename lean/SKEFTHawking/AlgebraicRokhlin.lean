@@ -12,10 +12,11 @@ Proof strategy (Serre, "A Course in Arithmetic", Ch. V):
   3. Any characteristic vector satisfies c² ≡ σ mod 8 (the key identity)
   4. Therefore σ ≡ 0² = 0 mod 8 for even unimodular forms
 
-Step 3 uses either:
-  (a) The classification of odd indefinite unimodular forms as p<1> + q<-1>
-  (b) Van der Blij's lemma (1959): direct proof from Gauss sums
-We take approach (a) for clarity and enter the classification as a hypothesis.
+This module keeps the Serre implication for an arbitrary integer σ with an explicit
+characteristic-square premise. In `CharacteristicSquareModEight.lean`, stabilization
+by ⟨1⟩ ⊕ ⟨−1⟩ and the classification of odd indefinite unimodular forms prove step 3
+for the actual lattice signature. The resulting `serre_even_unimodular_mod8_latticeSig`
+requires only even unimodularity.
 
 References:
   Serre, "A Course in Arithmetic" (Springer, 1973), Ch. V
@@ -80,16 +81,10 @@ theorem zero_is_characteristic_of_even {n : Nat}
 
 /-! ## 3. The key identity: c² ≡ σ mod 8
 
-This is the deep algebraic result. For any unimodular form M with
-characteristic vector c, the self-pairing c^T M c ≡ σ(M) mod 8.
-
-The proof uses the classification of odd indefinite unimodular forms:
-any such form is isomorphic to p<1> ⊕ q<-1> (diagonal ±1).
-For diagonal forms, (1,...,1,-1,...,-1) is characteristic with
-c² = p - q = σ. And any two characteristic vectors satisfy c² ≡ c'² mod 8.
-
-We enter this as a hypothesis (it requires the Hasse-Minkowski theorem
-for the classification, which is not in Mathlib).
+The signature is a parameter here so that the elementary implication below does not
+depend on the signature machinery. The later theorem `characteristicSquareModEight_latticeSig`
+specializes it to the signature of a symmetric unimodular matrix. In the stabilized
+diagonal basis every characteristic coordinate is odd, so its square is 1 modulo 8.
 -/
 
 /-- Self-pairing of a vector: c^T M c = sum_{i,j} c_i M_{ij} c_j. -/
@@ -98,12 +93,9 @@ def selfPairing {n : Nat} (M : Matrix (Fin n) (Fin n) Int)
   ∑ i : Fin n, ∑ j : Fin n, c i * M i j * c j
 
 /--
-**The key identity (hypothesis): for a unimodular form, any characteristic
-vector c satisfies c^T M c ≡ σ(M) mod 8.**
-
-This is Serre's theorem. The proof requires the classification of
-indefinite unimodular forms (Hasse-Minkowski), which is not in Mathlib.
-We enter it as a hypothesis, clearly documented in HYPOTHESIS_REGISTRY.
+The characteristic-square congruence at a supplied integer `sigma`.
+For the signature of a symmetric unimodular matrix this follows from
+`characteristicSquareModEight_latticeSig`. An arbitrary integer need not satisfy it.
 -/
 def CharacteristicSquareModEight {n : Nat}
     (M : Matrix (Fin n) (Fin n) Int) (sigma : Int) : Prop :=
@@ -176,42 +168,16 @@ theorem rokhlin_from_serre_plus_topology
   rw [hk, hm]
   exact ⟨m, by ring⟩
 
-/-! ## 6. Module summary -/
+/-! ## 6. Checks at the zero characteristic vector -/
 
-/-! ## Module summary
-
-AlgebraicRokhlin module: the algebraic Serre theorem σ ≡ 0 mod 8.
-  - IsUnimodular, IsEven, IsEvenUnimodular predicates DEFINED
-  - IsCharacteristic (characteristic vector) DEFINED
-  - zero_is_characteristic_of_even PROVED
-  - selfPairing DEFINED
-  - CharacteristicSquareModEight (key identity) as hypothesis
-  - serre_even_unimodular_mod8: even unimodular → 8 | σ PROVED (conditional on char sq identity)
-  - algebraic_bound_is_8_not_16: 8 is tight (E8 achieves it) PROVED
-  - algebra_topology_gap: 16/8 = 2 encodes smooth structure PROVED
-  - rokhlin_from_serre_plus_topology: algebraic + topological input → 16 | σ PROVED
-  - Zero axioms. One hypothesis (CharacteristicSquareModEight, eliminability: hard).
-  - Concrete validations on E8 and H below.
--/
-/--
-**Concrete validation: CharacteristicSquareModEight holds for E8.**
-
-E8 is even → 0 is characteristic. selfPairing(E8, 0) = 0.
-σ(E8) = 8. 0 % 8 = 0 = 8 % 8. Check.
--/
+/-- The congruence at zero for the even E₈ lattice of signature eight. -/
 theorem char_sq_valid_e8 :
     selfPairing CartanMatrix.E₈ (fun _ => 0) % 8 = (8 : Int) % 8 := by
   simp [selfPairing, mul_zero, zero_mul, Finset.sum_const_zero]
 
-/--
-**Concrete validation: CharacteristicSquareModEight holds for H (hyperbolic plane).**
-
-H is even → 0 is characteristic. selfPairing(H, 0) = 0.
-σ(H) = 0. 0 % 8 = 0 = 0 % 8. Check.
--/
+/-- The congruence at zero for the hyperbolic plane of signature zero. -/
 theorem char_sq_valid_H :
     selfPairing hyperbolicPlane (fun _ => 0) % 8 = (0 : Int) % 8 := by
   simp [selfPairing, mul_zero, zero_mul, Finset.sum_const_zero]
--- (Module summary placeholder removed; see preceding sections.)
 
 end SKEFTHawking

@@ -938,15 +938,131 @@ class Controller:
             self.inventory.lease_path(number).unlink()
             self._reconcile_backend(number)
 
+    def _absorb_equivalent_parent(self, number: int, lease: dict[str, Any],
+                                  snapshot: dict[str, Any]) -> dict[str, Any]:
+        """Owner-only exact-tree parent handback; all ordinary locks are held.
+
+        Record the two-parent candidate before moving either branch. A retry can
+        only advance either original ref to that recorded commit, then qualify the
+        normal build/cache path. Never modify or reinterpret the original READY
+        commit's content, or adopt a different upstream on recovery.
+        """
+        from .freshness import exact_equivalent_parent, verify_absorption, verify_equivalent_upstream
+        from .supervisor import Supervisor
+
+        if self.inventory.repo_role != "public" or lease["base_ref"] != "main":
+            raise SlotError("exact READY reconciliation requires public main")
+        if any(self.inventory.lease(n, required=False) is not None
+               for n in (1, 2, 3) if n != number):
+            raise SlotError("READY reconciliation deferred: peer lease present")
+        worktree, _ = self._assert_worktree_identity(number)
+        if self._dirty(worktree) or self._dirty(self.repo):
+            raise SlotError("READY reconciliation requires clean primary and slot; preserve work")
+        self._assert_paired_dependency(number, lease.get("public_dependency_sha"))
+        plan = lease.get("ready_reconciliation")
+        base = lease["base_sha"]
+        ready = lease["ready_head"]
+        upstream = snapshot["upstream_sha"]
+        if not exact_equivalent_parent(self, base, upstream):
+            raise SlotError("READY reconciliation requires an identical-tree descendant of the acquired base")
+        if _run(["git", "merge-base", "--is-ancestor", base, ready],
+                cwd=worktree, check=False).returncode != 0 or base == ready:
+            raise SlotError("READY reconciliation candidate not descended from acquired base")
+        ready_tree = _git(worktree, "rev-parse", f"{ready}^{{tree}}")
+        verify_equivalent_upstream(self, snapshot)
+        if plan is None:
+            if (snapshot["base_sha"] != base or _git(worktree, "rev-parse", "HEAD") != ready
+                    or lease["state"] != "READY_TO_ABSORB"):
+                raise SlotError("READY reconciliation exact original refs changed")
+            self._matching_epoch(base)
+            # Both refs are actual ancestors, with identical base trees. The
+            # resulting content is exactly the previously reviewed candidate.
+            target = _git(worktree, "commit-tree", ready_tree,
+                          "-p", upstream, "-p", ready,
+                          "-m", "Reconcile READY candidate with identical-tree upstream")
+            plan = {"base": base, "upstream": upstream, "ready": ready,
+                    "tree": ready_tree, "target": target}
+            verify_equivalent_upstream(self, snapshot)
+            lease["ready_reconciliation"] = plan
+            lease["state"] = "INTEGRATING"
+            self.inventory.save_lease(number, lease)
+        if (set(plan) != {"base", "upstream", "ready", "tree", "target"}
+                or (plan["base"], plan["upstream"], plan["ready"], plan["tree"])
+                    != (base, upstream, ready, ready_tree)):
+            raise SlotError("READY reconciliation recorded identity mismatch")
+        target = plan["target"]
+        if (_git(worktree, "show", "-s", "--format=%P", target).split() != [upstream, ready]
+                or _git(worktree, "rev-parse", f"{target}^{{tree}}") != ready_tree):
+            raise SlotError("READY reconciliation recorded candidate tree/parents mismatch")
+        if (snapshot["base_sha"] not in {base, target}
+                or _git(worktree, "rev-parse", "HEAD") not in {ready, target}):
+            raise SlotError("READY reconciliation interrupted; exact refs changed")
+        # Verify the tracking target and local HEAD again immediately before the
+        # normal non-force integrations, under the same locks. Compliant
+        # writers cannot race these operations.
+        verify_equivalent_upstream(self, snapshot)
+        if _git(worktree, "rev-parse", "HEAD") == ready:
+            _git(worktree, "merge", "--ff-only", target)
+        if (_git(worktree, "rev-parse", "HEAD") != target or self._dirty(worktree)):
+            raise SlotError("READY reconciliation slot did not reach clean recorded target")
+        verify_equivalent_upstream(self, snapshot)
+        if snapshot["base_sha"] == base:
+            _git(self.repo, "merge", "--ff-only", target)
+        if (_git(self.repo, "rev-parse", "HEAD") != target or self._dirty(self.repo)):
+            raise SlotError("READY reconciliation primary did not reach clean recorded target")
+        lease["integrated_head"] = target
+        lease["state"] = "REBUILDING"
+        self.inventory.save_lease(number, lease)
+        try:
+            epoch = self._matching_epoch(target)
+        except SlotError:
+            epoch = self._build_locked()
+        lease["state"] = "REWARMING"
+        self.inventory.save_lease(number, lease)
+        supervisor = Supervisor(self.inventory)
+        if os.environ.get("LEAN_SLOT_SKIP_SUPERVISOR"):
+            self._replace_lake(number)
+        else:
+            with supervisor.paused_backend(number):
+                self._replace_lake(number)
+        self._restore_paired_backend(number)
+        self.inventory.lease_path(number).unlink()
+        self._reconcile_backend(number)
+        return {"integrated_head": target, "epoch": epoch}
+
     @controller_authorized("absorb", slot=True)
     def absorb(self, number: int) -> dict[str, Any]:
         from .freshness import absorption_snapshot, managed, verify_absorption
 
-        snapshot = absorption_snapshot(self) if managed(self) else None
+        is_managed = managed(self)
+        # Read-only owner authentication before a possible recovery observation.
+        # The lease is authenticated again under the ordinary integration locks.
+        prior = self._lease_for_command(number) if is_managed else None
+        resume = prior.get("ready_reconciliation") if prior else None
+        if resume is not None and not isinstance(resume, dict):
+            raise SlotError("invalid READY reconciliation record")
+        snapshot = (absorption_snapshot(self, resume=resume) if resume is not None
+                    else absorption_snapshot(self) if is_managed else None)
+        equivalent = bool(snapshot and snapshot.get("equivalent_parent"))
         with ExitStack() as stack:
             if snapshot is not None:
                 stack.enter_context(self._freshness_lock())
             stack.enter_context(self._integration_lock())
+            if equivalent:
+                # Common slot state is shared by both roles. Hold all three
+                # exclusions, including the READY owner's lock, before mutation.
+                for n in (1, 2, 3):
+                    stack.enter_context(self._slot_lock(n))
+                stack.enter_context(self._authoritative_build_lock())
+                stack.enter_context(heavy_lock())
+                lease = self._lease_for_command(number, states={
+                    "READY_TO_ABSORB", "INTEGRATING", "REBUILDING", "REWARMING"})
+                if lease.get("ready_reconciliation") != resume:
+                    raise SlotError("READY reconciliation record changed; retry")
+                if lease["state"] != "READY_TO_ABSORB" and resume is None:
+                    raise SlotError("only an exact recorded READY reconciliation can resume")
+                verify_absorption(self, snapshot)
+                return self._absorb_equivalent_parent(number, lease, snapshot)
             with (self._slot_lock(number), self._authoritative_build_lock(),
                   heavy_lock()):
                 lease = self._lease_for_command(number, states={"READY_TO_ABSORB"})

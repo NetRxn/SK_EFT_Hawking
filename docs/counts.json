@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-29T14:54:14.968170",
+  "generated": "2026-12-29T16:38:42.277845",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 60652,
-    "theorems_total": 33535,
-    "theorems_substantive": 33509,
+    "total_declarations": 60654,
+    "theorems_total": 33537,
+    "theorems_substantive": 33511,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33442,
+    "theorems_kernel_substantive": 33444,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2642,
+    "modules": 2643,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -188,6 +188,7 @@
       "SKEFTHawking.CharSurfaceRealization",
       "SKEFTHawking.CharSurfaceRokhlinAssembly",
       "SKEFTHawking.CharSurfaceTrace",
+      "SKEFTHawking.CharacteristicSquareModEight",
       "SKEFTHawking.ChargeResolvedAnomaly",
       "SKEFTHawking.ChebyshevTN",
       "SKEFTHawking.ChernBridge",
@@ -2675,7 +2676,7 @@
   "python": {
     "python_modules": 143,
     "test_files": 250,
-    "pytest_cases": 8783,
+    "pytest_cases": 8802,
     "notebooks": 91,
     "papers": 42,
     "figures": 169
