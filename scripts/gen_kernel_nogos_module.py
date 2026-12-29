@@ -26,6 +26,8 @@ Stdlib only (plus the in-repo ``src.core.constants``).
 from __future__ import annotations
 
 import argparse
+import os
+from dataclasses import dataclass
 import re
 import sys
 from pathlib import Path
@@ -39,32 +41,239 @@ OUT = LEAN_SRC / "KernelNoGos.lean"
 sys.path.insert(0, str(ROOT))
 from src.core.constants import KERNEL_NOGO_REGISTRY  # noqa: E402
 
-_DECL_RE_CACHE: dict[str, re.Pattern] = {}
+class ResolutionError(RuntimeError):
+    """A direct, unambiguous source declaration could not be established."""
 
 
-def _resolve_module(thm_fq: str) -> str | None:
-    """Grep the Lean tree for the theorem's short name → its source module dotted-path.
+# This is deliberately a source-command scanner, not a Lean elaborator. The
+# registry references explicit declarations; generated/exported aliases and
+# syntax extensions are not accepted in place of a source owner.
+_IDENT_PART = r"(?:[\w'₀-₉]+|«[^»\n]+»)"
+_IDENT = rf"{_IDENT_PART}(?:\.{_IDENT_PART})*"
+_MODIFIER = r"(?:private|protected|public|local|scoped|noncomputable|unsafe|partial|meta)"
+_PREFIX = rf"(?:(?:@\[[^\]]*\]|{_MODIFIER})\s+)*"
+_COMMAND_RE = re.compile(
+    rf"^[ \t]*(?:(?P<mods>{_PREFIX})(?P<kind>namespace|section|end|mutual)"
+    rf"(?:[ \t]+(?P<label>{_IDENT}))?[ \t]*$"
+    rf"|(?P<declmods>{_PREFIX})(?P<decl>theorem|lemma|def|abbrev|opaque|axiom|constant)"
+    rf"\s+(?P<name>{_IDENT})(?=\s|[(:{{\[]|\.\{{|$))",
+    re.MULTILINE,
+)
+# Unsupported command layouts must not silently establish another scope or
+# hide a second possible owner of a registry name. Check these independently
+# of the supported command matcher.
+_SCOPE_START_RE = re.compile(
+    rf"^[ \t]*{_PREFIX}(?P<kind>namespace|section|end|mutual)\b", re.MULTILINE
+)
+_ANY_DECL_RE = re.compile(
+    rf"\b(?P<decl>theorem|lemma|def|abbrev|opaque|axiom|constant)\s+(?P<name>{_IDENT})"
+    rf"(?=\s|[(:{{\[]|\.\{{|$)"
+)
+_COMMENT_DELIMITER = re.compile(r"/-|-/")
+_LEXEME = re.compile(r'/\-|--|r\#+"|"|«|(?<![\w\'])\'(?:\\.|[^\\\'\n])\'')
+_STRING_END = re.compile(r'(?:\\[\s\S]|[^"\\])*"')
+_QUOTED_SIMPLE = re.compile(r"«([\w'₀-₉]+)»")
 
-    Robust to namespace≠file: we search for the *defining* line, not the namespace. Returns e.g.
-    ``SKEFTHawking.NonHausdorffBordismCollapse`` for
-    ``SKEFTHawking.NonHausdorffBordismCollapse.bordismGrp_subsingleton``.
-    """
-    short = thm_fq.split(".")[-1]
-    pat = _DECL_RE_CACHE.get(short)
-    if pat is None:
-        pat = re.compile(rf"^\s*(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+)?(?:theorem|lemma|def)\s+{re.escape(short)}\b")
-        _DECL_RE_CACHE[short] = pat
-    for f in sorted(LEAN_SRC.rglob("*.lean")):
-        try:
-            text = f.read_text(encoding="utf-8")
-        except Exception:
+
+@dataclass(frozen=True)
+class Declaration:
+    module: str
+    kind: str
+    path: Path
+    line: int
+
+
+def _mask_noncode(text: str, path: Path) -> str:
+    """Blank nested comments and string/char literals, preserving line positions."""
+    chunks = []
+    pos = 0
+    while match := _LEXEME.search(text, pos):
+        start, stop = match.span()
+        chunks.append(text[pos:start])
+        token = match.group()
+        if token == "«":
+            # Preserve quoted identifiers; comments inside them are not syntax.
+            end = text.find("»", stop)
+            if end < 0:
+                raise ResolutionError(f"unterminated quoted identifier: {path}")
+            chunks.append(text[start:end + 1])
+            pos = end + 1
             continue
-        for line in text.splitlines():
-            if pat.match(line):
-                rel = f.relative_to(LEAN).with_suffix("")
-                return ".".join(rel.parts)
-    return None
+        if token == "/-":
+            depth = 1
+            while depth:
+                delim = _COMMENT_DELIMITER.search(text, stop)
+                if delim is None:
+                    raise ResolutionError(f"unterminated block comment: {path}")
+                depth += 1 if delim.group() == "/-" else -1
+                stop = delim.end()
+        elif token == "--":
+            end = text.find("\n", stop)
+            stop = len(text) if end == -1 else end
+        elif token.startswith("r#"):
+            end_token = '"' + token[1:-1]
+            end = text.find(end_token, stop)
+            if end < 0:
+                raise ResolutionError(f"unterminated raw string: {path}")
+            stop = end + len(end_token)
+        elif token == '"':
+            end = _STRING_END.match(text, stop)
+            if end is None:
+                raise ResolutionError(f"unterminated string: {path}")
+            stop = end.end()
+        chunks.append(re.sub(r"[^\n]", " ", text[start:stop]))
+        pos = stop
+    chunks.append(text[pos:])
+    code = "".join(chunks)
+    # A syntax quotation is data, not a source command. Its comments and
+    # strings are already masked, so balanced parentheses delimit the quote.
+    quote = re.compile(r"`\(")
+    parens = re.compile(r"[()]")
+    chunks = []
+    pos = 0
+    while start := quote.search(code, pos):
+        chunks.append(code[pos:start.start()])
+        stop, depth = start.end(), 1
+        while depth:
+            token = parens.search(code, stop)
+            if token is None:
+                raise ResolutionError(f"unterminated syntax quotation: {path}")
+            depth += 1 if token.group() == "(" else -1
+            stop = token.end()
+        chunks.append(re.sub(r"[^\n]", " ", code[start.start():stop]))
+        pos = stop
+    chunks.append(code[pos:])
+    return "".join(chunks)
 
+
+def _name_parts(name: str) -> tuple[str, ...]:
+    # Quoted simple identifier components have the same Lean Name as bare
+    # ones. Non-simple quoted components are outside this registry's format;
+    # don't conflate an embedded dot with a namespace separator.
+    unquoted = _QUOTED_SIMPLE.sub(r"\1", name)
+    if "«" in unquoted or "»" in unquoted:
+        raise ResolutionError(f"unsupported quoted name {name!r}")
+    return tuple(unquoted.split("."))
+
+
+def _close_scope(scopes: list[tuple[str, tuple[str, ...], bool]], name: str | None,
+                 path: Path, line: int) -> None:
+    if not scopes:
+        raise ResolutionError(f"unmatched end at {path}:{line}")
+    if name is None:
+        if scopes[-1][1]:
+            raise ResolutionError(f"unnamed end for named scope at {path}:{line}")
+        scopes.pop()
+        return
+    closing = _name_parts(name)
+    kind = scopes[-1][0]
+    # Lean permits one end to remove a suffix crossing consecutive scopes of
+    # the same kind (e.g. namespace A.B; namespace C; end B.C).
+    while closing and scopes and scopes[-1][0] == kind and scopes[-1][1]:
+        _, parts, public = scopes[-1]
+        n = min(len(parts), len(closing))
+        if closing[-n:] != parts[-n:]:
+            break
+        closing = closing[:-n]
+        if len(parts) == n:
+            scopes.pop()
+        else:
+            scopes[-1] = (kind, parts[:-n], public)
+    if closing:
+        raise ResolutionError(f"mismatched end {name!r} at {path}:{line}")
+
+
+def _source_declarations(path: Path, text: str, wanted: set[str]) -> list[tuple[str, Declaration]]:
+    code = _mask_noncode(text, path)
+    if re.search(r"\bwith_weak_namespace\b", code):
+        raise ResolutionError(f"unsupported temporary namespace command: {path}")
+    module = ".".join(path.relative_to(LEAN).with_suffix("").parts)
+    scopes: list[tuple[str, tuple[str, ...], bool]] = []
+    matches = []
+    commands = list(_COMMAND_RE.finditer(code))
+    known_scope = {m.start("kind") for m in commands if m["kind"]}
+    known_decl = {m.start("decl") for m in commands if m["decl"]}
+    wanted_short = {name.rsplit(".", 1)[-1] for name in wanted}
+    for token in _SCOPE_START_RE.finditer(code):
+        if token.start("kind") not in known_scope:
+            raise ResolutionError(f"unsupported scope command at {path}:{code.count(chr(10), 0, token.start()) + 1}")
+    for token in _ANY_DECL_RE.finditer(code):
+        if token.start("decl") in known_decl:
+            continue
+        if token["name"].split(".")[-1].strip("«»") in wanted_short:
+            raise ResolutionError(f"unsupported potential backing declaration at {path}:{code.count(chr(10), 0, token.start()) + 1}")
+    # Lean modules opt in to private-by-default declarations. Public
+    # declarations and public sections remain importable in that mode.
+    private_default = bool(re.search(r"^module[ \t]*$", code, re.MULTILINE))
+    # Track only explicit top-level commands in this source convention. Scoped
+    # section variables/open imports never add a namespace prefix.
+    for found in commands:
+        line = code.count("\n", 0, found.start()) + 1
+        kind = found["kind"]
+        if kind in {"namespace", "section", "mutual"}:
+            label = found["label"]
+            if kind == "namespace" and label is None:
+                raise ResolutionError(f"missing namespace name at {path}:{line}")
+            mods = re.sub(r"@\[[^\]]*\]", "", found["mods"]).split()
+            scopes.append((kind, _name_parts(label) if label else (), "public" in mods))
+        elif kind == "end":
+            _close_scope(scopes, found["label"], path, line)
+        else:
+            parts = _name_parts(found["name"])
+            prefix = tuple(p for k, labels, _public in scopes if k == "namespace" for p in labels)
+            if parts[0] == "_root_":
+                fq = ".".join(parts[1:])
+            else:
+                fq = ".".join(prefix + parts)
+            if fq not in wanted:
+                continue
+            mods = re.sub(r"@\[[^\]]*\]", "", found["declmods"]).split()
+            if set(mods) & {"private", "local", "scoped"}:
+                continue  # these cannot be imported as that public FQN
+            if private_default and "public" not in mods and not any(pub for _, _, pub in scopes):
+                continue
+            matches.append((fq, Declaration(module, found["decl"], path, line)))
+    return matches
+
+
+def _resolve_declarations(names: set[str]) -> dict[str, Declaration]:
+    """Require one explicit in-tree declaration for each registry FQN.
+
+    Read current source, not a possibly stale extracted graph. The generated
+    fence cannot contribute its own provenance. No suffix match, first-match
+    tie breaker or skipped unreadable source is accepted.
+    """
+    locations: dict[str, list[Declaration]] = {name: [] for name in names}
+    # Raw suffix prefilter only avoids parsing files with no possible target;
+    # every candidate still has to match its full namespace-qualified name.
+    short = re.compile("|".join(re.escape(n.split(".")[-1]) for n in sorted(names)))
+    def unreadable(exc: OSError) -> None:
+        raise exc
+
+    files = sorted(Path(folder) / filename
+                   for folder, _, filenames in os.walk(LEAN_SRC, onerror=unreadable)
+                   for filename in filenames if filename.endswith(".lean"))
+    for path in files:
+        if path == OUT:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if not short.search(text):
+            continue
+        for name, declaration in _source_declarations(path, text, names):
+            locations[name].append(declaration)
+    result = {}
+    errors = []
+    for name, found in sorted(locations.items()):
+        if len(found) != 1:
+            details = ", ".join(f"{d.path.relative_to(LEAN)}:{d.line}" for d in found)
+            errors.append(f"{name}: {'ambiguous (' + details + ')' if found else 'not found as an explicit public source declaration'}")
+        elif found[0].kind in {"axiom", "constant"}:
+            errors.append(f"{name}: unsupported backing declaration kind {found[0].kind}")
+        else:
+            result[name] = found[0]
+    if errors:
+        raise ResolutionError("unresolved kernel no-go backing declarations:\n" + "\n".join(errors))
+    return result
 
 def _alias_name(short: str, used: set[str]) -> str:
     """A collision-free `nogo_`-prefixed alias handle for the KernelNoGos namespace."""
@@ -98,6 +307,8 @@ def render() -> str:
     # Collect, in registry order, each fork's resolved backing theorems.
     forks: list[dict] = []
     imports: set[str] = set()
+    names = {t for e in KERNEL_NOGO_REGISTRY.values() for t in (e.get("backing_theorems") or [])}
+    locations = _resolve_declarations(names) if names else {}
     for key, e in KERNEL_NOGO_REGISTRY.items():
         fid = e.get("fork_id", key)
         false_statement = (e.get("false_statement") or "").strip()
@@ -107,19 +318,15 @@ def render() -> str:
         scope_limit = (e.get("scope_limit") or "").strip()
         kind = e.get("nogo_kind", "?")
         backing = list(e.get("backing_theorems") or [])
-        resolved: list[tuple[str, str, str]] = []  # (short, fq, module)
-        unresolved: list[str] = []
+        resolved: list[tuple[str, str, Declaration]] = []  # (short, fq, source)
         for t in backing:
-            mod = _resolve_module(t)
-            if mod:
-                imports.add(mod)
-                resolved.append((t.split(".")[-1], t, mod))
-            else:
-                unresolved.append(t)
+            declaration = locations[t]
+            imports.add(declaration.module)
+            resolved.append((t.split(".")[-1], t, declaration))
         forks.append({
             "key": key, "fid": fid, "false_statement": false_statement, "kind": kind,
             "scope_limit": scope_limit,
-            "backing": backing, "resolved": resolved, "unresolved": unresolved,
+            "backing": backing, "resolved": resolved,
         })
 
     lines: list[str] = []
@@ -152,9 +359,6 @@ def render() -> str:
                 ap(wl)
         if fk["resolved"]:
             ap("   backing: " + ", ".join(f"`{s}`" for s, _, _ in fk["resolved"]))
-        if fk["unresolved"]:
-            ap("   ⚠ UNRESOLVED backing (not found in-tree — check the registry): "
-               + ", ".join(f"`{t}`" for t in fk["unresolved"]))
         if not fk["backing"]:
             ap("   (structural/prose fork — no single backing theorem; see SETTLED_FORKS.md)")
         ap("")
@@ -171,7 +375,7 @@ def render() -> str:
     used: set[str] = set()
     any_alias = False
     for fk in forks:
-        for short, fq, _mod in fk["resolved"]:
+        for short, fq, declaration in fk["resolved"]:
             any_alias = True
             handle = _alias_name(short, used)
             summary = (fk["false_statement"] or "").strip()
@@ -182,8 +386,10 @@ def render() -> str:
             limit = (" ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring "
                      "before citing it; it supports LESS than the headline suggests."
                      if fk["scope_limit"] else "")
+            backing_role = ("Backing refutation" if declaration.kind in {"theorem", "lemma"}
+                            else "Backing construction (not a standalone refutation)")
             ap(f"/-- NO-GO [`{fk['fid']}`] — do NOT re-derive. FALSE: {first} "
-               f"Backing refutation: `{fq}`.{limit} -/")
+               f"{backing_role}: `{fq}`.{limit} -/")
             ap(f"alias {handle} := {fq}")
             ap("")
     if not any_alias:
@@ -201,7 +407,11 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true",
                     help="exit 1 (without writing) if the on-disk module differs from a fresh render")
     args = ap.parse_args(argv)
-    fresh = render()
+    try:
+        fresh = render()
+    except (ResolutionError, OSError, UnicodeError) as exc:
+        print(f"ERROR: kernel no-go generation blocked: {exc}", file=sys.stderr)
+        return 1
     if args.check:
         current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
         if current != fresh:

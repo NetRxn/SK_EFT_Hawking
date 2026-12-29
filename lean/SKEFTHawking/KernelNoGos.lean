@@ -207,8 +207,7 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    normal bundle trivialised, realised as SurgeredEndDatum + weld. Also do NOT dispatch the "one sphere, one
    index-3 handle" variant: rank 0 plus hchar do not force normal Euler number e = 0 in the required
    generality.
-   backing: `no_isEmpty_surf_of_wu_witness`
-   ⚠ UNRESOLVED backing (not found in-tree — check the registry): `SKEFTHawking.PinPlusKTRankZeroCollapseSupply.RankZeroCollapseDatum.endpoint_wuNullCarrier`
+   backing: `no_isEmpty_surf_of_wu_witness`, `endpoint_wuNullCarrier`
 
 8. `capstone-binary-partition-detection-uninhabitable` [structural_forcing]
    The connected capstone's hasClass can be driven through the binary complementary partition {U,
@@ -347,8 +346,7 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    CharPairBorRealized — the strict refinement this fork says the tie alone is not; the fork stays TRUE at
    the tied level (the backing theorems are structure-level and persist) and is the permanent record of WHY
    the realized refinement is load-bearing.
-   backing: `charPairBorTied_nonempty_iff_free`, `jointLagrangian_top`
-   ⚠ UNRESOLVED backing (not found in-tree — check the registry): `SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.ofSubmodule_L`
+   backing: `charPairBorTied_nonempty_iff_free`, `ofSubmodule_L`, `jointLagrangian_top`
 
 16. `realization-seam-basis-gauge-launders-e8` [refutation]
    Topological certificates on GeoRealizationData (T2, compactness, closed-embedding ι, dimension,
@@ -444,8 +442,7 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    (CharPairWProviderPinned's ∀-all-bordisms wadm is likely UNINHABITABLE — pinned hwu is impossible on
    w₂(W) ≠ 0 bordisms — risking vacuity in BOTH directions; restrict to the op-bordism family actually
    consumed or per-op admissibility data). Then round-7 re-gate.
-   backing: `isT2DataBordant_pinPlusCharPair_factors`, `ktNonSplit_false_of_e8`
-   ⚠ UNRESOLVED backing (not found in-tree — check the registry): `SKEFTHawking.PinPlusCharPairFlipGate.CharPairBorRealized.transport`
+   backing: `isT2DataBordant_pinPlusCharPair_factors`, `transport`, `ktNonSplit_false_of_e8`
 
 20. `nogo_lattice_arf_not_sigma8` [refutation]
    The lattice Arf bridge σ/8 ≡ Arf(q̄) mod 2 — deriving Rokhlin mod-16 from the intersection FORM alone.
@@ -1052,7 +1049,6 @@ import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.TipPairing
-import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
 import SKEFTHawking.CharSurfacePDTransport
 import SKEFTHawking.Detection.MatchedFilter
@@ -1112,7 +1108,6 @@ import SKEFTHawking.Spin4Hypercharge
 import SKEFTHawking.Spin4SourceCommutant
 import SKEFTHawking.Spin4VectorCarrier
 import SKEFTHawking.SpinSourceAudit
-import SKEFTHawking.SymTFTAudit.DrinfeldCenter
 import SKEFTHawking.SyntheticSmithNoGo
 import SKEFTHawking.T2BordismGluing
 import SKEFTHawking.UnorientedThomCapstone
@@ -1206,6 +1201,9 @@ alias nogo_symm := SKEFTHawking.T2BordismGluing.IsT2DataBordant.symm
 /-- NO-GO [`hcolD-same-carrier-collapse-refuted-on-wu-witness`] — do NOT re-derive. FALSE: The hcolD rank-zero collapse to an empty characteristic surface can be realized WITHOUT changing the carrier -- i.e. Backing refutation: `SKEFTHawking.PinPlusKTRankZeroCollapseSupply.no_isEmpty_surf_of_wu_witness`. -/
 alias nogo_no_isEmpty_surf_of_wu_witness := SKEFTHawking.PinPlusKTRankZeroCollapseSupply.no_isEmpty_surf_of_wu_witness
 
+/-- NO-GO [`hcolD-same-carrier-collapse-refuted-on-wu-witness`] — do NOT re-derive. FALSE: The hcolD rank-zero collapse to an empty characteristic surface can be realized WITHOUT changing the carrier -- i.e. Backing refutation: `SKEFTHawking.PinPlusKTRankZeroCollapseSupply.RankZeroCollapseDatum.endpoint_wuNullCarrier`. -/
+alias nogo_endpoint_wuNullCarrier := SKEFTHawking.PinPlusKTRankZeroCollapseSupply.RankZeroCollapseDatum.endpoint_wuNullCarrier
+
 /-- NO-GO [`capstone-binary-partition-detection-uninhabitable`] — do NOT re-derive. FALSE: The connected capstone's hasClass can be driven through the binary complementary partition {U, U-complement} at U := range fromCyl -- i.e. Backing refutation: `SKEFTHawking.PinPlusTraceCapstoneCollarPairSeamLocalHom.not_restrictsToRelGenOn_cylRange_at_seamCore`. -/
 alias nogo_not_restrictsToRelGenOn_cylRange_at_seamCore := SKEFTHawking.PinPlusTraceCapstoneCollarPairSeamLocalHom.not_restrictsToRelGenOn_cylRange_at_seamCore
 
@@ -1260,6 +1258,9 @@ alias nogo_doubleKillerBInc_ker := SKEFTHawking.PinPlusKTVacuityGateWD.doubleKil
 /-- NO-GO [`tied-carrier-inhabitation-equiv-free`] — do NOT re-derive. FALSE: The membrane-tied CharPairBorTied (L = ker mem.bInc) is a strictly finer bordism-witness class than the refuted free-L CharPairBor — the tie alone filters geometrically-unrealizable Lagrangians. Backing refutation: `SKEFTHawking.PinPlusCharPairGeoRealizationGate.charPairBorTied_nonempty_iff_free`. -/
 alias nogo_charPairBorTied_nonempty_iff_free := SKEFTHawking.PinPlusCharPairGeoRealizationGate.charPairBorTied_nonempty_iff_free
 
+/-- NO-GO [`tied-carrier-inhabitation-equiv-free`] — do NOT re-derive. FALSE: The membrane-tied CharPairBorTied (L = ker mem.bInc) is a strictly finer bordism-witness class than the refuted free-L CharPairBor — the tie alone filters geometrically-unrealizable Lagrangians. Backing refutation: `SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.ofSubmodule_L`. -/
+alias nogo_ofSubmodule_L := SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.ofSubmodule_L
+
 /-- NO-GO [`tied-carrier-inhabitation-equiv-free`] — do NOT re-derive. FALSE: The membrane-tied CharPairBorTied (L = ker mem.bInc) is a strictly finer bordism-witness class than the refuted free-L CharPairBor — the tie alone filters geometrically-unrealizable Lagrangians. Backing refutation: `SKEFTHawking.PinPlusCharPairGeoRealizationGate.jointLagrangian_top`. -/
 alias nogo_jointLagrangian_top := SKEFTHawking.PinPlusCharPairGeoRealizationGate.jointLagrangian_top
 
@@ -1292,6 +1293,9 @@ alias nogo_not_cylinder_bor_of_invariant_ne := SKEFTHawking.PinPlusTaylorConvent
 
 /-- NO-GO [`untethered-membrane-factors-relation`] — do NOT re-derive. FALSE: The flipped carrier (Bor = CharPairBorRealized: GeoRealizationTied with derived bases + computed kernels + pinned provider) supports the KT non-split content — the abstract compact-T2 membrane suffices; no explicit tether of the realization's Q to the bordism's W is needed. Backing refutation: `SKEFTHawking.PinPlusCharPairFlipGate.isT2DataBordant_pinPlusCharPair_factors`. -/
 alias nogo_isT2DataBordant_pinPlusCharPair_factors := SKEFTHawking.PinPlusCharPairFlipGate.isT2DataBordant_pinPlusCharPair_factors
+
+/-- NO-GO [`untethered-membrane-factors-relation`] — do NOT re-derive. FALSE: The flipped carrier (Bor = CharPairBorRealized: GeoRealizationTied with derived bases + computed kernels + pinned provider) supports the KT non-split content — the abstract compact-T2 membrane suffices; no explicit tether of the realization's Q to the bordism's W is needed. Backing construction (not a standalone refutation): `SKEFTHawking.PinPlusCharPairFlipGate.CharPairBorRealized.transport`. -/
+alias nogo_transport := SKEFTHawking.PinPlusCharPairFlipGate.CharPairBorRealized.transport
 
 /-- NO-GO [`untethered-membrane-factors-relation`] — do NOT re-derive. FALSE: The flipped carrier (Bor = CharPairBorRealized: GeoRealizationTied with derived bases + computed kernels + pinned provider) supports the KT non-split content — the abstract compact-T2 membrane suffices; no explicit tether of the realization's Q to the bordism's W is needed. Backing refutation: `SKEFTHawking.PinPlusCharPairFlipGate.ktNonSplit_false_of_e8`. -/
 alias nogo_ktNonSplit_false_of_e8 := SKEFTHawking.PinPlusCharPairFlipGate.ktNonSplit_false_of_e8
@@ -1383,7 +1387,7 @@ alias nogo_nonempty_novikovBoundaryRestriction_iff_sig_eq := SKEFTHawking.PinPlu
 /-- NO-GO [`novikov-substrate-synthetic-inhabitation`] — do NOT re-derive. FALSE: The NovikovRealPairLES substrate (or any of the four equivalent σ-descent atom formulations) constitutes progress toward the Thom bordism-invariance of σ beyond the bare hbord statement. Backing refutation: `SKEFTHawking.PinPlusResidualGate.novikovLagrangian_iff_hbord`. -/
 alias nogo_novikovLagrangian_iff_hbord := SKEFTHawking.PinPlusResidualGate.novikovLagrangian_iff_hbord
 
-/-- NO-GO [`novikov-geometric-tower-carrier-conclusion-fakeable`] — do NOT re-derive. FALSE: The NovikovGeometricPairLESData field row (the #196 genuine-tower carrier: rest2/delta/pairing/hexact/hnondeg/hadjDot) is a stronger-than-conclusion carrier whose inhabitation certifies genuine bounding-W tower progress. Backing refutation: `SKEFTHawking.PinPlusRoundThirteenGate.novikovGeometricPairLESDataOfRealPairLES`. -/
+/-- NO-GO [`novikov-geometric-tower-carrier-conclusion-fakeable`] — do NOT re-derive. FALSE: The NovikovGeometricPairLESData field row (the #196 genuine-tower carrier: rest2/delta/pairing/hexact/hnondeg/hadjDot) is a stronger-than-conclusion carrier whose inhabitation certifies genuine bounding-W tower progress. Backing construction (not a standalone refutation): `SKEFTHawking.PinPlusRoundThirteenGate.novikovGeometricPairLESDataOfRealPairLES`. -/
 alias nogo_novikovGeometricPairLESDataOfRealPairLES := SKEFTHawking.PinPlusRoundThirteenGate.novikovGeometricPairLESDataOfRealPairLES
 
 /-- NO-GO [`novikov-geometric-tower-carrier-conclusion-fakeable`] — do NOT re-derive. FALSE: The NovikovGeometricPairLESData field row (the #196 genuine-tower carrier: rest2/delta/pairing/hexact/hnondeg/hadjDot) is a stronger-than-conclusion carrier whose inhabitation certifies genuine bounding-W tower progress. Backing refutation: `SKEFTHawking.PinPlusRoundThirteenGate.nonempty_novikovGeometricPairLESData_iff_realPairLES`. -/
@@ -1425,7 +1429,7 @@ alias nogo_exists_seamPoint_mem_bd_of_null := SKEFTHawking.PinPlusTraceCapstoneC
 /-- NO-GO [`collar-pair-face-row-forces-seam-to-meet-boundary`] — do NOT re-derive. FALSE: A CollarPairGeomFace row (the houtPair producer: the row's own supports plus the seam-annulus containment hseamAnn) can be inhabited with an ENTIRELY INTERIOR seam -- i.e. Backing refutation: `SKEFTHawking.PinPlusTraceCapstoneCollarPairFace.CollarPairGeomFace.exists_seamPoint_mem_range_eM'_of_null`. -/
 alias nogo_exists_seamPoint_mem_range_eM'_of_null := SKEFTHawking.PinPlusTraceCapstoneCollarPairFace.CollarPairGeomFace.exists_seamPoint_mem_range_eM'_of_null
 
-/-- NO-GO [`collar-pair-open-complement-annulus-is-refuted-shape`] — do NOT re-derive. FALSE: houtPair (the collar-annulus weld obligation of the #212 collar-pair row) can be discharged for free by reading its three required boundary-supports straight off the in-tree SurgeredEndDatum, whose d.topFaceCovered (fromCyl '' (topface \ range phi) subset dW), d.sphereFaceCovered (fromHandle '' (sphere \ S) subset dW) and bottom-face fact are exactly the three supports hbd_ofTransfer consumes. Backing refutation: `SKEFTHawking.PinPlusTraceCapstoneCollarPairCore.collarAnnulusOpen_toSeamTransferSeam`. -/
+/-- NO-GO [`collar-pair-open-complement-annulus-is-refuted-shape`] — do NOT re-derive. FALSE: houtPair (the collar-annulus weld obligation of the #212 collar-pair row) can be discharged for free by reading its three required boundary-supports straight off the in-tree SurgeredEndDatum, whose d.topFaceCovered (fromCyl '' (topface \ range phi) subset dW), d.sphereFaceCovered (fromHandle '' (sphere \ S) subset dW) and bottom-face fact are exactly the three supports hbd_ofTransfer consumes. Backing construction (not a standalone refutation): `SKEFTHawking.PinPlusTraceCapstoneCollarPairCore.collarAnnulusOpen_toSeamTransferSeam`. -/
 alias nogo_collarAnnulusOpen_toSeamTransferSeam := SKEFTHawking.PinPlusTraceCapstoneCollarPairCore.collarAnnulusOpen_toSeamTransferSeam
 
 /-- NO-GO [`collar-pair-open-complement-annulus-is-refuted-shape`] — do NOT re-derive. FALSE: houtPair (the collar-annulus weld obligation of the #212 collar-pair row) can be discharged for free by reading its three required boundary-supports straight off the in-tree SurgeredEndDatum, whose d.topFaceCovered (fromCyl '' (topface \ range phi) subset dW), d.sphereFaceCovered (fromHandle '' (sphere \ S) subset dW) and bottom-face fact are exactly the three supports hbd_ofTransfer consumes. Backing refutation: `SKEFTHawking.PinPlusTraceCapstoneCollarPairCore.not_collarAnnulusOpen_of_null`. -/
