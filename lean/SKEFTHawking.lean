@@ -126,6 +126,7 @@ import SKEFTHawking.Resurgence.LoopEnvelope
 -- substantive content + the no-go theorem itself per appendix §5.
 import SKEFTHawking.QuantumCrooks.Setup
 import SKEFTHawking.QuantumCrooks.Tasaki
+import SKEFTHawking.QuantumCrooks.FiniteWork
 import SKEFTHawking.QuantumCrooks.Aberg
 import SKEFTHawking.QuantumCrooks.KafriDeffner
 import SKEFTHawking.QuantumCrooks.Quasiprobability
@@ -171,6 +172,7 @@ import SKEFTHawking.QuantumCrooks.SKEFTConnection
 -- Closure summary wave_2b_reservoir_coupled_closure bundles all 4 axiomatization
 -- predicates + reservoir-coupling + Lindblad-DB into single MeasurementScheme.
 import SKEFTHawking.QuantumCrooks.ReservoirCoupled
+import SKEFTHawking.QuantumCrooks.FiniteExchange
 -- Phase 6n Wave 2c (Crooks-on-analog-Hawking) Stage 1 substrate:
 -- HorizonDetailedBalance generalizes IsCrooksRatio to nonlinear entropy-
 -- production functionals σ : ℝ → ℝ; bridge to classical Crooks via the
@@ -576,6 +578,7 @@ import SKEFTHawking.LDP.Varadhan
 import SKEFTHawking.LDP.LDPCompatibleSKEFT
 import SKEFTHawking.LDP.Principle
 import SKEFTHawking.LDP.FluctuationSymmetry
+import SKEFTHawking.QuantumCrooks.FiniteEntropy
 import SKEFTHawking.HigherOrderSK
 import SKEFTHawking.AcousticMetric
 import SKEFTHawking.L3StationaryNozzle
