@@ -185,7 +185,7 @@ theorem isotropic_padicInt_of_unit_det {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {
 the abstract diagonalization `QuadraticForm.equivalent_weightedSumSquares` to a concrete diagonal matrix,
 so the discriminant `∏ wᵢ = det (diag w)` is exposed for the square-discriminant computation. -/
 theorem weightedSumSquares_eq_diagonal {K : Type*} [CommRing K] {n : ℕ} (w : Fin n → K) :
-    QuadraticMap.weightedSumSquares K w = (Matrix.diagonal w).toQuadraticMap' := by
+    QuadraticMap.weightedSumSquares K w = (Matrix.diagonal w).toQuadraticForm' := by
   ext x
   rw [QuadraticMap.weightedSumSquares_apply, toQuadraticMap'_apply, dotProduct]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -194,13 +194,13 @@ theorem weightedSumSquares_eq_diagonal {K : Type*} [CommRing K] {n : ℕ} (w : F
 /-- **`toMatrix'` inverts `toQuadraticMap'` on symmetric matrices.** Over ℚ, a symmetric Gram matrix is
 recovered from its quadratic form. -/
 theorem toMatrix'_toQuadraticMap' {n : ℕ} (M : Matrix (Fin n) (Fin n) ℚ) (hM : M.IsSymm) :
-    (M.toQuadraticMap').toMatrix' = M := by
+    (M.toQuadraticForm').toMatrix' = M := by
   have hsymm : ∀ x y : Fin n → ℚ,
       (Matrix.toLinearMap₂' ℚ M) x y = (Matrix.toLinearMap₂' ℚ M) y x := by
     intro x y
     rw [Matrix.toLinearMap₂'_apply', Matrix.toLinearMap₂'_apply',
         Matrix.dotProduct_mulVec, dotProduct_comm, ← Matrix.mulVec_transpose, hM.eq]
-  -- v4.32: `QuadraticMap.toMatrix'` / `Matrix.toQuadraticMap'` are deprecated *aliases*, invisible
+  -- v4.32: `QuadraticMap.toMatrix'` / `Matrix.toQuadraticForm'` are deprecated *aliases*, invisible
   -- to both `rw` and `unfold` (no usable equation theorems). `show` bridges to the real
   -- names at default transparency; the real defs then unfold normally. The STATEMENT deliberately
   -- keeps the old API name — the tree is mid-rename and a partial propagation breaks the interface.
@@ -212,7 +212,7 @@ theorem toMatrix'_toQuadraticMap' {n : ℕ} (M : Matrix (Fin n) (Fin n) ℚ) (hM
 `∑ wᵢ xᵢ²` is matrix-congruent to `diagonal w` via the (invertible) change-of-basis `P = toMatrix' e`.
 Exposing `P` lets the congruence cast to every completion `ℝ`/`ℚ_p` (feeding `matrix_isotropic_congr`). -/
 theorem congr_of_equiv_weighted {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (hA : A.IsSymm)
-    {w : Fin n → ℚ} (hwe : A.toQuadraticMap'.Equivalent (QuadraticMap.weightedSumSquares ℚ w)) :
+    {w : Fin n → ℚ} (hwe : A.toQuadraticForm'.Equivalent (QuadraticMap.weightedSumSquares ℚ w)) :
     ∃ P : Matrix (Fin n) (Fin n) ℚ, IsUnit P.det ∧ A = Pᵀ * Matrix.diagonal w * P := by
   obtain ⟨e⟩ := hwe
   refine ⟨LinearMap.toMatrix' e.toLinearEquiv.toLinearMap, ?_, ?_⟩
@@ -228,7 +228,7 @@ theorem congr_of_equiv_weighted {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (hA :
     -- syntactically equal, so `rw` misses a visibly-present pattern. Name the real def explicitly.
   · have hWM : QuadraticForm.toMatrix' (QuadraticMap.weightedSumSquares ℚ w) = Matrix.diagonal w := by
       rw [weightedSumSquares_eq_diagonal, toMatrix'_toQuadraticMap' _ (Matrix.isSymm_diagonal w)]
-    have hcomp : A.toQuadraticMap'
+    have hcomp : A.toQuadraticForm'
         = (QuadraticMap.weightedSumSquares ℚ w).comp e.toLinearEquiv.toLinearMap := by
       ext v; rw [QuadraticMap.comp_apply]; exact (e.map_app v).symm
     have h1 := congrArg QuadraticForm.toMatrix' hcomp
@@ -240,7 +240,7 @@ form `∑ wᵢ xᵢ²`, then `∏ wᵢ` is a square: `det A = (det P)² · ∏ w
 diagonalization's discriminant to a square — the square-discriminant hypothesis brick (b) consumes. -/
 theorem isSquare_prod_weights {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (hA : A.IsSymm)
     (hdet : A.det = 1) {w : Fin n → ℚ}
-    (hwe : A.toQuadraticMap'.Equivalent (QuadraticMap.weightedSumSquares ℚ w)) :
+    (hwe : A.toQuadraticForm'.Equivalent (QuadraticMap.weightedSumSquares ℚ w)) :
     IsSquare (∏ i, w i) := by
   obtain ⟨P, hPunit, hAeq⟩ := congr_of_equiv_weighted A hA hwe
   have key : A.det = P.det ^ 2 * ∏ i, w i := by
@@ -253,8 +253,8 @@ theorem isSquare_prod_weights {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (hA : A
 indexed by `Fin (finrank …)`; reindexing along `finrank (Fin n → ℚ) = n` gives a diagonalization indexed by
 `Fin n` directly, removing the `Fin (finrank)` vs `Fin n` friction in the assembly. -/
 theorem equivalent_weightedSumSquares_fin {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) :
-    ∃ w : Fin n → ℚ, A.toQuadraticMap'.Equivalent (QuadraticMap.weightedSumSquares ℚ w) := by
-  obtain ⟨w, hwe⟩ := QuadraticForm.equivalent_weightedSumSquares A.toQuadraticMap'
+    ∃ w : Fin n → ℚ, A.toQuadraticForm'.Equivalent (QuadraticMap.weightedSumSquares ℚ w) := by
+  obtain ⟨w, hwe⟩ := QuadraticForm.equivalent_weightedSumSquares A.toQuadraticForm'
   set e : Fin (Module.finrank ℚ (Fin n → ℚ)) ≃ Fin n := finCongr (Module.finrank_fin_fun ℚ)
   refine ⟨w ∘ e.symm, hwe.trans ⟨⟨LinearEquiv.funCongrLeft ℚ ℚ e.symm, fun m => ?_⟩⟩⟩
   rw [QuadraticMap.weightedSumSquares_apply, QuadraticMap.weightedSumSquares_apply,
@@ -468,8 +468,8 @@ vector. `det = 1` (excluding `σ = ±2`) makes the ℚ-diagonalization square-di
 indefiniteness; odd-`p` isotropy is the `ℤ_p`-unimodular fact (brick a) transported through the explicit
 congruence; the `p = 2` place is then free by reciprocity (brick b). -/
 theorem weakIsotropic_rank_four (A : Matrix (Fin 4) (Fin 4) ℤ) (hA : IsEvenUnimodular A)
-    (hsp : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ v : Fin 4 → ℤ, v ≠ 0 ∧ v ⬝ᵥ A *ᵥ v = 0 := by
   apply exists_int_isotropic_of_rat A
   set Aq : Matrix (Fin 4) (Fin 4) ℚ := A.map (Int.cast : ℤ → ℚ) with hAq
@@ -485,8 +485,8 @@ theorem weakIsotropic_rank_four (A : Matrix (Fin 4) (Fin 4) ℤ) (hA : IsEvenUni
   obtain ⟨P, hPunit, hAeq⟩ := congr_of_equiv_weighted Aq hAqsymm hwe
   have hsqw : IsSquare (∏ i, w i) := isSquare_prod_weights Aq hAqsymm hdetq hwe
   -- real signs of w (from indefiniteness)
-  have hspq : 0 < sigPos Aq.toQuadraticMap' := sigPos_cast_pos A hsp
-  have hsnq : 0 < sigNeg Aq.toQuadraticMap' := sigNeg_cast_pos A hsn
+  have hspq : 0 < sigPos Aq.toQuadraticForm' := sigPos_cast_pos A hsp
+  have hsnq : 0 < sigNeg Aq.toQuadraticForm' := sigNeg_cast_pos A hsn
   rw [sigPos_of_equiv_weightedSumSquares hwe] at hspq
   rw [sigNeg_of_equiv_weightedSumSquares hwe] at hsnq
   obtain ⟨ip, hip⟩ : ∃ i, 0 < w i := Set.nonempty_of_ncard_ne_zero hspq.ne'
@@ -590,7 +590,7 @@ theorem hasWeakIsotropicVector : HasWeakIsotropicVectorHyp := by
   · interval_cases m
     · exfalso
       have h := QuadraticForm.sigPos_add_sigNeg_add_radical
-        (Q := (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+        (Q := (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
       rw [show Module.finrank ℝ (Fin 0 → ℝ) = 0 by simp] at h
       omega
     · exact (not_evenUnimodular_one A hA).elim

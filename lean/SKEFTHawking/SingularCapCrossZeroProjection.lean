@@ -62,7 +62,7 @@ noncomputable def capZeroCyclesₗ (a : LinearMap.ker (coboundaryₗ X k)) :
 
 @[simp] theorem capZeroCyclesₗ_coe (a : LinearMap.ker (coboundaryₗ X k)) (z : cycles X k) :
     (capZeroCyclesₗ a z : SingularChain X 0) = cap (m := 0) a.1 (z : SingularChain X k) :=
-  LinearMap.restrict_coe_apply _ _ _
+  LinearMap.coe_restrict_apply _ _
 
 /-- For a fixed `k`-cocycle `a`, `cap a` descends to `Hₖ(X) → H₀(X)`: it sends boundaries to
 boundaries, `a ⌢ ∂w = ∂(a ⌢ w)` (`cap_cocycle_chainMap` at `m = 0`). -/

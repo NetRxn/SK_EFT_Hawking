@@ -217,7 +217,7 @@ theorem lorentzianBundle_pairing_left_injective
   -- by hypothesis.
   have h_pair_zero : ∀ z : TangentSpace I x, g x (v - w) z = 0 := by
     intro z
-    rw [ContinuousLinearMap.map_sub, ContinuousLinearMap.sub_apply, h_eq z, sub_self]
+    rw [ContinuousLinearMap.map_sub, sub_apply, h_eq z, sub_self]
   have h_diff_zero : v - w = 0 := h.nondegenerate x (v - w) h_pair_zero
   exact sub_eq_zero.mp h_diff_zero
 

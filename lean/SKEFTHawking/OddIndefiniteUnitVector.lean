@@ -215,8 +215,8 @@ corollary of `odd_unimodular_represents_one_of_isotropic`: Meyer/Hasse–Minkows
 This is the entry point of the Milnor–Husemoller II.4.3 classification. -/
 theorem odd_indefinite_represents_one {m : ℕ} (hm : 5 ≤ m) (M : Matrix (Fin m) (Fin m) ℤ)
     (hsymm : Mᵀ = M) (hunim : IsUnimodular M) (i₀ : Fin m) (hodd : ¬ (2 ∣ M i₀ i₀))
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ x : Fin m → ℤ, IsPrimitiveVec x ∧ x ⬝ᵥ M *ᵥ x = 1 := by
   obtain ⟨v₀, hv₀ne, hv₀iso⟩ := weakIsotropic_of_five_le hm M hsp hsn
   exact odd_unimodular_represents_one_of_isotropic M hsymm hunim i₀ hodd v₀ hv₀ne hv₀iso
@@ -225,23 +225,23 @@ theorem odd_indefinite_represents_one {m : ℕ} (hm : 5 ≤ m) (M : Matrix (Fin 
 
 /-- Negating the Gram matrix negates the real quadratic form. -/
 theorem toQuadraticMap'_neg_matrix {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) :
-    ((-M).map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      = -((M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') := by
+    ((-M).map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      = -((M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') := by
   have hmap : ((-M).map (Int.cast : ℤ → ℝ)) = -(M.map (Int.cast : ℤ → ℝ)) := by ext i j; simp
-  -- v4.32: `Matrix.toQuadraticMap'` is now a deprecated alias, so unfolding it alone stops one
+  -- v4.32: `Matrix.toQuadraticForm'` is now a deprecated alias, so unfolding it alone stops one
   -- delta step short of the real def; feed `simp` the new name alongside (pattern P10).
-  rw [hmap]; simp [Matrix.toQuadraticMap', Matrix.toQuadraticForm']
+  rw [hmap]; simp [Matrix.toQuadraticForm']
 
 /-- Negating the form swaps the positive inertia index into the negative one. -/
 theorem sigPos_neg_matrix {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) :
-    sigPos (((-M).map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-      = sigNeg ((M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') := by
+    sigPos (((-M).map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+      = sigNeg ((M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') := by
   rw [toQuadraticMap'_neg_matrix, sigNeg]
 
 /-- Negating the form swaps the negative inertia index into the positive one. -/
 theorem sigNeg_neg_matrix {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) :
-    sigNeg (((-M).map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-      = sigPos ((M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') := by
+    sigNeg (((-M).map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+      = sigPos ((M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') := by
   rw [sigNeg, toQuadraticMap'_neg_matrix, neg_neg]
 
 /-- **Unimodularity is preserved by negation** (`det (−M) = (−1)^n · det M`, still a unit). -/
@@ -263,8 +263,8 @@ symmetric and unimodular. Together the two give the "represents `±1`" input tha
 Milnor–Husemoller induction peels `⟨1⟩` and `⟨−1⟩` with. -/
 theorem odd_indefinite_represents_neg_one {m : ℕ} (hm : 5 ≤ m) (M : Matrix (Fin m) (Fin m) ℤ)
     (hsymm : Mᵀ = M) (hunim : IsUnimodular M) (i₀ : Fin m) (hodd : ¬ (2 ∣ M i₀ i₀))
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ x : Fin m → ℤ, IsPrimitiveVec x ∧ x ⬝ᵥ M *ᵥ x = -1 := by
   have hsymm' : (-M)ᵀ = -M := by rw [Matrix.transpose_neg, hsymm]
   have hunim' : IsUnimodular (-M) := isUnimodular_neg hunim

@@ -557,7 +557,7 @@ base equator `‖z‖ = 1` — the covering lemma the manifold-with-boundary ins
 /-- A base-interior fiber-interior point (`‖z‖ < 1`, `‖w‖ < 1`) lies in the interior chart's source. -/
 theorem mem_interiorChart_source {p : ResChart} (hz : ‖(p.1 : ℂ)‖ < 1)
     (hw : ‖(p.2 : ℂ)‖ < 1) : chart0 p ∈ interiorChart.source := by
-  rw [interiorChart, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [interiorChart, OpenPartialHomeomorph.liftOpenEmbedding_source]
   refine ⟨⟨p, hz⟩, ?_, rfl⟩
   simp only [interiorChartInner, OpenPartialHomeomorph.trans_source,
     Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source, Set.mem_inter_iff, Set.mem_univ,
@@ -579,7 +579,7 @@ theorem mem_interiorChart_source {p : ResChart} (hz : ‖(p.1 : ℂ)‖ < 1)
 its own fiber direction `u₀ = diskDir (w/‖w‖)` — every point is in its own stereographic chart. -/
 theorem mem_collarChart_source {p : ResChart} (hz : ‖(p.1 : ℂ)‖ < 1) (hw : (p.2 : ℂ) ≠ 0) :
     chart0 p ∈ (collarChart (diskDir 1 (diskHomeoNDisk1 p.2))).source := by
-  rw [collarChart, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [collarChart, OpenPartialHomeomorph.liftOpenEmbedding_source]
   refine ⟨⟨p, hz⟩, ?_, rfl⟩
   simp only [collarChartInner, OpenPartialHomeomorph.trans_source,
     Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source, Set.mem_inter_iff, Set.mem_univ,
@@ -612,7 +612,7 @@ theorem chart0_baseInterior_covered {p : ResChart} (hz : ‖(p.1 : ℂ)‖ < 1) 
 /-- The `chart1` mirror of `mem_interiorChart_source` (same inner chart, lifted along `chart1`). -/
 theorem mem_interiorChart1_source {p : ResChart} (hz : ‖(p.1 : ℂ)‖ < 1)
     (hw : ‖(p.2 : ℂ)‖ < 1) : chart1 p ∈ interiorChart1.source := by
-  rw [interiorChart1, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [interiorChart1, OpenPartialHomeomorph.liftOpenEmbedding_source]
   refine ⟨⟨p, hz⟩, ?_, rfl⟩
   simp only [interiorChartInner, OpenPartialHomeomorph.trans_source,
     Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source, Set.mem_inter_iff, Set.mem_univ,
@@ -633,7 +633,7 @@ theorem mem_interiorChart1_source {p : ResChart} (hz : ‖(p.1 : ℂ)‖ < 1)
 /-- The `chart1` mirror of `mem_collarChart_source`. -/
 theorem mem_collarChart1_source {p : ResChart} (hz : ‖(p.1 : ℂ)‖ < 1) (hw : (p.2 : ℂ) ≠ 0) :
     chart1 p ∈ (collarChart1 (diskDir 1 (diskHomeoNDisk1 p.2))).source := by
-  rw [collarChart1, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [collarChart1, OpenPartialHomeomorph.liftOpenEmbedding_source]
   refine ⟨⟨p, hz⟩, ?_, rfl⟩
   simp only [collarChartInner, OpenPartialHomeomorph.trans_source,
     Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source, Set.mem_inter_iff, Set.mem_univ,
@@ -964,7 +964,6 @@ theorem regDir_inv_mul {z : ℂ} (hz : 1 / 2 ≤ ‖z‖) (hz2 : 1 / 2 ≤ ‖z�
   have hz0 : z ≠ 0 := norm_ne_zero_iff.mp (ne_of_gt hpos)
   rw [regDir_eq hz2, regDir_eq hz, norm_inv, Complex.ofReal_inv]
   field_simp
-  exact div_self (Complex.ofReal_ne_zero.mpr (ne_of_gt hpos))
 
 /-- `regDir z = z` when `‖z‖ = 1` (the angular direction is the point itself on the unit circle). -/
 theorem regDir_of_norm_one {z : ℂ} (hz : ‖z‖ = 1) : regDir z = z := by
@@ -1286,25 +1285,25 @@ coordinate change between a `chart0`-family chart and a `chart1`-family chart ha
 /-- The `chart0`-based interior chart's source lands in the `chart0` base-interior image. -/
 theorem interiorChart_source_subset :
     interiorChart.source ⊆ Set.range (fun p : ↥baseInterior => chart0 p.1) := by
-  rw [interiorChart, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [interiorChart, OpenPartialHomeomorph.liftOpenEmbedding_source]
   exact Set.image_subset_range _ _
 
 /-- The `chart0`-based collar chart's source lands in the `chart0` base-interior image. -/
 theorem collarChart_source_subset (u₀ : NSphere 1) :
     (collarChart u₀).source ⊆ Set.range (fun p : ↥baseInterior => chart0 p.1) := by
-  rw [collarChart, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [collarChart, OpenPartialHomeomorph.liftOpenEmbedding_source]
   exact Set.image_subset_range _ _
 
 /-- The `chart1`-based interior chart's source lands in the `chart1` base-interior image. -/
 theorem interiorChart1_source_subset :
     interiorChart1.source ⊆ Set.range (fun p : ↥baseInterior => chart1 p.1) := by
-  rw [interiorChart1, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [interiorChart1, OpenPartialHomeomorph.liftOpenEmbedding_source]
   exact Set.image_subset_range _ _
 
 /-- The `chart1`-based collar chart's source lands in the `chart1` base-interior image. -/
 theorem collarChart1_source_subset (u₀ : NSphere 1) :
     (collarChart1 u₀).source ⊆ Set.range (fun p : ↥baseInterior => chart1 p.1) := by
-  rw [collarChart1, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [collarChart1, OpenPartialHomeomorph.liftOpenEmbedding_source]
   exact Set.image_subset_range _ _
 
 /-- **The two base-interior images are disjoint.** A `chart0` and a `chart1` base-interior point coincide
@@ -1755,7 +1754,8 @@ theorem contDiffOn_transition_collarChart_CC {k : WithTop ℕ∞} (u₀ u₁ : N
         ↑((collarChart u₀).symm ≫ₕ collarChart u₁) ∘ ↑((𝓡 3).prod (𝓡∂ 1)).symm)
       (↑((𝓡 3).prod (𝓡∂ 1)).symm ⁻¹' ((collarChart u₀).symm ≫ₕ collarChart u₁).source ∩
         range ↑((𝓡 3).prod (𝓡∂ 1))) := by
-  simp only [collarChart, OpenPartialHomeomorph.lift_openEmbedding_trans]
+  simp only [collarChart, OpenPartialHomeomorph.lift_openEmbedding,
+    OpenPartialHomeomorph.liftOpenEmbedding_symm_trans]
   refine (contDiffOn_reshapeConj (gBase := id) (baseSet := Set.univ) contDiffOn_id
       (contDiffOn_transition_fiber_CC u₀ u₁) (Set.mapsTo_univ _ _) ?_).congr ?_
   · intro x hx
@@ -1881,7 +1881,8 @@ theorem contDiffOn_transition_baseInterior_gen {k : WithTop ℕ∞}
       (↑((𝓡 3).prod (𝓡∂ 1)).symm ⁻¹' (C₀.symm ≫ₕ C₁).source ∩
         range ↑((𝓡 3).prod (𝓡∂ 1))) := by
   subst hC₀ hC₁
-  simp only [OpenPartialHomeomorph.lift_openEmbedding_trans]
+  simp only [OpenPartialHomeomorph.lift_openEmbedding,
+    OpenPartialHomeomorph.liftOpenEmbedding_symm_trans]
   set B₀ := (baseDiskChart.prod F₀).trans reshapeModel.toOpenPartialHomeomorph with hB₀
   set B₁ := (baseDiskChart.prod F₁).trans reshapeModel.toOpenPartialHomeomorph with hB₁
   set Cin₀ := (Topology.IsOpenEmbedding.toOpenPartialHomeomorph

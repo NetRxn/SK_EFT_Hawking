@@ -195,8 +195,8 @@ ternary Hasse–Minkowski `diag_ternary_zero_sum`: the real place is indefiniten
 (`diag_ternary_isotropic_2adic_of_real_odd`). -/
 theorem ternary_unimodular_indefinite_isotropic (M : Matrix (Fin 3) (Fin 3) ℤ) (hsymm : Mᵀ = M)
     (hunim : IsUnimodular M)
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ v : Fin 3 → ℤ, v ≠ 0 ∧ v ⬝ᵥ M *ᵥ v = 0 := by
   apply exists_int_isotropic_of_rat M
   set Aq : Matrix (Fin 3) (Fin 3) ℚ := M.map (Int.cast : ℤ → ℚ) with hAq
@@ -207,8 +207,8 @@ theorem ternary_unimodular_indefinite_isotropic (M : Matrix (Fin 3) (Fin 3) ℤ)
     have := congrFun (congrFun hsymm i) j; rwa [Matrix.transpose_apply] at this
   obtain ⟨w, hwe⟩ := equivalent_weightedSumSquares_fin Aq
   obtain ⟨P, hPunit, hAeq⟩ := congr_of_equiv_weighted Aq hAqsymm hwe
-  have hspq : 0 < sigPos Aq.toQuadraticMap' := sigPos_cast_pos M hsp
-  have hsnq : 0 < sigNeg Aq.toQuadraticMap' := sigNeg_cast_pos M hsn
+  have hspq : 0 < sigPos Aq.toQuadraticForm' := sigPos_cast_pos M hsp
+  have hsnq : 0 < sigNeg Aq.toQuadraticForm' := sigNeg_cast_pos M hsn
   rw [sigPos_of_equiv_weightedSumSquares hwe] at hspq
   rw [sigNeg_of_equiv_weightedSumSquares hwe] at hsnq
   obtain ⟨ip, hip⟩ : ∃ i, 0 < w i := Set.nonempty_of_ncard_ne_zero hspq.ne'
@@ -273,8 +273,8 @@ square-discriminant, so the odd-place input (`diag_weights_isotropic_odd_padic`)
 For an *odd* rank-4 indefinite unimodular form this is the `σ = 0` shape. -/
 theorem quaternary_unimodular_det_one_isotropic (M : Matrix (Fin 4) (Fin 4) ℤ) (hsymm : Mᵀ = M)
     (hdet : M.det = 1)
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ v : Fin 4 → ℤ, v ≠ 0 ∧ v ⬝ᵥ M *ᵥ v = 0 := by
   have hunim : IsUnimodular M := Or.inl hdet
   apply exists_int_isotropic_of_rat M
@@ -290,8 +290,8 @@ theorem quaternary_unimodular_det_one_isotropic (M : Matrix (Fin 4) (Fin 4) ℤ)
   obtain ⟨w, hwe⟩ := equivalent_weightedSumSquares_fin Aq
   obtain ⟨P, hPunit, hAeq⟩ := congr_of_equiv_weighted Aq hAqsymm hwe
   have hsqw : IsSquare (∏ i, w i) := isSquare_prod_weights Aq hAqsymm hdetq hwe
-  have hspq : 0 < sigPos Aq.toQuadraticMap' := sigPos_cast_pos M hsp
-  have hsnq : 0 < sigNeg Aq.toQuadraticMap' := sigNeg_cast_pos M hsn
+  have hspq : 0 < sigPos Aq.toQuadraticForm' := sigPos_cast_pos M hsp
+  have hsnq : 0 < sigNeg Aq.toQuadraticForm' := sigNeg_cast_pos M hsn
   rw [sigPos_of_equiv_weightedSumSquares hwe] at hspq
   rw [sigNeg_of_equiv_weightedSumSquares hwe] at hsnq
   obtain ⟨ip, hip⟩ : ∃ i, 0 < w i := Set.nonempty_of_ncard_ne_zero hspq.ne'
@@ -355,15 +355,15 @@ rank-`≥5` representation input replaced by `odd_unimodular_represents_one_of_i
 for `ε = 1`, to `−M` for `ε = −1`). -/
 theorem odd_indefinite_unit_peel_of_isotropic {n : ℕ} (hn : 3 ≤ n) (M : Matrix (Fin n) (Fin n) ℤ)
     (hsymm : Mᵀ = M) (hunim : IsUnimodular M) (i₀ : Fin n) (hodd : ¬ (2 ∣ M i₀ i₀))
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
     (hiso : ∃ v : Fin n → ℤ, v ≠ 0 ∧ v ⬝ᵥ M *ᵥ v = 0) :
     ∃ (ε : ℤ) (M' : Matrix (Fin (n - 1)) (Fin (n - 1)) ℤ) (e : Fin 1 ⊕ Fin (n - 1) ≃ Fin n),
       (ε = 1 ∨ ε = -1) ∧
       IntCongr M (Matrix.reindex e e (Matrix.fromBlocks !![ε] 0 0 M')) ∧
       M'ᵀ = M' ∧ IsUnimodular M' ∧ (∃ j, ¬ (2 ∣ M' j j)) ∧
-      0 < sigPos (M'.map (Int.cast : ℤ → ℝ)).toQuadraticMap' ∧
-      0 < sigNeg (M'.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+      0 < sigPos (M'.map (Int.cast : ℤ → ℝ)).toQuadraticForm' ∧
+      0 < sigNeg (M'.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   classical
   obtain ⟨v₀, hv₀ne, hv₀iso⟩ := hiso
   have hle := abs_sig_add_two_le_of_indefinite M hsymm hunim hsp hsn
@@ -433,8 +433,8 @@ Peel a unit block with `odd_indefinite_unit_peel_of_isotropic` (fed by
 unimodular, hence `oddBinary_pmDiagonal`. -/
 theorem oddTernary_pmDiagonal (M : Matrix (Fin 3) (Fin 3) ℤ) (hsymm : Mᵀ = M)
     (hunim : IsUnimodular M) (hodd : ∃ i, ¬ (2 ∣ M i i))
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ N, IsPMDiagonal N ∧ IntCongr M N := by
   obtain ⟨i₀, hi₀⟩ := hodd
   obtain ⟨ε, M', e, hε, hcong, hsymm', hunim', hodd', hsp', hsn'⟩ :=
@@ -448,8 +448,8 @@ vector, an odd indefinite unimodular `4×4` form is `±1`-diagonal: peel once
 (`odd_indefinite_unit_peel_of_isotropic`) and finish with the discharged rank-3 case. -/
 theorem oddQuaternary_pmDiagonal_of_isotropic (M : Matrix (Fin 4) (Fin 4) ℤ) (hsymm : Mᵀ = M)
     (hunim : IsUnimodular M) (hodd : ∃ i, ¬ (2 ∣ M i i))
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
     (hiso : ∃ v : Fin 4 → ℤ, v ≠ 0 ∧ v ⬝ᵥ M *ᵥ v = 0) :
     ∃ N, IsPMDiagonal N ∧ IntCongr M N := by
   obtain ⟨i₀, hi₀⟩ := hodd
@@ -692,7 +692,7 @@ Gram form over `ℚ` is isometric to `∑ wᵢ xᵢ²`, then `−∏ wᵢ = (det
 `isSquare_prod_weights`. -/
 theorem isSquare_neg_prod_weights {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (hA : A.IsSymm)
     (hdet : A.det = -1) {w : Fin n → ℚ}
-    (hwe : A.toQuadraticMap'.Equivalent (QuadraticMap.weightedSumSquares ℚ w)) :
+    (hwe : A.toQuadraticForm'.Equivalent (QuadraticMap.weightedSumSquares ℚ w)) :
     IsSquare (-(∏ i, w i)) := by
   obtain ⟨P, hPunit, hAeq⟩ := congr_of_equiv_weighted A hA hwe
   have key : A.det = P.det ^ 2 * ∏ i, w i := by
@@ -708,8 +708,8 @@ whose hypothesis `∏ dᵢ = −s²` is exactly what `det = −1` gives (`isSqua
 local–global step is then the *full* rank-4 Hasse–Minkowski `diag_quaternary_zero_sum_int`. -/
 theorem quaternary_unimodular_det_neg_one_isotropic (M : Matrix (Fin 4) (Fin 4) ℤ) (hsymm : Mᵀ = M)
     (hdet : M.det = -1)
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ v : Fin 4 → ℤ, v ≠ 0 ∧ v ⬝ᵥ M *ᵥ v = 0 := by
   have hunim : IsUnimodular M := Or.inr hdet
   apply exists_int_isotropic_of_rat M
@@ -725,8 +725,8 @@ theorem quaternary_unimodular_det_neg_one_isotropic (M : Matrix (Fin 4) (Fin 4) 
   obtain ⟨w, hwe⟩ := equivalent_weightedSumSquares_fin Aq
   obtain ⟨P, hPunit, hAeq⟩ := congr_of_equiv_weighted Aq hAqsymm hwe
   have hsqw : IsSquare (-(∏ i, w i)) := isSquare_neg_prod_weights Aq hAqsymm hdetq hwe
-  have hspq : 0 < sigPos Aq.toQuadraticMap' := sigPos_cast_pos M hsp
-  have hsnq : 0 < sigNeg Aq.toQuadraticMap' := sigNeg_cast_pos M hsn
+  have hspq : 0 < sigPos Aq.toQuadraticForm' := sigPos_cast_pos M hsp
+  have hsnq : 0 < sigNeg Aq.toQuadraticForm' := sigNeg_cast_pos M hsn
   rw [sigPos_of_equiv_weightedSumSquares hwe] at hspq
   rw [sigNeg_of_equiv_weightedSumSquares hwe] at hsnq
   obtain ⟨ip, hip⟩ : ∃ i, 0 < w i := Set.nonempty_of_ncard_ne_zero hspq.ne'
@@ -793,8 +793,8 @@ determinant shapes: `det = 1` (`σ = 0`, square discriminant, reciprocity) and `
 non-square discriminant, the `ℚ_[2]` square-class argument). No evenness, no oddness. -/
 theorem quaternary_unimodular_indefinite_isotropic (M : Matrix (Fin 4) (Fin 4) ℤ) (hsymm : Mᵀ = M)
     (hunim : IsUnimodular M)
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ v : Fin 4 → ℤ, v ≠ 0 ∧ v ⬝ᵥ M *ᵥ v = 0 := by
   rcases hunim with h | h
   · exact quaternary_unimodular_det_one_isotropic M hsymm h hsp hsn
@@ -813,8 +813,8 @@ theorem oddRank34Diagonalizable : OddRank34Diagonalizable := by
 congruent to `⟨1⟩^p ⊕ ⟨−1⟩^q`. -/
 theorem odd_indefinite_pmDiagonal_unconditional {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
     (hsymm : Mᵀ = M) (hunim : IsUnimodular M) (hodd : ∃ i, ¬ (2 ∣ M i i))
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ N, IsPMDiagonal N ∧ IntCongr M N :=
   odd_indefinite_pmDiagonal oddRank34Diagonalizable M hsymm hunim hodd hsp hsn
 
@@ -822,11 +822,11 @@ theorem odd_indefinite_pmDiagonal_unconditional {n : ℕ} (M : Matrix (Fin n) (F
 form of II.4.3 the `StableNegRank16` assembly consumes. -/
 theorem odd_indefinite_intCongr_unconditional {n : ℕ} (M N : Matrix (Fin n) (Fin n) ℤ)
     (hsymmM : Mᵀ = M) (hunimM : IsUnimodular M) (hoddM : ∃ i, ¬ (2 ∣ M i i))
-    (hspM : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsnM : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (hspM : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsnM : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
     (hsymmN : Nᵀ = N) (hunimN : IsUnimodular N) (hoddN : ∃ i, ¬ (2 ∣ N i i))
-    (hspN : 0 < sigPos (N.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsnN : 0 < sigNeg (N.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (hspN : 0 < sigPos (N.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsnN : 0 < sigNeg (N.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
     (hsig : latticeSig M = latticeSig N) : IntCongr M N :=
   odd_indefinite_intCongr oddRank34Diagonalizable M N hsymmM hunimM hoddM hspM hsnM
     hsymmN hunimN hoddN hspN hsnN hsig

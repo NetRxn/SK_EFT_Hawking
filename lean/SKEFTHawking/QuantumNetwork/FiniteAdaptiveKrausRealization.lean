@@ -419,7 +419,9 @@ theorem recode_run (e : Fin o ↪ Fin m) (a₀ : Fin o) {n : ℕ}
   | done => rfl
   | node D F ih =>
     rcases h with ⟨a,h⟩
-    simp only [recodeTree, recodeHistory, run, decodeLabel_image, recodeStep_branch, ih]
+    change run S E m (recodeTree e a₀ (F (decodeLabel e a₀ (e a)))) (recodeHistory e h)
+        ((recodeStep D e).branch S E m (e a) X) = run S E o (F a) h (D.branch S E o a X)
+    rw [decodeLabel_image, recodeStep_branch, ih]
 
 /-- Every history outside the encoding has zero output for the same arbitrary complex input. -/
 theorem recode_invalid_zero (e : Fin o ↪ Fin m) (a₀ : Fin o) {n : ℕ}
@@ -435,9 +437,12 @@ theorem recode_invalid_zero (e : Fin o ↪ Fin m) (a₀ : Fin o) {n : ℕ}
       have ht : h ∉ Set.range (@recodeHistory o m e _) := by
         rintro ⟨g,hg⟩
         exact hh ⟨(a,g), congrArg (Prod.mk (e a)) hg⟩
-      simp only [recodeTree, run, decodeLabel_image]
+      change run S E m (recodeTree e a₀ (F (decodeLabel e a₀ (e a)))) h
+          ((recodeStep D e).branch S E m (e a) X) = 0
+      rw [decodeLabel_image]
       exact ih a h ht _
-    · simp only [recodeTree, run]
+    · change run S E m (recodeTree e a₀ (F (decodeLabel e a₀ b))) h
+          ((recodeStep D e).branch S E m b X) = 0
       rw [recodeStep_invalid D e b hb, run_zero]
 
 /-- The same path operators on the singleton-environment system carrier. -/

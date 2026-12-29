@@ -107,9 +107,9 @@ lemma lpComp_schwartzIncl (R : Space d ≃ₗᵢ[ℝ] Space d) (f : 𝓢(Space d
       = SpaceDHilbertSpace.schwartzIncl volume (schwartzComp R f) := by
   apply Lp.ext
   have h1 : (SpaceDHilbertSpace.schwartzIncl volume f : Space d → ℂ) =ᵐ[volume] f :=
-    SchwartzMap.coeFn_toLp f 2 volume
+    SchwartzMap.coeFn_toLp f (p := 2) (by norm_num) volume
   have h2 : (SpaceDHilbertSpace.schwartzIncl volume (schwartzComp R f) : Space d → ℂ)
-      =ᵐ[volume] schwartzComp R f := SchwartzMap.coeFn_toLp _ 2 volume
+      =ᵐ[volume] schwartzComp R f := SchwartzMap.coeFn_toLp _ (p := 2) (by norm_num) volume
   refine (lpComp_ae R _).trans (Filter.EventuallyEq.trans ?_ h2.symm)
   exact R.measurePreserving.quasiMeasurePreserving.ae_eq_comp h1
 

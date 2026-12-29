@@ -79,7 +79,7 @@ theorem relCochainMvSum_surjectiveInt (U V : Set M) (n : ℕ)
     · -- image ⊆ U and ⊆ V ⟹ ⊆ U∩V ⟹ g σ = 0
       have hUV : Finsupp.single σ (1 : ℤ) ∈ subspaceChainsInt (U ∩ V) n := by
         refine mem_subspaceChainsInt_of_support (fun τ hτ => ?_)
-        rw [Finsupp.support_single_ne_zero _ (one_ne_zero)] at hτ
+        rw [Finsupp.support_single _ (one_ne_zero)] at hτ
         rw [Finset.mem_singleton] at hτ; subst hτ
         exact Set.subset_inter hPσ hVσ
       have hg0 : (g : SingularCochainInt M n) σ = 0 := by

@@ -77,7 +77,7 @@ theorem vanishAbove_cofinalInt {m : ℕ} {M : Type} [TopologicalSpace M] [T2Spac
         ((c i).continuousOn_symm.mono (hrsub i))
     have hB_source : ∀ i, B i ⊆ (c i).source := fun i => by
       rintro p ⟨z, hz, rfl⟩
-      exact (c i).symm_mapsTo (hrsub i hz)
+      exact (c i).mapsTo_symm (hrsub i hz)
     have hKK' : (↑K.1 : Set M) ⊆ ⋃ i ∈ t, B i :=
       ht.trans (Set.iUnion₂_mono fun i _ => hOB i)
     have ht_ne : t.Nonempty := by

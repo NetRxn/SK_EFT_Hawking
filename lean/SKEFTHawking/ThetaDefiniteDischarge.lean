@@ -41,7 +41,7 @@ theorem posDef_of_sigPos_eq_finrank {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- For an even unimodular form with vanishing negative inertia, the real cast is positive-definite. -/
 theorem posDef_cast_of_sigNeg_zero {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ) (heu : IsEvenUnimodular A)
-    (h0 : sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0) :
+    (h0 : sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0) :
     (A.map (Int.cast : ℤ → ℝ)).PosDef := by
   set B := A.map (Int.cast : ℤ → ℝ) with hB
   have hsymB : Bᵀ = B := by rw [hB, ← Matrix.transpose_map, heu.1]
@@ -49,9 +49,9 @@ theorem posDef_cast_of_sigNeg_zero {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ) (h
   have hdet : B.det ≠ 0 := by
     rw [hB, ← Int.cast_det]; exact Int.cast_ne_zero.mpr hAdet
   have hnd : B.Nondegenerate := Matrix.nondegenerate_iff_det_ne_zero.mpr hdet
-  have hrad : B.toQuadraticMap'.radical = ⊥ := nondeg_radical_eq_bot B hsymB hnd
-  have hsig : sigPos B.toQuadraticMap' = Module.finrank ℝ (Fin m → ℝ) := by
-    have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical (Q := B.toQuadraticMap')
+  have hrad : B.toQuadraticForm'.radical = ⊥ := nondeg_radical_eq_bot B hsymB hnd
+  have hsig : sigPos B.toQuadraticForm' = Module.finrank ℝ (Fin m → ℝ) := by
+    have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical (Q := B.toQuadraticForm')
     rw [hrad, h0] at hsum
     simpa using hsum
   exact Matrix.PosDef.of_toQuadraticForm' hsymB (posDef_of_sigPos_eq_finrank _ hsig)
@@ -70,19 +70,19 @@ This is the exact hypothesis demanded by `eight_dvd_latticeSig_of_HM_of_Theta`, 
 an assumption — proved from theta-modularity (`eight_dvd_rank`) and Sylvester inertia. -/
 theorem eight_dvd_latticeSig_of_definite {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ)
     (heu : IsEvenUnimodular A)
-    (hdef : sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 ∨
-            sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0) :
+    (hdef : sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 ∨
+            sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0) :
     8 ∣ latticeSig A := by
   rcases hdef with hsp | hsn
   · have hnegeu := isEvenUnimodular_neg A heu
-    have hqm : ((-A).map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-        = -((A.map (Int.cast : ℤ → ℝ)).toQuadraticMap') := by
+    have hqm : ((-A).map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+        = -((A.map (Int.cast : ℤ → ℝ)).toQuadraticForm') := by
       have hmap : ((-A).map (Int.cast : ℤ → ℝ)) = -(A.map (Int.cast : ℤ → ℝ)) := by ext i j; simp
       rw [hmap]
       show (-A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = -(A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
       ext x
       simp [Matrix.toQuadraticForm']
-    have hsn' : sigNeg ((-A).map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 := by
+    have hsn' : sigNeg ((-A).map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 := by
       rw [hqm, sigNeg, neg_neg]; exact hsp
     have hpd := posDef_cast_of_sigNeg_zero (-A) hnegeu hsn'
     have hls : latticeSig A = -(m : ℤ) := latticeSig_of_negDef A hpd

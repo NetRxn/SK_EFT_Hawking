@@ -30,12 +30,12 @@ P5 def-as-equality predicate).
 
 3. **`IsLeviCivita`** — substantive 4-conjunct predicate:
    `IsCovariantDerivativeOn` + torsion-free + metric-symmetric +
-   metric-compatible (the latter expressed via Mathlib's `extDerivFun`
+   metric-compatible (the latter expressed via Mathlib's `mvfderiv`
    for clean 𝕜-valued exterior derivative of the bilinear-form pairing).
 4. **`koszul_identity_of_isLeviCivita`** — the Wald §3.1 derivation:
    from `IsLeviCivita cov g`,
-   `2 · g x (cov Y x (X x)) (Z x) = extDerivFun(g(Y,Z))(X) + extDerivFun(g(Z,X))(Y)
-                                    - extDerivFun(g(X,Y))(Z) + g([X,Y],Z)
+   `2 · g x (cov Y x (X x)) (Z x) = mvfderiv(g(Y,Z))(X) + mvfderiv(g(Z,X))(Y)
+                                    - mvfderiv(g(X,Y))(Z) + g([X,Y],Z)
                                     - g([X,Z],Y) - g([Y,Z],X)`.
    Proof via three metric-compat instances at cyclic shifts + three
    metric-symmetry rewrites (slot 2 → slot 1 alignment) + three
@@ -173,7 +173,7 @@ theorem leviCivita_pointwise_unique_of_koszul
     -- h : g x (cov Y x (X x)) w = g x (cov' Y x (X x)) w
     -- Goal: g x v w = 0; v = cov Y x (X x) - cov' Y x (X x)
     show g x v w = 0
-    simp only [v, ContinuousLinearMap.map_sub, ContinuousLinearMap.sub_apply, h, sub_self]
+    simp only [v, ContinuousLinearMap.map_sub, sub_apply, h, sub_self]
   -- v = 0 ⟹ cov Y x (X x) = cov' Y x (X x)
   have : cov Y x (X x) = cov' Y x (X x) := by
     have := h_eq
@@ -226,13 +226,13 @@ structure IsLeviCivita
   metric_symm : ∀ (x : M) (u v : TangentSpace I x), g x u v = g x v u
   /-- Metric-compatible: the connection annihilates `g`. Stated as the
   bilinear directional-derivative identity using Mathlib's
-  `extDerivFun` (clean 𝕜-valued exterior derivative of a
+  `mvfderiv` (clean 𝕜-valued exterior derivative of a
   scalar function on `M`). Smoothness hypotheses are surfaced inline so
   the predicate is independent of the choice of smoothness scaffolding. -/
   metric_compatible : ∀ (X Y Z : Π x : M, TangentSpace I x) (x : M),
                        MDiffAt (T% Y) x → MDiffAt (T% Z) x →
                        MDiffAt (fun y => g y (Y y) (Z y)) x →
-                       extDerivFun I (fun y => g y (Y y) (Z y)) x (X x) =
+                       mvfderiv I (fun y => g y (Y y) (Z y)) x (X x) =
                          g x (cov Y x (X x)) (Z x) + g x (Y x) (cov Z x (X x))
 
 /-! ## §4 Koszul identity from `IsLeviCivita`
@@ -275,9 +275,9 @@ theorem koszul_identity_of_isLeviCivita
     (h_g_ZX : MDiffAt (fun y => g y (Z y) (X y)) x)
     (h_g_XY : MDiffAt (fun y => g y (X y) (Y y)) x) :
     (2 : 𝕜) * g x (cov Y x (X x)) (Z x) =
-      extDerivFun I (fun y => g y (Y y) (Z y)) x (X x) +
-        extDerivFun I (fun y => g y (Z y) (X y)) x (Y x) -
-        extDerivFun I (fun y => g y (X y) (Y y)) x (Z x) +
+      mvfderiv I (fun y => g y (Y y) (Z y)) x (X x) +
+        mvfderiv I (fun y => g y (Z y) (X y)) x (Y x) -
+        mvfderiv I (fun y => g y (X y) (Y y)) x (Z x) +
         g x (mlieBracket I X Y x) (Z x) -
         g x (mlieBracket I X Z x) (Y x) -
         g x (mlieBracket I Y Z x) (X x) := by
@@ -406,7 +406,7 @@ substantive content. The Wave 8 Session 5 + 5b deliverable, after the
 **Session 5b (substantive predicate + Koszul derivation):**
 3. `IsLeviCivita` — substantive 4-conjunct predicate (`is_cov` +
    `torsion_free` + `metric_symm` + `metric_compatible`), with
-   metric-compatibility properly expressed via `extDerivFun` of the scalar
+   metric-compatibility properly expressed via `mvfderiv` of the scalar
    bilinear-form section. Each conjunct constrains a property of the
    `cov`–`g` relationship (or, for `metric_symm`, a load-bearing property
    of `g` used in the Koszul derivation).

@@ -26,30 +26,30 @@ namespace SKEFTHawking.DKMBootstrap.BECPeriodicCommutator
 variable (L : ℝ) [Fact (0 < L)]
 
 abbrev ModeSpace := Lp ℂ 2 (@AddCircle.haarAddCircle L inferInstance)
-abbrev mode (n : ℤ) : ModeSpace L := fourierLp 2 n
+abbrev mode (n : ℤ) : ModeSpace L := AddCircle.fourierLp 2 n
 
  theorem mode_normalized (n : ℤ) : ‖mode L n‖ = 1 :=
-  orthonormal_fourier.1 n
+  AddCircle.orthonormal_fourier.1 n
 
  theorem modes_orthonormal : Orthonormal ℂ (mode L) :=
-  orthonormal_fourier
+  AddCircle.orthonormal_fourier
 
 /-- Real-valued cosine multiplier, expressed using conjugate characters. -/
 def cosine (x : AddCircle L) : ℂ :=
-  (fourier 1 x + fourier (-1) x) / 2
+  (AddCircle.fourier 1 x + AddCircle.fourier (-1) x) / 2
 
  omit [Fact (0 < L)] in
  theorem cosine_real (x : AddCircle L) : (cosine L x).im = 0 := by
   unfold cosine
-  rw [fourier_neg]
+  rw [AddCircle.fourier_neg]
   simp only [Complex.div_ofNat_im, Complex.add_im, Complex.conj_im, add_neg_cancel, zero_div]
 
  omit [Fact (0 < L)] in
  theorem cosine_mul_fourier (n : ℤ) (x : AddCircle L) :
-    cosine L x * fourier n x =
-      (fourier (n + 1) x + fourier (n - 1) x) / 2 := by
-  rw [cosine, fourier_add, show n - 1 = n + (-1) by omega,
-    fourier_add]
+    cosine L x * AddCircle.fourier n x =
+      (AddCircle.fourier (n + 1) x + AddCircle.fourier (n - 1) x) / 2 := by
+  rw [cosine, AddCircle.fourier_add, show n - 1 = n + (-1) by omega,
+    AddCircle.fourier_add]
   ring
 
 /-- The physical kinetic scale, with a = ℏ²/(2m). -/
@@ -62,9 +62,9 @@ def scale (a : ℝ) : ℝ := a * (2 * Real.pi / L)^2
 omit [Fact (0 < L)] in
 /-- The derivative eigenvalue is Mathlib's actual periodic character derivative. -/
  theorem mode_derivative (n : ℤ) (x : ℝ) :
-    HasDerivAt (fun y : ℝ => fourier n (y : AddCircle L))
-      (2 * Real.pi * Complex.I * n / L * fourier n (x : AddCircle L)) x :=
-  hasDerivAt_fourier L n x
+    HasDerivAt (fun y : ℝ => AddCircle.fourier n (y : AddCircle L))
+      (2 * Real.pi * Complex.I * n / L * AddCircle.fourier n (x : AddCircle L)) x :=
+  AddCircle.hasDerivAt_fourier L n x
 
 omit [Fact (0 < L)] in
 /-- The spectral energy agrees with minus a times the squared derivative eigenvalue. -/
@@ -90,7 +90,7 @@ theorem cosineMode_ae (n : ℤ) :
       (fun x => cosine L x * (mode L n : AddCircle L → ℂ) x) := by
   filter_upwards [Lp.coeFn_smul (1 / 2 : ℂ) (mode L (n + 1) + mode L (n - 1)),
     Lp.coeFn_add (mode L (n + 1)) (mode L (n - 1)),
-    coeFn_fourierLp 2 (n + 1), coeFn_fourierLp 2 (n - 1), coeFn_fourierLp 2 n]
+    AddCircle.coeFn_fourierLp 2 (n + 1), AddCircle.coeFn_fourierLp 2 (n - 1), AddCircle.coeFn_fourierLp 2 n]
     with x hs ha hp hm hn
   change ((1 / 2 : ℂ) • (mode L (n + 1) + mode L (n - 1)) : ModeSpace L) x = _
   rw [hs]
@@ -180,7 +180,7 @@ theorem trigDomain_eq_span :
 
 theorem trigDomain_dense : (trigDomain L).topologicalClosure = ⊤ := by
   rw [trigDomain_eq_span]
-  exact span_fourierLp_closure_eq_top (by norm_num)
+  exact AddCircle.span_fourierLp_closure_eq_top (by norm_num)
 
 /-- Unique finite coefficients identify the actual domain with the coefficient space. -/
 def trigEquiv : (ℤ →₀ ℂ) ≃ₗ[ℂ] trigDomain L :=
@@ -207,14 +207,14 @@ theorem trigEquiv_linearCombination :
 
 /-- Canonical continuous trigonometric polynomial with the unique domain coefficients. -/
 def trigPolynomial (v : ℤ →₀ ℂ) : C(AddCircle L, ℂ) :=
-  v.sum (fun n b ↦ b • fourier n)
+  v.sum (fun n b ↦ b • AddCircle.fourier n)
 
 /-- The continuous polynomial maps to the existing L² synthesis by linearity. -/
 theorem trigPolynomial_toLp (v : ℤ →₀ ℂ) :
     ContinuousMap.toLp 2 AddCircle.haarAddCircle ℂ (trigPolynomial L v) =
       synthesis L v := by
   simp only [trigPolynomial, Finsupp.sum, map_sum, map_smul, synthesis,
-    Finsupp.linearCombination_apply, Finsupp.sum, fourierLp, mode]
+    Finsupp.linearCombination_apply, Finsupp.sum, AddCircle.fourierLp, mode]
 
 /-- The canonical continuous polynomial represents the constructed domain vector a.e. -/
 theorem trigPolynomial_ae (v : ℤ →₀ ℂ) :
@@ -231,9 +231,9 @@ omit [Fact (0 < L)] in
 theorem trigLift_hasDerivAt (v : ℤ →₀ ℂ) (x : ℝ) :
     HasDerivAt (trigLift L v)
       (v.sum (fun n b ↦ b *
-        (2 * Real.pi * Complex.I * n / L * fourier n (x : AddCircle L)))) x := by
+        (2 * Real.pi * Complex.I * n / L * AddCircle.fourier n (x : AddCircle L)))) x := by
   have hp : trigLift L v =
-      fun y : ℝ ↦ ∑ n ∈ v.support, v n * fourier n (y : AddCircle L) := by
+      fun y : ℝ ↦ ∑ n ∈ v.support, v n * AddCircle.fourier n (y : AddCircle L) := by
     funext y
     simp [trigLift, trigPolynomial, Finsupp.sum]
   rw [hp]
@@ -243,7 +243,7 @@ omit [Fact (0 < L)] in
 /-- The first derivative is the finite sum of the genuine differentiated characters. -/
 theorem trigLift_deriv (v : ℤ →₀ ℂ) (x : ℝ) :
     deriv (trigLift L v) x = v.sum (fun n b ↦ b *
-      (2 * Real.pi * Complex.I * n / L * fourier n (x : AddCircle L))) :=
+      (2 * Real.pi * Complex.I * n / L * AddCircle.fourier n (x : AddCircle L))) :=
   (trigLift_hasDerivAt L v x).deriv
 
 omit [Fact (0 < L)] in
@@ -251,9 +251,9 @@ omit [Fact (0 < L)] in
 theorem trigLift_deriv_hasDerivAt (v : ℤ →₀ ℂ) (x : ℝ) :
     HasDerivAt (deriv (trigLift L v))
       (v.sum (fun n b ↦ b * (2 * Real.pi * Complex.I * n / L)^2 *
-        fourier n (x : AddCircle L))) x := by
+        AddCircle.fourier n (x : AddCircle L))) x := by
   have hd : deriv (trigLift L v) = fun y : ℝ ↦ v.sum (fun n b ↦ b *
-      (2 * Real.pi * Complex.I * n / L * fourier n (y : AddCircle L))) :=
+      (2 * Real.pi * Complex.I * n / L * AddCircle.fourier n (y : AddCircle L))) :=
     funext (trigLift_deriv L v)
   rw [hd]
   have h := HasDerivAt.fun_sum (u := v.support) (fun n _ ↦
@@ -266,7 +266,7 @@ omit [Fact (0 < L)] in
 theorem trigLift_second_deriv (v : ℤ →₀ ℂ) (x : ℝ) :
     deriv (deriv (trigLift L v)) x =
       v.sum (fun n b ↦ b * (2 * Real.pi * Complex.I * n / L)^2 *
-        fourier n (x : AddCircle L)) :=
+        AddCircle.fourier n (x : AddCircle L)) :=
   (trigLift_deriv_hasDerivAt L v x).deriv
 
 /-- Finite diagonal action, to be transported to the declared L² domain. -/
@@ -313,16 +313,16 @@ theorem kinetic_finite_sum (c : ℝ) (v : ℤ →₀ ℂ) :
 /-- The continuous kinetic polynomial maps to the already constructed domain action. -/
 theorem kinetic_polynomial_toLp (c : ℝ) (v : ℤ →₀ ℂ) :
     ContinuousMap.toLp 2 AddCircle.haarAddCircle ℂ
-      (v.sum (fun n b ↦ b • (((c : ℂ) * (n : ℂ)^2) • fourier n))) =
+      (v.sum (fun n b ↦ b • (((c : ℂ) * (n : ℂ)^2) • AddCircle.fourier n))) =
       (kinetic L c (trigEquiv L v) : ModeSpace L) := by
   rw [kinetic_finite_sum]
-  simp only [Finsupp.sum, map_sum, map_smul, kineticMode, mode, fourierLp]
+  simp only [Finsupp.sum, map_sum, map_smul, kineticMode, mode, AddCircle.fourierLp]
 
 /-- The spectral kinetic action has the claimed finite continuous representative a.e. -/
 theorem kinetic_polynomial_ae (c : ℝ) (v : ℤ →₀ ℂ) :
     ((kinetic L c (trigEquiv L v) : ModeSpace L) : AddCircle L → ℂ)
       =ᵐ[AddCircle.haarAddCircle]
-        (v.sum (fun n b ↦ b • (((c : ℂ) * (n : ℂ)^2) • fourier n)) :
+        (v.sum (fun n b ↦ b • (((c : ℂ) * (n : ℂ)^2) • AddCircle.fourier n)) :
           C(AddCircle L, ℂ)) := by
   rw [← kinetic_polynomial_toLp]
   exact ContinuousMap.coeFn_toLp _ _
@@ -330,7 +330,7 @@ theorem kinetic_polynomial_ae (c : ℝ) (v : ℤ →₀ ℂ) :
 omit [Fact (0 < L)] in
 /-- Pointwise differential identification of the continuous kinetic representative. -/
 theorem kinetic_polynomial_eq_neg_second_deriv (a : ℝ) (v : ℤ →₀ ℂ) (x : ℝ) :
-    (v.sum (fun n b ↦ b • (((scale L a : ℂ) * (n : ℂ)^2) • fourier n)) :
+    (v.sum (fun n b ↦ b • (((scale L a : ℂ) * (n : ℂ)^2) • AddCircle.fourier n)) :
         C(AddCircle L, ℂ)) (x : AddCircle L) =
       -(a : ℂ) * deriv (deriv (trigLift L v)) x := by
   rw [trigLift_second_deriv]

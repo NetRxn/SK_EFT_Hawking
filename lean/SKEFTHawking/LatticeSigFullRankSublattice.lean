@@ -55,7 +55,7 @@ is all its proof ever used (`cast_nondegenerate` needs only `det ≠ 0`). This i
 block-additivity theorems be applied to non-unimodular blocks such as `⟨−2⟩ⁿ`. -/
 theorem radical_eq_bot_of_det_ne_zero {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
     (hsym : Mᵀ = M) (hdet : M.det ≠ 0) :
-    (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+    (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
   have hsymR : (M.map (Int.cast : ℤ → ℝ))ᵀ = M.map (Int.cast : ℤ → ℝ) := by
     rw [← Matrix.transpose_map, hsym]
   exact nondeg_radical_eq_bot _ hsymR (cast_nondegenerate M hdet)
@@ -87,10 +87,10 @@ theorem latticeSig_congr_of_det_ne_zero {n : ℕ} (M P : Matrix (Fin n) (Fin n) 
     exact_mod_cast hP
   letI : Invertible Pr := Matrix.invertibleOfIsUnitDet Pr hPrdet
   have hcoe : (↑(Pr.toLinearEquiv' inferInstance) : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))
-      = Matrix.mulVecLin Pr := by rw [Matrix.toLinearEquiv'_apply]; rfl
-  have hequiv : QuadraticMap.Equivalent Mr.toQuadraticMap' (Prᵀ * Mr * Pr).toQuadraticMap' := by
+      = Matrix.mulVecLin Pr := by rw [Matrix.toLinearEquiv'_apply]
+  have hequiv : QuadraticMap.Equivalent Mr.toQuadraticForm' (Prᵀ * Mr * Pr).toQuadraticForm' := by
     refine ⟨?_⟩
-    have h := QuadraticMap.isometryEquivOfCompLinearEquiv Mr.toQuadraticMap'
+    have h := QuadraticMap.isometryEquivOfCompLinearEquiv Mr.toQuadraticForm'
       (Pr.toLinearEquiv' inferInstance)
     rwa [hcoe, ← toQuadraticMap'_congr] at h
   unfold latticeSig
@@ -99,7 +99,6 @@ theorem latticeSig_congr_of_det_ne_zero {n : ℕ} (M P : Matrix (Fin n) (Fin n) 
   -- cannot match at reducible transparency; `erw` can. (Renaming the statements is a separate
   -- whole-component pass — a partial rename breaks the BlockSignature interface.)
   erw [hmap, ← hequiv.sigPos_eq, ← hequiv.sigNeg_eq]
-  rfl
 
 /-! ## §3. Block additivity for merely nondegenerate blocks -/
 

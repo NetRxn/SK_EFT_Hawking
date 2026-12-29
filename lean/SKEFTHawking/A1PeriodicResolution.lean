@@ -468,7 +468,7 @@ theorem epsT_single (g : Gen) (a : A1op) :
     Finsupp.single_apply]
   by_cases hg : g = (0, x 0)
   · simp [hg]
-  · simp [hg]
+  · simp [hg, Ne.symm hg]
 
 /-- Evaluate one basis case of an identity between `d`, `h` and explicit sums of generators. -/
 macro "a1_basis_case" : tactic => `(tactic|
@@ -759,7 +759,9 @@ theorem epsT_eq_zero_of_mem_Pdeg {s : ℕ} {p : Pt} (hp : p ∈ Pdeg (s + 1)) : 
     by_contra hne
     have := (Finsupp.mem_supported A1op p).1 hp (Finsupp.mem_support_iff.2 hne)
     simp [sdeg] at this
-  simp [epsT, h0]
+  change coordA (p (0, x 0)) 0 = 0
+  rw [h0, map_zero]
+  rfl
 
 /-! ## Exactness in every degree -/
 

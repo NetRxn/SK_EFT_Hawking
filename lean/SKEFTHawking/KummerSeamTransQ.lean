@@ -198,7 +198,7 @@ theorem exists_rep_mem_interiorSet {x : ↥puncturedTorus} (hx : (x : TorusFour)
   rw [qmkInteriorChart, OpenPartialHomeomorph.trans_source,
     OpenPartialHomeomorph.symm_source, Set.mem_inter_iff, Set.mem_preimage] at hq
   obtain ⟨hq1, hq2⟩ := hq
-  rw [interiorChartR, OpenPartialHomeomorph.lift_openEmbedding_source] at hq2
+  erw [interiorChartR, OpenPartialHomeomorph.liftOpenEmbedding_source] at hq2
   obtain ⟨w, -, hw⟩ := hq2
   refine ⟨(SKEFTHawking.KummerChartedSpace.qmk_localOpenPartialHomeomorph x).symm q, ?_, ?_⟩
   · have := (SKEFTHawking.KummerChartedSpace.qmk_localOpenPartialHomeomorph x).right_inv hq1

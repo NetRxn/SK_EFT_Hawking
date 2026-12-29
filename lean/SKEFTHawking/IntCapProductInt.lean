@@ -358,7 +358,7 @@ noncomputable def capCyclesIntₗ {k m : ℕ} (a : LinearMap.ker (coboundaryₗ 
     (z : cycles X (k + m + 1)) :
     (capCyclesIntₗ (m := m) a z : SingularChainInt X (m + 1))
       = capInt a.1 (z : SingularChainInt X (k + m + 1)) :=
-  LinearMap.restrict_coe_apply _ _ _
+  LinearMap.coe_restrict_apply _ _
 
 /-- For a fixed `k`-cocycle `a`, `capInt a` descends to a ℤ-linear map on homology
 `H_{k+m+1} → H_{m+1}`: it sends boundaries to boundaries, since `a ⌢ ∂w = (-1)ᵏ · ∂(a ⌢ w)` is a boundary

@@ -203,7 +203,7 @@ theorem collar_symm_key {c : TorusFour} (hc : c ∈ fixedSet) (u₀ : NSphere 3)
     (((boundaryChart c u₀ hc).symm (((𝓡 3).prod (𝓡∂ 1)).symm m) : ↥puncturedTorus) : TorusFour)
       = centeredChartParam c (ofE4 ((1 / 2 + m.2.ofLp 0) •
           ((chartAt (EuclideanSpace ℝ (Fin 3)) u₀).symm m.1 : EuclideanSpace ℝ (Fin 4)))) := by
-  rw [boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_target] at htgt
+  erw [boundaryChart, OpenPartialHomeomorph.liftOpenEmbedding_target] at htgt
   rw [ModelWithCorners.range_prod] at hmrange
   have hri := ModelWithCorners.right_inv (𝓡∂ 1) hmrange.2
   have hval := boundaryChart_symm_coe_eq hc u₀ htgt

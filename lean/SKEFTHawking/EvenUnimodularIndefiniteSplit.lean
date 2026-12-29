@@ -36,10 +36,10 @@ forces both inertia indices positive. Supplies the `[HM]` indefiniteness hypothe
 (`0 < sigPos ∧ 0 < sigNeg`) from the pure signature bound the K8b orchestration checks. -/
 theorem even_unimodular_indefinite_of_abs_sig_lt {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
     (heu : IsEvenUnimodular M) (hlt : (latticeSig M).natAbs < n) :
-    0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' ∧
-    0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+    0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' ∧
+    0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [heu.radical_eq_bot] at hsum
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hsum
   -- v4.32: `latticeSig` unfolds to the NEW `toQuadraticForm'` spelling, while this theorem's
@@ -47,8 +47,8 @@ theorem even_unimodular_indefinite_of_abs_sig_lt {n : ℕ} (M : Matrix (Fin n) (
   -- defeq but are distinct ATOMS to `omega`, so it cannot connect them. Restate the hypothesis in
   -- the statement's own spelling (typechecks by defeq) rather than renaming the statement — the
   -- old name stays per the whole-component `toQuadraticMap'` boundary.
-  have hlt' : ((sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-      - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)).natAbs < n := hlt
+  have hlt' : ((sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+      - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)).natAbs < n := hlt
   omega
 
 /-- **The congruence-strengthened split for an INDEFINITE residual** (deliverable 1). An even unimodular
@@ -60,13 +60,13 @@ preserved rather than pinned to `0`. Same construction (`hasIsotropicVector` →
 `hypFullBasis` change of basis → `gramB_eq`); `latticeSig_split` gives `σ(M) = σ(M')`. -/
 theorem even_unimodular_indefinite_split_congr {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
     (heu : IsEvenUnimodular M)
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ (M' : Matrix (Fin (n - 2)) (Fin (n - 2)) ℤ) (e : Fin 2 ⊕ Fin (n - 2) ≃ Fin n),
       IntCongr M (Matrix.reindex e e (Matrix.fromBlocks Hyp 0 0 M'))
         ∧ IsEvenUnimodular M' ∧ latticeSig M' = latticeSig M := by
   have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [heu.radical_eq_bot] at hsum
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hsum
   have hn2 : 2 ≤ n := by omega
@@ -124,7 +124,7 @@ theorem k3_candidate_split (M : Matrix (Fin 22) (Fin 22) ℤ)
       (e₁ : Fin 2 ⊕ Fin 20 ≃ Fin 22) (e₂ : Fin 2 ⊕ Fin 18 ≃ Fin 20)
       (e₃ : Fin 2 ⊕ Fin 16 ≃ Fin 18),
       IsEvenUnimodular D ∧ latticeSig D = -16 ∧
-      sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 ∧
+      sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 ∧
       IntCongr M (Matrix.reindex e₁ e₁ (Matrix.fromBlocks Hyp 0 0
         (Matrix.reindex e₂ e₂ (Matrix.fromBlocks Hyp 0 0
           (Matrix.reindex e₃ e₃ (Matrix.fromBlocks Hyp 0 0 D)))))) := by
@@ -138,13 +138,13 @@ theorem k3_candidate_split (M : Matrix (Fin 22) (Fin 22) ℤ)
   obtain ⟨D, e₃, hcong₃, heuD, hsigrawD⟩ := even_unimodular_indefinite_split_congr M₂ heu₂ hsp2 hsn2
   have hsigD : latticeSig D = -16 := hsigrawD.trans hsig₂
   have hsumD := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (D.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (D.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [heuD.radical_eq_bot] at hsumD
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hsumD
   -- Same `toQuadraticMap'`/`toQuadraticForm'` atom split as above: restate by defeq.
-  have hsigD' : (sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-      - (sigNeg (D.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ) = -16 := hsigD
-  have hDdef : sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 := by omega
+  have hsigD' : (sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+      - (sigNeg (D.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ) = -16 := hsigD
+  have hDdef : sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 := by omega
   exact ⟨D, e₁, e₂, e₃, heuD, hsigD, hDdef,
     hcong₁.trans (IntCongr.hyp_block e₁ (hcong₂.trans (IntCongr.hyp_block e₂ hcong₃)))⟩
 
@@ -314,7 +314,7 @@ Pieces (1) and (2) are now BUILT (wt1); the route status is:
 def StableNegRank16 : Prop :=
   ∀ (D : Matrix (Fin 16) (Fin 16) ℤ) (e : Fin 2 ⊕ Fin 16 ≃ Fin 18),
     IsEvenUnimodular D → latticeSig D = -16 →
-    sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 →
+    sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 →
     IntCongr (Matrix.reindex e e (Matrix.fromBlocks Hyp 0 0 D))
       (Matrix.reindex e e (Matrix.fromBlocks Hyp 0 0 (SpinSigmaRoute.blockDiag (-E8lit) (-E8lit))))
 

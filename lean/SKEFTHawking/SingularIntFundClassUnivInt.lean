@@ -51,7 +51,7 @@ theorem hasOrientedFundClassInt_univ (orient : M → ℤ)
   have hKsource : ∀ x ∈ s, K x ⊆ (chartAt (EuclideanSpace ℝ (Fin 4)) x).source := by
     intro x hx
     rw [hK, Set.image_subset_iff]
-    exact fun y hy => (chartAt (EuclideanSpace ℝ (Fin 4)) x).symm_mapsTo (hrsub x hx hy)
+    exact fun y hy => (chartAt (EuclideanSpace ℝ (Fin 4)) x).mapsTo_symm (hrsub x hx hy)
   rw [← hcov]
   refine hasOrientedFundClassInt_biUnion orient hs K (fun t ht htne => ?_)
     (fun x hx => hballs x (r x) (hr0 x hx) (hrsub x hx))

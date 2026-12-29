@@ -126,7 +126,7 @@ noncomputable def excisionMap (A B : Set X) (n : ℕ) :
     (LinearMap.restrict (relChainIncl A B n) (fun z hz => relChainIncl_mem_relCycles A B n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact relChainIncl_mem_relBoundaries A B n _ hz)
 
 @[simp] theorem excisionMap_mk (A B : Set X) (n : ℕ) (z : relCycles (restr A B) n) :

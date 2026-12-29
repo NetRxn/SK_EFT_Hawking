@@ -358,13 +358,13 @@ theorem mapChainInt_apply_pair {n : ℕ} (c : SingularChainInt S3top n)
       by_cases hβ : mapSimplex mkRP3C σ = β
       · rcases mem_pair_of_pushforward σ with hσ | hσ
         · have hσ' : σ = liftPlus β := by rw [hβ] at hσ; exact hσ
-          rw [if_pos hβ, if_pos hσ',
-            if_neg (fun h => liftPlus_ne_liftMinus β (hσ'.symm.trans h)), add_zero]
+          rw [if_pos hβ.symm, if_pos hσ'.symm,
+            if_neg (fun h => liftPlus_ne_liftMinus β (hσ'.symm.trans h.symm)), add_zero]
         · have hσ' : σ = liftMinus β := by rw [hβ] at hσ; exact hσ
-          rw [if_pos hβ, if_neg (fun h => liftPlus_ne_liftMinus β (h.symm.trans hσ')),
-            if_pos hσ', zero_add]
-      · rw [if_neg hβ, if_neg (fun h => hβ (by rw [h, mapSimplex_liftPlus])),
-          if_neg (fun h => hβ (by rw [h, mapSimplex_liftMinus])), add_zero]
+          rw [if_pos hβ.symm, if_neg (fun h => liftPlus_ne_liftMinus β (h.trans hσ')),
+            if_pos hσ'.symm, zero_add]
+      · rw [if_neg (Ne.symm hβ), if_neg (fun h => hβ (by rw [← h, mapSimplex_liftPlus])),
+          if_neg (fun h => hβ (by rw [← h, mapSimplex_liftMinus])), add_zero]
 
 /-- **The transfer's coefficient at a `+`-lift is the source coefficient**. -/
 theorem transferChainInt_apply_liftPlus {n : ℕ} (c : SingularChainInt RP3top n)
@@ -384,11 +384,12 @@ theorem transferChainInt_apply_liftPlus {n : ℕ} (c : SingularChainInt RP3top n
       rw [transferChainInt_single, Finsupp.add_apply, Finsupp.single_apply,
         Finsupp.single_apply, Finsupp.single_apply]
       by_cases hσ : σ = β
-      · rw [if_pos (show liftPlus σ = liftPlus β by rw [hσ]), if_neg hML, add_zero, if_pos hσ]
+      · rw [if_pos (show liftPlus β = liftPlus σ by rw [hσ]), if_neg (Ne.symm hML), add_zero, if_pos hσ.symm]
       · rw [if_neg (fun h => hσ (by
             have h2 := congrArg (mapSimplex mkRP3C) h
-            rwa [mapSimplex_liftPlus, mapSimplex_liftPlus] at h2)),
-          if_neg hML, if_neg hσ, add_zero]
+            rw [mapSimplex_liftPlus, mapSimplex_liftPlus] at h2
+            exact h2.symm)),
+          if_neg (Ne.symm hML), if_neg (Ne.symm hσ), add_zero]
 
 /-- **The transfer is injective** — read off the `+`-lift coefficients. -/
 theorem transferChainInt_injective (n : ℕ) : Function.Injective (transferChainInt n) := by
@@ -458,15 +459,15 @@ theorem mem_range_diffChain_of_mapChainInt_eq_zero {n : ℕ}
           by_cases h1 : liftPlus β = x
           · exfalso
             apply hx0
-            rw [if_pos h1, if_neg (fun h2 : liftMinus β = x =>
-              liftPlus_ne_liftMinus β (h1.trans h2.symm)), ← h1, ← ha]
+            rw [if_pos h1.symm, if_neg (fun h2 : x = liftMinus β =>
+              liftPlus_ne_liftMinus β (h1.trans h2)), ← h1, ← ha]
             ring
           · by_cases h2 : liftMinus β = x
             · exfalso
               apply hx0
-              rw [if_neg h1, if_pos h2, ← h2, hM]
+              rw [if_neg (Ne.symm h1), if_pos h2.symm, ← h2, hM]
               ring
-            · rw [if_neg h1, if_neg h2] at hx0
+            · rw [if_neg (Ne.symm h1), if_neg (Ne.symm h2)] at hx0
               refine ⟨fun h => h1 h.symm, ?_⟩
               intro hcx
               apply hx0

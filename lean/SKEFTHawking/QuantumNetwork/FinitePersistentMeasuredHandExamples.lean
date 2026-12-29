@@ -828,8 +828,6 @@ theorem bell_density : IsDensityOperator bell := by
     change (∑ z : S,star (bellRect z ())*bellRect z ())=1
     norm_num [bellRect,Fintype.sum_prod_type,Fin.sum_univ_two,Fin.sum_univ_three,
       Complex.star_def,show (2:Fin 3) ≠ 0 by decide,show (2:Fin 3) ≠ 1 by decide]
-    simp only [starRingEnd_apply,star_ofNat]
-    norm_num
 
 def handRotation (θ : ℝ) : JointMat := (1:DataMat) ⊗ₖ (FiniteClockHandReadout.U 1 1 θ)ᴴ
 

@@ -88,12 +88,12 @@ a *nonzero* (not necessarily primitive) integer isotropic vector — exactly wha
 delivers. Primitivity is recovered internally via `exists_primitive_isotropic_of_isotropic`. -/
 theorem eight_dvd_latticeSig_of_HMweak_of_Theta
     (hHM : ∀ {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ), IsEvenUnimodular A →
-      0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-      0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+      0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+      0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
       ∃ v : Fin m → ℤ, v ≠ 0 ∧ v ⬝ᵥ A *ᵥ v = 0)
     (hΘ : ∀ {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ), IsEvenUnimodular A →
-      (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 ∨
-       sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0) → 8 ∣ latticeSig A) :
+      (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 ∨
+       sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0) → 8 ∣ latticeSig A) :
     ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℤ), IsEvenUnimodular M → 8 ∣ latticeSig M := by
   apply eight_dvd_latticeSig_of_HM_of_Theta ?_ hΘ
   intro m A hA hsp hsn

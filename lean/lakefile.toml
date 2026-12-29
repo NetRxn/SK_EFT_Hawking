@@ -15,26 +15,33 @@ name = "sk-eft-hawking"
 # See CLAUDE.md and docs/WAVE_EXECUTION_PIPELINE.md.
 defaultTargets = ["SKEFTHawking"]
 
+# Intentional legacy/non-module imports; avoid exponential duplicate warnings in 4.37.1.
+allowNonModules = true
+
 [leanOptions]
 autoImplicit = false
 
-# Matched Lean 4.36.0 set. Update Mathlib, REPL, Physlib and lean-toolchain together.
+# Trial candidate Lean 4.37.1 matched set; exact REPL v4.37.0 validated natively.
+# Update Mathlib, REPL, Physlib and lean-toolchain together.
 # The external Aristotle sandbox has its own pin. Check staged submissions separately.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 
-# REPL v4.36.0, built into .lake/packages/repl/.lake/build/bin/repl for lean-lsp-mcp.
+# REPL v4.37.0 exact candidate commit, natively validated with Lean 4.37.1.
+# The v4.37.0 REPL is patch-level compatible with Lean v4.37.1; the
+# exact native binary was built and the framed proof protocol was tested.
+# Built into .lake/packages/repl/.lake/build/bin/repl for lean-lsp-mcp.
 [[require]]
 name = "repl"
 git = "https://github.com/leanprover-community/repl.git"
-rev = "v4.36.0"
+rev = "a82fa1a9e4bbfb669e9d2c36dab876dd0aa68b68"
 
 # PhysLib (formerly Lean-QuantumInfo, arXiv:2510.08672; leanprover-community ownership; Apache 2.0).
 # QuantumInfo substrate: CPTPMap, HermitianMat tower, MState, TraceNorm, von Neumann / relative / Rényi
 # entropy, data-processing inequality (DPI), strong subadditivity (SSA), fidelity, trace distance.
-# Pinned to a commit whose Mathlib pin == ours and toolchain == ours (v4.36.0): the two move together.
+# Pinned to a commit whose Mathlib pin == ours and toolchain == ours (v4.37.1): the two move together.
 # Do NOT advance to a physlib commit on a newer Mathlib without a coordinated project-wide bump.
 # Consuming its results requires a HermitianMat/MState ↔ Matrix.IsHermitian/IsDensityOperator bridge;
 # axiom-check before use.
@@ -53,7 +60,7 @@ rev = "v4.36.0"
 [[require]]
 name = "Physlib"
 git = "https://github.com/leanprover-community/physlib.git"
-rev = "75b21373e4186e9ba004fcd09d7dc6b23001565c"
+rev = "7e1f558b2813a6cc03e7026f632e9ccae0f007d3"
 
 [[lean_lib]]
 name = "SKEFTHawking"

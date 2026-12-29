@@ -295,8 +295,9 @@ theorem isAcyclic_of_strict_edgeRank {U : Type*} (G : SimpleGraph U)
     simpa [show p.length - 1 + 1 = p.length by omega] using p.adj_getVert_succ (i := p.length - 1) (by omega)
   have hne : p.getVert (p.length - 1) ≠ p.getVert 1 := by
     intro he
-    have h := hp.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-      (by simp only [Set.mem_ofPred_eq]; omega) he
+    have ha : p.length - 1 ∈ Set.Iio p.length := Set.mem_Iio.mpr (by omega)
+    have hb : 1 ∈ Set.Iio p.length := Set.mem_Iio.mpr (by omega)
+    have h := hp.getVert_injOn' ha hb he
     omega
   have hclose := hstep hlast (p.adj_getVert_succ (i := 0) (by omega)) hne
   simp only [show p.length - 1 + 1 = p.length by omega, SimpleGraph.Walk.getVert_length,

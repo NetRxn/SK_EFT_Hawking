@@ -119,12 +119,12 @@ theorem indefinite_repr_zero {V : Type*} [AddCommGroup V] [Module ℝ V] [Finite
 `∃ x ≠ 0, xᵀ A x = 0`. This is the shape consumed by the [HM] application (the isotropic vector is for the
 bilinear value `x ⬝ᵥ A *ᵥ x`). -/
 theorem indefinite_matrix_repr_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (hp : 0 < sigPos A.toQuadraticMap') (hn : 0 < sigNeg A.toQuadraticMap') :
+    (hp : 0 < sigPos A.toQuadraticForm') (hn : 0 < sigNeg A.toQuadraticForm') :
     ∃ x : Fin n → ℝ, x ≠ 0 ∧ x ⬝ᵥ A *ᵥ x = 0 := by
-  obtain ⟨x, hx0, hQx⟩ := indefinite_repr_zero A.toQuadraticMap' hp hn
+  obtain ⟨x, hx0, hQx⟩ := indefinite_repr_zero A.toQuadraticForm' hp hn
   refine ⟨x, hx0, ?_⟩
-  have happ : A.toQuadraticMap' x = x ⬝ᵥ A *ᵥ x := by
-    simp [Matrix.toQuadraticMap', Matrix.toQuadraticForm',
+  have happ : A.toQuadraticForm' x = x ⬝ᵥ A *ᵥ x := by
+    simp [Matrix.toQuadraticForm',
       LinearMap.BilinMap.toQuadraticMap_apply, Matrix.toLinearMap₂'_apply']
   rwa [happ] at hQx
 
@@ -135,10 +135,10 @@ abstract `QuadraticMap` API, so that Mathlib's diagonalization (`equivalent_weig
 field with `Invertible 2`) can be applied at each completion `ℝ`/`ℚ_p` and the resulting diagonal isotropy
 transported back. -/
 
-/-- **Matrix quadratic-map apply.** `M.toQuadraticMap' x = x ⬝ᵥ M *ᵥ x` (the bilinear value). -/
+/-- **Matrix quadratic-map apply.** `M.toQuadraticForm' x = x ⬝ᵥ M *ᵥ x` (the bilinear value). -/
 theorem toQuadraticMap'_apply {R : Type*} [CommRing R] {n : Type*} [Fintype n] [DecidableEq n]
-    (M : Matrix n n R) (x : n → R) : M.toQuadraticMap' x = x ⬝ᵥ M *ᵥ x := by
-  simp [Matrix.toQuadraticMap', Matrix.toQuadraticForm',
+    (M : Matrix n n R) (x : n → R) : M.toQuadraticForm' x = x ⬝ᵥ M *ᵥ x := by
+  simp [Matrix.toQuadraticForm',
     LinearMap.BilinMap.toQuadraticMap_apply, Matrix.toLinearMap₂'_apply']
 
 /-- **Isotropy transfers across an isometric equivalence.** Equivalent quadratic maps are simultaneously
@@ -163,12 +163,12 @@ theorem exists_ne_zero_isotropic_congr {R M₁ M₂ N : Type*} [CommRing R] [Add
       rw [← key]; exact hQ
 
 /-- **Matrix isotropy ⟺ diagonal isotropy.** Given a diagonalization equivalence
-`B.toQuadraticMap' ≃ weightedSumSquares K w` (supplied by `equivalent_weightedSumSquares` over any field with
+`B.toQuadraticForm' ≃ weightedSumSquares K w` (supplied by `equivalent_weightedSumSquares` over any field with
 `Invertible 2`), the Gram form `x ⬝ᵥ B *ᵥ x` has a nonzero zero iff the diagonal form `∑ wᵢ xᵢ²` does. The
 impedance-matcher between the Gram-matrix isotropy shape and the diagonal local-solvability lemmas. -/
 theorem matrix_isotropic_iff_weighted {K : Type*} [Field K] [Invertible (2 : K)] {m : ℕ} {ι : Type*}
     [Fintype ι] (B : Matrix (Fin m) (Fin m) K) (w : ι → K)
-    (hQ : (B.toQuadraticMap').Equivalent (QuadraticMap.weightedSumSquares K w)) :
+    (hQ : (B.toQuadraticForm').Equivalent (QuadraticMap.weightedSumSquares K w)) :
     (∃ x : Fin m → K, x ≠ 0 ∧ x ⬝ᵥ B *ᵥ x = 0) ↔ (∃ x : ι → K, x ≠ 0 ∧ ∑ i, w i * x i ^ 2 = 0) := by
   simp only [← toQuadraticMap'_apply]
   rw [exists_ne_zero_isotropic_congr hQ]
@@ -183,7 +183,7 @@ theorem exists_diag_weights_iff_matrix {K : Type*} [Field K] [Invertible (2 : K)
     ∃ w : Fin (Module.finrank K (Fin m → K)) → K,
       ((∃ x : Fin m → K, x ≠ 0 ∧ x ⬝ᵥ B *ᵥ x = 0) ↔
        (∃ x : Fin (Module.finrank K (Fin m → K)) → K, x ≠ 0 ∧ ∑ i, w i * x i ^ 2 = 0)) := by
-  obtain ⟨w, hw⟩ := QuadraticForm.equivalent_weightedSumSquares B.toQuadraticMap'
+  obtain ⟨w, hw⟩ := QuadraticForm.equivalent_weightedSumSquares B.toQuadraticForm'
   exact ⟨w, matrix_isotropic_iff_weighted B w hw⟩
 
 /-- **Diagonal isotropy is a square-class invariant of the weights.** Over a field, the diagonal form

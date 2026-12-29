@@ -88,7 +88,9 @@ theorem run_sub {n : ℕ} (T : Tree S E o n) (h : History o n)
   | done => rfl
   | node D F ih =>
     rcases h with ⟨a,h⟩
-    simp only [run, branch_sub, ih]
+    change run S E o (F a) h (D.branch S E o a (X-Y)) =
+      run S E o (F a) h (D.branch S E o a X) - run S E o (F a) h (D.branch S E o a Y)
+    rw [branch_sub, ih]
 
 theorem run_hermitian {n : ℕ} (T : Tree S E o n) (h : History o n)
     {A : Matrix (S × E) (S × E) ℂ} (hA : A.IsHermitian) :
@@ -432,8 +434,13 @@ theorem outputDistance_node {n : ℕ} (D D' : Step S E o)
     (F G : Fin o → Tree S E o n) (X Y : Matrix (S × E) (S × E) ℂ) :
     outputDistance S E o (.node D F) (.node D' G) X Y =
       ∑ a, outputDistance S E o (F a) (G a) (D.branch S E o a X) (D'.branch S E o a Y) := by
-  change (∑ h : Fin o × History o n, _) / 2 = _
-  simp only [run, Fintype.sum_prod_type, outputDistance, Finset.sum_div]
+  change (∑ h : Fin o × History o n, traceNorm
+      (run S E o (F h.1) h.2 (D.branch S E o h.1 X) -
+        run S E o (G h.1) h.2 (D'.branch S E o h.1 Y))) / 2 =
+    ∑ a, (∑ h : History o n, traceNorm
+      (run S E o (F a) h (D.branch S E o a X) -
+        run S E o (G a) h (D'.branch S E o a Y))) / 2
+  simp only [Fintype.sum_prod_type, Finset.sum_div]
 
 theorem pairedErrors_positive {n : ℕ} {T U : Tree S E o n} {es : List ℝ}
     (h : PairedErrors S E o T U es) {Z : Matrix (S × E) (S × E) ℂ}
@@ -644,7 +651,9 @@ theorem noisySuffix_run (p : ℝ) (hp : 0≤p) (hp1 : p≤1) (m : ℕ) (a e : Qu
   | zero => simp [noisySuffix,run,pathWeight,lastBit]
   | succ m ih =>
     rcases h with ⟨b,h⟩
-    simp only [noisySuffix,run,noisyStepAt_basis,run_smul,ih,pathWeight,lastBit,
+    change run Qubit Qubit 2 (noisySuffix p hp hp1 m b) h
+      ((noisyStepAt p hp hp1 a).branch Qubit Qubit 2 b (basisState a ⊗ₖ basisState e)) = _
+    simp only [noisyStepAt_basis,run_smul,ih,pathWeight,lastBit,
       Complex.ofReal_mul,smul_smul]
 
 theorem pathWeight_nonneg (p : ℝ) (hp : 0≤p) (hp1 : p≤1) {m : ℕ} (a : Qubit)
@@ -773,8 +782,11 @@ theorem historyVariation_node {n : ℕ} (D D' : Step S E o)
     (F G : Fin o → Tree S E o n) (X Y : Matrix (S × E) (S × E) ℂ) :
     historyVariation S E o (.node D F) (.node D' G) X Y =
       ∑ a, historyVariation S E o (F a) (G a) (D.branch S E o a X) (D'.branch S E o a Y) := by
-  change (∑ h : Fin o × History o n, _) / 2 = _
-  simp only [weight,run,Fintype.sum_prod_type,historyVariation,Finset.sum_div]
+  change (∑ h : Fin o × History o n, |(run S E o (F h.1) h.2 (D.branch S E o h.1 X)).trace.re -
+      (run S E o (G h.1) h.2 (D'.branch S E o h.1 Y)).trace.re|) / 2 =
+    ∑ a, (∑ h : History o n, |(run S E o (F a) h (D.branch S E o a X)).trace.re -
+      (run S E o (G a) h (D'.branch S E o a Y)).trace.re|) / 2
+  simp only [Fintype.sum_prod_type, Finset.sum_div]
 
 theorem noisyFeedback_outputDistance (p : ℝ) (hp : 0≤p) (hp1 : p≤1) (m : ℕ) :
     outputDistance Qubit Qubit 2 (noisyFeedback p hp hp1 m) (idealFeedback m)

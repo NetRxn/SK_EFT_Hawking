@@ -89,25 +89,25 @@ theorem interFormInt_eq_matrix_dotProduct_repr (fc : IntFundamentalClass X) (B :
 
 /-! ## §3. The polar form of the boundary quadratic map, in coordinates -/
 
-/-- **The polar form of `M.toQuadraticMap'`, in coordinates.** `polarBilin (M.toQuadraticMap') x y =
+/-- **The polar form of `M.toQuadraticForm'`, in coordinates.** `polarBilin (M.toQuadraticForm') x y =
 x ⬝ᵥ M *ᵥ y + y ⬝ᵥ M *ᵥ x` — the polarization of the matrix quadratic form is the (un-symmetrized) sum of
 the two Gram values. For a symmetric `M` this is `2 · (x ⬝ᵥ M *ᵥ y)` (`polarBilin_toQuadraticMap'_isSymm`).
 This is the boundary-form side of the substrate's `hadj`, in the coordinate language. -/
 theorem polarBilin_toQuadraticMap'_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n → ℝ) :
-    QuadraticMap.polarBilin M.toQuadraticMap' x y = x ⬝ᵥ (M *ᵥ y) + y ⬝ᵥ (M *ᵥ x) := by
-  -- `Matrix.toQuadraticMap'` is a deprecated *alias*: unfolding it lands on the real definition
+    QuadraticMap.polarBilin M.toQuadraticForm' x y = x ⬝ᵥ (M *ᵥ y) + y ⬝ᵥ (M *ᵥ x) := by
+  -- `Matrix.toQuadraticForm'` is a deprecated *alias*: unfolding it lands on the real definition
   -- `Matrix.toQuadraticForm'`, which must also be in the set or every later lemma goes unused.
-  simp only [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, Matrix.toQuadraticMap',
+  simp only [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, Matrix.toQuadraticForm',
     Matrix.toQuadraticForm', LinearMap.BilinMap.toQuadraticMap_apply, Matrix.toLinearMap₂'_apply',
     Matrix.mulVec_add, dotProduct_add, add_dotProduct]
   ring
 
-/-- **The polar form of a symmetric `M.toQuadraticMap'` is `2 ·` the Gram value.** For a symmetric matrix
-`M`, `polarBilin (M.toQuadraticMap') x y = 2 · (x ⬝ᵥ M *ᵥ y)` (`y ⬝ᵥ M *ᵥ x = x ⬝ᵥ M *ᵥ y` by symmetry).
+/-- **The polar form of a symmetric `M.toQuadraticForm'` is `2 ·` the Gram value.** For a symmetric matrix
+`M`, `polarBilin (M.toQuadraticForm') x y = 2 · (x ⬝ᵥ M *ᵥ y)` (`y ⬝ᵥ M *ᵥ x = x ⬝ᵥ M *ᵥ y` by symmetry).
 This is the factor-of-2 the substrate's `pairing` absorbs. -/
 theorem polarBilin_toQuadraticMap'_isSymm {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsSymm)
     (x y : Fin n → ℝ) :
-    QuadraticMap.polarBilin M.toQuadraticMap' x y = 2 * (x ⬝ᵥ (M *ᵥ y)) := by
+    QuadraticMap.polarBilin M.toQuadraticForm' x y = 2 * (x ⬝ᵥ (M *ᵥ y)) := by
   rw [polarBilin_toQuadraticMap'_apply]
   have hswap : y ⬝ᵥ (M *ᵥ x) = x ⬝ᵥ (M *ᵥ y) := by
     simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]

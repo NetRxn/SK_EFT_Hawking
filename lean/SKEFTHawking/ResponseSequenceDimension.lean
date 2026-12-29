@@ -54,7 +54,7 @@ theorem rank_hankel_le_finrank [FiniteDimensional K V] (U : Module.End K V) (x :
       rw [← mul_apply_eq_comp, ← pow_add]
       exact h _ (by omega)
     simpa [obs, reach, hankel_apply] using hij.symm
-  rw [Matrix.rank, e]
+  rw [← Matrix.finrank_range_mulVecLin, e]
   exact (Submodule.finrank_mono (LinearMap.range_comp_le_range reach obs)).trans
     (LinearMap.finrank_range_le obs)
 
@@ -194,7 +194,9 @@ have rank one. -/
 theorem rank_hankel_geometric {M : K} (hM : M ≠ 0) (a : K) {p q : ℕ} (hp : 0 < p)
     (hq : 0 < q) : (hankel (fun m => M * a ^ m) p q).rank = 1 := by
   refine le_antisymm (rank_hankel_geometric_le M a p q) (Nat.one_le_iff_ne_zero.mpr fun h => ?_)
-  have h0 := LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp h)
+  have h' : Module.finrank K (hankel (fun m => M * a ^ m) p q).mulVecLin.range = 0 := by
+    rw [Matrix.finrank_range_mulVecLin, h]
+  have h0 := LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp h')
   have h1 := congrFun (LinearMap.congr_fun h0 (Pi.single ⟨0, hq⟩ 1)) ⟨0, hp⟩
   simp [hankel_apply, hM] at h1
 

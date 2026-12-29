@@ -287,7 +287,7 @@ theorem bundleRiemannAux_first_bianchi_torsionfree_apply
         - cov X x (mlieBracket I Y Z x) = mlieBracket I X (mlieBracket I Y Z) x := by
     have h1 : cov (fun y => cov Z y (Y y)) x (X x) - cov (fun y => cov Y y (Z y)) x (X x)
             = cov (mlieBracket I Y Z) x (X x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← (hadd _ _ x), hYZ_sec]
+      rw [← sub_apply, ← (hadd _ _ x), hYZ_sec]
     rw [h1]
     exact htf X (mlieBracket I Y Z) x
   have hY_grp :
@@ -295,7 +295,7 @@ theorem bundleRiemannAux_first_bianchi_torsionfree_apply
         - cov Y x (mlieBracket I Z X x) = mlieBracket I Y (mlieBracket I Z X) x := by
     have h1 : cov (fun y => cov X y (Z y)) x (Y x) - cov (fun y => cov Z y (X y)) x (Y x)
             = cov (mlieBracket I Z X) x (Y x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← (hadd _ _ x), hZX_sec]
+      rw [← sub_apply, ← (hadd _ _ x), hZX_sec]
     rw [h1]
     exact htf Y (mlieBracket I Z X) x
   have hZ_grp :
@@ -303,7 +303,7 @@ theorem bundleRiemannAux_first_bianchi_torsionfree_apply
         - cov Z x (mlieBracket I X Y x) = mlieBracket I Z (mlieBracket I X Y) x := by
     have h1 : cov (fun y => cov Y y (X y)) x (Z x) - cov (fun y => cov X y (Y y)) x (Z x)
             = cov (mlieBracket I X Y) x (Z x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← (hadd _ _ x), hXY_sec]
+      rw [← sub_apply, ← (hadd _ _ x), hXY_sec]
     rw [h1]
     exact htf Z (mlieBracket I X Y) x
   -- Cyclic Jacobi for mlieBracket (Session 4a deliverable):
@@ -446,21 +446,21 @@ theorem bundleRiemannAux_first_bianchi_torsionfree_of_isCovariantDerivativeOn
         - cov X x (mlieBracket I Y Z x) = mlieBracket I X (mlieBracket I Y Z) x := by
     have h1 : cov (fun y => cov Z y (Y y)) x (X x) - cov (fun y => cov Y y (Z y)) x (X x)
             = cov (mlieBracket I Y Z) x (X x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← (hcov.sub h_YZ_sec h_ZY_sec), hYZ_sec_eq]
+      rw [← sub_apply, ← (hcov.sub h_YZ_sec h_ZY_sec), hYZ_sec_eq]
     rw [h1]; exact htf X (mlieBracket I Y Z) x
   have hY_grp :
       cov (fun y => cov X y (Z y)) x (Y x) - cov (fun y => cov Z y (X y)) x (Y x)
         - cov Y x (mlieBracket I Z X x) = mlieBracket I Y (mlieBracket I Z X) x := by
     have h1 : cov (fun y => cov X y (Z y)) x (Y x) - cov (fun y => cov Z y (X y)) x (Y x)
             = cov (mlieBracket I Z X) x (Y x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← (hcov.sub h_ZX_sec h_XZ_sec), hZX_sec_eq]
+      rw [← sub_apply, ← (hcov.sub h_ZX_sec h_XZ_sec), hZX_sec_eq]
     rw [h1]; exact htf Y (mlieBracket I Z X) x
   have hZ_grp :
       cov (fun y => cov Y y (X y)) x (Z x) - cov (fun y => cov X y (Y y)) x (Z x)
         - cov Z x (mlieBracket I X Y x) = mlieBracket I Z (mlieBracket I X Y) x := by
     have h1 : cov (fun y => cov Y y (X y)) x (Z x) - cov (fun y => cov X y (Y y)) x (Z x)
             = cov (mlieBracket I X Y) x (Z x) := by
-      rw [← ContinuousLinearMap.sub_apply, ← (hcov.sub h_XY_sec h_YX_sec), hXY_sec_eq]
+      rw [← sub_apply, ← (hcov.sub h_XY_sec h_YX_sec), hXY_sec_eq]
     rw [h1]; exact htf Z (mlieBracket I X Y) x
   -- Cyclic Jacobi for mlieBracket (Session 4a deliverable):
   have hCJ := mlieBracket_cyclic_jacobi_apply hX hY hZ hZX_diff

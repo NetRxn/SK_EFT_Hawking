@@ -168,8 +168,8 @@ content is in the *consequences* of the identity (the focusing
 inequality), not the identity itself.
 
 The expansion smoothness assumption (`MDiffAt θ`) at every `x` is
-needed to make `extDerivFun θ x (k x)` a well-defined object via
-Mathlib's `extDerivFun` machinery.
+needed to make `mvfderiv θ x (k x)` a well-defined object via
+Mathlib's `mvfderiv` machinery.
 -/
 
 /--
@@ -197,7 +197,7 @@ structure IsRaychaudhuriPair
   RHS combining the focusing term, shear², twist², and Ricci
   contraction. -/
   raychaudhuri_identity : ∀ x : M,
-    extDerivFun I θ x (k x) =
+    mvfderiv I θ x (k x) =
       - (θ x)^2 / ((n : ℝ) - 1) - shear_sq x + twist_sq x - R_kk x
 
 /-! ## §2 Wave-headline: focusing inequality under
@@ -237,7 +237,7 @@ theorem raychaudhuri_focusing_ineq
     (h_shear_nonneg : ∀ x, 0 ≤ shear_sq x)
     (h_R_kk_nonneg : ∀ x, 0 ≤ R_kk x)
     (x : M) :
-    extDerivFun I θ x (k x) ≤ - (θ x)^2 / ((n : ℝ) - 1) := by
+    mvfderiv I θ x (k x) ≤ - (θ x)^2 / ((n : ℝ) - 1) := by
   rw [h_R.raychaudhuri_identity x, h_HSO x]
   linarith [h_shear_nonneg x, h_R_kk_nonneg x]
 
@@ -295,7 +295,7 @@ theorem raychaudhuri_focusing_ineq_under_NEC
     (h_einstein : ∀ x : M, R_kk x = κ * T_kk x)
     (h_NEC : ∀ x : M, 0 ≤ T_kk x)
     (x : M) :
-    extDerivFun I θ x (k x) ≤ - (θ x)^2 / ((n : ℝ) - 1) :=
+    mvfderiv I θ x (k x) ≤ - (θ x)^2 / ((n : ℝ) - 1) :=
   raychaudhuri_focusing_ineq h_R h_HSO h_shear_nonneg
     (R_kk_nonneg_of_NEC h_κ_pos h_einstein h_NEC) x
 
@@ -326,10 +326,10 @@ theorem raychaudhuri_focusing_at_dimension_four
     (h_shear_nonneg : ∀ x, 0 ≤ shear_sq x)
     (h_R_kk_nonneg : ∀ x, 0 ≤ R_kk x)
     (x : M) :
-    extDerivFun I θ x (k x) ≤ - (θ x)^2 / 3 := by
+    mvfderiv I θ x (k x) ≤ - (θ x)^2 / 3 := by
   have h := raychaudhuri_focusing_ineq h_R h_HSO h_shear_nonneg h_R_kk_nonneg x
-  -- h : extDerivFun θ x (k x) ≤ -(θ x)^2 / ((4 : ℝ) - 1)
-  -- Goal: extDerivFun θ x (k x) ≤ -(θ x)^2 / 3
+  -- h : mvfderiv θ x (k x) ≤ -(θ x)^2 / ((4 : ℝ) - 1)
+  -- Goal: mvfderiv θ x (k x) ≤ -(θ x)^2 / 3
   have h_eq : ((4 : ℕ) : ℝ) - 1 = 3 := by norm_num
   rw [h_eq] at h
   exact h
@@ -347,16 +347,16 @@ This confirms `IsRaychaudhuriPair` is non-vacuously inhabitable
 backgrounds), and exhibits a concrete instance where each conjunct of
 the conclusion plays a non-trivial role. The biconditional form
 exercises both directions: zero-θ/σ²/ω² + identity ⟹ R_kk ≡ 0 (forward);
-R_kk ≡ 0 + zero-θ/σ²/ω² + extDerivFun (0) ≡ 0 ⟹ identity (backward).
+R_kk ≡ 0 + zero-θ/σ²/ω² + mvfderiv (0) ≡ 0 ⟹ identity (backward).
 
-The hypothesis `h_extDerivFun_zero` (that `extDerivFun (0 : M → ℝ) x v
+The hypothesis `h_extDerivFun_zero` (that `mvfderiv (0 : M → ℝ) x v
 = 0` for all `x, v`) is the load-bearing fact that the directional
 derivative of the constant-zero function vanishes everywhere.
 -/
 theorem isRaychaudhuriPair_zero_iff_R_kk_zero
     {k : Π x : M, TangentSpace I x} {n : ℕ}
     {R_kk : M → ℝ}
-    (h_extDerivFun_zero : ∀ x : M, extDerivFun I (0 : M → ℝ) x (k x) = 0) :
+    (h_extDerivFun_zero : ∀ x : M, mvfderiv I (0 : M → ℝ) x (k x) = 0) :
     IsRaychaudhuriPair k 0 0 0 R_kk n ↔ ∀ x : M, R_kk x = 0 := by
   constructor
   · intro h_R x

@@ -1,5 +1,5 @@
 import SKEFTHawking.QuantumNetwork.ReadoutRelaxationBound
-import Physlib.StatisticalMechanics.CanonicalEnsemble.TwoState
+import Physlib.StatisticalMechanics.CanonicalEnsemble.SpecificCases.TwoState
 
 /-!
 # Thermal-population assignment floor (Phase 6AQ, Wave 2)

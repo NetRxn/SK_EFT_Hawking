@@ -85,7 +85,7 @@ theorem relMvChainDiagInt_extractAInt (U V : Set ↑M) (n : ℕ) (b : relLiftInt
     relMvChainDiagInt U V n (extractAInt U V n b)
       = bBoundaryInt U V n (b : RelativeChainInt U (n + 1) × RelativeChainInt V (n + 1)) := by
   rw [extractAInt, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.ofInjective_symm_apply,
-    LinearMap.restrict_coe_apply]
+    LinearMap.coe_restrict_apply]
 
 /-- The extracted chain is a **relative cycle** of `(M, U∩V)`: `∂(extractA b) = 0`
 (from `∂_B² = 0` + `Δ` injective). -/

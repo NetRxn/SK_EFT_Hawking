@@ -125,17 +125,17 @@ theorem flatChart_resChartInteriorChart (p : ResChart) :
 `intCoord (z, w)`. -/
 theorem flatChart_interiorChart_chart0 {p : ResChart} (hp : p ∈ baseInterior) :
     flatChart interiorChart (chart0 p) = intCoord ((p.1 : ℂ), (p.2 : ℂ)) := by
-  rw [flatChart_apply, interiorChart,
+  erw [flatChart_apply, interiorChart,
     show chart0 p = (fun q : ↥baseInterior => chart0 q.1) ⟨p, hp⟩ from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   exact flatChart_resChartInteriorChart p
 
 /-- **Chart family 1/3, `chart1` branch.** -/
 theorem flatChart_interiorChart1_chart1 {p : ResChart} (hp : p ∈ baseInterior) :
     flatChart interiorChart1 (chart1 p) = intCoord ((p.1 : ℂ), (p.2 : ℂ)) := by
-  rw [flatChart_apply, interiorChart1,
+  erw [flatChart_apply, interiorChart1,
     show chart1 p = (fun q : ↥baseInterior => chart1 q.1) ⟨p, hp⟩ from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   exact flatChart_resChartInteriorChart p
 
 /-- **Chart family 1/3, equatorial branch** — the flat `annulusInteriorChart` reads a point as

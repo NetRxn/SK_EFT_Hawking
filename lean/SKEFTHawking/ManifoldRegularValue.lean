@@ -543,7 +543,7 @@ theorem mLevelSetChart_symm_apply (p : mZeroLocus f)
       (fderiv ℝ (localRep (I := I) f p.1) (extChartAt I p.1 p.1)) (extChartAt I p.1 p.1)
       (localRep_hasStrictFDerivAt hf p.1) (hsub p.1 p.2)).target := hk
   rw [mLevelSetChart, levelSetChart]
-  simp only [OpenPartialHomeomorph.mk_coe_symm, PartialEquiv.coe_symm_mk, dif_pos hk']
+  simp only [OpenPartialHomeomorph.coe_mk_symm, PartialEquiv.coe_symm_mk, dif_pos hk']
   rfl
 
 omit [FiniteDimensional ℝ E] [IsManifold I ⊤ M] in
@@ -552,7 +552,7 @@ theorem extChartSubtype_symm_apply_of_mem (p : mZeroLocus f)
     {y : zeroLocus (localRep (I := I) f p.1)} (hy : y.1 ∈ (extChartAt I p.1).target) :
     ((extChartSubtype f p).symm y : M) = (extChartAt I p.1).symm y.1 := by
   rw [extChartSubtype]
-  simp only [OpenPartialHomeomorph.mk_coe_symm, PartialEquiv.coe_symm_mk, dif_pos hy]
+  simp only [OpenPartialHomeomorph.coe_mk_symm, PartialEquiv.coe_symm_mk, dif_pos hy]
 
 /-- The Euclidean chart inverse at `p`, in ambient `M`-coordinates: `v ↦ (extChartAt I p).symm` of the
 IFT-chart inverse of `e_p.symm v`. Holds where the IFT-preimage stays in `extChartAt`'s target. -/

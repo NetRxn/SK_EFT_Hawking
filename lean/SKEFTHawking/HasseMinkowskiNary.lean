@@ -890,10 +890,10 @@ theorem hasseWitt_reciprocity {n : ℕ} (a : Fin n → ℤ) (ha : ∀ i, a i ≠
 /-! ### Matrix congruence base-change (matrix → diagonal bridge) -/
 
 /-- Matrix congruence at the quadratic-map level, over any commutative ring:
-`(Bᵀ A B).toQuadraticMap' = A.toQuadraticMap' ∘ mulVecLin B`. (Field-general form of
+`(Bᵀ A B).toQuadraticForm' = A.toQuadraticForm' ∘ mulVecLin B`. (Field-general form of
 `LatticeSignatureCongr.toQuadraticMap'_congr`, which is ℝ-only.) -/
 theorem toQuadraticMap'_congr_field {K : Type*} [CommRing K] {n : ℕ} (A B : Matrix (Fin n) (Fin n) K) :
-    (Bᵀ * A * B).toQuadraticMap' = A.toQuadraticMap'.comp (Matrix.mulVecLin B) := by
+    (Bᵀ * A * B).toQuadraticForm' = A.toQuadraticForm'.comp (Matrix.mulVecLin B) := by
   ext x
   simp only [QuadraticMap.comp_apply, Matrix.mulVecLin_apply, toQuadraticMap'_apply]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
@@ -909,9 +909,9 @@ theorem matrix_isotropic_congr {K : Type*} [Field K] {n : ℕ} (A P : Matrix (Fi
     (∃ x : Fin n → K, x ≠ 0 ∧ x ⬝ᵥ A *ᵥ x = 0) ↔
     (∃ x : Fin n → K, x ≠ 0 ∧ x ⬝ᵥ (Pᵀ * A * P) *ᵥ x = 0) := by
   haveI : Invertible P := P.invertibleOfIsUnitDet hP
-  have hequiv : (Pᵀ * A * P).toQuadraticMap'.Equivalent A.toQuadraticMap' := by
+  have hequiv : (Pᵀ * A * P).toQuadraticForm'.Equivalent A.toQuadraticForm' := by
     rw [toQuadraticMap'_congr_field]
-    exact ⟨(QuadraticMap.isometryEquivOfCompLinearEquiv A.toQuadraticMap'
+    exact ⟨(QuadraticMap.isometryEquivOfCompLinearEquiv A.toQuadraticForm'
       (Matrix.toLinearEquiv' P inferInstance)).symm⟩
   simp only [← toQuadraticMap'_apply]
   exact (exists_ne_zero_isotropic_congr hequiv).symm

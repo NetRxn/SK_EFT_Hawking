@@ -141,7 +141,7 @@ structure NovikovBoundaryRestriction {n : ℕ} (Bd : Matrix (Fin n) (Fin n) ℤ)
   /-- **Boundary-bounding** `⟨ι*w, [∂W]⟩ = 0` — `[∂W]` bounds, so `ι₊[∂W] = 0`. -/
   bvanish : ∀ w : H4W, evalBd (rest4 w) = 0
   /-- **Gram identification** — the disclosed basis realizes the boundary form as the matrix `Bd` (over ℝ). -/
-  gram : ∀ x : Fin n → ℝ, evalBd (cupBd x x) = (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x
+  gram : ∀ x : Fin n → ℝ, evalBd (cupBd x x) = (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x
   /-- **Half-dimensionality** `n = 2·dim (im ι*)` — the residual real Poincaré–Lefschetz atom. -/
   half : n = 2 * Module.finrank ℝ (LinearMap.range rest2)
 
@@ -156,7 +156,7 @@ attribute [instance] NovikovBoundaryRestriction.instAcgW2 NovikovBoundaryRestric
 longer a disclosure, but a theorem in the disclosed substrate's `func`/`bvanish`/`gram` fields. -/
 theorem NovikovBoundaryRestriction.isotropic {n : ℕ} {Bd : Matrix (Fin n) (Fin n) ℤ}
     (d : NovikovBoundaryRestriction Bd) {x : Fin n → ℝ} (hx : x ∈ LinearMap.range d.rest2) :
-    (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 := by
+    (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 := by
   obtain ⟨a, rfl⟩ := hx
   rw [← d.gram, d.func, d.bvanish]
 
@@ -168,7 +168,7 @@ theorem NovikovBoundaryRestriction.lagrangian {n : ℕ} {Bd : Matrix (Fin n) (Fi
     (d : NovikovBoundaryRestriction Bd) :
     ∃ L : Submodule ℝ (Fin n → ℝ),
       n = 2 * Module.finrank ℝ L ∧
-      ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 :=
+      ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 :=
   ⟨LinearMap.range d.rest2, d.half, fun _ hx => d.isotropic hx⟩
 
 /-! ## §3. The reduction — `NovikovLagrangianAtom = {the half-dim atom}` only -/
@@ -214,7 +214,7 @@ theorem novikovHalfDim_of_novikovLagrangian {a : SpinSigmaAtoms prov}
   intro p q hb
   obtain ⟨L, hdim, hiso⟩ := h p q hb
   set Q := ((blockDiag (interMatrix (a.fc p) (a.B p))
-    (-interMatrix (a.fc q) (a.B q))).map (Int.cast : ℤ → ℝ)).toQuadraticMap' with hQ
+    (-interMatrix (a.fc q) (a.B q))).map (Int.cast : ℤ → ℝ)).toQuadraticForm' with hQ
   refine ⟨{
     H2W := L
     H4W := ℝ

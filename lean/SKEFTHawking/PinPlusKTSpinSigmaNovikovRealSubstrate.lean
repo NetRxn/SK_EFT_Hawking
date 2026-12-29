@@ -117,11 +117,11 @@ structure NovikovRealPairLES {n : ℕ} (Bd : Matrix (Fin n) (Fin n) ℤ) where
   hexact : Function.Exact rest2 delta
   /-- **PD-intertwining** `⟨ι*a ∪ v, [∂W]⟩ = ⟨a, δv⟩` — `rest2 ⊣ delta` under the Kronecker pairing. -/
   hadj : ∀ (a : H2W) (v : Fin n → ℝ),
-    (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap') (rest2 a) v = pairing a (delta v)
+    (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm') (rest2 a) v = pairing a (delta v)
   /-- **(ii) Kronecker nondegeneracy** — the `H²(W)`-family separates `H³(W,∂W)`. -/
   hnondeg : ∀ x : H3rel, (∀ a : H2W, pairing a x = 0) → x = 0
   /-- **Boundary-form nondegeneracy** `radical = ⊥` (banked from even-unimodularity). -/
-  hbdnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥
+  hbdnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥
 
 attribute [instance] NovikovRealPairLES.instAcgW2 NovikovRealPairLES.instModW2
   NovikovRealPairLES.instAcgR3 NovikovRealPairLES.instModR3
@@ -142,14 +142,14 @@ theorem NovikovRealPairLES.delta_rest2 (a : d.H2W) : d.delta (d.rest2 a) = 0 :=
 `δ(ι*b) = 0` by exactness. This is the §1 `func`/`bvanish`/`gram` isotropy re-derived from the pair-LES +
 adjunction. -/
 theorem NovikovRealPairLES.isotropic_bilin (a b : d.H2W) :
-    (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap') (d.rest2 a) (d.rest2 b) = 0 := by
+    (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm') (d.rest2 a) (d.rest2 b) = 0 := by
   rw [d.hadj a (d.rest2 b), d.delta_rest2 b, map_zero]
 
 /-- **Quadratic isotropy of `im ι*`.** The boundary quadratic form vanishes on the restriction image. -/
 theorem NovikovRealPairLES.isotropic {x : Fin n → ℝ} (hx : x ∈ LinearMap.range d.rest2) :
-    (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 := by
+    (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 := by
   obtain ⟨a, rfl⟩ := hx
-  have h2 : (2 : ℝ) • (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' (d.rest2 a) = 0 := by
+  have h2 : (2 : ℝ) • (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' (d.rest2 a) = 0 := by
     have := d.isotropic_bilin a a
     rwa [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, two_smul, ← two_smul ℝ] at this
   have h2' : (2 : ℝ) ≠ 0 := two_ne_zero
@@ -160,7 +160,7 @@ theorem NovikovRealPairLES.isotropic {x : Fin n → ℝ} (hx : x ∈ LinearMap.r
 exactness. The PD-intertwining consuming the Kronecker nondegeneracy. -/
 theorem NovikovRealPairLES.coisotropic :
     LinearMap.BilinForm.orthogonal
-        (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+        (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
         (LinearMap.range d.rest2) ≤ LinearMap.range d.rest2 := by
   intro v hv
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hv
@@ -188,7 +188,7 @@ isotropic subspace of the boundary form — exactly the `NovikovLagrangianAtom` 
 theorem NovikovRealPairLES.lagrangian :
     ∃ L : Submodule ℝ (Fin n → ℝ),
       n = 2 * Module.finrank ℝ L ∧
-      ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 :=
+      ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 :=
   ⟨LinearMap.range d.rest2, d.half, fun _ hx => d.isotropic hx⟩
 
 /-! ## §2. Consumer wiring — the `NovikovBoundaryRestriction` provider -/
@@ -205,7 +205,7 @@ noncomputable def NovikovRealPairLES.toBoundaryRestriction : NovikovBoundaryRest
   H4W := ℝ
   H4bd := ℝ
   cupW := 0
-  cupBd := QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
+  cupBd := QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
   rest2 := d.rest2
   rest4 := 0
   evalBd := (2⁻¹ : ℝ) • LinearMap.id
@@ -277,9 +277,9 @@ route, neither weaker nor stronger. -/
 its polar form vanishes on `L × L`: `polar Q a w = Q(a+w) − Q a − Q w = 0` for `a, w ∈ L`. -/
 theorem polarBilin_vanish_of_mem {n : ℕ} {Bd : Matrix (Fin n) (Fin n) ℤ}
     {L : Submodule ℝ (Fin n → ℝ)}
-    (hiso : ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0)
+    (hiso : ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0)
     {a w : Fin n → ℝ} (ha : a ∈ L) (hw : w ∈ L) :
-    (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap') a w = 0 := by
+    (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm') a w = 0 := by
   simp only [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar]
   rw [hiso _ (L.add_mem ha hw), hiso _ ha, hiso _ hw]; ring
 
@@ -290,10 +290,10 @@ the `pairing` field the substrate consumes; linearity in the `L`-slot is proven 
 `liftQ_add`; the descent is assembled by hand). -/
 noncomputable def lagrangianPairing {n : ℕ} (Bd : Matrix (Fin n) (Fin n) ℤ)
     (L : Submodule ℝ (Fin n → ℝ))
-    (hiso : ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0) :
+    (hiso : ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0) :
     L →ₗ[ℝ] ((Fin n → ℝ) ⧸ L) →ₗ[ℝ] ℝ where
   toFun a := Submodule.liftQ L
-    (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' (a : Fin n → ℝ))
+    (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' (a : Fin n → ℝ))
     (by intro w hw; simp only [LinearMap.mem_ker]
         exact polarBilin_vanish_of_mem hiso a.2 hw)
   map_add' a b := by
@@ -312,10 +312,10 @@ polar form. Pair-LES exactness is `range subtype = ker mkQ = L`; Kronecker nonde
 `L^⊥ ⊆ L` (from half-dimensionality via `coisotropic_of_isotropic_half_matrix`); the PD-intertwining is the
 defining equation of `pairing`. -/
 noncomputable def NovikovRealPairLES.ofLagrangian {n : ℕ} (Bd : Matrix (Fin n) (Fin n) ℤ)
-    (hbdnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
+    (hbdnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
     (L : Submodule ℝ (Fin n → ℝ))
     (hhalf : n = 2 * Module.finrank ℝ L)
-    (hiso : ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0) :
+    (hiso : ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0) :
     NovikovRealPairLES Bd where
   H2W := L
   H3rel := (Fin n → ℝ) ⧸ L
@@ -334,7 +334,7 @@ noncomputable def NovikovRealPairLES.ofLagrangian {n : ℕ} (Bd : Matrix (Fin n)
     | H v =>
       have hco := PinPlusKTSpinSigmaNovikovHalfDim.coisotropic_of_isotropic_half_matrix Bd hbdnd L hiso hhalf
       have hvperp : v ∈ LinearMap.BilinForm.orthogonal
-          (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap') L := by
+          (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm') L := by
         rw [LinearMap.BilinForm.mem_orthogonal_iff]
         intro a ha
         -- v4.32: goal already arrives unfolded to `B a v = 0`; the `isOrtho_def` rewrite that
@@ -352,11 +352,11 @@ boundary form `Bd` (`radical = ⊥`, banked from even-unimodularity), `NovikovRe
 classical Lagrangian — the merge-note's "sound by design, inhabitable only when the signature agrees" made a
 theorem. -/
 theorem NovikovRealPairLES.nonempty_iff_exists_lagrangian {n : ℕ} (Bd : Matrix (Fin n) (Fin n) ℤ)
-    (hbdnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥) :
+    (hbdnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥) :
     Nonempty (NovikovRealPairLES Bd) ↔
       ∃ L : Submodule ℝ (Fin n → ℝ),
         n = 2 * Module.finrank ℝ L ∧
-        ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 :=
+        ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 :=
   ⟨fun ⟨d⟩ => d.lagrangian,
    fun ⟨L, hhalf, hiso⟩ => ⟨NovikovRealPairLES.ofLagrangian Bd hbdnd L hhalf hiso⟩⟩
 

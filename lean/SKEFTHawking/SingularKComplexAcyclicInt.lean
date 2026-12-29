@@ -107,7 +107,7 @@ noncomputable def dK (U V : Set M) (n : ℕ) :
 
 @[simp] theorem dK_coe (U V : Set M) (n : ℕ) (x : ↥(LinearMap.ker (piMapInt U V (n + 1)))) :
     (dK U V n x : QChainInt U V n) = qBoundaryInt U V n (x : QChainInt U V (n + 1)) :=
-  LinearMap.restrict_coe_apply _ _ _
+  LinearMap.coe_restrict_apply _ _
 
 /-- `dK ∘ dK = 0` (from `∂_Q ∘ ∂_Q = 0`). -/
 theorem dK_comp_dK (U V : Set M) (n : ℕ) : (dK U V n).comp (dK U V (n + 1)) = 0 := by

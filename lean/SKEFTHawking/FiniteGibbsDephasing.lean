@@ -61,7 +61,6 @@ theorem dephasing_weighted_symmetry_diagonal {γ : ℝ} (h0 : 0 ≤ γ) (h1 : γ
       (krausMap (dephasingKraus γ) Y * diagonal d * Xᴴ).trace := by
   simp [Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
     dephasing_entry h0 h1, Matrix.diagonal_apply]
-  simp only [map_ofNat]
   ring
 
 theorem dephasing_weighted_symmetry {γ : ℝ} (h0 : 0 ≤ γ) (h1 : γ ≤ 1)

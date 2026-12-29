@@ -346,7 +346,7 @@ theorem relMvChainDiag_extractA (U V : Set ↑M) (n : ℕ) (b : relLift U V n) :
     relMvChainDiag U V n (extractA U V n b)
       = bBoundary U V n (b : RelativeChain U (n + 1) × RelativeChain V (n + 1)) := by
   rw [extractA, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.ofInjective_symm_apply,
-    LinearMap.restrict_coe_apply]
+    LinearMap.coe_restrict_apply]
 
 /-- The extracted chain is a **relative cycle** of `(M, U∩V)`: `∂(extractA b) = 0`
 (from `∂_B² = 0` + `Δ` injective). -/
@@ -502,7 +502,7 @@ noncomputable def relFactorLHom (U V : Set ↑M) (n : ℕ) :
       (fun z hz => relMvFactorL_mem_qCycles U V n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact relMvFactorL_mem_qBoundaries U V n _ hz)
 
 /-- The induced map `Hₙ(M,V) → Hₙ(Q)` of the factor chain map `relMvFactorR`. -/
@@ -512,7 +512,7 @@ noncomputable def relFactorRHom (U V : Set ↑M) (n : ℕ) :
       (fun z hz => relMvFactorR_mem_qCycles U V n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact relMvFactorR_mem_qBoundaries U V n _ hz)
 
 theorem relFactorLHom_mk (U V : Set ↑M) (n : ℕ) (z : relCycles U n) :
@@ -875,7 +875,7 @@ noncomputable def iota (U V : Set ↑M) (n : ℕ) :
       (fun z hz => piMap_mem_relCycles U V n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact piMap_mem_relBoundaries U V n _ hz)
 
 theorem iota_mk (U V : Set ↑M) (n : ℕ) (z : qCycles U V n) :

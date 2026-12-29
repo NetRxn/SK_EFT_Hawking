@@ -241,7 +241,7 @@ theorem hasFundClass_univ {m : ℕ} {M : Type} [TopologicalSpace M] [T2Space M] 
   have hKsource : ∀ x ∈ s, K x ⊆ (chartAt (EuclideanSpace ℝ (Fin (m + 2))) x).source := by
     intro x hx
     rw [hK, Set.image_subset_iff]
-    exact fun y hy => (chartAt (EuclideanSpace ℝ (Fin (m + 2))) x).symm_mapsTo (hrsub x hx hy)
+    exact fun y hy => (chartAt (EuclideanSpace ℝ (Fin (m + 2))) x).mapsTo_symm (hrsub x hx hy)
   rw [← hcov]
   refine hasFundClass_biUnion hs K (fun t ht htne => ?_)
     (fun x hx => hasFundClass_chartBall x (hr0 x hx) (hrsub x hx))

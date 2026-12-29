@@ -96,7 +96,7 @@ noncomputable def capRelCyclesₗ (a : LinearMap.ker (coboundaryₗ X k)) :
 @[simp] theorem capRelCyclesₗ_coe (a : LinearMap.ker (coboundaryₗ X k)) (z : relCycles S (k + m + 1)) :
     (capRelCyclesₗ (m := m) a z : RelativeChain S (m + 1))
       = capRelChain (m := m + 1) a.1 (z : RelativeChain S (k + m + 1)) :=
-  LinearMap.restrict_coe_apply _ _ _
+  LinearMap.coe_restrict_apply _ _
 
 /-- For a fixed absolute cocycle `a`, `capRelChain a` descends to a `ℤ/2`-linear map on relative
 homology `H_{k+m+1}(X,S) → H_{m+1}(X,S)`. -/

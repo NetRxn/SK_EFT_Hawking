@@ -207,7 +207,7 @@ theorem unitGramB_eq {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (hsymm : Mᵀ = 
 
 /-- `⟨ε⟩` is nondegenerate over `ℝ` for `ε = ±1` — the block-additivity side condition. -/
 theorem unitBlock_radical {ε : ℤ} (hε : ε * ε = 1) :
-    ((!![ε] : Matrix (Fin 1) (Fin 1) ℤ).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+    ((!![ε] : Matrix (Fin 1) (Fin 1) ℤ).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
   apply nondeg_radical_eq_bot
   · rw [← Matrix.transpose_map]; congr 1; ext i j; fin_cases i <;> fin_cases j <;> rfl
   · refine cast_nondegenerate _ ?_
@@ -327,7 +327,7 @@ theorem unit_split_congr_of_finrank {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (
   -- signature bookkeeping
   have hdetne : (unitResidGram M x hfr).det ≠ 0 := by
     rcases hunim' with h | h <;> rw [h] <;> norm_num
-  have hrad : ((unitResidGram M x hfr).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+  have hrad : ((unitResidGram M x hfr).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
     apply nondeg_radical_eq_bot
     · rw [← Matrix.transpose_map, unitResidGram_symm M hsymm]
     · exact cast_nondegenerate _ hdetne

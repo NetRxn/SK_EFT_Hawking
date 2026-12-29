@@ -847,7 +847,7 @@ theorem contDiffOn_transition_chart0_annulus_gen {k : WithTop ℕ∞}
       OpenPartialHomeomorph.symm_source, Set.mem_inter_iff, Set.mem_preimage] at hxsrc
     obtain ⟨htgt, hsrc⟩ := hxsrc
     set y := ((𝓡 3).prod (𝓡∂ 1)).symm x with hy
-    rw [OpenPartialHomeomorph.lift_openEmbedding_target, hCin,
+    erw [OpenPartialHomeomorph.liftOpenEmbedding_target, hCin,
       OpenPartialHomeomorph.trans_target, Set.mem_inter_iff, Set.mem_preimage] at htgt
     obtain ⟨hBt, hvt⟩ := htgt
     have hbaseInt : B₀.symm y ∈ Set.range (Subtype.val : ↥baseInterior → ResChart) := by
@@ -912,7 +912,7 @@ theorem contDiffOn_transition_chart0_annulus_gen {k : WithTop ℕ∞}
       OpenPartialHomeomorph.symm_source, Set.mem_inter_iff, Set.mem_preimage] at hxsrc
     obtain ⟨htgt, -⟩ := hxsrc
     set y := ((𝓡 3).prod (𝓡∂ 1)).symm x with hy
-    rw [OpenPartialHomeomorph.lift_openEmbedding_target, hCin,
+    erw [OpenPartialHomeomorph.liftOpenEmbedding_target, hCin,
       OpenPartialHomeomorph.trans_target, Set.mem_inter_iff, Set.mem_preimage] at htgt
     obtain ⟨hBt, hvt⟩ := htgt
     have hbaseInt : B₀.symm y ∈ Set.range (Subtype.val : ↥baseInterior → ResChart) := by
@@ -986,7 +986,7 @@ theorem contDiffOn_transition_chart1_annulus_gen {k : WithTop ℕ∞}
       OpenPartialHomeomorph.symm_source, Set.mem_inter_iff, Set.mem_preimage] at hxsrc
     obtain ⟨htgt, hsrc⟩ := hxsrc
     set y := ((𝓡 3).prod (𝓡∂ 1)).symm x with hy
-    rw [OpenPartialHomeomorph.lift_openEmbedding_target, hCin,
+    erw [OpenPartialHomeomorph.liftOpenEmbedding_target, hCin,
       OpenPartialHomeomorph.trans_target, Set.mem_inter_iff, Set.mem_preimage] at htgt
     obtain ⟨hBt, hvt⟩ := htgt
     have hbaseInt : B₀.symm y ∈ Set.range (Subtype.val : ↥baseInterior → ResChart) := by
@@ -1019,7 +1019,7 @@ theorem contDiffOn_transition_chart1_annulus_gen {k : WithTop ℕ∞}
       OpenPartialHomeomorph.symm_source, Set.mem_inter_iff, Set.mem_preimage] at hxsrc
     obtain ⟨htgt, hsrc⟩ := hxsrc
     set y := ((𝓡 3).prod (𝓡∂ 1)).symm x with hy
-    rw [OpenPartialHomeomorph.lift_openEmbedding_target, hCin,
+    erw [OpenPartialHomeomorph.liftOpenEmbedding_target, hCin,
       OpenPartialHomeomorph.trans_target, Set.mem_inter_iff, Set.mem_preimage] at htgt
     obtain ⟨hBt, hvt⟩ := htgt
     have hbaseInt : B₀.symm y ∈ Set.range (Subtype.val : ↥baseInterior → ResChart) := by
@@ -1084,7 +1084,7 @@ theorem contDiffOn_transition_chart1_annulus_gen {k : WithTop ℕ∞}
       OpenPartialHomeomorph.symm_source, Set.mem_inter_iff, Set.mem_preimage] at hxsrc
     obtain ⟨htgt, -⟩ := hxsrc
     set y := ((𝓡 3).prod (𝓡∂ 1)).symm x with hy
-    rw [OpenPartialHomeomorph.lift_openEmbedding_target, hCin,
+    erw [OpenPartialHomeomorph.liftOpenEmbedding_target, hCin,
       OpenPartialHomeomorph.trans_target, Set.mem_inter_iff, Set.mem_preimage] at htgt
     obtain ⟨hBt, hvt⟩ := htgt
     have hbaseInt : B₀.symm y ∈ Set.range (Subtype.val : ↥baseInterior → ResChart) := by
@@ -1260,7 +1260,7 @@ theorem contDiffOn_transition_annulus_chart0_gen {k : WithTop ℕ∞}
     have hAsy : (annulusTriv.trans BF₀).symm y = annulusTrivInv (BF₀.symm y) := rfl
     simp only [Function.comp_apply, OpenPartialHomeomorph.coe_trans]
     rw [← hy, hAsy, hinv]
-    have happ := OpenPartialHomeomorph.lift_openEmbedding_apply Cin
+    have happ := OpenPartialHomeomorph.liftOpenEmbedding_apply Cin
       isOpenEmbedding_chart0_baseInterior
       (x := (⟨(clampBall (BF₀.symm y).1, recoverFiber0 (BF₀.symm y).1 (BF₀.symm y).2), hpv⟩ :
         ↥baseInterior))
@@ -1453,7 +1453,7 @@ theorem contDiffOn_transition_annulus_chart1_gen {k : WithTop ℕ∞}
     have hAsy : (annulusTriv.trans BF₀).symm y = annulusTrivInv (BF₀.symm y) := rfl
     simp only [Function.comp_apply, OpenPartialHomeomorph.coe_trans]
     rw [← hy, hAsy, hinv]
-    have happ := OpenPartialHomeomorph.lift_openEmbedding_apply Cin
+    have happ := OpenPartialHomeomorph.liftOpenEmbedding_apply Cin
       isOpenEmbedding_chart1_baseInterior
       (x := (⟨(clampBall (regInv (BF₀.symm y).1),
         trivFiber (BF₀.symm y).1 (BF₀.symm y).2), hpv⟩ : ↥baseInterior))

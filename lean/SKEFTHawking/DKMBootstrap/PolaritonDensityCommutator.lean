@@ -333,7 +333,10 @@ open QuantumMechanics.SpaceDHilbertSpace
 
 /-- The test inclusion is exactly the existing native Schwartz inclusion. -/
 theorem toL2_eq_schwartz (ψ : Domain) :
-    toL2 ψ = (schwartzEquiv volume (toSchwartz ψ) : Spatial) := rfl
+    toL2 ψ = (schwartzEquiv volume (toSchwartz ψ) : Spatial) := by
+  apply Lp.ext
+  exact (toL2_ae ψ).trans
+    (SchwartzSubmodule.schwartzEquiv_coe_ae (μ := volume) (toSchwartz ψ)).symm
 
 theorem toL2_mem_kinetic (m : ℝ) (ψ : Domain) :
     toL2 ψ ∈ (PolaritonSpatialGenerator.kinetic m).domain := by
@@ -352,8 +355,12 @@ theorem kinetic_on_test {m : ℝ} (hm : 0 < m) (ψ : Domain) :
     PolaritonSpatialGenerator.kinetic m ⟨toL2 ψ, toL2_mem_kinetic m ψ⟩ =
       toL2 (testKinetic m ψ) := by
   have h := PolaritonSpatialGenerator.kinetic_schwartz_laplacian hm (toSchwartz ψ)
-  change PolaritonSpatialGenerator.kinetic m ⟨toL2 ψ, _⟩ = _ at h
-  rw [h, toL2_eq_schwartz,
+  have harg : (⟨toL2 ψ, toL2_mem_kinetic m ψ⟩ :
+      (PolaritonSpatialGenerator.kinetic m).domain) =
+      ⟨(schwartzEquiv volume (toSchwartz ψ) : Spatial),
+        PolaritonSpatialGenerator.schwartz_mem_kinetic m (toSchwartz ψ)⟩ :=
+    Subtype.ext (toL2_eq_schwartz ψ)
+  rw [harg, h, toL2_eq_schwartz,
     SchwartzSubmodule.schwartzEquiv_apply_coe]
   rw [← map_smul]
   congr 1

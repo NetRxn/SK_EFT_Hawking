@@ -102,7 +102,7 @@ theorem attachedBridge_of_support_dichotomy {S : Set D5}
   obtain ⟨cSeam, hcSeam⟩ := hpos
   refine ⟨cSeam, a.filter (fun τ => ¬ Set.range (realize4 τ) ⊆ S), ?_, hneg⟩
   rw [mapChain_ambIncl, hcSeam]
-  exact (Finsupp.filter_pos_add_filter_neg a _).symm
+  exact (Finsupp.filter_add_filter_not a _).symm
 
 /-- **THE ANATOMY (headline of §1).** `ClosedSeamAttachedCollarBridge S a` is EXACTLY the statement
 that no support simplex of `a` straddles `S`. The atom carries no geometric content beyond this
@@ -184,7 +184,7 @@ theorem range_straddleMap_subset_sphere5 : Set.range straddleMap ⊆ sphere5 := 
 /-! ## §3. The refutation. -/
 
 theorem straddleSimplex_mem_support : straddleSimplex ∈ straddleChain.support := by
-  rw [straddleChain, Finsupp.support_single_ne_zero _ (one_ne_zero)]
+  rw [straddleChain, Finsupp.support_single _ (one_ne_zero)]
   exact Finset.mem_singleton_self _
 
 /-- The witness simplex is NOT `S`-supported: it reaches `circD5 (π/2) ≠ circD5 0`. -/

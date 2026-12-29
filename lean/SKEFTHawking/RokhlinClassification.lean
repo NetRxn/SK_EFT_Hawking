@@ -50,8 +50,8 @@ theorem eight_dvd_latticeSig_hyp : (8 : ℤ) ∣ latticeSig Hyp := by rw [hyp_la
 /-- **Inductive step:** a block-diagonal sum of two nondegenerate blocks, each with `8 ∣ σ`, has `8 ∣ σ`. -/
 theorem eight_dvd_latticeSigOf_fromBlocks {na nb : ℕ} (A : Matrix (Fin na) (Fin na) ℤ)
     (B : Matrix (Fin nb) (Fin nb) ℤ)
-    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
-    (hB : (B.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
+    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
+    (hB : (B.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
     (hdA : (8 : ℤ) ∣ latticeSigOf A) (hdB : (8 : ℤ) ∣ latticeSigOf B) :
     (8 : ℤ) ∣ latticeSigOf (Matrix.fromBlocks A 0 0 B) := by
   rw [latticeSigOf_fromBlocks A B hA hB]

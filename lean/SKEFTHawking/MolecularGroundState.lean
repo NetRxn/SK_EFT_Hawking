@@ -99,7 +99,7 @@ theorem spectrum_subset_Ici_of_lowerBound {S : H →ₗ.[ℂ] H} (hS : IsSelfAdj
   have hreg : (ofReal r : ℂ) ∈ S.regularityDomain :=
     (LinearPMap.IsSelfAdjoint.isSymmetric hS).Iio_subset_regularityDomain
       (mem_lowerBounds_realNumericalRange h) ⟨r, show r < c from not_le.mp hr, rfl⟩
-  rw [← hS.resolventSet_eq_regularityDomain] at hreg
+  rw [← hS.resolventSet'_eq_regularityDomain] at hreg
   exact hz hreg
 
 /-- The numerical range of a self-adjoint operator on a nonzero space is nonempty. -/
@@ -135,9 +135,9 @@ lemma lowerBound_of_mem_lowerBounds {S : H →ₗ.[ℂ] H} {c : ℝ}
 then `e + c` is a form lower bound on unit vectors for some `c > 0`. -/
 lemma exists_gap_of_mem_resolventSet {S : H →ₗ.[ℂ] H} (hS : IsSelfAdjoint S) {e : ℝ}
     (h : ∀ x : S.domain, e * ‖(x : H)‖ ^ 2 ≤ (inner ℂ (S x) (x : H)).re)
-    (he : (ofReal e : ℂ) ∈ resolventSet S) :
+    (he : (ofReal e : ℂ) ∈ LinearPMap.resolventSet' S) :
     ∃ c > 0, ∀ x : S.domain, ‖(x : H)‖ = 1 → e + c ≤ (inner ℂ (S x) (x : H)).re := by
-  obtain ⟨c, hc, hlow⟩ := S.resolventSet_subset_regularityDomain he
+  obtain ⟨c, hc, hlow⟩ := S.resolventSet'_subset_regularityDomain he
   have hrange : (S - (ofReal e : ℂ) • 1).toFun.range = ⊤ := he.2.1
   refine ⟨c, hc, fun x hx => ?_⟩
   obtain ⟨y', hy'⟩ := LinearMap.range_eq_top.mp hrange (x : H)
@@ -200,7 +200,7 @@ theorem sInf_realNumericalRange_mem_spectrum [Nontrivial H] {S : H →ₗ.[ℂ] 
     (hS : IsSelfAdjoint S) (hb : BddBelow (IsSymmetric.realNumericalRange S)) :
     (ofReal (sInf (IsSymmetric.realNumericalRange S)) : ℂ) ∈ spectrum S := by
   by_contra hn
-  have he : (ofReal (sInf (IsSymmetric.realNumericalRange S)) : ℂ) ∈ resolventSet S :=
+  have he : (ofReal (sInf (IsSymmetric.realNumericalRange S)) : ℂ) ∈ LinearPMap.resolventSet' S :=
     not_not.mp hn
   have hform := lowerBound_of_mem_lowerBounds (S := S)
     (c := sInf (IsSymmetric.realNumericalRange S)) (fun _ hx => csInf_le hb hx)
@@ -452,7 +452,7 @@ theorem antisymmetricHamiltonianClosed_spectrum_subset_Ici_groundStateEnergy :
     (LinearPMap.IsSelfAdjoint.isSymmetric hS).Iio_subset_regularityDomain
       (fun _ hx => csInf_le (energyExpectations_bddBelow N m hm nuclei) hx)
       ⟨r, show r < groundStateEnergy N m hm nuclei from not_le.mp hr, rfl⟩
-  rw [← hS.resolventSet_eq_regularityDomain] at hreg
+  rw [← hS.resolventSet'_eq_regularityDomain] at hreg
   exact hz hreg
 
 /-- **The ground-state energy is in the spectrum.** -/

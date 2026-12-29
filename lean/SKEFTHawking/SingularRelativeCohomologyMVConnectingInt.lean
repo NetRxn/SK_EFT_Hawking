@@ -137,7 +137,7 @@ theorem indVf_mem (U V : Set ↑M) (n : ℕ) (g : relCochainsInt (U ∩ V) n) :
   by_cases hPσ : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ U
   · have hUV : Finsupp.single σ (1 : ℤ) ∈ subspaceChainsInt (U ∩ V) n :=
       mem_subspaceChainsInt_of_support (fun τ hτ => by
-        rw [Finsupp.support_single_ne_zero _ one_ne_zero, Finset.mem_singleton] at hτ
+        rw [Finsupp.support_single _ one_ne_zero, Finset.mem_singleton] at hτ
         subst hτ; exact Set.subset_inter hPσ hVσ)
     have hg0 : (g : SingularCochainInt M n) σ = 0 := by
       have := g.2 _ hUV; rwa [kronecker_single, one_mul] at this
@@ -348,7 +348,7 @@ theorem indUf_eq_self_of_mem (U : Set ↑M) (n : ℕ) (g : SingularCochainInt M 
   · rw [if_pos hσ]
     have hmem : Finsupp.single σ (1 : ℤ) ∈ subspaceChainsInt U n :=
       mem_subspaceChainsInt_of_support (fun τ hτ => by
-        rw [Finsupp.support_single_ne_zero _ one_ne_zero, Finset.mem_singleton] at hτ
+        rw [Finsupp.support_single _ one_ne_zero, Finset.mem_singleton] at hτ
         subst hτ; exact hσ)
     have := (mem_relCochainsInt U n g).mp hg _ hmem
     rw [kronecker_single, one_mul] at this
@@ -730,7 +730,7 @@ theorem indUf_sub_mem_mvUnion (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B
       have hω0 : ω σ = 0 := by
         have hmem : Finsupp.single σ (1 : ℤ) ∈ subspaceChainsInt (A ∩ B) n :=
           mem_subspaceChainsInt_of_support (fun τ hτ => by
-            rw [Finsupp.support_single_ne_zero _ one_ne_zero, Finset.mem_singleton] at hτ
+            rw [Finsupp.support_single _ one_ne_zero, Finset.mem_singleton] at hτ
             subst hτ; exact hrAB)
         have := (mem_relCochainsInt (A ∩ B) n ω).mp hω _ hmem
         rwa [kronecker_single, one_mul] at this

@@ -140,9 +140,9 @@ theorem posHt_lift {N : Type*} [TopologicalSpace N] {f : M → N}
     (hf : IsOpenEmbedding f) {c : OpenPartialHomeomorph M HModel} (hc : PosHt c) :
     PosHt (c.lift_openEmbedding hf) := by
   intro y hy
-  rw [OpenPartialHomeomorph.lift_openEmbedding_source] at hy
+  change y ∈ Set.image f c.source at hy
   obtain ⟨x, hx, rfl⟩ := hy
-  rw [c.lift_openEmbedding_apply hf]
+  rw [show c.lift_openEmbedding hf = c.liftOpenEmbedding hf from rfl, c.liftOpenEmbedding_apply hf]
   exact hc x hx
 
 /-! ## §4. Flattening a half-space chart -/

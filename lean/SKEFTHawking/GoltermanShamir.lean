@@ -234,8 +234,8 @@ private lemma exteriorPower_iSup_range (k : ℕ) :
           use fun p => f_a p.1 * f_b p.2;
           · grind;
           · simp +decide only [Finset.mul_sum _ _ _, Finset.sum_product];
-        · intro n x y hx hy hxy
-          have h_prod : ∀ p ∈ s_a ×ˢ s_b, p.1 + p.2 = n → f_a p.1 * f_b p.2 ∈ ⋀[ℂ]^n (Fin k → ℂ) := by
+        · intro n x hn hx
+          have h_prod : ∀ p ∈ s_a ×ˢ s_b, p.1 + p.2 = n + x → f_a p.1 * f_b p.2 ∈ ⋀[ℂ]^(n + x) (Fin k → ℂ) := by
             intros p hp hpn
             have h_prod : f_a p.1 * f_b p.2 ∈ ⋀[ℂ]^(p.1 + p.2) (Fin k → ℂ) := by
               exact Submodule.mul_mem_mul ( ha_mem _ ( Finset.mem_product.mp hp |>.1 ) ) ( hb_mem _ ( Finset.mem_product.mp hp |>.2 ) ) |> fun h => by simpa [ pow_add ] using h;

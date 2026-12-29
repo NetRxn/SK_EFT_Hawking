@@ -64,15 +64,15 @@ def reflectionEquiv : ModeSpace L ≃ₗᵢ[ℂ] ModeSpace L :=
 omit [Fact (0 < L)] in
 /-- The spatial character identity exchanges the signed Fourier indices. -/
 theorem fourier_reflection (n : ℤ) (x : AddCircle L) :
-    fourier n (-x) = fourier (-n) x := by
-  simp only [fourier_apply, smul_neg, neg_smul]
+    AddCircle.fourier n (-x) = AddCircle.fourier (-n) x := by
+  simp only [AddCircle.fourier_apply, smul_neg, neg_smul]
 
 @[simp] theorem reflection_mode (n : ℤ) :
     reflection L (mode L n) = mode L (-n) := by
   apply Lp.ext
   have h := (neg_measurePreserving L).quasiMeasurePreserving.ae_eq
-    (coeFn_fourierLp 2 n)
-  filter_upwards [reflection_ae L (mode L n), h, coeFn_fourierLp 2 (-n)]
+    (AddCircle.coeFn_fourierLp 2 n)
+  filter_upwards [reflection_ae L (mode L n), h, AddCircle.coeFn_fourierLp 2 (-n)]
     with x hr hn hm
   exact hr.trans (hn.trans ((fourier_reflection L n x).trans hm.symm))
 
@@ -530,18 +530,18 @@ theorem volumeUnitary_ae (u : ModeSpace T) :
 
 /-- The unscaled Fourier character in actual physical volume L². -/
 def volumeCharacter (n : ℤ) : VolumeSpace T :=
-  ContinuousMap.toLp 2 volume ℂ (fourier n)
+  ContinuousMap.toLp 2 volume ℂ (AddCircle.fourier n)
 
 /-- Fourier normalization is `1/√T` on the actual period-`T` volume carrier. -/
 theorem volumeUnitary_mode (n : ℤ) :
     volumeUnitary T (mode T n) = ((Real.sqrt T)⁻¹ : ℂ) • volumeCharacter T n := by
   apply Lp.ext
-  have hn := coeFn_fourierLp (T := T) 2 n
+  have hn := AddCircle.coeFn_fourierLp (T := T) 2 n
   rw [← volume_ae_eq_haar T] at hn
   filter_upwards [volumeUnitary_ae T (mode T n), hn,
     Lp.coeFn_smul ((Real.sqrt T)⁻¹ : ℂ) (volumeCharacter T n),
-    ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) volume (fourier n)] with x hu hn hs hc
-  change (volumeCharacter T n : AddCircle T → ℂ) x = fourier n x at hc
+    ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) volume (AddCircle.fourier n)] with x hu hn hs hc
+  change (volumeCharacter T n : AddCircle T → ℂ) x = AddCircle.fourier n x at hc
   simp only [Pi.smul_apply, smul_eq_mul] at hs
   rw [hu, hn, hs, hc]
 
@@ -1258,7 +1258,7 @@ theorem trigLift_smooth (v : ℤ →₀ ℂ) : ContDiff ℝ ∞ (trigLift T v) :
     Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   apply ContDiff.sum
   intro n hn
-  simp only [fourier_coe_apply]
+  simp only [AddCircle.fourier_coe_apply]
   have hor : ContDiff ℝ ∞ (fun x : ℝ ↦ (x : ℂ)) := Complex.ofRealCLM.contDiff
   exact contDiff_const.mul (((contDiff_const.mul hor).div_const _).cexp)
 
@@ -1331,7 +1331,7 @@ theorem kinetic_compact_weak (a : ℝ) (σ : ℂ) (ψ : Domain 0 (T / 2))
       inner ℂ (u : ModeSpace T) (-(a : ℂ) • compactL2 T σ (D (D ψ))) := by
   obtain ⟨v, rfl⟩ := (trigEquiv T).surjective u
   let k : C(AddCircle T, ℂ) :=
-    v.sum (fun n b ↦ b • (((scale T a : ℂ) * (n : ℂ)^2) • fourier n))
+    v.sum (fun n b ↦ b • (((scale T a : ℂ) * (n : ℂ)^2) • AddCircle.fourier n))
   rw [inner_smul_right]
   rw [inner_eq_cell T _ _ k (compactLift T σ ψ)
     (kinetic_polynomial_ae T (scale T a) v) (compactL2_ae T σ ψ)]

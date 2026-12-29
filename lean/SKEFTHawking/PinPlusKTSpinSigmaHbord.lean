@@ -78,7 +78,7 @@ def NovikovLagrangianAtom (a : SpinSigmaAtoms prov) : Prop :=
     ∃ L : Submodule ℝ (Fin ((a.B p).rank + (a.B q).rank) → ℝ),
       (a.B p).rank + (a.B q).rank = 2 * Module.finrank ℝ L ∧
       ∀ x ∈ L, ((blockDiag (interMatrix (a.fc p) (a.B p)) (-interMatrix (a.fc q) (a.B q))).map
-          (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0
+          (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0
 
 variable {prov}
 

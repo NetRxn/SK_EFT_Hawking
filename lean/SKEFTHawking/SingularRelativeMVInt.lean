@@ -361,7 +361,7 @@ noncomputable def relFactorLHomInt (U V : Set ↑M) (n : ℕ) :
       (fun z hz => relMvFactorLInt_mem_qCyclesInt U V n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact relMvFactorLInt_mem_qBoundariesInt U V n _ hz)
 
 /-- The induced map `Hₙ(M,V) → Hₙ(Q)` of the factor chain map `relMvFactorRInt`. -/
@@ -371,7 +371,7 @@ noncomputable def relFactorRHomInt (U V : Set ↑M) (n : ℕ) :
       (fun z hz => relMvFactorRInt_mem_qCyclesInt U V n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact relMvFactorRInt_mem_qBoundariesInt U V n _ hz)
 
 theorem relFactorLHomInt_mk (U V : Set ↑M) (n : ℕ) (z : relCyclesInt U n) :
@@ -644,7 +644,7 @@ noncomputable def iotaInt (U V : Set ↑M) (n : ℕ) :
       (fun z hz => piMapInt_mem_relCyclesInt U V n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact piMapInt_mem_relBoundariesInt U V n _ hz)
 
 theorem iotaInt_mk (U V : Set ↑M) (n : ℕ) (z : qCyclesInt U V n) :

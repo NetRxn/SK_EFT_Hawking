@@ -46,19 +46,19 @@ hyperbolic plane (`latticeSig_split`: `latticeSig M = latticeSigOf (residGram)`)
 residual of rank `n−2` (`residGram_evenUnimodular`), and recurse. -/
 theorem eight_dvd_latticeSig_of_HM_of_Theta
     (hHM : ∀ {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ), IsEvenUnimodular A →
-      0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-      0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+      0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+      0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
       ∃ v : Fin m → ℤ, IsPrimitiveVec v ∧ v ⬝ᵥ A *ᵥ v = 0)
     (hΘ : ∀ {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ), IsEvenUnimodular A →
-      (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 ∨
-       sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0) → 8 ∣ latticeSig A) :
+      (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 ∨
+       sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0) → 8 ∣ latticeSig A) :
     ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℤ), IsEvenUnimodular M → 8 ∣ latticeSig M := by
   intro n
   induction n using Nat.strong_induction_on with
   | _ n IH =>
     intro M hM
-    by_cases hdef : sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 ∨
-        sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0
+    by_cases hdef : sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 ∨
+        sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0
     · exact hΘ M hM hdef
     · rw [not_or] at hdef
       obtain ⟨hsp, hsn⟩ := hdef
@@ -68,10 +68,10 @@ theorem eight_dvd_latticeSig_of_HM_of_Theta
       have hindep := hyperbolic_linearIndependent M hM.1 v w' hv0 hvw hw0
       have hic := hyperbolic_isCompl M v w' hM.1 hv0 hvw hw0
       have hfr := hypPerp_finrank M v w' hindep hic
-      have hsum : sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-          + sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' ≤ n := by
+      have hsum : sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+          + sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' ≤ n := by
         have h := QuadraticForm.sigPos_add_sigNeg_add_radical
-          (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+          (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
         have hfin : Module.finrank ℝ (Fin n → ℝ) = n := by simp
         rw [hfin] at h
         omega
@@ -93,12 +93,12 @@ even-unimodularity + [HM] + [Θ] rather than assumed, so the only inputs are the
 (even-unimodular [Wu], `2 ∣ σ/8` [Â-genus even]) and the two named classical theorems. -/
 theorem sixteen_dvd_latticeSig_of_HM_of_Theta_of_topo {n : ℕ}
     (hHM : ∀ {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ), IsEvenUnimodular A →
-      0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-      0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+      0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+      0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
       ∃ v : Fin m → ℤ, IsPrimitiveVec v ∧ v ⬝ᵥ A *ᵥ v = 0)
     (hΘ : ∀ {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ), IsEvenUnimodular A →
-      (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 ∨
-       sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0) → 8 ∣ latticeSig A)
+      (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 ∨
+       sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0) → 8 ∣ latticeSig A)
     (M : Matrix (Fin n) (Fin n) ℤ) (heu : IsEvenUnimodular M)
     (htopo : (2 : ℤ) ∣ latticeSig M / 8) :
     (16 : ℤ) ∣ latticeSig M :=

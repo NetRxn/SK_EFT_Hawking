@@ -33,16 +33,16 @@ it certifies the `[HM]` hypothesis (`sigPos > 0 ∧ sigNeg > 0`) so a primitive 
 hyperbolic plane can be split off. -/
 theorem even_unimodular_sig_zero_indefinite {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
     (heu : IsEvenUnimodular M) (hsig : latticeSig M = 0) (hn : 0 < n) :
-    0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' ∧
-    0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+    0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' ∧
+    0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   have hsymm : Mᵀ = M := heu.1
   have hsymmR : (M.map (Int.cast : ℤ → ℝ))ᵀ = M.map (Int.cast : ℤ → ℝ) := by
     rw [← Matrix.transpose_map, hsymm]
   have hdet : M.det ≠ 0 := by rcases heu.2.1 with h | h <;> rw [h] <;> norm_num
-  have hrad : (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ :=
+  have hrad : (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ :=
     nondeg_radical_eq_bot (M.map (Int.cast : ℤ → ℝ)) hsymmR (cast_nondegenerate M hdet)
   have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [hrad] at hsum
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hsum
   unfold latticeSig at hsig

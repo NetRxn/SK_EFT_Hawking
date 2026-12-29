@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-28T22:48:02.700742",
+  "generated": "2026-12-28T23:16:55.215421",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59687,
+    "total_declarations": 60509,
     "theorems_total": 33469,
     "theorems_substantive": 33443,
     "theorems_placeholder": 26,

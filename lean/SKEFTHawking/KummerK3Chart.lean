@@ -72,7 +72,7 @@ def eFamChart (c : EIndex) (y : ↥interiorE) : OpenPartialHomeomorph KummerK3 F
 
 theorem mem_eFamChart_source (c : EIndex) (y : ↥interiorE) :
     eInteriorCopy c y ∈ (eFamChart c y).source := by
-  rw [eFamChart, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [eFamChart, OpenPartialHomeomorph.liftOpenEmbedding_source]
   exact ⟨y, mem_chart_source FModel y, rfl⟩
 
 /-- **Chart family 2/3** — a flat chart of `↥interiorQ` pushed forward along the open embedding
@@ -82,7 +82,7 @@ def qFamChart (y : ↥interiorQ) : OpenPartialHomeomorph KummerK3 FModel :=
 
 theorem mem_qFamChart_source (y : ↥interiorQ) :
     qInteriorPiece y ∈ (qFamChart y).source := by
-  rw [qFamChart, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [qFamChart, OpenPartialHomeomorph.liftOpenEmbedding_source]
   exact ⟨y, mem_chart_source FModel y, rfl⟩
 
 /-- **THE WELD ATLAS** on the flat model `𝓔³ × ℝ`: the two pushed-forward interior families plus

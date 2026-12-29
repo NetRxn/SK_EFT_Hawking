@@ -62,7 +62,7 @@ noncomputable def capCyclesₗ (a : LinearMap.ker (coboundaryₗ X k)) :
 
 @[simp] theorem capCyclesₗ_coe (a : LinearMap.ker (coboundaryₗ X k)) (z : cycles X (k + m + 1)) :
     (capCyclesₗ (m := m) a z : SingularChain X (m + 1)) = cap a.1 (z : SingularChain X (k + m + 1)) :=
-  LinearMap.restrict_coe_apply _ _ _
+  LinearMap.coe_restrict_apply _ _
 
 /-- For a fixed `k`-cocycle `a`, `cap a` descends to a `ℤ/2`-linear map on homology
 `H_{k+m+1} → H_{m+1}`: it sends boundaries to boundaries, since `a ⌢ ∂w = ∂(a ⌢ w)` by the chain-map

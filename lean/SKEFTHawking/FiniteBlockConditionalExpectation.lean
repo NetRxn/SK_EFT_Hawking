@@ -222,11 +222,6 @@ theorem expectation_weighted_symmetry (ell : κ → n → ℝ) (w : n → ℝ)
       (blockExpectation ell Y * density w * Xᴴ).trace := by
   simp [Matrix.trace, Matrix.mul_apply, Matrix.diagonal_apply, density, expectation_entry,
     Matrix.conjTranspose_apply]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  by_cases h : blockClass ell i = blockClass ell j <;> simp [h]
 
 /-- Concrete detailed balance for the normalized block Kraus family. -/
 theorem blockKraus_detailedBalance (ell : κ → n → ℝ) (w : n → ℝ) :

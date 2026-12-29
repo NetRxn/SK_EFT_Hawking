@@ -261,7 +261,7 @@ theorem gaussian_hLsum {d : ℕ} {σ : ℂ} {G : Matrix (Fin d) (Fin d) ℝ} (hG
           refine lintegral_mono_ae ?_
           refine (ae_restrict_iff' (ZSpan.fundamentalDomain_measurableSet _)).mpr ?_
           filter_upwards with x hx
-          rw [← ofReal_norm_eq_enorm]
+          rw [← ofReal_norm]
           refine ENNReal.ofReal_le_ofReal ?_
           rw [norm_mul]
           have hchar : ‖Complex.exp (2 * (π : ℂ) * I * ((∑ i, (-(n i) : ℝ) * x i : ℝ) : ℂ))‖ = 1 := by
