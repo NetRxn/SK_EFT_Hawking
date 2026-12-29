@@ -5768,6 +5768,7 @@ import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode
 import SKEFTHawking.FaultTolerance.SteaneGeneratorDistance
+import SKEFTHawking.FaultTolerance.SteaneKnillLaflamme
 import SKEFTHawking.FaultTolerantUQC
 import SKEFTHawking.SingularCapCastChain
 import SKEFTHawking.SingularCapHomologySubdiv
