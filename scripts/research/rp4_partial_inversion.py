@@ -195,10 +195,20 @@ def exact_controls():
     if gap_squared != 1:
         raise ArithmeticError("unexpected gap")
     p = one_site_occupation()
-    z = paired_overlap(p)
-    # At a primitive eighth-root ratio the fourth power equals -1.
-    if expand(z**4 + conjugate(z)**4).is_positive is not True:
-        raise ArithmeticError("unexpected primitive ratio")
+    # A primitive ratio would give z^4 + conj(z)^4 = 0, hence zero
+    # trace. The two square classes 22 and 58 are independent, so
+    # the two signs can be chosen separately. Test the rational trace.
+    def occupation(a, b):
+        return Rational(25, 54) - 4*a*sqrt(22)/99 - 14*b*sqrt(58)/783
+
+    if expand(p - occupation(1, 1)) != 0:
+        raise ArithmeticError("unexpected cubic occupation")
+    trace = 0
+    for a, b in product((-1, 1), repeat=2):
+        z = paired_overlap(occupation(a, b))
+        trace += expand(z**4 + conjugate(z)**4)
+    if not isinstance(trace, Rational) or trace == 0:
+        raise ArithmeticError("missing nonzero rational trace")
 
     # Half-angle identity for tan(pi/16), using sin and cos of pi/8.
     cosine = sqrt(2 + sqrt(2)) / 2
@@ -209,10 +219,15 @@ def exact_controls():
     numerator = (1 + cosine + I * sine)**2
     denominator = (1 + cosine + sine)**2
     ratio = (1 - I) / sqrt(2)
-    if expand(conjugate(numerator) - ratio * numerator).simplify() != 0:
+    if expand(conjugate(numerator) - ratio * numerator) != 0:
         raise ArithmeticError("wrong relative phase")
     residual = numerator * conjugate(numerator) * (1 + sine)**2 - denominator**2
-    if expand(residual).simplify() != 0 or not (1 / (1 + sine)**2 < Rational(524, 1000)):
+    # Positive roots and rational comparisons avoid numerical sign tests.
+    upper, lower = Rational(99, 70), Rational(382, 1000)
+    if not (upper**2 > 2 and lower**2 < (2 - upper)/4
+            and 1 / (1 + lower)**2 < Rational(524, 1000)):
+        raise ArithmeticError("invalid radical enclosure")
+    if expand(residual) != 0 or expand(4*sine**2 - (2 - sqrt(2))) != 0:
         raise ArithmeticError("wrong return probability")
     return p, optimum
 

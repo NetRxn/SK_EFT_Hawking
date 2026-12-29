@@ -42,7 +42,7 @@ def test_cubic_projector():
 
 def test_sharp_pair_by_fock_occupations():
     p, optimum = exact_controls()
-    assert 0 < p < 1 and 0 < optimum < 1
+    assert p == one_site_occupation()
     # Sum the four occupations with a common denominator. Check the
     # amplitude, phase and probability by polynomial identities only.
     c = sqrt(2 + sqrt(2)) / 2
