@@ -238,7 +238,7 @@ lemma memLp_weighted_fourier (u : 𝓢(Space 3, ℂ)) :
     Complex.ofRealCLM.hasTemperateGrowth.comp hgr
   have hmem : MemLp (fun ξ : Space 3 =>
       ‖(SchwartzMap.smulLeftCLM ℂ (fun ξ : Space 3 => ((1 + ‖ξ‖ ^ 2 : ℝ) : ℂ)) (𝓕 u)) ξ‖) 2 volume :=
-    (SchwartzMap.memLp _ 2 volume).norm
+    (SchwartzMap.memLp _ 2 (by norm_num) volume).norm
   refine hmem.ae_eq (Filter.Eventually.of_forall fun ξ => ?_)
   rw [SchwartzMap.smulLeftCLM_apply_apply hg, norm_smul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 + ‖ξ‖ ^ 2)]
@@ -328,7 +328,7 @@ lemma integral_normSq_weight_eq_momentumSq (f : 𝓢(Space 3, ℂ)) :
 /-- `‖û‖² ∈ L¹` — the `h0` integrability `sqrt_weighted_le` (W3-13) consumes (`û` Schwartz ⟹ `MemLp 2`). -/
 lemma integrable_normSq_fourier (f : 𝓢(Space 3, ℂ)) :
     Integrable (fun ξ : Space 3 => ‖(𝓕 f) ξ‖ ^ 2) := by
-  have h := (SchwartzMap.memLp (𝓕 f) 2 volume).norm
+  have h := (SchwartzMap.memLp (𝓕 f) 2 (by norm_num) volume).norm
   rw [memLp_two_iff_integrable_sq (𝓕 f).continuous.norm.aestronglyMeasurable] at h
   simpa only [norm_norm] using h
 
@@ -339,7 +339,7 @@ lemma integrable_weight4_normSq_fourier (f : 𝓢(Space 3, ℂ)) :
   have hg2 : Function.HasTemperateGrowth (fun ξ : Space 3 => ((‖ξ‖ ^ 2 : ℝ) : ℂ)) :=
     Complex.ofRealCLM.hasTemperateGrowth.comp (Function.hasTemperateGrowth_norm_sq (H := Space 3))
   have hwint := (SchwartzMap.memLp
-    (SchwartzMap.smulLeftCLM ℂ (fun ξ : Space 3 => ((‖ξ‖ ^ 2 : ℝ) : ℂ)) (𝓕 f)) 2 volume).norm
+    (SchwartzMap.smulLeftCLM ℂ (fun ξ : Space 3 => ((‖ξ‖ ^ 2 : ℝ) : ℂ)) (𝓕 f)) 2 (by norm_num) volume).norm
   rw [memLp_two_iff_integrable_sq (SchwartzMap.smulLeftCLM ℂ (fun ξ : Space 3 => ((‖ξ‖ ^ 2 : ℝ) : ℂ))
     (𝓕 f)).continuous.norm.aestronglyMeasurable] at hwint
   refine hwint.congr (Filter.Eventually.of_forall fun ξ => ?_)
@@ -526,7 +526,7 @@ lemma memLp_weighted_fourier_t (u : 𝓢(Space 3, ℂ)) {t : ℝ} (ht : 0 ≤ t)
     Complex.ofRealCLM.hasTemperateGrowth.comp hgr
   have hmem : MemLp (fun ξ : Space 3 =>
       ‖(SchwartzMap.smulLeftCLM ℂ (fun ξ : Space 3 => ((1 + t * ‖ξ‖ ^ 2 : ℝ) : ℂ)) (𝓕 u)) ξ‖) 2 volume :=
-    (SchwartzMap.memLp _ 2 volume).norm
+    (SchwartzMap.memLp _ 2 (by norm_num) volume).norm
   refine hmem.ae_eq (Filter.Eventually.of_forall fun ξ => ?_)
   rw [SchwartzMap.smulLeftCLM_apply_apply hg, norm_smul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 + t * ‖ξ‖ ^ 2)]
@@ -582,7 +582,7 @@ lemma integral_weightInv_sq_pos : 0 < ∫ ξ : Space 3, (((1 + ‖ξ‖ ^ 2)⁻�
 Coulomb `L^∞·L²` step (W3-7) consumes. -/
 lemma integrable_normSq_schwartz (g : 𝓢(Space 3, ℂ)) :
     Integrable (fun x : Space 3 => ‖g x‖ ^ 2) := by
-  have h := (SchwartzMap.memLp g 2 volume).norm
+  have h := (SchwartzMap.memLp g 2 (by norm_num) volume).norm
   rw [memLp_two_iff_integrable_sq g.continuous.norm.aestronglyMeasurable] at h
   simpa only [norm_norm] using h
 
@@ -1657,7 +1657,7 @@ lemma momentum_cross_term_eq {d : ℕ} (j m : Fin d) (u : 𝓢(Space d, ℂ)) :
 /-- `‖g‖² ∈ L¹` for any Schwartz `g` on `Space d` (general-dimension version of `integrable_normSq_schwartz`). -/
 lemma integrable_normSq_schwartz_gen {d : ℕ} (g : 𝓢(Space d, ℂ)) :
     Integrable (fun x : Space d => ‖g x‖ ^ 2) := by
-  have h := (SchwartzMap.memLp g 2 volume).norm
+  have h := (SchwartzMap.memLp g 2 (by norm_num) volume).norm
   rw [memLp_two_iff_integrable_sq g.continuous.norm.aestronglyMeasurable] at h
   simpa only [norm_norm] using h
 
@@ -1668,7 +1668,7 @@ lemma integral_normSq_le_add {d : ℕ} (a b : 𝓢(Space d, ℂ)) {r : ℝ} (hr 
     (hcross : ∫ x : Space d, starRingEnd ℂ (a x) * b x = (r : ℂ)) :
     ∫ x : Space d, ‖a x‖ ^ 2 ≤ ∫ x : Space d, ‖(a + b) x‖ ^ 2 := by
   have hint_cross : Integrable (fun x : Space d => starRingEnd ℂ (a x) * b x) := by
-    exact (SchwartzMap.memLp a 2 volume).star.integrable_mul (SchwartzMap.memLp b 2 volume)
+    exact (SchwartzMap.memLp a 2 (by norm_num) volume).star.integrable_mul (SchwartzMap.memLp b 2 (by norm_num) volume)
   have hIa := integrable_normSq_schwartz_gen a
   have hIb := integrable_normSq_schwartz_gen b
   have hmid : Integrable (fun x : Space d => 2 * RCLike.re (starRingEnd ℂ (a x) * b x)) :=
@@ -1732,8 +1732,8 @@ lemma integral_cross_kinetic_eq {d : ℕ} {ι κ : Type*} [Fintype ι] [Fintype 
       starRingEnd ℂ (momentumCLM (p i) (momentumCLM (p i) u) x)
         * momentumCLM (q k) (momentumCLM (q k) u) x) := by
     intro i k
-    exact (SchwartzMap.memLp (momentumCLM (p i) (momentumCLM (p i) u)) 2 volume).star.integrable_mul
-      (SchwartzMap.memLp (momentumCLM (q k) (momentumCLM (q k) u)) 2 volume)
+    exact (SchwartzMap.memLp (momentumCLM (p i) (momentumCLM (p i) u)) 2 (by norm_num) volume).star.integrable_mul
+      (SchwartzMap.memLp (momentumCLM (q k) (momentumCLM (q k) u)) 2 (by norm_num) volume)
   have hpt : (fun x : Space d =>
         starRingEnd ℂ ((∑ i, momentumCLM (p i) (momentumCLM (p i) u)) x)
           * ((∑ k, momentumCLM (q k) (momentumCLM (q k) u)) x))
@@ -2170,7 +2170,7 @@ is `{ψ | V•ψ ∈ L²}`). Crucially this uses the finite-sum relative bound (
 growth, so the generic `mulOperator_domain_ge_of_hasTemperateGrowth` does not apply. -/
 lemma memLp_molecular_coulomb {N : ℕ} (nuclei : Finset (Space 3 × ℝ)) (u : 𝓢(Space (3 * N), ℂ)) :
     MemLp (fun x => (↑(molecularCoulombPotential nuclei x) : ℂ) * u x) 2 volume := by
-  rw [memLp_iff]
+  rw [memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ENNReal) ≠ 0)]
   obtain ⟨C, hC0, hbound⟩ := exists_coulomb_relbound_center (by norm_num : (0 : ℝ) < 1)
   refine lt_of_le_of_lt (coulomb_relbound_schwartz nuclei (by norm_num) hC0 hbound u) ?_
   refine ENNReal.mul_lt_top ?_ ?_
@@ -2178,8 +2178,8 @@ lemma memLp_molecular_coulomb {N : ℕ} (nuclei : Finset (Space 3 × ℝ)) (u : 
       fun p _ => ENNReal.ofReal_lt_top, ENNReal.sum_lt_top.mpr fun i _ => ENNReal.sum_lt_top.mpr
       fun j _ => ENNReal.one_lt_top⟩
   · exact ENNReal.add_lt_top.mpr ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (SchwartzMap.memLp _ 2 volume).eLpNorm_lt_top, ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (SchwartzMap.memLp u 2 volume).eLpNorm_lt_top⟩
+      (SchwartzMap.memLp _ 2 (by norm_num) volume).eLpNorm_lt_top, ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      (SchwartzMap.memLp u 2 (by norm_num) volume).eLpNorm_lt_top⟩
 
 open QuantumMechanics SpaceDHilbertSpace in
 /-- **Kinetic operator norm on a Schwartz vector.** `‖kineticOperator (schwartzEquiv u)‖ =
@@ -2259,8 +2259,8 @@ lemma coulomb_relbound_schwartz_real {N : ℕ} (nuclei : Finset (Space 3 × ℝ)
         * (ε * (eLpNorm (fun x => (∑ i, momentumCLM i (momentumCLM i u)) x) 2 volume).toReal
           + C * (eLpNorm (fun x => u x) 2 volume).toReal) := by
   have hKfin : eLpNorm (fun x => (∑ i, momentumCLM i (momentumCLM i u)) x) 2 volume ≠ ⊤ :=
-    (SchwartzMap.memLp _ 2 volume).eLpNorm_ne_top
-  have hMfin : eLpNorm (fun x => u x) 2 volume ≠ ⊤ := (SchwartzMap.memLp u 2 volume).eLpNorm_ne_top
+    (SchwartzMap.memLp _ 2 (by norm_num) volume).eLpNorm_ne_top
+  have hMfin : eLpNorm (fun x => u x) 2 volume ≠ ⊤ := (SchwartzMap.memLp u 2 (by norm_num) volume).eLpNorm_ne_top
   have hCtotfin : ((∑ _i : Fin N, ∑ p ∈ nuclei, ENNReal.ofReal |p.2|)
       + ∑ i : Fin N, ∑ _j ∈ Finset.univ.filter (i < ·), (1 : ENNReal)) ≠ ⊤ :=
     (ENNReal.add_lt_top.mpr ⟨ENNReal.sum_lt_top.mpr fun i _ => ENNReal.sum_lt_top.mpr

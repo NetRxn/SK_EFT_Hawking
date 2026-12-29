@@ -127,7 +127,7 @@ theorem lpNorm_two_partial_rieszTest_le (i j : Fin 3) (ψ : ComplexTest)
     comparisonLpNorm 2 (Comparison.partialD k (rieszTest i j ψ)) ≤
       comparisonLpNorm 2 (Comparison.partialD k (fun y => ψ y)) := by
   have hψ : MemLp (Comparison.partialD k (fun y => ψ y)) 2 volume :=
-    (partialTest k ψ).memLp 2 volume
+    (partialTest k ψ).memLp 2 (by norm_num) volume
   have h := integral_norm_sq_partial_rieszTest_le i j ψ k
   change l2Sq (Comparison.partialD k (rieszTest i j ψ)) ≤
     l2Sq (Comparison.partialD k (fun y => ψ y)) at h
@@ -187,7 +187,7 @@ theorem lpNorm_two_fderiv_rieszTest_le (i j : Fin 3) (ψ : ComplexTest) :
     comparisonLpNorm 2 (fderiv ℝ (rieszTest i j ψ)) ≤
       3 * comparisonLpNorm 2 (fderiv ℝ (fun y => ψ y)) := by
   have hDψ : MemLp (fderiv ℝ (fun y => ψ y)) 2 volume :=
-    (SchwartzMap.fderivCLM ℂ Space ℂ ψ).memLp 2 volume
+    (SchwartzMap.fderivCLM ℂ Space ℂ ψ).memLp 2 (by norm_num) volume
   have hcol (k : Fin 3) (x : Space) :
       ‖Comparison.partialD k (fun y => ψ y) x‖ ≤ ‖fderiv ℝ (fun y => ψ y) x‖ := by
     simpa only [Comparison.partialD, NavierStokes.PeriodicIntegration.spatialPartial,

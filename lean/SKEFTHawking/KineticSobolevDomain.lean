@@ -135,7 +135,7 @@ lemma _root_.QuantumMechanics.SpaceDQuantumSystem.kineticSA_isSelfAdjoint : IsSe
 
 lemma schwartzIncl_coe_ae (g : 𝓢(Space d, ℂ)) :
     (schwartzIncl volume g : Space d → ℂ) =ᵐ[volume] g :=
-  coeFn_toLp g 2 volume
+  coeFn_toLp g (p := 2) (by norm_num) volume
 
 lemma _root_.QuantumMechanics.SpaceDQuantumSystem.mem_mulOperator_domain_schwartz (g : 𝓢(Space d, ℂ)) :
     schwartzIncl volume g ∈ (𝓜 volume Q.kineticSymbol).domain := by

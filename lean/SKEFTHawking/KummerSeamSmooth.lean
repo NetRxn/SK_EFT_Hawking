@@ -120,16 +120,16 @@ theorem collarChart_chart0_fst (u₀ : NSphere 1) {p : ResChart} (hp : p ∈ bas
     (collarChart u₀ (chart0 p)).1
       = assemble 2 (toE2 (p.1 : ℂ))
         ((chartAt (EuclideanSpace ℝ (Fin 1)) u₀ (diskDir 1 (fiberND p.2))).ofLp 0) := by
-  rw [collarChart, show chart0 p = (fun q : ↥baseInterior => chart0 q.1) ⟨p, hp⟩ from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+  erw [collarChart, show chart0 p = (fun q : ↥baseInterior => chart0 q.1) ⟨p, hp⟩ from rfl,
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   rfl
 
 /-- **The E-side collar chart on a `chart0` point, half-space (radial) block.** The wall coordinate
 is `1 − ‖w‖`, exactly the `fiberRadial` of §B. -/
 theorem collarChart_chart0_radial (u₀ : NSphere 1) {p : ResChart} (hp : p ∈ baseInterior) :
     ((collarChart u₀ (chart0 p)).2.val).ofLp 0 = fiberRadial p := by
-  rw [collarChart, show chart0 p = (fun q : ↥baseInterior => chart0 q.1) ⟨p, hp⟩ from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+  erw [collarChart, show chart0 p = (fun q : ↥baseInterior => chart0 q.1) ⟨p, hp⟩ from rfl,
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   show (1 : ℝ) - ‖toE2 (p.2 : ℂ)‖ = fiberRadial p
   rw [norm_toE2, fiberRadial]
 
@@ -138,16 +138,16 @@ just its single coordinate). -/
 theorem collarChart_chart0_snd (u₀ : NSphere 1) {p : ResChart} (hp : p ∈ baseInterior) :
     ((collarChart u₀ (chart0 p)).2).val
       = WithLp.toLp 2 (fun _ : Fin 1 => 1 - ‖toE2 (p.2 : ℂ)‖) := by
-  rw [collarChart, show chart0 p = (fun q : ↥baseInterior => chart0 q.1) ⟨p, hp⟩ from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+  erw [collarChart, show chart0 p = (fun q : ↥baseInterior => chart0 q.1) ⟨p, hp⟩ from rfl,
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   rfl
 
 /-- **The `chart1`-side collar chart, half-space (radial) block** — the same inner chart lifted
 along the other base disk. -/
 theorem collarChart1_chart1_radial (u₀ : NSphere 1) {p : ResChart} (hp : p ∈ baseInterior) :
     ((collarChart1 u₀ (chart1 p)).2.val).ofLp 0 = fiberRadial p := by
-  rw [collarChart1, show chart1 p = (fun q : ↥baseInterior => chart1 q.1) ⟨p, hp⟩ from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+  erw [collarChart1, show chart1 p = (fun q : ↥baseInterior => chart1 q.1) ⟨p, hp⟩ from rfl,
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   show (1 : ℝ) - ‖toE2 (p.2 : ℂ)‖ = fiberRadial p
   rw [norm_toE2, fiberRadial]
 
@@ -324,16 +324,16 @@ theorem collarChart1_chart1_fst (u₀ : NSphere 1) {p : ResChart} (hp : p ∈ ba
     (collarChart1 u₀ (chart1 p)).1
       = assemble 2 (toE2 (p.1 : ℂ))
         ((chartAt (EuclideanSpace ℝ (Fin 1)) u₀ (diskDir 1 (fiberND p.2))).ofLp 0) := by
-  rw [collarChart1, show chart1 p = (fun q : ↥baseInterior => chart1 q.1) ⟨p, hp⟩ from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+  erw [collarChart1, show chart1 p = (fun q : ↥baseInterior => chart1 q.1) ⟨p, hp⟩ from rfl,
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   rfl
 
 /-- **The E-side `chart1` collar chart, half-space block in full.** -/
 theorem collarChart1_chart1_snd (u₀ : NSphere 1) {p : ResChart} (hp : p ∈ baseInterior) :
     ((collarChart1 u₀ (chart1 p)).2).val
       = WithLp.toLp 2 (fun _ : Fin 1 => 1 - ‖toE2 (p.2 : ℂ)‖) := by
-  rw [collarChart1, show chart1 p = (fun q : ↥baseInterior => chart1 q.1) ⟨p, hp⟩ from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+  erw [collarChart1, show chart1 p = (fun q : ↥baseInterior => chart1 q.1) ⟨p, hp⟩ from rfl,
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   rfl
 
 /-- **THE WALL LAW, chart-1 branch.** -/
@@ -547,8 +547,8 @@ theorem contMDiffAt_bdryMapRP3 {k : WithTop ℕ∞} {x : S3} (h : ‖x.1.1‖ < 
       exact zero_ne_one this)
   -- the chart base point
   have htarget : rp3PinChart y (mkRP3 x) = Φ y y := by
-    rw [← hyx, mkRP3_sphToS3, rp3PinChart,
-      OpenPartialHomeomorph.lift_openEmbedding_apply, rp3Chart_apply_mkE y (mem_hemi_self y)]
+    erw [← hyx, mkRP3_sphToS3, rp3PinChart,
+      OpenPartialHomeomorph.liftOpenEmbedding_apply, rp3Chart_apply_mkE y (mem_hemi_self y)]
   rw [ContMDiffAt, contMDiffWithinAt_iff_of_mem_maximalAtlas he he' hmkE hsrc']
   refine ⟨continuous_bdryMapRP3.continuousAt.continuousWithinAt, ?_⟩
   have hsrcE : mkE y ∈ (rp3Chart y).source := by
@@ -694,8 +694,8 @@ theorem contMDiffAt_bdryMapRP3_chart1 {k : WithTop ℕ∞} {x : S3} (h : ¬ ‖x
       rw [h0, norm_zero] at this
       exact zero_ne_one this)
   have htarget : rp3PinChart y (mkRP3 x) = Φ y y := by
-    rw [← hyx, mkRP3_sphToS3, rp3PinChart,
-      OpenPartialHomeomorph.lift_openEmbedding_apply, rp3Chart_apply_mkE y (mem_hemi_self y)]
+    erw [← hyx, mkRP3_sphToS3, rp3PinChart,
+      OpenPartialHomeomorph.liftOpenEmbedding_apply, rp3Chart_apply_mkE y (mem_hemi_self y)]
   rw [ContMDiffAt, contMDiffWithinAt_iff_of_mem_maximalAtlas he he' hmkE hsrc']
   refine ⟨continuous_bdryMapRP3.continuousAt.continuousWithinAt, ?_⟩
   have hsrcE : mkE y ∈ (rp3Chart y).source := by
@@ -1175,8 +1175,8 @@ theorem contMDiffAt_bdryMapRP3_nearEquator {k : WithTop ℕ∞} {x : S3} (hq : x
     rw [bdryMapRP3_mk, hu₀]
     exact mem_annulusCollarChart_source_bdryMap hq
   have htarget : rp3PinChart y (mkRP3 x) = Φ y y := by
-    rw [← hyx, mkRP3_sphToS3, rp3PinChart,
-      OpenPartialHomeomorph.lift_openEmbedding_apply, rp3Chart_apply_mkE y (mem_hemi_self y)]
+    erw [← hyx, mkRP3_sphToS3, rp3PinChart,
+      OpenPartialHomeomorph.liftOpenEmbedding_apply, rp3Chart_apply_mkE y (mem_hemi_self y)]
   rw [ContMDiffAt, contMDiffWithinAt_iff_of_mem_maximalAtlas he he' hmkE hsrc']
   refine ⟨continuous_bdryMapRP3.continuousAt.continuousWithinAt, ?_⟩
   have hsrcE : mkE y ∈ (rp3Chart y).source := by

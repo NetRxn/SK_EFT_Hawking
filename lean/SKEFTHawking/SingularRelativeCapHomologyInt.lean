@@ -95,7 +95,7 @@ noncomputable def capRelCyclesIntₗ (a : LinearMap.ker (coboundaryₗ X k)) :
     (z : relCyclesInt S (k + m + 1)) :
     (capRelCyclesIntₗ (m := m) a z : RelativeChainInt S (m + 1))
       = capRelChainInt (m := m + 1) a.1 (z : RelativeChainInt S (k + m + 1)) :=
-  LinearMap.restrict_coe_apply _ _ _
+  LinearMap.coe_restrict_apply _ _
 
 /-- For a fixed absolute cocycle `a`, `capRelChainInt a` descends to a `ℤ`-linear map on relative
 homology `H_{k+m+1}(X,S;ℤ) → H_{m+1}(X,S;ℤ)`. -/

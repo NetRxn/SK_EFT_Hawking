@@ -481,8 +481,8 @@ end Blk
 criterion. (`even_unimodular_indefinite_split_congr` peels one plane; iterating peels the second.) -/
 def TwoHypPlanes : Prop :=
   ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℤ), IsEvenUnimodular A →
-    2 ≤ sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-    2 ≤ sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+    2 ≤ sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+    2 ≤ sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
     ∃ a b c d : Fin n → ℤ,
       a ⬝ᵥ A *ᵥ a = 0 ∧ b ⬝ᵥ A *ᵥ b = 0 ∧ a ⬝ᵥ A *ᵥ b = 1 ∧
       c ⬝ᵥ A *ᵥ c = 0 ∧ d ⬝ᵥ A *ᵥ d = 0 ∧ c ⬝ᵥ A *ᵥ d = 1 ∧
@@ -518,12 +518,12 @@ theorem twoHypPlanes : TwoHypPlanes := by
   -- v4.32 `toQuadraticMap'`/`toQuadraticForm'` atom split (see `UnitBlockCancellation`): restate
   -- `hA'sig` once in these statements' own spelling — typechecks by defeq — so `omega` sees a
   -- single atom set instead of two.
-  have hA'sig' : (sigPos (A'.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-        - (sigNeg (A'.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-      = (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-        - (sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ) := hA'sig
-  have hsp' : 0 < sigPos (A'.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by omega
-  have hsn' : 0 < sigNeg (A'.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by omega
+  have hA'sig' : (sigPos (A'.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+        - (sigNeg (A'.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+      = (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+        - (sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ) := hA'sig
+  have hsp' : 0 < sigPos (A'.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by omega
+  have hsn' : 0 < sigNeg (A'.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by omega
   obtain ⟨A'', e', hcongA', -, -⟩ := even_unimodular_indefinite_split_congr A' hA'eu hsp' hsn'
   obtain ⟨Q, hQdet, hQeq⟩ := hcongA'
   have hbilP : ∀ x y : Fin n → ℤ, (P *ᵥ x) ⬝ᵥ A *ᵥ (P *ᵥ y)

@@ -98,7 +98,7 @@ theorem interFormInt_boundary_eq_relKroneckerHInt
 boundary Gram form on the real coordinate vectors of the restrictions equals the `ℝ`-cast relative Kronecker
 pairing:
 `coord(ι*a) ⬝ᵥ (interMatrix [∂W] B).map cast *ᵥ coord(ι*v) = ⟨δv, a ⌢ [W,∂W]⟩`.
-This is exactly the LHS shape of `NovikovRealPairLES.hadj` (`polarBilin (Bd.map cast).toQuadraticMap'` up to
+This is exactly the LHS shape of `NovikovRealPairLES.hadj` (`polarBilin (Bd.map cast).toQuadraticForm'` up to
 the polarization factor of `polarBilin_toQuadraticMap'_isSymm`), its RHS the substrate's `pairing a (delta
 v)` — the ⊗ℝ base-change of the geometric `hadj` (§1) through the `#196` FORM layer. -/
 theorem coord_hadj_eq_relKroneckerHInt
@@ -118,7 +118,7 @@ theorem coord_hadj_eq_relKroneckerHInt
 
 /-- **The substrate's `NovikovRealPairLES.hadj` field, geometrically realized.** In the exact `polarBilin`
 form the substrate consumes:
-`polarBilin (Bd.map cast).toQuadraticMap' (coord ι*a) (coord ι*v) = 2 · ⟨δv, a ⌢ [W,∂W]⟩`,
+`polarBilin (Bd.map cast).toQuadraticForm' (coord ι*a) (coord ι*v) = 2 · ⟨δv, a ⌢ [W,∂W]⟩`,
 `Bd = interMatrix [∂W] B` (symmetric from `interMatrix_isSymm`). The `polarBilin` of the boundary quadratic
 form on the restriction coordinates equals twice the relative Kronecker pairing — precisely the substrate's
 `hadj : polarBilin Q (rest2 a) v = pairing a (delta v)` with the geometric `rest2 a = coord(ι*a)` and the
@@ -133,7 +133,7 @@ theorem polarBilin_boundary_eq_two_relKroneckerHInt
     QuadraticMap.polarBilin
         ((interMatrix (intFundamentalClassOfHomology
             (connectingInt S (2 + 1 + 1) (relCycleToHom S (2 + 1 + 1) Z))) B).map
-            (Int.cast : ℤ → ℝ)).toQuadraticMap'
+            (Int.cast : ℤ → ℝ)).toQuadraticForm'
         (coord B (Cohomology.mk (sub S) 2 (restrictCocycleInt a)))
         (coord B (Cohomology.mk (sub S) 2 (restrictLiftCocycleInt v hv)))
       = 2 * ((relKroneckerHInt S (deltaRelHInt v hv)
@@ -183,7 +183,7 @@ structure NovikovGeometricPairLESData {n : ℕ} (Bd : Matrix (Fin n) (Fin n) ℤ
   /-- Kronecker nondegeneracy — the `H²(W)`-family separates `H³(W,∂W)`. -/
   hnondeg : ∀ x : H3rel, (∀ a : H2W, pairing a x = 0) → x = 0
   /-- Boundary-form `ℝ`-nondegeneracy (even-unimodularity, `#190`). -/
-  hbdnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥
+  hbdnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥
   /-- The boundary intersection matrix is symmetric. -/
   hsymm : Bd.IsSymm
   /-- **The geometric PD-square** `⟨ι*a ∪ v, [∂W]⟩ = ⟨a, δv⟩`, dot-product/Kronecker form (`§3`). -/
@@ -231,7 +231,7 @@ theorem NovikovGeometricPairLESData.lagrangian {n : ℕ} {Bd : Matrix (Fin n) (F
     (D : NovikovGeometricPairLESData Bd) :
     ∃ L : Submodule ℝ (Fin n → ℝ),
       n = 2 * Module.finrank ℝ L ∧
-      ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 :=
+      ∀ x ∈ L, (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 :=
   (NovikovRealPairLES.ofGeometricPairLESData D).lagrangian
 
 /-- **The hcob-sibling consumer fires: σ is a cobordism invariant, from a genuine tower.** For even-

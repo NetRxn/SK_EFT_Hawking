@@ -50,7 +50,7 @@ theorem capInt_indUf_eq_on_subspaceVInt {U V : Set ↑X} {k m : ℕ}
       have hg0 : gc (simplexIncl V k τ) = 0 := by
         have hmem : Finsupp.single (simplexIncl V k τ) (1 : ℤ) ∈ subspaceChainsInt (U ∩ V) k :=
           mem_subspaceChainsInt_of_support (fun σ hσ => by
-            rw [Finsupp.support_single_ne_zero _ one_ne_zero, Finset.mem_singleton] at hσ
+            rw [Finsupp.support_single _ one_ne_zero, Finset.mem_singleton] at hσ
             subst hσ; exact hUV)
         have := g.1.2 _ hmem
         rwa [kronecker_single, one_mul] at this

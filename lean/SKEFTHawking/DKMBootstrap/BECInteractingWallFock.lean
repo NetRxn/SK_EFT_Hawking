@@ -159,12 +159,7 @@ omit [Fact (0 < T)] in
 theorem vacuum_selfAdjoint :
     IsSelfAdjoint (0 : Sector 0 (T / 2) 0 →ₗ.[ℂ] Sector 0 (T / 2) 0) := by
   rw [LinearPMap.isSelfAdjoint_def]
-  have hz : (0 : Sector 0 (T / 2) 0 →ₗ.[ℂ] Sector 0 (T / 2) 0) =
-      (0 : Sector 0 (T / 2) 0 →L[ℂ] Sector 0 (T / 2) 0).toPMap ⊤ := rfl
-  rw [hz]
-  simpa using ContinuousLinearMap.toPMap_adjoint_eq_adjoint_toPMap_of_dense
-    (0 : Sector 0 (T / 2) 0 →L[ℂ] Sector 0 (T / 2) 0)
-    (p := ⊤) (by simp)
+  exact LinearPMap.adjoint_zero
 
 theorem kineticFamily_selfAdjoint (a : ℝ) (odd : Bool) (n : ℕ) :
     IsSelfAdjoint (kineticFamily T a odd n) := by

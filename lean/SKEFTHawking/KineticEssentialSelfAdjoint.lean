@@ -227,7 +227,7 @@ lemma momentumSq_schwartz_eq_fourierMultiplier (f : 𝓢(Space d, ℂ)) :
   simp only [momentumCLM_sq_eq_fourierMultiplier]
   rw [← Finset.smul_sum]
   congr 1
-  rw [← ContinuousLinearMap.sum_apply,
+  rw [← _root_.sum_apply,
     ← fourierMultiplierCLM_sum ℂ (fun i _ => innerBasisCSq_hasTemperateGrowth i), ← hsum]
 
 /-! #### C2 — the resolvent symbol `(s - iμ)⁻¹` has temperate growth.
@@ -329,17 +329,11 @@ lemma schwartzEquiv_symm_mk (G : 𝓢(Space d, ℂ))
     Subtype.ext (SchwartzSubmodule.schwartzEquiv_apply_coe G).symm,
     (schwartzEquiv MeasureTheory.volume).symm_apply_apply]
 
-/-- The Hilbert-space action of `momentumSqOperator` on a Schwartz element is the L²-inclusion of
-the Schwartz-space momentum-square `∑ᵢ 𝐩ᵢ²`. -/
-lemma momentumSqOperator_apply_eq (F : 𝓢(Space d, ℂ))
-    (hmem : (schwartzEquiv MeasureTheory.volume F : SpaceDHilbertSpace d) ∈
-      momentumSqOperator.domain) :
-    (momentumSqOperator ⟨_, hmem⟩ : SpaceDHilbertSpace d)
-      = schwartzIncl MeasureTheory.volume (∑ i, momentumCLM i (momentumCLM i F)) := by
-  unfold momentumSqOperator
-  rw [LinearPMap.sum_apply, map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
+private theorem momentumComp_schwartzEquiv (i : Fin d) (F : 𝓢(Space d, ℂ)) :
+    momentumOperator i
+        (⟨momentumOperator i (schwartzEquiv MeasureTheory.volume F),
+          momentumOperator_range i (schwartzEquiv MeasureTheory.volume F)⟩ : SchwartzSubmodule d) =
+      schwartzIncl MeasureTheory.volume (momentumCLM i (momentumCLM i F)) := by
   have hz : (⟨_, momentumOperator_range i (schwartzEquiv MeasureTheory.volume F)⟩ :
       SchwartzSubmodule d) = schwartzEquiv MeasureTheory.volume (momentumCLM i F) := by
     apply Subtype.ext
@@ -347,6 +341,30 @@ lemma momentumSqOperator_apply_eq (F : 𝓢(Space d, ℂ))
       (SchwartzSubmodule.schwartzEquiv_apply_coe _).symm
   exact (congrArg (fun z : SchwartzSubmodule d => momentumOperator i z) hz).trans
     (momentumOperator_schwartzEquiv i (momentumCLM i F))
+
+private theorem momentumSqOperator_apply_eq_sum (z : SchwartzSubmodule d)
+    (hmem : (z : SpaceDHilbertSpace d) ∈ momentumSqOperator.domain) :
+    (momentumSqOperator ⟨_, hmem⟩ : SpaceDHilbertSpace d) =
+      ∑ i, momentumOperator i ⟨momentumOperator i z, momentumOperator_range i z⟩ := by
+  exact LinearPMap.sum_apply
+    (fun i : Fin d => (momentumOperator i).comp (momentumOperator i) (momentumOperator_range i))
+    ⟨_, hmem⟩
+
+/-- The Hilbert-space action of `momentumSqOperator` on a Schwartz element is the L²-inclusion of
+the Schwartz-space momentum-square `∑ᵢ 𝐩ᵢ²`. -/
+lemma momentumSqOperator_apply_eq (F : 𝓢(Space d, ℂ))
+    (hmem : (schwartzEquiv MeasureTheory.volume F : SpaceDHilbertSpace d) ∈
+      momentumSqOperator.domain) :
+    (momentumSqOperator ⟨_, hmem⟩ : SpaceDHilbertSpace d)
+      = schwartzIncl MeasureTheory.volume (∑ i, momentumCLM i (momentumCLM i F)) := by
+  calc
+    _ = ∑ i, momentumOperator i
+        ⟨momentumOperator i (schwartzEquiv MeasureTheory.volume F),
+          momentumOperator_range i (schwartzEquiv MeasureTheory.volume F)⟩ :=
+      momentumSqOperator_apply_eq_sum (schwartzEquiv MeasureTheory.volume F) hmem
+    _ = ∑ i, schwartzIncl MeasureTheory.volume (momentumCLM i (momentumCLM i F)) :=
+      Finset.sum_congr rfl (fun i _ => momentumComp_schwartzEquiv i F)
+    _ = _ := (map_sum _ _ _).symm
 
 /-! #### C3+C5 — dense range of `momentumSqOperator ± iμ`, hence essential self-adjointness. -/
 
@@ -377,7 +395,7 @@ lemma fourierMultiplierCLM_sub_apply {g₁ g₂ : Space d → ℂ} (hg₁ : g₁
     unfold fourierMultiplierCLM
     rw [SchwartzMap.smulLeftCLM_sub hg₁ hg₂, ContinuousLinearMap.sub_comp,
       ContinuousLinearMap.comp_sub]
-  rw [← ContinuousLinearMap.sub_apply, hCLM]
+  rw [← _root_.sub_apply, hCLM]
 
 /-- The resolvent multiplier symbol `(s - iμ)⁻¹` for `s(ξ) = (2πℏ)²‖ξ‖²`. -/
 noncomputable def resSym (μ : ℝ) : Space d → ℂ :=
@@ -424,8 +442,8 @@ lemma resolvent_solves (μ : ℝ) (hμ : μ ≠ 0) (G : 𝓢(Space d, ℂ)) :
   have hr := resSym_hasTemperateGrowth (d := d) μ hμ
   have hn := normSymC_hasTemperateGrowth (d := d)
   rw [fourierMultiplierCLM_fourierMultiplierCLM_apply hn hr G,
-    ← ContinuousLinearMap.smul_apply, ← fourierMultiplierCLM_smul (hn.mul hr),
-    ← ContinuousLinearMap.smul_apply, ← fourierMultiplierCLM_smul hr,
+    ← _root_.smul_apply, ← fourierMultiplierCLM_smul (hn.mul hr),
+    ← _root_.smul_apply, ← fourierMultiplierCLM_smul hr,
     fourierMultiplierCLM_sub_apply (smul_hasTemperateGrowth _ (hn.mul hr))
       (smul_hasTemperateGrowth _ hr),
     resolvent_symbol_eq_one μ hμ, fourierMultiplierCLM_const]

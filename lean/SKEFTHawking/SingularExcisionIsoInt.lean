@@ -361,7 +361,7 @@ noncomputable def excisionMapInt (A B : Set X) (n : ℕ) :
       (fun z hz => relChainInclInt_mem_relCyclesInt A B n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact relChainInclInt_mem_relBoundariesInt A B n _ hz)
 
 @[simp] theorem excisionMapInt_mk (A B : Set X) (n : ℕ) (z : relCyclesInt (restr A B) n) :

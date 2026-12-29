@@ -49,10 +49,10 @@ theorem latticeSig_smul_of_pos {n : ℕ} (c : ℤ) (hc : 0 < c) (M : Matrix (Fin
     exact (isUnit_iff_ne_zero).mpr (pow_ne_zero _ hspos.ne')
   letI : Invertible Pr := Matrix.invertibleOfIsUnitDet Pr hPrdet
   have hcoe : (↑(Pr.toLinearEquiv' inferInstance) : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))
-      = Matrix.mulVecLin Pr := by rw [Matrix.toLinearEquiv'_apply]; rfl
-  have hequiv : QuadraticMap.Equivalent Mr.toQuadraticMap' (Prᵀ * Mr * Pr).toQuadraticMap' := by
+      = Matrix.mulVecLin Pr := by rw [Matrix.toLinearEquiv'_apply]
+  have hequiv : QuadraticMap.Equivalent Mr.toQuadraticForm' (Prᵀ * Mr * Pr).toQuadraticForm' := by
     refine ⟨?_⟩
-    have h := QuadraticMap.isometryEquivOfCompLinearEquiv Mr.toQuadraticMap'
+    have h := QuadraticMap.isometryEquivOfCompLinearEquiv Mr.toQuadraticForm'
       (Pr.toLinearEquiv' inferInstance)
     rwa [hcoe, ← toQuadraticMap'_congr] at h
   unfold latticeSig
@@ -60,10 +60,10 @@ theorem latticeSig_smul_of_pos {n : ℕ} (c : ℤ) (hc : 0 < c) (M : Matrix (Fin
   -- v4.32: `latticeSig` unfolds to the NEW `toQuadraticForm'` spelling, but `hequiv` is stated in
   -- the deprecated alias `toQuadraticMap'`, so its rewrites find no pattern. Restate the goal in
   -- the alias spelling (accepted by defeq) and the equivalence rewrites apply unchanged.
-  show (sigPos (Prᵀ * Mr * Pr).toQuadraticMap' : ℤ)
-        - (sigNeg (Prᵀ * Mr * Pr).toQuadraticMap' : ℤ)
-      = (sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-        - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
+  show (sigPos (Prᵀ * Mr * Pr).toQuadraticForm' : ℤ)
+        - (sigNeg (Prᵀ * Mr * Pr).toQuadraticForm' : ℤ)
+      = (sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+        - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
   rw [← hequiv.sigPos_eq, ← hequiv.sigNeg_eq]
 
 /-! ## §2. Determinant, symmetry, evenness under scaling -/

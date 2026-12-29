@@ -138,7 +138,8 @@ theorem smooth_eLpNorm_six_le {f : Space → E} (hf : ContDiff ℝ 1 f)
 theorem smooth_memLp_six {f : Space → E} (hf : ContDiff ℝ 1 f)
     (h2 : MemLp f 2 volume) (hD2 : MemLp (fderiv ℝ f) 2 volume) :
     MemLp f 6 volume := by
-  refine (smooth_eLpNorm_six_le hf h2).trans_lt ?_
+  refine (memLp_iff_eLpNorm_of_ne_zero (by norm_num : (6 : ℝ≥0∞) ≠ 0)).2
+    ((smooth_eLpNorm_six_le hf h2).trans_lt ?_)
   exact ENNReal.mul_lt_top ENNReal.coe_lt_top hD2.eLpNorm_lt_top
 
 /-- The real-valued homogeneous Sobolev bound when both `L²` norms are finite. -/

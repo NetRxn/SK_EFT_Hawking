@@ -36,13 +36,13 @@ theorem finrank_eq_two_mul_of_isotropic_coisotropic
 /-! ## §2. The bridge — matrix quadratic-form isotropy + nondegeneracy + polar co-isotropy ⟹ half-dim -/
 
 theorem finrank_eq_half_of_isotropic_coisotropic {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
-    (hnd : (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
+    (hnd : (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
     (I : Submodule ℝ (Fin n → ℝ))
-    (hiso : ∀ x ∈ I, (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0)
+    (hiso : ∀ x ∈ I, (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0)
     (hco : LinearMap.BilinForm.orthogonal
-        (QuadraticMap.polarBilin (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') I ≤ I) :
+        (QuadraticMap.polarBilin (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') I ≤ I) :
     n = 2 * Module.finrank ℝ I := by
-  set Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' with hQ
+  set Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' with hQ
   set B : LinearMap.BilinForm ℝ (Fin n → ℝ) := QuadraticMap.polarBilin Q with hB
   have hker : LinearMap.ker B = ⊥ := by
     rw [hB, ← QuadraticMap.radical_eq_ker_polarBilin]; exact hnd
@@ -72,9 +72,9 @@ orthogonal-complement dimension formula `dim im + dim im^⊥ = n`; co-isotropy c
 opener structure's single non-theorem field is reduced to exactly the co-isotropy residual. -/
 theorem NovikovBoundaryRestriction.half_of_coisotropic {n : ℕ} {Bd : Matrix (Fin n) (Fin n) ℤ}
     (d : NovikovBoundaryRestriction Bd)
-    (hnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
+    (hnd : (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
     (hco : LinearMap.BilinForm.orthogonal
-        (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+        (QuadraticMap.polarBilin (Bd.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
         (LinearMap.range d.rest2) ≤ LinearMap.range d.rest2) :
     n = 2 * Module.finrank ℝ (LinearMap.range d.rest2) :=
   finrank_eq_half_of_isotropic_coisotropic Bd hnd (LinearMap.range d.rest2)
@@ -99,10 +99,10 @@ def NovikovCoIsoAtom (a : SpinSigmaAtoms prov) : Prop :=
   ∀ p q : StrMfd (spinEmptyData prov), IsDataBordant (spinEmptyData prov) p q →
     ∃ L : Submodule ℝ (Fin ((a.B p).rank + (a.B q).rank) → ℝ),
       (∀ x ∈ L, ((blockDiag (interMatrix (a.fc p) (a.B p)) (-interMatrix (a.fc q) (a.B q))).map
-          (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0) ∧
+          (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0) ∧
       LinearMap.BilinForm.orthogonal
         (QuadraticMap.polarBilin ((blockDiag (interMatrix (a.fc p) (a.B p))
-          (-interMatrix (a.fc q) (a.B q))).map (Int.cast : ℤ → ℝ)).toQuadraticMap') L ≤ L
+          (-interMatrix (a.fc q) (a.B q))).map (Int.cast : ℤ → ℝ)).toQuadraticForm') L ≤ L
 
 variable {prov}
 
@@ -198,13 +198,13 @@ isotropic subspace `I` that is half-dimensional (`n = 2·dim I`) is co-isotropic
 (`I^⊥ ⊆ I`). So on the boundary block form the half-dimensionality and the Lefschetz co-isotropy carry
 EXACTLY the same content: each implies the other given nondegeneracy + isotropy. -/
 theorem coisotropic_of_isotropic_half_matrix {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
-    (hnd : (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
+    (hnd : (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
     (I : Submodule ℝ (Fin n → ℝ))
-    (hiso : ∀ x ∈ I, (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0)
+    (hiso : ∀ x ∈ I, (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0)
     (hhalf : n = 2 * Module.finrank ℝ I) :
     LinearMap.BilinForm.orthogonal
-        (QuadraticMap.polarBilin (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') I ≤ I := by
-  set Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' with hQ
+        (QuadraticMap.polarBilin (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') I ≤ I := by
+  set Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' with hQ
   set B : LinearMap.BilinForm ℝ (Fin n → ℝ) := QuadraticMap.polarBilin Q with hB
   have hker : LinearMap.ker B = ⊥ := by
     rw [hB, ← QuadraticMap.radical_eq_ker_polarBilin]; exact hnd

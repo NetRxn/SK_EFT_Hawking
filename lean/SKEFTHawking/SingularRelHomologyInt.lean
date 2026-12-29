@@ -224,7 +224,7 @@ noncomputable def homIncl (n : ℕ) : Homology (sub S) n →ₗ[ℤ] Homology X 
     (LinearMap.restrict (chainIncl S n) (fun z hz => chainIncl_mem_cyclesInt S n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact chainIncl_mem_boundariesInt S n _ hz)
 
 /-- `RelativeChainInt.mk` preserves cycles (chain map onto the relative complex). -/

@@ -136,7 +136,7 @@ theorem exists_split_of_mem_smallChains {n : ℕ} {P U V : Set ↑X} {c : Singul
   classical
   set p : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n)) → Prop :=
     fun τ => Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ U with hp
-  refine ⟨c.filter p, c.filter (fun τ => ¬ p τ), (Finsupp.filter_pos_add_filter_neg c p).symm,
+  refine ⟨c.filter p, c.filter (fun τ => ¬ p τ), (Finsupp.filter_add_filter_not c p).symm,
     ?_, ?_⟩
   · refine mem_subspaceChains_of_support (fun τ hτ => ?_)
     rw [Finsupp.support_filter, Finset.mem_filter] at hτ

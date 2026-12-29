@@ -75,7 +75,7 @@ noncomputable def tsProj_d (d : ℕ) :
     Matrix (Fin d) (Fin d) ℂ →L[ℝ]
       ↥(SKEFTHawking.FKLW.SU2LieAlgebra.tracelessSkewHermitian (Fin d)) :=
   LinearMap.toContinuousLinearMap
-    ((SKEFTHawking.FKLW.SU2LieAlgebra.tracelessSkewHermitian (Fin d)).linearProjOfIsCompl
+    ((SKEFTHawking.FKLW.SU2LieAlgebra.tracelessSkewHermitian (Fin d)).projectionOnto
       (tsCompl_d d) (ts_isCompl_tsCompl_d d))
 
 /-- **`tsProj_d` is identity on `↥𝔰𝔲(d)`** (after the subtype inclusion).
@@ -87,7 +87,7 @@ theorem tsProj_d_apply_of_mem (d : ℕ)
     tsProj_d d Y = ⟨Y, hY⟩ := by
   show LinearMap.toContinuousLinearMap _ Y = _
   rw [LinearMap.coe_toContinuousLinearMap']
-  exact Submodule.linearProjOfIsCompl_apply_left (ts_isCompl_tsCompl_d d) ⟨Y, hY⟩
+  exact Submodule.projectionOnto_apply_left (ts_isCompl_tsCompl_d d) ⟨Y, hY⟩
 
 /-- **`tsProj_d` of a value already in `↥𝔰𝔲(d)`**: the subtype value is preserved. -/
 theorem tsProj_d_val_of_mem (d : ℕ)

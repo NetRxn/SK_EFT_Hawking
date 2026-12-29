@@ -34,11 +34,11 @@ theorem cast_nondegenerate {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (h : M.det
   exact_mod_cast h
 
 /-- **`E₈` is nondegenerate** (`radical = ⊥`), via positive-definiteness. -/
-theorem e8r_radical : E8r.toQuadraticMap'.radical = ⊥ :=
+theorem e8r_radical : E8r.toQuadraticForm'.radical = ⊥ :=
   posDef_radical_eq_bot _ e8r_posDef.toQuadraticForm'
 
 /-- **`−E₈` is nondegenerate** (`radical = ⊥`): `det(−E₈) = (−1)^8 · det(E₈) = ±1 ≠ 0`. -/
-theorem negE8_radical : ((-E8lit).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+theorem negE8_radical : ((-E8lit).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
   apply nondeg_radical_eq_bot
   · rw [← Matrix.transpose_map, Matrix.transpose_neg, e8lit_symm]
   · refine cast_nondegenerate (-E8lit) ?_
@@ -47,7 +47,7 @@ theorem negE8_radical : ((-E8lit).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.
 
 /-- **`H` is nondegenerate** (`radical = ⊥`): `det H = −1 ≠ 0`. The indefinite generator, where the
 positive-definite route does not apply. -/
-theorem hyp_radical : (Hyp.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+theorem hyp_radical : (Hyp.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
   apply nondeg_radical_eq_bot
   · rw [← Matrix.transpose_map, hyp_symm]
   · exact cast_nondegenerate Hyp (by rw [show Hyp.det = -1 from by decide]; norm_num)

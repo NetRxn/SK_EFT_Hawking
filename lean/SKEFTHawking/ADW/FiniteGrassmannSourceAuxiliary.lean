@@ -283,7 +283,7 @@ private theorem cosmologicalIndex_eq (A B C D : Fin 4) :
 theorem cosmological_coefficient (g1 : ℂ) :
     (cosmological g1).coeff cosmologicalIndex = g1 := by
   simp only [cosmological, coeff_sum, coeff_C_mul, X, monomial_mul, mul_one,
-    coeff_monomial, cosmologicalIndex_eq]
+    coeff_monomial, eq_comm (a := cosmologicalIndex), cosmologicalIndex_eq]
   simp [Fin.sum_univ_succ, epsilon4_orientation]
 
 def quadraticIndex : D →₀ ℕ := Finsupp.single (2,0) 1 + Finsupp.single (3,1) 1
@@ -317,7 +317,7 @@ theorem quadratic_coefficient (F : Curvature) (g2 : ℂ) :
     (einsteinCartan F g2).coeff quadraticIndex =
       (g2 / 4) * (curvatureCoefficient F 2 3 0 1 + curvatureCoefficient F 3 2 1 0) := by
   simp only [einsteinCartan, coeff_sum, coeff_C_mul, X, monomial_mul, mul_one,
-    coeff_monomial, quadraticIndex_eq]
+    coeff_monomial, eq_comm (a := quadraticIndex), quadraticIndex_eq]
   simp [Fin.sum_univ_succ, Prod.mk.injEq, mul_add]
 
 /-- A genuine nonidentity SU(2) matrix with eigenvalues i and -i. -/

@@ -65,8 +65,7 @@ theorem exists_cycleSeq {G : FactorGraph ν α} (h : ¬ IsAcyclicFactorGraph G) 
     refine ⟨fun h => ?_, fun h => by simp only [h]⟩
     have hi := Nat.mod_lt i (by omega : 0 < p.length)
     have hj := Nat.mod_lt j (by omega : 0 < p.length)
-    exact hp.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-      (by simp only [Set.mem_ofPred_eq]; omega) h
+    exact hp.getVert_injOn' (Set.mem_Iio.mpr hi) (Set.mem_Iio.mpr hj) h
   · intro i
     have hi := Nat.mod_lt i (by omega : 0 < p.length)
     have hs := p.adj_getVert_succ hi

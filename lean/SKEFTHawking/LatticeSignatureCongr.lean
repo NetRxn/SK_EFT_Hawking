@@ -9,7 +9,7 @@ the classification gives `M ≅ E₈^a ⊕ (−E₈)^b ⊕ H^c`, congruence-inva
 `σ(M) = 8(a − b)`, manifestly divisible by 8.
 
 The proof chain, all kernel-pure:
-* `toQuadraticMap'_congr` — `(Bᵀ · A · B).toQuadraticMap' = A.toQuadraticMap'.comp (mulVecLin B)`, the
+* `toQuadraticMap'_congr` — `(Bᵀ · A · B).toQuadraticForm' = A.toQuadraticForm'.comp (mulVecLin B)`, the
   matrix-level statement that congruence is precomposition by `B`. Evaluating: `xᵀ (Bᵀ A B) x = (Bx)ᵀ A (Bx)`.
 * `latticeSig_congr` — for `P` invertible, the cast of `B = P` gives a linear equivalence, so the two real
   forms are `QuadraticMap.Equivalent`; Mathlib's `Equivalent.sigPos_eq`/`sigNeg_eq` (Sylvester's law of
@@ -31,12 +31,12 @@ open Matrix QuadraticForm QuadraticMap
 
 /-! ## Matrix congruence as precomposition, and `latticeSig` congruence-invariance -/
 
-/-- **Congruence at the form level:** `(Bᵀ · A · B).toQuadraticMap' = A.toQuadraticMap'.comp (mulVecLin B)`.
+/-- **Congruence at the form level:** `(Bᵀ · A · B).toQuadraticForm' = A.toQuadraticForm'.comp (mulVecLin B)`.
 Evaluating, `xᵀ (Bᵀ A B) x = (Bx)ᵀ A (Bx)`. -/
 theorem toQuadraticMap'_congr {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) :
-    (Bᵀ * A * B).toQuadraticMap' = A.toQuadraticMap'.comp (Matrix.mulVecLin B) := by
+    (Bᵀ * A * B).toQuadraticForm' = A.toQuadraticForm'.comp (Matrix.mulVecLin B) := by
   ext x
-  simp only [Matrix.toQuadraticMap', Matrix.toQuadraticForm',
+  simp only [Matrix.toQuadraticForm',
     LinearMap.BilinMap.toQuadraticMap_apply,
     Matrix.toLinearMap₂'_apply', QuadraticMap.comp_apply, Matrix.mulVecLin_apply]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
@@ -56,7 +56,7 @@ theorem latticeSig_congr {n : ℕ} (M P : Matrix (Fin n) (Fin n) ℤ) (hP : IsUn
     rw [hPr, ← Int.cast_det]; exact (Int.castRingHom ℝ).isUnit_map hP
   letI : Invertible Pr := Matrix.invertibleOfIsUnitDet Pr hPrdet
   have hcoe : (↑(Pr.toLinearEquiv' inferInstance) : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))
-      = Matrix.mulVecLin Pr := by rw [Matrix.toLinearEquiv'_apply]; rfl
+      = Matrix.mulVecLin Pr := by rw [Matrix.toLinearEquiv'_apply]
   -- `toQuadraticMap'` is now a deprecated alias of `toQuadraticForm'`; `latticeSig` unfolds to the
   -- latter, so restate the congruence lemma at the canonical head (definitionally the same form).
   have hcongr : (Prᵀ * Mr * Pr).toQuadraticForm'

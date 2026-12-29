@@ -496,7 +496,7 @@ instance isManifold_rp3 {k : WithTop ℕ∞} : IsManifold (𝓡 3) k RP3 := by
   intro e e' he he'
   obtain ⟨x, rfl⟩ := he
   obtain ⟨y, rfl⟩ := he'
-  rw [rp3PinChart, rp3PinChart, OpenPartialHomeomorph.lift_openEmbedding_trans]
+  erw [rp3PinChart, rp3PinChart, OpenPartialHomeomorph.liftOpenEmbedding_symm_trans]
   have key := contDiffOn_rp3_transition (k := k) x y
   simp only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Set.preimage_id,
     Set.range_id, Set.inter_univ, Function.comp_id, Function.id_comp,

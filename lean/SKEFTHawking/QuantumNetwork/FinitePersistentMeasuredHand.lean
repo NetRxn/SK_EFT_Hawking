@@ -343,9 +343,15 @@ theorem run_posterior {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω : ℝ) {n : ℕ} (P : P
     obtain ⟨⟨b,i⟩,rfl⟩ := outcomeEquiv.surjective o
     change run S F 22 (policyTree F ω ℏ hℏ (next (outcomeEquiv (b,i)) )) h
       ((step F ω ℏ t hℏ).branch S F 22 (outcomeEquiv (b,i))
-        (FiniteClockControlledRetainedMemory.insert F Y (FiniteClockHandReadout.Q a))) = _
+        (FiniteClockControlledRetainedMemory.insert F Y (FiniteClockHandReadout.Q a))) =
+      (transition ω t (outcomeEquiv.symm (outcomeEquiv (b,i))).1 a : ℂ) •
+        posteriorRun F ω (next (outcomeEquiv (b,i))) h
+          (outcomeEquiv.symm (outcomeEquiv (b,i))).1
+          (FiniteClockControlledRetainedMemory.dataBranch F
+            (outcomeEquiv.symm (outcomeEquiv (b,i))).1
+            (outcomeEquiv.symm (outcomeEquiv (b,i))).2 Y)
+    simp only [Equiv.symm_apply_apply]
     rw [branch_posterior F hℏ, run_smul, ih]
-    simp only [posteriorRun, Equiv.symm_apply_apply]
 
 /-- The first step compresses the arbitrary full input; later steps use the posterior law. -/
 theorem run_first {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω : ℝ) {n : ℕ} (t : Duration)

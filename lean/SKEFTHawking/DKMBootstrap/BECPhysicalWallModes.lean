@@ -60,13 +60,13 @@ theorem coe_coreMode (odd : Bool) (n : Index odd) :
 /-- Continuous Fourier pair before physical half-interval restriction. -/
 def circlePair (odd : Bool) (n : Index odd) : C(AddCircle T, ℂ) :=
   normalization n.val • ((1 / 2 : ℂ) •
-    (fourier (n.val : ℤ) + sign odd • fourier (-(n.val : ℤ))))
+    (AddCircle.fourier (n.val : ℤ) + sign odd • AddCircle.fourier (-(n.val : ℤ))))
 
 theorem circlePair_toLp (odd : Bool) (n : Index odd) :
     ContinuousMap.toLp 2 AddCircle.haarAddCircle ℂ (circlePair T odd n) =
       ((coreMode T odd n : paritySpace T (sign odd)) : ModeSpace T) := by
   rw [coe_coreMode]
-  simp only [circlePair, map_smul, map_add, mode, fourierLp]
+  simp only [circlePair, map_smul, map_add, mode, AddCircle.fourierLp]
 
 /-- The chosen continuous physical representative; arbitrary Lp representatives agree a.e. -/
 def wallRepresentative (odd : Bool) (n : Index odd) (x : ℝ) : ℂ :=

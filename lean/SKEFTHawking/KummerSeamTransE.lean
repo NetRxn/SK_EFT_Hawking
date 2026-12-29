@@ -372,13 +372,13 @@ theorem eq_and_band_of_mem_seamCompNbhd {c c' : EIndex} {z : ResE}
 
 theorem exists_chart0_of_mem_interiorChart_source {x : ResE} (hx : x ∈ interiorChart.source) :
     ∃ q : ResChart, ‖(q.1 : ℂ)‖ < 1 ∧ x = chart0 q := by
-  rw [interiorChart, OpenPartialHomeomorph.lift_openEmbedding_source] at hx
+  erw [interiorChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at hx
   obtain ⟨q, -, rfl⟩ := hx
   exact ⟨q.val, q.property, rfl⟩
 
 theorem exists_chart1_of_mem_interiorChart1_source {x : ResE} (hx : x ∈ interiorChart1.source) :
     ∃ q : ResChart, ‖(q.1 : ℂ)‖ < 1 ∧ x = chart1 q := by
-  rw [interiorChart1, OpenPartialHomeomorph.lift_openEmbedding_source] at hx
+  erw [interiorChart1, OpenPartialHomeomorph.liftOpenEmbedding_source] at hx
   obtain ⟨q, -, rfl⟩ := hx
   exact ⟨q.val, q.property, rfl⟩
 
@@ -682,12 +682,12 @@ def eLift (c : EIndex) (cc : OpenPartialHomeomorph ResE HModel) :
 theorem eLift_symm_apply (c : EIndex) (cc : OpenPartialHomeomorph ResE HModel) (p : FModel) :
     (eLift c cc).symm p = eInteriorCopy c ((eIntChart cc).symm p) := by
   show ((eIntChart cc).lift_openEmbedding (isOpenEmbedding_eInteriorCopy c)).symm p = _
-  rw [OpenPartialHomeomorph.lift_openEmbedding_symm]
+  erw [OpenPartialHomeomorph.liftOpenEmbedding_symm]
   rfl
 
 theorem eLift_target (c : EIndex) (cc : OpenPartialHomeomorph ResE HModel) :
     (eLift c cc).target = (eIntChart cc).target :=
-  OpenPartialHomeomorph.lift_openEmbedding_target _ _
+  OpenPartialHomeomorph.liftOpenEmbedding_target (eIntChart cc) (isOpenEmbedding_eInteriorCopy c)
 
 theorem mem_chart_source_of_mem_eIntChart_source {cc : OpenPartialHomeomorph ResE HModel}
     {z : ↥interiorE} (hz : z ∈ (eIntChart cc).source) : (z : ResE) ∈ cc.source := by
@@ -720,7 +720,7 @@ theorem transE_source_data (B : EBranch) {c c' : EIndex} {r₀ : RP3} {p : FMode
 `S³` representatives of the class at least one is in the hemisphere. -/
 theorem exists_hemi_lift {x₀ : S3E} {r : RP3} (h : r ∈ (rp3PinChart x₀).source) :
     ∃ s ∈ hemi x₀, mkRP3 (sphToS3 s) = r := by
-  rw [rp3PinChart, OpenPartialHomeomorph.lift_openEmbedding_source] at h
+  erw [rp3PinChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at h
   obtain ⟨e, he, rfl⟩ := h
   rw [rp3Chart_source] at he
   obtain ⟨s, hs, rfl⟩ := he

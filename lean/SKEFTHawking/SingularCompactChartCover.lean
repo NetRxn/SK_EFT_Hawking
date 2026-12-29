@@ -66,7 +66,7 @@ theorem exists_finite_compact_chart_cover {m : ℕ} {M : Type} [TopologicalSpace
     rw [hK]
     simp only [hc]
     rw [Set.image_subset_iff]
-    exact fun y hy => (c x).symm_mapsTo (hr_sub x hy)
+    exact fun y hy => (c x).mapsTo_symm (hr_sub x hy)
   · -- The union of the `K x` over `s` is everything: it contains `⋃ O`, which already covers `univ`.
     refine Set.eq_univ_of_univ_subset (hs.trans ?_)
     exact Set.iUnion₂_mono fun x _ => hOK x

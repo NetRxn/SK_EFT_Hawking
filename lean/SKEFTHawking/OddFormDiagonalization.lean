@@ -80,7 +80,7 @@ theorem IsPMDiagonal.transpose_eq {n : ℕ} {N : Matrix (Fin n) (Fin n) ℤ} (h 
 
 /-- Casting a `±1`-diagonal to `ℝ` gives a nondegenerate form (the block-additivity side condition). -/
 theorem pmDiagonal_radical {n : ℕ} (d : Fin n → ℤ) (hd : ∀ i, d i = 1 ∨ d i = -1) :
-    ((Matrix.diagonal d).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+    ((Matrix.diagonal d).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
   apply nondeg_radical_eq_bot
   · rw [← Matrix.transpose_map, Matrix.diagonal_transpose]
   · refine cast_nondegenerate _ ?_
@@ -227,7 +227,7 @@ theorem IsPMDiagonal.intCongr_of_latticeSig {n : ℕ} {N N' : Matrix (Fin n) (Fi
 /-- A symmetric unimodular form casts to a nondegenerate real form. The odd-form analogue of
 `IsEvenUnimodular.radical_eq_bot`. -/
 theorem unimodular_radical_eq_bot {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (hsymm : Mᵀ = M)
-    (hunim : IsUnimodular M) : (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+    (hunim : IsUnimodular M) : (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
   apply nondeg_radical_eq_bot
   · rw [← Matrix.transpose_map, hsymm]
   · refine cast_nondegenerate _ ?_
@@ -236,34 +236,34 @@ theorem unimodular_radical_eq_bot {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (hs
 /-- **`|σ| < rank ⟹ indefinite`** for a symmetric unimodular form (no evenness needed). -/
 theorem indefinite_of_abs_sig_lt {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (hsymm : Mᵀ = M)
     (hunim : IsUnimodular M) (hlt : (latticeSig M).natAbs < n) :
-    0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' ∧
-    0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+    0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' ∧
+    0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [unimodular_radical_eq_bot M hsymm hunim] at hsum
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hsum
   -- v4.32: `latticeSig` unfolds to the NEW `toQuadraticForm'` spelling while this statement (and
   -- `hsum`) use the deprecated alias `toQuadraticMap'` — defeq, but distinct ATOMS to `omega`.
   -- Restate in the statement's own spelling (typechecks by defeq); the old name stays per the
   -- whole-component `toQuadraticMap'` boundary.
-  have hlt' : ((sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-      - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)).natAbs < n := hlt
+  have hlt' : ((sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+      - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)).natAbs < n := hlt
   omega
 
 /-- **Indefinite ⟹ `|σ| + 2 ≤ rank`** for a symmetric unimodular form. -/
 theorem abs_sig_add_two_le_of_indefinite {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (hsymm : Mᵀ = M)
     (hunim : IsUnimodular M)
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     (latticeSig M).natAbs + 2 ≤ n := by
   have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [unimodular_radical_eq_bot M hsymm hunim] at hsum
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hsum
   -- Same atom split as `indefinite_of_abs_sig_lt`, but in the GOAL: `show` the `toQuadraticMap'`
   -- spelling (accepted by defeq) instead of unfolding into `toQuadraticForm'`.
-  show ((sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-      - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)).natAbs + 2 ≤ n
+  show ((sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+      - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)).natAbs + 2 ≤ n
   omega
 
 /-! ### The unconditional inductive step: a unit peel with an ODD indefinite residual -/
@@ -307,14 +307,14 @@ Both residual adjectives are earned, not assumed:
 Iterating this peel is the whole content of II.4.3 above rank 4. -/
 theorem odd_indefinite_unit_peel {n : ℕ} (hge : 5 ≤ n) (M : Matrix (Fin n) (Fin n) ℤ)
     (hsymm : Mᵀ = M) (hunim : IsUnimodular M) (i₀ : Fin n) (hodd : ¬ (2 ∣ M i₀ i₀))
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ (ε : ℤ) (M' : Matrix (Fin (n - 1)) (Fin (n - 1)) ℤ) (e : Fin 1 ⊕ Fin (n - 1) ≃ Fin n),
       (ε = 1 ∨ ε = -1) ∧
       IntCongr M (Matrix.reindex e e (Matrix.fromBlocks !![ε] 0 0 M')) ∧
       M'ᵀ = M' ∧ IsUnimodular M' ∧ (∃ j, ¬ (2 ∣ M' j j)) ∧
-      0 < sigPos (M'.map (Int.cast : ℤ → ℝ)).toQuadraticMap' ∧
-      0 < sigNeg (M'.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+      0 < sigPos (M'.map (Int.cast : ℤ → ℝ)).toQuadraticForm' ∧
+      0 < sigNeg (M'.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   classical
   have hle := abs_sig_add_two_le_of_indefinite M hsymm hunim hsp hsn
   obtain ⟨ε, hε, hres, x, hx⟩ : ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ (latticeSig M - ε).natAbs < n - 1
@@ -369,12 +369,12 @@ theorem odd_indefinite_unit_peel {n : ℕ} (hge : 5 ≤ n) (M : Matrix (Fin n) (
 
 /-- The value of the real quadratic form attached to a real matrix. -/
 theorem toQuadraticMap'_apply_real {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
-    A.toQuadraticMap' x = x ⬝ᵥ A *ᵥ x := by
-  -- v4.32: `Matrix.toQuadraticMap'` is now a deprecated ALIAS — a separate constant. Naming only
+    A.toQuadraticForm' x = x ⬝ᵥ A *ᵥ x := by
+  -- v4.32: `Matrix.toQuadraticForm'` is now a deprecated ALIAS — a separate constant. Naming only
   -- the alias unfolds one delta step and stops (so the apply-lemmas below never fire); naming only
   -- the real def matches nothing, since the alias is what appears in the statement. Both are
   -- required. Downstream lemmas then match Mathlib's own idiom in `Matrix/PosDef.lean`.
-  simp [Matrix.toQuadraticMap', Matrix.toQuadraticForm', Matrix.toLinearMap₂'_apply']
+  simp [Matrix.toQuadraticForm', Matrix.toLinearMap₂'_apply']
 
 /-- `0 < sigNeg Q` exhibits an actual vector of negative value. -/
 theorem exists_neg_value_of_sigNeg_pos {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -404,23 +404,23 @@ negative value forces `a ≤ 0` and a vector of positive value forces `a ≥ 0`;
 `det = −b² = 1` impossible. This is the determinant-sign input the rank-2 isotropic construction needs. -/
 theorem binary_det_eq_neg_one (M : Matrix (Fin 2) (Fin 2) ℤ) (hsymm : Mᵀ = M)
     (hunim : IsUnimodular M)
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') : M.det = -1 := by
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') : M.det = -1 := by
   have hb : M 1 0 = M 0 1 := by
     have h := congrFun (congrFun hsymm 0) 1; simpa [Matrix.transpose_apply] using h
   rcases hunim with h1 | h1
   · exfalso
     have hd : M 0 0 * M 1 1 - M 0 1 * M 0 1 = 1 := by
       rw [Matrix.det_fin_two, hb] at h1; exact h1
-    have hval : ∀ x : Fin 2 → ℝ, (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x
+    have hval : ∀ x : Fin 2 → ℝ, (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x
         = (M 0 0 : ℝ) * x 0 ^ 2 + 2 * (M 0 1 : ℝ) * x 0 * x 1 + (M 1 1 : ℝ) * x 1 ^ 2 := by
       intro x
       rw [toQuadraticMap'_apply_real]
       simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.map_apply, hb]
       ring
-    have hnn : ∀ x : Fin 2 → ℝ, 0 ≤ (M 0 0 : ℝ) * (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x := by
+    have hnn : ∀ x : Fin 2 → ℝ, 0 ≤ (M 0 0 : ℝ) * (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x := by
       intro x
-      have hkey : (M 0 0 : ℝ) * (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x
+      have hkey : (M 0 0 : ℝ) * (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x
           = ((M 0 0 : ℝ) * x 0 + (M 0 1 : ℝ) * x 1) ^ 2
             + ((M 0 0 * M 1 1 - M 0 1 * M 0 1 : ℤ) : ℝ) * x 1 ^ 2 := by
         rw [hval]; push_cast; ring
@@ -469,10 +469,10 @@ theorem isPMDiagonal_of_rank_one (M : Matrix (Fin 1) (Fin 1) ℤ) (h : IsUnimodu
 /-- **Rank ≤ 1 cannot be indefinite** — the vacuous base cases. -/
 theorem not_indefinite_of_rank_le_one {n : ℕ} (hn : n ≤ 1) (M : Matrix (Fin n) (Fin n) ℤ)
     (hsymm : Mᵀ = M) (hunim : IsUnimodular M)
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') : False := by
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') : False := by
   have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [unimodular_radical_eq_bot M hsymm hunim] at hsum
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hsum
   omega
@@ -483,8 +483,8 @@ theorem not_indefinite_of_rank_le_one {n : ℕ} (hn : n ≤ 1) (M : Matrix (Fin 
 rank-1 residual is unimodular hence `⟨±1⟩`. -/
 theorem oddBinary_pmDiagonal (M : Matrix (Fin 2) (Fin 2) ℤ) (hsymm : Mᵀ = M)
     (hunim : IsUnimodular M) (hodd : ∃ i, ¬ (2 ∣ M i i))
-    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ N, IsPMDiagonal N ∧ IntCongr M N := by
   obtain ⟨i₀, hi₀⟩ := hodd
   obtain ⟨v, hvne, hviso⟩ :=
@@ -534,8 +534,8 @@ cost, and `OddSmallRankHM` for how the banked local tooling carried it. -/
 def OddRank34Diagonalizable : Prop :=
   ∀ (n : ℕ), 3 ≤ n → n ≤ 4 → ∀ (M : Matrix (Fin n) (Fin n) ℤ), Mᵀ = M → IsUnimodular M →
     (∃ i, ¬ (2 ∣ M i i)) →
-    0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-    0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+    0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+    0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
     ∃ N, IsPMDiagonal N ∧ IntCongr M N
 
 /-- **Milnor–Husemoller II.4.3** (relative to the rank-3/4 base cases): an odd indefinite
@@ -546,8 +546,8 @@ and re-block through `IntCongr.block_left` + `isPMDiagonal_cons`. Ranks `0, 1` a
 theorem odd_indefinite_pmDiagonal (hsmall : OddRank34Diagonalizable) :
     ∀ {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ), Mᵀ = M → IsUnimodular M →
       (∃ i, ¬ (2 ∣ M i i)) →
-      0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-      0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+      0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+      0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
       ∃ N, IsPMDiagonal N ∧ IntCongr M N := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -572,11 +572,11 @@ uniqueness of the normal form (`IsPMDiagonal.intCongr_of_latticeSig`). -/
 theorem odd_indefinite_intCongr (hsmall : OddRank34Diagonalizable) {n : ℕ}
     (M N : Matrix (Fin n) (Fin n) ℤ)
     (hsymmM : Mᵀ = M) (hunimM : IsUnimodular M) (hoddM : ∃ i, ¬ (2 ∣ M i i))
-    (hspM : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsnM : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (hspM : 0 < sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsnM : 0 < sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
     (hsymmN : Nᵀ = N) (hunimN : IsUnimodular N) (hoddN : ∃ i, ¬ (2 ∣ N i i))
-    (hspN : 0 < sigPos (N.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsnN : 0 < sigNeg (N.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (hspN : 0 < sigPos (N.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsnN : 0 < sigNeg (N.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
     (hsig : latticeSig M = latticeSig N) : IntCongr M N := by
   obtain ⟨D, hD, hMD⟩ := odd_indefinite_pmDiagonal hsmall M hsymmM hunimM hoddM hspM hsnM
   obtain ⟨D', hD', hND'⟩ := odd_indefinite_pmDiagonal hsmall N hsymmN hunimN hoddN hspN hsnN

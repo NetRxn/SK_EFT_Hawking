@@ -1170,7 +1170,7 @@ private noncomputable def tsProj :
     Matrix (Fin 2) (Fin 2) ℂ →L[ℝ]
       ↥(SU2LieAlgebra.tracelessSkewHermitian (Fin 2)) :=
   LinearMap.toContinuousLinearMap
-    ((SU2LieAlgebra.tracelessSkewHermitian (Fin 2)).linearProjOfIsCompl
+    ((SU2LieAlgebra.tracelessSkewHermitian (Fin 2)).projectionOnto
       tsCompl ts_isCompl_tsCompl)
 
 /-- `tsProj` is identity on `↥𝔰𝔲(2)` (after the subtype inclusion). -/
@@ -1181,7 +1181,7 @@ private lemma tsProj_apply_of_mem
   show LinearMap.toContinuousLinearMap _ Y = _
   rw [LinearMap.coe_toContinuousLinearMap']
   -- linearProjOfIsCompl on a member of `ts` returns the canonical lift.
-  exact Submodule.linearProjOfIsCompl_apply_left ts_isCompl_tsCompl ⟨Y, hY⟩
+  exact Submodule.projectionOnto_apply_left ts_isCompl_tsCompl ⟨Y, hY⟩
 
 /-- `tsProj ∘ threeDirDerivCLM = threeDirDerivCLM_ts` (since the image of the
 derivative lies in `𝔰𝔲(2)`). -/

@@ -90,7 +90,8 @@ theorem plaquetteArg_linkOfFrame_eq_triangle_sum {N₁ N₂ : ℕ}
     (h : complexPhaseBranchAccepts (sphereTriangleTrace a b c) (sphereTriangleTrace a c d) = true) :
     plaquetteArg N₁ N₂ (linkOfFrame F) k =
       (sphereTriangleTrace a b c).arg + (sphereTriangleTrace a c d).arg := by
-  rw [plaquetteArg_linkOfFrame_eq_arg_trace, framePlaquetteTrace, hA, hB, hC, hD]
+  rw [plaquetteArg_linkOfFrame_eq_arg_trace]
+  simp only [framePlaquetteTrace, hA, hB, hC, hD]
   exact arg_spherePlaquetteTrace_eq_sum_of_phaseBranchAccepts ha hb hc hd hua huc h
 
 section Controls

@@ -106,7 +106,7 @@ theorem latticeSig_split {n : ℕ} (hn2 : 2 ≤ n) (M : Matrix (Fin n) (Fin n) �
       rw [hPMP, hgram, Matrix.det_reindex_self, Matrix.det_fromBlocks_zero₂₁,
         show Hyp.det = -1 from by decide]; ring
     rw [hkey] at hPMP_det_ne; simpa using hPMP_det_ne
-  have hRG : ((residGram M v w' hfr).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+  have hRG : ((residGram M v w' hfr).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
     apply nondeg_radical_eq_bot
     · rw [← Matrix.transpose_map, residGram_symm M hsymm]
     · exact cast_nondegenerate _ hdetRG

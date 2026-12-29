@@ -70,10 +70,10 @@ of the rational form to be `≥ 1`. This converts the ℝ-stated indefiniteness 
 /-- **`sigPos` positivity transfers ℝ → ℚ.** If the real Gram form has `sigPos > 0`, so does the rational
 Gram form (a real positive value yields a rational one by density of `ℚ^m`, then `one_le_sigPos_of_pos_value`). -/
 theorem sigPos_cast_pos {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ)
-    (hsp : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
-    0 < sigPos (A.map (Int.cast : ℤ → ℚ)).toQuadraticMap' := by
+    (hsp : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
+    0 < sigPos (A.map (Int.cast : ℤ → ℚ)).toQuadraticForm' := by
   obtain ⟨V, hVdim, hVpd⟩ :=
-    exists_finrank_eq_sigPos_and_posDef (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
+    exists_finrank_eq_sigPos_and_posDef (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
   have hVne : V ≠ ⊥ := by rintro rfl; rw [finrank_bot] at hVdim; omega
   obtain ⟨y, hyV, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hVne
   have hQy : 0 < y ⬝ᵥ (A.map (Int.cast : ℤ → ℝ)) *ᵥ y := by
@@ -102,10 +102,10 @@ theorem sigPos_cast_pos {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ)
 /-- **`sigNeg` positivity transfers ℝ → ℚ.** Dual of `sigPos_cast_pos` (negative value, via the negated
 form's `posDef` subspace and `one_le_sigNeg_of_neg_value`). -/
 theorem sigNeg_cast_pos {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ)
-    (hsn : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
-    0 < sigNeg (A.map (Int.cast : ℤ → ℚ)).toQuadraticMap' := by
+    (hsn : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
+    0 < sigNeg (A.map (Int.cast : ℤ → ℚ)).toQuadraticForm' := by
   obtain ⟨V, hVdim, hVpd⟩ :=
-    exists_finrank_eq_sigPos_and_posDef (-(A.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    exists_finrank_eq_sigPos_and_posDef (-(A.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [sigPos_neg] at hVdim
   have hVne : V ≠ ⊥ := by rintro rfl; rw [finrank_bot] at hVdim; omega
   obtain ⟨y, hyV, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hVne
@@ -165,14 +165,14 @@ rank-≥5 local–global wrapper `diag_indefinite_rat_zero` applies to the clear
 `sigNeg` over ℝ) has a nonzero integer isotropic vector. Even-unimodularity is *not* required at this rank —
 local isotropy over every `ℚ_p` is automatic for rank-≥5 diagonal forms. -/
 theorem weakIsotropic_of_five_le {m : ℕ} (hm : 5 ≤ m) (A : Matrix (Fin m) (Fin m) ℤ)
-    (hsp : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsn : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hsp : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsn : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     ∃ v : Fin m → ℤ, v ≠ 0 ∧ v ⬝ᵥ A *ᵥ v = 0 := by
   apply exists_int_isotropic_of_rat A
   set Aq : Matrix (Fin m) (Fin m) ℚ := A.map (Int.cast : ℤ → ℚ) with hAq
-  obtain ⟨w, hwe⟩ := QuadraticForm.equivalent_weightedSumSquares Aq.toQuadraticMap'
-  have hspq : 0 < sigPos Aq.toQuadraticMap' := sigPos_cast_pos A hsp
-  have hsnq : 0 < sigNeg Aq.toQuadraticMap' := sigNeg_cast_pos A hsn
+  obtain ⟨w, hwe⟩ := QuadraticForm.equivalent_weightedSumSquares Aq.toQuadraticForm'
+  have hspq : 0 < sigPos Aq.toQuadraticForm' := sigPos_cast_pos A hsp
+  have hsnq : 0 < sigNeg Aq.toQuadraticForm' := sigNeg_cast_pos A hsn
   rw [sigPos_of_equiv_weightedSumSquares hwe] at hspq
   rw [sigNeg_of_equiv_weightedSumSquares hwe] at hsnq
   obtain ⟨ip, hip⟩ : ∃ i, 0 < w i := Set.nonempty_of_ncard_ne_zero hspq.ne'

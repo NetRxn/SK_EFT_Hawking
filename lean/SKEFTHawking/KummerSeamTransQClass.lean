@@ -250,7 +250,7 @@ theorem chosenC_eq (c : EIndex) {x : ↥puncturedTorus} (h : (x : TorusFour) ∉
 theorem mem_collarSet_of_mem_bdyChartAt_source {x : ↥puncturedTorus}
     (h : (x : TorusFour) ∉ interiorSet) {y : ↥puncturedTorus} (hsrc : y ∈ (bdyChartAt h).source) :
     (y : TorusFour) ∈ collarSet (chosenC h) := by
-  rw [bdyChartAt, boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_source] at hsrc
+  erw [bdyChartAt, boundaryChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at hsrc
   obtain ⟨w, -, hwy⟩ := hsrc
   exact congrArg Subtype.val hwy ▸ w.2
 
@@ -313,14 +313,14 @@ theorem bdyChartAt_apply_shell {x : ↥puncturedTorus} (h : (x : TorusFour) ∉ 
       s3ToSphE a ∈ (Φ (shellDir (shellIncl (chosenShell h)))).source := by
   set u₀ := shellDir (shellIncl (chosenShell h)) with hu₀
   have h2' : s < 3 / 4 := by linarith
-  rw [bdyChartAt, boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_source] at hsrc
+  erw [bdyChartAt, boundaryChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at hsrc
   obtain ⟨w, hw, hwy⟩ := hsrc
   have hwval : (w : TorusFour) = (y : TorusFour) := congrArg Subtype.val hwy
   have hmem : (y : TorusFour) ∈ collarSet (chosenC h) := hwval ▸ w.2
   have hmem' : centeredChartParam c.1 (qShellPoint a s) ∈ collarSet c.1 := by
     rw [← hy, ← hC]; exact hmem
   have key : bdyChartAt h y = innerCollarChart (chosenC h) u₀ ⟨(y : TorusFour), hmem⟩ :=
-    (innerCollarChart (chosenC h) u₀).lift_openEmbedding_apply
+    (innerCollarChart (chosenC h) u₀).liftOpenEmbedding_apply
       (isOpenEmbedding_collarIncl (chosenC_mem h)) (x := ⟨(y : TorusFour), hmem⟩)
   have keyval : bdyChartAt h y
       = (Φ u₀ (s3ToSphE a), ⟨WithLp.toLp 2 (fun _ : Fin 1 => s - 1 / 2), by

@@ -39,12 +39,12 @@ subspace (a Lagrangian) has zero signature. The three inputs are Sylvester inert
 (`sigPos + sigNeg + radical = finrank`) plus the two isotropic bounds (`sigPos ≤ m`, `sigNeg ≤ m`). -/
 theorem latticeSig_eq_zero_of_lagrangian {n m : ℕ} (hn : n = 2 * m)
     (M : Matrix (Fin n) (Fin n) ℤ)
-    (hrad : (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
+    (hrad : (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
     (L : Submodule ℝ (Fin n → ℝ))
     (hLdim : Module.finrank ℝ L = m)
-    (hLiso : ∀ x ∈ L, (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0) :
+    (hLiso : ∀ x ∈ L, (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0) :
     latticeSig M = 0 := by
-  set Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' with hQ
+  set Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' with hQ
   -- The ambient space has dimension `n`.
   have hdim : Module.finrank ℝ (Fin n → ℝ) = n := by
     simp
@@ -83,6 +83,6 @@ theorem latticeSig_eq_zero_of_lagrangian_of_evenUnimodular {n m : ℕ} (hn : n =
     (M : Matrix (Fin n) (Fin n) ℤ) (heu : IsEvenUnimodular M)
     (L : Submodule ℝ (Fin n → ℝ))
     (hLdim : Module.finrank ℝ L = m)
-    (hLiso : ∀ x ∈ L, (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0) :
+    (hLiso : ∀ x ∈ L, (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0) :
     latticeSig M = 0 :=
   latticeSig_eq_zero_of_lagrangian hn M heu.radical_eq_bot L hLdim hLiso

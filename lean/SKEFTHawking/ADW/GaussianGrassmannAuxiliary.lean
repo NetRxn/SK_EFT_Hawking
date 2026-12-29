@@ -668,7 +668,7 @@ theorem linear_compensation_one (σ : ℝ) :
   · have hn0 : β 0 ≠ 0 := by omega
     have hn1 : β 0 ≠ 1 := by omega
     simp [auxiliaryDegree, hn, compensationLinearSource, MvPolynomial.coeff_monomial,
-      MvPolynomial.coeff_one, Ne.symm hn0, Ne.symm hn1, Finsupp.ext_iff, Fin.forall_fin_one]
+      MvPolynomial.coeff_one, hn0, hn1, Finsupp.ext_iff, Fin.forall_fin_one]
 
 /-- Scalar Hermite transformation is additive; no nonlinear integral map is assumed. -/
 theorem auxiliaryWeight_add (σ : ℝ) (P Q : MvPolynomial ι ℂ) (h : ι → ℝ) :

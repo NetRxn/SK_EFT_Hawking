@@ -127,7 +127,7 @@ theorem opNorm_le_one_of_mul_conjTranspose_le_one {K : Matrix ι ι ℂ}
   have hmul : (toEuclideanLin (K * Kᴴ)) x = (ContinuousLinearMap.adjoint S) (S x) := by
     rw [hadj, hS]
     show (Matrix.toEuclideanCLM (𝕜 := ℂ) (K * Kᴴ)) x = _
-    rw [map_mul, ContinuousLinearMap.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hpos := (Matrix.isPositive_toEuclideanLin_iff (A := 1 - K * Kᴴ)).mpr h
   have h0 := hpos.2 x
   rw [map_sub, LinearMap.sub_apply, inner_sub_left, hmul, ContinuousLinearMap.adjoint_inner_left,

@@ -27,16 +27,16 @@ open Matrix QuadraticForm
 isotropic vector. -/
 abbrev HasIsotropicVectorHyp : Prop :=
   ∀ {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ), IsEvenUnimodular A →
-    0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-    0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+    0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+    0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
     ∃ v : Fin m → ℤ, IsPrimitiveVec v ∧ v ⬝ᵥ A *ᵥ v = 0
 
 /-- The **weak** [HM] hypothesis (the natural Hasse–Minkowski output): every indefinite even unimodular form
 has a *nonzero* (not necessarily primitive) integer isotropic vector. -/
 abbrev HasWeakIsotropicVectorHyp : Prop :=
   ∀ {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ), IsEvenUnimodular A →
-    0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-    0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+    0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+    0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
     ∃ v : Fin m → ℤ, v ≠ 0 ∧ v ⬝ᵥ A *ᵥ v = 0
 
 /-- **Weak ⟹ strong [HM].** The Hasse–Minkowski output (a nonzero integer isotropic vector) is upgraded to a

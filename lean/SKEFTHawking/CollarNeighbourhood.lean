@@ -516,8 +516,8 @@ theorem contMDiff_boundary_val (hn : n ≠ 0) :
     have hvt : ((I.symm v, 0) : ModelProd H (EuclideanHalfSpace 1)) ∈ e.target := hv1
     simp only [Function.comp_apply, extChartAt, OpenPartialHomeomorph.extend,
       PartialEquiv.coe_trans_symm, PartialEquiv.coe_trans, ModelWithCorners.toPartialEquiv_coe,
-      OpenPartialHomeomorph.coe_coe, ModelWithCorners.toPartialEquiv_coe_symm,
-      OpenPartialHomeomorph.coe_coe_symm]
+      OpenPartialHomeomorph.coe_toPartialEquiv, ModelWithCorners.toPartialEquiv_coe_symm,
+      OpenPartialHomeomorph.coe_toPartialEquiv_symm]
     rw [show (((chartAt H x).symm (I.symm v) : (I.prod (𝓡∂ 1)).boundary W) : W) =
           e.symm ((I.symm v, 0) : ModelProd H (EuclideanHalfSpace 1)) from
         boundarySlice_symm_apply hn (chart_mem_atlas _ x.1) x hvt,

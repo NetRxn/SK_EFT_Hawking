@@ -78,14 +78,14 @@ theorem B_ae_eq (ψ : ComplexTest) :
     B ψ =ᵐ[volume] fun ξ : Space =>
       (((1 + ‖ξ‖ ^ 2) ^ 2 : ℝ) : ℂ) * (FourierTransform.fourierCLE ℂ ComplexTest ψ) ξ := by
   exact (SchwartzMap.coeFn_toLp (weightedSchwartz
-    (FourierTransform.fourierCLE ℂ ComplexTest ψ)) 2 volume).trans
+    (FourierTransform.fourierCLE ℂ ComplexTest ψ)) (p := 2) (by norm_num) volume).trans
       (Filter.Eventually.of_forall (weightedSchwartz_apply _))
 
 theorem B_injective : Function.Injective B := by
   intro ψ φ h
   apply (FourierTransform.fourierCLE ℂ ComplexTest).injective
   apply weightedSchwartz_injective
-  exact SchwartzMap.injective_toLp 2 volume h
+  exact SchwartzMap.injective_toLp (p := 2) (by norm_num) volume h
 
 theorem norm_weightedSchwartz_apply_sq (ψ : ComplexTest) (ξ : Space) :
     ‖weightedSchwartz ψ ξ‖ ^ 2 = (1 + ‖ξ‖ ^ 2) ^ 4 * ‖ψ ξ‖ ^ 2 := by
@@ -97,7 +97,7 @@ theorem integrable_fourierHNormSq_four (ψ : ComplexTest) :
     Integrable (fun ξ : Space => (1 + ‖ξ‖ ^ 2) ^ 4 *
       ‖(FourierTransform.fourierCLE ℂ ComplexTest ψ) ξ‖ ^ 2) volume := by
   simpa only [norm_weightedSchwartz_apply_sq] using
-    ((weightedSchwartz (FourierTransform.fourierCLE ℂ ComplexTest ψ)).memLp 2 volume).integrable_norm_pow
+    ((weightedSchwartz (FourierTransform.fourierCLE ℂ ComplexTest ψ)).memLp 2 (by norm_num) volume).integrable_norm_pow
       (by norm_num : (2 : ℕ) ≠ 0)
 
 theorem fourierHNormSq_three_integrand_le_four (ψ : ComplexTest) (ξ : Space) :
@@ -121,7 +121,7 @@ theorem norm_B_eq_sqrt (ψ : ComplexTest) :
   change ‖(weightedSchwartz (FourierTransform.fourierCLE ℂ ComplexTest ψ)).toLp 2 volume‖ = _
   rw [SchwartzMap.norm_toLp, MemLp.eLpNorm_eq_integral_rpow_norm
     (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
-    ((weightedSchwartz (FourierTransform.fourierCLE ℂ ComplexTest ψ)).memLp 2 volume)]
+    ((weightedSchwartz (FourierTransform.fourierCLE ℂ ComplexTest ψ)).memLp 2 (by norm_num) volume)]
   simp only [ENNReal.toReal_ofNat, Real.rpow_two, norm_weightedSchwartz_apply_sq]
   have hi : 0 ≤ ∫ ξ : Space, (1 + ‖ξ‖ ^ 2) ^ 4 *
       ‖(FourierTransform.fourierCLE ℂ ComplexTest ψ) ξ‖ ^ 2 :=

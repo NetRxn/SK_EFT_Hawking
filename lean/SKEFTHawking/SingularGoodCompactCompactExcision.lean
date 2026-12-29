@@ -88,7 +88,7 @@ theorem goodCompact_compact {m : ℕ} {M : Type} [TopologicalSpace M] [T2Space M
   have hB_source : ∀ x, B x ⊆ (c x).source := by
     intro x
     rw [hB, Set.image_subset_iff]
-    exact fun y hy => (c x).symm_mapsTo (hr_sub x hy)
+    exact fun y hy => (c x).mapsTo_symm (hr_sub x hy)
   have hKp_closed : ∀ x, IsClosed (Kp x) := fun x => hK.isClosed.inter (hB_compact x).isClosed
   have hOK : ∀ x, O x ⊆ B x := fun x => Set.image_mono Metric.ball_subset_closedBall
   have hcov : (⋃ x ∈ s, Kp x) = K := by

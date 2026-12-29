@@ -61,7 +61,7 @@ theorem pullbackCochainInt_vanish_preimageInt {W T : Set ↑X} (k : ℕ)
   have hmem : Finsupp.single (simplexIncl W k (simplexIncl (Subtype.val ⁻¹' T : Set ↑(sub W)) k τ))
       (1 : ℤ) ∈ subspaceChainsInt T k :=
     mem_subspaceChainsInt_of_support (fun σ hσ => by
-      rw [Finsupp.support_single_ne_zero _ one_ne_zero, Finset.mem_singleton] at hσ
+      rw [Finsupp.support_single _ one_ne_zero, Finset.mem_singleton] at hσ
       subst hσ; exact hrange)
   have := g_rep.1.2 _ hmem
   rwa [kronecker_single, one_mul] at this

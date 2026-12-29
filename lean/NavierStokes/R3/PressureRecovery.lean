@@ -91,7 +91,7 @@ theorem velocityAverage_pairing {T : ℝ} {u v : VelocityField} {p q : PressureF
   have h := timeAverage_complex_pairing_of_memLp_two
     (f := fun z => (u - v) z k) (ψ := (realTest ψ hψ hcψ : Space → ℂ)) ha hf
     (fun t ht => (hM t ht).1) (fun t ht => (hM t ht).2)
-    (realTest ψ hψ hcψ).continuous ((realTest ψ hψ hcψ).memLp 2)
+    (realTest ψ hψ hcψ).continuous ((realTest ψ hψ hcψ).memLp 2 (by norm_num))
   apply Complex.ofReal_injective
   simpa only [velocityAverage, realTest_apply, ← Complex.ofReal_mul, integral_complex_ofReal] using h
 

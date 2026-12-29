@@ -202,7 +202,7 @@ structure GenuineBoundingWTower {X : TopCat} (S : Set ↑X) where
   /-- **Kronecker/PD nondegeneracy** of the relative cap pairing (⊗ℝ base-change). -/
   hnondeg : ∀ x : Fin qr → ℝ, (∀ a : Fin Bw.rank → ℝ, pairingCoord Bw Br Z a x = 0) → x = 0
   /-- **Even-unimodular boundary-form nondegeneracy** `radical = ⊥`. -/
-  hbdnd : ((bdryMat B Z).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥
+  hbdnd : ((bdryMat B Z).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥
 
 /-- **The boundary matrix is symmetric** — DERIVED from `interMatrix_isSymm` (graded-commutativity of
 the integral cup product at bidegree `(2,2)`). -/
@@ -318,7 +318,7 @@ on the glued carrier), NOT a synthetic Lagrangian. -/
 theorem lagrangian_of_genuineTower (T : GenuineBoundingWTower S) :
     ∃ L : Submodule ℝ (Fin T.B.rank → ℝ),
       T.B.rank = 2 * Module.finrank ℝ L ∧
-      ∀ x ∈ L, ((bdryMat T.B T.Z).map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 :=
+      ∀ x ∈ L, ((bdryMat T.B T.Z).map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 :=
   (novikovGeometricPairLESData_of_genuineTower T).lagrangian
 
 /-- **σ cobordism-invariance also fires** — via the glued genuine carrier and the banked

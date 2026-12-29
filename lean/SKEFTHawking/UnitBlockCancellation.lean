@@ -64,45 +64,45 @@ theorem map_reindex_cast {ι ι' : Type*} [Fintype ι] [DecidableEq ι] [Fintype
 /-- Positive inertia is reindex-invariant. -/
 theorem sigPos_reindex {ι ι' : Type*} [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
     (e : ι ≃ ι') (M : Matrix ι ι ℤ) :
-    sigPos ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      = sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+    sigPos ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      = sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   rw [map_reindex_cast]
   exact QuadraticMap.Equivalent.sigPos_eq ⟨reindexFormEquiv e _⟩
 
 /-- Negative inertia is reindex-invariant. -/
 theorem sigNeg_reindex {ι ι' : Type*} [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
     (e : ι ≃ ι') (M : Matrix ι ι ℤ) :
-    sigNeg ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      = sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+    sigNeg ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      = sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   rw [map_reindex_cast]
   exact QuadraticMap.Equivalent.sigNeg_eq ⟨reindexFormEquiv e _⟩
 
 /-- The radical of a reindexed form vanishes iff the original's does. -/
 theorem radical_reindex_eq_bot {ι ι' : Type*} [Fintype ι] [DecidableEq ι] [Fintype ι']
     [DecidableEq ι'] (e : ι ≃ ι') (M : Matrix ι ι ℤ)
-    (h : (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥) :
-    ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+    (h : (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥) :
+    ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
   have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   have hsum0 := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [h] at hsum0
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card] at hsum hsum0
   rw [sigPos_reindex, sigNeg_reindex] at hsum
   have hcard : Fintype.card ι' = Fintype.card ι := (Fintype.card_congr e).symm
-  have hfr : finrank ℝ ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = 0 :=
+  have hfr : finrank ℝ ((Matrix.reindex e e M).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = 0 :=
     by omega
   exact Submodule.finrank_eq_zero.mp hfr
 
 /-- **Positive inertia of a reindexed block sum.** -/
 theorem sigPos_reindexBlocks {na nb m : ℕ} (e : Fin na ⊕ Fin nb ≃ Fin m)
     (A : Matrix (Fin na) (Fin na) ℤ) (B : Matrix (Fin nb) (Fin nb) ℤ)
-    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
-    (hB : (B.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥) :
+    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
+    (hB : (B.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥) :
     sigPos (((Matrix.reindex e e (Matrix.fromBlocks A 0 0 B))).map
-        (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      = sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-        + sigPos (B.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+        (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      = sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+        + sigPos (B.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   have hmap : (Matrix.fromBlocks A 0 0 B).map (Int.cast : ℤ → ℝ)
       = Matrix.fromBlocks (A.map Int.cast) 0 0 (B.map Int.cast) := by
     rw [Matrix.fromBlocks_map]; simp
@@ -111,12 +111,12 @@ theorem sigPos_reindexBlocks {na nb m : ℕ} (e : Fin na ⊕ Fin nb ≃ Fin m)
 /-- **Negative inertia of a reindexed block sum.** -/
 theorem sigNeg_reindexBlocks {na nb m : ℕ} (e : Fin na ⊕ Fin nb ≃ Fin m)
     (A : Matrix (Fin na) (Fin na) ℤ) (B : Matrix (Fin nb) (Fin nb) ℤ)
-    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
-    (hB : (B.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥) :
+    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
+    (hB : (B.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥) :
     sigNeg (((Matrix.reindex e e (Matrix.fromBlocks A 0 0 B))).map
-        (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      = sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-        + sigNeg (B.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+        (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      = sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+        + sigNeg (B.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   have hmap : (Matrix.fromBlocks A 0 0 B).map (Int.cast : ℤ → ℝ)
       = Matrix.fromBlocks (A.map Int.cast) 0 0 (B.map Int.cast) := by
     rw [Matrix.fromBlocks_map]; simp
@@ -149,8 +149,8 @@ theorem isEvenUnimodular_reindexBlocks {na nb m : ℕ} (e : Fin na ⊕ Fin nb �
 /-- **Signature of a reindexed block sum.** -/
 theorem latticeSig_reindexBlocks {na nb m : ℕ} (e : Fin na ⊕ Fin nb ≃ Fin m)
     (A : Matrix (Fin na) (Fin na) ℤ) (B : Matrix (Fin nb) (Fin nb) ℤ)
-    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
-    (hB : (B.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥) :
+    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
+    (hB : (B.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥) :
     latticeSig (Matrix.reindex e e (Matrix.fromBlocks A 0 0 B))
       = latticeSig A + latticeSig B := by
   rw [← latticeSigOf_fin, latticeSigOf_reindex,
@@ -188,13 +188,13 @@ theorem unitExtend_odd {n m : ℕ} (e : Fin 1 ⊕ Fin n ≃ Fin m) (A : Matrix (
 
 /-- The one-by-one unit block is nondegenerate. -/
 theorem unitBlock_one_radical :
-    ((!![(1 : ℤ)]).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ :=
+    ((!![(1 : ℤ)]).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ :=
   unitBlock_radical (ε := 1) (by norm_num)
 
 /-- Signature of `⟨1⟩ ⊕ A`. -/
 theorem unitExtend_latticeSig {n m : ℕ} (e : Fin 1 ⊕ Fin n ≃ Fin m)
     (A : Matrix (Fin n) (Fin n) ℤ)
-    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥) :
+    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥) :
     latticeSig (Matrix.reindex e e (Matrix.fromBlocks !![1] 0 0 A)) = 1 + latticeSig A := by
   rw [latticeSig_reindexBlocks e _ _ unitBlock_one_radical hA, latticeSig_unitBlock_one]
 
@@ -202,20 +202,20 @@ theorem unitExtend_latticeSig {n m : ℕ} (e : Fin 1 ⊕ Fin n ≃ Fin m)
 indefinite. -/
 theorem unitExtend_sigPos_pos {n m : ℕ} (e : Fin 1 ⊕ Fin n ≃ Fin m)
     (A : Matrix (Fin n) (Fin n) ℤ)
-    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
-    (hsp : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
+    (hsp : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     0 < sigPos (((Matrix.reindex e e (Matrix.fromBlocks !![1] 0 0 A))).map
-      (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+      (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   rw [sigPos_reindexBlocks e _ _ unitBlock_one_radical hA]
   omega
 
 /-- Negative inertia of `⟨1⟩ ⊕ A` dominates that of `A`. -/
 theorem unitExtend_sigNeg_pos {n m : ℕ} (e : Fin 1 ⊕ Fin n ≃ Fin m)
     (A : Matrix (Fin n) (Fin n) ℤ)
-    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
-    (hsn : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap') :
+    (hA : (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
+    (hsn : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm') :
     0 < sigNeg (((Matrix.reindex e e (Matrix.fromBlocks !![1] 0 0 A))).map
-      (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+      (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   rw [sigNeg_reindexBlocks e _ _ unitBlock_one_radical hA]
   omega
 
@@ -228,10 +228,10 @@ unconditional Milnor–Husemoller II.4.3 classification
 information beyond rank and signature survives the extension. -/
 theorem unitExtend_intCongr_of_evenUnimodular {n m : ℕ} (e : Fin 1 ⊕ Fin n ≃ Fin m)
     (A B : Matrix (Fin n) (Fin n) ℤ) (hA : IsEvenUnimodular A) (hB : IsEvenUnimodular B)
-    (hspA : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsnA : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hspB : 0 < sigPos (B.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
-    (hsnB : 0 < sigNeg (B.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (hspA : 0 < sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsnA : 0 < sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hspB : 0 < sigPos (B.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
+    (hsnB : 0 < sigNeg (B.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
     (hsig : latticeSig A = latticeSig B) :
     IntCongr (Matrix.reindex e e (Matrix.fromBlocks !![1] 0 0 A))
       (Matrix.reindex e e (Matrix.fromBlocks !![1] 0 0 B)) :=
@@ -280,8 +280,8 @@ input, the whole K8b interior brick closes. -/
 def UnitCancellation : Prop :=
   ∀ (n m : ℕ) (A B : Matrix (Fin n) (Fin n) ℤ) (e : Fin 1 ⊕ Fin n ≃ Fin m),
     IsEvenUnimodular A → IsEvenUnimodular B →
-    2 ≤ sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
-    2 ≤ sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' →
+    2 ≤ sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
+    2 ≤ sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' →
     IntCongr (Matrix.reindex e e (Matrix.fromBlocks !![1] 0 0 A))
       (Matrix.reindex e e (Matrix.fromBlocks !![1] 0 0 B)) →
     IntCongr A B
@@ -290,10 +290,10 @@ def UnitCancellation : Prop :=
 nondegeneracy) and `sigPos − sigNeg = σ`. -/
 theorem sigPos_add_sigNeg_of_evenUnimodular {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
     (hA : IsEvenUnimodular A) :
-    sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      + sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = n := by
+    sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      + sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = n := by
   have hsum := QuadraticForm.sigPos_add_sigNeg_add_radical
-    (Q := (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap')
+    (Q := (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm')
   rw [hA.radical_eq_bot] at hsum
   simp only [finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hsum
   omega
@@ -303,14 +303,14 @@ is the numeric fact that puts the TWO-hyperbolic-plane restatement of the interi
 Eichler's elementary regime (`min ≥ 2`), unlike the rank-18 form whose inertia is `(1, 17)`. -/
 theorem inertia_of_rank20_sig_neg16 (A : Matrix (Fin 20) (Fin 20) ℤ) (hA : IsEvenUnimodular A)
     (hsig : latticeSig A = -16) :
-    sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 2 ∧
-    sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 18 := by
+    sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 2 ∧
+    sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 18 := by
   have hsum := sigPos_add_sigNeg_of_evenUnimodular A hA
   -- v4.32: `latticeSig` unfolds to the NEW `toQuadraticForm'` spelling while this statement uses
   -- the deprecated alias `toQuadraticMap'` — defeq, but distinct ATOMS to `omega`. Restate in the
   -- statement's spelling (typechecks by defeq); the old name stays per the whole-component boundary.
-  have hsig' : (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-      - (sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ) = -16 := hsig
+  have hsig' : (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+      - (sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ) = -16 := hsig
   omega
 
 /-- Inertia of an even unimodular rank-18 form of signature `−16`: `(sigPos, sigNeg) = (1, 17)`. The
@@ -319,14 +319,14 @@ Eichler's elementary regime — recorded as a theorem so the route obstruction i
 than prose. -/
 theorem inertia_of_rank18_sig_neg16 (A : Matrix (Fin 18) (Fin 18) ℤ) (hA : IsEvenUnimodular A)
     (hsig : latticeSig A = -16) :
-    sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 1 ∧
-    sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 17 := by
+    sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 1 ∧
+    sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 17 := by
   have hsum := sigPos_add_sigNeg_of_evenUnimodular A hA
   -- v4.32: `latticeSig` unfolds to the NEW `toQuadraticForm'` spelling while this statement uses
   -- the deprecated alias `toQuadraticMap'` — defeq, but distinct ATOMS to `omega`. Restate in the
   -- statement's spelling (typechecks by defeq); the old name stays per the whole-component boundary.
-  have hsig' : (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-      - (sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ) = -16 := hsig
+  have hsig' : (sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+      - (sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ) = -16 := hsig
   omega
 
 /-! ### The TWO-hyperbolic-plane interior brick (the elementary restatement) -/
@@ -343,7 +343,7 @@ lift where the rank-18 version needed two. -/
 def StableNegRank16Two : Prop :=
   ∀ (D : Matrix (Fin 16) (Fin 16) ℤ) (e₂ : Fin 2 ⊕ Fin 18 ≃ Fin 20) (e₃ : Fin 2 ⊕ Fin 16 ≃ Fin 18),
     IsEvenUnimodular D → latticeSig D = -16 →
-    sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticMap' = 0 →
+    sigPos (D.map (Int.cast : ℤ → ℝ)).toQuadraticForm' = 0 →
     IntCongr
       (Matrix.reindex e₂ e₂ (Matrix.fromBlocks Hyp 0 0
         (Matrix.reindex e₃ e₃ (Matrix.fromBlocks Hyp 0 0 D))))

@@ -188,7 +188,7 @@ noncomputable def homIncl (n : ℕ) : Homology (sub S) n →ₗ[ZMod 2] Homology
   Submodule.mapQ _ _ (LinearMap.restrict (chainIncl S n) (fun z hz => chainIncl_mem_cycles S n z hz))
     (fun z hz => by
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearMap.restrict_coe_apply] at hz ⊢
+        LinearMap.coe_restrict_apply] at hz ⊢
       exact chainIncl_mem_boundaries S n _ hz)
 
 /-- `RelativeChain.mk` preserves cycles (it is a chain map onto the relative complex). -/

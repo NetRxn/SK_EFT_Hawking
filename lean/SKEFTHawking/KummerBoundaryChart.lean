@@ -338,7 +338,7 @@ noncomputable def bdyChartAt {y : ↥puncturedTorus} (h : (y : TorusFour) ∉ in
 theorem mem_interiorChartR_source (x : ↥interiorOpens) :
     (⟨(x : TorusFour), interiorSet_subset_puncturedTorus x.2⟩ : ↥puncturedTorus)
       ∈ (interiorChartR x).source := by
-  rw [interiorChartR, OpenPartialHomeomorph.lift_openEmbedding_source]
+  erw [interiorChartR, OpenPartialHomeomorph.liftOpenEmbedding_source]
   refine ⟨x, ?_, rfl⟩
   rw [OpenPartialHomeomorph.trans_source]
   exact ⟨mem_chart_source PModel x, Set.mem_univ _⟩

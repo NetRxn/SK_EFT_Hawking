@@ -260,7 +260,7 @@ lemma re_inner_potentialOperator {d : ℕ} (Q : SpaceDQuantumSystem d) (f : 𝓢
       ((Q.potentialOperator ⟨_, h⟩ : SpaceDHilbertSpace d) x))
       =ᵐ[volume] fun x => ((Q.potential x * ‖f x‖ ^ 2 : ℝ) : ℂ) := by
     filter_upwards [mulOperator_apply_ae (μ := volume) (f := Complex.ofReal ∘ Q.potential)
-      ⟨schwartzIncl volume f, h⟩, SchwartzMap.coeFn_toLp f 2 volume] with x h1 h2
+      ⟨schwartzIncl volume f, h⟩, SchwartzMap.coeFn_toLp f (p := 2) (by norm_num) volume] with x h1 h2
     have h1' : (Q.potentialOperator ⟨_, h⟩ : SpaceDHilbertSpace d) x
         = (Q.potential x : ℂ) * f x := by
       refine h1.trans ?_

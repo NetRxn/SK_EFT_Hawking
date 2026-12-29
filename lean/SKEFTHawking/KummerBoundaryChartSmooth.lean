@@ -249,14 +249,14 @@ theorem collarSet_disjoint {c c' : TorusFour} (hc : c ∈ fixedSet) (hc' : c' �
 /-- The `.symm` of a boundary chart lands (underlying `TorusFour` point) in its own collar. -/
 theorem boundaryChart_symm_coe_mem {c : TorusFour} (hc : c ∈ fixedSet) (u₀ : NSphere 3) (p : Model) :
     (((boundaryChart c u₀ hc).symm p : ↥puncturedTorus) : TorusFour) ∈ collarSet c := by
-  rw [boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_symm]
+  erw [boundaryChart, OpenPartialHomeomorph.liftOpenEmbedding_symm]
   exact ((innerCollarChart c u₀).symm p).2
 
 /-- A point in a boundary chart's source has underlying `TorusFour` point in that collar. -/
 theorem boundaryChart_source_coe_mem {c' : TorusFour} (hc' : c' ∈ fixedSet) (u₁ : NSphere 3)
     {q : ↥puncturedTorus} (hq : q ∈ (boundaryChart c' u₁ hc').source) :
     (q : TorusFour) ∈ collarSet c' := by
-  rw [boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_source] at hq
+  erw [boundaryChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at hq
   obtain ⟨q₀, _, rfl⟩ := hq
   exact q₀.2
 
@@ -296,7 +296,8 @@ theorem contDiffOn_transition_collar_collar_same {k : WithTop ℕ∞}
       (↑((𝓡 3).prod (𝓡∂ 1)).symm ⁻¹'
           ((boundaryChart c u₀ hc).symm ≫ₕ boundaryChart c u₁ hc).source ∩
         range ↑((𝓡 3).prod (𝓡∂ 1))) := by
-  simp only [boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_trans]
+  simp only [boundaryChart, OpenPartialHomeomorph.lift_openEmbedding,
+    OpenPartialHomeomorph.liftOpenEmbedding_symm_trans]
   -- The shared prefix is `A = (collarHomeo c).symm.toOPH` then `E = shell open-embedding`; both cancel.
   -- From the inner target, the shell preimage lies in `E.target`.
   have hkey : ∀ p : Model, p ∈ (innerCollarChart c u₀).target →
@@ -456,7 +457,8 @@ theorem contDiffOn_transition_interior_interior {k : WithTop ℕ∞} (x x' : ↥
       (↑((𝓡 3).prod (𝓡∂ 1)).symm ⁻¹'
           ((interiorChartR x).symm ≫ₕ interiorChartR x').source ∩
         range ↑((𝓡 3).prod (𝓡∂ 1))) := by
-  simp only [interiorChartR, OpenPartialHomeomorph.lift_openEmbedding_trans]
+  simp only [interiorChartR, OpenPartialHomeomorph.lift_openEmbedding,
+    OpenPartialHomeomorph.liftOpenEmbedding_symm_trans]
   -- `MapsTo` of the clean inverse reshape into the ambient transition source.
   have hmaps : Set.MapsTo
       (fun m : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 1) =>
@@ -569,7 +571,7 @@ theorem boundaryChart_symm_coe_eq {c : TorusFour} (hc : c ∈ fixedSet) (u₀ : 
       Set.mem_preimage, OpenPartialHomeomorph.coe_trans_symm, Function.comp_apply,
       Homeomorph.toOpenPartialHomeomorph_target] at hp
     exact hp.1.2
-  rw [boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_symm]
+  erw [boundaryChart, OpenPartialHomeomorph.liftOpenEmbedding_symm]
   show ((innerCollarChart c u₀).symm p : TorusFour) = _
   simp only [innerCollarChart, OpenPartialHomeomorph.coe_trans_symm, Function.comp_apply,
     Homeomorph.toOpenPartialHomeomorph_symm_apply, Homeomorph.symm_symm]
@@ -590,13 +592,13 @@ theorem interiorChartR_apply_coe (x' : ↥interiorOpens) {y : ↥puncturedTorus}
     (hy : (y : TorusFour) ∈ interiorSet) :
     interiorChartR x' y
       = interiorReshape (chartAt PModel (x' : TorusFour) (y : TorusFour)) := by
-  have happ := OpenPartialHomeomorph.lift_openEmbedding_apply
+  have happ := OpenPartialHomeomorph.liftOpenEmbedding_apply
     (chartAt PModel x' ≫ₕ interiorReshape) isOpenEmbedding_interiorIncl
     (x := (⟨(y : TorusFour), hy⟩ : ↥interiorOpens))
   have hq : Set.inclusion interiorSet_subset_puncturedTorus
       (⟨(y : TorusFour), hy⟩ : ↥interiorOpens) = y := Subtype.ext rfl
   rw [hq] at happ
-  rw [interiorChartR, happ, OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+  erw [interiorChartR, happ, OpenPartialHomeomorph.coe_trans, Function.comp_apply,
     TopologicalSpace.Opens.chartAt_eq, OpenPartialHomeomorph.subtypeRestr_coe,
     Set.restrict_apply]
 
@@ -604,7 +606,7 @@ theorem interiorChartR_apply_coe (x' : ↥interiorOpens) {y : ↥puncturedTorus}
 interior region. -/
 theorem interiorChartR_source_coe_mem (x' : ↥interiorOpens) {q : ↥puncturedTorus}
     (hq : q ∈ (interiorChartR x').source) : (q : TorusFour) ∈ interiorSet := by
-  rw [interiorChartR, OpenPartialHomeomorph.lift_openEmbedding_source] at hq
+  erw [interiorChartR, OpenPartialHomeomorph.liftOpenEmbedding_source] at hq
   obtain ⟨q₀, _, rfl⟩ := hq
   exact q₀.2
 
@@ -613,7 +615,7 @@ chart's source (the `Opens`-chart source pulled back to `T⁴`). -/
 theorem interiorChartR_source_coe_mem_chartSource (x' : ↥interiorOpens) {q : ↥puncturedTorus}
     (hq : q ∈ (interiorChartR x').source) :
     (q : TorusFour) ∈ (chartAt PModel (x' : TorusFour)).source := by
-  rw [interiorChartR, OpenPartialHomeomorph.lift_openEmbedding_source] at hq
+  erw [interiorChartR, OpenPartialHomeomorph.liftOpenEmbedding_source] at hq
   obtain ⟨q₀, hq₀, rfl⟩ := hq
   rw [OpenPartialHomeomorph.trans_source] at hq₀
   obtain ⟨hq₀src, -⟩ := hq₀
@@ -649,7 +651,7 @@ theorem contDiffOn_transition_collar_interior {k : WithTop ℕ∞}
     rw [Set.mem_preimage, OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source,
       Set.mem_inter_iff, Set.mem_preimage] at hmsrc
     obtain ⟨htgt, hsrc⟩ := hmsrc
-    rw [boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_target] at htgt
+    erw [boundaryChart, OpenPartialHomeomorph.liftOpenEmbedding_target] at htgt
     rw [ModelWithCorners.range_prod] at hmrange
     have hri := ModelWithCorners.right_inv (𝓡∂ 1) hmrange.2
     have hval := boundaryChart_symm_coe_eq hc u₀ htgt
@@ -867,13 +869,13 @@ theorem boundaryChart_apply_eq {c : TorusFour} (hc : c ∈ fixedSet) (u₁ : NSp
     {q : ↥puncturedTorus} (hq : (q : TorusFour) ∈ collarSet c) :
     boundaryChart c u₁ hc q
       = shellCollarChart u₁ (shellIncl ((collarHomeo c).symm ⟨(q : TorusFour), hq⟩)) := by
-  have happ := OpenPartialHomeomorph.lift_openEmbedding_apply
+  have happ := OpenPartialHomeomorph.liftOpenEmbedding_apply
     (innerCollarChart c u₁) (isOpenEmbedding_collarIncl hc)
     (x := (⟨(q : TorusFour), hq⟩ : ↥(collarSet c)))
   have hq' : Set.inclusion (collarSet_subset_puncturedTorus hc)
       (⟨(q : TorusFour), hq⟩ : ↥(collarSet c)) = q := Subtype.ext rfl
   rw [hq'] at happ
-  rw [boundaryChart, happ]
+  erw [boundaryChart, happ]
   simp only [innerCollarChart, OpenPartialHomeomorph.coe_trans, Function.comp_apply,
     Homeomorph.toOpenPartialHomeomorph_apply,
     Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply]
@@ -888,14 +890,14 @@ theorem interiorChartR_symm_key (x : ↥interiorOpens) {m' : Model}
     interiorReshape.symm m' ∈ (chartAt PModel (x : TorusFour)).target ∧
     (((interiorChartR x).symm m' : ↥puncturedTorus) : TorusFour)
       = (chartAt PModel (x : TorusFour)).symm (interiorReshape.symm m') := by
-  rw [interiorChartR, OpenPartialHomeomorph.lift_openEmbedding_target,
+  erw [interiorChartR, OpenPartialHomeomorph.liftOpenEmbedding_target,
     OpenPartialHomeomorph.trans_target, Set.mem_inter_iff, Set.mem_preimage] at hm'
   obtain ⟨hresh, hopens⟩ := hm'
   rw [TopologicalSpace.Opens.chartAt_eq, OpenPartialHomeomorph.subtypeRestr_def,
     OpenPartialHomeomorph.trans_target, Set.mem_inter_iff, Set.mem_preimage] at hopens
   obtain ⟨htgt, hU⟩ := hopens
   refine ⟨hresh, htgt, ?_⟩
-  rw [interiorChartR, OpenPartialHomeomorph.lift_openEmbedding_symm]
+  erw [interiorChartR, OpenPartialHomeomorph.liftOpenEmbedding_symm]
   show (((chartAt PModel x ≫ₕ interiorReshape).symm m' : ↥interiorOpens) : TorusFour) = _
   simp only [OpenPartialHomeomorph.coe_trans_symm, Function.comp_apply]
   rw [TopologicalSpace.Opens.chartAt_eq]
@@ -912,7 +914,7 @@ theorem interior_collar_shell_key {c : TorusFour} (hc : c ∈ fixedSet) (u₁ : 
     (hcol : (q : TorusFour) ∈ collarSet c) :
     shellDir (shellIncl ((collarHomeo c).symm ⟨(q : TorusFour), hcol⟩))
       ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) u₁).source := by
-  rw [boundaryChart, OpenPartialHomeomorph.lift_openEmbedding_source] at hsrc
+  erw [boundaryChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at hsrc
   obtain ⟨q₀, hq₀, hq₀q⟩ := hsrc
   have hcoe : (q₀ : TorusFour) = (q : TorusFour) :=
     congrArg (Subtype.val : ↥puncturedTorus → TorusFour) hq₀q

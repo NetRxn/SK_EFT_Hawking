@@ -107,7 +107,7 @@ theorem coeff_contract {L : Torus} {ρ : Type*} [DecidableEq ρ]
   classical
   change ((AddMonoidAlgebra.coeff P).sum contractTerm).coeff d = _
   rw [MvPolynomial.sum_def, MvPolynomial.coeff_sum]
-  simp only [contractTerm, MvPolynomial.coeff_monomial]
+  simp only [contractTerm, MvPolynomial.coeff_monomial, eq_comm (a := d)]
 
 private theorem eval_monomial_sumElim {L : Torus} {ρ : Type*} (U : Links L)
     (z : ρ → ℂ) (d : ρ →₀ ℕ) (p : QuaternionVariables L →₀ ℕ) (c : ℂ) :

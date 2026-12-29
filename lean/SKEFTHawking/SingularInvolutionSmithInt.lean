@@ -66,8 +66,8 @@ theorem mapChainInt_apply_of_involutive (ht : t.comp t = ContinuousMap.id ↑X) 
       classical
       rw [mapChainInt_single, Finsupp.single_apply, Finsupp.single_apply]
       by_cases h : mapSimplex t σ' = σ
-      · rw [if_pos h, if_pos (by rw [← h, mapSimplex_mapSimplex ht])]
-      · rw [if_neg h, if_neg (fun h2 => h (by rw [h2, mapSimplex_mapSimplex ht]))]
+      · rw [if_pos h.symm, if_pos (by rw [← h, mapSimplex_mapSimplex ht])]
+      · rw [if_neg (Ne.symm h), if_neg (fun h2 => h (by rw [← h2, mapSimplex_mapSimplex ht]))]
 
 /-- `N_#` on a single simplex: `N(a·σ) = a·σ + a·(tσ)`. -/
 theorem normChain_single (n : ℕ)
@@ -128,14 +128,14 @@ theorem mem_range_normChain_of_diffChain_eq_zero
           by_cases h1 : σ₀ = x
           · exfalso
             apply hx0
-            rw [if_pos h1, if_neg (fun h2 => hne (h2.trans h1.symm)), ← h1, ← ha]
+            rw [if_pos h1.symm, if_neg (fun h2 => hne (h2.symm.trans h1.symm)), ← h1, ← ha]
             ring
           · by_cases h2 : mapSimplex t σ₀ = x
             · exfalso
               apply hx0
-              rw [if_neg h1, if_pos h2, ← h2, ← hinv σ₀, ← ha]
+              rw [if_neg (Ne.symm h1), if_pos h2.symm, ← h2, ← hinv σ₀, ← ha]
               ring
-            · rw [if_neg h1, if_neg h2] at hx0
+            · rw [if_neg (Ne.symm h1), if_neg (Ne.symm h2)] at hx0
               exact ⟨fun h => h1 h.symm, by simpa using hx0⟩
         have hmem : σ₀ ∈ c.support := hσ₀
         have hcard' : c'.support.card ≤ N := by
@@ -191,17 +191,17 @@ theorem mem_range_diffChain_of_normChain_eq_zero
           by_cases h1 : σ₀ = x
           · exfalso
             apply hx0
-            rw [if_pos h1, if_neg (fun h2 => hne (h2.trans h1.symm)), ← h1, ← ha]
+            rw [if_pos h1.symm, if_neg (fun h2 => hne (h2.symm.trans h1.symm)), ← h1, ← ha]
             ring
           · by_cases h2 : mapSimplex t σ₀ = x
             · exfalso
               apply hx0
-              rw [if_neg h1, if_pos h2, ← h2]
+              rw [if_neg (Ne.symm h1), if_pos h2.symm, ← h2]
               have := hinv σ₀
               rw [← ha] at this
               rw [this]
               ring
-            · rw [if_neg h1, if_neg h2] at hx0
+            · rw [if_neg (Ne.symm h1), if_neg (Ne.symm h2)] at hx0
               exact ⟨fun h => h1 h.symm, by simpa using hx0⟩
         have hmem : σ₀ ∈ c.support := hσ₀
         have hcard' : c'.support.card ≤ N := by

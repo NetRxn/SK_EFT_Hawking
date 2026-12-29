@@ -69,10 +69,10 @@ private lemma shifted_form_nonneg (hA : IsSelfAdjoint A) (hB : B.IsSymmetric)
   have hreg : -(c : ℂ) ∈ A.regularityDomain := by
     refine ⟨c, hc, fun z => ?_⟩
     simpa [P, sub_neg_eq_add] using (hnorm z).2
-  rw [← IsSelfAdjoint.resolventSet_eq_regularityDomain hA] at hreg
+  rw [← IsSelfAdjoint.resolventSet'_eq_regularityDomain hA] at hreg
   have hsurj : Function.Surjective P := by
     intro y
-    obtain ⟨z, hz⟩ := LinearMap.range_eq_top.mp (mem_resolventSet_iff.mp hreg).2.1 y
+    obtain ⟨z, hz⟩ := LinearMap.range_eq_top.mp (mem_resolventSet'_iff.mp hreg).2.1 y
     exact ⟨⟨z, (Submodule.mem_inf.mp z.2).1⟩, by simpa [P, sub_apply, smul_apply] using hz⟩
   have hinj : Function.Injective P := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']

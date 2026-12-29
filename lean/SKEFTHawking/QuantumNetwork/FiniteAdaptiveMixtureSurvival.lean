@@ -238,8 +238,10 @@ theorem pairedMixture_remainder {n : ℕ} {T U : Tree S E o n} {rs : List NoiseR
     have hsecond := real_smul_posSemidef
       (run_posSemidef S E o (T a) h (realization_positive_remainder S E o R a hZ))
       (survival_mem rs).1
+    change (run S E o (U a) h (N.branch S E o a Z) -
+      (retention r * survival rs) • run S E o (T a) h (I.branch S E o a Z)).PosSemidef
     convert hfirst.add hsecond using 1
-    simp only [run,run_sub,run_real_smul,survival,List.map_cons,List.prod_cons]
+    simp only [run_sub, run_real_smul]
     module
 
 /-- Exact total remainder mass follows from actual normalization, not from a

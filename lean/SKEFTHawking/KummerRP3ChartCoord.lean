@@ -103,9 +103,9 @@ theorem rp3EHomeoRP3_s3ToSphE (σ : S3) : rp3EHomeoRP3 (mkE (s3ToSphE σ)) = mkR
 theorem rp3PinChart_mkRP3 (x₀ : S3E) {σ : S3} (hs : s3ToSphE σ ∈ hemi x₀) :
     rp3PinChart x₀ (mkRP3 σ) = Φ x₀ (s3ToSphE σ) := by
   rw [rp3PinChart, ← rp3EHomeoRP3_s3ToSphE σ]
-  rw [show (rp3EHomeoRP3 (mkE (s3ToSphE σ)) : RP3)
+  erw [show (rp3EHomeoRP3 (mkE (s3ToSphE σ)) : RP3)
       = (rp3EHomeoRP3 : RP3E → RP3) (mkE (s3ToSphE σ)) from rfl,
-    OpenPartialHomeomorph.lift_openEmbedding_apply]
+    OpenPartialHomeomorph.liftOpenEmbedding_apply]
   exact rp3Chart_apply_mkE x₀ hs
 
 /-- **The `ℝP³` chart coordinate as an explicit function of the pinned `ℂ²` representative.** -/
@@ -148,9 +148,9 @@ push it through the coordinate map. -/
 theorem rp3PinChart_symm (x₀ : S3E) {t : E3} (ht : t ∈ (rp3PinChart x₀).target) :
     (rp3PinChart x₀).symm t = mkRP3 (sphToS3 ((Φ x₀).symm t)) := by
   have ht' : t ∈ (rp3Chart x₀).target := by
-    rw [rp3PinChart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht
+    erw [rp3PinChart, OpenPartialHomeomorph.liftOpenEmbedding_target] at ht
     exact ht
-  rw [rp3PinChart, OpenPartialHomeomorph.lift_openEmbedding_symm, Function.comp_apply,
+  erw [rp3PinChart, OpenPartialHomeomorph.liftOpenEmbedding_symm, Function.comp_apply,
     rp3Chart_symm_apply x₀ ht', rp3EHomeoRP3_mkE]
 
 @[simp] theorem sphToS3_coe (v : S3E) :

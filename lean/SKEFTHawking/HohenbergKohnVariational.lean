@@ -1,5 +1,5 @@
 import Mathlib.Order.ConditionallyCompleteLattice.Indexed
-import Mathlib.Data.Real.Archimedean
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Hohenberg–Kohn II: the density variational principle (Phase 6BB, Wave 3)

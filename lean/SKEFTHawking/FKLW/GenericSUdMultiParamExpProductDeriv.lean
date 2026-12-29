@@ -138,7 +138,7 @@ theorem multiDirDerivCLM_apply {d n : ℕ}
     (X : Fin n → Matrix (Fin d) (Fin d) ℂ) (t : Fin n → ℝ) :
     multiDirDerivCLM X t = ∑ i, t i • X i := by
   unfold multiDirDerivCLM
-  rw [ContinuousLinearMap.sum_apply]
+  rw [sum_apply]
   rfl
 
 /-! ## 4. The n-parameter exp product strict F-derivative at 0

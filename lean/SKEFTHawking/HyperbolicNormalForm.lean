@@ -206,7 +206,7 @@ theorem latticeSig_zero_matrix {n : ℕ} : latticeSig (0 : Matrix (Fin n) (Fin n
 to a nondegenerate symmetric real matrix. The reusable bridge to the block-additivity theorems. -/
 theorem IsEvenUnimodular.radical_eq_bot {n : ℕ} {M : Matrix (Fin n) (Fin n) ℤ}
     (heu : IsEvenUnimodular M) :
-    (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ := by
+    (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ := by
   have hsymmR : (M.map (Int.cast : ℤ → ℝ))ᵀ = M.map (Int.cast : ℤ → ℝ) := by
     rw [← Matrix.transpose_map, heu.1]
   have hdet : M.det ≠ 0 := by rcases heu.2.1 with h | h <;> rw [h] <;> norm_num

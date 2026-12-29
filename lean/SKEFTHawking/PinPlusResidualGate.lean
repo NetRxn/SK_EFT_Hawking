@@ -384,11 +384,11 @@ theorem diagEmbed_comp_equiv (r : ℕ) (v : Fin r → ℝ) :
 
 /-- **The diagonal is isotropic in `blockDiag A (−A)`** — `Q(v, v) = Q_A(v) − Q_A(v) = 0`. -/
 theorem diag_isotropic {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) (v : Fin r → ℝ) :
-    ((blockDiag A (-A)).map (Int.cast : ℤ → ℝ)).toQuadraticMap' (diagEmbed r v) = 0 := by
-  -- v4.32: `Matrix.toQuadraticMap'` is a deprecated ALIAS; naming it alone unfolds one delta step
+    ((blockDiag A (-A)).map (Int.cast : ℤ → ℝ)).toQuadraticForm' (diagEmbed r v) = 0 := by
+  -- v4.32: `Matrix.toQuadraticForm'` is a deprecated ALIAS; naming it alone unfolds one delta step
   -- and stops, so the goal stayed at `toQuadraticForm' … = 0` and the `mulVec` rewrites below found
   -- no pattern. Name the real def too (as the sibling sites in `BlockSignature` already do).
-  simp only [Matrix.toQuadraticMap', Matrix.toQuadraticForm',
+  simp only [Matrix.toQuadraticForm',
     LinearMap.BilinMap.toQuadraticMap_apply,
     Matrix.toLinearMap₂'_apply']
   have hmat : (blockDiag A (-A)).map (Int.cast : ℤ → ℝ)
@@ -412,7 +412,7 @@ BODY at any matrix-equal pair, inhabited for free. -/
 theorem exists_lagrangian_blockDiag_neg_self {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) :
     ∃ L : Submodule ℝ (Fin (r + r) → ℝ),
       r + r = 2 * Module.finrank ℝ L ∧
-      ∀ x ∈ L, ((blockDiag A (-A)).map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 := by
+      ∀ x ∈ L, ((blockDiag A (-A)).map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 := by
   refine ⟨LinearMap.range (diagEmbed r), ?_, ?_⟩
   · rw [LinearMap.finrank_range_of_inj (diagEmbed_injective r)]
     simp [two_mul]
@@ -652,25 +652,25 @@ theorem exists_isotropic_of_sigPos_eq_sigNeg {V : Type*} [AddCommGroup V] [Modul
 `latticeSig = 0` carries a half-dimensional isotropic subspace (a Lagrangian). The converse of the
 banked `latticeSig_eq_zero_of_lagrangian`. -/
 theorem exists_lagrangian_of_latticeSig_eq_zero {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
-    (hrad : (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥)
+    (hrad : (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥)
     (hsig : latticeSig M = 0) :
     ∃ L : Submodule ℝ (Fin n → ℝ), n = 2 * Module.finrank ℝ L ∧
-      ∀ x ∈ L, (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' x = 0 := by
-  have hsig' : sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      = sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' := by
+      ∀ x ∈ L, (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' x = 0 := by
+  have hsig' : sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      = sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
     -- v4.32 `toQuadraticMap'`/`toQuadraticForm'` atom split (see `UnitBlockCancellation`):
     -- restate `hsig` in this statement's own spelling, which typechecks by defeq.
-    have hsigM : (sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ)
-        - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' : ℤ) = 0 := hsig
+    have hsigM : (sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ)
+        - (sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' : ℤ) = 0 := hsig
     omega
-  have hsum : sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      + sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'
-      + Module.finrank ℝ (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = n := by
+  have hsum : sigPos (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      + sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'
+      + Module.finrank ℝ (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = n := by
     rw [QuadraticForm.sigPos_add_sigNeg_add_radical]
     simp
   rw [hrad, finrank_bot] at hsum
   obtain ⟨L, hL, hiso⟩ :=
-    exists_isotropic_of_sigPos_eq_sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticMap' hsig'
+    exists_isotropic_of_sigPos_eq_sigNeg (M.map (Int.cast : ℤ → ℝ)).toQuadraticForm' hsig'
   exact ⟨L, by omega, hiso⟩
 
 /-- **THE σ-LANE LOCATING IFF (the round-12 σ-tie, headline)** — the Opener substrate on a

@@ -25,7 +25,7 @@ open BECBosonicSectors
 abbrev Sector (l r : ℝ) (n : ℕ) : Type := ↥(BosonicHilbert l r n)
 
 /-- The uncapped Hilbert direct sum, including the vacuum sector. -/
-abbrev FockHilbert (l r : ℝ) : Type := ↥(lp (Sector l r) 2)
+abbrev FockHilbert (l r : ℝ) : Type := lp (Sector l r) 2
 
 example (l r : ℝ) : CompleteSpace (FockHilbert l r) := inferInstance
 example (l r : ℝ) : InnerProductSpace ℂ (FockHilbert l r) := inferInstance

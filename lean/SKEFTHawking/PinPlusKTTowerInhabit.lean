@@ -58,7 +58,7 @@ itself unconditional (`#190`'s `boundaryForm_radical_eq_bot`), so this removes `
 residual atom set. -/
 theorem hbdnd_of_evenUnimodular (B : IntH2Basis (sub S)) (Z : relCycleLift S (2 + 1 + 1))
     (h : IsEvenUnimodular (bdryMat B Z)) :
-    ((bdryMat B Z).map (Int.cast : ℤ → ℝ)).toQuadraticMap'.radical = ⊥ :=
+    ((bdryMat B Z).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.radical = ⊥ :=
   h.radical_eq_bot
 
 /-! ## §2. The narrowed tower constructor — `hbdnd` auto-supplied from even-unimodularity

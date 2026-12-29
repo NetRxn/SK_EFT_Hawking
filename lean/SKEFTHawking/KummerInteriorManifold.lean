@@ -148,9 +148,9 @@ theorem source_empty_eFam_trans_qFam (c : SKEFTHawking.KummerWeld.EIndex) (y : �
   obtain ⟨hp1, hp2⟩ := hp
   have hE : (eFamChart c y).symm p ∈ (eFamChart c y).source :=
     (eFamChart c y).map_target hp1
-  rw [eFamChart, OpenPartialHomeomorph.lift_openEmbedding_source] at hE
+  erw [eFamChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at hE
   obtain ⟨e, -, heq⟩ := hE
-  rw [qFamChart, OpenPartialHomeomorph.lift_openEmbedding_source] at hp2
+  erw [qFamChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at hp2
   obtain ⟨q, -, hqeq⟩ := hp2
   refine Set.disjoint_left.mp SKEFTHawking.KummerWeldQInterior.disjoint_qInterior_eInterior
     ⟨q, hqeq⟩ ?_

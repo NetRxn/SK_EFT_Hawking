@@ -56,7 +56,7 @@ theorem mem_contDiffGroupoid_eFam_same (c : EIndex) (y y' : ↥interiorE) :
     ((eFamChart c y).symm.trans (eFamChart c y')) ∈ contDiffGroupoid k 𝓘(ℝ, FModel) := by
   haveI : IsManifold 𝓘(ℝ, FModel) k (↥interiorE) :=
     SKEFTHawking.KummerInteriorManifold.isManifold_interiorE
-  rw [eFamChart, eFamChart, OpenPartialHomeomorph.lift_openEmbedding_trans]
+  erw [eFamChart, eFamChart, OpenPartialHomeomorph.liftOpenEmbedding_symm_trans]
   exact StructureGroupoid.compatible _ (chart_mem_atlas FModel y) (chart_mem_atlas FModel y')
 
 /-- **CLASS (1,1), distinct copies — vacuous.** The weld glues an `inr` only to an `inl`, so two
@@ -68,7 +68,7 @@ theorem source_empty_eFam_ne {c c' : EIndex} (h : c ≠ c') (y y' : ↥interiorE
   rw [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source,
     Set.mem_inter_iff, Set.mem_preimage] at hp
   obtain ⟨-, hp2⟩ := hp
-  rw [eFamChart, OpenPartialHomeomorph.lift_openEmbedding_source] at hp2
+  erw [eFamChart, OpenPartialHomeomorph.liftOpenEmbedding_source] at hp2
   obtain ⟨e', -, he'⟩ := hp2
   have hsy : (eFamChart c y).symm p = eInteriorCopy c ((chartAt FModel y).symm p) := rfl
   rw [hsy] at he'
@@ -91,7 +91,7 @@ theorem mem_contDiffGroupoid_qFam (y y' : ↥interiorQ) :
     ((qFamChart y).symm.trans (qFamChart y')) ∈ contDiffGroupoid k 𝓘(ℝ, FModel) := by
   haveI : IsManifold 𝓘(ℝ, FModel) k (↥interiorQ) :=
     SKEFTHawking.KummerInteriorManifold.isManifold_interiorQ
-  rw [qFamChart, qFamChart, OpenPartialHomeomorph.lift_openEmbedding_trans]
+  erw [qFamChart, qFamChart, OpenPartialHomeomorph.liftOpenEmbedding_symm_trans]
   exact StructureGroupoid.compatible _ (chart_mem_atlas FModel y) (chart_mem_atlas FModel y')
 
 /-! ## §2. The nine-class dispatch, and the flat-model manifold -/

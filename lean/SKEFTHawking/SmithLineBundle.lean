@@ -130,7 +130,7 @@ def coordChange (i j : ι) (b : B) : ℝ →L[ℝ] ℝ := c.sign i j b • Conti
 
 @[simp] theorem coordChange_apply (i j : ι) (b : B) (v : ℝ) :
     c.coordChange i j b v = c.sign i j b * v := by
-  simp only [coordChange, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
+  simp only [coordChange, smul_apply, ContinuousLinearMap.id_apply,
     smul_eq_mul]
 
 /-- **The real line bundle `L_a`, as a `VectorBundleCore ℝ B ℝ ι`.** Rank-1 (`F = ℝ`), real

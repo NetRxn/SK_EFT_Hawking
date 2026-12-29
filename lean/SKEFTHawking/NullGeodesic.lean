@@ -67,7 +67,7 @@ the Penrose chain (Raychaudhuri uses `θ = ∇_a k^a` and
    null.
 3. **No P3 trivial-multiplication-as-physics** — the wave-headline
    theorem 4 uses metric-compatibility (Leibniz-rule-type identity) to
-   convert `extDerivFun(g(k,k))` into a connection-bilinear-form, which
+   convert `mvfderiv(g(k,k))` into a connection-bilinear-form, which
    then collapses via `cov k x (k x) = 0`. Substantive.
 4. **No P4 vacuous axioms** — no axioms introduced.
 5. **No P5 falsifier-restating-hypothesis** — the theorems consume the
@@ -196,7 +196,7 @@ omit [CompleteSpace E] in
 covariant derivative. Composition of `zero_field_isNullVectorField`
 with `IsCovariantDerivativeOn.zero` from Bonn's API — the auto-parallel
 clause `cov 0 x (0 x) = 0` falls out of `cov 0 x = 0` (Bonn's zero
-lemma) plus `ContinuousLinearMap.zero_apply`.
+lemma) plus `_root_.zero_apply`.
 
 This is the vector-field-level analog of the standard "constant zero
 solution" baseline witness in the geodesic equation. -/
@@ -211,7 +211,7 @@ theorem zero_field_isNullAutoParallelCongruence
     intro x
     have h_zero : cov (0 : Π x : M, TangentSpace I x) x = 0 :=
       h_cov.zero (x := x) (by trivial)
-    rw [h_zero, ContinuousLinearMap.zero_apply]
+    rw [h_zero, _root_.zero_apply]
 
 /-! ## §4 Wave-headline: directional-derivative of self-pairing vanishes
 under autoparallel + metric-compatibility
@@ -225,7 +225,7 @@ combined hypotheses of:
 the directional derivative of the scalar function `y ↦ g y (k y) (k y)`
 at `x` along `k(x)` vanishes. The proof specializes
 `IsLeviCivita.metric_compatible` with `X = Y = Z = k`, producing
-`extDerivFun(g(k,k)) x (k x) = g x (cov k x (k x)) (k x) + g x (k x) (cov k x (k x))`;
+`mvfderiv(g(k,k)) x (k x) = g x (cov k x (k x)) (k x) + g x (k x) (cov k x (k x))`;
 auto-parallelism replaces both `cov k x (k x)` with `0`, and the RHS
 collapses via `ContinuousLinearMap.map_zero`.
 
@@ -254,13 +254,13 @@ theorem autoparallel_self_metric_compat_dir_deriv_zero
     (x : M)
     (hk_smooth : MDiffAt (T% k) x)
     (h_pairing_smooth : MDiffAt (fun y => g y (k y) (k y)) x) :
-    extDerivFun I (fun y => g y (k y) (k y)) x (k x) = 0 := by
+    mvfderiv I (fun y => g y (k y) (k y)) x (k x) = 0 := by
   -- Specialize metric-compat at X = Y = Z = k
   have h_mc := h_LC.metric_compatible k k k x hk_smooth hk_smooth h_pairing_smooth
-  -- h_mc : extDerivFun (g(k,k)) x (k x) = g x (cov k x (k x)) (k x) + g x (k x) (cov k x (k x))
+  -- h_mc : mvfderiv (g(k,k)) x (k x) = g x (cov k x (k x)) (k x) + g x (k x) (cov k x (k x))
   rw [h_mc, h_AP x]
   -- Goal: g x (0 : TangentSpace I x) (k x) + g x (k x) 0 = 0
-  rw [ContinuousLinearMap.map_zero, ContinuousLinearMap.zero_apply,
+  rw [ContinuousLinearMap.map_zero, _root_.zero_apply,
       ContinuousLinearMap.map_zero]
   -- Goal: 0 + 0 = 0
   ring
@@ -284,7 +284,7 @@ the bundle exercises BOTH conjuncts (null + auto-parallel) in
 load-bearing ways.
 
 The first conjunct `g x (k x) (k x) = 0` directly from null. The second
-conjunct `extDerivFun (g(k,k)) x (k x) = 0` from `autoparallel_self`
+conjunct `mvfderiv (g(k,k)) x (k x) = 0` from `autoparallel_self`
 via §4. Together they confirm the null character at the
 zeroth-order-and-first-order-along-flow level — exactly the
 ingredients RaychaudhuriEquation.lean (Session 3) consumes when
@@ -300,7 +300,7 @@ theorem nullAutoParallelCongruence_g_pairing_and_dir_deriv_zero
     (hk_smooth : MDiffAt (T% k) x)
     (h_pairing_smooth : MDiffAt (fun y => g y (k y) (k y)) x) :
     g x (k x) (k x) = 0 ∧
-      extDerivFun I (fun y => g y (k y) (k y)) x (k x) = 0 :=
+      mvfderiv I (fun y => g y (k y) (k y)) x (k x) = 0 :=
   ⟨h_NAPC.is_null x,
    autoparallel_self_metric_compat_dir_deriv_zero h_LC h_NAPC.autoparallel_self
      x hk_smooth h_pairing_smooth⟩
@@ -348,7 +348,7 @@ congruences.
    are independent (null but not auto-parallel: any non-geodesic null
    tangent; auto-parallel but not null: timelike geodesic tangent).
 2. **Quantitative connection** ✓ — the wave-headline theorem produces
-   the equation `extDerivFun(g(k,k))(k) = 0` as load-bearing content.
+   the equation `mvfderiv(g(k,k))(k) = 0` as load-bearing content.
 3. **Cross-module bridge integrity** ✓ — body imports
    `SKEFTHawking.LeviCivita` and *calls* `IsLeviCivita.metric_compatible`
    in `autoparallel_self_metric_compat_dir_deriv_zero` proof body.
@@ -358,7 +358,7 @@ congruences.
    `IsCovariantDerivativeOn.zero` substantively (not `rfl` or `decide`).
 5. **Defining-the-conclusion** ✓ — the conclusion of §4 is not
    trivially-true-by-definition; it requires the metric-compat identity
-   to convert `extDerivFun` into a connection-bilinear-form expression.
+   to convert `mvfderiv` into a connection-bilinear-form expression.
 
 **Bundle-target alignment:** Lifts as **D3 §24** (correctness-push
 section per `PAPER_DRAFT_MAPPING.md` Phase 6g addendum).

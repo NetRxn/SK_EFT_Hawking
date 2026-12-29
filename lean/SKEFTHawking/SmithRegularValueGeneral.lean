@@ -382,7 +382,7 @@ theorem levelChartE_symm_apply (p : zeroLocus f) (v : euclideanModel E)
   unfold levelSetChart
   rw [show (iftChartAt f hfC hsub p) = iftChart f (fderiv ℝ f p.1) p.1
     (hasStrictFDerivAt_fderiv f hfC p.1) (hsub p.1 p.2) from rfl] at hv
-  simp only [OpenPartialHomeomorph.mk_coe_symm, PartialEquiv.coe_symm_mk]
+  simp only [OpenPartialHomeomorph.coe_mk_symm, PartialEquiv.coe_symm_mk]
   rw [dif_pos hv]
   rfl
 
