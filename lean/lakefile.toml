@@ -30,6 +30,8 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 
 # REPL v4.37.0 exact candidate commit, natively validated with Lean 4.37.1.
+# The v4.37.0 REPL is patch-level compatible with Lean v4.37.1; the
+# exact native binary was built and the framed proof protocol was tested.
 # Built into .lake/packages/repl/.lake/build/bin/repl for lean-lsp-mcp.
 [[require]]
 name = "repl"
