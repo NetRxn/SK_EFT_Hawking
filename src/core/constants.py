@@ -3950,24 +3950,26 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     },
     'characteristic_square_mod_8': {
         'tier': 'external_boundary',
-        'statement': 'Every characteristic vector of a symmetric unimodular integer form has '
-            'self-pairing congruent to the lattice signature modulo 8.',
-        'status': 'discharged',
+        'statement': 'For any unimodular symmetric bilinear form and any characteristic vector c, c^T M c ≡ σ(M) mod 8',
+        'status': 'superseded_on_wiring_path',  # Phase 5q.B 2026-06-04: the EvenUnimodularFormWithTwoDvd interface no longer routes through this; it carries the precise 8|latticeSig form directly (classification route). Retained as a valid alternate algebraic formulation.
         'eliminability': 'hard',
-        'discharged_by': 'SKEFTHawking.characteristicSquareModEight_latticeSig',
-        'elimination_path': 'Adjoining ⟨1⟩ ⊕ ⟨−1⟩ preserves the signature and the square of the '
-            'characteristic vector extended by (1, 1). Odd indefinite classification reduces '
-            'the result to odd squares modulo 8. The theorem '
-            '`characteristicSquareModEight_latticeSig` supplies the premise of '
-            '`serre_even_unimodular_mod8` at the actual signature. The specialization '
-            '`serre_even_unimodular_mod8_latticeSig` needs only even unimodularity. '
-            'The generic theorem still takes the premise for arbitrary σ. '
-            'Divisibility by 16 requires separate input.',
+        'elimination_path': 'SUPERSEDED ON THE WIRING PATH (2026-06-04): the rewired EvenUnimodularFormWithTwoDvd '
+            'interface no longer consumes this characteristic-vector formulation (serre_even_unimodular_mod8 '
+            'used it only at c=0, i.e. only to extract 8|σ). The interface now carries the precise residual '
+            'eight_dvd : 8 | latticeSig form directly, whose discharge target is the even-unimodular '
+            'CLASSIFICATION (E8^a (+) (-E8)^b (+) H^c), with the signature calculus already complete '
+            '(RokhlinClassification et al.) and only the classification existence ([E2] Smith-Normal-Form '
+            'basis-completion + [HM] Hasse-Minkowski + [Theta] theta-modularity) remaining. This entry is '
+            'retained as a valid ALTERNATE algebraic formulation (Serre/van der Blij characteristic-vector '
+            'route); it still requires the classification of indefinite unimodular forms (Hasse-Minkowski) or '
+            'the van der Blij Gauss-sum lemma, neither in Mathlib. serre_even_unimodular_mod8 and '
+            'CharacteristicSquareModEight remain defined and valid in AlgebraicRokhlin.lean.',
         'dependent_theorems': [
             'SKEFTHawking.serre_even_unimodular_mod8',
         ],
-        'module': 'CharacteristicSquareModEight.lean',
+        'module': 'AlgebraicRokhlin (alternate route; no longer on the SpinRokhlinInterface wiring path)',
         'source': 'Serre, "A Course in Arithmetic" (1973), Ch. V; van der Blij, Math. Z. 74, 18 (1960)',
+        'risk': 'Extremely low — proved independently by Serre (1973) and van der Blij (1960). Textbook result.',
         'circularity_note': 'None. Purely algebraic result about bilinear forms, independent of topology.',
     },
     'spin_bordism_iso_Z': {

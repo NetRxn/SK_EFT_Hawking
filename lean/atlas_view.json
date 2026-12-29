@@ -301972,10 +301972,10 @@
     {
       "id": "hyp:characteristic_square_mod_8",
       "atlas_kind": "UNKNOWN",
-      "atlas_status": "DISCHARGED",
+      "atlas_status": "SUPERSEDED",
       "tier": "external_boundary",
       "eliminability": "hard",
-      "module": "CharacteristicSquareModEight.lean",
+      "module": "AlgebraicRokhlin (alternate route; no longer on the SpinRokhlinInterface wiring path)",
       "is_apex": false,
       "frontier_impact": 1,
       "dependent_theorems": [
@@ -309966,10 +309966,10 @@
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
       "TRUE:PROVED": 32910,
-      "UNKNOWN:DISCHARGED": 8,
+      "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
-      "UNKNOWN:SUPERSEDED": 4
+      "UNKNOWN:SUPERSEDED": 5
     },
     "by_tier": {
       "discharge_future": 14,
