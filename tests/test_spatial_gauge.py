@@ -3,6 +3,7 @@
 import pytest
 
 from scripts.research.spatial_gauge import lean_seeds, recover_seeds, step
+from scripts.research.spatial_matching import layout
 
 
 # One orbit per basis from #812's pinned sparse files, starting in lane 8.
@@ -41,3 +42,19 @@ def test_full_space_period_including_off_span_bits(basis):
 def test_reject_invalid_masks_before_clipping(pool):
     with pytest.raises(ValueError, match="invalid"):
         recover_seeds("x", pool)
+
+
+def test_layout_inverse_including_final_readout():
+    # Reverse the bit permutation as in CircuitFaultSpatialLayout. The final
+    # round includes lane 49. Treating that lane as a new round is incorrect.
+    positions = layout()
+    for j in range(750):
+        lane, t = divmod(j, 15)
+        start = 0 if lane < 9 else min(39, 9 + 10 * ((lane - 9) // 10))
+        offset = lane - start
+        pos = 3 * (t % 5) + t % 3
+        if offset < 8:
+            source = 15 * start + 60 * (offset // 4) + 4 * pos + offset % 4
+        else:
+            source = 15 * lane + pos
+        assert positions[source] == j
