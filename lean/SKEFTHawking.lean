@@ -578,6 +578,7 @@ import SKEFTHawking.LDP.Varadhan
 import SKEFTHawking.LDP.LDPCompatibleSKEFT
 import SKEFTHawking.LDP.Principle
 import SKEFTHawking.LDP.FluctuationSymmetry
+import SKEFTHawking.QuantumCrooks.FiniteEntropy
 import SKEFTHawking.HigherOrderSK
 import SKEFTHawking.AcousticMetric
 import SKEFTHawking.L3StationaryNozzle
