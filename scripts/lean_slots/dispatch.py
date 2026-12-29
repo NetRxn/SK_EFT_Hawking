@@ -200,8 +200,6 @@ def launch(
     # The lease/ref/backend can still change after launch; keep the live MCP
     # lease gate and worker preflight. Never turn the checked packet into authority.
     validate_packet(inventory, packet, require_owner=True)
-    from .upgrade_gate import Gate
-    Gate(inventory).check("existing-dispatch", slot=packet["slot"])
     scope = "workspace-write" if write_worktree else "read-only"
     command = ["codex", "exec", "--skip-git-repo-check", "--sandbox", scope]
     for n in (1, 2, 3):

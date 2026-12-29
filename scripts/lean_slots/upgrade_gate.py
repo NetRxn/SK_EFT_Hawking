@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import sys
 
 from .state import SlotError
 
@@ -55,7 +56,7 @@ class Gate:
     def call(self, operation, **value):
         if self.command is None:
             return {"ok":True}
-        request={"operation":operation,"role":self.identity[1],"repo":self.identity[0],**value}
+        request={"operation":operation,"role":self.identity[1],"repo":self.identity[0],"driver_pid":os.getppid(),**value}
         try:
             result=self.run([str(self.command)],input=json.dumps(request),capture_output=True,text=True,timeout=60)
             _require(result.returncode==0,"paired upgrade authority refused or unavailable")
@@ -94,7 +95,13 @@ class Gate:
             self.call("uncertain" if record["uncertain"] else "finish",token=token)
             raise
         else:
-            self.call("finish",token=token)
+            try:
+                self.call("finish",token=token)
+            except SlotError:
+                # A successful controller mutation/lease must not be reported as
+                # a failed acquisition and retried. The durable remote claim
+                # remains for explicit outcome reconciliation.
+                print("slotctl: operation completed; upgrade authority completion unconfirmed, outstanding claim retained",file=sys.stderr)
         finally:
             _ACTIVE.reset(active_token)
 

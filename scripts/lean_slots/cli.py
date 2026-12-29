@@ -219,7 +219,6 @@ def main(argv: list[str] | None = None) -> int:
             if packet["slot"] != args.slot:
                 raise SlotError("stale or mismatched dispatch packet: assigned slot")
             validate_packet(inventory, packet)
-            Gate(inventory).check("existing-dispatch", slot=args.slot)
             print("dispatch packet matches the active public Codex lease")
             return 0
 

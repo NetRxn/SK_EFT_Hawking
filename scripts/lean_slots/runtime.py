@@ -274,6 +274,8 @@ class Runtime:
         env["LEAN_SLOT_CONFIG"] = str(inv.source)
         env["LEAN_SLOT_STATE_DIR"] = str(inv.state_root)
         env.pop("LEAN_SLOT_PUBLIC_SCRIPTS", None)
+        for name in ("LEAN_SLOT_OWNER_SESSION","LEAN_SLOT_OWNER_PID","CODEX_THREAD_ID","CLAUDE_CODE_SESSION_ID"):
+            env.pop(name,None)
         (self.root / "ready.json").unlink(missing_ok=True)
         fd = os.open(self.root / "daemon.log",
                      os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
@@ -337,7 +339,9 @@ class Runtime:
                 supervisor = Supervisor(c.inventory)
                 for n in (1, 2, 3):
                     if supervisor.process_state("proxy", n) == "down":
-                        supervisor.start_proxy(n)
+                        from .upgrade_gate import Gate
+                        with Gate(self.controller.inventory).authorize("wake"):
+                            supervisor.start_proxy(n)
                     supervisor.assert_proxy_healthy(n)
             return
         # A missing/dead daemon with outstanding leases is not dormancy.
@@ -346,6 +350,11 @@ class Runtime:
         if reason is not None:
             raise RuntimeBusy(f"refusing runtime wake: {reason}")
         self._assert_known_proxies()
+        from .upgrade_gate import Gate
+        with Gate(self.controller.inventory).authorize("wake"):
+            self._start_cold_locked()
+
+    def _start_cold_locked(self) -> None:
         started: list[tuple[Supervisor, int]] = []
         try:
             for c in self.controllers:
@@ -381,11 +390,8 @@ class Runtime:
     def activity(self, *, wake: bool = False) -> Iterator[None]:
         # Shared through the entire command, including a bounded acquire wait.
         # Startup is separately serialized, and released before worker work.
-        from .upgrade_gate import Gate
-        from contextlib import nullcontext
-        authorization = Gate(self.controller.inventory).authorize("wake") if wake else nullcontext()
         with self._lock("activity.lock", shared=True):
-            with authorization, self._lock("startup.lock"):
+            with self._lock("startup.lock"):
                 self._advance_locked()
                 if wake:
                     self._ensure_awake_locked()
@@ -443,6 +449,7 @@ class Runtime:
                 return self.status()
 
     def run(self, nonce: str) -> None:
+        os.environ["LEAN_SLOT_OWNER_PID"]=str(os.getpid())
         self._resolve()
         # Internal daemon is started only by the selected public entry point.
         if self.controller.inventory.repo_role != self.public.inventory.repo_role:

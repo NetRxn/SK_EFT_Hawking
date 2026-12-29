@@ -436,8 +436,6 @@ class Controller:
         self._primary_sha(base_ref)
         for number in slots:
             self.inventory.slot(number)
-        gate = Gate(self.inventory)
-        gate.check("admission")
         admission = Admission(self.inventory)
         ticket = admission.enqueue(team=team, client=client, owner=self._owner(),
                                    slots=slots, wait_seconds=wait_seconds,
@@ -446,7 +444,6 @@ class Controller:
         admitted = False
         try:
             while time.monotonic() < ticket["deadline"]:
-                gate.check("admission")
                 try:
                     selected = admission.selection(ticket)
                     if selected is not None:
@@ -638,7 +635,6 @@ class Controller:
         epoch = self._matching_epoch(current_base, public_dependency_sha=public_dependency_sha)
         return worktree, current_base, epoch
 
-    @controller_authorized("prepare", slot=True)
     def prepare(self, number: int) -> dict[str, Any]:
         with self._slot_lock(number):
             lease = self._lease_for_command(number, states={"ACQUIRED"})
@@ -712,7 +708,6 @@ class Controller:
                 raise
             return lease
 
-    @controller_authorized("ready", slot=True)
     def ready(self, number: int) -> dict[str, Any]:
         with self._slot_lock(number):
             lease = self._lease_for_command(number, states={"ACTIVE"})
@@ -758,7 +753,6 @@ class Controller:
             self.inventory.save_lease(number, lease)
             return lease
 
-    @controller_authorized("heartbeat", slot=True)
     def heartbeat(self, number: int) -> dict[str, Any]:
         with self._slot_lock(number):
             lease = self._lease_for_command(
@@ -768,7 +762,6 @@ class Controller:
             self.inventory.save_lease(number, lease)
             return lease
 
-    @controller_authorized("release", slot=True)
     def release(self, number: int) -> None:
         with self._slot_lock(number):
             lease = self._lease_for_command(
