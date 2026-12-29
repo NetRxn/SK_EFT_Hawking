@@ -2900,6 +2900,14 @@ def test_freshness_absorb_preserves_ready_when_remote_main_moves(slot_repo, tmp_
     assert not run(worktrees[0], "git", "status", "--porcelain")
 
 
+def _fixture_commissioned_upgrade_mode(registry: Path) -> None:
+    """Install the real local OPEN guard in a disposable managed fixture."""
+    (registry / "upgrade-local.lock").touch(mode=0o600, exist_ok=False)
+    mode = registry / "upgrade-local.json"
+    mode.write_text(json.dumps({"phase": "OPEN", "owner": "", "generation": 0}))
+    mode.chmod(0o600)
+
+
 def _actual_paired_wrapper(tmp_path: Path) -> tuple[Path, Path, Path]:
     import shutil
     root = Path(__file__).resolve().parents[1]
@@ -2924,6 +2932,7 @@ def _actual_paired_wrapper(tmp_path: Path) -> tuple[Path, Path, Path]:
     (registry / "downstream-primary.json").write_text(json.dumps(marker))
     (registry / "live-checkouts.json").write_text(json.dumps({"checkouts": [
         ".lean-coordinators/*/SK_EFT_Hawking", ".lean-coordinators/*/Downstream"]}))
+    _fixture_commissioned_upgrade_mode(registry)
     return public, downstream, registry
 
 
@@ -3908,6 +3917,11 @@ def test_runtime_warm_wake_and_cold_harvest_use_distinct_admission(tmp_path, mon
     runtime = module.Runtime.__new__(module.Runtime)
     runtime.root = tmp_path / "runtime"
     runtime.controllers = [SimpleNamespace(inventory="public"), SimpleNamespace(inventory="companion")]
+    registry = tmp_path / ".lean-coordinators"
+    primary = registry / "selected" / "SK_EFT_Hawking"
+    primary.mkdir(parents=True)
+    _fixture_commissioned_upgrade_mode(registry)
+    runtime.controller = SimpleNamespace(inventory=SimpleNamespace(repo_root=primary, repo_role="public"))
     monkeypatch.setattr(runtime, "_resolve", lambda: None)
     monkeypatch.setattr(runtime, "_assert_current_inventories", lambda: None)
     monkeypatch.setattr(runtime, "_assert_shared_tool_cache", lambda: None)

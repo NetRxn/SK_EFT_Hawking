@@ -17,6 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+from .upgrade_gate import Gate, controller_authorized, admission_mutation_started
+
 from .state import (
     SCHEMA_VERSION,
     Inventory,
@@ -310,6 +312,7 @@ class Controller:
         lease["quarantine_reason"] = reason
         lease["quarantined_at"] = now_iso()
         if create:
+            admission_mutation_started()
             exclusive_json(self.inventory.lease_path(number), lease)
         else:
             # Quarantining is the CONTROLLER acting, not the owner reporting in. Refreshing
@@ -317,6 +320,7 @@ class Controller:
             # reclaim would make the next one fail too — forever.
             self.inventory.save_lease(number, lease, touch_heartbeat=False)
 
+    @controller_authorized("admission", slot=True)
     def acquire(self, number: int, *, client: str, base_ref: str,
                 allow_pinned: bool = False, team: str | None = None,
                 _ticket: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -408,10 +412,12 @@ class Controller:
                                         client=client, owner=owner, ticket=_ticket)
             if reason is not None:
                 admission.check_ticket_live(_ticket)
+                admission_mutation_started()
                 self._quarantine(number, lease, reason, create=True)
                 raise SlotError(f"wt{number} quarantined; {reason}")
             lease["admission"] = stamp
             admission.check_ticket_live(_ticket)
+            admission_mutation_started()
             exclusive_json(self.inventory.lease_path(number), lease)
             admission.granted(admission_state, stamp, _ticket)
             return lease
@@ -430,6 +436,8 @@ class Controller:
         self._primary_sha(base_ref)
         for number in slots:
             self.inventory.slot(number)
+        gate = Gate(self.inventory)
+        gate.check("admission")
         admission = Admission(self.inventory)
         ticket = admission.enqueue(team=team, client=client, owner=self._owner(),
                                    slots=slots, wait_seconds=wait_seconds,
@@ -438,6 +446,7 @@ class Controller:
         admitted = False
         try:
             while time.monotonic() < ticket["deadline"]:
+                gate.check("admission")
                 try:
                     selected = admission.selection(ticket)
                     if selected is not None:
@@ -529,6 +538,7 @@ class Controller:
             purpose="authoritative Lean build",
         )
 
+    @controller_authorized("build")
     def build(self) -> dict[str, Any]:
         with self._authoritative_build_lock(), heavy_lock():
             return self._build_locked()
@@ -861,6 +871,7 @@ class Controller:
 
         Supervisor(self.inventory).restore_counterpart(number, Supervisor(paired))
 
+    @controller_authorized("reclaim", slot=True)
     def reclaim(self, number: int, *, confirm_owner_gone: bool = False) -> None:
         with self._slot_lock(number):
             lease = self.inventory.lease(number)
@@ -927,6 +938,7 @@ class Controller:
             self.inventory.lease_path(number).unlink()
             self._reconcile_backend(number)
 
+    @controller_authorized("absorb", slot=True)
     def absorb(self, number: int) -> dict[str, Any]:
         from .freshness import absorption_snapshot, managed, verify_absorption
 

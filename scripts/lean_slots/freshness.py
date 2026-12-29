@@ -269,6 +269,13 @@ def _idle(controllers: list[Controller]) -> None:
 
 def check(controller: Controller, *, refresh: bool = False,
           force_fetch: bool = False) -> dict[str, Any]:
+    from .upgrade_gate import Gate
+    with Gate(controller.inventory).authorize("refresh" if refresh else "observe"):
+        return _check(controller, refresh=refresh, force_fetch=force_fetch)
+
+
+def _check(controller: Controller, *, refresh: bool = False,
+           force_fetch: bool = False) -> dict[str, Any]:
     """Return a local receipt; never claim a fresh remote on an offline probe."""
     inv = controller.inventory
     receipt = inv.state_root / "freshness.json"
@@ -319,6 +326,8 @@ def check(controller: Controller, *, refresh: bool = False,
                             # least one actually needs refreshed build inputs.
                             # Do not advance a purely documentary sibling unless
                             # its own build or dependency is now invalid.
+                            from .upgrade_gate import admission_mutation_started, admission_refresh_completed
+                            admission_mutation_started()
                             for c, r in zip(controllers, reports):
                                 if r["behind"] and not r["source_equivalent"]:
                                     _git(c.repo, "merge", "--ff-only", r["upstream_sha"])
@@ -346,6 +355,8 @@ def check(controller: Controller, *, refresh: bool = False,
                                 result["disposition"] = "source-equivalent-pinned"
                             else:
                                 result["disposition"] = "refreshed"
+                            if not blocked:
+                                admission_refresh_completed()
                 except DirectoryLockBusy as exc:
                     result.update(disposition="deferred", reason=str(exc),
                                   deferred_kind="lock-contention")
