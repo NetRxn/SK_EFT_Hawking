@@ -98530,7 +98530,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.FinitePositiveKernel.GibbsReset.evolution_apply",
@@ -98818,7 +98818,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.FinitePositiveKernel.GibbsReset.gibbsWeights_pos",
@@ -98827,7 +98827,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.FinitePositiveKernel.GibbsReset.gibbs_generator_stationary",
@@ -185482,6 +185482,240 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.Exchange.distribution_hasSum",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.Exchange.distribution_normalized",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.Exchange.isCrooksRatio",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.Exchange.joint_exchange",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.Exchange.joint_normalized",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.Z_pos",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.crooks",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.crooks_shifted",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.detailedFluctuation_of_map_swap",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteEntropy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.entropyLaw_detailedFluctuation",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteEntropy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.entropyLaw_isProbabilityMeasure",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteEntropy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.exists_positive_atom",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.isCrooksRatio_iff",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.isTasakiTPMScheme_iff",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.joint_crooks",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.joint_nonneg",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.pairMeasure_isProbabilityMeasure",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteEntropy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.pairMeasure_map_swap",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteEntropy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.ratio_of_gibbs",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteEntropy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.sum_forward",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.sum_joint",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.sum_reverse",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.sum_transition",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.transition_reverse",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteWork",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.unitary_entropyLaw_detailedFluctuation",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteEntropy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteTPM.unitary_entropyLaw_isProbabilityMeasure",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteEntropy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.QuantumCrooks.H_f_perarnau_\u03c3y_\u2102_is_genuinely_complex",
       "module": "SKEFTHawking.QuantumCrooks.ConcreteComplex",
       "atlas_kind": "TRUE",
@@ -185569,7 +185803,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.QuantumCrooks.embedTwoBlock_diagonal",
@@ -191230,7 +191464,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.QuantumNetwork.FiniteGibbsClock.twoLevel_hermitian",
@@ -207574,7 +207808,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.QuantumNetwork.sum_normSq_row",
@@ -309702,7 +309936,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33509,
+    "theorem_nodes": 33535,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -309713,7 +309947,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 32882,
+      "TRUE:PROVED": 32908,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
