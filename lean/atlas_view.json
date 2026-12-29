@@ -282376,6 +282376,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.characteristicSquareModEight_latticeSig",
+      "module": "SKEFTHawking.CharacteristicSquareModEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.chevalley_AA_verification",
       "module": "SKEFTHawking.OnsagerAlgebra",
       "atlas_kind": "TRUE",
@@ -288286,7 +288295,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.latticeSig_le",
@@ -288295,7 +288304,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.latticeSig_neg",
@@ -288331,7 +288340,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.latticeSig_pmDiagonal_one",
@@ -288358,7 +288367,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.latticeSig_split",
@@ -290185,7 +290194,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.pmDiagonal_radical",
@@ -290194,7 +290203,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.pmDiagonal_sum_eq",
@@ -291891,6 +291900,15 @@
     {
       "fqn": "SKEFTHawking.serre_even_unimodular_mod8",
       "module": "SKEFTHawking.AlgebraicRokhlin",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.serre_even_unimodular_mod8_latticeSig",
+      "module": "SKEFTHawking.CharacteristicSquareModEight",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -295171,7 +295189,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.unitBlock_one_radical",
@@ -301954,10 +301972,10 @@
     {
       "id": "hyp:characteristic_square_mod_8",
       "atlas_kind": "UNKNOWN",
-      "atlas_status": "SUPERSEDED",
+      "atlas_status": "DISCHARGED",
       "tier": "external_boundary",
       "eliminability": "hard",
-      "module": "AlgebraicRokhlin (alternate route; no longer on the SpinRokhlinInterface wiring path)",
+      "module": "CharacteristicSquareModEight.lean",
       "is_apex": false,
       "frontier_impact": 1,
       "dependent_theorems": [
@@ -309936,7 +309954,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33535,
+    "theorem_nodes": 33537,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -309947,11 +309965,11 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 32908,
-      "UNKNOWN:DISCHARGED": 7,
+      "TRUE:PROVED": 32910,
+      "UNKNOWN:DISCHARGED": 8,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
-      "UNKNOWN:SUPERSEDED": 5
+      "UNKNOWN:SUPERSEDED": 4
     },
     "by_tier": {
       "discharge_future": 14,
