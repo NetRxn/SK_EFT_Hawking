@@ -84022,6 +84022,15 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.amplitudeInner_act",
+      "module": "SKEFTHawking.FaultTolerance.SteaneKnillLaflamme",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 1
     },
     {
@@ -84031,7 +84040,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.codespace_nonzero",
@@ -84043,6 +84052,24 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.componentWeightLeOne_of_weight_le_one",
+      "module": "SKEFTHawking.FaultTolerance.SteaneKnillLaflamme",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.decodeSyndrome_of_weight_le_one",
+      "module": "SKEFTHawking.FaultTolerance.SteaneKnillLaflamme",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.encode_mul",
       "module": "SKEFTHawking.FaultTolerance.SteaneGeneratorDistance",
       "atlas_kind": "TRUE",
@@ -84050,6 +84077,42 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.eq_of_same_syndrome",
+      "module": "SKEFTHawking.FaultTolerance.SteaneKnillLaflamme",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.knillLaflamme_componentWeight",
+      "module": "SKEFTHawking.FaultTolerance.SteaneKnillLaflamme",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.knillLaflamme_pauliString_weight_le_one",
+      "module": "SKEFTHawking.FaultTolerance.SteaneKnillLaflamme",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.knillLaflamme_phased_componentWeight",
+      "module": "SKEFTHawking.FaultTolerance.SteaneKnillLaflamme",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.SteaneDistance.logicalTriple_certificate",
@@ -84130,7 +84193,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.ToricCode.card_binSupp_dual",
@@ -309342,7 +309405,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33469,
+    "theorem_nodes": 33476,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -309353,7 +309416,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 32842,
+      "TRUE:PROVED": 32849,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,

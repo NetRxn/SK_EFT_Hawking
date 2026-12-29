@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-29T09:11:07.871460",
+  "generated": "2026-12-29T09:56:38.410295",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 60509,
-    "theorems_total": 33469,
-    "theorems_substantive": 33443,
+    "total_declarations": 60521,
+    "theorems_total": 33476,
+    "theorems_substantive": 33450,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33376,
+    "theorems_kernel_substantive": 33383,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2635,
+    "modules": 2636,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -788,6 +788,7 @@
       "SKEFTHawking.FaultTolerance.StabilizerCode",
       "SKEFTHawking.FaultTolerance.SteaneCode",
       "SKEFTHawking.FaultTolerance.SteaneGeneratorDistance",
+      "SKEFTHawking.FaultTolerance.SteaneKnillLaflamme",
       "SKEFTHawking.FaultTolerance.SyndromeCircuit",
       "SKEFTHawking.FaultTolerance.ToricCodeThreshold",
       "SKEFTHawking.FaultTolerance.WStateQFT",
@@ -2653,7 +2654,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17771,
+    "definitions": 17775,
     "structures": 606,
     "instances": 1104,
     "inductives": 144,
