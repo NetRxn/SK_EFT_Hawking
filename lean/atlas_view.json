@@ -82810,6 +82810,105 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Transport.additive",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Transport.closed",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Transport.detector_eq",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Transport.detectors",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Transport.kernel",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Transport.period",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Transport.signed_eq_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.matchingPairRows_agreement_of_spatial",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.tiedAnchor_negative_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.tiedAnchor_positive_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.unorderedPair_free",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.disjoint",
       "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
       "atlas_kind": "TRUE",
@@ -309405,7 +309504,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33476,
+    "theorem_nodes": 33487,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -309416,7 +309515,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 32849,
+      "TRUE:PROVED": 32860,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
