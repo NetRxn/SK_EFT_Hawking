@@ -126,6 +126,7 @@ import SKEFTHawking.Resurgence.LoopEnvelope
 -- substantive content + the no-go theorem itself per appendix §5.
 import SKEFTHawking.QuantumCrooks.Setup
 import SKEFTHawking.QuantumCrooks.Tasaki
+import SKEFTHawking.QuantumCrooks.FiniteWork
 import SKEFTHawking.QuantumCrooks.Aberg
 import SKEFTHawking.QuantumCrooks.KafriDeffner
 import SKEFTHawking.QuantumCrooks.Quasiprobability
