@@ -185,6 +185,13 @@ def _close_scope(scopes: list[tuple[str, tuple[str, ...], bool]], name: str | No
 
 def _source_declarations(path: Path, text: str, wanted: set[str]) -> list[tuple[str, Declaration]]:
     code = _mask_noncode(text, path)
+    # Lean's #exit command terminates parsing/elaboration of this file.
+    # A declaration-like tail cannot be an importable source owner. Ignore
+    # quoted identifiers as well as masked comments/strings/quotations.
+    control = re.sub(r"«[^»\n]+»", lambda m: " " * len(m.group()), code)
+    terminal = re.search(r"(?<![\w'])#exit(?![\w'])", control)
+    if terminal:
+        code = code[:terminal.start()]
     if re.search(r"\bwith_weak_namespace\b", code):
         raise ResolutionError(f"unsupported temporary namespace command: {path}")
     module = ".".join(path.relative_to(LEAN).with_suffix("").parts)
@@ -202,9 +209,11 @@ def _source_declarations(path: Path, text: str, wanted: set[str]) -> list[tuple[
             continue
         if token["name"].split(".")[-1].strip("«»") in wanted_short:
             raise ResolutionError(f"unsupported potential backing declaration at {path}:{code.count(chr(10), 0, token.start()) + 1}")
-    # Lean modules opt in to private-by-default declarations. Public
-    # declarations and public sections remain importable in that mode.
-    private_default = bool(re.search(r"^module[ \t]*$", code, re.MULTILINE))
+    # The optional Lean module header is a token, not a whole line. Leading
+    # whitespace/comments and a following import on the same line are valid.
+    # Public declarations/sections remain importable in this private-default
+    # mode. Do not mistake later uses of the word "module" for that header.
+    private_default = bool(re.match(r"(?:\ufeff)?\s*module(?=\s|$)", code))
     # Track only explicit top-level commands in this source convention. Scoped
     # section variables/open imports never add a namespace prefix.
     for found in commands:

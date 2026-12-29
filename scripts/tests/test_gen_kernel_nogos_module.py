@@ -101,9 +101,11 @@ end Other
             self.assertEqual(self.out.read_text(), "previous complete fence\n")
 
     def test_module_visibility_and_unsupported_scope(self):
-        self.put("Private", "module\nnamespace A\ntheorem witness : True := trivial\nend A\n")
-        with self.assertRaisesRegex(g.ResolutionError, "not found"):
-            g._resolve_declarations({"A.witness"})
+        for header in ("module", "  module", "/- leading comment -/ module", "module import Mathlib"):
+            with self.subTest(header=header):
+                self.put("Private", header + "\nnamespace A\ntheorem witness : True := trivial\nend A\n")
+                with self.assertRaisesRegex(g.ResolutionError, "not found"):
+                    g._resolve_declarations({"A.witness"})
         self.put("Public", "module\nnamespace A\npublic section\ntheorem witness : True := trivial\nend\nend A\n")
         self.assertEqual(g._resolve_declarations({"A.witness"})["A.witness"].module,
                          "SKEFTHawking.Public")
@@ -114,6 +116,15 @@ end Other
         self.put("Weak", "namespace A\nwith_weak_namespace X\ntheorem witness : True := trivial\nend A\n")
         with self.assertRaisesRegex(g.ResolutionError, "unsupported temporary namespace"):
             g._resolve_declarations({"A.witness"})
+
+    def test_exit_tail_is_not_a_source_owner(self):
+        self.put("Stopped", "namespace A\n#exit\ntheorem witness : True := trivial\nend A\n")
+        with self.assertRaisesRegex(g.ResolutionError, "not found"):
+            g._resolve_declarations({"A.witness"})
+        self.put("Actual", "namespace A\ntheorem witness : True := trivial\n#exit\ntheorem witness : True := trivial\n")
+        # Both a duplicate-looking tail and a stopped homonym are ignored.
+        self.assertEqual(g._resolve_declarations({"A.witness"})["A.witness"].module,
+                         "SKEFTHawking.Actual")
 
     def test_unreadable_and_unterminated_fail_closed(self):
         bad = self.put("Unreadable", "namespace A\ntheorem witness : True := trivial\nend A\n")

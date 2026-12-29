@@ -300,7 +300,10 @@ compiled graph's refresh. Missing or ambiguous declarations block generation
 and freshness checks rather than falling back to a basename or emitting a
 partial fence. The elaborated graph still owns kernel-purity and scope
 validation; source resolution establishes the direct originating import, not
-proof validity. Supporting constructions are not standalone refutations.
+proof validity. The source scanner accepts explicit declaration commands in
+the repository's source convention, not arbitrary generated Lean syntax; it
+honors module visibility and stops at `#exit`. Supporting constructions are
+not standalone refutations.
 
 ⚠️ **`counts.json`'s key is a hybrid because an mtime-max is blind in one direction, and it
 shipped that way.** Deleting a file leaves every surviving file's mtime untouched, so the
