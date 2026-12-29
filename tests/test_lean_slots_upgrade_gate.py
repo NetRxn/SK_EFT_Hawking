@@ -35,6 +35,11 @@ def test_managed_missing_refuses(tmp_path):
                 pass
     assert calls==["claim","finish"]
     calls.clear()
+    with gate.authorize("absorb",slot=1):
+        with u.Gate(inv,run=run).authorize("observe"):
+            pass
+    assert calls==["claim","finish"]
+    calls.clear()
     with pytest.raises(RuntimeError):
         with gate.authorize("build"):
             raise RuntimeError("unknown")

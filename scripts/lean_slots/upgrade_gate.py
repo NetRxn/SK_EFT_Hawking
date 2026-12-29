@@ -75,9 +75,9 @@ class Gate:
             return
         active=_ACTIVE.get()
         if active is not None:
-            # Only acquire invokes the paired freshness refresh sub-operation.
+            # Acquire invokes refresh; absorb invokes the upstream observation sub-operation.
             # The provider must authorize both together in the outer claim.
-            _require(active[0]==self.identity and active[1]=="admission" and kind=="refresh",
+            _require(active[0]==self.identity and ((active[1]=="admission" and kind=="refresh") or (active[1]=="absorb" and kind=="observe")),
                      "unexpected nested upgrade authority")
             yield
             return

@@ -12,7 +12,7 @@ with positive `ok: true` required. A claim returns a 32-hex opaque token;
 finish closes a confirmed mutation; uncertain keeps the authorization until
 actual outcome is reconciled. The provider must authenticate caller and lease
 identity, observe exact current paired remote refs, and persist claims before
-authorizing. Admission claim also authorizes its nested paired refresh. Existing
+authorizing. Admission claim also authorizes its nested paired refresh; absorb claim authorizes its nested observation. Standalone freshness observation writes local receipts/fetched refs and therefore also requires a claim. Existing
 lease verbs (prepare, heartbeat, ready, release, absorb) can finish during drain
 only under authenticated lease identity. New wake, queue admission and ordinary
 build/refresh/reclaim refuse during drain. Existing lease dispatch checks the
