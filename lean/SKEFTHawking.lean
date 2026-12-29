@@ -171,6 +171,7 @@ import SKEFTHawking.QuantumCrooks.SKEFTConnection
 -- Closure summary wave_2b_reservoir_coupled_closure bundles all 4 axiomatization
 -- predicates + reservoir-coupling + Lindblad-DB into single MeasurementScheme.
 import SKEFTHawking.QuantumCrooks.ReservoirCoupled
+import SKEFTHawking.QuantumCrooks.FiniteExchange
 -- Phase 6n Wave 2c (Crooks-on-analog-Hawking) Stage 1 substrate:
 -- HorizonDetailedBalance generalizes IsCrooksRatio to nonlinear entropy-
 -- production functionals σ : ℝ → ℝ; bridge to classical Crooks via the
