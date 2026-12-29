@@ -1,20 +1,16 @@
 /-
-# Phase 6n Wave 2b (QCrooks-α) — Tasaki-Crooks TPM axiomatization
+# The unit partition factor in the Tasaki–Crooks relation
 
-The two-point measurement (TPM) protocol per Talkner-Hänggi 2007
-(arXiv:0705.1252): project the initial density matrix ρ onto the
-eigenbasis of H_i at t_0, evolve via U, project onto the eigenbasis of
-H_f at t_f. The resulting forward/reverse work distributions satisfy the
-classical Crooks ratio `P_F(W) = exp(β W) P_R(-W)` whenever ρ is diagonal
-in the H_i eigenbasis (e.g., a thermal state at inverse temperature β).
+For the forward experiment start in the Gibbs state of the initial Hamiltonian,
+measure its energy, evolve by U and measure the final energy. The reverse experiment
+starts in the final Gibbs state and evolves by U†. With W equal to final minus initial
+energy, the ratio identity for the grouped work masses is
 
-**Stage 1 substantive scope.** Ships the `IsTasakiTPMScheme` predicate
-identifying which `MeasurementScheme` instances correspond to the TPM
-protocol. The substantive content of TPM-derived distributions
-(spectral decomposition + transition matrix elements) is deferred to
-Stage 2-3, where Aristotle and the program's MTC/quantum-group
-infrastructure operate on `Fin n`-dim sandboxes. The Stage-1 deliverable
-is the predicate name + its connection to `IsCrooksRatio`.
+    P_F(W) = (Z₁ / Z₀) exp(β W) P_R(−W).
+
+At nonzero β this factor is exp(β (W − ΔF)), with ΔF = −log(Z₁ / Z₀) / β.
+The partition form remains meaningful at β = 0. Diagonality alone does not fix the
+initial probabilities or imply the Gibbs identity.
 
 References:
 - Talkner-Hänggi, J. Phys. A 40, F569 (2007), arXiv:0705.1252
@@ -26,37 +22,22 @@ import SKEFTHawking.QuantumCrooks.Setup
 
 namespace SKEFTHawking.QuantumCrooks
 
-/--
-**A `MeasurementScheme` is a Tasaki-TPM scheme on diagonal initial
-states if it satisfies the classical Crooks ratio at every inverse
-temperature β.**
+/-- Algebraic predicate requiring the unit-factor identity at every β.
 
-This is the Stage-1 *characterizing predicate*: rather than constructing
-the TPM scheme from the spectral decomposition (deferred to Stage 2-3),
-we identify TPM schemes by their defining property — they reproduce the
-classical Crooks ratio on diagonal initial states. The Stage 2-3
-substantive lift will exhibit the TPM scheme construction and prove it
-satisfies this predicate via the inverse-Fourier-of-correlation-function
-argument of Talkner-Hänggi 2007.
-
-Per appendix §5.A: "Recovers classical Crooks for diagonal initial
-states" — that recovery IS the predicate. -/
-def IsTasakiTPMScheme (MS : MeasurementScheme) : Prop :=
+For normalized finite Gibbs experiments with inverse evolution, this requires equal
+partition functions at every β. The predicate alone supplies no Hamiltonians, unitary
+or probability normalization. Existing zero and Gaussian witnesses use this algebraic
+meaning. -/
+def IsUnitFactorCrooksScheme (MS : MeasurementScheme) : Prop :=
   ∀ β : ℝ, IsCrooksRatio (MS.forward β) (MS.reverse β) β
 
-/--
-**The trivial `MeasurementScheme` is a Tasaki-TPM scheme.**
+/-- Compatibility name for the unit-factor identity. This condition alone does not
+characterize two-point measurements. -/
+def IsTasakiTPMScheme (MS : MeasurementScheme) : Prop :=
+  IsUnitFactorCrooksScheme MS
 
-Substantive Stage-1 well-posedness: the trivial scheme (zero distributions
-for both forward and reverse) trivially satisfies the Crooks ratio at
-every β (both sides equal 0). So `IsTasakiTPMScheme` has at least one
-inhabitant — the predicate is not vacuous as an existence statement.
-
-This is the Stage-1 analog of `SKEFTAxioms_zero_action` from the
-GloriosoLiu wave: a trivial well-posedness witness that confirms the
-predicate type-checks and has a substantive `IsCrooksRatio` body. The
-Stage 2-3 lift will exhibit non-trivial TPM-derived schemes that satisfy
-the predicate via genuine spectral content. -/
+/-- The zero scheme witnesses the algebraic predicate. Its mass vanishes,
+so it cannot describe a normalized measurement protocol. -/
 theorem trivialScheme_is_TPM : IsTasakiTPMScheme MeasurementScheme.trivial := by
   intro β
   exact isCrooksRatio_zero β
