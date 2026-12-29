@@ -181915,7 +181915,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.PoincareLefschetzWu5.LefschetzWuDatum.nondeg",
@@ -181996,7 +181996,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PoincareLefschetzWuAssembly.dualFunctional_add",
@@ -182053,13 +182053,49 @@
       "frontier_impact": 0
     },
     {
-      "fqn": "SKEFTHawking.PoincareLefschetzWuAssembly.exists_representative",
+      "fqn": "SKEFTHawking.PoincareLefschetzWuAssembly.existsUnique_dualW1",
       "module": "SKEFTHawking.PoincareLefschetzWuAssembly",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PoincareLefschetzWuAssembly.existsUnique_dualW2",
+      "module": "SKEFTHawking.PoincareLefschetzWuAssembly",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PoincareLefschetzWuAssembly.exists_representative",
+      "module": "SKEFTHawking.PoincareLefschetzWuAssembly",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PoincareLefschetzWuAssembly.relKroneckerSurjective_iff_finiteDimensional",
+      "module": "SKEFTHawking.PoincareLefschetzWuAssembly",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PoincareLefschetzWuAssembly.relKroneckerSurjective_of_finiteDimensional",
+      "module": "SKEFTHawking.PoincareLefschetzWuAssembly",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PoincareLefschetzWuAssembly.wuW2_add_cupSquare_wuW1_eq_wuClassW2",
@@ -309954,7 +309990,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33537,
+    "theorem_nodes": 33541,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -309965,7 +310001,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 32910,
+      "TRUE:PROVED": 32914,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
