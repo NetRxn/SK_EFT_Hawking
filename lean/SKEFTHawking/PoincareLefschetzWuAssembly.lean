@@ -7,19 +7,17 @@ merged towers, no new geometry.
 
 ## §1. The generic dual-class extraction
 
-For a `LefschetzWuDatum X S k nk n` and a class `w : H^k(X)`, the **dual functional**
-`dualFunctional P w : H^{nk}(X,S) → ℤ/2`, `y ↦ μ(w ⌣ y)`, is literally `pairing P w` (the datum's own
-perfect pairing evaluated at `w`) — the FUNCTIONAL-level generic dual-class extraction (the honest
-statement: Mathlib has no relative cap product to build the HOMOLOGY class `[Q_w]` directly, so the
-extraction lives at the functional level, matching how the Wu class itself is built via `wuFunctional`).
+For a datum `P : LefschetzWuDatum X S k nk n` and a class `w : H^k(X)`, the functional
+`dualFunctional P w` sends `y : H^{nk}(X,S)` to `μ(w ⌣ y)`. It is the pairing of the datum
+evaluated at `w`.
 
-When the relative Kronecker pairing (`SingularRelativePairing.relKroneckerH`) against `H_{nk}(X,S)` is
-**representationally perfect** (`RelKroneckerSurjective`, a UCT-flavored hypothesis field — bundled per
-the house pattern, NOT proved: the genuinely-open half of relative universal coefficients, since the
-project's in-tree `SingularRelativeUC` facts already give the INJECTIVE half for free), this functional
-is represented by an honest relative-homology class `[Q_w] ∈ H_{nk}(X,S)` (`RepresentedBy`), unique
-whenever it exists — uniqueness needs NO extra hypothesis, it follows already from
-`SingularRelativeUC.relHomology_eq_zero_of_relKroneckerH`.
+In degree `N + 1`, relative cohomology is the full dual of relative homology over ℤ/2,
+without any finiteness assumption. The flipped Kronecker pairing then factors through
+evaluation into the double dual. It is injective in general and surjective exactly when
+relative cohomology is finite-dimensional. The field `findimRel` supplies this condition
+for the two data below. Thus `existsUnique_dualW2` and `existsUnique_dualW1` give unique
+relative homology classes in degrees three and four, respectively. These conclusions concern
+classes only. They neither construct a relative cap product nor give embedded representatives.
 
 Specialized to the `n = 5` tower's two characteristic classes:
 * `dualW2` — the dual functional of `w₂(W) = wuW2 P₁₄ P₂₃` (the `(2,3)` leg). VERIFIED against the
@@ -51,6 +49,7 @@ import SKEFTHawking.PoincareLefschetzRelFundClass
 import SKEFTHawking.SingularRelativeCup
 import SKEFTHawking.SingularRelativeSteenrodSq2
 import SKEFTHawking.SingularRelativeUC
+import SKEFTHawking.SingularRelativeKroneckerEquiv
 
 namespace SKEFTHawking.PoincareLefschetzWuAssembly
 
@@ -111,14 +110,44 @@ theorem RepresentedBy.unique {N : ℕ} {φ : RelativeCohomology S (N + 1) →ₗ
     simpa using hcon
   exact sub_eq_zero.mp hz0
 
-/-- **Representationally perfect at degree `N+1`**: `(relKroneckerH S).flip` is surjective onto the
-full linear dual of `H^{N+1}(X,S)` — the genuinely-open UCT-flavored half of relative universal
-coefficients (the injective half is free, see `RepresentedBy.unique`). Bundled as an explicit
-hypothesis (house pattern: bundle-don't-posit), never a new axiom. -/
+/-- Every functional on degree `N + 1` relative cohomology is evaluation at a homology
+class. This condition is equivalent to finite-dimensionality in that degree. -/
 def RelKroneckerSurjective (S : Set X) (N : ℕ) : Prop :=
   Function.Surjective ⇑((relKroneckerH (X := X) S (N := N)).flip)
 
-/-- **Existence of the representing class**, given the bundled perfectness hypothesis. -/
+/-- Flipping the Kronecker pairing amounts to evaluation into the double dual followed
+by precomposition with the cohomology equivalence. Over the field of two elements,
+evaluation is onto exactly in finite dimension. -/
+theorem relKroneckerSurjective_iff_finiteDimensional (S : Set X) (N : ℕ) :
+    RelKroneckerSurjective S N ↔
+      FiniteDimensional (ZMod 2) (RelativeCohomology S (N + 1)) := by
+  let V := RelativeHomology S (N + 1)
+  let e := SingularRelativeKroneckerEquiv.relKroneckerHEquiv S N
+  have hflip : ⇑((relKroneckerH S (N := N)).flip) =
+      e.dualMap.toEquiv ∘ Module.Dual.eval (ZMod 2) V := by
+    funext z
+    apply LinearMap.ext
+    intro ω
+    rfl
+  rw [RelKroneckerSurjective, hflip, Equiv.comp_surjective]
+  constructor
+  · intro h
+    let : Module.IsReflexive (ZMod 2) V := ⟨⟨Module.eval_apply_injective (ZMod 2), h⟩⟩
+    let : FiniteDimensional (ZMod 2) V :=
+      Module.instFiniteDimensionalOfIsReflexive (ZMod 2) V
+    exact e.symm.finiteDimensional
+  · intro h
+    let : FiniteDimensional (ZMod 2) V :=
+      (Module.finite_dual_iff (ZMod 2) (V := V)).mp e.finiteDimensional
+    exact (Module.bijective_dual_eval (ZMod 2) V).2
+
+/-- Finite relative cohomology suffices to represent every functional. -/
+theorem relKroneckerSurjective_of_finiteDimensional (S : Set X) (N : ℕ)
+    (h : FiniteDimensional (ZMod 2) (RelativeCohomology S (N + 1))) :
+    RelKroneckerSurjective S N :=
+  (relKroneckerSurjective_iff_finiteDimensional S N).mpr h
+
+/-- A surjective flipped pairing supplies a representative for any functional. -/
 theorem exists_representative {N : ℕ} (hsurj : RelKroneckerSurjective S N)
     (φ : RelativeCohomology S (N + 1) →ₗ[ZMod 2] ZMod 2) :
     ∃ z : RelativeHomology S (N + 1), RepresentedBy S φ z :=
@@ -144,6 +173,23 @@ noncomputable def dualW1 (P₁₄ : LefschetzWuDatum X S 1 4 5) :
 
 @[simp] theorem dualW1_apply (P₁₄ : LefschetzWuDatum X S 1 4 5) (y : RelativeCohomology S 4) :
     dualW1 P₁₄ y = P₁₄.mu (P₁₄.cup (wuW1 P₁₄) y) := rfl
+
+/-- The degree-three class representing the functional dual to w₂. -/
+theorem existsUnique_dualW2
+    (P₁₄ : LefschetzWuDatum X S 1 4 5) (P₂₃ : LefschetzWuDatum X S 2 3 5) :
+    ∃! z : RelativeHomology S 3, RepresentedBy S (dualW2 P₁₄ P₂₃) z := by
+  obtain ⟨z, hz⟩ := exists_representative
+    (N := 2) (relKroneckerSurjective_of_finiteDimensional S 2 P₂₃.findimRel)
+    (dualW2 P₁₄ P₂₃)
+  exact ⟨z, hz, fun _ hz' ↦ RepresentedBy.unique hz' hz⟩
+
+/-- The degree-four class representing the functional dual to w₁. -/
+theorem existsUnique_dualW1 (P₁₄ : LefschetzWuDatum X S 1 4 5) :
+    ∃! z : RelativeHomology S 4, RepresentedBy S (dualW1 P₁₄) z := by
+  obtain ⟨z, hz⟩ := exists_representative
+    (N := 3) (relKroneckerSurjective_of_finiteDimensional S 3 P₁₄.findimRel)
+    (dualW1 P₁₄)
+  exact ⟨z, hz, fun _ hz' ↦ RepresentedBy.unique hz' hz⟩
 
 /-- **Verification of the mission's open arithmetic question**: `w₂(W) + w₁(W)²` collapses (char 2) to
 BARE `v₂` (`wuClassW2 P₂₃`) — a DIFFERENT quantity from `wuW2` itself. Since the merged carrier's `hwu`
