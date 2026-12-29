@@ -320,6 +320,7 @@ Nothing else belongs here.
 | `scripts/research/quarter_turn_code_parameters.py` | Compute n and k of the quarter-turn fermionic-toric code of arXiv:2611.09538 by exact ranks. |
 | `scripts/research/quarter_turn_pump_certificate.py` | Check the sector phases of the quarter-turn p+ip pump of arXiv:2611.09538 in exact arithmetic. |
 | `scripts/research/rp4_partial_inversion.py` | Finite limits on extracting a logical T from a partial inversion (#397). |
+| `scripts/research/spatial_gauge.py` | Replay the signed spatial change of coordinates for public #249. |
 | `scripts/research/spatial_matching.py` | Spatial reduction of the frozen [[30,10,5]] matching branch (public #249). |
 | `scripts/research/toric_revealment.py` | Radius-three matching bounds and exact decision trees for toric faults (#799). |
 | `scripts/research/torus_cg3_certificate.py` | Bound stored DOLFIN CG3 torus fields and their static Maxwell load on an affine mesh. |
