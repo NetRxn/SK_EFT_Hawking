@@ -1,146 +1,128 @@
-"""Provider-neutral paired-upgrade fence for managed controller entrypoints.
+"""Durable local maintenance boundary for managed paired controllers.
 
-The selected workspace must register a trusted authority provider before this
-source is commissioned. Standalone repositories do not participate. A
-provider is responsible for exact remote pair observations, authenticated
-caller and lease validation, durable claims and outcome reconciliation.
+Normal local mutations use one shared local flock and explicit phase record.
+Remote publication authority is separate; the owner synchronizes phases under
+the exclusive maintenance lock. No network request occurs in this module.
 """
 from __future__ import annotations
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
+import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import stat
-import subprocess
-import sys
-import tempfile
+from .state import SlotError, process_start_signature
 
-from .state import SlotError
+_ACTIVE=ContextVar("paired_upgrade_local_claim",default=None)
 
-_ACTIVE = ContextVar("paired_upgrade_claim", default=None)
-
-def _require(ok, message):
-    if not ok:
-        raise SlotError(message)
+def _require(ok,message):
+    if not ok: raise SlotError(message)
 
 def registry_for(inventory):
-    return next((p / ".lean-coordinators" for p in inventory.repo_root.parents
-                 if os.path.lexists(p / ".lean-coordinators")), None)
+    return next((p/".lean-coordinators" for p in inventory.repo_root.parents if os.path.lexists(p/".lean-coordinators")),None)
+
+def local_owner():
+    raw=os.environ.get("LEAN_SLOT_OWNER_PID")
+    if raw:
+        _require(raw.isdigit(),"invalid owner PID")
+        pid=int(raw)
+    else:
+        for variable in ("LEAN_SLOT_OWNER_SESSION","CODEX_THREAD_ID","CLAUDE_CODE_SESSION_ID"):
+            value=os.environ.get(variable)
+            if value:
+                return "session:"+hashlib.sha256(value.encode()).hexdigest()
+        pid=os.getppid()
+    sig=process_start_signature(pid)
+    _require(bool(sig),"unknown driving process identity")
+    return "process:"+str(pid)+":"+str(sig)
 
 class Gate:
-    def __init__(self, inventory, *, run=subprocess.run):
-        self.inventory,self.run=inventory,run
+    def __init__(self,inventory):
+        self.inventory=inventory
         self.registry=registry_for(inventory)
         self.identity=(str(inventory.repo_root.resolve()),inventory.repo_role)
-        self.command=None
-        if self.registry is None:
-            return
-        registry=self.registry
-        _require(registry.is_dir() and not registry.is_symlink(),"invalid paired authority registry")
-        config=registry/"upgrade-authority.json"
-        _require(config.is_file() and not config.is_symlink(),"missing paired authority registration")
-        meta=config.stat()
-        _require(stat.S_IMODE(meta.st_mode)&0o022==0 and meta.st_uid==registry.stat().st_uid,"unsafe paired authority registration")
-        try:
-            spec=json.loads(config.read_text())
-            command=Path(spec["provider"])
-            _require(command.is_absolute() and command.resolve()==command and command.is_file(),"invalid authority provider")
-            cm=command.stat()
-            _require(cm.st_uid==meta.st_uid and stat.S_IMODE(cm.st_mode)&0o022==0 and os.access(command,os.X_OK),"unsafe authority provider")
-            self.command=command
-        except (ValueError,TypeError,KeyError) as exc:
-            raise SlotError("malformed paired authority registration") from exc
-
-    def call(self, operation, **value):
-        if self.command is None:
-            return {"ok":True}
-        request={"operation":operation,"role":self.identity[1],"repo":self.identity[0],"driver_pid":os.getppid(),**value}
-        try:
-            result=self.run([str(self.command)],input=json.dumps(request),capture_output=True,text=True,timeout=60)
-            _require(result.returncode==0,"paired upgrade authority refused or unavailable")
-            reply=json.loads(result.stdout)
-            _require(reply.get("ok") is True,"authority did not positively authorize")
-            return reply
-        except (ValueError,AttributeError,OSError,subprocess.TimeoutExpired) as exc:
-            raise SlotError("invalid or unavailable paired authority") from exc
-
-    def check(self, kind, **identity):
-        return self.call("check",kind=kind,**identity)
 
     @contextmanager
-    def authorize(self, kind, **identity):
-        if self.command is None:
+    def locked(self,*,exclusive=False):
+        if self.registry is None:
+            yield
+            return
+        _require(self.registry.is_dir() and not self.registry.is_symlink(),"invalid upgrade registry")
+        path=self.registry/"upgrade-local.lock"
+        # Installed one-time by operator. Never silently create missing lock.
+        try:
+            fd=os.open(path,os.O_RDWR|os.O_NOFOLLOW|os.O_CLOEXEC)
+        except OSError as exc:
+            raise SlotError("missing managed upgrade maintenance lock") from exc
+        try:
+            info=os.fstat(fd)
+            _require(stat.S_ISREG(info.st_mode) and info.st_uid==os.getuid() and info.st_nlink==1 and info.st_mode&0o077==0,"unsafe upgrade maintenance lock")
+            try:
+                fcntl.flock(fd,(fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)|fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                from .state import DirectoryLockBusy
+                raise DirectoryLockBusy("upgrade maintenance boundary busy") from exc
+            yield
+        finally:
+            os.close(fd)
+
+    def mode(self):
+        if self.registry is None: return None
+        path=self.registry/"upgrade-local.json"
+        _require(path.is_file() and not path.is_symlink(),"missing managed upgrade phase")
+        st=path.stat()
+        _require(st.st_uid==os.getuid() and st.st_mode&0o077==0,"unsafe upgrade phase")
+        try:
+            value=json.loads(path.read_text())
+            _require(set(value)=={"phase","owner","generation"} and value["phase"] in {"OPEN","DRAIN","FENCED","VALIDATING","ROLLBACK"} and type(value["generation"]) is int and value["generation"]>=0,"invalid upgrade phase")
+            _require(bool(value["owner"])==(value["phase"]!="OPEN"),"inconsistent upgrade owner")
+            return value
+        except (ValueError,KeyError,TypeError) as exc:
+            raise SlotError("malformed managed upgrade phase") from exc
+
+    def _allow(self,kind):
+        value=self.mode()
+        if value is None: return
+        phase=value["phase"]
+        if phase=="OPEN": return
+        if phase=="DRAIN" and kind=="absorb": return
+        if phase=="VALIDATING" and value["owner"]==local_owner() and kind in {"admission","build","refresh","observe","wake"}: return
+        raise SlotError("managed upgrade phase refuses "+kind)
+
+    def check(self,kind,**identity):
+        with self.locked():
+            self._allow(kind)
+
+    @contextmanager
+    def authorize(self,kind,**identity):
+        if self.registry is None:
             yield
             return
         active=_ACTIVE.get()
         if active is not None:
-            # Acquire invokes refresh; absorb invokes the upstream observation sub-operation.
-            # The provider must authorize both together in the outer claim.
-            _require(active["identity"]==self.identity and ((active["kind"]=="admission" and kind=="refresh") or (active["kind"]=="absorb" and kind=="observe")),
-                     "unexpected nested upgrade authority")
+            _require(active==(self.identity,"admission") and kind=="refresh" or active==(self.identity,"absorb") and kind=="observe","unexpected nested local maintenance authorization")
             yield
             return
-        reply=self.call("claim",kind=kind,**identity)
-        token=reply.get("token")
-        _require(isinstance(token,str) and re.fullmatch(r"[0-9a-f]{32}",token),"missing authority token")
-        record={"identity":self.identity,"kind":kind,"token":token,"uncertain":kind!="admission"}
-        active_token=_ACTIVE.set(record)
-        try:
-            yield
-        except BaseException:
-            # Never guess that failure was before a mutation. Provider must
-            # reconcile actual outcome and can clear only a proved safe one.
-            self.call("uncertain" if record["uncertain"] else "finish",token=token)
-            raise
-        else:
-            try:
-                self.call("finish",token=token)
-            except SlotError:
-                # A successful controller mutation/lease must not be reported as
-                # a failed acquisition and retried. The durable remote claim
-                # remains for explicit outcome reconciliation.
-                try:
-                    folder=self.registry/"upgrade-outcomes"
-                    folder.mkdir(mode=0o700,exist_ok=True)
-                    _require(folder.is_dir() and not folder.is_symlink() and folder.stat().st_uid==os.getuid() and stat.S_IMODE(folder.stat().st_mode)&0o077==0,"unsafe outcome directory")
-                    fd,tmp=tempfile.mkstemp(dir=folder,prefix=".outcome-")
-                    try:
-                        with os.fdopen(fd,"w") as stream:
-                            json.dump({"token":token,"kind":kind,"role":self.identity[1],"repo":self.identity[0],"outcome":"operation-returned"},stream)
-                            stream.flush();os.fsync(stream.fileno())
-                        os.replace(tmp,folder/(token+".json"))
-                        dfd=os.open(folder,os.O_RDONLY|os.O_DIRECTORY)
-                        try: os.fsync(dfd)
-                        finally: os.close(dfd)
-                    finally:
-                        if os.path.exists(tmp): os.unlink(tmp)
-                except (SlotError,OSError):
-                    print("slotctl: cannot persist local outcome receipt; retained authority claim requires operator inspection",file=sys.stderr)
-                print("slotctl: operation completed; upgrade authority completion unconfirmed, outstanding claim retained: "+token,file=sys.stderr)
-        finally:
-            _ACTIVE.reset(active_token)
+        with self.locked():
+            self._allow(kind)
+            token=_ACTIVE.set((self.identity,kind))
+            try: yield
+            finally: _ACTIVE.reset(token)
 
-def controller_authorized(kind, *, slot=False):
+def controller_authorized(kind,*,slot=False):
     def wrap(fn):
         @wraps(fn)
         def guarded(self,*args,**kwargs):
-            identity={}
-            if slot:
-                identity["slot"]=args[0] if args else kwargs["number"]
-            with Gate(self.inventory).authorize(kind,**identity):
+            with Gate(self.inventory).authorize(kind):
                 return fn(self,*args,**kwargs)
         return guarded
     return wrap
 
-def admission_mutation_started():
-    active=_ACTIVE.get()
-    if active is not None and active["kind"]=="admission":
-        active["uncertain"]=True
-
-def admission_refresh_completed():
-    active=_ACTIVE.get()
-    if active is not None and active["kind"]=="admission":
-        active["uncertain"]=False
+# Existing controller calls were intentionally placed at publication
+# boundaries. Local shared authority does not need remote outcome metadata.
+def admission_mutation_started(): pass
+def admission_refresh_completed(): pass

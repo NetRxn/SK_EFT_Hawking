@@ -1,24 +1,28 @@
-# Managed paired-upgrade authority interface (draft)
+# Managed paired-upgrade local maintenance boundary (draft)
 
-This staged source change is not a rollout. A managed coordinator's existing
-registry must have an owner-installed `upgrade-authority.json` pointing to
-an absolute executable provider. Missing, malformed, unavailable and refusing
-providers fail closed for the guarded managed operations. Standalone
-repositories not under a managed registry retain their existing behavior.
-There is no environment-based override.
+Normal managed local mutation paths use an existing-controller-compatible
+shared flock on a one-time, owner-installed `upgrade-local.lock` and durable
+`upgrade-local.json` containing explicit phase, owner and generation. Missing
+or malformed registration fails closed. Standalone repositories not under the
+managed registry retain their existing behavior. This source performs **zero
+network round trips**. Queue polling only reads the local phase; heartbeat,
+prepare, ready, release and existing packet validation retain local lease checks.
+Actual acquire/publication of lease, source/build/refresh/absorb/reclaim and
+runtime cold wake/repair hold a shared local maintenance lock; ordinary
+existing internal source/integration locks still control their respective
+mutation boundaries.
 
-The provider accepts one JSON request on stdin and returns one JSON response,
-with positive `ok: true` required. A claim returns a 32-hex opaque token;
-finish closes a confirmed mutation; uncertain keeps the authorization until
-actual outcome is reconciled. The provider must authenticate caller and lease
-identity, observe exact current paired remote refs, and persist claims before
-authorizing. Admission claim also authorizes its nested paired refresh; absorb claim authorizes its nested observation. Standalone freshness observation writes local receipts/fetched refs and therefore also requires a claim. Existing lease prepare, heartbeat, ready, release and worker packet checks remain on the existing local lease-validation fast path; the fence cannot enter until all such leases are absent. Absorb and new admission (including its nested refresh), authoritative build/refresh/reclaim, and actual runtime spawn/repair acquire remote authorization. Queue polling and healthy runtime reuse add no remote calls; a queued request cannot publish without the acquire authorization and ordinarily cancels after bounded wait or refusal. Existing explicit lease validation remains authoritative. Fenced owner validation
-requires further explicit transition-specific integration; ordinary commands do
-not gain a bypass merely by naming an operator.
+The transition owner must coordinate the remote publication authority and this
+local phase using exclusive maintenance arbitration. During DRAIN ordinary
+new local work refuses, existing authenticated leases finish. FENCED only
+explicit transition orchestration may mutate; VALIDATING only registered
+owner can use controlled validation leases. Phase changes use existing runtime
+exclusive activity boundary when required and nonblocking lock order; no
+preemption or scheduler. A local file is not remote publication authority:
+remote cooperating landers and fresh cloud dispatch must use the separately
+commissioned remote exact-pair authority. Arbitrary external administrator
+writes are not intercepted.
 
-The transition is not qualified by this client alone. Provider implementation,
-ordinary remote lander and fresh cloud dispatch binding, all managed test
-fixtures, actual same-host and remote race tests, exact candidate parent/tree
-validation and switch/rollback acceptance remain prerequisites. No claim of
-intercepting arbitrary administrator Git writes or standalone commands outside
-the managed workspace. Do not merge or commission until those items pass.
+This staged source is not an activation; actual isolated host locking,
+transition/rollback, normal workflow and provider acknowledgement must pass.
+Do not merge or install until those gates are qualified.

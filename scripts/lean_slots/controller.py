@@ -436,6 +436,8 @@ class Controller:
         self._primary_sha(base_ref)
         for number in slots:
             self.inventory.slot(number)
+        gate = Gate(self.inventory)
+        gate.check("admission")
         admission = Admission(self.inventory)
         ticket = admission.enqueue(team=team, client=client, owner=self._owner(),
                                    slots=slots, wait_seconds=wait_seconds,
@@ -444,6 +446,7 @@ class Controller:
         admitted = False
         try:
             while time.monotonic() < ticket["deadline"]:
+                gate.check("admission")
                 try:
                     selected = admission.selection(ticket)
                     if selected is not None:
