@@ -20,6 +20,7 @@ from .proxy import serve
 from .runtime import Runtime
 from .state import Inventory, SlotError
 from .supervisor import Supervisor
+from .upgrade_gate import Gate
 
 
 def _json(value: Any) -> None:
@@ -218,6 +219,7 @@ def main(argv: list[str] | None = None) -> int:
             if packet["slot"] != args.slot:
                 raise SlotError("stale or mismatched dispatch packet: assigned slot")
             validate_packet(inventory, packet)
+            Gate(inventory).check("existing-dispatch", slot=args.slot)
             print("dispatch packet matches the active public Codex lease")
             return 0
 
@@ -362,7 +364,9 @@ def _execute(args, inventory: Inventory, controller: Controller) -> int:
             value = supervisor.probe(args.slot)
             _json(value)
             return 0
-        value = getattr(supervisor, args.action)()
+        authorization = Gate(inventory).authorize("wake") if args.action == "start" else nullcontext()
+        with authorization:
+            value = getattr(supervisor, args.action)()
         if args.as_json:
             _json(value)
         else:

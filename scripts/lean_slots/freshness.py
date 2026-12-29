@@ -269,6 +269,15 @@ def _idle(controllers: list[Controller]) -> None:
 
 def check(controller: Controller, *, refresh: bool = False,
           force_fetch: bool = False) -> dict[str, Any]:
+    from .upgrade_gate import Gate
+    if refresh:
+        with Gate(controller.inventory).authorize("refresh"):
+            return _check(controller, refresh=refresh, force_fetch=force_fetch)
+    return _check(controller, refresh=refresh, force_fetch=force_fetch)
+
+
+def _check(controller: Controller, *, refresh: bool = False,
+           force_fetch: bool = False) -> dict[str, Any]:
     """Return a local receipt; never claim a fresh remote on an offline probe."""
     inv = controller.inventory
     receipt = inv.state_root / "freshness.json"

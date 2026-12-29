@@ -381,8 +381,11 @@ class Runtime:
     def activity(self, *, wake: bool = False) -> Iterator[None]:
         # Shared through the entire command, including a bounded acquire wait.
         # Startup is separately serialized, and released before worker work.
+        from .upgrade_gate import Gate
+        from contextlib import nullcontext
+        authorization = Gate(self.controller.inventory).authorize("wake") if wake else nullcontext()
         with self._lock("activity.lock", shared=True):
-            with self._lock("startup.lock"):
+            with authorization, self._lock("startup.lock"):
                 self._advance_locked()
                 if wake:
                     self._ensure_awake_locked()
