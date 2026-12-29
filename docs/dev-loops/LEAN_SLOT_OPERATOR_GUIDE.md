@@ -543,6 +543,25 @@ snapshot. The controller never pushes. Even documentation-only upstream
 movement requires reconciliation before local absorption, to avoid creating a
 divergent branch or dropping published documents.
 
+**Exact identical-tree public parent handback.** The same READY owner may retry
+ordinary `slotctl absorb --slot N` when the acquired clean public main is an
+ancestor of freshly fetched upstream main with a byte-identical Git tree.
+This is not the looser documentation-only source equivalence. The controller
+takes the existing integration/freshness/build/host-heavy exclusions and all
+three shared slot locks; any other lease, including READY, defers the handback.
+It retains the original READY commit and actual upstream as the two parents of
+an integration commit whose tree is exactly the READY tree, recording that
+identity in the existing lease before either ref moves. Refuse changed or
+unknown parents, an unexpected acquired base, dirty work, or foreign ownership.
+Only the original owner can retry an interrupted handback with the very same
+recorded parents/tree and exact permissible branch states; the usual build,
+epoch, cache and release path still qualifies the integrated commit. Never
+manually clear the lease or edit its record. Other behind or divergent parents
+retain the existing handoff rule. This controls participating host-heavy
+operations via the existing shared lock, not arbitrary external Git or
+unwrapped processes. This is a controller source change, not a method for
+installing a new controller into an unresolved live workspace.
+
 ## Managed on-demand runtime
 
 Both selected roles have three numbered slots **shared across the pair**, not six

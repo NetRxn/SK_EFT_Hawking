@@ -2900,6 +2900,224 @@ def test_freshness_absorb_preserves_ready_when_remote_main_moves(slot_repo, tmp_
     assert not run(worktrees[0], "git", "status", "--porcelain")
 
 
+def _equivalent_ready_fixture(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, repo, worktrees = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    base = run(repo, "git", "rev-parse", "HEAD")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    c.acquire(1, client="codex", base_ref="main")
+    c.prepare(1)
+    (worktrees[0] / "proof.txt").write_text("reviewed proof candidate")
+    run(worktrees[0], "git", "add", "proof.txt")
+    run(worktrees[0], "git", "commit", "-m", "new proof")
+    ready = c.ready(1)["ready_head"]
+
+    # Reproduce an actual new upstream merge whose second parent is the selected
+    # commit, while the independently produced first parent has identical tree.
+    run(writer, "git", "checkout", "--detach", base + "^")
+    run(writer, "git", "cherry-pick", base)
+    first = run(writer, "git", "rev-parse", "HEAD")
+    assert first != base
+    run(writer, "git", "merge", "--no-ff", base, "-m", "equivalent upstream")
+    upstream = run(writer, "git", "rev-parse", "HEAD")
+    assert run(writer, "git", "show", "-s", "--format=%P", upstream).split() == [first, base]
+    assert run(writer, "git", "rev-parse", upstream + "^{tree}") == run(repo, "git", "rev-parse", base + "^{tree}")
+    run(writer, "git", "push", "origin", "HEAD:main")
+    return c, repo, worktrees, writer, base, ready, upstream
+
+
+def test_freshness_absorb_equivalent_upstream_keeps_exact_ready_tree_and_both_parents(
+        slot_repo, tmp_path, monkeypatch):
+    c, repo, wt, writer, base, ready, upstream = _equivalent_ready_fixture(
+        slot_repo, tmp_path, monkeypatch)
+    result = c.absorb(1)
+    target = result["integrated_head"]
+    assert run(repo, "git", "show", "-s", "--format=%P", target).split() == [upstream, ready]
+    assert run(repo, "git", "rev-parse", target + "^{tree}") == run(repo, "git", "rev-parse", ready + "^{tree}")
+    assert run(repo, "git", "rev-parse", "HEAD") == target
+    assert run(wt[0], "git", "rev-parse", "HEAD") == target
+    assert run(wt[0], "git", "branch", "--show-current") == "worktree-wt1"
+    assert not c._dirty(repo) and not c._dirty(wt[0])
+    assert c.inventory.lease(1, required=False) is None
+    assert c._matching_epoch(target)["epoch_id"] == result["epoch"]["epoch_id"]
+
+
+@pytest.mark.parametrize("fault", ["peer", "peer-ready", "wrong-owner", "dirty-slot", "dirty-main",
+                                    "changed-tree", "other-ancestry", "busy-heavy", "ref-race", "remote-race"])
+def test_freshness_equivalent_ready_refuses_unsafe_or_changed_inputs(
+        slot_repo, tmp_path, monkeypatch, fault):
+    from scripts.lean_slots import freshness as f
+    from scripts.lean_slots.state import heavy_lock
+    import contextlib
+    c, repo, wt, writer, base, ready, upstream = _equivalent_ready_fixture(
+        slot_repo, tmp_path, monkeypatch)
+    if fault in {"peer", "peer-ready"}:
+        c.acquire(2, client="codex", base_ref="main", allow_pinned=True)
+        c.prepare(2)
+        if fault == "peer-ready":
+            (wt[1] / "peer.txt").write_text("preserve independently ready work")
+            run(wt[1], "git", "add", "peer.txt")
+            run(wt[1], "git", "commit", "-m", "peer proof")
+            c.ready(2)
+    elif fault == "wrong-owner":
+        monkeypatch.delenv("LEAN_SLOT_OWNER_PID")
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "different-test-session")
+    elif fault == "dirty-slot":
+        (wt[0] / "uncommitted.txt").write_text("preserve")
+    elif fault == "dirty-main":
+        (repo / "uncommitted.txt").write_text("preserve")
+    elif fault == "changed-tree":
+        (writer / "README.md").write_text("tree changed despite docs equivalence")
+        run(writer, "git", "add", "README.md")
+        run(writer, "git", "commit", "-m", "changed tree")
+        run(writer, "git", "push", "origin", "HEAD:main")
+    elif fault == "other-ancestry":
+        # An admin history rewrite is emulated only in the disposable bare repo,
+        # through an exact-old-ref CAS; no real remote write.
+        from scripts.lean_slots import freshness as f
+        divergent = run(writer, "git", "rev-parse", "HEAD^1")
+        assert run(writer, "git", "rev-parse", divergent + "^{tree}") == run(repo, "git", "rev-parse", base + "^{tree}")
+        assert not f.exact_equivalent_parent(c, base, divergent)
+        bare = tmp_path / "remote-fixtures" / "public.git"
+        run(tmp_path, "git", "--git-dir", str(bare), "update-ref", "refs/heads/main", divergent, upstream)
+    elif fault in {"ref-race", "remote-race"}:
+        original = f.absorption_snapshot
+        def raced(controller):
+            snapshot = original(controller)
+            run(writer, "git", "commit", "--allow-empty", "-m", "new parent")
+            run(writer, "git", "push", "origin", "HEAD:main")
+            if fault == "ref-race":
+                run(repo, "git", "fetch", "origin", "main")
+            return snapshot
+        monkeypatch.setattr(f, "absorption_snapshot", raced)
+    ctx = heavy_lock() if fault == "busy-heavy" else contextlib.nullcontext()
+    original_lease = c.inventory.lease(1)
+    with ctx, pytest.raises(SlotError):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1)["state"] == "READY_TO_ABSORB"
+    assert c.inventory.lease(1).get("ready_reconciliation") is None
+    assert c.inventory.lease(1)["ready_head"] == original_lease["ready_head"]
+
+
+@pytest.mark.parametrize("phase", ["slot-only", "primary", "rewarm"])
+def test_freshness_equivalent_ready_resumes_exact_recorded_commit(
+        slot_repo, tmp_path, monkeypatch, phase):
+    import scripts.lean_slots.controller as ctrl
+    c, repo, wt, writer, base, ready, upstream = _equivalent_ready_fixture(
+        slot_repo, tmp_path, monkeypatch)
+    original_git = ctrl._git
+    original_replace = c._replace_lake
+    def interrupted(path, *args, **kwargs):
+        if args[:2] == ("merge", "--ff-only"):
+            if phase == "slot-only" and path == repo:
+                raise RuntimeError("interrupted before primary FF")
+            if phase == "primary" and path == repo:
+                original_git(path, *args, **kwargs)
+                raise RuntimeError("interrupted after primary FF")
+        return original_git(path, *args, **kwargs)
+    if phase == "rewarm":
+        monkeypatch.setattr(c, "_replace_lake", lambda _: (_ for _ in ()).throw(RuntimeError("interrupted rewarm")))
+    else:
+        monkeypatch.setattr(ctrl, "_git", interrupted)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        c.absorb(1)
+    record = c.inventory.lease(1)["ready_reconciliation"]
+    target = record["target"]
+    assert record["ready"] == ready and record["upstream"] == upstream
+    assert run(wt[0], "git", "rev-parse", "HEAD") == target
+    assert run(repo, "git", "rev-parse", "HEAD") == (base if phase == "slot-only" else target)
+    monkeypatch.setattr(ctrl, "_git", original_git)
+    monkeypatch.setattr(c, "_replace_lake", original_replace)
+    result = c.absorb(1)
+    assert result["integrated_head"] == target
+    assert c.inventory.lease(1, required=False) is None
+    assert run(repo, "git", "show", "-s", "--format=%P", target).split() == [upstream, ready]
+    assert run(wt[0], "git", "rev-parse", "HEAD") == target
+
+
+@pytest.mark.parametrize("fault", ["changed-remote-after-slot", "corrupt-plan", "foreign-owner"])
+def test_freshness_equivalent_ready_interrupted_refuses_unrelated_resume(
+        slot_repo, tmp_path, monkeypatch, fault):
+    import scripts.lean_slots.controller as ctrl
+    c, repo, wt, writer, base, ready, upstream = _equivalent_ready_fixture(
+        slot_repo, tmp_path, monkeypatch)
+    original_git = ctrl._git
+    def interrupted(path, *args, **kwargs):
+        if path == repo and args[:2] == ("merge", "--ff-only"):
+            raise RuntimeError("interrupted before primary FF")
+        if (fault == "changed-remote-after-slot" and path == wt[0]
+                and args[:2] == ("merge", "--ff-only")):
+            value = original_git(path, *args, **kwargs)
+            run(writer, "git", "commit", "--allow-empty", "-m", "later remote")
+            run(writer, "git", "push", "origin", "HEAD:main")
+            return value
+        return original_git(path, *args, **kwargs)
+    monkeypatch.setattr(ctrl, "_git", interrupted)
+    with pytest.raises((RuntimeError, SlotError)):
+        c.absorb(1)
+    record = c.inventory.lease(1)["ready_reconciliation"]
+    target = record["target"]
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == target
+    monkeypatch.setattr(ctrl, "_git", original_git)
+    if fault == "corrupt-plan":
+        lease = c.inventory.lease(1)
+        lease["ready_reconciliation"]["tree"] = "0" * 40
+        c.inventory.save_lease(1, lease)
+    elif fault == "foreign-owner":
+        monkeypatch.delenv("LEAN_SLOT_OWNER_PID")
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "different-test-session")
+    with pytest.raises(SlotError):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == target
+    assert c.inventory.lease(1)["state"] == "INTEGRATING"
+
+
+def test_freshness_equivalent_ready_remote_advance_during_commit_tree_preserves_ready(
+        slot_repo, tmp_path, monkeypatch):
+    import scripts.lean_slots.controller as ctrl
+    c, repo, wt, writer, base, ready, upstream = _equivalent_ready_fixture(
+        slot_repo, tmp_path, monkeypatch)
+    original_git = ctrl._git
+    def race(path, *args, **kwargs):
+        value = original_git(path, *args, **kwargs)
+        if args and args[0] == "commit-tree":
+            run(writer, "git", "commit", "--allow-empty", "-m", "new remote")
+            run(writer, "git", "push", "origin", "HEAD:main")
+        return value
+    monkeypatch.setattr(ctrl, "_git", race)
+    with pytest.raises(SlotError, match="actual remote moved"):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1)["state"] == "READY_TO_ABSORB"
+    assert c.inventory.lease(1).get("ready_reconciliation") is None
+
+
+def test_freshness_equivalent_ready_remote_advance_after_plan_refuses_first_ref_move(
+        slot_repo, tmp_path, monkeypatch):
+    c, repo, wt, writer, base, ready, upstream = _equivalent_ready_fixture(
+        slot_repo, tmp_path, monkeypatch)
+    original_save = type(c.inventory).save_lease
+    def raced(inventory, number, lease):
+        original_save(inventory, number, lease)
+        if lease.get("ready_reconciliation"):
+            run(writer, "git", "commit", "--allow-empty", "-m", "new remote")
+            run(writer, "git", "push", "origin", "HEAD:main")
+    monkeypatch.setattr(type(c.inventory), "save_lease", raced)
+    with pytest.raises(SlotError, match="actual remote moved"):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1)["state"] == "INTEGRATING"
+    assert c.inventory.lease(1)["ready_reconciliation"]["ready"] == ready
+
+
 def _fixture_commissioned_upgrade_mode(registry: Path) -> None:
     """Install the real local OPEN guard in a disposable managed fixture."""
     (registry / "upgrade-local.lock").touch(mode=0o600, exist_ok=False)
