@@ -16,6 +16,7 @@ import re
 import stat
 import subprocess
 import sys
+import tempfile
 
 from .state import SlotError
 
@@ -101,7 +102,24 @@ class Gate:
                 # A successful controller mutation/lease must not be reported as
                 # a failed acquisition and retried. The durable remote claim
                 # remains for explicit outcome reconciliation.
-                print("slotctl: operation completed; upgrade authority completion unconfirmed, outstanding claim retained",file=sys.stderr)
+                try:
+                    folder=self.registry/"upgrade-outcomes"
+                    folder.mkdir(mode=0o700,exist_ok=True)
+                    _require(folder.is_dir() and not folder.is_symlink() and folder.stat().st_uid==os.getuid() and stat.S_IMODE(folder.stat().st_mode)&0o077==0,"unsafe outcome directory")
+                    fd,tmp=tempfile.mkstemp(dir=folder,prefix=".outcome-")
+                    try:
+                        with os.fdopen(fd,"w") as stream:
+                            json.dump({"token":token,"kind":kind,"role":self.identity[1],"repo":self.identity[0],"outcome":"operation-returned"},stream)
+                            stream.flush();os.fsync(stream.fileno())
+                        os.replace(tmp,folder/(token+".json"))
+                        dfd=os.open(folder,os.O_RDONLY|os.O_DIRECTORY)
+                        try: os.fsync(dfd)
+                        finally: os.close(dfd)
+                    finally:
+                        if os.path.exists(tmp): os.unlink(tmp)
+                except (SlotError,OSError):
+                    print("slotctl: cannot persist local outcome receipt; retained authority claim requires operator inspection",file=sys.stderr)
+                print("slotctl: operation completed; upgrade authority completion unconfirmed, outstanding claim retained: "+token,file=sys.stderr)
         finally:
             _ACTIVE.reset(active_token)
 
