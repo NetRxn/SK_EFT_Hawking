@@ -287,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
         if candidate and (before["head"] != candidate[2] or before["changed_files"]):
             raise ValueError("Candidate changed during selection.")
         failed = []
+        measurements = []
         for command, label in commands.items():
             print(f"\nRunning {label}", flush=True)
             start = time.monotonic()
@@ -301,7 +302,10 @@ def main(argv: list[str] | None = None) -> int:
             if "pytest" in command and (full_pytest or any(arg.startswith("tests/e2e") for arg in command)):
                 env["SKEFT_REQUIRE_BROWSER"] = "1"
             result = subprocess.run(command, cwd=REPO, env=env)
-            print(f"{label} — exit {result.returncode}, {time.monotonic() - start:.2f} s", flush=True)
+            elapsed = time.monotonic() - start
+            print(f"{label} — exit {result.returncode}, {elapsed:.2f} s", flush=True)
+            measurements.append({"label": label, "argv": list(command),
+                                 "exit_code": result.returncode, "seconds": elapsed})
             if result.returncode:
                 failed.append(label)
                 stops = {"scripts/slotctl.py", "scripts/lean_version_check.py", "scripts/verify_generated.py"}
@@ -318,6 +322,10 @@ def main(argv: list[str] | None = None) -> int:
         if failed:
             print("Failed:", ", ".join(failed), file=sys.stderr)
             return 1
+        if candidate and os.environ.get("LEAN_MERGE_RECEIPT_STORE"):
+            from merge_receipt import emit_public_gate
+            receipt = emit_public_gate(candidate, measurements)
+            print("Exact machine receipt:", receipt["path"], receipt["sha256"])
         print("Passed:", ", ".join(commands.values()))
         return 0
     except (OSError, ValueError, ContinuityError, SlotError) as exc:
