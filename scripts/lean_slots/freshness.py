@@ -452,12 +452,55 @@ def verify_admission(controller: Controller, snapshot: dict[str, Any], *,
         raise SlotError("build epoch changed after freshness admission; retry")
 
 
-def absorption_snapshot(controller: Controller) -> dict[str, Any]:
-    """Do not integrate onto a known stale or divergent upstream parent."""
+def exact_equivalent_parent(controller: Controller, base: str, upstream: str) -> bool:
+    """An exact tree, not the ordinary looser documentation-only source equivalence."""
+    return (base != upstream and
+            _run(["git", "merge-base", "--is-ancestor", base, upstream],
+                 cwd=controller.repo, check=False).returncode == 0 and
+            _git(controller.repo, "rev-parse", f"{base}^{{tree}}") ==
+            _git(controller.repo, "rev-parse", f"{upstream}^{{tree}}"))
+
+
+def verify_equivalent_upstream(controller: Controller, snapshot: dict[str, Any]) -> None:
+    """Rare exceptional handback checks the actual advertised remote under locks."""
+    verify_absorption(controller, snapshot)
+    try:
+        result = _run(["git", "ls-remote", "--exit-code", "origin", "refs/heads/main"],
+                      cwd=controller.repo, check=False, timeout=30,
+                      env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SlotError("READY reconciliation remote cannot be verified") from exc
+    if (result.returncode or result.stdout.split() !=
+            [snapshot["upstream_sha"], "refs/heads/main"]):
+        raise SlotError("READY reconciliation actual remote moved or cannot be verified")
+    verify_absorption(controller, snapshot)
+
+
+def absorption_snapshot(controller: Controller, *, resume: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Do not integrate onto a known stale or divergent upstream parent.
+
+    The exceptional public READY handback preserves both exact parents; the
+    caller authenticates and revalidates the durable lease under all locks.
+    """
     value = check(controller, refresh=False, force_fetch=True)
     role = controller.inventory.repo_role
     report = next((r for r in value["repositories"] if r["repo_role"] == role), None)
-    if (not report or report["upstream_status"] != "known"
+    if (report and role == "public" and report["upstream_status"] == "known"
+            and report["observation_consistent"] and not report["dirty"]
+            and report["primary_branch"] == "main"):
+        local, upstream = report["primary_sha"], report["upstream_sha"]
+        if resume is not None:
+            if (upstream == resume.get("upstream") and
+                    local in {resume.get("base"), resume.get("target")} and
+                    (local != resume.get("base") or report["epoch_matches"])):
+                return {"base_sha": local, "upstream_sha": upstream,
+                        "equivalent_parent": True}
+            raise SlotError("READY reconciliation interrupted; exact primary/upstream changed")
+        if (report["epoch_matches"] and report["behind"] and not report["ahead"]
+                and exact_equivalent_parent(controller, local, upstream)):
+            return {"base_sha": local, "upstream_sha": upstream,
+                    "equivalent_parent": True}
+    if (resume is not None or not report or report["upstream_status"] != "known"
             or not report["observation_consistent"] or report["dirty"]
             or report["primary_branch"] != "main" or not report["epoch_matches"]
             or report["behind"]):
