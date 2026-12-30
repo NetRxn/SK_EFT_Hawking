@@ -119800,6 +119800,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_endpoint_wuNullCarrier",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_enriquesDatum_iff_kummerRep",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -120656,6 +120665,15 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_odd_dressed_zero",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_ofSubmodule_L",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -162376,7 +162394,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 24
+      "frontier_impact": 25
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairData.CharPairStrBundled.embInj",
@@ -163114,7 +163132,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.top_L",
@@ -168586,7 +168604,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTRankZeroCollapseSupply.RankZeroCollapseSupply.geometricSpinRepresentable",
@@ -305947,6 +305965,20 @@
       "false_statement": "The structured-bordism Taylor extension leg ('boundary classes bounding in the membrane Q have vanishing enhancement') can be stated as a PLAIN joint sum q_\u03c3 \u2295 q_\u03c4, or \u03c3-side-only, vanishing on ker(H\u2081(\u2202Q)\u2192H\u2081(Q)). FALSE (W-A re-gate, Fable round 2, 2026-07-13 \u2014 both failures fire through the HONEST T2 cylinder, no certificate blocks them): plain-joint forces 2q = 0 on cylinder-kernel classes (the anti-diagonal), killing every odd enhancement value \u2014 the \u211dP\u00b2/\u211dP\u2074 witness (q(gen)=1, 1+1=2\u22600 in \u2124/4) becomes uninstantiable (cylBor totality fails); \u03c3-side-only is vacuous on cylinders, making Bor(reflCylinder) relate ARBITRARY structures \u2014 the torsor collapses and the Brown/abk8 map is ill-defined (1 \u2260 \u22121 in \u2124/8 erased). The ONLY correct form negates the \u03c4-END (per Bor-end, not per boundary component): q_\u03c3 \u2295 (Z4Quadratic.neg q_\u03c4) vanishes on ker(H\u2081(\u2202Q;\u2124/2)\u2192H\u2081(Q;\u2124/2)). Under that form all 12 TangentialData ops instantiate and Brown-invariance is forced (Lagrangian + Gauss factorization)."
     },
     {
+      "id": "tied-carrier-inhabitation-equiv-free",
+      "backing_theorems": [
+        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.charPairBorTied_nonempty_iff_free",
+        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.ofSubmodule_L",
+        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.jointLagrangian_top"
+      ],
+      "frontier_impact": 2,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "tied-carrier-inhabitation-equiv-free",
+      "nogo_kind": "structural_forcing",
+      "false_statement": "The membrane-tied CharPairBorTied (L = ker mem.bInc) is a strictly finer bordism-witness class than the refuted free-L CharPairBor \u2014 the tie alone filters geometrically-unrealizable Lagrangians. FALSE (W-A re-gate round 5, Fable, 2026-07-14, kernel-checked): EVERY submodule of the joint boundary space is the computed kernel of a synthetic membrane (GeoMembrane.ofSubmodule via a quotient basis; ofSubmodule_L exact), so Nonempty (CharPairBorTied b \u03c3 \u03c4) \u2194 Nonempty (CharPairBor b \u03c3 \u03c4) (charPairBorTied_nonempty_iff_free) \u2014 the tied carrier is inhabitation-EQUIVALENT to the free one, and every round-3/free-form exploit transfers wholesale (round-4.5's doubleKillerBorTied is one instance of this general fact). Also: GeoMembrane.top (mid = 0, kernel \u22a4) inhabits for ALL end forms and JointLagrangian is VACUOUS at \u22a4 (jointLagrangian_top) \u2014 only the Taylor leg ever blocks a degenerate membrane. RULE: the tie is a SHAPE, not a filter, until mem is forced through geometric-realization data carrying the (n,q,surf) basis tie. NOTE (THE FLIP, 2026-07-15): the live carrier's Bor is now CharPairBorRealized \u2014 the strict refinement this fork says the tie alone is not; the fork stays TRUE at the tied level (the backing theorems are structure-level and persist) and is the permanent record of WHY the realized refinement is load-bearing."
+    },
+    {
       "id": "wadm-sqop-gauge-w2-filter-vacuous",
       "backing_theorems": [
         "SKEFTHawking.PinPlusCharPairGeoRealizationGate.wuW2_zeroSq",
@@ -306172,20 +306204,6 @@
       "fork_id": "spin4-vector-in-trivially-padded-dirac",
       "nogo_kind": "structural_forcing",
       "false_statement": "A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector action to the ADW Dirac spinor with trivial real padding. False. The two central signs force both output components to vanish. Conjugation on off-diagonal matrix blocks is a different action and remains possible."
-    },
-    {
-      "id": "tied-carrier-inhabitation-equiv-free",
-      "backing_theorems": [
-        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.charPairBorTied_nonempty_iff_free",
-        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.ofSubmodule_L",
-        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.jointLagrangian_top"
-      ],
-      "frontier_impact": 1,
-      "kernel_pure": true,
-      "registered": true,
-      "fork_id": "tied-carrier-inhabitation-equiv-free",
-      "nogo_kind": "structural_forcing",
-      "false_statement": "The membrane-tied CharPairBorTied (L = ker mem.bInc) is a strictly finer bordism-witness class than the refuted free-L CharPairBor \u2014 the tie alone filters geometrically-unrealizable Lagrangians. FALSE (W-A re-gate round 5, Fable, 2026-07-14, kernel-checked): EVERY submodule of the joint boundary space is the computed kernel of a synthetic membrane (GeoMembrane.ofSubmodule via a quotient basis; ofSubmodule_L exact), so Nonempty (CharPairBorTied b \u03c3 \u03c4) \u2194 Nonempty (CharPairBor b \u03c3 \u03c4) (charPairBorTied_nonempty_iff_free) \u2014 the tied carrier is inhabitation-EQUIVALENT to the free one, and every round-3/free-form exploit transfers wholesale (round-4.5's doubleKillerBorTied is one instance of this general fact). Also: GeoMembrane.top (mid = 0, kernel \u22a4) inhabits for ALL end forms and JointLagrangian is VACUOUS at \u22a4 (jointLagrangian_top) \u2014 only the Taylor leg ever blocks a degenerate membrane. RULE: the tie is a SHAPE, not a filter, until mem is forced through geometric-realization data carrying the (n,q,surf) basis tie. NOTE (THE FLIP, 2026-07-15): the live carrier's Bor is now CharPairBorRealized \u2014 the strict refinement this fork says the tie alone is not; the fork stays TRUE at the tied level (the backing theorems are structure-level and persist) and is the permanent record of WHY the realized refinement is load-bearing."
     },
     {
       "id": "uniform-scalar-source-interval-at-small-coupling",
@@ -310004,6 +310022,16 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.KernelNoGos.nogo_endpoint_wuNullCarrier",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.KernelNoGos.nogo_enriquesDatum_iff_kummerRep",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -310955,6 +310983,16 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_odd_dressed_zero",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_ofSubmodule_L",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -312219,17 +312257,17 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33785,
+    "theorem_nodes": 33787,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 661,
+    "obstruction_nodes": 663,
     "registered_obstructions": 67,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 629,
+      "OBSTRUCTION:OBSTRUCTION": 631,
       "TRUE:PROVED": 33156,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
