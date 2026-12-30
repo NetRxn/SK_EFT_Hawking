@@ -1798,6 +1798,7 @@ import SKEFTHawking.GrapheneNoiseFormula
 import SKEFTHawking.NEGFGreenFunction
 import SKEFTHawking.LandauerConductance
 import SKEFTHawking.NEGFTransportCertificate
+import SKEFTHawking.TransportKernelDualCertificate
 import SKEFTHawking.FiniteLeadTransport
 import SKEFTHawking.FiniteLeadCounterexamples
 import SKEFTHawking.DiracFluidWKB
@@ -4374,6 +4375,7 @@ import SKEFTHawking.FiniteStrategyPreparation
 import SKEFTHawking.FiniteRelaxation
 import SKEFTHawking.FiniteKMSComparison
 import SKEFTHawking.FiniteHistoryMoments
+import SKEFTHawking.ReversibleWindowCertificate
 import SKEFTHawking.ResponseSequenceDimension
 import SKEFTHawking.FiniteProjectiveRepeat
 import SKEFTHawking.FiniteGibbsDephasing
