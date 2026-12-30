@@ -173,6 +173,7 @@ import SKEFTHawking.QuantumCrooks.SKEFTConnection
 -- predicates + reservoir-coupling + Lindblad-DB into single MeasurementScheme.
 import SKEFTHawking.QuantumCrooks.ReservoirCoupled
 import SKEFTHawking.QuantumCrooks.FiniteExchange
+import SKEFTHawking.QuantumCrooks.FiniteExchangeResponse
 -- Phase 6n Wave 2c (Crooks-on-analog-Hawking) Stage 1 substrate:
 -- HorizonDetailedBalance generalizes IsCrooksRatio to nonlinear entropy-
 -- production functionals σ : ℝ → ℝ; bridge to classical Crooks via the
@@ -4725,6 +4726,7 @@ import SKEFTHawking.TopologicalBand.WilsonDiracTrivial
 import SKEFTHawking.TopologicalBand.HaldanePhaseDiagram
 import SKEFTHawking.TopologicalBand.WilsonDiracPositive
 import SKEFTHawking.TopologicalBand.OccupiedPauliArea
+import SKEFTHawking.TopologicalBand.WeightedCommutatorTail
 -- Model-independent machinery for concrete FHS lattice-Chern computations, promoted out of
 -- GrapheneBand.HaldaneWitness on 2026-07-29 so a square-lattice (QWZ) spike need not import a
 -- graphene module: a rational-enclosure `arg` sector calculus that places Complex.arg in a
@@ -5811,6 +5813,7 @@ import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.LatticeGauge.FiniteRarity
 import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
 import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
