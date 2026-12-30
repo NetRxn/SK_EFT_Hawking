@@ -769,6 +769,7 @@ import SKEFTHawking.A1ModuleCat
 import SKEFTHawking.ArfInvariant
 import SKEFTHawking.GMArfVanishing
 import SKEFTHawking.EvenLatticeForm
+import SKEFTHawking.EvenShell
 import SKEFTHawking.LatticeSignature
 import SKEFTHawking.SignatureAdditivity
 import SKEFTHawking.E8Signature
