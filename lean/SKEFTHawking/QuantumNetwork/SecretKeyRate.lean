@@ -26,9 +26,8 @@ proven, not hardcoded.** We do *not* write the customary `e* ≈ 0.11`. Instead:
   decimal value of `e*` left implicit (it is the root of `h₂(e) = 1/2`).
 
 Finally `bb84_positiveKey_fidelity_threshold` composes this with the Phase-6AB
-end-to-end QBER (`endToEndQBER = 1 − F_e2e`): a `k`-swap Werner chain yields a
-positive secret key iff its end-to-end fidelity exceeds the crossover fidelity
-`1 − e*`.
+end-to-end QBER `2(1 − F_e2e)/3`. For `k` Werner links the asymptotic formula is
+positive precisely when `F_e2e > 1 − 3e*/2`.
 
 This is the key-rate *formula* and its analysis, not a from-scratch security
 proof. Invariants (Phase 6AC): kernel-pure, zero sorry, no project-local axioms,
@@ -126,19 +125,16 @@ theorem bb84KeyRate_pos_iff_lt_crossover {e eStar : ℝ}
     have := bb84KeyRate_strictAntiOn he hes hlt
     rw [hStar] at this; exact this
 
-/-- **Positive-key fidelity threshold over the repeater chain.** With end-to-end
-fidelity in the useful half `[1/2, 1]` (so the QBER lies in `[0, 1/2]`), a `k`-swap
-Werner chain produces a positive BB84 secret key iff its end-to-end fidelity
-exceeds the crossover fidelity `1 − e*`. Composes the Phase-6AB `endToEndQBER`
-with the crossover above. -/
+/-- The asymptotic rate formula on `k` Werner links is positive precisely above
+the fidelity corresponding to the per-basis crossover. The whole physical range
+of link fidelities places the error on the decreasing branch. -/
 theorem bb84_positiveKey_fidelity_threshold {F eStar : ℝ} (k : ℕ)
-    (hlo : 1 / 4 ≤ F) (hhi : F ≤ 1) (hF : 1 / 2 ≤ endToEndFidelity F k)
+    (hlo : 1 / 4 ≤ F) (hhi : F ≤ 1)
     (hes : eStar ∈ Set.Icc (0 : ℝ) 2⁻¹) (hStar : bb84KeyRate eStar = 0) :
-    0 < bb84KeyRate (endToEndQBER F k) ↔ 1 - eStar < endToEndFidelity F k := by
+    0 < bb84KeyRate (endToEndQBER F k) ↔ 1 - 3 * eStar / 2 < endToEndFidelity F k := by
   have hq : endToEndQBER F k ∈ Set.Icc (0 : ℝ) 2⁻¹ := by
-    obtain ⟨hq0, _⟩ := endToEndQBER_mem F k hlo hhi
-    refine ⟨hq0, ?_⟩
-    unfold endToEndQBER; norm_num; linarith
+    obtain ⟨hq0, hq1⟩ := endToEndQBER_mem F k hlo hhi
+    exact ⟨hq0, by simpa only [one_div] using hq1⟩
   rw [bb84KeyRate_pos_iff_lt_crossover hq hes hStar]
   unfold endToEndQBER
   constructor <;> intro h <;> linarith

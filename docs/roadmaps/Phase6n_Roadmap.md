@@ -540,7 +540,7 @@ Per-wave Session-14 close state:
 
 **Phase 6n FIRST-PASS substrate work: complete across all 7 waves.** But **Phase 6n is NOT YET CLOSED** — the corrected framing (per user direction Session 14 close) recognizes that the Wave 1b/2c upstream-PR-grade Mathlib continuations are direct sub-wave continuations within Phase 6n, NOT Phase 6o territory. The earlier "Phase 6o" framing for these items was reflexive deference, not grounded in topical scope. Phase 6o stays for genuinely topically-NEW content per the existing handoff list.
 
-**Strengthening pass (Session 14 close):** S1 `ReservoirCoupled.lean §4` adds `ThermalJumpPair` Stage 2-3 substrate (genuinely substantive Stage-2-3 form distinguishing from Stage-1 alias); S2 `WittClass.lean §7` adds `AddCommGroup WittClass` instance via `Equiv.addCommGroup` transport (project-local Witt group structure); S3 `SKEFTConnection.lean §6` consolidates quad-witness redundancy via `linearResponseMeasurementScheme_satisfiesAllStage1Axiomatizations` master theorem. All standard-kernel-only.
+**Strengthening pass (Session 14 close):** S1 in `ReservoirCoupled.lean §6` adds explicit two-level rates. For the gap ω = E_excited − E_ground, `ThermalJumpPair` satisfies balance when `rate_up = rate_down · exp(−βω)`. The third input to `thermal` now supplies the lowering rate. The stationary population ratio is exp(−βω), and the finite Gibbs reset gives these rates in its population dynamics. The witness does not require the measurement scheme to arise from that reset (#842). S2 `WittClass.lean §7` adds `AddCommGroup WittClass` instance via `Equiv.addCommGroup` transport (project-local Witt group structure); S3 `SKEFTConnection.lean §6` consolidates quad-witness redundancy via `linearResponseMeasurementScheme_satisfiesAllStage1Axiomatizations` master theorem. All standard-kernel-only.
 
 **Wave-by-wave continuation scope (Session 16+ Phase 6n):**
 
@@ -552,7 +552,7 @@ Per-wave Session-14 close state:
 
 - **Wave 2a ✅** — Stage 2-3b polish refactor confirmed shipped Session 14 (`SKEFTAxioms_for_dissipative` + `hasDynamicalKMS_algebraic`). D.3 absorption I1 pre-draft HELD per Session-5.
 
-- **Wave 2b ✅** — First-pass complete: Stages 1, 2-3 ℝ, ℂ-Fin 2, higher-dim ℂ, Stage 4 typeclass connections, Stage 5 reservoir-coupled / Lindblad-DB, Stage 5b ThermalJumpPair Stage-2-3 substrate. Further generalization to full Lindblad master equation on density-matrix substrate would extend Wave 2b but no current paper requires it.
+- **Wave 2b ✅** — First-pass complete: Stages 1, 2-3 ℝ, ℂ-Fin 2, higher-dim ℂ, Stage 4 typeclass connections, Stage 5 reservoir-coupled / Lindblad-DB, Stage 5b positive jump rates and the two-level population equation from `FiniteGibbsReset.lean`. Deriving the measurement scheme from a general Lindblad evolution remains open.
 
 - **Wave 2c 🟡** — Stages 1, 2-3, 4 W-form GC bridge, 5 LDP starter linear-response (Gaussian + σ-form), 5b non-Gaussian characterization shipped. **Stage 5c+ Cramér / Varadhan / Gärtner-Ellis full LDP framework** is the natural Wave 2c continuation: abstract LDP rate function class with lower-semicontinuity (2-3 sessions) → Cramér IID (3-5) → Varadhan's lemma (2-3) → Gärtner-Ellis non-IID (3-5). Total ~10-15 sessions. Substrate ready: Mathlib MeasureTheory.
 

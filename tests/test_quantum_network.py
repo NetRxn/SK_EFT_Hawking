@@ -43,6 +43,37 @@ def test_swap_chain_fidelity_envelope(Fl, k):
     assert 0.25 - 1e-12 <= v <= 1.0 + 1e-12
 
 
+@pytest.mark.parametrize("Fl", [0.25, 0.4, 0.5, 0.75, 0.9, 1.0])
+@pytest.mark.parametrize("k", [0, 1, 2, 4, 8])
+def test_end_to_end_qber_both_bases(Fl, k):
+    # Bell blocks in Pauli order I, X, Y, Z, up to global phase.
+    # After the singlet bit flip an error means equal raw outcomes.
+    bell = np.array([[1, 0, 0, 1], [0, 1, 1, 0], [0, 1, -1, 0], [1, 0, 0, -1]])
+    h = np.array([[1, 1], [1, -1]])
+    z = (bell[:, [0, 3]] ** 2).sum(axis=1) / 2
+    x = ((bell @ np.kron(h, h))[:, [0, 3]] ** 2).sum(axis=1) / 8
+    assert z.tolist() == [1, 0, 0, 1]
+    assert x.tolist() == [1, 1, 0, 0]
+    f = F.end_to_end_fidelity(Fl, k)
+    t = (1 - f) / 3
+    weights = np.array([t, t, f, t])
+    e = F.end_to_end_qber(Fl, k)
+    assert 0 <= e <= 0.5
+    assert e == pytest.approx(weights @ z)
+    assert e == pytest.approx(weights @ x)
+    assert e == pytest.approx((1 - F.werner_param(Fl) ** k) / 2)
+
+
+def test_end_to_end_qber_scale():
+    assert F.end_to_end_qber(0.25, 0) == 0
+    assert F.end_to_end_qber(0.25, 1) == 0.5
+    assert F.end_to_end_qber(1.0, 5) == 0
+    e = F.end_to_end_qber(0.85, 1)
+    assert e == pytest.approx(0.10)
+    assert F.bb84_key_rate(e) > 0
+    assert F.bb84_key_rate(1 - F.end_to_end_fidelity(0.85, 1)) < 0
+
+
 def test_end_to_end_qber_monotone_length():
     # endToEndQBER_monotone_length: more hops ⇒ more error
     Fl = 0.85

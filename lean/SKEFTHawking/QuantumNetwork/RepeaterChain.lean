@@ -10,12 +10,12 @@ Builds on the Werner-iterated end-to-end fidelity (Phase 6AA `endToEndFidelity`)
   segments swapped — the doubling recursion of nested-purification repeaters);
 - the **teleportation-usefulness threshold** `F_e2e > 1/2` (Horodecki: teleportation
   fidelity `> 2/3`), characterized exactly by the `k`-fold Werner parameter;
-- the **end-to-end QBER** `1 − F_e2e` and its monotone growth with chain length,
+- the **per-basis Werner QBER** `2(1 − F_e2e)/3` and its monotone growth with chain length,
   the secret-key-rate-relevant degradation.
 
-We deliberately do NOT hardcode the BB84 binary-entropy positive-key crossover
-(~11% QBER) — that constant is transcendental; the positive-key region is stated
-as `QBER < q ↔ F_e2e > 1−q` with the threshold left as a parameter.
+For a singlet target, equal raw outcomes are errors. Two triplets contribute in
+each basis. The threshold
+`QBER < q` is equivalent to `F_e2e > 1 − 3q/2`.
 
 Invariants (Phase 6AB): kernel-pure, zero sorry, no project-local axioms,
 no `maxHeartbeats`.
@@ -39,19 +39,24 @@ theorem endToEnd_teleportation_useful (F : ℝ) (k : ℕ) :
   unfold endToEndFidelity
   constructor <;> intro h <;> linarith
 
-/-- End-to-end quantum bit-error rate `1 − F_e2e`. -/
-noncomputable def endToEndQBER (F : ℝ) (k : ℕ) : ℝ := 1 - endToEndFidelity F k
+/-- Per-basis bit-error probability of the Werner state after `k` links. -/
+noncomputable def endToEndQBER (F : ℝ) (k : ℕ) : ℝ :=
+  2 * (1 - endToEndFidelity F k) / 3
 
-/-- QBER stays in `[0, 3/4]` over the physical per-link range. -/
+/-- The empty chain has zero error, as does a chain of perfect links. -/
+theorem endToEndQBER_param (F : ℝ) (k : ℕ) :
+    endToEndQBER F k = (1 - (wernerParam F) ^ k) / 2 := by
+  unfold endToEndQBER endToEndFidelity
+  ring
+
+/-- QBER stays in `[0, 1/2]` over the physical per-link range. -/
 theorem endToEndQBER_mem (F : ℝ) (k : ℕ) (hlo : 1 / 4 ≤ F) (hhi : F ≤ 1) :
-    0 ≤ endToEndQBER F k ∧ endToEndQBER F k ≤ 3 / 4 := by
+    0 ≤ endToEndQBER F k ∧ endToEndQBER F k ≤ 1 / 2 := by
   obtain ⟨h1, h2⟩ := swapChain_fidelity_envelope F k hlo hhi
   unfold endToEndQBER
   constructor <;> linarith
 
-/-- **QBER grows with chain length** (more hops ⇒ more error) — the secret-key-rate-
-relevant degradation. Positive-key region: `QBER < q ↔ F_e2e > 1−q` (threshold `q`
-left as a parameter; the BB84 entropy crossover is not hardcoded). -/
+/-- Per-basis error is nondecreasing in the number of identical links. -/
 theorem endToEndQBER_monotone_length (F : ℝ) (hlo : 1 / 4 ≤ F) (hhi : F ≤ 1) {k k' : ℕ}
     (h : k ≤ k') : endToEndQBER F k ≤ endToEndQBER F k' := by
   have := endToEndFidelity_antitone_length F hlo hhi h

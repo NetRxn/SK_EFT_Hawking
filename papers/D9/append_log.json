@@ -133,6 +133,24 @@
       "stage13_redo_required": true,
       "agent_run_id": "bundle_append-2026-12-30T00:05:25Z",
       "notes": "The identity comparison in the thermal-channel table and the coherence term in the control budget now use matching SDP witnesses. The control and fidelity results remain bounds. The earlier range bound is retained as a caution in §8. No new device or priority claim."
+    },
+    {
+      "date": "2026-12-30T01:54:25Z",
+      "source_paper": "D9_initial_draft",
+      "lift_action": "Revision",
+      "bundle_section_inserted": "sec:protocol",
+      "insertion_point_hint": "§5",
+      "new_top_level_section": false,
+      "new_section_rationale": "",
+      "lean_modules_referenced": [
+        "BellNegativity",
+        "RepeaterChain",
+        "SecretKeyRate"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": true,
+      "agent_run_id": "bundle_append-2026-12-30T01:54:25Z",
+      "notes": "The asymptotic rate uses the equal-outcome probability in each basis for a singlet target. The Werner error is two thirds of the infidelity. The fidelity plot counts identical links, so a nonempty chain uses one fewer swap. No finite-key, hardware or general protocol claim is made."
     }
   ]
 }
