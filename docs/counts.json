@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-30T03:42:09.276306",
+  "generated": "2026-12-30T04:11:56.554798",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 61020,
-    "theorems_total": 33636,
-    "theorems_substantive": 33610,
+    "total_declarations": 61067,
+    "theorems_total": 33657,
+    "theorems_substantive": 33631,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33548,
+    "theorems_kernel_substantive": 33569,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2652,
+    "modules": 2653,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -433,6 +433,7 @@
       "SKEFTHawking.FKLW.FibSU2Density",
       "SKEFTHawking.FKLW.FibSU2LieBundle",
       "SKEFTHawking.FKLW.FibSU2Rep",
+      "SKEFTHawking.FKLW.FibSymbolGauge",
       "SKEFTHawking.FKLW.FibonacciBraidWordLength",
       "SKEFTHawking.FKLW.FibonacciDensityConditional",
       "SKEFTHawking.FKLW.FibonacciEpsilonNet",
@@ -2670,7 +2671,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17940,
+    "definitions": 17951,
     "structures": 610,
     "instances": 1104,
     "inductives": 147,
