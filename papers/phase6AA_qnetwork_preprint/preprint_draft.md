@@ -15,16 +15,13 @@ quantum_network`.*
 ## Abstract
 
 We present a machine-checked Lean 4 / Mathlib4 substrate of fidelity-composition
-results for entanglement-based quantum-network protocols, culminating in a
-*model-independent end-to-end fidelity envelope* for entanglement-swap chains.
-Working entirely in the Bell-diagonal / Werner fidelity-parameter representation —
-explicit real-parameter expressions rather than density-matrix machinery — every
-result is a kernel-checked theorem requiring no `native_decide` and no project-local
-axioms. The headline is `swapChain_fidelity_envelope`: for a chain of `k`
-entanglement swaps of Werner links with per-link fidelity `F ∈ [1/4, 1]`, the
-end-to-end fidelity provably lies in `[1/4, 1]`, monotone in `F` and antitone in
-chain length. To our knowledge this is the first formally verified protocol-level
-fidelity bound for quantum networks. On this substrate we further verify the
+results for entanglement-based quantum-network protocols. For a chain of `k`
+identical Werner links with per-link fidelity `F ∈ [1/4, 1]`, the theorem
+`swapChain_fidelity_envelope` places end-to-end fidelity in `[1/4, 1]`.
+The fidelity is monotone in `F` and antitone in the number of links.
+A nonempty chain uses `k−1` swaps. We derive the per-basis error from
+the Bell-diagonal density matrix. The proofs use no `native_decide`
+or project-local axioms. On this substrate we further verify the
 operational network metrics — the BB84 secret-key rate (with the positive-key
 crossover proven via the intermediate-value theorem rather than hardcoded), the
 multipartite W₃-versus-GHZ₃ randomization advantage, and the Horodecki teleportation

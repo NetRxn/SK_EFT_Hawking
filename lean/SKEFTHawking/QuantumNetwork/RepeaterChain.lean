@@ -14,7 +14,7 @@ Builds on the Werner-iterated end-to-end fidelity (Phase 6AA `endToEndFidelity`)
   the secret-key-rate-relevant degradation.
 
 For a singlet target, equal raw outcomes are errors. Two triplets contribute in
-each basis (see `endToEndQBER_eq_bell_errors` in BellNegativity). The threshold
+each basis. The threshold
 `QBER < q` is equivalent to `F_e2e > 1 − 3q/2`.
 
 Invariants (Phase 6AB): kernel-pure, zero sorry, no project-local axioms,

@@ -199,11 +199,16 @@ theorem bellDiagState_equal_outcomes (p : Fin 4 → ℝ) :
       smul_eq_mul, bellBlock_apply, pauliOp, pauliX, pauliY, pauliZ, Matrix.one_apply,
       Complex.mul_re, Complex.mul_im] <;> ring
 
-/-- For the end-to-end Werner weights both error sums above give the same
-per-basis probability. The singlet (index 2) contributes to neither sum. -/
+/-- Both equal-outcome probabilities of the end-to-end Werner state give
+the per-basis error. The singlet (index 2) contributes to neither sum. -/
 theorem endToEndQBER_eq_bell_errors (F : ℝ) (k : ℕ) :
-    let p := wernerWeights (endToEndFidelity F k)
-    p 0 + p 3 = endToEndQBER F k ∧ p 0 + p 1 = endToEndQBER F k := by
+    let ρ := bellDiagState (wernerWeights (endToEndFidelity F k))
+    (ρ (0, 0) (0, 0) + ρ (1, 1) (1, 1)).re = endToEndQBER F k ∧
+    (ρ.trace + ρ (0, 0) (1, 1) + ρ (1, 1) (0, 0) +
+      ρ (0, 1) (1, 0) + ρ (1, 0) (0, 1)).re / 2 = endToEndQBER F k := by
+  obtain ⟨hz, hx⟩ := bellDiagState_equal_outcomes (wernerWeights (endToEndFidelity F k))
+  dsimp only
+  rw [hz, hx]
   simp [wernerWeights, endToEndQBER] <;> ring
 
 theorem bellPTeig_werner_zero (F : ℝ) : bellPTeig (wernerWeights F) 0 = (1 - 2 * F) / 2 := by

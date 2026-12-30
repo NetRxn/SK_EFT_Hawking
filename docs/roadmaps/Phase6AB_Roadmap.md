@@ -7,7 +7,7 @@
 ## Wave catalog
 | Wave | Content | Status |
 |---|---|---|
-| **W2 (FLAGSHIP)** | Decay-inclusive end-to-end envelope: `memoryDegradedFidelity` + `memoryDegraded_wernerParam` (multiplies Werner param by e^(−2t/τ)) + range + `decayInclusive_fidelity_envelope` (k-swap chain of memory-degraded links, F∈[1/4,1], t≥0, τ>0 ⟹ end-to-end ∈[1/4,1]) + antitone-in-t | ✅ DONE (`3518344f`, `DecayEnvelope.lean`, kernel-pure; counts 760 mod / 9992 thm) |
+| **W2 (FLAGSHIP)** | Decay-inclusive end-to-end envelope: `memoryDegradedFidelity` + `memoryDegraded_wernerParam` (multiplies Werner param by e^(−2t/τ)) + range + `decayInclusive_fidelity_envelope` (k-link chain of memory-degraded links, F∈[1/4,1], t≥0, τ>0 ⟹ end-to-end ∈[1/4,1]) + antitone-in-t | ✅ DONE (`3518344f`, `DecayEnvelope.lean`, kernel-pure; counts 760 mod / 9992 thm) |
 | **W1** | NumericalBounds tight Taylor-squeeze: `expNeg046_tight` via degree-5 `Real.exp_bound` + precision-table pattern (DR-INT §3) | ✅ DONE (`2b706dcb`) |
 | **W3** | General Bell-diagonal Klein-4 swap map (`bellDiagSwapA/B/C/D`) + normalization + nonneg + `bellDiagSwapA_mem` envelope + `bellDiagSwapA_werner` bridge | ✅ DONE (`3332b438`, `BellDiagonalSwap.lean`) |
 | **W4** | Repeater breadth: `endToEndFidelity_nest_double` (BDCZ) + `endToEnd_teleportation_useful` (F_e2e>1/2 ⟺ w^k>1/3) + per-basis `endToEndQBER = 2(1−F_e2e)/3` in `[0,1/2]`, nondecreasing in the link count `k` | ✅ DONE (`ca2a80c6`, `RepeaterChain.lean`) |
