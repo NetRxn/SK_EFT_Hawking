@@ -338,6 +338,19 @@ private theorem collect_reps (rows : List Signature) (h : ∀ row ∈ rows, Cove
     obtain ⟨ys, hy, hu⟩ := hc a ha
     exact ⟨ys, List.mem_cons_of_mem _ hy, hu⟩
 
+/-- Apply the obligations directly to any inventory in spatial order, including
+an auxiliary contract that contains every orbit-pool entry. -/
+theorem matchingPairRows_agreement_in_pool {g l : Nat → Nat} {raw : List Signature}
+    {c : Contract} (T : Transport (orbitPool g l raw) (signedStep g l) rotate)
+    (events : c.events.map Event.signature ⊆ orbitPool g l raw)
+    (checks : BitmapChecks (raw.map (normalizeSeed g)) (signedStep g l) anchor lookup) :
+    SignatureAgreement (matchingPairRows id c) := by
+  obtain ⟨reps, hr, hc⟩ := collect_reps _ (matchingPairRows_bitmap_cover T events)
+  have width := normalized_width g raw
+  exact matchingPairRows_agreement_of_spatial T
+    (fun xs hx ↦ rep_subset T (normalized_subset g l raw) width (hr xs hx)) hc
+    (fun xs hx ↦ check_rep checks width (hr xs hx))
+
 /-- The bitmap obligations imply matching agreement in the original detector coordinates. -/
 theorem matchingPairRows_agreement_of_bitmap {g l : Nat → Nat} {raw : List Signature}
     {c : Contract} (T : Transport (orbitPool g l raw) (signedStep g l) rotate)
@@ -345,11 +358,7 @@ theorem matchingPairRows_agreement_of_bitmap {g l : Nat → Nat} {raw : List Sig
     (checks : BitmapChecks (raw.map (normalizeSeed g)) (signedStep g l) anchor lookup) :
     SignatureAgreement (matchingPairRows id c) := by
   apply (matchingPairRows_agreement_relabel_iff c).mp
-  obtain ⟨reps, hr, hc⟩ := collect_reps _ (matchingPairRows_bitmap_cover T events)
-  have width := normalized_width g raw
-  exact matchingPairRows_agreement_of_spatial T
-    (fun xs hx ↦ rep_subset T (normalized_subset g l raw) width (hr xs hx)) hc
-    (fun xs hx ↦ check_rep checks width (hr xs hx))
+  exact matchingPairRows_agreement_in_pool T events checks
 
 /-- X agreement needs only event admission and the shared X checks. -/
 theorem matchingPairRows_agreement_of_bitmapX {raw : List Signature} {c : Contract}
