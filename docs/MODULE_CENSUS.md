@@ -322,6 +322,7 @@ Nothing else belongs here.
 | `scripts/research/rp4_partial_inversion.py` | Finite limits on extracting a logical T from a partial inversion (#397). |
 | `scripts/research/spatial_gauge.py` | Replay the signed spatial change of coordinates for public #249. |
 | `scripts/research/spatial_matching.py` | Spatial reduction of the frozen [[30,10,5]] matching branch (public #249). |
+| `scripts/research/spatial_source.py` | Reconstruct the ordered #824 source witness from the two frozen Stim files. |
 | `scripts/research/toric_revealment.py` | Radius-three matching bounds and exact decision trees for toric faults (#799). |
 | `scripts/research/torus_cg3_certificate.py` | Bound stored DOLFIN CG3 torus fields and their static Maxwell load on an affine mesh. |
 | `scripts/research/torus_maxwell_energy.py` | Exact continuum identity and boundary controls for the axis-regular Maxwell block. |
