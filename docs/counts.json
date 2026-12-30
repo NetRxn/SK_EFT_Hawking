@@ -1,15 +1,15 @@
 {
-  "generated": "2026-12-29T23:36:39.900975",
+  "generated": "2026-12-30T01:35:31.370808",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 61000,
-    "theorems_total": 33629,
-    "theorems_substantive": 33603,
+    "total_declarations": 61018,
+    "theorems_total": 33634,
+    "theorems_substantive": 33608,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33536,
-    "theorems_tracked_vacuity_debt": 67,
-    "theorems_vacuity_baseline": 47,
-    "theorems_vacuous_proxy": 5,
+    "theorems_kernel_substantive": 33546,
+    "theorems_tracked_vacuity_debt": 62,
+    "theorems_vacuity_baseline": 44,
+    "theorems_vacuous_proxy": 3,
     "theorems_disclosed_definitional": 15,
     "axioms": 0,
     "axiom_names": [],
@@ -2670,7 +2670,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17939,
+    "definitions": 17940,
     "structures": 610,
     "instances": 1104,
     "inductives": 147,
@@ -2685,7 +2685,7 @@
   "python": {
     "python_modules": 143,
     "test_files": 254,
-    "pytest_cases": 8928,
+    "pytest_cases": 8942,
     "notebooks": 91,
     "papers": 42,
     "figures": 169

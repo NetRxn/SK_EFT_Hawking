@@ -227464,6 +227464,33 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.SelfDualModularData.surfaceDim_one",
+      "module": "SKEFTHawking.WRTInvariant",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SelfDualModularData.surfaceDim_succ",
+      "module": "SKEFTHawking.WRTInvariant",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SelfDualModularData.surfaceDim_zero",
+      "module": "SKEFTHawking.WRTInvariant",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 3
     },
     {
@@ -286207,7 +286234,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.fibTheta_one",
@@ -295264,6 +295291,24 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.surfaceDim_fib",
+      "module": "SKEFTHawking.WRTComputation",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.surfaceDim_ising",
+      "module": "SKEFTHawking.WRTComputation",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.surgeryLens_framing",
       "module": "SKEFTHawking.SurgeryPresentation",
       "atlas_kind": "TRUE",
@@ -298693,13 +298738,13 @@
       "frontier_impact": 0
     },
     {
-      "fqn": "SKEFTHawking.wrt_S2xS1_eq_rank",
+      "fqn": "SKEFTHawking.wrt_S2xS1_eq_one",
       "module": "SKEFTHawking.WRTInvariant",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.wrt_S3_formula",
@@ -310782,7 +310827,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33629,
+    "theorem_nodes": 33634,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -310793,7 +310838,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 33002,
+      "TRUE:PROVED": 33007,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
