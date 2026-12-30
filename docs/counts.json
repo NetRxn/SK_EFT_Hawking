@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-30T04:47:49.208585",
+  "generated": "2026-12-30T08:33:25.712808",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 61077,
-    "theorems_total": 33665,
-    "theorems_substantive": 33639,
+    "total_declarations": 61084,
+    "theorems_total": 33667,
+    "theorems_substantive": 33641,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33577,
+    "theorems_kernel_substantive": 33579,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2654,
+    "modules": 2655,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -345,6 +345,7 @@
       "SKEFTHawking.EvaporationCutoffTerm",
       "SKEFTHawking.EvaporationTurnoverNoGo",
       "SKEFTHawking.EvenLatticeForm",
+      "SKEFTHawking.EvenShell",
       "SKEFTHawking.EvenUnimodularHyperbolic",
       "SKEFTHawking.EvenUnimodularIndefiniteSplit",
       "SKEFTHawking.EvenUnimodularRanks",
@@ -2672,7 +2673,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17952,
+    "definitions": 17956,
     "structures": 610,
     "instances": 1104,
     "inductives": 147,

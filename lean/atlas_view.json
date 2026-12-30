@@ -57250,6 +57250,24 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.EvenShell.even_shell_quartic",
+      "module": "SKEFTHawking.EvenShell",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.EvenShell.mem_shell",
+      "module": "SKEFTHawking.EvenShell",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.EvenUnimodularFormWithTwoDvd.eight_dvd_sig",
       "module": "SKEFTHawking.SpinRokhlinInterface",
       "atlas_kind": "TRUE",
@@ -311106,7 +311124,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33665,
+    "theorem_nodes": 33667,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -311117,7 +311135,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 33038,
+      "TRUE:PROVED": 33040,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
