@@ -548,7 +548,15 @@ ordinary `slotctl absorb --slot N` when the acquired clean public main is an
 ancestor of freshly fetched upstream main with a byte-identical Git tree.
 This is not the looser documentation-only source equivalence. The controller
 takes the existing integration/freshness/build/host-heavy exclusions and all
-three shared slot locks; any other lease, including READY, defers the handback.
+three shared slot locks. The public path may begin with other independently
+owned, exact clean READY_TO_ABSORB leases from the same qualified public
+base and epoch only when the reviewed file/path deltas are disjoint; ACTIVE,
+ACQUIRED, downstream, unverified, changed, overlapping or in-progress peer
+leases defer handback. It advances only the invoking owner’s slot and primary,
+never a peer record or worktree. Subsequent same-owner handbacks use the
+ordinary ahead-only serial absorption path. A known identical-tree parent
+with an existing READY owner defers additional ordinary public admission to
+let the outstanding batch finish. The downstream exception remains single-owner.
 It retains the original READY commit and actual upstream as the two parents of
 an integration commit whose tree is exactly the READY tree, recording that
 identity in the existing lease before either ref moves. Refuse changed or
