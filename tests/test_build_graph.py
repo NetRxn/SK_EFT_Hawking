@@ -177,14 +177,17 @@ class TestExtractFormulaNodes:
                         f"{n['name']} labelled unverified but a ref resolves")
 
     def test_definitional_record_formulas_labelled_honestly(self):
-        """R-06 + R-05: a formula grounded only on a declared definitional-record
-        theorem (identity wrapper / rfl) is labelled 'definitional-record', not
-        'verified'. wrt_s2xs1 grounds on wrt_S2xS1_eq_rank (a rfl equality)."""
+        """The Drinfeld count records an input. The two surface values are derived."""
         nodes = {n['name']: n for n in extract_formula_nodes()}
-        wrt = nodes.get('wrt_s2xs1')
-        if wrt is not None and wrt['meta'].get('lean_resolution_checked'):
-            assert wrt['verification'] == 'definitional-record', (
-                f"wrt_s2xs1 should be definitional-record, got {wrt['verification']}")
+        for name, label in (
+            ('drinfeld_double_simples', 'definitional-record'),
+            ('wrt_s2xs1', 'verified'),
+            ('ground_state_degeneracy', 'verified'),
+            ('tqft_surface_dimension', 'verified'),
+        ):
+            node = nodes[name]
+            if node['meta'].get('lean_resolution_checked'):
+                assert node['verification'] == label, (name, node['verification'])
 
 
 class TestExtractLeanTheoremNodes:

@@ -151,10 +151,10 @@ def test_known_flagged_decls_are_all_whitelisted():
     flagged = {
         "g2k1_dims_eq_fib", "rank2_classification_count",
         "emanant_su2_dim", "hw_matches_sm_count", "sl2_dim_eq", "dg_generator_count",
-        "dg_relation_count", "free_energy_well_defined", "ising_wrt_rank",
-        "fib_wrt_rank", "sVec_fermion_dim_DEFINITIONAL",
+        "dg_relation_count", "free_energy_well_defined", "sVec_fermion_dim_DEFINITIONAL",
     }
     wl = {m.get("lean_name", k) for k, m in MODELING_ASSUMPTION_THEOREMS.items()}
+    assert {"ising_wrt_rank", "fib_wrt_rank"}.isdisjoint(wl)  # Actual genus-one evaluations.
     assert flagged <= wl, f"un-disclosed flagged decls: {flagged - wl}"
 
 
@@ -355,7 +355,7 @@ def test_thin_type_ground_arith_is_advisory_not_hard():
 
 def test_thin_type_true_and_genuine_nonthin():
     assert _thin_type_label("True") == "True"
-    assert _thin_type_label("Eq (wrtS2xS1 D) D.n") is None  # relates distinct named things
+    assert _thin_type_label("Eq (wrtS2xS1 D) 1") is None  # relates distinct named things
 
 
 def test_is_autogen_decl():
@@ -433,7 +433,8 @@ def test_r07_atlas_integrity_apex_and_dep_legs():
 def test_r05_grounding_kind_registry_and_helpers():
     from src.core.constants import FORMULA_GROUNDING_KIND
     from validate import _is_vacuous_identity_wrapper
-    for k in ("wrt_S2xS1_eq_rank", "dd_simples_count"):
+    assert FORMULA_GROUNDING_KIND["wrt_S2xS1_eq_one"]["kind"] == "derivation"
+    for k in ("wrt_S3_formula", "dd_simples_count"):
         assert FORMULA_GROUNDING_KIND[k]["kind"] == "definitional-record"
     # dd_simples_count-shape: `P → P` with a reflexive body -> vacuous idwrap.
     dd_ty = ("∀ (n : Nat) (f : Fin n → Nat), Eq (Finset.univ.sum f) (Finset.univ.sum f) "
@@ -442,7 +443,7 @@ def test_r05_grounding_kind_registry_and_helpers():
     # a genuine transfer P_ℝ → P_ℚ (elision) is NOT flagged (body not reflexive).
     assert not _is_vacuous_identity_wrapper("∀ (x : R), P x → Q x")
     # a plain equality is not an identity wrapper.
-    assert not _is_vacuous_identity_wrapper("∀ (D : T), Eq (wrtS2xS1 D) D.n")
+    assert not _is_vacuous_identity_wrapper("∀ (D : T), Eq (wrtS2xS1 D) 1")
 
 
 def test_r05_formula_grounding_passes_live():
@@ -468,14 +469,14 @@ def test_r05_gate_fails_if_definitional_record_relabeled_derivation(monkeypatch)
     assert not r.passed
     assert any("dd_simples_count" in d.name for d in r.details if not d.passed)
 
-    # (2) relabel wrt_S2xS1_eq_rank to 'derivation' -> its rfl-definitional
-    #     equality contradicts the label -> FAIL flagging wrt_S2xS1_eq_rank.
+    # (2) relabel wrt_S3_formula to 'derivation' -> its rfl-definitional
+    #     equality contradicts the label -> FAIL flagging wrt_S3_formula.
     relabel = dict(base)
-    relabel["wrt_S2xS1_eq_rank"] = {"kind": "derivation", "note": "x"}
+    relabel["wrt_S3_formula"] = {"kind": "derivation", "note": "x"}
     monkeypatch.setattr(C, "FORMULA_GROUNDING_KIND", relabel)
     r = check_formula_grounding()
     assert not r.passed
-    assert any("wrt_S2xS1_eq_rank" in d.name for d in r.details if not d.passed)
+    assert any("wrt_S3_formula" in d.name for d in r.details if not d.passed)
 
 
 def test_the_simp_projection_exemption_is_a_ratchet_not_a_licence():

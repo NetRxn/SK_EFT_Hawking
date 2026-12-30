@@ -5700,20 +5700,45 @@ def quasiparticle_charge(model):
         raise ValueError(f"Unknown model: {model}")
 
 
+def tqft_surface_dimension(model: str, genus: int) -> int:
+    """Normalized dimension dim V(Σ_g) = Σ_a S[0,a]^(2−2g) for g ≥ 0.
+
+    In the product trace convention this is Z(Σ_g × S¹). Each summand
+    is a power of an inverse vacuum-row square, with exponent g−1.
+    The distinct bases are 4 and 2 for Ising, (5 ± √5)/2 for Fibonacci.
+    Their sum and product give an integer recurrence starting at the
+    vacuum row norm squared (1) and the rank.
+
+    Lean: surfaceDim_ising, surfaceDim_fib
+    Aristotle: manual
+    """
+    if (isinstance(genus, (bool, np.timedelta64))
+            or not isinstance(genus, (int, np.integer)) or genus < 0):
+        raise ValueError("genus must be a nonnegative integer")
+    if model == 'ising':
+        rank, root_sum, root_product = 3, 6, 8
+    elif model == 'fibonacci':
+        rank, root_sum, root_product = 2, 5, 5
+    else:
+        raise ValueError(f"Unknown model: {model}. Use 'ising' or 'fibonacci'.")
+
+    current, following = 1, rank
+    for _ in range(genus):
+        current, following = following, root_sum * following - root_product * current
+    return current
+
+
 def ground_state_degeneracy(model):
     """Ground state degeneracy on a torus = number of anyon types.
 
     Ising:     GSD = 3 (anyons: 1, σ, ψ)
     Fibonacci: GSD = 2 (anyons: 1, τ)
 
-    Lean: wrt_S2xS1_eq_rank (WRTInvariant.lean)
-    Grounding: DEFINITIONAL-RECORD (not an independent derivation).
-        `wrtS2xS1 D := D.n` and `wrt_S2xS1_eq_rank : wrtS2xS1 D = D.n := rfl` —
-        the WRT S²×S¹ invariant is DEFINED as the rank, so this is a
-        definitional equality (Z(S²×S¹) = number of simples), NOT a derivation
-        from the 0-framed-unknot surgery / Verlinde formula. Classified in
-        constants.FORMULA_GROUNDING_KIND (R-05).
-    Aristotle: N/A (rfl)
+    At g = 1 each term in the normalized dimension is 1, so the
+    product trace Z(T³) = dim V(T²) is the rank.
+
+    Lean: SelfDualModularData.surfaceDim_one
+    Aristotle: manual
     Source: Wen, "Quantum Field Theory of Many-Body Systems" (2004)
 
     Args:
@@ -5722,12 +5747,7 @@ def ground_state_degeneracy(model):
     Returns:
         int GSD
     """
-    if model == 'ising':
-        return 3
-    elif model == 'fibonacci':
-        return 2
-    else:
-        raise ValueError(f"Unknown model: {model}")
+    return tqft_surface_dimension(model, 1)
 
 
 def distinguishing_observables_table():
@@ -5805,11 +5825,12 @@ def wrt_s3(model):
     For Ising:     Z(S^3) = 1/2  (D = 2)
     For Fibonacci: Z(S^3) = 1/sqrt(2+phi) ~ 0.5257
 
-    The empty surgery presentation corresponds to S^3, and the WRT
-    formula gives Z(S^3) = p_+ / D^2 which normalizes to 1/D.
+    This is the positive normalization for the empty surgery presentation.
+    The +1-framed unknot sum p_+ / D^2 in wrt_lens_space(model, 1)
+    has this magnitude and includes the framing phase.
 
-    Lean: wrt_S3_formula (WRTInvariant.lean), ising_globalDimSq (WRTComputation.lean)
-    Aristotle: manual (native_decide)
+    Lean: ising_globalDimSq, fib_globalDimSq (WRTComputation.lean)
+    Aristotle: manual
     Source: Reshetikhin-Turaev, Invent. Math. 103 (1991), 547-597
 
     Args:
@@ -5823,18 +5844,13 @@ def wrt_s3(model):
 
 
 def wrt_s2xs1(model):
-    """WRT invariant Z(S^2 x S^1) for the given MTC.
+    """Z(S² × S¹) = dim V(S²) = Σ_a S[0,a]² = 1.
 
-    Z(S^2 x S^1) = n (number of simple objects / rank of the MTC).
+    The squared norm of the normalized vacuum row also equals the
+    zero-framing sum Σ_a d_a² / D² in wrt_lens_space(model, 0).
 
-    For Ising:     Z(S^2 x S^1) = 3  (objects: 1, sigma, psi)
-    For Fibonacci: Z(S^2 x S^1) = 2  (objects: 1, tau)
-
-    This follows from the 0-framed unknot surgery formula and the
-    Verlinde formula. Proved in Lean as wrt_S2xS1_eq_rank.
-
-    Lean: wrt_S2xS1_eq_rank (WRTInvariant.lean)
-    Aristotle: manual (native_decide)
+    Lean: wrt_S2xS1_eq_one (WRTInvariant.lean)
+    Aristotle: manual
     Source: Turaev, "Quantum Invariants" (de Gruyter, 2010)
 
     Args:
@@ -5843,30 +5859,28 @@ def wrt_s2xs1(model):
     Returns:
         Z(S^2 x S^1) as integer
     """
-    if model == 'ising':
-        return 3
-    elif model == 'fibonacci':
-        return 2
-    else:
-        raise ValueError(f"Unknown model: {model}. Use 'ising' or 'fibonacci'.")
+    return tqft_surface_dimension(model, 0)
 
 
 def wrt_lens_space(model, p):
-    """WRT invariant Z(L(p,1)) for lens space obtained by p-surgery on unknot.
+    """Framed lens sum for p-surgery on the unknot.
 
-    Z(L(p,1)) = (1/D^2) * sum_i d_i^2 * theta_i^p
+    A_p = (1/D^2) * sum_i d_i^2 * theta_i^p
 
     where d_i are quantum dimensions, theta_i are topological twists,
     and D^2 = sum_i d_i^2 is the global dimension squared.
 
-    Key verified values (from WRTComputation.lean):
-      Ising:  Z(L(1,1)) = p_+/D^2 = 2*zeta_16 / 4
-              Z(L(8,1)) = 0 (vanishing! -- invisible to Ising WRT)
-              Z(L(16,1)) = 1 (trivial)
-      Fibonacci: Z(L(5,1)) = 1 (5-fold periodicity from theta_tau^5 = 1)
+    At p = 1 the framing phase remains in the sum, so its absolute
+    value equals the positive wrt_s3(model).
 
-    Lean: ising_lens_{1,2,3,4,8,16}_num, fib_lens_{1,5}_num (WRTComputation.lean)
-    Aristotle: manual (native_decide)
+    Examples from the framed sum
+      Ising:  A_1 = p_+/D^2 = 2*zeta_16 / 4
+              A_8 = 0
+              A_16 = 1
+      Fibonacci: A_5 = 1 (5-fold periodicity from theta_tau^5 = 1)
+
+    Lean: ising_lens_1_num, ising_lens_8_num, ising_lens_16_num, fib_lens_5_num (WRTComputation.lean)
+    Aristotle: manual
     Source: Turaev, "Quantum Invariants" (de Gruyter, 2010), Ch. II
 
     Args:
@@ -5874,7 +5888,7 @@ def wrt_lens_space(model, p):
         p: surgery coefficient (integer)
 
     Returns:
-        Z(L(p,1)) as complex number
+        The complex framed sum A_p
     """
     dims = mtc_quantum_dimensions(model)
     D_sq = np.sum(dims**2)
@@ -5892,79 +5906,49 @@ def wrt_lens_space(model, p):
 
 
 def wrt_invariants_table():
-    """Table of WRT invariant values for key 3-manifolds.
+    """Positive S³ normalization, surface dimensions and framed lens magnitudes.
 
-    Computes Z(M) for S^3, S^2 x S^1, and L(p,1) lens spaces
-    for both Ising and Fibonacci MTCs. All values verified in Lean
-    via native_decide over cyclotomic number fields.
+    The product rows evaluate dim V(Σ_g) for g = 0 and 1. Lens rows
+    display floating-point magnitudes of the framed sums.
 
-    Lean: WRTInvariant.lean, WRTComputation.lean
-    Aristotle: manual (native_decide)
+    Lean: wrt_S2xS1_eq_one, SelfDualModularData.surfaceDim_one
+    Aristotle: manual
     Source: Turaev, "Quantum Invariants" (de Gruyter, 2010)
 
     Returns:
-        list of dicts with manifold, ising_value, fibonacci_value, lean_status
+        list of dicts with manifold, surgery, ising, fibonacci, lean_status
     """
-    phi = (1 + np.sqrt(5)) / 2
-
     rows = [
         {
             'manifold': 'S^3',
             'surgery': 'Empty link',
-            'ising': f'1/D = 1/2 = {wrt_s3("ising"):.4f}',
-            'fibonacci': f'1/D = 1/{np.sqrt(2 + phi):.4f} = {wrt_s3("fibonacci"):.4f}',
-            'lean_status': 'PROVED',
+            'ising': f'1/D = {wrt_s3("ising"):.4f}',
+            'fibonacci': f'1/D ≈ {wrt_s3("fibonacci"):.4f}',
+            'lean_status': 'Positive normalization',
         },
         {
             'manifold': 'S^2 x S^1',
             'surgery': '0-unknot',
-            'ising': f'rank = {wrt_s2xs1("ising")}',
-            'fibonacci': f'rank = {wrt_s2xs1("fibonacci")}',
-            'lean_status': 'PROVED',
+            'ising': f'dim V(S²) = {wrt_s2xs1("ising")}',
+            'fibonacci': f'dim V(S²) = {wrt_s2xs1("fibonacci")}',
+            'lean_status': 'Surface dimension',
         },
         {
-            'manifold': 'L(1,1)',
-            'surgery': '1-unknot',
-            'ising': f'|Z| = {abs(wrt_lens_space("ising", 1)):.4f}',
-            'fibonacci': f'|Z| = {abs(wrt_lens_space("fibonacci", 1)):.4f}',
-            'lean_status': 'PROVED',
-        },
-        {
-            'manifold': 'L(2,1)',
-            'surgery': '2-unknot',
-            'ising': f'|Z| = {abs(wrt_lens_space("ising", 2)):.4f}',
-            'fibonacci': f'|Z| = {abs(wrt_lens_space("fibonacci", 2)):.4f}',
-            'lean_status': 'PROVED',
-        },
-        {
-            'manifold': 'L(3,1)',
-            'surgery': '3-unknot',
-            'ising': f'|Z| = {abs(wrt_lens_space("ising", 3)):.4f}',
-            'fibonacci': f'|Z| = {abs(wrt_lens_space("fibonacci", 3)):.4f}',
-            'lean_status': 'PROVED',
-        },
-        {
-            'manifold': 'L(5,1)',
-            'surgery': '5-unknot',
-            'ising': f'|Z| = {abs(wrt_lens_space("ising", 5)):.4f}',
-            'fibonacci': f'|Z| = {abs(wrt_lens_space("fibonacci", 5)):.4f}',
-            'lean_status': 'PROVED',
-        },
-        {
-            'manifold': 'L(8,1)',
-            'surgery': '8-unknot',
-            'ising': f'|Z| = {abs(wrt_lens_space("ising", 8)):.4f} (vanishing!)',
-            'fibonacci': f'|Z| = {abs(wrt_lens_space("fibonacci", 8)):.4f}',
-            'lean_status': 'PROVED',
-        },
-        {
-            'manifold': 'L(16,1)',
-            'surgery': '16-unknot',
-            'ising': f'|Z| = {abs(wrt_lens_space("ising", 16)):.4f}',
-            'fibonacci': f'|Z| = {abs(wrt_lens_space("fibonacci", 16)):.4f}',
-            'lean_status': 'PROVED',
+            'manifold': 'T^3',
+            'surgery': 'T² × S¹',
+            'ising': f'rank = {ground_state_degeneracy("ising")}',
+            'fibonacci': f'rank = {ground_state_degeneracy("fibonacci")}',
+            'lean_status': 'Surface dimension',
         },
     ]
+    for p in (1, 2, 3, 5, 8, 16):
+        rows.append({
+            'manifold': f'L({p},1)',
+            'surgery': f'{p}-unknot',
+            'ising': f'|A_p| ≈ {abs(wrt_lens_space("ising", p)):.4f}',
+            'fibonacci': f'|A_p| ≈ {abs(wrt_lens_space("fibonacci", p)):.4f}',
+            'lean_status': 'Numerical magnitude',
+        })
     return rows
 
 

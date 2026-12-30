@@ -318,7 +318,8 @@ class TestFormulaTestCoverage:
         # someone added a formula with no
         # golden/identity test and this fires; if it shrinks, lower the number in the
         # same commit that earns it.
-        BOUNDS_ONLY_CEILING = 34
+        # The WRT identity regression now covers wrt_s3 beyond bounds (#837).
+        BOUNDS_ONLY_CEILING = 33
 
         assert len(bounds_only) <= BOUNDS_ONLY_CEILING, (
             f"{len(bounds_only)} of {covered} covered formulas have bounds-only "

@@ -90,3 +90,12 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - The summary now states what the comparisons with data show: causal-set histories, holographic and entropic dark energy, f(R) fits and their unscreened force, and the vacuum energy of two quantum fluids.
 - The f(R) forms leave the list of confirmed predictions, and the entropic models leave the list of falsified ones.
 - Three apex theorems of `EntropicGravityDarkEnergy` are replaced by `HolographicDarkEnergy.crossing_is_downward` and `FRScreening.not_canScreen`.
+
+## 2026-12-30 — Revision from `paper16_wrt_tqft` (§7)
+
+- Source title: Modular product values and framing
+- Lift action: Revision
+- Insertion point: §7
+- Anchor: One MTC, four faces
+- Stage-13 redo required: yes
+- Notes: Revision for #837. The product trace of the sphere is one, while the torus gives the rank. The modular calculation does not construct the TQFT or identify a physical horizon. The phase in the Gauss sum is distinct from positive normalization.

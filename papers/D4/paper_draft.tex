@@ -16,7 +16,7 @@
 %%   Measured inventory decides it — the only STRONG, novel, kernel-pure results
 %%   in this bundle are the Fibonacci density theorem and its quantitative
 %%   compilation strengthening. The categorical material is moderate identities
-%%   plus two `rfl` encodings plus 18 native_decide apexes, which is not a CMP
+%%   plus a Gauss-ratio encoding and 17 native_decide apexes, which is not a CMP
 %%   mathematics contribution. See papers/AutomatedReviews/2026-08-15-d4-stage10-redraft/D4.md.
 %%
 %% ORDERING NOTE — read before editing the section order.
@@ -61,9 +61,9 @@ commutator and Hopf structure of $U_q(\mathfrak{sl}_2)$ and
 $U_q(\mathfrak{sl}_3)$, with a rank-generic construction covering both;
 $\mathrm{SU}(2)_k$ fusion with $S$-matrix unitarity, non-degeneracy and
 the Verlinde formula for every triple of labels, at every level $k$; the Ising category's six hexagon and four ribbon
-equations in $\mathbb{Q}(\zeta_{16})$, with the closed-form invariants
-$\langle \mathrm{trefoil}\rangle = -\sqrt{2}$ and
-$\mathrm{RT}(4_1) = -1/\sqrt{2}$; and the Drinfeld double $D(G)$ of an
+equations in $\mathbb{Q}(\zeta_{16})$. The trefoil bracket is
+$-\sqrt{2}$ and the reduced figure-eight closure is $-1$.
+We also construct the Drinfeld double $D(G)$ of an
 arbitrary finite group, with the eight-object non-abelian spectrum of
 $D(S_3)$. For the entanglement entropy of a modular tensor category we
 prove that Casini--Huerta saturation holds exactly when the category is
@@ -72,7 +72,7 @@ topological entropy $\log\mathcal{D}$.
 Because these layers were verified to different standards, we grade
 them: each section states the strength of its own results, a summary
 table appears in Sec.~\ref{sec:intro}, and a trust-base note records the
-axiom set, the eighteen results discharged by compiler-level evaluation
+axiom set, the seventeen results discharged by compiler-level evaluation
 rather than by the kernel, and the one hypothesis that remains assumed.
 The layers are independent developments about a common subject rather
 than a single derivation; we say where each stands and do not claim a
@@ -136,7 +136,7 @@ verified the proof term against the ambient axioms
 $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$;
 \emph{evaluation-checked} means the proof invokes \texttt{native\_decide},
 which delegates a decidable computation to compiled code and adds a
-per-theorem axiom (Sec.~\ref{sec:ising}, Sec.~\ref{sec:trust}).}
+per-theorem axiom (Sec.~\ref{sec:ising}, \hyperref[sec:trust]{Formalisation and trust base}).}
 \label{tab:grades}
 \begin{ruledtabular}
 \input{tables/grades.tex}
@@ -146,12 +146,9 @@ per-theorem axiom (Sec.~\ref{sec:ising}, Sec.~\ref{sec:trust}).}
 Two consequences of that grading are worth stating in the introduction
 rather than burying.
 
-First, the Witten--Reshetikhin--Turaev partition functions we record in
-Sec.~\ref{sec:ising} are \emph{Encoding}-grade: the two headline
-identities are true by unfolding the definitions that name them, and
-they establish the normalisation convention rather than any invariance
-property. Kirby-move invariance, which is the content a reader would
-expect from a WRT section, is not proved here.
+First, Sec.~\ref{sec:ising} derives the sphere and torus dimensions
+from modular data. The three-sphere Gauss ratio fixes a framing
+convention by definition. Kirby-move invariance remains open.
 
 Second, the layer that relates horizon modular data to quantum error
 correction is, measured against its Lean statements,
@@ -860,9 +857,9 @@ first in Sec.~\ref{sec:open}.
 \section{The Ising category: braiding, knot invariants, and the trust boundary}
 \label{sec:ising}
 
-\emph{Grade: Theorem (evaluated)} for essentially everything in this
-section: see Sec.~\ref{subsec:nd}, which is placed here because this
-is where the issue first arises.
+\emph{Grade: Theorem (evaluated)} for the braiding and knot
+calculations listed in \hyperref[sec:trust]{Formalisation and trust base}. The positive Gauss
+sum and surface dimensions carry no evaluation axiom.
 
 The Ising category has three simple objects $1, \sigma, \psi$ with
 quantum dimensions $d_1 = d_\psi = 1$ and $d_\sigma = \sqrt2$, so that
@@ -922,19 +919,19 @@ The trefoil evaluates to
  \;=\; -\sqrt2 ,
 \label{eq:trefoil}
 \end{equation}
-an exact identity in $\mathbb{Q}(\zeta_{16})$. The figure-eight knot
-gives an unnormalised quantum trace of $-1$, and after dividing by
-$\mathcal{D}/2 = \sqrt2$ (the normalisation appropriate to the
-$\sigma$-coloured Reshetikhin--Turaev
-invariant~\cite{ReshetikhinTuraev1991,Witten1989}) yields
+an exact identity in $\mathbb{Q}(\zeta_{16})$. For the figure-eight
+braid block $B_{4_1}$ the ordinary trace is $-1$. Its rescaling in
+\texttt{figure\_eight\_normalized} is
 \begin{equation}
-\mathrm{RT}(4_1, \sigma) \;=\; -\frac{1}{\sqrt2} .
+  \frac{\operatorname{tr} B_{4_1}}{d_\sigma}=-\frac{1}{\sqrt2} .
 \label{eq:fig8}
 \end{equation}
 Both \eqref{eq:trefoil} and \eqref{eq:fig8} are exact elements of the
 cyclotomic field; \eqref{eq:fig8} is
 $\tfrac12(\zeta_{16}^6 - \zeta_{16}^2)$ in the explicit basis, which is
-$-1/\sqrt2$.
+$-1/\sqrt2$. Categorical closure first weights the ordinary trace
+by $d_\sigma$. The closure is $-d_\sigma$ and its reduced value is
+$-1$ (\texttt{figure\_eight\_block\_closure}).
 
 The Hopf link requires a more careful statement than it is usually given.
 What we prove is
@@ -955,7 +952,8 @@ more than was verified.
 \subsection{The trust boundary: \texttt{native\_decide}}
 \label{subsec:nd}
 
-Every identity in this section is discharged by \texttt{native\_decide}.
+The positive Gauss sum uses kernel reduction. The hexagon and ribbon
+equations use \texttt{native\_decide}.
 That tactic reduces a decidable proposition by compiling it to machine
 code, executing it, and accepting the result; the resulting proof term
 appeals to an axiom asserting that the compiled evaluation was faithful.
@@ -964,16 +962,16 @@ algebra complete in seconds rather than exhausting the kernel's reduction
 budget.
 
 The consequence for a reader is precise and worth stating once, clearly.
-For these results the trust base is the Lean~4 kernel \emph{together
+For the compiler-evaluated results the trust base is the Lean~4 kernel \emph{together
 with} the Lean compiler and runtime, rather than the kernel alone. That
 is a strictly larger base than the one underwriting
 Secs.~\ref{sec:density}, \ref{sec:sk}, \ref{sec:gate}
 and~\ref{sec:entropy}, whose results appeal to no axiom beyond the
-ambient three. Of the results this paper puts forward as principal, 18
-carry such an evaluation axiom, and all 18 are in this section and its
+ambient three. Of the results this paper puts forward as principal, 17
+carry such an evaluation axiom, and all 17 are in this section and its
 immediate neighbours. We grade them \emph{Theorem (evaluated)} rather
 than \emph{Theorem} throughout, and we do not describe the development as
-kernel-pure. Sec.~\ref{sec:trust} itemises them.
+kernel-pure. \hyperref[sec:trust]{Formalisation and trust base} itemises them.
 
 Nothing here suggests the identities are wrong; exact cyclotomic
 arithmetic executed by a compiler is not a plausible source of error, and
@@ -984,26 +982,42 @@ assurance.
 
 \subsection{Witten--Reshetikhin--Turaev partition functions}
 
-\emph{Grade: Encoding.}
+\emph{Grade: Theorem for the dimensions. Encoding for the Gauss ratio.}
 
-The development records two WRT identities: the partition function on
-$S^2 \times S^1$ equals the rank of the category, and the partition
-function on $S^3$ equals $p_+/\mathcal{D}^2$. Both are true by unfolding
-the definitions that name them: the first because the $S^2 \times S^1$
-partition function is \emph{defined} as the rank, the second because the
-$S^3$ partition function is \emph{defined} as that quotient. They fix the
-Kirby-colour normalisation convention and establish nothing about it.
+With the product trace rule
+$Z(\Sigma\times S^1)=\dim V(\Sigma)$~\cite{ReshetikhinTuraev1991,Witten1989},
+the normalized vacuum row of the self-dual modular data gives
+\[
+  Z(S^2\times S^1)=\sum_i S_{0i}^2=1,\qquad
+  Z(T^3)=\sum_i 1=\operatorname{rk}(\mathcal C).
+\]
+In \texttt{WRTInvariant}, the dimension at genus $g$ is
+$\sum_i S_{0i}^{2-2g}$. The nonzero vacuum entries required by
+\texttt{SelfDualModularData} allow negative powers for $g>1$.
+The first value follows from row orthogonality
+(\texttt{wrt\_S2xS1\_eq\_one}). The second follows by setting
+the genus to one (\texttt{surfaceDim\_one}). The rank is three for
+Ising and two for Fibonacci. Both have one state on the sphere.
+For every genus, \texttt{WRTComputation} identifies the Ising
+sum with the integer formula in \texttt{TQFTPartition} and the
+Fibonacci sum with the sequence starting at $1,2$ and satisfying
+$a_{g+2}=5a_{g+1}-5a_g$.
+
+The definition \texttt{wrtS3} records $p_+/\mathcal{D}^2$.
+When $p_+=e^{2\pi i c/8}\mathcal D$, this quotient carries the
+framing phase. Removing it gives the positive value $1/\mathcal D$.
 
 What a WRT section would need, and what is absent, is invariance under
 the Kirby moves: the statement that the assigned number depends only
 on the three-manifold and not on the surgery presentation used to
 describe it. The development does contain genuine surrounding material:
-Kirby-move equivalence on surgery presentations as a relation, with
-handle-slide and stabilisation steps, the identification of zero-framed
-surgery on the unknot with $S^2 \times S^1$, and exact lens-space
-evaluations for the Ising category at sixteen framings. But the bridge
-from those to invariance of the invariant is not built, and we do not
-claim it. We also note, since the surrounding literature makes it
+an equivalence relation on linking matrices, equality of the two
+matrices for the zero-framed unknot and the sphere product, and
+exact Ising lens-sum numerators at selected framings. The matrix
+relation permits self-slides. In particular, it relates framing two
+to framing eight, although the corresponding numerators
+$2+2\zeta_{16}^2$ and $0$ have different magnitudes.
+This relation therefore cannot establish Kirby invariance. We also note, since the surrounding literature makes it
 natural to reach for, that no form of the Lickorish--Wallace theorem is
 formalised here.
 
@@ -1317,7 +1331,7 @@ formula holds entry by entry for $\mathrm{SU}(2)_k$ at every level
 (Sec.~\ref{sec:modular}), and Casini--Huerta saturation is
 biconditional with triviality of the category
 (Sec.~\ref{sec:entropy}). Two of the weakest are also the ones with the
-most confident names: the Witten--Reshetikhin--Turaev identities are
+most confident names: the three-sphere Gauss ratio is
 definitional, and the error-correction layer is the theory of the
 logarithm on $[1,\infty)$ under coding vocabulary.
 
@@ -1346,13 +1360,11 @@ would convert the density theorem from a statement about an explicit
 matrix pair into a statement about Fibonacci anyons.
 
 \paragraph{Kirby-move invariance.}
-The Witten--Reshetikhin--Turaev material of Sec.~\ref{sec:ising} fixes a
-normalisation and proves nothing about it. The surrounding
-apparatus (Kirby-move equivalence as a relation on surgery
-presentations, handle slides, stabilisation, and exact lens-space
-evaluations) exists; what is missing is the theorem that the assigned
-number is an invariant of the three-manifold rather than of the
-presentation.
+Section~\ref{sec:ising} derives the product values in a fixed
+normalisation. The formal relation on linking matrices permits
+self-slides, which can change the magnitude of a framed unknot sum.
+A general invariant would require the full framed link data and a
+proof of invariance under the geometric Kirby moves.
 
 \paragraph{An adiabatic theorem for the dark state.}
 Section~\ref{sec:gate} proves the endpoint sign flip and the vanishing
@@ -1366,8 +1378,9 @@ assuming it, would upgrade them from \emph{Conditional} to
 \emph{Theorem}.
 
 \paragraph{Eliminate the evaluation axioms.}
-The Ising identities of Sec.~\ref{sec:ising} are correct but
-evaluation-checked. Replacing \texttt{native\_decide} with kernel
+The braiding and knot identities listed as evaluation-checked
+in Sec.~\ref{sec:ising} rely on the compiler.
+Replacing \texttt{native\_decide} with kernel
 reduction (most plausibly by a better normal form for
 $\mathbb{Q}(\zeta_{16})$ arithmetic) would put the entire paper on the
 same trust base.
@@ -1408,16 +1421,15 @@ per-theorem axiom. Such an axiom is not hand-written and so does not
 appear in a census of declared axioms, but it does extend the trust base
 from the kernel to the kernel plus the compiler and runtime.
 
-Of the results this paper puts forward as principal, \textbf{18} carry
+Of the results this paper puts forward as principal, \textbf{17} carry
 such an axiom. They are the six hexagon equations, the four ribbon
-equations, the two $R$-matrix squares, the $R$-matrix product, the Gauss
-sum, the trefoil invariant, the Hopf-link trace, and the two
-figure-eight identities: that is, the whole of
-Sec.~\ref{sec:ising}'s braiding and knot content. Further results
+equations, the two $R$-matrix squares, the $R$-matrix product, the trefoil
+invariant, the Hopf-link trace and the two figure-eight identities.
+Further results
 elsewhere in the development also use \texttt{native\_decide}, including
 the two algebra equivalences of Sec.~\ref{sec:qgroups}, the
 Frobenius--Perron dimension identities of Sec.~\ref{sec:modular} and the
-Fibonacci pentagon equation; the count of 18 is over this paper's
+Fibonacci pentagon equation; the count of 17 is over this paper's
 principal results and is not a census of the development.
 
 The principal results of Secs.~\ref{sec:density}, \ref{sec:sk},
@@ -1463,7 +1475,7 @@ the project's staged validation pipeline. Every proof is ultimately
 certified by the Lean~4 kernel via \texttt{lake build} on the public
 repository, independently of any AI tool, with the explicit exception of
 the \texttt{native\_decide} results itemised in
-Sec.~\ref{sec:trust}. Manuscript prose was AI-assisted and
+\hyperref[sec:trust]{Formalisation and trust base}. Manuscript prose was AI-assisted and
 human-reviewed.
 
 \begin{thebibliography}{99}
