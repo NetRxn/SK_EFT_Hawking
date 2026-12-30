@@ -1855,6 +1855,7 @@ import SKEFTHawking.MatrixHeatTrace
 import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
+import SKEFTHawking.CardyCoefficientBound
 import SKEFTHawking.HorizonFixedLevelCount
 import SKEFTHawking.HorizonLevelGrowth
 import SKEFTHawking.HorizonModularWitness

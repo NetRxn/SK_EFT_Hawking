@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-30T09:07:13.835397",
+  "generated": "2026-12-30T09:41:47.904484",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 61099,
-    "theorems_total": 33673,
-    "theorems_substantive": 33647,
+    "total_declarations": 61105,
+    "theorems_total": 33676,
+    "theorems_substantive": 33650,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33585,
+    "theorems_kernel_substantive": 33588,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2656,
+    "modules": 2657,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -159,6 +159,7 @@
       "SKEFTHawking.CKMApexSubstrateConstraint",
       "SKEFTHawking.CNOTBraidTQSim",
       "SKEFTHawking.CPPhaseSubstrate",
+      "SKEFTHawking.CardyCoefficientBound",
       "SKEFTHawking.Carrollian.BMSAlgebra",
       "SKEFTHawking.Carrollian.Structure",
       "SKEFTHawking.Carrollian.VirasoroExtension",
@@ -2674,7 +2675,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17963,
+    "definitions": 17965,
     "structures": 610,
     "instances": 1104,
     "inductives": 147,

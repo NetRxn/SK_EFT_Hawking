@@ -28000,6 +28000,33 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.CardyCoefficientBound.coefficient_bound",
+      "module": "SKEFTHawking.CardyCoefficientBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.CardyCoefficientBound.coefficient_le_at_height",
+      "module": "SKEFTHawking.CardyCoefficientBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.CardyCoefficientBound.series_antitone",
+      "module": "SKEFTHawking.CardyCoefficientBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.Carrollian.AcousticHorizonBoundary.membranePressure_pos",
       "module": "SKEFTHawking.Carrollian.Structure",
       "atlas_kind": "TRUE",
@@ -311178,7 +311205,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33673,
+    "theorem_nodes": 33676,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -311189,7 +311216,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 33046,
+      "TRUE:PROVED": 33049,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
