@@ -1044,6 +1044,14 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    iteration and retained-environment constructions are not excluded.
    backing: `no_ambient_positive_square_root`, `no_ambient_CP_square_root`, `no_ambient_positive_semigroup`, `no_ambient_CPTP_semigroup`, `actual_channel_nonvacuity`
 
+67. `su2-bare-link-weighted-tv-large-beta` [refutation]
+   For arbitrarily large Wilson coefficients, some finite unfixed periodic 4D SU(2) box of side at least
+   three admits positive diagonal weights giving a strict row or column contraction of the bare-link total
+   variation influence matrix.
+   SCOPE LIMIT — The obstruction holds for all sufficiently large coefficients, uniformly in the side
+   length. It gives no sharp threshold, continuum conclusion or mass gap result.
+   backing: `eventually_no_weighted`, `eventually_no_dobrushin`
+
 -/
 import SKEFTHawking.ADW.SharedPlane
 import SKEFTHawking.ADW.SimplicialChiralProbe
@@ -1068,6 +1076,7 @@ import SKEFTHawking.IntOrientationScaling
 import SKEFTHawking.KummerK3E1Repair
 import SKEFTHawking.KummerK3ForallOrientationFalse
 import SKEFTHawking.KummerK7SeamCoverNoGo
+import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
 import SKEFTHawking.MembraneIndex
 import SKEFTHawking.NonHausdorffBordismCollapse
 import SKEFTHawking.PinPlusCharPairFlipGate
@@ -1628,5 +1637,11 @@ alias nogo_no_ambient_CPTP_semigroup := SKEFTHawking.QuantumNetwork.FiniteQutrit
 
 /-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.actual_channel_nonvacuity`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_actual_channel_nonvacuity := SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.actual_channel_nonvacuity
+
+/-- NO-GO [`su2-bare-link-weighted-tv-large-beta`] — do NOT re-derive. FALSE: For arbitrarily large Wilson coefficients, some finite unfixed periodic 4D SU(2) box of side at least three admits positive diagonal weights giving a strict row or column contraction of the bare-link total variation influence matrix. Backing refutation: `SKEFTHawking.LatticeGauge.Antipodal.eventually_no_weighted`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_eventually_no_weighted := SKEFTHawking.LatticeGauge.Antipodal.eventually_no_weighted
+
+/-- NO-GO [`su2-bare-link-weighted-tv-large-beta`] — do NOT re-derive. FALSE: For arbitrarily large Wilson coefficients, some finite unfixed periodic 4D SU(2) box of side at least three admits positive diagonal weights giving a strict row or column contraction of the bare-link total variation influence matrix. Backing refutation: `SKEFTHawking.LatticeGauge.Antipodal.eventually_no_dobrushin`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_eventually_no_dobrushin := SKEFTHawking.LatticeGauge.Antipodal.eventually_no_dobrushin
 
 end SKEFTHawking.KernelNoGos
