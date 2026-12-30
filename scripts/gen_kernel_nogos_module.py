@@ -5,17 +5,18 @@ kernel-verified no-gos.
 **DERIVED artifact — never hand-edit the ``.lean`` output.** The single source of truth is the
 ``KERNEL_NOGO_REGISTRY`` in ``src/core/constants.py`` (already consumed by ``atlas_view.py`` for the
 negative frontier and by ``validate.py`` for the ``nogo_substrate_integrity`` gate). This script adds
-a *Lean-visible* view of that same registry: it resolves each backing refutation theorem's source
-module, then emits a module that
+a *Lean-visible* view of that same registry: it reads the explicit fully-qualified backing-module associations from
+``KERNEL_NOGO_BACKING_MODULES``, then emits a module that
 
   (a) ``import``s every source module (so the module is in the build closure), and
   (b) re-exports each backing theorem under an ``alias`` whose docstring is the registry's
       ``false_statement`` — i.e. a single browsable place a Lean developer sees the fenced forks.
 
-Because it is generated from the registry, it **cannot drift**: adding a no-go to the registry and
-re-running this (or ``sync.py``) regenerates the module; the ``sync_manifest`` staleness edge flags
-it if it is ever out of date (pre-commit + ``/sync`` both check it). The compiler itself becomes the
-fence — if a backing theorem is renamed/removed, this module fails to build.
+Adding or renaming a backing theorem requires its exact module association.
+The cheap generator deliberately does not extract Lean dependencies: its output is
+part of the dependency source fingerprint. The ``sync_manifest`` staleness edge flags
+an out-of-date render, and the ordinary ``nogo_substrate_integrity`` gate verifies
+the associations against the candidate's fresh elaborated graph.
 
 Usage:  ``python scripts/gen_kernel_nogos_module.py [--check]``
   (no args) writes the module; ``--check`` exits 1 (without writing) if the on-disk module differs
@@ -37,33 +38,40 @@ LEAN_SRC = LEAN / "SKEFTHawking"
 OUT = LEAN_SRC / "KernelNoGos.lean"
 
 sys.path.insert(0, str(ROOT))
-from src.core.constants import KERNEL_NOGO_REGISTRY  # noqa: E402
+from src.core.constants import KERNEL_NOGO_BACKING_MODULES, KERNEL_NOGO_REGISTRY  # noqa: E402
 
-_DECL_RE_CACHE: dict[str, re.Pattern] = {}
+_MODULE_RE = re.compile(r"SKEFTHawking(?:\.[A-Za-z_][A-Za-z0-9_']*)+")
 
 
-def _resolve_module(thm_fq: str) -> str | None:
-    """Grep the Lean tree for the theorem's short name → its source module dotted-path.
+def resolve_backing_modules(registry, associations) -> dict[str, str]:
+    """Validate the explicit roster without reading or extracting the Lean graph.
 
-    Robust to namespace≠file: we search for the *defining* line, not the namespace. Returns e.g.
-    ``SKEFTHawking.NonHausdorffBordismCollapse`` for
-    ``SKEFTHawking.NonHausdorffBordismCollapse.bordismGrp_subsingleton``.
+    Repeated references across forks are legitimate; duplicate association rows,
+    missing/extraneous names and duplicate references within a fork are not.
+    The ordinary no-go substrate gate independently checks each association
+    against the candidate's elaborated graph.
     """
-    short = thm_fq.split(".")[-1]
-    pat = _DECL_RE_CACHE.get(short)
-    if pat is None:
-        pat = re.compile(rf"^\s*(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+)?(?:theorem|lemma|def)\s+{re.escape(short)}\b")
-        _DECL_RE_CACHE[short] = pat
-    for f in sorted(LEAN_SRC.rglob("*.lean")):
-        try:
-            text = f.read_text(encoding="utf-8")
-        except Exception:
-            continue
-        for line in text.splitlines():
-            if pat.match(line):
-                rel = f.relative_to(LEAN).with_suffix("")
-                return ".".join(rel.parts)
-    return None
+    backing: set[str] = set()
+    for key, entry in registry.items():
+        names = entry.get("backing_theorems") or []
+        if not names:
+            raise ValueError(f"{key}: no backing theorem")
+        if len(names) != len(set(names)):
+            raise ValueError(f"{key}: duplicate backing theorem")
+        backing.update(names)
+
+    modules: dict[str, str] = {}
+    for fq, module in associations:
+        if fq in modules:
+            raise ValueError(f"duplicate/conflicting backing module association: {fq}")
+        if not isinstance(module, str) or not _MODULE_RE.fullmatch(module):
+            raise ValueError(f"invalid backing module for {fq}: {module!r}")
+        modules[fq] = module
+    missing = sorted(backing - modules.keys())
+    extra = sorted(modules.keys() - backing)
+    if missing or extra:
+        raise ValueError(f"backing module associations: missing={missing}; extra={extra}")
+    return modules
 
 
 def _alias_name(short: str, used: set[str]) -> str:
@@ -95,6 +103,12 @@ def _wrap(text: str, width: int = 108, indent: str = "  ") -> list[str]:
 
 
 def render() -> str:
+    # No source grep, extraction, or dependency-freshness prerequisite: the
+    # generated module is itself included in the Lean source fingerprint.
+    modules = resolve_backing_modules(KERNEL_NOGO_REGISTRY, KERNEL_NOGO_BACKING_MODULES)
+    for module in sorted(set(modules.values())):
+        if not LEAN.joinpath(*module.split('.')).with_suffix('.lean').is_file():
+            raise ValueError(f"backing module source not found: {module}")
     # Collect, in registry order, each fork's resolved backing theorems.
     forks: list[dict] = []
     imports: set[str] = set()
@@ -108,18 +122,14 @@ def render() -> str:
         kind = e.get("nogo_kind", "?")
         backing = list(e.get("backing_theorems") or [])
         resolved: list[tuple[str, str, str]] = []  # (short, fq, module)
-        unresolved: list[str] = []
         for t in backing:
-            mod = _resolve_module(t)
-            if mod:
-                imports.add(mod)
-                resolved.append((t.split(".")[-1], t, mod))
-            else:
-                unresolved.append(t)
+            mod = modules[t]
+            imports.add(mod)
+            resolved.append((t.split(".")[-1], t, mod))
         forks.append({
             "key": key, "fid": fid, "false_statement": false_statement, "kind": kind,
             "scope_limit": scope_limit,
-            "backing": backing, "resolved": resolved, "unresolved": unresolved,
+            "resolved": resolved,
         })
 
     lines: list[str] = []
@@ -130,7 +140,7 @@ def render() -> str:
     ap("# Kernel-verified NO-GO fence — the consolidated register (GENERATED)")
     ap("")
     ap("**DO NOT HAND-EDIT.** This module is regenerated by `scripts/gen_kernel_nogos_module.py`")
-    ap("from the single source of truth `KERNEL_NOGO_REGISTRY` (`src/core/constants.py`) and is kept")
+    ap("from `KERNEL_NOGO_REGISTRY` and `KERNEL_NOGO_BACKING_MODULES` (`src/core/constants.py`) and is kept")
     ap("fresh by the `sync_manifest` staleness edge (pre-commit + `/sync`). It gathers EVERY")
     ap("kernel-checked no-go of the project into one place so future work — and fresh-context")
     ap("workers — see the provably-false forks that must NEVER be re-derived, and so the compiler")
@@ -152,11 +162,6 @@ def render() -> str:
                 ap(wl)
         if fk["resolved"]:
             ap("   backing: " + ", ".join(f"`{s}`" for s, _, _ in fk["resolved"]))
-        if fk["unresolved"]:
-            ap("   ⚠ UNRESOLVED backing (not found in-tree — check the registry): "
-               + ", ".join(f"`{t}`" for t in fk["unresolved"]))
-        if not fk["backing"]:
-            ap("   (structural/prose fork — no single backing theorem; see SETTLED_FORKS.md)")
         ap("")
     ap("-/")
 
@@ -169,10 +174,8 @@ def render() -> str:
 
     # --- per-theorem re-export aliases (the compile-time fence + reusable handles) ---
     used: set[str] = set()
-    any_alias = False
     for fk in forks:
         for short, fq, _mod in fk["resolved"]:
-            any_alias = True
             handle = _alias_name(short, used)
             summary = (fk["false_statement"] or "").strip()
             # keep the per-alias docstring to a single tight sentence pointing at the fork
@@ -186,9 +189,6 @@ def render() -> str:
                f"Backing refutation: `{fq}`.{limit} -/")
             ap(f"alias {handle} := {fq}")
             ap("")
-    if not any_alias:
-        ap("-- (no kernel-backed no-gos resolved; every registry entry is structural/prose.)")
-        ap("")
     ap("end SKEFTHawking.KernelNoGos")
     out = "\n".join(lines)
     if not out.endswith("\n"):
@@ -201,7 +201,11 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true",
                     help="exit 1 (without writing) if the on-disk module differs from a fresh render")
     args = ap.parse_args(argv)
-    fresh = render()
+    try:
+        fresh = render()
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     if args.check:
         current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
         if current != fresh:

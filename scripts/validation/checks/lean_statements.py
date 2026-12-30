@@ -723,7 +723,8 @@ def check_existential_witness_disclosure() -> CheckResult:
 def check_nogo_substrate_integrity() -> CheckResult:
     """The negative-front mirror of ``tracked_hypothesis_ledger`` (ADR-007 N-C).
     For every ``KERNEL_NOGO_REGISTRY`` entry, each backing theorem must (1) EXIST
-    in ``lean_deps.json``, (2) be KERNEL-PURE (core-axiom closure ⊆
+    in the exact defining module recorded in ``KERNEL_NOGO_BACKING_MODULES``
+    (as measured in ``lean_deps.json``), (2) be KERNEL-PURE (core-axiom closure ⊆
     ``{propext, Classical.choice, Quot.sound}``, no ``sorryAx`` / genuine project
     axiom), and (3) be NON-VACUOUS (its elaborated type is not ``True`` / reflexive
     ``X=X`` — a self-discharging no-go blocks nothing; reuses
@@ -741,7 +742,21 @@ def check_nogo_substrate_integrity() -> CheckResult:
     # H4 DIVERGENCE, deliberately preserved (ADR-009 §Deferred item 4 — DECLINED). absence -> PASS (loaders disagree).
     if not _H.lean_deps_present():
         return CheckResult(passed=True, measured=False, details=[Detail("inputs", True, "lean_deps.json absent")])
-    by_name = {d.get("name", ""): d for d in _H.load_lean_deps()}
+    from gen_kernel_nogos_module import resolve_backing_modules
+
+    module_error = None
+    try:
+        modules = resolve_backing_modules(REG, getattr(_c, "KERNEL_NOGO_BACKING_MODULES", ()))
+    except ValueError as exc:
+        modules = {}
+        module_error = str(exc)
+    by_name = {}
+    duplicate_names = set()
+    for record in _H.load_lean_deps():
+        name = record.get("name", "")
+        if name in by_name:
+            duplicate_names.add(name)
+        by_name[name] = record
 
     def _kernel_pure(rec: dict) -> bool:
         """Strict kernel purity for a NO-GO's backing theorem.
@@ -772,7 +787,9 @@ def check_nogo_substrate_integrity() -> CheckResult:
                 and not any("sorryAx" in a for a in core | set(proj)))
 
     details: List[Detail] = []
-    hard = False
+    hard = module_error is not None
+    if module_error:
+        details.append(Detail("backing_modules", False, module_error))
     for fork_id, e in sorted(REG.items()):
         bts = e.get("backing_theorems", []) or []
         if not bts:
@@ -797,12 +814,23 @@ def check_nogo_substrate_integrity() -> CheckResult:
                 "docs/dev-loops/SETTLED_FORKS.md where prose bans belong."))
             continue
         for bt in bts:
+            if bt in duplicate_names:
+                hard = True
+                details.append(Detail(fork_id, False, f"backing `{bt}` has duplicate graph records"))
+                continue
             rec = by_name.get(bt)
             if rec is None:
                 hard = True
                 details.append(Detail(
                     fork_id, False,
                     f"backing `{bt}` ABSENT from lean_deps.json (renamed/deleted — the blocker rotted; Hole B)"))
+                continue
+            if module_error is None and rec.get("module") != modules[bt]:
+                hard = True
+                details.append(Detail(
+                    fork_id, False,
+                    f"backing `{bt}` defining module mismatch: registry={modules[bt]}, "
+                    f"graph={rec.get('module')!r}"))
                 continue
             if not _kernel_pure(rec):
                 hard = True

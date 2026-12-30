@@ -259,6 +259,9 @@ class TestNogoSubstrateIntegrity:
     def _run(self, tmp_path, monkeypatch, records, registry):
         _deps(tmp_path, monkeypatch, records)
         monkeypatch.setattr(_c, "KERNEL_NOGO_REGISTRY", registry)
+        names = {n for entry in registry.values() for n in entry["backing_theorems"]}
+        monkeypatch.setattr(_c, "KERNEL_NOGO_BACKING_MODULES",
+                            tuple((n, "SKEFTHawking.M") for n in sorted(names)))
         monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path / "root")
         return lst.check_nogo_substrate_integrity()
 
@@ -270,6 +273,27 @@ class TestNogoSubstrateIntegrity:
         r = self._run(tmp_path, monkeypatch,
                       [_rec("SKEFTHawking.M.refutation")], self.REG)
         assert r.passed is True, [(d.name, d.message) for d in r.details if not d.passed]
+
+    def test_same_name_in_wrong_module_fails(self, tmp_path, monkeypatch):
+        row = _rec("SKEFTHawking.M.refutation")
+        row["module"] = "SKEFTHawking.Other"
+        r = self._run(tmp_path, monkeypatch, [row], self.REG)
+        assert not r.passed
+        assert any("defining module mismatch" in d.message for d in r.details)
+
+    def test_duplicate_graph_name_fails(self, tmp_path, monkeypatch):
+        row = _rec("SKEFTHawking.M.refutation")
+        # Normal shard readers reject duplicates before the validator. Seed the
+        # validator's data boundary directly to exercise its own check.
+        monkeypatch.setattr(_H, "lean_deps_present", lambda: True)
+        monkeypatch.setattr(_H, "load_lean_deps", lambda: [row, dict(row)])
+        monkeypatch.setattr(_c, "KERNEL_NOGO_REGISTRY", self.REG)
+        monkeypatch.setattr(_c, "KERNEL_NOGO_BACKING_MODULES",
+                            (("SKEFTHawking.M.refutation", "SKEFTHawking.M"),))
+        monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path / "root")
+        r = lst.check_nogo_substrate_integrity()
+        assert not r.passed
+        assert any("duplicate graph records" in d.message for d in r.details)
 
     def test_an_absent_backing_theorem_fails(self, tmp_path, monkeypatch):
         """FIRES ON THE SEEDED DEFECT — Hole B: the theorem was renamed or deleted and

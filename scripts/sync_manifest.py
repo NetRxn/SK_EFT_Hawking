@@ -145,8 +145,9 @@ EDGES: list[Edge] = [
          UV + ["scripts/atlas_view.py", "--write"], _atlas_view_stale, "cheap"),
     Edge("docs/ATLAS_HEATMAP.md", "lean/lean_deps.json, src/core/constants.py (HYPOTHESIS_REGISTRY)",
          UV + ["scripts/atlas_heatmap.py", "--write"], _atlas_heatmap_stale, "cheap"),
-    # The GENERATED Lean-side no-go fence — derived from KERNEL_NOGO_REGISTRY; cheap (no extraction).
-    Edge("lean/SKEFTHawking/KernelNoGos.lean", "src/core/constants.py (KERNEL_NOGO_REGISTRY)",
+    # The GENERATED Lean-side no-go fence — registry plus explicit module associations; no extraction.
+    Edge("lean/SKEFTHawking/KernelNoGos.lean",
+         "src/core/constants.py (KERNEL_NOGO_REGISTRY, KERNEL_NOGO_BACKING_MODULES)",
          UV + ["scripts/gen_kernel_nogos_module.py"], _kernel_nogos_module_stale, "cheap"),
 ]
 
