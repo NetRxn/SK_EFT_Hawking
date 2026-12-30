@@ -2901,7 +2901,7 @@ def test_freshness_absorb_preserves_ready_when_remote_main_moves(slot_repo, tmp_
     assert not run(worktrees[0], "git", "status", "--porcelain")
 
 
-def _equivalent_ready_fixture(slot_repo, tmp_path, monkeypatch):
+def _equivalent_ready_fixture(slot_repo, tmp_path, monkeypatch, *, peer_active=False):
     from scripts.lean_slots import freshness as f
     c, repo, worktrees = slot_repo
     writer = _fresh_upstream(repo, tmp_path, "public")
@@ -2910,6 +2910,9 @@ def _equivalent_ready_fixture(slot_repo, tmp_path, monkeypatch):
     monkeypatch.setattr(f, "managed", lambda _: True)
     c.acquire(1, client="codex", base_ref="main")
     c.prepare(1)
+    if peer_active:
+        c.acquire(2, client="codex", base_ref="main")
+        c.prepare(2)
     (worktrees[0] / "proof.txt").write_text("reviewed proof candidate")
     run(worktrees[0], "git", "add", "proof.txt")
     run(worktrees[0], "git", "commit", "-m", "new proof")
@@ -2945,7 +2948,7 @@ def test_freshness_absorb_equivalent_upstream_keeps_exact_ready_tree_and_both_pa
     assert c._matching_epoch(target)["epoch_id"] == result["epoch"]["epoch_id"]
 
 
-@pytest.mark.parametrize("fault", ["peer", "peer-ready", "wrong-owner", "dirty-slot", "dirty-main",
+@pytest.mark.parametrize("fault", ["peer", "wrong-owner", "dirty-slot", "dirty-main",
                                     "changed-tree", "other-ancestry", "busy-heavy", "ref-race", "remote-race"])
 def test_freshness_equivalent_ready_refuses_unsafe_or_changed_inputs(
         slot_repo, tmp_path, monkeypatch, fault):
@@ -2953,15 +2956,9 @@ def test_freshness_equivalent_ready_refuses_unsafe_or_changed_inputs(
     from scripts.lean_slots.state import heavy_lock
     import contextlib
     c, repo, wt, writer, base, ready, upstream = _equivalent_ready_fixture(
-        slot_repo, tmp_path, monkeypatch)
-    if fault in {"peer", "peer-ready"}:
-        c.acquire(2, client="codex", base_ref="main", allow_pinned=True)
-        c.prepare(2)
-        if fault == "peer-ready":
-            (wt[1] / "peer.txt").write_text("preserve independently ready work")
-            run(wt[1], "git", "add", "peer.txt")
-            run(wt[1], "git", "commit", "-m", "peer proof")
-            c.ready(2)
+        slot_repo, tmp_path, monkeypatch, peer_active=fault == "peer")
+    if fault == "peer":
+        assert c.inventory.lease(2)["state"] == "ACTIVE"
     elif fault == "wrong-owner":
         monkeypatch.delenv("LEAN_SLOT_OWNER_PID")
         monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "different-test-session")
@@ -4910,3 +4907,144 @@ def test_runtime_divergent_shared_tool_cache_refuses_only_wake(tmp_path, monkeyp
     assert runtime.status()["state"] == "dormant"
     assert runtime.stop()["state"] == "dormant"
     assert stopped == [True]
+
+def _equivalent_public_batch(slot_repo, downstream_repo, tmp_path, monkeypatch, *, count=3, fault=None):
+    from scripts.lean_slots import freshness as f
+    c, repo, wt = slot_repo
+    downstream, _, downstream_path, _ = downstream_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    _fresh_upstream(downstream_path, tmp_path, "downstream")
+    c.build()
+    downstream.build()
+    base = run(repo, "git", "rev-parse", "HEAD")
+    run(writer, "git", "commit", "--allow-empty", "-m", "identical-tree parent")
+    upstream = run(writer, "git", "rev-parse", "HEAD")
+    run(writer, "git", "push", "origin", "main")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    monkeypatch.delenv("LEAN_SLOT_OWNER_PID")
+    for n in range(1, count + 1):
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", f"batch-owner-{n}")
+        control = downstream if fault == "private" and n == count else c
+        grant = control.acquire(n, client=f"batch-client-{n}", base_ref="main")
+        assert grant["freshness_admission"]["disposition"] == "source-equivalent-pinned"
+        if fault == "acquired" and n == count:
+            continue
+        control.prepare(n)
+    for n in range(1, count + 1):
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", f"batch-owner-{n}")
+        control = downstream if fault == "private" and n == count else c
+        if fault in {"active", "acquired"} and n == count:
+            continue
+        name = "proof-1.txt" if fault == "overlap" and n == count else f"proof-{n}.txt"
+        commit(control.inventory.worktree(n), name, f"reviewed proof {n}")
+        control.ready(n)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "batch-owner-1")
+    return c, downstream, repo, wt, writer, base, upstream
+
+
+@pytest.mark.parametrize("count", [2, 3])
+def test_exact_parent_batch_serial_preserves_other_ready_owners(slot_repo, downstream_repo, tmp_path, monkeypatch, count):
+    c, downstream, repo, wt, writer, base, upstream = _equivalent_public_batch(
+        slot_repo, downstream_repo, tmp_path, monkeypatch, count=count)
+    old = {n: (c.inventory.lease_path(n).read_bytes(),
+              run(wt[n-1], "git", "rev-parse", "HEAD"),
+              (wt[n-1] / "lean/.lake/build/artifact").read_bytes())
+           for n in range(1, count+1)}
+    result = c.absorb(1)
+    target = result["integrated_head"]
+    assert run(repo, "git", "show", "-s", "--format=%P", target).split() == [upstream, old[1][1]]
+    assert run(repo, "git", "rev-parse", target+"^{tree}") == run(repo, "git", "rev-parse", old[1][1]+"^{tree}")
+    for n in range(2, count+1):
+        assert c.inventory.lease_path(n).read_bytes() == old[n][0]
+        assert run(wt[n-1], "git", "rev-parse", "HEAD") == old[n][1]
+        assert (wt[n-1] / "lean/.lake/build/artifact").read_bytes() == old[n][2]
+    for n in range(2, count+1):
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", f"batch-owner-{n}")
+        c.absorb(n)
+    for n in range(1, count+1):
+        assert c.inventory.lease(n, required=False) is None
+        assert (repo / f"proof-{n}.txt").read_text() == f"reviewed proof {n}"
+        assert run(repo, "git", "rev-parse", f"HEAD:proof-{n}.txt") == run(repo, "git", "rev-parse", f"{old[n][1]}:proof-{n}.txt")
+    assert run(repo, "git", "merge-base", upstream, "HEAD") == upstream
+    assert not c._dirty(repo)
+    assert c._matching_epoch(run(repo, "git", "rev-parse", "HEAD"))
+
+
+@pytest.mark.parametrize("fault", ["active", "acquired", "private", "overlap", "dirty", "changed-head", "stale-epoch", "bad-owner", "bad-grant"])
+def test_exact_parent_batch_rejects_unsafe_peer_without_mutation(slot_repo, downstream_repo, tmp_path, monkeypatch, fault):
+    c, downstream, repo, wt, writer, base, upstream = _equivalent_public_batch(
+        slot_repo, downstream_repo, tmp_path, monkeypatch, count=2, fault=fault)
+    if fault == "dirty":
+        (wt[1] / "unreviewed.txt").write_text("preserve")
+    elif fault == "changed-head":
+        commit(wt[1], "late.txt", "late source")
+    elif fault in {"stale-epoch", "bad-owner", "bad-grant"}:
+        peer = c.inventory.lease(2)
+        if fault == "stale-epoch":
+            peer["freshness_admission"]["epoch_id"] = "other"
+        elif fault == "bad-owner":
+            peer["owner_session_hash"] = "invalid"
+        else:
+            peer["admission"]["grant"] = c.inventory.lease(1)["admission"]["grant"]
+        c.inventory.save_lease(2, peer)
+    before = {n: c.inventory.lease_path(n).read_bytes() for n in (1,2)}
+    with pytest.raises(SlotError):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    for n, raw in before.items():
+        assert c.inventory.lease_path(n).read_bytes() == raw
+
+
+def test_exact_parent_ready_blocks_new_grant_then_cancel_releases_safe_batch(slot_repo, downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots.admission import AdmissionDeferred
+    c, _, repo, wt, writer, base, upstream = _equivalent_public_batch(
+        slot_repo, downstream_repo, tmp_path, monkeypatch, count=2, fault="acquired")
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "batch-new")
+    with pytest.raises(AdmissionDeferred, match="handback pending"):
+        c.acquire(3, client="new", base_ref="main")
+    assert c.inventory.lease(3, required=False) is None
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "batch-owner-2")
+    c.release(2)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "batch-owner-1")
+    c.absorb(1)
+    assert c.inventory.lease(1, required=False) is None
+    assert c.inventory.lease(2, required=False) is None
+    assert (repo / "proof-1.txt").read_text() == "reviewed proof 1"
+
+@pytest.mark.parametrize("phase", ["slot-only", "primary", "rewarm"])
+def test_exact_parent_ready_batch_owner_resume_keeps_peers(slot_repo, downstream_repo, tmp_path, monkeypatch, phase):
+    import scripts.lean_slots.controller as ctrl
+    c, _, repo, wt, writer, base, upstream = _equivalent_public_batch(
+        slot_repo, downstream_repo, tmp_path, monkeypatch, count=3)
+    peers = {n: (c.inventory.lease_path(n).read_bytes(),
+                 run(wt[n-1], "git", "rev-parse", "HEAD"))
+             for n in (2,3)}
+    original_git = ctrl._git
+    original_replace = c._replace_lake
+    def interrupted(path, *args, **kwargs):
+        if path == repo and args[:2] == ("merge", "--ff-only"):
+            if phase == "slot-only":
+                raise RuntimeError("interrupt before primary FF")
+            if phase == "primary":
+                original_git(path, *args, **kwargs)
+                raise RuntimeError("interrupt after primary FF")
+        return original_git(path, *args, **kwargs)
+    if phase == "rewarm":
+        monkeypatch.setattr(c, "_replace_lake", lambda _: (_ for _ in ()).throw(RuntimeError("interrupt rewarm")))
+    else:
+        monkeypatch.setattr(ctrl, "_git", interrupted)
+    with pytest.raises(RuntimeError, match="interrupt"):
+        c.absorb(1)
+    record = c.inventory.lease(1)["ready_reconciliation"]
+    monkeypatch.setattr(ctrl, "_git", original_git)
+    monkeypatch.setattr(c, "_replace_lake", original_replace)
+    result = c.absorb(1)
+    assert result["integrated_head"] == record["target"]
+    for n, (raw, head) in peers.items():
+        assert c.inventory.lease_path(n).read_bytes() == raw
+        assert run(wt[n-1], "git", "rev-parse", "HEAD") == head
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", f"batch-owner-{n}")
+        c.absorb(n)
+        assert (repo / f"proof-{n}.txt").read_text() == f"reviewed proof {n}"
+    assert all(c.inventory.lease(n, required=False) is None for n in (1,2,3))
