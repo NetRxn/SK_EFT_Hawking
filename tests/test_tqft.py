@@ -1,11 +1,12 @@
 """Tests for TQFT pipeline: WRT invariants, surgery, Temperley-Lieb (Phase 5k W4).
 
-Corresponds to WRTInvariant.lean, WRTComputation.lean, SurgeryPresentation.lean,
-TemperleyLieb.lean, JonesWenzl.lean.
+Corresponds to WRTInvariant.lean, WRTComputation.lean, TQFTPartition.lean,
+SurgeryPresentation.lean, TemperleyLieb.lean, JonesWenzl.lean.
 
 Tests verify:
   - WRT invariant computations Z(S^3) = 1/D for Ising/Fibonacci
-  - Lens space invariants Z(L(p,1)) including vanishing at L(8,1) for Ising
+  - Normalized dimensions dim V(Σ_g) for products with S¹
+  - Framed lens sums including vanishing at L(8,1) for Ising
   - Surgery presentation properties (handle slide symmetry, Kirby moves)
   - Temperley-Lieb relation verification (3 relation types)
 """
@@ -18,11 +19,13 @@ import pytest
 from src.core.formulas import (
     su2k_quantum_dim,
     su2k_global_dim_sq,
-    su2k_s_matrix_entry,
+    ground_state_degeneracy,
+    mtc_s_matrix,
     su2k_twist,
     su2k_topological_central_charge,
     mtc_quantum_dimensions,
     mtc_total_quantum_dimension,
+    tqft_surface_dimension,
     wrt_s3,
     wrt_s2xs1,
     wrt_lens_space,
@@ -72,74 +75,108 @@ class TestWRTS3:
             assert abs(wrt_s3(model) - 1.0 / D) < 1e-14
 
 
-class TestWRTS2xS1:
-    """Z(S^2 x S^1) = rank (number of simple objects)."""
+class TestSurfaceDimension:
+    """The product with S¹ has the dimension of the surface state space."""
 
-    def test_ising_rank(self):
-        """Ising: 3 simple objects {1, sigma, psi}."""
-        assert wrt_s2xs1('ising') == 3
+    @pytest.mark.parametrize('model', ['ising', 'fibonacci'])
+    def test_sphere_and_torus(self, model):
+        assert wrt_s2xs1(model) == 1
+        assert ground_state_degeneracy(model) == len(mtc_quantum_dimensions(model))
 
-    def test_fibonacci_rank(self):
-        """Fibonacci: 2 simple objects {1, tau}."""
-        assert wrt_s2xs1('fibonacci') == 2
+    @pytest.mark.parametrize('model, expected', [
+        ('ising', [1, 3, 10, 36, 136]),
+        ('fibonacci', [1, 2, 5, 15, 50]),
+    ])
+    def test_normalized_vacuum_row(self, model, expected):
+        vacuum_row = mtc_s_matrix(model)[0]
+        for genus, value in enumerate(expected):
+            dimension = tqft_surface_dimension(model, genus)
+            assert isinstance(dimension, int) and dimension == value
+            assert abs(dimension - sum(vacuum_row ** (2 - 2 * genus))) < 1e-12
 
-    def test_rank_matches_quantum_dims(self):
-        """Rank matches length of quantum dimension vector."""
-        for model in ('ising', 'fibonacci'):
-            dims = mtc_quantum_dimensions(model)
-            assert wrt_s2xs1(model) == len(dims)
+    def test_exact_beyond_float_precision(self):
+        # At g=64 even the smaller term of the Ising sum is lost in a float.
+        assert tqft_surface_dimension('ising', np.int64(64)) == (2**64 + 1) * 2**63
+        # Expand the conjugate pair ((5 ± √5)/2)^63. Odd powers cancel.
+        numerator = sum(math.comb(63, 2 * k) * 5**(63 - k) for k in range(32))
+        assert tqft_surface_dimension('fibonacci', 64) * 2**62 == numerator
+
+    @pytest.mark.parametrize('genus', [-1, 1.5, '1', True, np.bool_(False), np.timedelta64(1)])
+    def test_invalid_genus(self, genus):
+        with pytest.raises(ValueError, match='genus'):
+            tqft_surface_dimension('ising', genus)
+
+    @pytest.mark.parametrize('function', [wrt_s2xs1, ground_state_degeneracy])
+    def test_unknown_model(self, function):
+        with pytest.raises(ValueError, match='Unknown model'):
+            function('unknown')
+
+    def test_genus_plot(self):
+        from src.core.visualizations import fig_tqft_partition_functions
+
+        fig = fig_tqft_partition_functions()
+        assert {bar.name: list(bar.y) for bar in fig.data} == {
+            'Ising MTC': [1, 3, 10], 'Fibonacci MTC': [1, 2, 5],
+        }
+        for bar in fig.data:
+            assert list(bar.x) == ['g=0', 'g=1', 'g=2']
 
 
 # ═══════════════════════════════════════════════════════════════
-# Lens Space Invariants Z(L(p,1))
+# Framed lens sums A_p
 # ═══════════════════════════════════════════════════════════════
 
 
 class TestLensSpaceIsing:
-    """Ising lens space invariants from WRTComputation.lean."""
+    """Ising framed lens sums from WRTComputation.lean."""
 
     def test_lens_1_is_gauss_sum_normalized(self):
-        """Z(L(1,1)) numerator = p_+ = 2*zeta_16 (from gauss_sum theorem)."""
+        """A_1 numerator = p_+ = 2*zeta_16 (from gauss_sum theorem)."""
         z = wrt_lens_space('ising', 1)
-        # D^2 = 4, so Z = (1 + 2*theta_sigma + theta_psi*(-1)) / 4
+        # D^2 = 4, so A_1 = (1 + 2*theta_sigma + theta_psi) / 4
         # = (1 + 2*e^{i*pi/8} + (-1)) / 4 = 2*e^{i*pi/8}/4 = e^{i*pi/8}/2
         expected = np.exp(1j * np.pi / 8) / 2
         assert abs(z - expected) < 1e-14
 
     def test_lens_8_vanishing(self):
-        """Z(L(8,1)) = 0 for Ising (proved in ising_lens_8_num).
+        """A_8 = 0 for Ising (proved in ising_lens_8_num).
 
-        This is the key result: L(8,1) is 'invisible' to Ising WRT.
         theta_sigma^8 = e^{i*pi} = -1, so numerator = 1 + 2*(-1) + 1 = 0.
         """
         z = wrt_lens_space('ising', 8)
         assert abs(z) < 1e-14
 
-    def test_lens_16_trivial(self):
-        """Z(L(16,1)) = 1 for Ising (proved in ising_lens_16_num).
+    def test_self_slide_changes_framed_magnitude(self):
+        """The formal matrix operation p ↦ 4p need not preserve the magnitude."""
+        p = 2
+        assert abs(abs(wrt_lens_space("ising", p)) - np.cos(np.pi / 8)) < 1e-14
+        assert abs(wrt_lens_space("ising", 4 * p)) < 1e-14
+
+    def test_lens_16_returns_to_one(self):
+        """A_16 = 1 for Ising (proved in ising_lens_16_num).
 
         theta_sigma^16 = e^{2i*pi} = 1, so numerator = 1 + 2 + 1 = 4 = D^2.
-        Z = D^2/D^2 = 1.
+        A_16 = D^2/D^2 = 1.
         """
         z = wrt_lens_space('ising', 16)
         assert abs(z - 1.0) < 1e-14
 
     def test_lens_2(self):
-        """Z(L(2,1)) for Ising: numerator = 2 + 2*zeta^2."""
+        """A_2 for Ising: numerator = 2 + 2*zeta^2."""
         z = wrt_lens_space('ising', 2)
         theta_s_sq = np.exp(2j * np.pi / 8)
         expected = (1 + 2 * theta_s_sq + 1) / 4  # theta_psi^2 = (-1)^2 = 1
         assert abs(z - expected) < 1e-14
 
     def test_lens_3(self):
-        """Z(L(3,1)) for Ising: numerator = 2*zeta^3."""
+        """A_3 for Ising: numerator = 2*zeta^3."""
         z = wrt_lens_space('ising', 3)
         theta_s_cubed = np.exp(3j * np.pi / 8)
         expected = (1 + 2 * theta_s_cubed + (-1)**3) / 4
         assert abs(z - expected) < 1e-14
 
     def test_lens_4(self):
-        """Z(L(4,1)) for Ising: numerator = 2 + 2*zeta^4 = 2 + 2i."""
+        """A_4 for Ising: numerator = 2 + 2*zeta^4 = 2 + 2i."""
         z = wrt_lens_space('ising', 4)
         theta_s_4 = np.exp(4j * np.pi / 8)  # = i
         expected = (1 + 2 * theta_s_4 + 1) / 4
@@ -147,20 +184,20 @@ class TestLensSpaceIsing:
 
 
 class TestLensSpaceFibonacci:
-    """Fibonacci lens space invariants from WRTComputation.lean."""
+    """Fibonacci framed lens sums from WRTComputation.lean."""
 
-    def test_lens_5_trivial(self):
-        """Z(L(5,1)) = 1 for Fibonacci (proved in fib_lens_5_num).
+    def test_lens_5_returns_to_one(self):
+        """A_5 = 1 for Fibonacci (proved in fib_lens_5_num).
 
         theta_tau^5 = (e^{4i*pi/5})^5 = e^{4i*pi} = 1.
         Numerator = 1 + phi^2 * 1 = 1 + (1+phi) = 2+phi = D^2.
-        So Z = D^2/D^2 = 1.
+        So A_5 = D^2/D^2 = 1.
         """
         z = wrt_lens_space('fibonacci', 5)
         assert abs(z - 1.0) < 1e-14
 
-    def test_lens_10_trivial(self):
-        """Z(L(10,1)) = 1 for Fibonacci (proved in fib_lens_10_num).
+    def test_lens_10_returns_to_one(self):
+        """A_10 = 1 for Fibonacci (twist power checked in fib_lens_10_num).
 
         theta_tau^10 = (theta_tau^5)^2 = 1. Same as L(5,1).
         """
@@ -168,7 +205,7 @@ class TestLensSpaceFibonacci:
         assert abs(z - 1.0) < 1e-14
 
     def test_lens_periodicity_5(self):
-        """Fibonacci lens space invariants have period 5 in p."""
+        """Fibonacci framed lens sums have period 5 in p."""
         for p in range(1, 6):
             z_p = wrt_lens_space('fibonacci', p)
             z_p5 = wrt_lens_space('fibonacci', p + 5)
@@ -176,25 +213,31 @@ class TestLensSpaceFibonacci:
 
 
 class TestLensSpaceGeneral:
-    """General properties of lens space invariants."""
+    """General properties of framed lens sums."""
 
     def test_lens_0_is_s2xs1_value(self):
-        """Z(L(0,1)) = Z(S^2 x S^1) up to normalization.
+        """A_0 = Z(S^2 x S^1) in the same normalization.
 
         L(0,1) surgery = 0-framed unknot = S^2 x S^1.
         Z = (1/D^2) * sum d_i^2 * theta_i^0 = (1/D^2) * D^2 = 1.
         """
         for model in ('ising', 'fibonacci'):
             z = wrt_lens_space(model, 0)
-            assert abs(z - 1.0) < 1e-14, f"Z(L(0,1)) != 1 for {model}"
+            assert abs(z - wrt_s2xs1(model)) < 1e-14
+
+    @pytest.mark.parametrize('model, phase', [('ising', np.pi / 8), ('fibonacci', 7 * np.pi / 10)])
+    def test_lens_1_retains_framing_phase(self, model, phase):
+        z = wrt_lens_space(model, 1)
+        assert abs(abs(z) - wrt_s3(model)) < 1e-14
+        assert abs(z - np.exp(1j * phase) * wrt_s3(model)) < 1e-14
 
     def test_lens_invariant_bounded(self):
-        """|Z(L(p,1))| <= 1 for all p (WRT is a normalized invariant)."""
+        """The framed sum is a convex combination of unit phases."""
         for model in ('ising', 'fibonacci'):
             for p in range(0, 20):
                 z = wrt_lens_space(model, p)
                 assert abs(z) <= 1.0 + 1e-14, (
-                    f"|Z(L({p},1))| = {abs(z):.6f} > 1 for {model}"
+                    f"|A_{p}| = {abs(z):.6f} > 1 for {model}"
                 )
 
 
@@ -410,8 +453,9 @@ class TestGlobalDimensionConsistency:
     def test_fibonacci_d_sq_from_su2k(self):
         """Fibonacci D^2 from su2k_global_dim_sq(k=3) (contains Fibonacci as subcategory)."""
         D_sq_k3 = su2k_global_dim_sq(3)
-        # k=3 has 4 objects; Fibonacci is the {0,3} subcategory with d_tau = phi
+        # The even labels {0,2} give Fibonacci, half the global dimension squared.
         assert abs(D_sq_k3 - (5 + math.sqrt(5))) < 1e-13
+        assert abs(D_sq_k3 - 2 * mtc_total_quantum_dimension('fibonacci')**2) < 1e-13
 
     def test_ising_dims(self):
         """Ising quantum dimensions: d = (1, sqrt(2), 1)."""
@@ -421,24 +465,16 @@ class TestGlobalDimensionConsistency:
 
     def test_fibonacci_dim_tau(self):
         """Fibonacci: d_tau = phi (golden ratio)."""
-        # At k=3, the Fibonacci subcategory uses j=0 and j=3
-        # But the tau anyon is j=1 at k=3 for the full theory, or equivalently
-        # d_1(k=3) = phi
-        d1 = su2k_quantum_dim(3, 1)
-        assert abs(d1 - PHI) < 1e-14
+        assert abs(su2k_quantum_dim(3, 2) - PHI) < 1e-14
 
     def test_twist_consistency(self):
-        """su2k_twist matches WRT lens space theta values."""
-        # Ising: theta_sigma = e^{i*pi/8} from su2k_twist(k=2, a=1)
+        """SU(2)₂ and the Ising lens calculation use distinct twists."""
         theta = su2k_twist(2, 1)
-        assert abs(theta - np.exp(2j * np.pi * 1 * 3 / (4 * 4))) < 1e-14
-        # theta_a = exp(2*pi*i * a*(a+2) / (4*(k+2)))
-        # For k=2, a=1: exp(2*pi*i * 1*3 / 16) = exp(i*pi*3/8)
-        # Note: the Lean convention uses theta_sigma = e^{i*pi/8} for the twist
-        # while su2k_twist gives the conformal weight formula
+        assert abs(theta - np.exp(3j * np.pi / 8)) < 1e-14
+        assert abs(theta - (2 * wrt_lens_space('ising', 1))**3) < 1e-14
 
     def test_topological_central_charge_ising(self):
-        """Ising c_top = 3/2 from su2k_topological_central_charge(k=2)."""
+        """SU(2)₂ c_top = 3/2 from su2k_topological_central_charge(k=2)."""
         c = su2k_topological_central_charge(2)
         assert abs(c - 1.5) < 1e-14
 
@@ -470,13 +506,21 @@ class TestWRTInvariantsTable:
             assert 'fibonacci' in row
             assert 'lean_status' in row
 
-    def test_all_proved(self):
-        """All entries in the table are PROVED in Lean."""
-        rows = wrt_invariants_table()
-        for row in rows:
-            assert row['lean_status'] == 'PROVED', (
-                f"{row['manifold']} not proved"
-            )
+    def test_product_values_and_lens_magnitudes(self):
+        from src.core.visualizations import fig_wrt_invariants_table
+
+        rows = {row['manifold']: row for row in wrt_invariants_table()}
+        for model, rank in [('ising', 3), ('fibonacci', 2)]:
+            assert rows['S^2 x S^1'][model] == 'dim V(S²) = 1'
+            assert rows['T^3'][model] == f'rank = {rank}'
+            assert rows['L(1,1)'][model] == f'|A_p| ≈ {wrt_s3(model):.4f}'
+        assert rows['L(8,1)']['ising'] == '|A_p| ≈ 0.0000'
+        cells = fig_wrt_invariants_table().data[0].cells.values
+        keys = ['manifold', 'surgery', 'ising', 'fibonacci', 'lean_status']
+        for column, key in zip(cells, keys, strict=True):
+            assert list(column) == [row[key] for row in rows.values()]
+        assert all(row['lean_status'] == 'Numerical magnitude'
+                   for name, row in rows.items() if name.startswith('L('))
 
     def test_table_includes_key_manifolds(self):
         """Table includes S^3, S^2 x S^1, and at least one lens space."""
@@ -502,12 +546,12 @@ class TestPhysicalBounds:
             assert 0 < z < 1, f"Z(S^3) = {z} out of bounds for {model}"
 
     def test_lens_space_bounded(self):
-        """|Z(L(p,1))| <= 1 for all tested p."""
+        """|A_p| <= 1 for all tested p."""
         for model in ('ising', 'fibonacci'):
             for p in range(0, 25):
                 z = wrt_lens_space(model, p)
                 assert abs(z) <= 1.0 + 1e-14, (
-                    f"|Z(L({p},1))| = {abs(z)} for {model}"
+                    f"|A_{p}| = {abs(z)} for {model}"
                 )
 
     def test_global_dim_positive(self):

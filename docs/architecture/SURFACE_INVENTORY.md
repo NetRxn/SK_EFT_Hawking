@@ -217,7 +217,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.HYPOTHESIS_REGISTRY` | 46 |
 | `constants.PLACEHOLDER_THEOREMS` | 38 |
 | `constants.KERNEL_NOGO_REGISTRY` | 66 |
-| `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
+| `constants.MODELING_ASSUMPTION_THEOREMS` | 18 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
 | `provenance.PARAMETER_PROVENANCE` | 216 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
@@ -227,11 +227,11 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 
 | bundle | tier | apexes | title |
 |---|---:|---:|---|
-| `F` | 0 | 30 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
+| `F` | 0 | 32 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 58 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 89 | Emergent gravity through BH thermodynamics |
-| `D4` | 1 | 64 | Topological quantum computation foundations |
+| `D4` | 1 | 66 | Topological quantum computation foundations |
 | `D5` | 1 | 29 | Dark sector under substrate constraints |
 | `D6` | 1 | 30 | Formally Verified Fault-Tolerant Quantum Computation Substra |
 | `D7` | 1 | 32 | Classical Simulability and Quantum Advantage via Tensor Netw |
