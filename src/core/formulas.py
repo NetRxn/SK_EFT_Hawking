@@ -11472,7 +11472,7 @@ def werner_param(F: float) -> float:
 
 def end_to_end_fidelity(F: float, k: int) -> float:
     """
-    Werner-iterated end-to-end fidelity of a k-swap chain of per-link fidelity F.
+    Werner-iterated end-to-end fidelity of a k-link chain of per-link fidelity F.
 
     F_e2e^(k) = (1 + 3·w^k)/4,  w = (4F − 1)/3
 
@@ -11485,11 +11485,14 @@ def end_to_end_fidelity(F: float, k: int) -> float:
 
 def end_to_end_qber(F: float, k: int) -> float:
     """
-    End-to-end quantum bit-error rate QBER = 1 − F_e2e^(k).
+    Per-basis error on k Werner links, QBER = 2(1 − F_e2e^(k))/3.
+
+    Equal raw outcomes give a bit error after correcting for the singlet.
+    Two of the three equally weighted triplets contribute in each basis.
 
     Lean: endToEndQBER, endToEndQBER_mem, endToEndQBER_monotone_length
     """
-    return 1.0 - end_to_end_fidelity(F, k)
+    return 2.0 * (1.0 - end_to_end_fidelity(F, k)) / 3.0
 
 
 def bbpssw_recurrence(F: float) -> float:

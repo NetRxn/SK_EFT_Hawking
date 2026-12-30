@@ -1,4 +1,5 @@
 import SKEFTHawking.QuantumNetwork.PauliChannel
+import SKEFTHawking.QuantumNetwork.RepeaterChain
 
 /-!
 # Negativity and the PPT criterion for two-qubit Bell-diagonal states (Phase 6AK, Wave FU-2)
@@ -182,6 +183,33 @@ noncomputable def wernerWeights (F : ℝ) : Fin 4 → ℝ := ![(1 - F) / 3, (1 -
 
 theorem wernerWeights_sum (F : ℝ) : ∑ i, wernerWeights F i = 1 := by
   simp [wernerWeights, Fin.sum_univ_four]; ring
+
+/-- In the singlet convention equal raw outcomes give errors. The first sum
+is the probability of 00 or 11 in Z. The second is the expectation of the
+equal-X projector `(I + X ⊗ X)/2`, expanded in the computational basis. -/
+theorem bellDiagState_equal_outcomes (p : Fin 4 → ℝ) :
+    let ρ := bellDiagState p
+    (ρ (0, 0) (0, 0) + ρ (1, 1) (1, 1)).re = p 0 + p 3 ∧
+    (ρ.trace + ρ (0, 0) (1, 1) + ρ (1, 1) (0, 0) +
+      ρ (0, 1) (1, 0) + ρ (1, 0) (0, 1)).re / 2 = p 0 + p 1 := by
+  dsimp only
+  constructor <;>
+    simp [bellDiagState, Matrix.trace, Matrix.diag_apply, Fintype.sum_prod_type,
+      Fin.sum_univ_two, Fin.sum_univ_four, Matrix.add_apply, Matrix.smul_apply,
+      smul_eq_mul, bellBlock_apply, pauliOp, pauliX, pauliY, pauliZ, Matrix.one_apply] <;> ring
+
+/-- Both equal-outcome probabilities of the end-to-end Werner state give
+the per-basis error. The singlet (index 2) contributes to neither sum. -/
+theorem endToEndQBER_eq_bell_errors (F : ℝ) (k : ℕ) :
+    let ρ := bellDiagState (wernerWeights (endToEndFidelity F k))
+    (ρ (0, 0) (0, 0) + ρ (1, 1) (1, 1)).re = endToEndQBER F k ∧
+    (ρ.trace + ρ (0, 0) (1, 1) + ρ (1, 1) (0, 0) +
+      ρ (0, 1) (1, 0) + ρ (1, 0) (0, 1)).re / 2 = endToEndQBER F k := by
+  obtain ⟨hz, hx⟩ := bellDiagState_equal_outcomes (wernerWeights (endToEndFidelity F k))
+  dsimp only
+  rw [hz, hx]
+  simp [wernerWeights, endToEndQBER]
+  ring
 
 theorem bellPTeig_werner_zero (F : ℝ) : bellPTeig (wernerWeights F) 0 = (1 - 2 * F) / 2 := by
   simp [bellPTeig, wernerWeights, bellY, Fin.sum_univ_four]; ring
