@@ -85,7 +85,7 @@ theorem teleport_beats_classical_iff (F : ℝ) {c : ℝ} (hc : HaarPauliConstant
   unfold teleportAvgFidelity HaarPauliConstant at *
   rw [hc]; constructor <;> intro h <;> linarith
 
-/-- **Teleportation usefulness over the repeater chain.** Using the `k`-swap Werner
+/-- **Teleportation usefulness over the repeater chain.** Using the `k`-link Werner
 end-to-end state (Phase 6AB) as the teleportation resource, the average teleportation
 fidelity beats the classical `2/3` **iff** the `k`-fold Werner parameter exceeds `1/3`
 — composing this wave's threshold with the shipped `endToEnd_teleportation_useful`. -/
