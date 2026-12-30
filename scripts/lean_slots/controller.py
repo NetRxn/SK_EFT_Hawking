@@ -1335,6 +1335,7 @@ class Controller:
                     cwd=worktree, check=False).returncode)
                 expected_tree = None
                 admission = lease.get("freshness_admission")
+                from .freshness import exact_equivalent_parent
                 # Public owners originally admitted at a tree-equivalent old
                 # parent can be handed back serially after the first owner.
                 # Preview and verify the complete exact delta, not just ancestry,
@@ -1342,7 +1343,11 @@ class Controller:
                 # merge-driver behavior that changes reviewed content.
                 if (needs_rebase and self.inventory.repo_role == "public"
                         and isinstance(admission, dict)
-                        and admission.get("disposition") == "source-equivalent-pinned"):
+                        and admission.get("disposition") == "source-equivalent-pinned"
+                        and admission.get("base_sha") == lease["base_sha"]
+                        and isinstance(admission.get("upstream_sha"), str)
+                        and exact_equivalent_parent(self, lease["base_sha"],
+                                                    admission["upstream_sha"])):
                     from .freshness import _tree_delta, _verify_portable_archive_tree
 
                     base = lease["base_sha"]
