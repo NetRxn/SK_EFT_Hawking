@@ -13451,20 +13451,21 @@ def fig_qnet_swap_chain_envelope() -> go.Figure:
     fig.add_trace(go.Scatter(x=ks + ks[::-1], y=[1.0] * len(ks) + [0.25] * len(ks),
                              fill="toself", fillcolor="rgba(141,153,174,0.15)",
                              line=dict(width=0), name="proven envelope [1/4, 1]",
-                             hoverinfo="skip"))
+                             hoverinfo="skip", showlegend=False))
     for Fl, col, dash in [(0.95, blue, "solid"), (0.85, amber, "dot"), (0.75, grey, "dash")]:
         y = [F.end_to_end_fidelity(Fl, k) for k in ks]
         fig.add_trace(go.Scatter(x=ks, y=y, mode="lines+markers",
-                                 name=f"F_link = {Fl}", line=dict(color=col, width=3, dash=dash),
+                                 name=f"F = {Fl:.2f}", line=dict(color=col, width=3, dash=dash),
                                  marker=dict(size=6, color=col)))
     fig.add_hline(y=0.25, line=dict(color=COLORS["horizon"], width=1, dash="dot"))
     fig.add_hline(y=1.0, line=dict(color=COLORS["horizon"], width=1, dash="dot"))
-    fig.update_xaxes(title="number of Werner links  k", dtick=1, showgrid=True, gridcolor="#eee")
-    fig.update_yaxes(title="end-to-end fidelity  F_e2e", range=[0.2, 1.05], showgrid=True, gridcolor="#eee")
+    # D9 prints this figure at one column. The caption explains the shaded band.
+    fig.update_xaxes(title="Number of Werner links (k)", dtick=1, showgrid=True, gridcolor="#eee")
+    fig.update_yaxes(title="End-to-end fidelity", range=[0.2, 1.05], showgrid=True, gridcolor="#eee")
     fig.update_layout(
-        title="Swap-chain end-to-end fidelity within the proven [1/4,1] envelope",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-        height=500, width=900, margin=dict(l=80, r=40, t=110, b=60), plot_bgcolor="white")
+        font=dict(size=16),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+        height=340, width=460, margin=dict(l=65, r=15, t=50, b=60), plot_bgcolor="white")
     return fig
 
 
