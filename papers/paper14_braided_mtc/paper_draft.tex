@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-We present a machine-checked formalization of braided modular tensor categories (MTCs), categorical knot invariants, and topological quantum field theory (TQFT) partition functions in Lean~4 with Mathlib. We construct verified instances of the Ising and Fibonacci MTCs, including complete F-symbol data, pentagon and hexagon equations, ribbon conditions, and S-matrix unitarity, all proved by \nativedecide{} over custom decidable algebraic number fields. As applications, we compute verified knot invariants from categorical data: the trefoil evaluates to $-1$ (normalized Reshetikhin--Turaev invariant in the Ising MTC). We further verify TQFT partition functions on surfaces of genus $g = 0, 1, 2$ for both Ising and Fibonacci theories, and extend to SU(3)$_k$ fusion categories at levels $k=1,2$, including a verified Fibonacci subcategory within SU(3)$_2$. The formalization comprises 4049 machine-checked theorems across 170 Lean modules with zero \sorry{} in the paper14 modules (one residual \sorry{} elsewhere in the project, in \lean{CenterFunctorZ2Equiv.lean}, is out of scope for this paper). A general modularity theorem proves $\det S \neq 0 \Rightarrow Z_2(\mathcal{C}) = \mathrm{Vec}$ as abstract linear algebra and is instantiated for SU(2)$_1$, SU(2)$_2$ (Ising), and Fibonacci. The Müger center is formalized as a full subcategory \texttt{MugerCenter C := ObjectProperty.FullSubcategory (IsTransparent C)} carrying the canonical \texttt{SymmetricCategory} instance. Frobenius-Perron dimensions are derived from fusion matrices via an eigenvector certificate (avoiding the unproved general Perron-Frobenius theorem upstream), and the categorical dimension formula $D^2(Z(\mathcal{C})) = D^2(\mathcal{C})^2$ is verified for both abelian (toric code, $4 = 2^2$) and non-abelian ($D(S_3)$, $36 = 6^2$) Drinfeld centers. The decidable number field technique (representing elements of $\mathbb{Q}(\sqrt{2})$, $\mathbb{Q}(\sqrt{5})$, $\mathbb{Q}(\zeta_5)$, $\mathbb{Q}(\zeta_{16})$, and other algebraic extensions as rational coefficient tuples with computable arithmetic) is broadly applicable beyond MTCs.
+We present a machine-checked formalization of braided modular tensor categories (MTCs), categorical knot invariants, and topological quantum field theory (TQFT) partition functions in Lean~4 with Mathlib. We construct verified instances of the Ising and Fibonacci MTCs, including complete F-symbol data, pentagon and hexagon equations, ribbon conditions, and S-matrix unitarity, using exact arithmetic in decidable algebraic number fields. As applications, we compute verified knot invariants from categorical data: the trefoil evaluates to $-1$ (normalized Reshetikhin--Turaev invariant in the Ising MTC). We further verify TQFT partition functions on surfaces of genus $g = 0, 1, 2$ for both Ising and Fibonacci theories, and extend to SU(3)$_k$ fusion categories at levels $k=1,2$, including a verified Fibonacci subcategory within SU(3)$_2$. The formalization comprises 4049 machine-checked theorems across 170 Lean modules with zero \sorry{} in the paper14 modules (one residual \sorry{} elsewhere in the project, in \lean{CenterFunctorZ2Equiv.lean}, is out of scope for this paper). A general modularity theorem proves $\det S \neq 0 \Rightarrow Z_2(\mathcal{C}) = \mathrm{Vec}$ as abstract linear algebra and is instantiated for SU(2)$_1$, the Ising fusion rules of SU(2)$_2$, and Fibonacci. The Müger center is formalized as a full subcategory \texttt{MugerCenter C := ObjectProperty.FullSubcategory (IsTransparent C)} carrying the canonical \texttt{SymmetricCategory} instance. Frobenius-Perron dimensions are derived from fusion matrices via an eigenvector certificate (avoiding the unproved general Perron-Frobenius theorem upstream), and the categorical dimension formula $D^2(Z(\mathcal{C})) = D^2(\mathcal{C})^2$ is verified for both abelian (toric code, $4 = 2^2$) and non-abelian ($D(S_3)$, $36 = 6^2$) Drinfeld centers. The decidable number field technique (representing elements of $\mathbb{Q}(\sqrt{2})$, $\mathbb{Q}(\sqrt{5})$, $\mathbb{Q}(\zeta_5)$, $\mathbb{Q}(\zeta_{16})$, and other algebraic extensions as rational coefficient tuples with computable arithmetic) is broadly applicable beyond MTCs.
 \end{abstract}
 
 % ============================================================
@@ -130,11 +130,13 @@ We construct six concrete instances: $\mathbb{Q}(\sqrt{2})$ (Ising F-symbols), $
 \section{Verified MTC Instances}
 \label{sec:instances}
 
-\subsection{Ising MTC (SU(2)$_2$)}
+\subsection{Ising MTC}
 
-The Ising MTC has three simple objects: the vacuum $\mathbf{1}$, the fermion $\psi$, and the non-abelian anyon $\sigma$, with fusion rules $\sigma \otimes \sigma = \mathbf{1} \oplus \psi$, $\psi \otimes \psi = \mathbf{1}$, and $\sigma \otimes \psi = \sigma$. The F-symbols have 36 nonzero entries in the Kitaev convention~\cite{kitaev2006}, including two entries equal to $-1$: $F^{\psi\sigma\psi}_\sigma[\sigma,\sigma] = -1$ and $F^{\sigma\psi\sigma}_\psi[\sigma,\sigma] = -1$.
+The Ising theory here shares the fusion rules of SU(2)$_2$.
+The twist of $\sigma$ is $\zeta_{16}$ here and $\zeta_{16}^3$ in
+SU(2)$_2$. The Ising MTC has three simple objects: the vacuum $\mathbf{1}$, the fermion $\psi$, and the non-abelian anyon $\sigma$, with fusion rules $\sigma \otimes \sigma = \mathbf{1} \oplus \psi$, $\psi \otimes \psi = \mathbf{1}$, and $\sigma \otimes \psi = \sigma$. The F-symbols have 36 nonzero entries in the Kitaev convention~\cite{kitaev2006}, including two entries equal to $-1$: $F^{\psi\sigma\psi}_\sigma[\sigma,\sigma] = -1$ and $F^{\sigma\psi\sigma}_\psi[\sigma,\sigma] = -1$.
 
-The pentagon equation~\eqref{eq:pentagon} is verified by \nativedecide{} over $\mathbb{Q}(\sqrt{2})$ in \lean{SU2kMTC.lean}, checking all admissible label assignments. The R-matrix has 6 nonzero entries in $\mathbb{Q}(\zeta_{16})$, and all 6 hexagon equations and 4 ribbon conditions are verified in \lean{IsingBraiding.lean}. The 3$\times$3 S-matrix unitarity $SS^\dagger = I$ is verified in \lean{SU2kSMatrix.lean}. Total: 25 theorems in the braided module, all proved by \nativedecide{}, zero \sorry{}.
+The pentagon equation~\eqref{eq:pentagon} is verified by \nativedecide{} over $\mathbb{Q}(\sqrt{2})$ in \lean{SU2kMTC.lean}, checking all admissible label assignments. The R-matrix has 6 nonzero entries in $\mathbb{Q}(\zeta_{16})$, and all 6 hexagon equations and 4 ribbon conditions are verified in \lean{IsingBraiding.lean}. The 3$\times$3 S-matrix unitarity $SS^\dagger = I$ is verified in \lean{SU2kSMatrix.lean}. The hexagon and ribbon equations use \nativedecide{}. The Gauss sum uses kernel reduction.
 
 \emph{Convention bug caught by verification.} An earlier attempt used a different F-symbol convention that produced an invalid pentagon proof (the automated theorem prover Aristotle ``proved'' a statement that was vacuously true due to inadmissible label assignments). The brute-force \nativedecide{} verification over $\mathbb{Q}(\sqrt{2})$ correctly rejected this convention, leading to the identification and correction of the Kitaev convention as the canonical one.
 
@@ -232,7 +234,7 @@ proved by lifting the transparency witness through the faithful inclusion functo
 
 \subsection{Direction~1 of the Müger equivalence (det $S \neq 0 \Rightarrow Z_2 = \mathrm{Vec}$)}
 
-We prove the data-level Direction~1 of Müger's Corollary~2.16: for any \lean{PreModularData} over an integral domain, $\det S \neq 0$ implies the Müger center contains only the vacuum. The proof is pure linear algebra: if a non-vacuum row $S_i$ is proportional to the vacuum row $S_0$, the determinant vanishes (\lean{det\_ne\_zero\_no\_proportional\_rows} from \lean{ModularityTheorem.lean}). The \lean{PreModularData.modularImpliesMugerTrivial\_proof} theorem packages this for general data, instantiated for SU(2)$_1$, SU(2)$_2$ (Ising), and Fibonacci. Direction~2 ($Z_2 = \mathrm{Vec} \Rightarrow \det S \neq 0$) requires Müger Lemma~2.15 ($S^2 = \dim(\mathcal{C}) \cdot C$) and is left for future work. The categorical infrastructure (pivotal/spherical/trace, Verlinde formula) it needs is absent from any proof assistant.
+We prove the data-level Direction~1 of Müger's Corollary~2.16: for any \lean{PreModularData} over an integral domain, $\det S \neq 0$ implies the Müger center contains only the vacuum. The proof is pure linear algebra: if a non-vacuum row $S_i$ is proportional to the vacuum row $S_0$, the determinant vanishes (\lean{det\_ne\_zero\_no\_proportional\_rows} from \lean{ModularityTheorem.lean}). The \lean{PreModularData.modularImpliesMugerTrivial\_proof} theorem packages this for general data, instantiated for SU(2)$_1$, the Ising fusion rules of SU(2)$_2$, and Fibonacci. Direction~2 ($Z_2 = \mathrm{Vec} \Rightarrow \det S \neq 0$) requires Müger Lemma~2.15 ($S^2 = \dim(\mathcal{C}) \cdot C$) and is left for future work. The categorical infrastructure (pivotal/spherical/trace, Verlinde formula) it needs is absent from any proof assistant.
 
 \subsection{Frobenius-Perron dimensions via eigenvector certificates}
 
@@ -286,15 +288,12 @@ a surgery formula under Kirby moves.
 
 \subsection{Kirby moves}
 
-The surgery calculus is completed with the Kirby handle slide operation:
-given surgery data with linking matrix $M$, sliding component~$i$ over
-component~$j$ produces a new symmetric matrix $M'$ with
-$M'_{ii} = M_{ii} + 2M_{ij} + M_{jj}$, $M'_{ik} = M_{ik} + M_{jk}$
-for $k \neq i$, and $M'_{kl} = M_{kl}$ otherwise.  Symmetry
-preservation is proved generically (\lean{handleSlide}).  A trefoil
-complement surgery presentation with linking matrix
-$\bigl(\begin{smallmatrix} -2 & 1 \\ 1 & -3 \end{smallmatrix}\bigr)$
-is defined and verified.
+For distinct components, a handle slide acts on the linking matrix
+by adding row $j$ to row $i$ and column $j$ to column $i$.
+Lean checks symmetry of the resulting matrix (\lean{handleSlide}).
+The matrix relation also allows $i=j$, which changes a single
+framing $p$ to $4p$. This extra operation is outside the geometric
+handle-slide rule.
 
 \subsection{Anyonic braiding gates from verified MTC data}
 \label{sec:braiding-gates}
@@ -303,7 +302,7 @@ The $B = FRF$ formula computes braiding matrices for anyonic qubits
 from verified F-symbol and R-matrix data.  We formalize this for both
 Ising and Fibonacci encodings.
 
-\textbf{Ising (SU(2)$_2$, 4 $\sigma$-anyons):}
+\textbf{Ising (4 $\sigma$-anyons):}
 $\sigma_1 = \mathrm{diag}(\zeta^{-1}, \zeta^3)$ acts on the
 qubit $\{|0\rangle = (\sigma\sigma)_1(\sigma\sigma)_1,\;
 |1\rangle = (\sigma\sigma)_\psi(\sigma\sigma)_\psi\}$ as a T-like
@@ -426,11 +425,10 @@ Mathlib provides \lean{MonoidalCategory}, \lean{BraidedCategory}, \lean{Symmetri
 We have presented a machine-checked formalization in Lean~4 of braided
 modular tensor categories, knot invariants, TQFT partition functions,
 SU(3)$_k$ fusion categories, the Temperley-Lieb algebra, Jones-Wenzl
-idempotents, surgery presentations with Kirby moves, and the WRT
-invariant formula.  The pipeline extends from
-categorical algebraic data through combinatorial topology to quantum
-3-manifold invariants and anyonic quantum gates, with every link
-machine-checked.
+idempotents, and linking-matrix operations. The modular-data
+calculations give the sphere and torus dimensions. A general
+surgery construction would also require colored link evaluations
+and a proof of invariance under Kirby moves.
 
 The culminating result is a self-contained universality proof for
 Fibonacci anyonic braiding: verified MTC data $\to$ braiding matrices

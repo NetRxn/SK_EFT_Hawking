@@ -318,12 +318,12 @@
     },
     {
       "name": "SKEFTHawking.wrt_S2xS1_eq_one",
-      "claims": "§5. The sphere product has value one by vacuum-row orthogonality.",
+      "claims": "§7. The sphere product has value one by vacuum-row orthogonality.",
       "declared": "2026-12-30"
     },
     {
       "name": "SKEFTHawking.SelfDualModularData.surfaceDim_one",
-      "claims": "§5. The torus dimension is the rank. The product interpretation uses the TQFT trace rule.",
+      "claims": "§7. The torus dimension is the rank. The product interpretation uses the TQFT trace rule.",
       "declared": "2026-12-30"
     }
   ],

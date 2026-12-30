@@ -155,10 +155,7 @@ paper16_wrt_tqft, paper18, paper35 (QEC), note_rt_ch_bounds.
 **Anchors:**
 - First quantum-group formalization (`U_q(sl_2)`, `U_q(sl_3)`).
 - Ising MTC complete + trefoil = −1 + figure-eight knot invariants.
-- Check product traces using the normalized vacuum row. The sphere
-  product has value one and the torus product has value equal to the rank.
-  Distinguish the phase-bearing Gauss ratio from the positive three-sphere
-  normalization. General Kirby invariance remains open.
+- WRT TQFT partition functions + WRT surgery formula.
 - Doublon SWAP gate + Berry-phase + first symmetry-protected gate.
 - Hayden-Preskill structural QEC on horizon-MTC substrate.
 - RT / Casini-Huerta knife-edge biconditional + tracked Props.

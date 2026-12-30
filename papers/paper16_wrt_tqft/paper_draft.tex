@@ -33,12 +33,12 @@ of the invariant for arbitrary surgery presentations remains open.
 
 The Witten-Reshetikhin-Turaev invariant~\cite{witten1989,rt1991}
 assigns a complex number $Z(M)$ to each closed oriented 3-manifold $M$,
-computed from a modular tensor category (MTC). This work formalizes
-the construction in Lean~4 with Mathlib: the surgery formula, the
-Temperley-Lieb algebra, the Kirby calculus, and concrete quantum
-3-manifold invariant values.
+computed from a modular tensor category (MTC). We formalize algebraic ingredients
+in Lean~4 with Mathlib, including the Temperley-Lieb algebra,
+linking-matrix operations and modular-data calculations. The general
+surgery construction and its invariance remain open.
 
-The complete formalization pipeline builds on our prior work
+We use prior work
 establishing verified MTC instances (Ising and Fibonacci) with machine-checked
 pentagon, hexagon, and ribbon coherence~\cite{paper14}. The pipeline
 comprises seven new modules totaling ${\sim}60$~theorems with zero
@@ -90,13 +90,11 @@ presentations as symmetric integer linking matrices
   \item $L(p,1)$: $p$-surgery on the unknot
   \item Hopf link: 2 components with linking number 1
 \end{itemize}
-Framing and linking properties verified for all examples. The key
-insight from~\cite{turaev2010}: working with linking matrices avoids
-smooth 3-manifold topology entirely. The construction is purely
-combinatorial. Kirby handle slides (the second Kirby move) are
-formalized as concrete matrix operations preserving symmetry, with a
-trefoil complement presentation $\bigl(\begin{smallmatrix} -2 & 1 \\
-1 & -3 \end{smallmatrix}\bigr)$ verified.
+Lean verifies the displayed matrix data. Adding one row to another
+and performing the corresponding column operation preserves symmetry.
+The formal relation also allows the two indices to agree. On a
+one-component matrix this multiplies its entry by four. Thus the
+relation does not encode geometric Kirby equivalence.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{The WRT Invariant Formula}
@@ -128,14 +126,15 @@ Using verified MTC data from companion work~\cite{paper14}:
 
 \textbf{Ising MTC} ($\theta_\sigma=\zeta_{16}$, 3 simple objects $\{1, \sigma, \psi\}$):
 \begin{itemize}
-  \item $D^2 = 1 + (\sqrt{2})^2 + 1 = 4$ \quad (\nativedecide{} over $\mathbb{Q}(\zeta_{16})$)
+  \item $D^2 = 1 + (\sqrt{2})^2 + 1 = 4$ \quad (\texttt{decide +kernel} over $\mathbb{Q}(\zeta_{16})$)
   \item $p_+ = 1 + 2\theta_\sigma + \theta_\psi = 2\zeta_{16}$ \quad (proved)
   \item $Z(S^2 \times S^1) = 1$ and $Z(T^3) = 3$ (rank)
   \item Braiding gates: $\sigma_1 = \mathrm{diag}(\zeta^{-1}, \zeta^3)$ (Clifford)
-  \item \textbf{Lens space invariants} $Z(L(p,1))$ for $p = 1,2,3,4,8,16$:
-    numerator $= 1 + 2\theta_\sigma^p + (-1)^p$, all proved.
-    Key: $Z(L(8,1)) = 0$ (vanishing!) and $Z(L(16,1)) = D^2/D^2 = 1$
-    (trivial), encoding the 16-fold periodicity at the 3-manifold level.
+  \item For the $p$-framed unknot, let
+    $A_p=\sum_i d_i^2\theta_i^p/D^2$.
+    We verify the numerator $1+2\theta_\sigma^p+(-1)^p$
+    at $p=1,2,3,4,8,16$. This gives $A_8=0$ and $A_{16}=1$.
+    These sums retain the framing phase.
 \end{itemize}
 
 \textbf{Fibonacci MTC} (2 simple objects $\{1, \tau\}$, $\tau \otimes \tau = 1 \oplus \tau$):

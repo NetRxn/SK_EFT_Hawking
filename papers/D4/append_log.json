@@ -275,7 +275,7 @@
       "source_paper": "paper16_wrt_tqft",
       "lift_action": "Revision",
       "bundle_section_inserted": "Witten–Reshetikhin–Turaev partition functions",
-      "insertion_point_hint": "§5",
+      "insertion_point_hint": "§7",
       "new_top_level_section": false,
       "new_section_rationale": "",
       "lean_modules_referenced": [

@@ -1,7 +1,7 @@
 /-
 Phase 5k Wave 3: Verified WRT Computations
 
-Concrete WRT invariant computations for the Ising and Fibonacci MTCs,
+Modular dimensions and framed sums for the Ising and Fibonacci MTCs,
 using verified data from IsingBraiding.lean, QCyc5.lean, and SU2kMTC.lean.
 
 The product values use the modular-data dimension formula.
@@ -109,7 +109,7 @@ theorem ising_globalDimSq : (1 : QCyc16) + sqrt2 * sqrt2 + 1 = ⟨4, 0, 0, 0, 0,
     Already proved in IsingBraiding.lean. -/
 theorem ising_gauss_sum_is_2zeta :
     (1 : QCyc16) + sqrt2 * sqrt2 * theta_sigma + theta_psi = ⟨0, 2, 0, 0, 0, 0, 0, 0⟩ :=
-  gauss_sum
+  IsingBraiding.gauss_sum
 
 /-- The Ising sphere product has one state. -/
 theorem ising_wrt_S2xS1 : wrtS2xS1 isingModular = 1 := wrt_S2xS1_eq_one isingModular
@@ -144,19 +144,19 @@ theorem fib_gauss_sum :
     (1 : QCyc5) + (⟨1, 0, 0, 0⟩ + phi) * theta_tau =
       ⟨1, 0, 1, 0⟩ + phi * theta_tau := by native_decide
 
-/-! ## 3. Fibonacci Lens Space Invariants
+/-! ## 3. Fibonacci Framed Unknot Sums
 
-Z(L(p,1)) numerator = 1 + φ² · θ_τᵖ = 1 + (1+φ) · ζ₅^{2p}
+A_p numerator = 1 + φ² · θ_τᵖ = 1 + (1+φ) · ζ₅^{2p}
 where φ² = 1+φ (golden ratio identity) and θ_τ = ζ₅².
 -/
 
-/-- Fibonacci Z(L(1,1)) numerator: 1 + (1+φ)·θ_τ. -/
+/-- Fibonacci A_1 numerator: 1 + (1+φ)·θ_τ. -/
 theorem fib_lens_1_num :
     (1 : QCyc5) + ((1 : QCyc5) + phi) * theta_tau =
     ⟨1, 0, 1, 0⟩ + phi * theta_tau := by native_decide
 
-/-- Fibonacci Z(L(5,1)) numerator = D²: θ_τ⁵ = ζ₅¹⁰ = 1.
-    So numerator = 1 + (1+φ)·1 = 2+φ = D². Z(L(5,1)) = 1 (trivial).
+/-- Fibonacci A_5 numerator = D²: θ_τ⁵ = ζ₅¹⁰ = 1.
+    So numerator = 1 + (1+φ)·1 = 2+φ = D². Thus A_5 = 1.
     The 5-fold periodicity matches R₁ order (ζ³ has order 5). -/
 theorem fib_lens_5_num :
     let t5 := theta_tau * theta_tau * theta_tau * theta_tau * theta_tau
@@ -171,8 +171,8 @@ theorem fib_theta_sq : theta_tau * theta_tau = ⟨-1, -1, -1, -1⟩ := by native
 theorem fib_theta_cubed :
     theta_tau * theta_tau * theta_tau = ⟨0, 1, 0, 0⟩ := by native_decide
 
-/-- Fibonacci Z(L(10,1)) numerator = D²: θ_τ¹⁰ = (θ_τ⁵)² = 1.
-    Same periodicity as L(5,1). Confirmed: 10-fold returns to D². -/
+/-- Fibonacci A_10 numerator = D²: θ_τ¹⁰ = (θ_τ⁵)² = 1.
+    We check the twist power used in this numerator. -/
 theorem fib_lens_10_num :
     let t5 := theta_tau * theta_tau * theta_tau * theta_tau * theta_tau
     let t10 := t5 * t5
@@ -239,47 +239,47 @@ theorem ising_sigma2_01 :
 -- The σ₂ gate matrix: [[a,b],[b,a]] where a=(1/2)(ζ⁻¹+ζ³), b=(1/2)(ζ⁻¹-ζ³)
 -- This is a rotation in the X-Z plane — a Clifford gate.
 
-/-! ## 5. Lens Space Invariants Z(L(p,1))
+/-! ## 5. Framed Unknot Sums A_p
 
 The phase-bearing sum for the p-framed unknot presenting L(p,1):
-  Z(L(p,1)) = (1/D²) Σᵢ dᵢ² θᵢᵖ
+  A_p = (1/D²) Σᵢ dᵢ² θᵢᵖ
 
-For Ising: Z(L(p,1)) = (1/4)(1 + 2·θ_σᵖ + (-1)ᵖ)
+For Ising: A_p = (1/4)(1 + 2·θ_σᵖ + (-1)ᵖ)
   p=1: (1/4)(1 + 2ζ + (-1)) = (1/4)(2ζ) = ζ/2
   p=2: (1/4)(1 + 2ζ² + 1) = (1/4)(2 + 2ζ²) = (1+ζ²)/2
   p=3: (1/4)(1 + 2ζ³ + (-1)) = ζ³/2
 -/
 
-/-- Ising Z(L(1,1)): numerator = 1 + 2θ_σ + θ_ψ = 2ζ = p₊ (same as Gauss sum). -/
+/-- Ising A_1: numerator = 1 + 2θ_σ + θ_ψ = 2ζ = p₊ (same as Gauss sum). -/
 theorem ising_lens_1_num :
     (1 : QCyc16) + sqrt2 * sqrt2 * theta_sigma + theta_psi = ⟨0, 2, 0, 0, 0, 0, 0, 0⟩ :=
-  gauss_sum
+  IsingBraiding.gauss_sum
 
-/-- Ising Z(L(2,1)) numerator: 1 + 2θ_σ² + θ_ψ² = 1 + 2ζ² + 1 = 2 + 2ζ². -/
+/-- Ising A_2 numerator: 1 + 2θ_σ² + θ_ψ² = 1 + 2ζ² + 1 = 2 + 2ζ². -/
 theorem ising_lens_2_num :
     (1 : QCyc16) + sqrt2 * sqrt2 * (theta_sigma * theta_sigma) + theta_psi * theta_psi =
     ⟨2, 0, 2, 0, 0, 0, 0, 0⟩ := by native_decide
 
-/-- Ising Z(L(3,1)) numerator: 1 + 2θ_σ³ + θ_ψ³ = 1 + 2ζ³ + (-1) = 2ζ³. -/
+/-- Ising A_3 numerator: 1 + 2θ_σ³ + θ_ψ³ = 1 + 2ζ³ + (-1) = 2ζ³. -/
 theorem ising_lens_3_num :
     (1 : QCyc16) + sqrt2 * sqrt2 * (theta_sigma * theta_sigma * theta_sigma) +
     theta_psi * theta_psi * theta_psi = ⟨0, 0, 0, 2, 0, 0, 0, 0⟩ := by native_decide
 
-/-- Ising Z(L(4,1)) numerator: 1 + 2θ_σ⁴ + 1 = 2 + 2ζ⁴.
+/-- Ising A_4 numerator: 1 + 2θ_σ⁴ + 1 = 2 + 2ζ⁴.
     θ_σ⁴ = ζ⁴ = i (pure imaginary). -/
 theorem ising_lens_4_num :
     (1 : QCyc16) + sqrt2 * sqrt2 * (theta_sigma * theta_sigma * theta_sigma * theta_sigma) +
     1 = ⟨2, 0, 0, 0, 2, 0, 0, 0⟩ := by native_decide
 
-/-- Ising Z(L(8,1)) numerator: 1 + 2θ_σ⁸ + 1 = 2 + 2ζ⁸ = 2 + 2(-1) = 0.
-    This vanishing is significant: L(8,1) is "invisible" to Ising WRT. -/
+/-- Ising A_8 numerator: 1 + 2θ_σ⁸ + 1 = 2 + 2ζ⁸ = 2 + 2(-1) = 0.
+    Thus the normalized sum also vanishes. -/
 theorem ising_lens_8_num :
     let t8 := theta_sigma * theta_sigma * theta_sigma * theta_sigma *
               theta_sigma * theta_sigma * theta_sigma * theta_sigma
     (1 : QCyc16) + sqrt2 * sqrt2 * t8 + 1 = 0 := by native_decide
 
-/-- Ising Z(L(16,1)) numerator: 1 + 2θ_σ¹⁶ + 1 = 2 + 2·1 = 4 = D².
-    Z(L(16,1)) = 1. The lens space L(16,1) has trivial WRT invariant. -/
+/-- Ising A_16 numerator: 1 + 2θ_σ¹⁶ + 1 = 2 + 2·1 = 4 = D².
+    Thus A_16 = 1 in this framing convention. -/
 theorem ising_lens_16_num :
     let t8 := theta_sigma * theta_sigma * theta_sigma * theta_sigma *
               theta_sigma * theta_sigma * theta_sigma * theta_sigma
@@ -290,7 +290,7 @@ theorem ising_lens_16_num :
 
 /-! ## Module summary
 
-WRTComputation module: verified quantum 3-manifold invariant values.
+WRTComputation module: modular dimensions and phase-bearing sums.
   - Ising: D² = 4 PROVED, p₊ = 2ζ PROVED, Z(S²×S¹) = 1, Z(T³) = 3
   - Fibonacci: D² = 2+φ PROVED, θ_τ = ζ₅² PROVED, Z(S²×S¹) = 1, Z(T³) = 2
   - Ising lens-sum numerators for p = 1, 2, 3, 4, 8, 16. The last two give 0 and D²,

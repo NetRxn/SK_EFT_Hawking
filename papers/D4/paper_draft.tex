@@ -16,7 +16,7 @@
 %%   Measured inventory decides it — the only STRONG, novel, kernel-pure results
 %%   in this bundle are the Fibonacci density theorem and its quantitative
 %%   compilation strengthening. The categorical material is moderate identities
-%%   plus two `rfl` encodings plus 18 native_decide apexes, which is not a CMP
+%%   plus a Gauss-ratio encoding and 17 native_decide apexes, which is not a CMP
 %%   mathematics contribution. See papers/AutomatedReviews/2026-08-15-d4-stage10-redraft/D4.md.
 %%
 %% ORDERING NOTE — read before editing the section order.
@@ -72,7 +72,7 @@ topological entropy $\log\mathcal{D}$.
 Because these layers were verified to different standards, we grade
 them: each section states the strength of its own results, a summary
 table appears in Sec.~\ref{sec:intro}, and a trust-base note records the
-axiom set, the eighteen results discharged by compiler-level evaluation
+axiom set, the seventeen results discharged by compiler-level evaluation
 rather than by the kernel, and the one hypothesis that remains assumed.
 The layers are independent developments about a common subject rather
 than a single derivation; we say where each stands and do not claim a
@@ -857,9 +857,9 @@ first in Sec.~\ref{sec:open}.
 \section{The Ising category: braiding, knot invariants, and the trust boundary}
 \label{sec:ising}
 
-\emph{Grade: Theorem (evaluated)} for essentially everything in this
-section: see Sec.~\ref{subsec:nd}, which is placed here because this
-is where the issue first arises.
+\emph{Grade: Theorem (evaluated)} for the braiding and knot
+calculations listed in Sec.~\ref{sec:trust}. The positive Gauss
+sum and surface dimensions carry no evaluation axiom.
 
 The Ising category has three simple objects $1, \sigma, \psi$ with
 quantum dimensions $d_1 = d_\psi = 1$ and $d_\sigma = \sqrt2$, so that
@@ -952,7 +952,8 @@ more than was verified.
 \subsection{The trust boundary: \texttt{native\_decide}}
 \label{subsec:nd}
 
-Every identity in this section is discharged by \texttt{native\_decide}.
+The positive Gauss sum uses kernel reduction. The hexagon and ribbon
+equations use \texttt{native\_decide}.
 That tactic reduces a decidable proposition by compiling it to machine
 code, executing it, and accepting the result; the resulting proof term
 appeals to an axiom asserting that the compiled evaluation was faithful.
@@ -961,13 +962,13 @@ algebra complete in seconds rather than exhausting the kernel's reduction
 budget.
 
 The consequence for a reader is precise and worth stating once, clearly.
-For these results the trust base is the Lean~4 kernel \emph{together
+For the compiler-evaluated results the trust base is the Lean~4 kernel \emph{together
 with} the Lean compiler and runtime, rather than the kernel alone. That
 is a strictly larger base than the one underwriting
 Secs.~\ref{sec:density}, \ref{sec:sk}, \ref{sec:gate}
 and~\ref{sec:entropy}, whose results appeal to no axiom beyond the
-ambient three. Of the results this paper puts forward as principal, 18
-carry such an evaluation axiom, and all 18 are in this section and its
+ambient three. Of the results this paper puts forward as principal, 17
+carry such an evaluation axiom, and all 17 are in this section and its
 immediate neighbours. We grade them \emph{Theorem (evaluated)} rather
 than \emph{Theorem} throughout, and we do not describe the development as
 kernel-pure. Sec.~\ref{sec:trust} itemises them.
@@ -1002,12 +1003,13 @@ What a WRT section would need, and what is absent, is invariance under
 the Kirby moves: the statement that the assigned number depends only
 on the three-manifold and not on the surgery presentation used to
 describe it. The development does contain genuine surrounding material:
-Kirby-move equivalence on surgery presentations as a relation, with
-handle-slide and stabilisation steps, the identification of zero-framed
-surgery on the unknot with $S^2 \times S^1$, and exact lens-space
-evaluations for the Ising category at selected framings. But the bridge
-from those to invariance of the invariant is not built, and we do not
-claim it. We also note, since the surrounding literature makes it
+an equivalence relation on linking matrices, equality of the two
+matrices for the zero-framed unknot and the sphere product, and
+exact Ising lens-sum numerators at selected framings. The matrix
+relation permits self-slides. In particular, it relates framing two
+to framing eight, although the corresponding numerators
+$2+2\zeta_{16}^2$ and $0$ have different magnitudes.
+This relation therefore cannot establish Kirby invariance. We also note, since the surrounding literature makes it
 natural to reach for, that no form of the Lickorish--Wallace theorem is
 formalised here.
 
@@ -1412,16 +1414,15 @@ per-theorem axiom. Such an axiom is not hand-written and so does not
 appear in a census of declared axioms, but it does extend the trust base
 from the kernel to the kernel plus the compiler and runtime.
 
-Of the results this paper puts forward as principal, \textbf{18} carry
+Of the results this paper puts forward as principal, \textbf{17} carry
 such an axiom. They are the six hexagon equations, the four ribbon
-equations, the two $R$-matrix squares, the $R$-matrix product, the Gauss
-sum, the trefoil invariant, the Hopf-link trace, and the two
-figure-eight identities: that is, the whole of
-Sec.~\ref{sec:ising}'s braiding and knot content. Further results
+equations, the two $R$-matrix squares, the $R$-matrix product, the trefoil
+invariant, the Hopf-link trace and the two figure-eight identities.
+Further results
 elsewhere in the development also use \texttt{native\_decide}, including
 the two algebra equivalences of Sec.~\ref{sec:qgroups}, the
 Frobenius--Perron dimension identities of Sec.~\ref{sec:modular} and the
-Fibonacci pentagon equation; the count of 18 is over this paper's
+Fibonacci pentagon equation; the count of 17 is over this paper's
 principal results and is not a census of the development.
 
 The principal results of Secs.~\ref{sec:density}, \ref{sec:sk},

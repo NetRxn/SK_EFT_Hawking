@@ -1,17 +1,6 @@
 /-
 Phase 5k Wave 2: WRT Invariant from Surgery + MTC Data
 
-The Witten-Reshetikhin-Turaev invariant Z(M) assigns a number to each
-closed oriented 3-manifold M. For M presented by surgery on a framed link L:
-
-  Z(M) = κ^{σ(L)} · Σ_{colorings λ} ∏_i d_{λ_i} · F_RT(L, λ)
-
-where:
-  κ = Gauss sum normalization (from S-matrix + twists)
-  σ(L) = signature of linking matrix
-  d_i = quantum dimensions
-  F_RT = Reshetikhin-Turaev evaluation of colored link
-
 This file evaluates a normalized Gauss sum and defines the sphere product
 using the surface dimension formula. Identifying these numbers with a
 topological theory requires the corresponding normalization and trace rules.
@@ -43,7 +32,7 @@ Modular tensor category data with twist factors (T-matrix).
 Extends PreModularData with topological twists θ_i (eigenvalues of the
 Dehn twist on the torus). The T-matrix is diagonal: T_{ij} = δ_{ij} θ_i.
 
-This is the minimal data needed for the WRT surgery formula.
+These data suffice for the Gauss sum. A general surgery construction also needs colored link evaluations.
 -/
 structure MTCWithTwist (R : Type u) [Field R] extends PreModularData R where
   /-- Topological twist θ_i for each simple object. θ_0 = 1 (unit twist). -/
@@ -61,7 +50,7 @@ def MTCWithTwist.gaussPlus (D : MTCWithTwist R) : R :=
 
 -- Gauss sum p₋ = Σ_i d_i² θ_i⁻¹ (requires invertible twists, deferred)
 
-/-! ## 2. WRT Invariant for Unlinks (0 linking) -/
+/-! ## 2. Gauss ratio and product dimensions -/
 
 /-- The phase-bearing Gauss ratio p₊/D². In modular conventions with
 p₊ = exp(2πi c/8) D, it retains that phase. The positive normalization
@@ -73,7 +62,7 @@ open SelfDualModularData
 
 /-- The Verlinde dimension expression in the normalized vacuum row.
 The vacuum entries are nonzero by `S_vacuum_ne`. Integrality in the two
-examples below will follow by comparison with natural-number sequences. -/
+examples in WRTComputation follows by comparison with natural-number sequences. -/
 def SelfDualModularData.surfaceDim (D : SelfDualModularData) (g : ℕ) : ℂ :=
   ∑ i, D.S D.vac i ^ (2 - 2 * (g : ℤ))
 
