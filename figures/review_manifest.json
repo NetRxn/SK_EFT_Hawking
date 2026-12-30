@@ -3207,12 +3207,12 @@
     {
       "name": "fig_qnet_swap_chain_envelope",
       "function": "fig_qnet_swap_chain_envelope",
-      "caption": "D6 \u00a76 (Phase 6AA/6AB) \u2014 end-to-end fidelity of a k-swap Werner chain vs chain length for several per-link fidelities, inside the kernel-proven [1/4,1] envelope (swapChain_fidelity_envelope). Lean: Envelope.lean.",
+      "caption": "D9 \u00a75 (Phase 6AA/6AB) \u2014 end-to-end fidelity of a k-link Werner chain vs chain length for several per-link fidelities, inside the kernel-proven [1/4,1] envelope (swapChain_fidelity_envelope). Lean: Envelope.lean.",
       "png_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_qnet_swap_chain_envelope.png",
       "html_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_qnet_swap_chain_envelope.html",
       "expected_traces": 4,
       "expected_axes": {
-        "xaxis": "swaps",
+        "xaxis": "links",
         "yaxis": "fidelity"
       },
       "physics_checks": [],

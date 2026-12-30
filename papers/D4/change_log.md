@@ -174,3 +174,21 @@ All four recorded in `docs/review_finding_supersessions.json`. Post-remediation:
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: Unitarity and the Verlinde formula of SU(2)_k are stated at every level.
+
+## 2026-12-30 — Revision from `paper16_wrt_tqft` (§7)
+
+- Source title: Modular product values and framing
+- Lift action: Revision
+- Insertion point: §7
+- Anchor: Witten–Reshetikhin–Turaev partition functions
+- Stage-13 redo required: yes
+- Notes: Revision for #837. The product trace of the sphere is one, while the torus gives the rank. The modular calculation does not construct the TQFT or identify a physical horizon. The phase in the Gauss sum is distinct from positive normalization.
+
+## 2026-12-30 — Revision from `_phase6p_W2cd_lean_only` (§2, §6)
+
+- Source title: Gauge and coherence of the Fibonacci braid symbols
+- Lift action: Revision
+- Insertion point: §2, §6
+- Anchor: Fibonacci symbols in the density theorem
+- Stage-13 redo required: yes
+- Notes: Revision for #836. The symmetric recoupling matrix and both braid generators are related to the cyclotomic expressions by an explicit gauge. Kernel reduction checks the original pentagon table. Vertex rescaling transports it to the symmetric gauge, where both hexagons hold. Constructing a braided category remains open.

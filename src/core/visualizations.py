@@ -5757,39 +5757,31 @@ def fig_knot_invariants_table() -> go.Figure:
 
 
 def fig_tqft_partition_functions() -> go.Figure:
-    """TQFT partition functions Z(Σ_g) for Ising and Fibonacci.
+    """Normalized surface dimensions for Ising and Fibonacci.
 
-    Z(Σ_g) = Σ_a d_a^{2-2g} (Verlinde formula).
+    Z(Σ_g × S¹) = dim V(Σ_g) = Σ_a S[0,a]^(2−2g).
 
-    Lean: TQFTPartition.lean
-    Paper 14 Figure: bar chart of Z(Σ_g) for g=0,1,2.
+    Lean: surfaceDim_ising, surfaceDim_fib
     """
-    genera = [0, 1, 2]
-    # Ising: d = (1, sqrt(2), 1), D^2 = 4
-    # Z(S^2) = 1, Z(T^2) = 3, Z(Σ_2) = sum d_a^{-2} = 1 + 1/2 + 1 = 5/2
-    ising_z = [1.0, 3.0, 2.5]
-    # Fibonacci: d = (1, phi), D^2 = 2+phi
-    phi = (1 + np.sqrt(5)) / 2
-    fib_z = [1.0, 2.0, 1 + 1/phi**2]  # Z(g=2) = 1 + phi^{-2}
+    from src.core.formulas import tqft_surface_dimension
 
+    genera = [0, 1, 2]
     fig = go.Figure()
-    fig.add_trace(go.Bar(
-        x=[f'g={g}' for g in genera], y=ising_z,
-        name='Ising MTC', marker_color='#2E86AB'
-    ))
-    fig.add_trace(go.Bar(
-        x=[f'g={g}' for g in genera], y=fib_z,
-        name='Fibonacci MTC', marker_color='#F18F01'
-    ))
-    fig.update_layout(
-        title=dict(text='TQFT Partition Functions Z(Σ_g) — Verified in Lean 4',
-                   font=dict(size=14)),
+    for model, color in [('ising', 'steel_blue'), ('fibonacci', 'amber')]:
+        fig.add_trace(go.Bar(
+            x=[f'g={g}' for g in genera],
+            y=[tqft_surface_dimension(model, g) for g in genera],
+            name=f'{model.title()} MTC', marker_color=COLORS[color],
+            texttemplate='%{y}', textposition='auto',
+        ))
+    return apply_layout(
+        fig,
+        title=dict(text='Surface dimensions and product traces', font=TITLE_FONT),
         xaxis_title='Surface genus g',
-        yaxis_title='Z(Σ_g)',
+        yaxis_title='dim V(Σ<sub>g</sub>) = Z(Σ<sub>g</sub> × S¹)',
         barmode='group', height=400, width=600,
-        legend=dict(x=0.7, y=0.95)
+        legend=dict(x=0.02, y=0.98)
     )
-    return fig
 
 
 def fig_number_field_technique() -> go.Figure:
@@ -6286,16 +6278,7 @@ def fig_experimental_predictions() -> go.Figure:
 
 
 def fig_wrt_invariants_table() -> go.Figure:
-    """Table of WRT invariant values Z(M) for key 3-manifolds.
-
-    Displays computed and Lean-verified WRT invariant values for S^3,
-    S^2 x S^1, and lens spaces L(p,1) across Ising and Fibonacci MTCs.
-
-    All values verified in Lean via native_decide over cyclotomic number fields
-    (QCyc16 for Ising, QCyc5 for Fibonacci). Key highlights:
-      - Z(L(8,1)) = 0 for Ising (vanishing)
-      - Z(L(16,1)) = 1 for Ising (16-fold periodicity)
-      - Z(L(5,1)) = 1 for Fibonacci (5-fold periodicity)
+    """Positive S³ value, product traces and framed lens sum magnitudes.
 
     Lean: WRTInvariant.lean, WRTComputation.lean
     """
@@ -6309,28 +6292,20 @@ def fig_wrt_invariants_table() -> go.Figure:
     fib_vals = [r['fibonacci'] for r in rows]
     statuses = [r['lean_status'] for r in rows]
 
-    # Color rows: highlight vanishing and trivial invariants
-    row_colors = []
-    for r in rows:
-        if 'vanishing' in r.get('ising', ''):
-            row_colors.append('#FFE0E0')  # light red for vanishing
-        elif r['manifold'] in ('S^3', 'S^2 x S^1'):
-            row_colors.append('#E8F4FD')  # light blue for fundamental
-        else:
-            row_colors.append('#FFF3E0')  # light amber for lens spaces
+    row_colors = [COLORS['subsonic'] if i % 2 == 0 else 'white' for i in range(len(rows))]
 
     fig = go.Figure(data=[go.Table(
         header=dict(
-            values=['<b>3-Manifold</b>', '<b>Surgery</b>',
-                    '<b>Ising (k=2)</b>', '<b>Fibonacci (k=3)</b>',
-                    '<b>Lean</b>'],
+            values=['<b>3-Manifold</b>', '<b>Presentation</b>',
+                    '<b>Ising</b>', '<b>Fibonacci</b>',
+                    '<b>Evaluation</b>'],
             fill_color=COLORS['steel_blue'],
             font=dict(color='white', size=12, family=FONT['family']),
             align='center'
         ),
         cells=dict(
             values=[manifolds, surgeries, ising_vals, fib_vals, statuses],
-            fill_color=[[c for c in row_colors]] * 5,
+            fill_color=[row_colors] * 5,
             font=dict(size=11, family=FONT['family']),
             align='center',
             height=28
@@ -6339,7 +6314,7 @@ def fig_wrt_invariants_table() -> go.Figure:
 
     fig.update_layout(
         title=dict(
-            text='WRT Invariants Z(M): First Verified Quantum 3-Manifold Values',
+            text='WRT normalization, product traces and framed lens sums',
             font=TITLE_FONT),
         height=350, width=950,
         margin=dict(l=10, r=10, t=50, b=10),
@@ -13441,7 +13416,7 @@ def fig_qnet_bb84_key_rate() -> go.Figure:
 
 
 def fig_qnet_swap_chain_envelope() -> go.Figure:
-    """End-to-end fidelity of a k-swap Werner chain vs chain length, for several
+    """End-to-end fidelity of a k-link Werner chain vs link count, for several
     per-link fidelities, inside the kernel-proven [1/4, 1] envelope band."""
     from src.core import formulas as F
     blue, amber, grey = COLORS["steel_blue"], COLORS["amber"], COLORS["cross"]
@@ -13449,22 +13424,23 @@ def fig_qnet_swap_chain_envelope() -> go.Figure:
     fig = go.Figure()
     # envelope band [1/4, 1] (swapChain_fidelity_envelope)
     fig.add_trace(go.Scatter(x=ks + ks[::-1], y=[1.0] * len(ks) + [0.25] * len(ks),
-                             fill="toself", fillcolor="rgba(141,153,174,0.15)",
+                             mode="lines", fill="toself", fillcolor="rgba(141,153,174,0.15)",
                              line=dict(width=0), name="proven envelope [1/4, 1]",
-                             hoverinfo="skip"))
+                             hoverinfo="skip", showlegend=False))
     for Fl, col, dash in [(0.95, blue, "solid"), (0.85, amber, "dot"), (0.75, grey, "dash")]:
         y = [F.end_to_end_fidelity(Fl, k) for k in ks]
         fig.add_trace(go.Scatter(x=ks, y=y, mode="lines+markers",
-                                 name=f"F_link = {Fl}", line=dict(color=col, width=3, dash=dash),
+                                 name=f"F = {Fl:.2f}", line=dict(color=col, width=3, dash=dash),
                                  marker=dict(size=6, color=col)))
     fig.add_hline(y=0.25, line=dict(color=COLORS["horizon"], width=1, dash="dot"))
     fig.add_hline(y=1.0, line=dict(color=COLORS["horizon"], width=1, dash="dot"))
-    fig.update_xaxes(title="number of entanglement swaps  k", dtick=1, showgrid=True, gridcolor="#eee")
-    fig.update_yaxes(title="end-to-end fidelity  F_e2e", range=[0.2, 1.05], showgrid=True, gridcolor="#eee")
+    # D9 prints this figure at one column. The caption explains the shaded band.
+    fig.update_xaxes(title="Number of Werner links (k)", dtick=1, showgrid=True, gridcolor="#eee")
+    fig.update_yaxes(title="End-to-end fidelity", range=[0.2, 1.05], showgrid=True, gridcolor="#eee")
     fig.update_layout(
-        title="Swap-chain end-to-end fidelity within the proven [1/4,1] envelope",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-        height=500, width=900, margin=dict(l=80, r=40, t=110, b=60), plot_bgcolor="white")
+        font=dict(size=16),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+        height=340, width=460, margin=dict(l=65, r=15, t=50, b=60), plot_bgcolor="white")
     return fig
 
 

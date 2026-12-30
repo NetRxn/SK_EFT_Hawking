@@ -310,6 +310,9 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
             checks.update(("module_census_fresh", "counts_fresh"))
         elif path in _COUNTS:
             checks.update(("counts_fresh", "theorem_census_agrees"))
+        elif Path(path).parent == Path("docs/roadmaps") and path.endswith(".md"):
+            # Match the non-recursive corpus read by parked_items.collect.
+            tests.add("tests/test_parked_items.py")
         elif path == "docs/MODULE_CENSUS.md":
             checks.add("module_census_fresh")
         elif path == "docs/ATLAS_HEATMAP.md":

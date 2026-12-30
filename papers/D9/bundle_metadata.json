@@ -9,8 +9,8 @@
   "stage13_status": "pending",
   "stage13_redo_required": true,
   "freshness_stale": true,
-  "source_manifest_last_regen": "2026-12-30T00:20:56Z",
-  "last_lift": "2026-12-30T00:05:25Z",
+  "source_manifest_last_regen": "2026-12-30T01:54:25Z",
+  "last_lift": "2026-12-30T01:54:25Z",
   "last_stage9_review": "2026-06-10T20:00:00Z",
   "last_stage10_review": null,
   "last_stage13_review": "2026-06-10T20:00:00Z",
@@ -190,8 +190,18 @@
       "declared": "2026-08-06"
     },
     {
+      "name": "SKEFTHawking.QuantumNetwork.bellDiagState_equal_outcomes",
+      "claims": "§5. The equal-outcome projectors in Z and X select Bell weights 0 and 3, and 0 and 1, respectively.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.endToEndQBER_eq_bell_errors",
+      "claims": "§5. Both sums give the same per-basis error for the end-to-end Werner weights with singlet target.",
+      "declared": "2026-12-30"
+    },
+    {
       "name": "SKEFTHawking.QuantumNetwork.bb84_positiveKey_fidelity_threshold",
-      "claims": "§4 — BB84 positive key iff F_e2e above the PROVEN (not hardcoded) crossover",
+      "claims": "§5 — The asymptotic BB84 formula on Werner links is positive iff F_e2e > 1 − 3e*/2, where r(e*) = 0 on [0,1/2]",
       "declared": "2026-08-06"
     },
     {
@@ -293,6 +303,16 @@
       "name": "SKEFTHawking.QuantumNetwork.sqrtFidelity_coherence_after_control_ge_exact",
       "claims": "§3. The same budget gives a lower bound on stabilized output square-root fidelity.",
       "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.avgGateFidelity_totalT2",
+      "claims": "§3. For 0 < T₂ < 2T₁ the model average fidelity uses the total transverse decay factor.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.avgGateFidelity_noDephasing",
+      "claims": "§3. The zero-dephasing model realizes the total-time endpoint T₂ = 2T₁.",
+      "declared": "2026-12-30"
     }
   ],
   "length_target": {
@@ -301,7 +321,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 14,
+  "compiled_pages": 17,
   "compile_gate_ok": true,
   "critical_open": 0
 }

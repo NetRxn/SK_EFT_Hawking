@@ -1137,17 +1137,8 @@
       "type": "formal-claim",
       "finding_classes": [],
       "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.wrtS3"
-          },
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.wrt_S3_formula"
-          }
-        ],
-        "completeness": "full"
+        "links": [],
+        "completeness": "none"
       },
       "agent_verdict": "PASS",
       "delta_pct": null,
@@ -1157,9 +1148,64 @@
         "Gate5_LeanProofSubstance"
       ],
       "rewrite_of": null,
+      "tombstone": true,
+      "meta": {
+        "quote_normalized": "the invariant for the empty surgery is: \\begin{equation} z(s^3) = p_+ \\cdot d^{-2} \\end{equation}",
+        "archived_chain_proposed": {
+          "links": [
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.wrtS3"
+            },
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.wrt_S3_formula"
+            }
+          ],
+          "completeness": "full"
+        },
+        "superseded_by": "sentence:paper16_wrt_tqft:the-wrt-invariant-formula:e02a276d",
+        "reason": "Superseded by the #837 correction of the product and framing conventions."
+      }
+    },
+    {
+      "id": "sentence:paper16_wrt_tqft:the-wrt-invariant-formula:e02a276d",
+      "raw_id_parts": {
+        "paper": "paper16_wrt_tqft",
+        "section_slug": "the-wrt-invariant-formula",
+        "quote_hash": "e02a276d",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "the-wrt-invariant-formula",
+      "section_ordinal": 6,
+      "tex_line_start": 107,
+      "tex_line_end": 109,
+      "quote": "With $p_+=e^{2\\pi i c/8}D$, the ratio recorded by \\lean{wrtS3} is $p_+/D^2=e^{2\\pi i c/8}/D$. It retains the framing phase of the $+1$ unknot sum.",
+      "quote_normalized": "with $p_+=e^{2\\pi i c/8}d$, the ratio recorded by \\lean{wrts3} is $p_+/d^2=e^{2\\pi i c/8}/d$. it retains the framing phase of the $+1$ unknot sum.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.wrt_S3_formula"
+          }
+        ],
+        "completeness": "partial"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The Lean equality is definitional. Substitution of the stated Gauss phase gives the displayed ratio. The positive S\u00b3 normalization uses a separate convention.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-30:astra-837",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": "sentence:paper16_wrt_tqft:the-wrt-invariant-formula:cae9bc55",
       "tombstone": false,
       "meta": {
-        "quote_normalized": "the invariant for the empty surgery is: \\begin{equation} z(s^3) = p_+ \\cdot d^{-2} \\end{equation}"
+        "quote_normalized": "with $p_+=e^{2\\pi i c/8}d$, the ratio recorded by \\lean{wrts3} is $p_+/d^2=e^{2\\pi i c/8}/d$. it retains the framing phase of the $+1$ unknot sum.",
+        "scope": "#837 product dimensions and framed sums",
+        "reviewer": "Astra"
       }
     },
     {
@@ -1179,17 +1225,8 @@
       "type": "formal-claim",
       "finding_classes": [],
       "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.wrtS2xS1"
-          },
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.wrt_S2xS1_eq_rank"
-          }
-        ],
-        "completeness": "full"
+        "links": [],
+        "completeness": "none"
       },
       "agent_verdict": "PASS",
       "delta_pct": null,
@@ -1199,9 +1236,72 @@
         "Gate5_LeanProofSubstance"
       ],
       "rewrite_of": null,
+      "tombstone": true,
+      "meta": {
+        "quote_normalized": "and $z(s^2 \\times s^1)$ equals the rank (number of simple objects), proved as a definitional equality.",
+        "archived_chain_proposed": {
+          "links": [
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.wrtS2xS1"
+            },
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.wrt_S2xS1_eq_rank"
+            }
+          ],
+          "completeness": "full"
+        },
+        "superseded_by": "sentence:paper16_wrt_tqft:the-wrt-invariant-formula:aa310d5c",
+        "reason": "Superseded by the #837 correction of the product and framing conventions."
+      }
+    },
+    {
+      "id": "sentence:paper16_wrt_tqft:the-wrt-invariant-formula:aa310d5c",
+      "raw_id_parts": {
+        "paper": "paper16_wrt_tqft",
+        "section_slug": "the-wrt-invariant-formula",
+        "quote_hash": "aa310d5c",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "the-wrt-invariant-formula",
+      "section_ordinal": 6,
+      "tex_line_start": 111,
+      "tex_line_end": 120,
+      "quote": "For a product, take $Z(\\Sigma\\times S^1)=\\dim V(\\Sigma)$. The normalized vacuum row gives \\begin{equation} \\begin{aligned} Z(S^2\\times S^1)&=\\sum_i S_{0i}^2=\\sum_i d_i^2/D^2=1,\\\\ Z(T^3)&=\\sum_i 1=n . \\end{aligned} \\end{equation} The first equality of values uses row orthogonality in the self-dual modular data. The rank $n$ counts the simple objects.",
+      "quote_normalized": "for a product, take $z(\\sigma\\times s^1)=\\dim v(\\sigma)$. the normalized vacuum row gives \\begin{equation} \\begin{aligned} z(s^2\\times s^1)&=\\sum_i s_{0i}^2=\\sum_i d_i^2/d^2=1,\\\\ z(t^3)&=\\sum_i 1=n . \\end{aligned} \\end{equation} the first equality of values uses row orthogonality in the self-dual modular data. the rank $n$ counts the simple objects.",
+      "type": "formal-claim",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.wrt_S2xS1_eq_one"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.SelfDualModularData.surfaceDim_zero"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.SelfDualModularData.surfaceDim_one"
+          }
+        ],
+        "completeness": "partial"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The trace rule is an input. Vacuum-row orthogonality gives the sphere value. At genus one each summand is one, giving the rank. This calculation does not construct a TQFT.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-30:astra-837",
+      "gates_invoked": [
+        "Gate5_LeanProofSubstance"
+      ],
+      "rewrite_of": "sentence:paper16_wrt_tqft:the-wrt-invariant-formula:d7f08041",
       "tombstone": false,
       "meta": {
-        "quote_normalized": "and $z(s^2 \\times s^1)$ equals the rank (number of simple objects), proved as a definitional equality."
+        "quote_normalized": "for a product, take $z(\\sigma\\times s^1)=\\dim v(\\sigma)$. the normalized vacuum row gives \\begin{equation} \\begin{aligned} z(s^2\\times s^1)&=\\sum_i s_{0i}^2=\\sum_i d_i^2/d^2=1,\\\\ z(t^3)&=\\sum_i 1=n . \\end{aligned} \\end{equation} the first equality of values uses row orthogonality in the self-dual modular data. the rank $n$ counts the simple objects.",
+        "scope": "#837 product dimensions and framed sums",
+        "reviewer": "Astra"
       }
     },
     {
@@ -1364,17 +1464,8 @@
       "type": "numeric",
       "finding_classes": [],
       "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.wrt_S2xS1_eq_rank"
-          },
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.WRTComputation"
-          }
-        ],
-        "completeness": "full"
+        "links": [],
+        "completeness": "none"
       },
       "agent_verdict": "PASS",
       "delta_pct": 0.0,
@@ -1384,9 +1475,68 @@
         "Gate4_ComputationCorrectness"
       ],
       "rewrite_of": null,
+      "tombstone": true,
+      "meta": {
+        "quote_normalized": "$z(s^2 \\times s^1) = 3$ \\quad (rank)",
+        "archived_chain_proposed": {
+          "links": [
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.wrt_S2xS1_eq_rank"
+            },
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.WRTComputation"
+            }
+          ],
+          "completeness": "full"
+        },
+        "superseded_by": "sentence:paper16_wrt_tqft:verified-computations:1a542a2d",
+        "reason": "Superseded by the #837 correction of the product and framing conventions."
+      }
+    },
+    {
+      "id": "sentence:paper16_wrt_tqft:verified-computations:1a542a2d",
+      "raw_id_parts": {
+        "paper": "paper16_wrt_tqft",
+        "section_slug": "verified-computations",
+        "quote_hash": "1a542a2d",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "verified-computations",
+      "section_ordinal": 7,
+      "tex_line_start": 131,
+      "tex_line_end": 131,
+      "quote": "$Z(S^2 \\times S^1) = 1$ and $Z(T^3) = 3$ (rank)",
+      "quote_normalized": "$z(s^2 \\times s^1) = 1$ and $z(t^3) = 3$ (rank)",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_wrt_S2xS1"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_wrt_rank"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "With the product trace rule, the Ising dimensions at genera zero and one are 1 and 3 respectively.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-30:astra-837",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": "sentence:paper16_wrt_tqft:verified-computations:b2bda5c2",
       "tombstone": false,
       "meta": {
-        "quote_normalized": "$z(s^2 \\times s^1) = 3$ \\quad (rank)"
+        "quote_normalized": "$z(s^2 \\times s^1) = 1$ and $z(t^3) = 3$ (rank)",
+        "scope": "#837 product dimensions and framed sums",
+        "reviewer": "Astra"
       }
     },
     {
@@ -1442,13 +1592,8 @@
       "type": "numeric",
       "finding_classes": [],
       "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.WRTComputation"
-          }
-        ],
-        "completeness": "partial"
+        "links": [],
+        "completeness": "none"
       },
       "agent_verdict": "PASS",
       "delta_pct": null,
@@ -1456,9 +1601,78 @@
       "agent_run_id": "claims-reviewer-v2:2026-04-25T00:00:00Z",
       "gates_invoked": [],
       "rewrite_of": null,
+      "tombstone": true,
+      "meta": {
+        "quote_normalized": "lens space invariants $z(l(p,1))$ for $p = 1,2,3,4,8,16$: numerator $= 1 + 2\\theta_\\sigma^p + (-1)^p$, all proved.",
+        "archived_chain_proposed": {
+          "links": [
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.WRTComputation"
+            }
+          ],
+          "completeness": "partial"
+        },
+        "superseded_by": "sentence:paper16_wrt_tqft:verified-computations:035f222c",
+        "reason": "Superseded by the #837 correction of the product and framing conventions."
+      }
+    },
+    {
+      "id": "sentence:paper16_wrt_tqft:verified-computations:035f222c",
+      "raw_id_parts": {
+        "paper": "paper16_wrt_tqft",
+        "section_slug": "verified-computations",
+        "quote_hash": "035f222c",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "verified-computations",
+      "section_ordinal": 7,
+      "tex_line_start": 133,
+      "tex_line_end": 136,
+      "quote": "For the $p$-framed unknot, let $A_p=\\sum_i d_i^2\\theta_i^p/D^2$. We verify the numerator $1+2\\theta_\\sigma^p+(-1)^p$ at $p=1,2,3,4,8,16$.",
+      "quote_normalized": "for the $p$-framed unknot, let $a_p=\\sum_i d_i^2\\theta_i^p/d^2$. we verify the numerator $1+2\\theta_\\sigma^p+(-1)^p$ at $p=1,2,3,4,8,16$.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_lens_1_num"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_lens_2_num"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_lens_3_num"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_lens_4_num"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_lens_8_num"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_lens_16_num"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The exact numerator identities use the Ising twists at the stated framings. The computation includes native_decide and makes no Kirby invariance claim.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-30:astra-837",
+      "gates_invoked": [],
+      "rewrite_of": "sentence:paper16_wrt_tqft:verified-computations:eedb2842",
       "tombstone": false,
       "meta": {
-        "quote_normalized": "lens space invariants $z(l(p,1))$ for $p = 1,2,3,4,8,16$: numerator $= 1 + 2\\theta_\\sigma^p + (-1)^p$, all proved."
+        "quote_normalized": "for the $p$-framed unknot, let $a_p=\\sum_i d_i^2\\theta_i^p/d^2$. we verify the numerator $1+2\\theta_\\sigma^p+(-1)^p$ at $p=1,2,3,4,8,16$.",
+        "scope": "#837 product dimensions and framed sums",
+        "reviewer": "Astra"
       }
     },
     {
@@ -1478,13 +1692,8 @@
       "type": "numeric",
       "finding_classes": [],
       "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.WRTComputation"
-          }
-        ],
-        "completeness": "partial"
+        "links": [],
+        "completeness": "none"
       },
       "agent_verdict": "PASS",
       "delta_pct": null,
@@ -1492,9 +1701,62 @@
       "agent_run_id": "claims-reviewer-v2:2026-04-25T00:00:00Z",
       "gates_invoked": [],
       "rewrite_of": null,
+      "tombstone": true,
+      "meta": {
+        "quote_normalized": "key: $z(l(8,1)) = 0$ (vanishing!) and $z(l(16,1)) = d^2/d^2 = 1$ (trivial), encoding the 16-fold periodicity at the 3-manifold level.",
+        "archived_chain_proposed": {
+          "links": [
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.WRTComputation"
+            }
+          ],
+          "completeness": "partial"
+        },
+        "superseded_by": "sentence:paper16_wrt_tqft:verified-computations:4305fc85",
+        "reason": "Superseded by the #837 correction of the product and framing conventions."
+      }
+    },
+    {
+      "id": "sentence:paper16_wrt_tqft:verified-computations:4305fc85",
+      "raw_id_parts": {
+        "paper": "paper16_wrt_tqft",
+        "section_slug": "verified-computations",
+        "quote_hash": "4305fc85",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "verified-computations",
+      "section_ordinal": 7,
+      "tex_line_start": 136,
+      "tex_line_end": 137,
+      "quote": "This gives $A_8=0$ and $A_{16}=1$. These sums retain the framing phase.",
+      "quote_normalized": "this gives $a_8=0$ and $a_{16}=1$. these sums retain the framing phase.",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_lens_8_num"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.ising_lens_16_num"
+          }
+        ],
+        "completeness": "partial"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "The numerators are 0 and 4 in these framings. Dividing by the Ising global dimension squared, 4, gives 0 and 1. These are framed sums.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-30:astra-837",
+      "gates_invoked": [],
+      "rewrite_of": "sentence:paper16_wrt_tqft:verified-computations:f8ee4489",
       "tombstone": false,
       "meta": {
-        "quote_normalized": "key: $z(l(8,1)) = 0$ (vanishing!) and $z(l(16,1)) = d^2/d^2 = 1$ (trivial), encoding the 16-fold periodicity at the 3-manifold level."
+        "quote_normalized": "this gives $a_8=0$ and $a_{16}=1$. these sums retain the framing phase.",
+        "scope": "#837 product dimensions and framed sums",
+        "reviewer": "Astra"
       }
     },
     {
@@ -1657,17 +1919,8 @@
       "type": "numeric",
       "finding_classes": [],
       "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.wrt_S2xS1_eq_rank"
-          },
-          {
-            "kind": "theorem",
-            "target": "SKEFTHawking.FibonacciMTC"
-          }
-        ],
-        "completeness": "full"
+        "links": [],
+        "completeness": "none"
       },
       "agent_verdict": "PASS",
       "delta_pct": 0.0,
@@ -1677,9 +1930,68 @@
         "Gate4_ComputationCorrectness"
       ],
       "rewrite_of": null,
+      "tombstone": true,
+      "meta": {
+        "quote_normalized": "$z(s^2 \\times s^1) = 2$ \\quad (rank)",
+        "archived_chain_proposed": {
+          "links": [
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.wrt_S2xS1_eq_rank"
+            },
+            {
+              "kind": "theorem",
+              "target": "SKEFTHawking.FibonacciMTC"
+            }
+          ],
+          "completeness": "full"
+        },
+        "superseded_by": "sentence:paper16_wrt_tqft:verified-computations:f0d1490a",
+        "reason": "Superseded by the #837 correction of the product and framing conventions."
+      }
+    },
+    {
+      "id": "sentence:paper16_wrt_tqft:verified-computations:f0d1490a",
+      "raw_id_parts": {
+        "paper": "paper16_wrt_tqft",
+        "section_slug": "verified-computations",
+        "quote_hash": "f0d1490a",
+        "hash_algorithm": "sha256_first_8"
+      },
+      "section": "verified-computations",
+      "section_ordinal": 7,
+      "tex_line_start": 145,
+      "tex_line_end": 145,
+      "quote": "$Z(S^2 \\times S^1) = 1$ and $Z(T^3) = 2$ (rank)",
+      "quote_normalized": "$z(s^2 \\times s^1) = 1$ and $z(t^3) = 2$ (rank)",
+      "type": "numeric",
+      "finding_classes": [],
+      "chain_proposed": {
+        "links": [
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.fib_wrt_S2xS1"
+          },
+          {
+            "kind": "theorem",
+            "target": "SKEFTHawking.fib_wrt_rank"
+          }
+        ],
+        "completeness": "full"
+      },
+      "agent_verdict": "PASS",
+      "delta_pct": null,
+      "agent_notes": "With the product trace rule, the Fibonacci dimensions at genera zero and one are 1 and 2 respectively.",
+      "agent_run_id": "claims-reviewer-v2:2026-12-30:astra-837",
+      "gates_invoked": [
+        "Gate4_ComputationCorrectness"
+      ],
+      "rewrite_of": "sentence:paper16_wrt_tqft:verified-computations:f21dc7a1",
       "tombstone": false,
       "meta": {
-        "quote_normalized": "$z(s^2 \\times s^1) = 2$ \\quad (rank)"
+        "quote_normalized": "$z(s^2 \\times s^1) = 1$ and $z(t^3) = 2$ (rank)",
+        "scope": "#837 product dimensions and framed sums",
+        "reviewer": "Astra"
       }
     },
     {
@@ -2232,6 +2544,23 @@
       "sentences": [],
       "gate": "Gate14_PaperToComputation",
       "finding_class": null
+    }
+  ],
+  "scoped_revisions": [
+    {
+      "agent_run_id": "claims-reviewer-v2:2026-12-30:astra-837",
+      "reviewer": "Astra",
+      "issue": 837,
+      "source": "e9d4fb4a1ce05690b578b9017dc5d6806238a172",
+      "scope": "Only the six product, normalization and framing statements. Earlier records and outstanding findings retain their original provenance. No human review or paper-wide clearance is implied.",
+      "sentences": [
+        "sentence:paper16_wrt_tqft:the-wrt-invariant-formula:e02a276d",
+        "sentence:paper16_wrt_tqft:the-wrt-invariant-formula:aa310d5c",
+        "sentence:paper16_wrt_tqft:verified-computations:1a542a2d",
+        "sentence:paper16_wrt_tqft:verified-computations:035f222c",
+        "sentence:paper16_wrt_tqft:verified-computations:4305fc85",
+        "sentence:paper16_wrt_tqft:verified-computations:f0d1490a"
+      ]
     }
   ]
 }

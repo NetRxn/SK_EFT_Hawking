@@ -94,7 +94,7 @@ reports that chain, built and machine-checked end to end, and three
 results that came out of attacking it.
 
 \emph{First}, the chain exists and, on the device side, terminates.
-Stated device and link parameters ($T_1$, $T_2$, temperature, frequency,
+Stated device and link parameters ($T_1$, total $T_2$, temperature, frequency,
 window length, transmissivity, per-link fidelity) reach a certified
 interval through named theorems, and for every quantity whose evaluation
 reduces to a decaying exponential the final step is rational arithmetic
@@ -317,13 +317,13 @@ $F_{\mathrm{avg}}(\Phi) = \big(d\,F_e(\Phi)+1\big)/(d+1)$.
 The identity~\cite{Horodecki1999,Nielsen2002} is proven constructively
 rather than imported, by the construction described in
 Sec.~\ref{sec:owned}. Consider a gate of duration $t\ge0$ with
-relaxation time $T_1>0$ and pure dephasing time $T_2>0$.
-The model applies dephasing with $p = (1-e^{-t/T_2})/2$
+relaxation time $T_1>0$ and pure dephasing time $T_\phi>0$.
+The model applies dephasing with $p = (1-e^{-t/T_\phi})/2$
 followed by amplitude damping with $\gamma = 1-e^{-t/T_1}$.
 The average gate fidelity is
 \[
 F_{\mathrm{avg}}(\Phi_t) \;=\;
-\tfrac12 + \tfrac16 e^{-t/T_1} + \tfrac13 e^{-t/(2T_1)-t/T_2}
+\tfrac12 + \tfrac16 e^{-t/T_1} + \tfrac13 e^{-t/(2T_1)-t/T_\phi}
 \]
 (\lean{avgGateFidelity\_coherenceChannel}, with
 \lean{entanglementFidelity\_coherenceChannel}), monotone decreasing in
@@ -332,7 +332,22 @@ with exact endpoints $1$ at $t=0$ and floor $\tfrac12$
 (\lean{avgGateFidelity\_coherenceChannel\_ge\_half},
 \lean{avgGateFidelity\_coherenceChannel\_le\_one}). Each of those is an
 exact statement about $\Phi_t$, which is a matrix-valued function of $t$,
-$T_1$ and $T_2$ and nothing else.
+$T_1$ and $T_\phi$ and nothing else.
+
+A measured transverse relaxation time $T_2$ already includes the
+decay from amplitude damping. In this model the rates add,
+\[
+  \frac{1}{T_2}=\frac{1}{2T_1}+\frac{1}{T_\phi}.
+\]
+For $0<T_2<2T_1$, substituting $T_\phi=2T_1T_2/(2T_1-T_2)$ gives
+\[
+  F_{\mathrm{avg}}(\Phi_t)=
+  \tfrac12+\tfrac16 e^{-t/T_1}+\tfrac13 e^{-t/T_2}
+\]
+(\lean{avgGateFidelity\_totalT2}). At $T_2=2T_1$ the same formula
+holds with $p=0$ (\lean{avgGateFidelity\_noDephasing}).
+Inserting the total time directly in the formula for $p$ would
+count relaxation twice.
 
 \begin{hypothesis}[coherence-limited noise]
 \label{id:coh}
@@ -352,7 +367,7 @@ $1-d_t-\varepsilon$
 (\lean{diamondDist\_coherence\_after\_control\_le\_exact},
 \lean{sqrtFidelity\_coherence\_after\_control\_ge\_exact}).
 Only the coherence term is exact. For $t>0$ the first branch applies
-when $T_2\ge 2T_1$, since then $1-2p\ge\sqrt{1-\gamma}$.
+when $T_\phi\ge 2T_1$ (equivalently $T_2\ge T_1$), since then $1-2p\ge\sqrt{1-\gamma}$.
 The model distance in that regime is $\gamma$. The earlier additive estimate
 $\gamma+p+\varepsilon$ remains valid
 (\lean{diamondDist\_coherence\_after\_control\_le}).
@@ -810,8 +825,8 @@ Ref.~\cite{CompanionCompilation}, which consumes this layer.
 
 \subsection{Protocol-level quantities}
 
-For a chain of $k$ entanglement swaps of Werner links~\cite{WernerState1989}
-with per-link fidelity $F$, the Werner-parameter representation
+A chain of $k \ge 1$ identical Werner links~\cite{WernerState1989}
+uses $k-1$ entanglement swaps. For per-link fidelity $F$, the Werner parameter
 $w = (4F-1)/3$ makes the swap multiplicative (\lean{wernerSwapFidelity}),
 which is the Briegel--D\"ur--Cirac--Zoller composition
 law~\cite{BDCZ1998}, with the closed form
@@ -874,15 +889,20 @@ where the swap-chain closed form re-enters.
 For key rates, the BB84 asymptotic rate is $r(e) = 1 - 2h_2(e)$
 (\lean{bb84KeyRate}, with the bits-normalized binary
 entropy)~\cite{BB84,ShorPreskill2000}, strictly decreasing
-(\lean{bb84KeyRate\_strictAntiOn}), positive exactly when
+on $[0,\tfrac12]$ (\lean{bb84KeyRate\_strictAntiOn}), positive exactly when
 $h_2(e) < \tfrac12$ (\lean{bb84KeyRate\_pos\_iff\_binEntropy\_lt}), with
 a genuine crossover $e^* \in (0,\tfrac12)$ satisfying $r(e^*) = 0$
 produced by the intermediate-value theorem
 (\lean{bb84\_crossover\_exists}; Fig.~\ref{fig:bb84}). The conventional
 threshold near $11\%$ is recovered as the implicit root of
 $h_2(e) = \tfrac12$ and no decimal is asserted in the formal layer.
-Composition with the end-to-end quantum bit error rate gives the fidelity
-threshold for positive key over a chain
+For the singlet target, equal raw bits give errors after the bit flip.
+Two of the three equally weighted triplets contribute in each basis
+(\lean{bellDiagState\_equal\_outcomes}),
+so $e_Z=e_X=2(1-F_{\mathrm{e2e}})/3$
+(\lean{endToEndQBER\_eq\_bell\_errors}). This lies in $[0,\tfrac12]$
+throughout the fidelity envelope. The asymptotic formula is therefore
+positive exactly when $F_{\mathrm{e2e}}>1-3e^*/2$
 (\lean{bb84\_positiveKey\_fidelity\_threshold}), which takes the
 crossover as a parameter satisfying $r(e^*) = 0$ on $[0,\tfrac12]$, where
 strict antitonicity makes it unique.
@@ -961,7 +981,8 @@ bounded.
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_qnet_swap_chain_envelope.png}
 \caption{End-to-end fidelity $F_{\mathrm{e2e}} = (1+3w^k)/4$ of a
-$k$-swap Werner chain versus the number of swaps $k$, for per-link
+Werner chain versus its link count $k$ ($k=0$ denotes the ideal empty
+chain), for per-link
 fidelities $F = 0.95$, $0.85$, $0.75$ (\lean{endToEndFidelity}). The
 substantive content is the decay rate: the Werner parameter
 $w = (4F-1)/3$ is exponentiated by the chain, so the approach to the

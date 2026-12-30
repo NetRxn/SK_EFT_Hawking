@@ -2917,12 +2917,15 @@ EXISTENTIAL_MISNAMED_CEILING: int = 7
 # re-labeled a derivation (the R-05 evidence-laundering class). Keys are the
 # short Lean decl name (the `Lean:` token in formulas.py).
 FORMULA_GROUNDING_KIND: dict[str, dict[str, str]] = {
-    'wrt_S2xS1_eq_rank': {
+    'wrt_S2xS1_eq_one': {
+        'kind': 'derivation',
+        'note': "The sphere product uses the surface dimension formula at genus zero. "
+                "Its value follows from vacuum-row orthogonality in WRTInvariant.lean.",
+    },
+    'wrt_S3_formula': {
         'kind': 'definitional-record',
-        'note': "WRTInvariant.lean: `wrtS2xS1 D := D.n` and `wrt_S2xS1_eq_rank : "
-                "wrtS2xS1 D = D.n := rfl`. A definitional equality (the WRT S²×S¹ "
-                "invariant is DEFINED as the rank), NOT an independent derivation "
-                "from the 0-framed-unknot surgery / Verlinde formula. R-05.",
+        'note': "The equality in WRTInvariant.lean unfolds the phase-bearing Gauss "
+                "ratio. The positive S³ normalization is a separate convention.",
     },
     'dd_simples_count': {
         'kind': 'definitional-record',
@@ -3018,7 +3021,8 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
 # 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
-COUNT_LITERAL_CEILING = 71       # hardcoded "N theorems/modules/sorry" in paper prose
+# Paper 14 dropped three obsolete census literals in the modular-data correction (#837).
+COUNT_LITERAL_CEILING = 68       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -3188,13 +3192,13 @@ VACUOUS_STATEMENT_BASELINE = frozenset({
     "G_c_nlo_invariance", "bag_weight_real", "chevalley_GG_verification",
     "chirality_is_independent_obstruction", "chirality_obstruction", "circuit_depth_two",
     "davies_AA_coeff", "davies_GA_coeff", "doublet_algebra_generators", "ext_degree_zero",
-    "fib_wrt_S2xS1", "fierz_channel_count", "first_order_conformal_charged_count",
+    "fierz_channel_count", "first_order_conformal_charged_count",
     "golterman_shamir_obstruction", "gsd_sphere_eq_one", "gt_lattice_dim_match",
     # `hom_tensor_adjunction_dim` REMOVED 2026-08-15 (Phase 5q.T): its statement is now
     # `Module.finrank F2 ((Fin rank → A) →ₗ[A] F2) = rank` over the genuine A(1) algebra
     # (`A1Algebra.A1sub`), not `rank = rank := rfl`. Dispositioned by STRENGTHENING, which
     # is one of the four sanctioned ways to leave this set.
-    "ising_wrt_S2xS1", "model3450_equal_species",
+    "model3450_equal_species",
     "onsager_two_u1_charges", "pillar1_nogo_requires_all", "q_V_on_site",
     "sixteen_fold_way_DEFINITIONAL", "su2_coefficient_match", "tetrad_modes_nf_independent",
     "three_gaps", "three_obstacles_exist", "vecZ2_F_trivial", "vec_G_simples_count",
@@ -3204,7 +3208,7 @@ VACUOUS_STATEMENT_BASELINE = frozenset({
     "even_odd_cg_equivalence", "even_odd_force_equivalence", "first_order_non_conformal_count",
     "fusion_matches_k1", "fusion_matches_k2", "grading_preserved", "hopf_link_matches_S_matrix",
     "phase5x_viable_candidate_count", "sixteen_majoranas_gappable", "spt_classification_from_bordism",
-    "stress_tensor_isotropic_holds", "wrt_S2xS1_eq_rank", "z16_classification",
+    "stress_tensor_isotropic_holds", "z16_classification",
 })
 
 # ════════════════════════════════════════════════════════════════════
@@ -3401,20 +3405,6 @@ MODELING_ASSUMPTION_THEOREMS: dict[str, dict[str, str]] = {
         'category': 'vacuous_proxy',
         'reason': 'Statement is `(2:ℕ) = 2` — the "2 Dolan-Grady relations" claim is in the docstring, not derived from a relation structure.',
         'discharge': 'Strengthen to count a concrete relation List/Fintype (needs it built).',
-        'discloses': 'this registry entry; docstring.',
-    },
-    'ising_wrt_rank': {
-        'lean_name': 'ising_wrt_rank', 'module': 'WRTComputation',
-        'category': 'vacuous_proxy',
-        'reason': 'Statement is `(3:ℕ) = 3` — Ising rank (3 simples) is decorative; the real WRT content is `ising_globalDimSq` / `ising_gauss_sum_is_2zeta`.',
-        'discharge': 'Strengthen via `wrtS2xS1 isingMTC = 3` once a concrete `isingMTC : MTCWithTwist` instance is built (WRTInvariant.wrtS2xS1 D := D.n exists).',
-        'discloses': 'this registry entry; docstring.',
-    },
-    'fib_wrt_rank': {
-        'lean_name': 'fib_wrt_rank', 'module': 'WRTComputation',
-        'category': 'vacuous_proxy',
-        'reason': 'Statement is `(2:ℕ) = 2` — Fibonacci rank (2 simples) is decorative; the real WRT content is `fib_globalDimSq`.',
-        'discharge': 'Strengthen via `wrtS2xS1 fibMTC = 2` once a concrete `fibMTC : MTCWithTwist` instance is built.',
         'discloses': 'this registry entry; docstring.',
     },
 }
@@ -5623,6 +5613,24 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'discrete iteration and retained-environment constructions are not excluded.'
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/374',
+    },
+    'su2_bare_link_weighted_tv_large_beta': {
+        'fork_id': 'su2-bare-link-weighted-tv-large-beta',
+        'backing_theorems': [
+            'SKEFTHawking.LatticeGauge.Antipodal.eventually_no_weighted',
+            'SKEFTHawking.LatticeGauge.Antipodal.eventually_no_dobrushin',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'For arbitrarily large Wilson coefficients, some finite unfixed periodic 4D SU(2) '
+            'box of side at least three admits positive diagonal weights giving a strict row '
+            'or column contraction of the bare-link total variation influence matrix.'
+        ),
+        'scope_limit': (
+            'The obstruction holds for all sufficiently large coefficients, uniformly in the '
+            'side length. It gives no sharp threshold, continuum conclusion or mass gap result.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/1151',
     },
 }
 

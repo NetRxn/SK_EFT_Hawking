@@ -173,6 +173,7 @@ import SKEFTHawking.QuantumCrooks.SKEFTConnection
 -- predicates + reservoir-coupling + Lindblad-DB into single MeasurementScheme.
 import SKEFTHawking.QuantumCrooks.ReservoirCoupled
 import SKEFTHawking.QuantumCrooks.FiniteExchange
+import SKEFTHawking.QuantumCrooks.FiniteExchangeResponse
 -- Phase 6n Wave 2c (Crooks-on-analog-Hawking) Stage 1 substrate:
 -- HorizonDetailedBalance generalizes IsCrooksRatio to nonlinear entropy-
 -- production functionals σ : ℝ → ℝ; bridge to classical Crooks via the
@@ -701,6 +702,7 @@ import SKEFTHawking.QuadraticGaussSumEven
 import SKEFTHawking.SU2kSineSMatrix
 import SKEFTHawking.SU2kSMatrixSine
 import SKEFTHawking.SelfDualModularData
+import SKEFTHawking.SU2kOddRigidity
 import SKEFTHawking.FrobeniusSchurIndicator
 import SKEFTHawking.Uqsl2AffineHopf
 import SKEFTHawking.VerifiedStatistics
@@ -769,6 +771,7 @@ import SKEFTHawking.A1ModuleCat
 import SKEFTHawking.ArfInvariant
 import SKEFTHawking.GMArfVanishing
 import SKEFTHawking.EvenLatticeForm
+import SKEFTHawking.EvenShell
 import SKEFTHawking.LatticeSignature
 import SKEFTHawking.SignatureAdditivity
 import SKEFTHawking.E8Signature
@@ -1796,6 +1799,7 @@ import SKEFTHawking.GrapheneNoiseFormula
 import SKEFTHawking.NEGFGreenFunction
 import SKEFTHawking.LandauerConductance
 import SKEFTHawking.NEGFTransportCertificate
+import SKEFTHawking.TransportKernelDualCertificate
 import SKEFTHawking.FiniteLeadTransport
 import SKEFTHawking.FiniteLeadCounterexamples
 import SKEFTHawking.DiracFluidWKB
@@ -1853,6 +1857,7 @@ import SKEFTHawking.MatrixHeatTrace
 import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
+import SKEFTHawking.CardyCoefficientBound
 import SKEFTHawking.HorizonFixedLevelCount
 import SKEFTHawking.HorizonLevelGrowth
 import SKEFTHawking.HorizonModularWitness
@@ -1994,6 +1999,7 @@ import SKEFTHawking.FKLW.AharonovAradLemma6
 -- ratio φ_C with φ² = φ + 1, and the F-matrix involution F²=I. Substrate
 -- for R4.2.b (σ_1, σ_2, YB), R4.2.c (MonoidHom), R4.2.d (density).
 import SKEFTHawking.FKLW.FibSU2Rep
+import SKEFTHawking.FKLW.FibSymbolGauge
 -- Phase 6p Wave 2c.4a-R4.2.d.1 (2026-05-13): Fibonacci SU(2) density Phase D1
 -- — structural facts about σ_Fib_{1,2}_SU. Ships powers/orders, non-commutation,
 -- trace invariants, plus `fibonacci_density_conditional` framing the residual
@@ -4370,6 +4376,7 @@ import SKEFTHawking.FiniteStrategyPreparation
 import SKEFTHawking.FiniteRelaxation
 import SKEFTHawking.FiniteKMSComparison
 import SKEFTHawking.FiniteHistoryMoments
+import SKEFTHawking.ReversibleWindowCertificate
 import SKEFTHawking.ResponseSequenceDimension
 import SKEFTHawking.FiniteProjectiveRepeat
 import SKEFTHawking.FiniteGibbsDephasing
@@ -4716,8 +4723,10 @@ import SKEFTHawking.TopologicalBand.HaldaneChernOne
 import SKEFTHawking.TopologicalBand.HaldaneChernFive
 import SKEFTHawking.TopologicalBand.HaldaneChernComparison
 import SKEFTHawking.TopologicalBand.WilsonDiracTrivial
+import SKEFTHawking.TopologicalBand.HaldanePhaseDiagram
 import SKEFTHawking.TopologicalBand.WilsonDiracPositive
 import SKEFTHawking.TopologicalBand.OccupiedPauliArea
+import SKEFTHawking.TopologicalBand.WeightedCommutatorTail
 -- Model-independent machinery for concrete FHS lattice-Chern computations, promoted out of
 -- GrapheneBand.HaldaneWitness on 2026-07-29 so a square-lattice (QWZ) spike need not import a
 -- graphene module: a rational-enclosure `arg` sector calculus that places Complex.arg in a
@@ -5774,6 +5783,7 @@ import SKEFTHawking.FaultTolerance.Malignant
 import SKEFTHawking.FaultTolerance.MalignantUnionBound
 import SKEFTHawking.FaultTolerance.ConcatenatedComposition
 import SKEFTHawking.FaultTolerance.LocalStochastic
+import SKEFTHawking.FaultTolerance.ReverseBoundedFiber
 import SKEFTHawking.FaultTolerance.ConnectedSetCount
 import SKEFTHawking.FaultTolerance.MinWeightClusters
 import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
@@ -5786,6 +5796,7 @@ import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode
 import SKEFTHawking.FaultTolerance.SteaneGeneratorDistance
 import SKEFTHawking.FaultTolerance.SteaneKnillLaflamme
+import SKEFTHawking.FaultTolerance.SteaneStorageChannel
 import SKEFTHawking.FaultTolerantUQC
 import SKEFTHawking.SingularCapCastChain
 import SKEFTHawking.SingularCapHomologySubdiv
@@ -5802,8 +5813,11 @@ import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.LatticeGauge.FiniteRarity
+import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
 import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
+import SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison
 import SKEFTHawking.SupertranslationBound
 import SKEFTHawking.EvenUnimodularRanks
 import SKEFTHawking.A1ExtLowDegrees

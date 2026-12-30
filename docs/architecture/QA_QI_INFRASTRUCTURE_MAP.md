@@ -294,6 +294,17 @@ is the load-bearing column:** content-hash and content-compare are sound; mtime 
 | `figures/provenance_graph.json` | `build_graph --out` | **none** | **no** |
 | `Lit-Search/Phase-*/primary-sources/<bibkey>.{pdf,abstract.txt,json}` | `back_fill_primary_sources.py` (`.pdf`/`.tex`/`.abstract.txt`) + `convert_inprep_citations.py` (self-deposit `.json` stubs) | **none** — additive; a cached source is never re-fetched. Per-bibkey fetch verdicts in the `docs/primary_sources_state.json` sidecar | **no** — an explicit acquisition run |
 
+The kernel no-go register writer resolves a backing declaration by its exact
+source-qualified name (namespace scope plus declared name), independently of the
+compiled graph's refresh. Missing or ambiguous declarations block generation
+and freshness checks rather than falling back to a basename or emitting a
+partial fence. The elaborated graph still owns kernel-purity and scope
+validation; source resolution establishes the direct originating import, not
+proof validity. The source scanner accepts explicit declaration commands in
+the repository's source convention, not arbitrary generated Lean syntax; it
+honors module visibility and stops at `#exit`. Supporting constructions are
+not standalone refutations.
+
 ⚠️ **`counts.json`'s key is a hybrid because an mtime-max is blind in one direction, and it
 shipped that way.** Deleting a file leaves every surviving file's mtime untouched, so the
 maximum does not move and the artifact reports fresh while publishing a count one too high —

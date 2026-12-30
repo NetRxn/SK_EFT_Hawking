@@ -4,7 +4,7 @@ import SKEFTHawking.QuantumNetwork.DiamondBudget
 /-!
 # Coherence-limited average gate fidelity (Phase 6AK, Wave 6AK.1)
 
-A qubit gate of duration `t` on hardware with relaxation time `T₁` and dephasing time `T₂` is
+A qubit gate of duration `t` on hardware with relaxation time `T₁` and pure dephasing time `T₂` is
 modelled by the **coherence channel** `Φ_t = 𝒜_γ ∘ 𝒟_p`, the amplitude-damping channel with
 `γ = 1 − e^{−t/T₁}` composed after the dephasing channel with `p = (1 − e^{−t/T₂})/2`. We compute
 its entanglement fidelity and average gate fidelity in closed form. The remarkable structure: both
@@ -13,6 +13,9 @@ collapse to a **sum of decaying exponentials**,
 `F_e(Φ_t)   = ¼ (1 + e^{−t/T₁} + 2 e^{−t/(2T₁) − t/T₂})`,
 `F_avg(Φ_t) = ½ + ⅙ e^{−t/T₁} + ⅓ e^{−t/(2T₁) − t/T₂}`,
 
+where the Lean argument T₂ is the pure time Tφ. For a measured total T₂, the rates add as
+1/T₂ = 1/(2T₁) + 1/Tφ. We give the corresponding average fidelity below, including the
+zero-dephasing endpoint. The model formulas follow
 via the general identity `avgGateFidelity_eq : F_avg = (d·F_e + 1)/(d+1)` (Phase 6AG). Each term is
 antitone in `t`, so `F_avg(Φ_t)` decreases monotonically from `1` at `t = 0` to the floor `½` as
 `t → ∞`.
@@ -86,11 +89,11 @@ theorem entanglementFidelity_coherenceKraus {γ p : ℝ} (hp0 : 0 ≤ p) (hp1 : 
 /-- Amplitude-damping weight at gate duration `t` with relaxation time `T₁`: `γ = 1 − e^{−t/T₁}`. -/
 noncomputable def cohGamma (t T1 : ℝ) : ℝ := 1 - Real.exp (-t / T1)
 
-/-- Dephasing weight at gate duration `t` with dephasing time `T₂`: `p = (1 − e^{−t/T₂})/2`. -/
+/-- Dephasing weight at gate duration `t` with pure dephasing time `T₂`: `p = (1 − e^{−t/T₂})/2`. -/
 noncomputable def cohP (t T2 : ℝ) : ℝ := (1 - Real.exp (-t / T2)) / 2
 
 /-- The **coherence channel at gate duration `t`**: amplitude damping (`γ = 1 − e^{−t/T₁}`) composed
-after dephasing (`p = (1 − e^{−t/T₂})/2`). -/
+after dephasing with pure time T₂ (`p = (1 − e^{−t/T₂})/2`). -/
 noncomputable def coherenceChannel (t T1 T2 : ℝ) : Fin (2 * 2) → Matrix (Fin 2) (Fin 2) ℂ :=
   coherenceKraus (cohGamma t T1) (cohP t T2)
 
@@ -146,6 +149,38 @@ theorem avgGateFidelity_coherenceChannel {t T1 T2 : ℝ} (ht : 0 ≤ t) (hT1 : 0
       = 1 / 2 + (1 / 6) * Real.exp (-t / T1) + (1 / 3) * Real.exp (-t / (2 * T1) - t / T2) := by
   rw [avgGateFidelity_eq _ (isKrausChannel_coherenceChannel ht hT1 hT2),
     entanglementFidelity_coherenceChannel ht hT2]
+  ring
+
+/-! ## Total transverse relaxation time -/
+
+/-- Convert a reported total time to the finite pure dephasing time in the model.
+The strict inequality ensures that the extra dephasing rate is positive. -/
+theorem avgGateFidelity_totalT2 {t T1 T2 : ℝ} (ht : 0 ≤ t) (hT1 : 0 < T1)
+    (hT2 : 0 < T2) (hlt : T2 < 2 * T1) :
+    avgGateFidelity (coherenceChannel t T1 (2 * T1 * T2 / (2 * T1 - T2))) =
+      1 / 2 + (1 / 6) * Real.exp (-t / T1) + (1 / 3) * Real.exp (-t / T2) := by
+  have hd : 0 < 2 * T1 - T2 := sub_pos.mpr hlt
+  have hp : 0 < 2 * T1 * T2 / (2 * T1 - T2) := by positivity
+  rw [avgGateFidelity_coherenceChannel ht hT1 hp]
+  have he : -t / (2 * T1) - t / (2 * T1 * T2 / (2 * T1 - T2)) = -t / T2 := by
+    field_simp
+    ring
+  rw [he]
+
+/-- At total time T₂ = 2T₁, relaxation accounts for all coherence loss.
+Use zero dephasing weight directly, without a finite pure dephasing time. -/
+theorem avgGateFidelity_noDephasing {t T1 : ℝ} (ht : 0 ≤ t) (hT1 : 0 < T1) :
+    avgGateFidelity (coherenceKraus (cohGamma t T1) 0) =
+      1 / 2 + (1 / 6) * Real.exp (-t / T1) + (1 / 3) * Real.exp (-t / (2 * T1)) := by
+  have hK := isKrausChannel_coherenceKraus (cohGamma_nonneg ht hT1) cohGamma_le_one
+    (le_refl (0 : ℝ)) zero_le_one
+  rw [avgGateFidelity_eq _ hK, entanglementFidelity_coherenceKraus (le_refl (0 : ℝ)) zero_le_one,
+    sqrt_one_sub_cohGamma]
+  have he : Real.exp (-t / (2 * T1)) ^ 2 = Real.exp (-t / T1) := by
+    rw [pow_two, ← Real.exp_add]
+    congr 1
+    ring
+  rw [← he]
   ring
 
 /-! ## Monotone decay and endpoints of the model channel's average gate fidelity -/

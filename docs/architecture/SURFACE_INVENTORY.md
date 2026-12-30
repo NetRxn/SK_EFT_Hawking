@@ -216,29 +216,29 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.AXIOM_METADATA` | 10 |
 | `constants.HYPOTHESIS_REGISTRY` | 46 |
 | `constants.PLACEHOLDER_THEOREMS` | 38 |
-| `constants.KERNEL_NOGO_REGISTRY` | 66 |
-| `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
+| `constants.KERNEL_NOGO_REGISTRY` | 67 |
+| `constants.MODELING_ASSUMPTION_THEOREMS` | 18 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
 | `provenance.PARAMETER_PROVENANCE` | 216 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 758 |
+| `citations.CITATION_REGISTRY` | 760 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
 | bundle | tier | apexes | title |
 |---|---:|---:|---|
-| `F` | 0 | 30 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
+| `F` | 0 | 32 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 58 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 89 | Emergent gravity through BH thermodynamics |
-| `D4` | 1 | 64 | Topological quantum computation foundations |
+| `D4` | 1 | 71 | Topological quantum computation foundations |
 | `D5` | 1 | 29 | Dark sector under substrate constraints |
 | `D6` | 1 | 30 | Formally Verified Fault-Tolerant Quantum Computation Substra |
-| `D7` | 1 | 28 | Classical Simulability and Quantum Advantage via Tensor Netw |
+| `D7` | 1 | 32 | Classical Simulability and Quantum Advantage via Tensor Netw |
 | `D8` | 1 | 41 | Kernel-Verified Universal Quantum Gate Compilation — Alphabe |
-| `D9` | 1 | 46 | Kernel-Verified Quantum-Network and Device-Characterization  |
+| `D9` | 1 | 50 | Kernel-Verified Quantum-Network and Device-Characterization  |
 | `D10` | 1 | 49 | Kernel-Verified Foundations of Computational Quantum Chemist |
-| `D11` | 1 | 88 | Kernel-Verified Topological Band Theory & Metamaterial Subst |
+| `D11` | 1 | 96 | Kernel-Verified Topological Band Theory & Metamaterial Subst |
 | `D12` | 1 | 12 | Kernel-Verified Detector & Readout Metrology — From Photon S |
 | `L1` | 2 | 14 | GW170817 / vestigial-graviton |
 | `L2` | 2 | 8 | Three generations from modular invariance |

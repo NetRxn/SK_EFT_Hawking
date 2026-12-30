@@ -429,6 +429,18 @@ class Controller:
             if snapshot is not None:
                 verify_admission(self, snapshot, base_sha=base_sha,
                                  public_dependency_sha=public_dependency_sha)
+                # A known exact-parent handback needs the already leased batch
+                # to finish, rather than replenishing it with new active peers.
+                # Do not change ordinary doc-equivalent or current admissions.
+                from .freshness import exact_equivalent_parent
+                if (self.inventory.repo_role == "public"
+                        and snapshot["disposition"] == "source-equivalent-pinned"
+                        and snapshot["upstream_sha"]
+                        and exact_equivalent_parent(self, base_sha, snapshot["upstream_sha"])
+                        and any((peer := self.inventory.lease(n, required=False))
+                                and peer["state"] == "READY_TO_ABSORB"
+                                for n in (1, 2, 3) if n != number)):
+                    raise AdmissionDeferred("exact READY parent handback pending; retry admission after current batch")
             owner = self._owner()
             lease: dict[str, Any] = {
                 "schema_version": SCHEMA_VERSION,
@@ -1046,6 +1058,111 @@ class Controller:
             self.inventory.lease_path(number).unlink()
             self._reconcile_backend(number)
 
+    def _check_equivalent_ready_peers(self, number: int, lease: dict[str, Any],
+                                      snapshot: dict[str, Any]) -> None:
+        """The public exception may advance only a clean, disjoint READY batch.
+
+        The caller holds all three slot exclusions. A peer's owner still
+        performs its own ready/absorb commands; never publish or rewrite a
+        peer record here. Downstream reconciliation remains single-owner.
+        """
+        from .freshness import _portable_archive_parts, _tree_delta
+
+        peers = [(n, self.inventory.lease(n, required=False))
+                 for n in (1, 2, 3) if n != number]
+        peers = [(n, peer) for n, peer in peers if peer is not None]
+        if not peers:
+            return
+        if self.inventory.repo_role != "public":
+            raise SlotError("READY reconciliation deferred: peer lease present")
+        base = lease["base_sha"]
+        original = lease.get("freshness_admission")
+        if (not isinstance(original, dict) or original.get("base_sha") != base
+                or not original.get("epoch_id")
+                or original.get("disposition") != "source-equivalent-pinned"
+                or original.get("upstream_sha") != snapshot["upstream_sha"]):
+            raise SlotError("READY reconciliation requires original qualified admission")
+        if snapshot["base_sha"] == base:
+            if self._matching_epoch(base)["epoch_id"] != original["epoch_id"]:
+                raise SlotError("READY reconciliation original epoch changed")
+        paths = set()
+        spellings = {}
+        own_stamp = lease.get("admission")
+        own_grant = own_stamp.get("grant") if isinstance(own_stamp, dict) else None
+        if type(own_grant) is not int or own_grant <= 0:
+            raise SlotError("READY reconciliation original admission grant invalid")
+        grants = {own_grant}
+        def add_delta(ready: str) -> None:
+            # Ordinary serial absorption rebases the remaining owners. A merge
+            # commit can contain reviewed changes that a default rebase drops.
+            # The exception is deliberately limited to one direct-child commit.
+            if _git(self.repo, "show", "-s", "--format=%P", ready).split() != [base]:
+                raise SlotError("READY reconciliation batch requires direct-child commits")
+            keys = set()
+            for raw in _tree_delta(self.repo, base, ready):
+                key = _portable_archive_parts(raw)
+                if key in keys:
+                    raise SlotError("READY reconciliation peer delta has portable path collision")
+                keys.add(key)
+                raw_parts = tuple(raw.split(b"/"))
+                for k in range(1, len(key) + 1):
+                    prior = spellings.setdefault(key[:k], raw_parts[:k])
+                    if prior != raw_parts[:k]:
+                        raise SlotError("READY reconciliation peer delta has portable path collision")
+            if not keys or any(
+                    p[:len(q)] == q or q[:len(p)] == p
+                    for p in keys for q in paths):
+                raise SlotError("READY reconciliation peer delta overlaps or is empty")
+            paths.update(keys)
+        add_delta(lease["ready_head"])
+        for n, peer in peers:
+            slot = self.inventory.slot(n)
+            observed = peer.get("freshness_admission")
+            stamp = peer.get("admission")
+            grant = stamp.get("grant") if isinstance(stamp, dict) else None
+            if (peer.get("state") != "READY_TO_ABSORB"
+                    or peer.get("repo_role") != "public"
+                    or peer.get("base_ref") != "main"
+                    or peer.get("base_sha") != base
+                    or peer.get("public_dependency_sha") is not None
+                    or peer.get("ready_reconciliation") is not None
+                    or peer.get("integrated_head") is not None
+                    or peer.get("worktree") != str(self.inventory.worktree(n))
+                    or peer.get("branch") != slot["branch"]
+                    or peer.get("endpoint") != slot["endpoint_name"]
+                    or peer.get("client_auth") != self.inventory.client_auth_mode
+                    or not isinstance(observed, dict)
+                    or observed.get("base_sha") != base
+                    or observed.get("epoch_id") != original["epoch_id"]
+                    or observed.get("disposition") != "source-equivalent-pinned"
+                    or observed.get("upstream_sha") != original["upstream_sha"]
+                    or type(grant) is not int or grant <= 0 or grant in grants):
+                raise SlotError("READY reconciliation deferred: peer lease present outside exact READY batch")
+            grants.add(grant)
+            owner = peer.get("owner_kind")
+            owner_hash = peer.get("owner_session_hash")
+            if owner == "session":
+                if not isinstance(owner_hash, str) or len(owner_hash) != 64 or any(
+                        c not in "0123456789abcdef" for c in owner_hash):
+                    raise SlotError("READY reconciliation peer session owner invalid")
+            elif (owner != "process" or type(peer.get("owner_pid")) is not int
+                  or not process_matches(peer["owner_pid"], peer.get("owner_signature"))):
+                raise SlotError("READY reconciliation peer process owner invalid or gone")
+            if self.inventory.client_auth_mode == "bearer":
+                if peer.get("token_hash") != token_hash(self.inventory.token(
+                        str(peer.get("client", "")), create=False)):
+                    raise SlotError("READY reconciliation peer token mismatch")
+            wt, _ = self._assert_worktree_identity(n)
+            ready = peer.get("ready_head")
+            if (not isinstance(ready, str) or ready == base or self._dirty(wt)
+                    or _git(wt, "rev-parse", "HEAD") != ready
+                    or _git(wt, "rev-parse", "--path-format=absolute", "--git-common-dir") !=
+                    _git(self.repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+                    or _run(["git", "merge-base", "--is-ancestor", base, ready],
+                            cwd=wt, check=False).returncode):
+                raise SlotError("READY reconciliation peer exact clean committed head invalid")
+            add_delta(ready)
+
     def _absorb_equivalent_parent(self, number: int, lease: dict[str, Any],
                                   snapshot: dict[str, Any]) -> dict[str, Any]:
         """Owner-only exact-parent handback; all ordinary locks are held.
@@ -1063,9 +1180,7 @@ class Controller:
         if (not (self.inventory.is_public_primary() or private)
                 or lease["base_ref"] != "main"):
             raise SlotError("exact READY reconciliation requires managed main")
-        if any(self.inventory.lease(n, required=False) is not None
-               for n in (1, 2, 3) if n != number):
-            raise SlotError("READY reconciliation deferred: peer lease present")
+        self._check_equivalent_ready_peers(number, lease, snapshot)
         worktree, _ = self._assert_worktree_identity(number)
         if self._dirty(worktree) or self._dirty(self.repo):
             raise SlotError("READY reconciliation requires clean primary and slot; preserve work")
@@ -1216,17 +1331,47 @@ class Controller:
                         f"primary checkout is on {primary_branch!r}; switch to "
                         f"{lease['base_ref']!r} before absorb"
                     )
+                current_base = self._primary_sha(str(lease["base_ref"]))
+                needs_rebase = bool(_run(
+                    ["git", "merge-base", "--is-ancestor", current_base, "HEAD"],
+                    cwd=worktree, check=False).returncode)
+                expected_tree = None
+                admission = lease.get("freshness_admission")
+                from .freshness import exact_equivalent_parent
+                # Public owners originally admitted at a tree-equivalent old
+                # parent can be handed back serially after the first owner.
+                # Preview and verify the complete exact delta, not just ancestry,
+                # before advancing primary. This also fails closed on config or
+                # merge-driver behavior that changes reviewed content.
+                if (needs_rebase and self.inventory.repo_role == "public"
+                        and isinstance(admission, dict)
+                        and admission.get("disposition") == "source-equivalent-pinned"
+                        and admission.get("base_sha") == lease["base_sha"]
+                        and isinstance(admission.get("upstream_sha"), str)
+                        and exact_equivalent_parent(self, lease["base_sha"],
+                                                    admission["upstream_sha"])):
+                    from .freshness import _tree_delta, _verify_portable_archive_tree
+
+                    base = lease["base_sha"]
+                    if _git(worktree, "show", "-s", "--format=%P",
+                            current_ready_head).split() != [base]:
+                        raise SlotError("exact READY serial handback requires direct-child commit")
+                    preview = _run(["git", "merge-tree", "--write-tree",
+                                    current_base, current_ready_head],
+                                   cwd=self.repo, check=False)
+                    if preview.returncode or len(preview.stdout.split()) != 1:
+                        raise SlotError("exact READY serial handback preview conflicted")
+                    expected_tree = preview.stdout.strip()
+                    if (_git(self.repo, "cat-file", "-t", expected_tree) != "tree"
+                            or _tree_delta(self.repo, current_base, expected_tree)
+                               != _tree_delta(self.repo, base, current_ready_head)
+                            or _tree_delta(self.repo, current_ready_head, expected_tree)
+                               != _tree_delta(self.repo, base, current_base)):
+                        raise SlotError("exact READY serial handback preview changed reviewed delta")
+                    _verify_portable_archive_tree(self.repo, expected_tree)
                 lease["state"] = "INTEGRATING"
                 self.inventory.save_lease(number, lease)
-                current_base = self._primary_sha(str(lease["base_ref"]))
-                if (
-                    not _run(
-                        ["git", "merge-base", "--is-ancestor", current_base, "HEAD"],
-                        cwd=worktree,
-                        check=False,
-                    ).returncode
-                    == 0
-                ):
+                if needs_rebase:
                     result = _run(
                         ["git", "rebase", current_base], cwd=worktree, check=False
                     )
@@ -1237,6 +1382,11 @@ class Controller:
                         )
                         raise SlotError(f"wt{number} quarantined; rebase conflict")
                 slot_head = _git(worktree, "rev-parse", "HEAD")
+                if expected_tree is not None and (
+                        _git(worktree, "rev-parse", f"{slot_head}^{{tree}}") != expected_tree
+                        or self._dirty(worktree)):
+                    self._quarantine(number, lease, "exact READY serial handback tree mismatch")
+                    raise SlotError("exact READY serial handback tree mismatch; primary unchanged")
                 try:
                     _git(self.repo, "merge", "--ff-only", slot_head)
                 except SlotError as exc:

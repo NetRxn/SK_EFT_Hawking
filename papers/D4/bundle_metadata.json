@@ -108,13 +108,18 @@
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_trace_neg_one",
-      "claims": "§3.5 — the unnormalised figure-eight quantum trace = -1 in Q(zeta_16), via native_decide",
+      "claims": "The ordinary trace on the figure-eight braid block is -1, checked by native_decide.",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_normalized",
-      "claims": "§3.5 — the normalised RT invariant RT(4_1, sigma) = -1/sqrt 2. Also via native_decide, and the draft says so",
+      "claims": "The ordinary trace divided by the sigma dimension is -1/sqrt(2), checked by native_decide.",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.IsingHopfTrace.figure_eight_block_closure",
+      "claims": "ABSTRACT and §7. Weighting the ordinary trace gives the categorical closure of the figure-eight braid block. Its reduced value is -1.",
+      "declared": "2026-12-30"
     },
     {
       "name": "SKEFTHawking.s3_anyon_count",
@@ -152,13 +157,8 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.wrt_S2xS1_eq_rank",
-      "claims": "§5.1 — Z_WRT(S^2 x S^1) = rk(C). ⚠️ DEFINITIONAL ENCODING: the draft states this is an `rfl` sanity-check on the definitional unfolding",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.wrt_S3_formula",
-      "claims": "§5.2 — Z_WRT(S^3) = p+/D^2. ⚠️ Also definitional (`rfl`-discharged), encoding the Kirby-colour normalisation rather than proving Kirby-move invariance. The draft names Kirby-move invariance as the principal deferred WRT item",
+      "claims": "The equality wrtS3 = p₊/D² is definitional (rfl). The ratio retains the framing phase. General Kirby invariance remains open.",
       "declared": "2026-08-07"
     },
     {
@@ -320,6 +320,41 @@
       "name": "SKEFTHawking.FKLW.SolovayKitaevExplicit.exists_word_of_covers_two",
       "claims": "Sec. 3: the SU(2) recursion from a base cover, step constant K = 5",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.wrt_S2xS1_eq_one",
+      "claims": "§7. The sphere product has value one by vacuum-row orthogonality.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.SelfDualModularData.surfaceDim_one",
+      "claims": "§7. The torus dimension is the rank. The product interpretation uses the TQFT trace rule.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.symbol_identification",
+      "claims": "§6. The symmetric Fibonacci symbols obey the full pentagon and both orientations of the matrix and vacuum hexagons.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.gauge_braids",
+      "claims": "§2 and §6. Diagonal conjugation identifies both three-strand generators before determinant normalization.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.gauge_braid_two_entries",
+      "claims": "§6. The second generator in the changed basis has the four cyclotomic entries of the right-pair braid.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.map_zeta",
+      "claims": "§6. The cyclotomic evaluation sends the generator to exp(2πi/5).",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.twist_eq",
+      "claims": "§6. The Fibonacci twist is the inverse of the vacuum braiding phase.",
+      "declared": "2026-12-30"
     }
   ],
   "tier": 1,
@@ -330,9 +365,9 @@
   "stage10_status": "pending",
   "stage13_status": "pending",
   "stage13_redo_required": true,
-  "freshness_stale": false,
+  "freshness_stale": true,
   "source_manifest_last_regen": "2026-12-28T11:42:39Z",
-  "last_lift": "2026-12-28T11:42:39Z",
+  "last_lift": "2026-12-30T10:10:08Z",
   "stage10E_status": "shipped",
   "last_stage10E_authoring": "2026-05-23",
   "last_stage9_review": "2026-05-23T09:00:00Z",

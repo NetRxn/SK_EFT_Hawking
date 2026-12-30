@@ -37,14 +37,16 @@
 \begin{abstract}
 The Fukui--Hatsugai--Suzuki construction assigns an integer to a band sampled on a finite grid.
 It is guaranteed to equal the Chern number of the band only when the grid is fine enough, and for a
-given model and grid this is usually assumed. We prove it, in \Lean{} against Mathlib, for a concrete case. For
-the Haldane model at $t=t_2=1$ and $\varphi=\pi/2$ the gap is open everywhere, the Berry-curvature
-integral over the Brillouin zone is $-1$ at staggered mass $m=1$, $-1$ at $m=5$ and $0$ at $m=6$,
-and it equals the lattice value on explicit $6\times6$, $18\times18$ and $10\times10$ grids. The
+given model and grid this is usually assumed. For the Haldane model we prove in \Lean{} that
+the signs of the two Dirac masses determine the lower-band Chern integral whenever the
+nearest-neighbour hopping is nonzero and both masses are nonzero. At $t=t_2=1$ and
+$\varphi=\pi/2$ the integral is $-1$ for $|m|<3\sqrt3$ and zero for $|m|>3\sqrt3$.
+At $m=1,5,6$ we also prove equality with the lattice values on explicit
+$6\times6$, $18\times18$ and $10\times10$ grids, respectively. The
 same development proves a failure: at $m=5$ a $4\times4$ grid returns $0$ for a gapped band whose
 Chern number is $-1$, although every plaquette phase on that grid lies strictly inside
 $(-\pi,\pi)$, the admissibility
-condition from which the critical grid size is estimated. The proof reduces each grid to finitely many rational inequalities that the kernel
+condition from which the critical grid size is estimated. The mesh certificate reduces the comparison to finitely many rational inequalities that the kernel
 evaluates, with no floating-point arithmetic.
 
 A general theorem that the lattice value agrees with the continuum on all sufficiently fine grids,
@@ -73,7 +75,7 @@ machine-checked to the logical kernel, would provide a reusable and unambiguous 
 
 The textbook route to a Chern number runs through Chern--Weil theory: one integrates a curvature
 two-form over a closed manifold and uses the structure of the bundle to see that the result is an
-integer. Parts of that route are now formalized. At the revision used here (\texttt{fc4f59e5},
+integer. Parts of that route are now formalized. At the revision surveyed for the literature comparison (\texttt{fc4f59e5},
 toolchain \texttt{v4.36.0}) Mathlib has covariant derivatives on vector bundles, and differential
 forms on normed spaces, though not forms on manifolds, their integration, or characteristic classes.
 Libraries built on Mathlib go further: Tau~Ceti defines the first Chern class of a complex vector
@@ -88,28 +90,32 @@ principal branches on a finite torus (Section~\ref{sec:lattice}). What the const
 supply is a reason to believe that the integer on a given grid is the Chern number of the band. The
 source argues that the two agree once the grid is fine enough and estimates when that happens.
 Section~\ref{sec:graphene} proves agreement for a named model on named grids, and proves
-disagreement on a coarser one.
+disagreement on a coarser one. To classify the continuum integral for this model,
+we use the certified values at two masses and deform the gapped field while
+keeping the sign of each Dirac mass fixed.
 
-The same discipline (replace an analytic argument by a discrete or algebraic one that a kernel can check) organizes the rest of the paper. A band gap becomes a pair of rational inequalities
-(Section~\ref{sec:phononic}). A $\mathcal{PT}$ transition becomes a biconditional on a secular
-determinant, and an exceptional point becomes a comparison of two explicitly computed eigenspaces
-rather than a Jordan decomposition (Section~\ref{sec:nonhermitian}). Effective-medium theory becomes
-a division-free identity plus an ordering (Section~\ref{sec:effmedium}).
+Other examples reduce to finite or algebraic checks. A band gap becomes a pair
+of rational inequalities (Section~\ref{sec:phononic}). A $\mathcal{PT}$ transition
+becomes a biconditional on a secular determinant, and the exceptional point follows
+by comparing two eigenspaces (Section~\ref{sec:nonhermitian}). The effective-medium
+results use a division-free identity and an ordering (Section~\ref{sec:effmedium}).
 
-\paragraph{What is verified.} Throughout, the algebra and the inequalities are verified in the
-kernel; the identification of a model with a specific material, device or measurement is a
-literature-cited hypothesis carried explicitly by the consumer, and is never hidden in a theorem statement. We are equally explicit about what we did \emph{not} prove: Section~\ref{sec:scope}
-records what is outside this development, including the bulk--boundary correspondence and any
-statement about the whole Haldane phase diagram, and sets our results beside existing formal work.
+\paragraph{What is verified.} The kernel checks the model equations and their
+mathematical consequences. Applying a model to a particular material or device
+requires physical assumptions. Section~\ref{sec:scope} gives the limits of the
+results, including the open question of how fine a grid suffices for given
+parameters, and compares them with earlier formal work.
 
-\paragraph{Size of the development.} The results rest on \dxiModules{} modules: \dxiLines{} lines, \dxiTheorems{} theorems and lemmas, \dxiDefs{} definitions and structures,
-counted at source level.
-A declaration is counted when a line outside block comments begins with \texttt{theorem} or
-\texttt{lemma} (for the first figure), or with \texttt{def}, \texttt{noncomputable def},
-\texttt{abbrev} or \texttt{structure} (for the second), optionally preceded by an attribute bracket
-or by \texttt{private}/\texttt{protected}. The figures are generated from the source tree by
-\texttt{scripts/update\_counts.py}. The environment extraction in \texttt{lean\_deps.json}, which
-also counts equation lemmas that \Lean{} generates, reports \dxiDepsTheorems{} theorems.
+\paragraph{Size of the development.} Following the recorded dependencies of the
+paper's main theorems reaches \dxiModules{} modules. Dependencies through private
+declarations can be missing, so this is a lower bound. The source files of these modules
+contain \dxiLines{} lines, \dxiTheorems{} theorems and lemmas and \dxiDefs{}
+definitions and structures under the counting rule of \texttt{scripts/update\_counts.py}.
+It counts lines outside block comments beginning with \texttt{theorem} or \texttt{lemma},
+or with \texttt{def}, \texttt{noncomputable def}, \texttt{abbrev} or \texttt{structure},
+allowing an attribute bracket and visibility modifiers.
+The dependency graph extracted from the Lean environment reports \dxiDepsTheorems{}
+theorems in these modules after filtering out declarations classified as automatically generated.
 There are
 zero project-local axioms, zero
 \texttt{sorry}, zero \texttt{native\_decide} and zero \texttt{maxHeartbeats} directives. Kernel
@@ -251,7 +257,7 @@ two; \thm{ptBlochEP\_eigenvector} exhibits an eigenvector and \thm{ptBlochEP\_ke
 every null vector lies on the line it spans, hence geometric multiplicity one; and
 \thm{ptBlochEP\_not\_eigenvector} confirms a second candidate is not an eigenvector. The conjunction
 is \thm{exceptional\_point\_defective}, and \thm{ep\_order\_two} records the characteristic
-polynomial there. Mathlib has no Jordan normal form at our revision;
+polynomial there. The surveyed Mathlib revision lacks a Jordan normal form;
 Isabelle/HOL has one~\cite{ThiemannYamada2015}, and a \Lean{} formalization of larger
 $\mathcal{PT}$-symmetric chains exhibits explicit Jordan blocks at their exceptional
 points~\cite{FormalPapers2026}.
@@ -323,7 +329,7 @@ M_{\rm V} - M_{\rm R} \;=\; \frac{f(1-f)(M_1-M_2)^2}{(1-f)M_2 + fM_1},
 \end{equation}
 which sharpens the inequality $M_{\rm V} \ge M_{\rm R}$.
 
-\paragraph{Route disclosure.} This section is deliberately \emph{algebraic}. The analytic route (two-scale convergence and periodic homogenization) was not attempted. Mathlib carries Sobolev
+\paragraph{Route disclosure.} This section is deliberately \emph{algebraic}. The analytic route (two-scale convergence and periodic homogenization) was not attempted. The surveyed Mathlib revision carries Sobolev
 inequalities but no two-scale convergence, and PhysLib's optics directory is by its own docstring a
 placeholder. We did not find two-scale convergence formalized elsewhere. The
 nearest existing result an analytic route would need is the Lax--Milgram theorem, for which a detailed
@@ -335,9 +341,10 @@ followed.
 
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/d11_fig3_haldane_chern.png}
-\caption{Left: Dirac-point gaps at the two cones, which acquire opposite masses; the analytic
-inversion window $|m| < 3\sqrt{3}$ is shaded. Right: proved values at
-$t = t_2 = 1$, $\varphi = \pi/2$. Diamonds are the lattice value on a $4\times4$ grid and open circles
+\caption{At $t=t_2=1$ and $\varphi=\pi/2$ the left panel shows the two Dirac-point gaps.
+The shaded interval $|m|<3\sqrt3$ is exactly where the continuum invariant equals $-1$.
+The right panel compares the grid and continuum values at the certified masses.
+Diamonds are the lattice value on a $4\times4$ grid and open circles
 the continuum Chern number (Table~\ref{tab:haldane}). At $m = 5$, \emph{inside} the window, the grid
 gives $0$ (\thm{haldane\_massInversion\_not\_sufficient\_at\_N4}) and the continuum value is $-1$
 (\thm{haldanePauliChern\_five}); at $m=1$ and $m=6$ the two agree. The flip of the $4\times4$ value near $m = 3.3177$ is a
@@ -385,16 +392,23 @@ absolute mass (\thm{gapped\_dirac\_gap\_eq}), shown to be the model minimum by
 
 The Haldane model~\cite{Haldane1988} adds a next-nearest-neighbour complex hopping, formalized via
 \thm{haldaneNNN} and bridged to the physical neighbour sum by \thm{haldaneNNN\_eq\_nnnSum}. Because
-\thm{haldaneNNN\_diracK} and \thm{haldaneNNN\_diracK'} take opposite values, the two cones acquire
-\emph{opposite} masses (\thm{haldaneD\_diracK}, \thm{haldaneD\_diracK'}), the entire mechanism, with gaps \thm{haldane\_gap\_diracK} and the inversion criterion
-\thm{haldane\_mass\_inversion\_iff}.
+\thm{haldaneNNN\_diracK} and \thm{haldaneNNN\_diracK'} take opposite values, the two cones receive
+opposite shifts of the staggered mass $m$. Their masses are
+\[
+ M_K=m-3\sqrt3\,t_2\sin\varphi,\quad
+ M_{K'}=m+3\sqrt3\,t_2\sin\varphi
+\]
+(\thm{haldaneD\_diracK}, \thm{haldaneD\_diracK'}).
+The gaps at the cones are $2|M_K|$ and $2|M_{K'}|$
+(\thm{haldane\_gap\_diracK}, \thm{haldane\_gap\_diracK'}).
+The masses have opposite signs precisely when $|m|<3\sqrt3\,|t_2\sin\varphi|$
+(\thm{haldane\_mass\_inversion\_iff}).
 
 Sampling on a $4\times4$ torus and feeding the result through the machinery of
 Section~\ref{sec:lattice} gives a lattice Chern number of $-1$, formalized as \thm{haldaneFrame\_latticeChern\_eq\_neg\_one} at parameters
-$t = t_2 = 1$, $\varphi = \pi/2$, $m = 1$. The sign follows from our orientation convention
-(\thm{latticeChern} is defined with a leading minus sign) and flips under $\varphi \mapsto -\varphi$;
-the result is a value on this grid at this parameter point, not a
-classification. That the value is a property of the sampled band rather than of our
+$t = t_2 = 1$, $\varphi = \pi/2$, $m = 1$. The leading minus sign in \thm{latticeChern}
+fixes our orientation convention. This grid calculation applies to the stated parameter point.
+That the value is a property of the sampled band rather than of our
 particular gauge representative is \thm{haldaneFrame\_latticeChern\_gauge\_independent}, which is a
 direct call to \thm{blochLatticeChern\_rephase}.
 
@@ -405,26 +419,62 @@ imaginary comparisons. The two frame conditions are checked point by point: \thm
 \thm{haldane1\_link\_ne} checks that all thirty-two nearest-neighbour overlaps are nonzero.
 
 At $m = 6$, outside the analytic window $|m| < 3\sqrt{3} \approx 5.196$
-(\thm{haldane\_window\_bounds}), \thm{haldane\_trivial\_phase\_chern\_zero} gives $C = 0$. At
-$m = 5$, inside it, \thm{haldane\_massInversion\_not\_sufficient\_at\_N4} also gives $C = 0$. A Python
+(\thm{haldane\_window\_bounds}), \thm{haldane\_trivial\_phase\_chern\_zero} gives a lattice value of $0$. At
+$m = 5$, inside it, \thm{haldane\_massInversion\_not\_sufficient\_at\_N4} also gives a lattice value of $0$. A Python
 port of the construction (\texttt{haldane\_lattice\_chern}, checked against the three certified
 masses) places the flip of the $4\times4$ value near $|m| \approx 3.3177$; that number is numerical.
-So for a third of the window the Dirac masses have inverted and the $4\times4$ value is still zero.
-The next subsection shows which of the two is the invariant of the band.
+The certified zero at $m=5$ alone rules out mass inversion as a sufficient
+condition for a nonzero value on this grid.
 
 \subsection{From the grid to the continuum}
 \label{sec:continuum}
 
-Write $d(\theta)$ for the Pauli field of the Haldane Hamiltonian at $t=t_2=1$, $\varphi=\pi/2$ and
-mass $m$, in the chart $\theta\in(0,2\pi]^2$. The continuum Chern number of its lower band is
+Let $d(\theta)$ be the Pauli field of the Haldane Hamiltonian in the chart
+$\theta\in(0,2\pi]^2$. For a gapped band we use the lower-band integral
+(\thm{continuumPauliChern})
 \begin{equation}
-C(m) = -\frac{1}{4\pi}\int_{(0,2\pi]^2}
-\frac{d\cdot(\partial_1 d\times\partial_2 d)}{|d|^3}\,d^2\theta ,
+C = -\frac{1}{4\pi}\int_{(0,2\pi]^2}
+\frac{d\cdot(\partial_1 d\times\partial_2 d)}{|d|^3}\,d^2\theta.
 \label{eq:pauli}
 \end{equation}
-formalized as \thm{haldanePauliChern}. The sign matches the lattice convention: links are
-$\arg\langle u(k)|u(k+\hat\mu)\rangle$, plaquettes run counterclockwise, and the band is the lower
-one. The usual Berry connection $i\langle u|\partial u\rangle$ gives the opposite sign.
+At $t=t_2=1$ and $\varphi=\pi/2$ this is \thm{haldanePauliChern}, denoted by $C(m)$.
+The link convention $\arg\langle u(k)|u(k+\hat\mu)\rangle$ and counterclockwise
+plaquettes fix the sign. The Berry connection $i\langle u|\partial u\rangle$ gives the opposite sign.
+
+\paragraph{Continuum classification.}
+For $t\ne0$ the direct gap is positive at every momentum exactly when
+both masses are nonzero (\thm{haldaneD\_gap\_iff}). We study $d\cdot\sigma$,
+omitting any scalar energy shift. The criterion concerns the separation of the
+bands at the same momentum and makes no assertion about an indirect gap.
+When the direct gap is open, \thm{haldaneChern\_phase\_diagram} gives
+\begin{equation}
+ C=\frac{\operatorname{sgn} M_K-\operatorname{sgn} M_{K'}}{2}.
+\label{eq:phase-diagram}
+\end{equation}
+Thus, among gapped fields with $t\ne0$, the integral is nonzero exactly
+when the Dirac masses have opposite signs (\thm{haldaneChern\_ne\_zero\_iff}).
+At $t=t_2=1$ and $\varphi=\pi/2$, $C(m)=-1$ throughout $|m|<3\sqrt3$ and $C(m)=0$ outside
+the closed interval. At each endpoint the gap closes at one cone.
+
+The proof in the module \texttt{HaldanePhaseDiagram} uses a smooth family of periodic Pauli
+fields (\thm{continuumPauliChern\_homotopy}). The transverse components vanish
+together only at translates of $K$ and $K'$. To join two fields with the same
+mass signs, interpolate the third component linearly. At each cone it retains
+its sign. Write $f$ for the honeycomb structure factor. To deform the transverse
+components $d_1+i d_2=t\bar f$ to $t'\bar f$, multiply $\bar f$ by
+\[
+ (1-s)t+s t'+i s(1-s),\qquad 0\le s\le1.
+\]
+This multiplier stays nonzero even when $t$ and $t'$ have opposite signs. This path may
+leave the original family of Hamiltonians. After passing to the occupied
+field $-d/|d|$, the change of oriented area reduces to integrals along the edges of
+the momentum square. Opposite edges cancel by periodicity
+(\thm{haldaneChern\_eq\_of\_mass\_signs}).
+
+At $t=t_2=1$ and $\varphi=\pi/2$ the certified values at $m=1$ and $m=6$ give the sign pairs $(-,+)$ and
+$(+,+)$, respectively. Negating the entire Pauli field reverses the sign of
+the integral (\thm{continuumPauliChern\_neg}) and supplies the other pairs. The real-mass corollaries are \thm{haldanePauliChern\_of\_abs\_lt} and
+\thm{haldanePauliChern\_of\_lt\_abs}.
 
 \begin{table}[b]
 \caption{Certified values for the Haldane model at $t=t_2=1$, $\varphi=\pi/2$. ``Mesh'' is a grid
@@ -518,15 +568,16 @@ least one eigenvector-level relation from the literature.
 not nonzero exactly where the Dirac masses invert:
 \thm{haldane\_massInversion\_not\_sufficient\_at\_N4} is a counterexample. By
 Section~\ref{sec:continuum} the discrepancy at that point lies with the grid and not with the
-mass-inversion criterion, whose prediction $C(5)=-1$ is correct.
+mass-inversion criterion, which gives $C(5)=-1$ by Eq.~\eqref{eq:phase-diagram}.
 
 \section{Scope and related formal work}
 \label{sec:scope}
 
-\paragraph{Scope.} The equality of lattice and continuum values is proved at three parameter points
-of one model. We do not prove $C(m)$ on the whole window $|m|<3\sqrt3$, a general bound on
-the mesh a band requires, or minimality of the meshes used. The continuum invariant is the integral in
-Eq.~\eqref{eq:pauli}; it is not identified here with the first Chern class of a vector bundle. The
+\paragraph{Scope.} Equation~\eqref{eq:phase-diagram} covers every gapped Haldane field
+with $t\ne0$. The equality of lattice and continuum values is proved for the three choices of
+parameters and mesh in Table~\ref{tab:haldane}. We give no general bound on the mesh a
+band requires or proof of minimality. Identifying the integral in Eq.~\eqref{eq:pauli}
+with the first Chern class of a vector bundle remains open here. The
 band-theoretic bulk--boundary correspondence is not treated. The categorical bulk--boundary
 statements elsewhere in this project concern algebraic condensation and are a different subject.
 
@@ -548,8 +599,8 @@ does not say whether a particular grid suffices.
 Ref.~\cite{DrouotZhu2024} that evaluates the Berry-curvature integral of the Haldane model at zero
 staggered mass, for every second-neighbour amplitude in $(0,1]$, and obtains bulk Hall conductance
 $-1$~\cite{FormalPapers2026}. It also formalizes a topological invariant of multilayer Haldane
-models~\cite{Wu2023}. A Haldane Chern number of $-1$ is therefore not new here; ours are at nonzero
-staggered mass and are obtained from a lattice certificate.
+models~\cite{Wu2023}. Our proof uses lattice certificates at nonzero staggered masses
+to determine the integral throughout each gapped region by homotopy.
 \item Integer Hall conductance for general periodic projectors is proved in
 Ref.~\cite{KuprelQuantum2026}; a continuum Chern number of $-1$ for a chiral tensor-network state is
 in Ref.~\cite{TNLean2026}; and Ref.~\cite{Purelib2026} contains exact lattice Chern numbers and an
@@ -571,8 +622,9 @@ Hashin--Shtrikman coated-inclusion formulas, and honeycomb tight-binding with it
 edge states~\cite{FormalPapers2026}. We present ours as components of one checked library, not as
 first formalizations.
 
-The Mathlib and PhysLib statements in this paper refer to revisions \texttt{fc4f59e5} and
-\texttt{75b21373} and were checked by reading those sources. Four further points of contact follow.
+The project pins Lean \texttt{v4.37.1} with Mathlib \texttt{58f6e1ab} and Physlib \texttt{7e1f558b}.
+The earlier survey of Mathlib and PhysLib used revisions \texttt{fc4f59e5} and
+\texttt{75b21373}, respectively. Four further points of contact follow.
 
 First, PhysLib formalizes a one-dimensional single-band tight-binding chain and, in its
 \texttt{PhyslibAlpha} library, Bloch's theorem for general hopping matrices, the spectrum of
@@ -601,10 +653,10 @@ checked by the kernel, so the reader need not trust the program that proposed th
 theorem of Ref.~\cite{LeanDFT2026} explains why such a grid must exist for a smooth gapped band, and
 the certificate says which one.
 
-Our certificate becomes more expensive as the gap closes: the mesh used grows from side $6$ at $m=1$ to side
-$18$ at $m=5$, where the smaller Dirac mass is about $0.2$. A proof that $C(m)$ is constant on each
-gapped interval would extend the three values, at these couplings, to every $m>-3\sqrt3$ other than the
-critical $m=3\sqrt3$, without finer meshes.
+The mesh used grows from side $6$ at $m=1$ to side $18$ at $m=5$, where the smaller
+Dirac mass in absolute value is about $0.2$. The continuum proof transports the value at $m=1$
+across the whole open interval. The $18\times18$ certificate at $m=5$ answers the separate
+question of which grid reproduces that value.
 
 The bilayer example carries a lesson that applies beyond band theory. A proof assistant certifies
 that a statement follows from its definitions; it does not certify that the definitions describe the

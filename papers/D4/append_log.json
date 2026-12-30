@@ -269,6 +269,41 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-bookkeeping-2026-12-28T11:42:39Z",
       "notes": "Unitarity and the Verlinde formula of SU(2)_k are stated at every level."
+    },
+    {
+      "date": "2026-12-30T00:12:13Z",
+      "source_paper": "paper16_wrt_tqft",
+      "lift_action": "Revision",
+      "bundle_section_inserted": "Witten–Reshetikhin–Turaev partition functions",
+      "insertion_point_hint": "§7",
+      "new_top_level_section": false,
+      "new_section_rationale": "",
+      "lean_modules_referenced": [
+        "WRTInvariant",
+        "WRTComputation",
+        "SelfDualModularData",
+        "TQFTPartition"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": true,
+      "agent_run_id": "bundle_append-2026-12-30T00:12:13Z",
+      "notes": "Revision for #837. The product trace of the sphere is one, while the torus gives the rank. The modular calculation does not construct the TQFT or identify a physical horizon. The phase in the Gauss sum is distinct from positive normalization."
+    },
+    {
+      "date": "2026-12-30T10:10:08Z",
+      "source_paper": "_phase6p_W2cd_lean_only",
+      "lift_action": "Revision",
+      "bundle_section_inserted": "Fibonacci symbols in the density theorem",
+      "insertion_point_hint": "§2, §6",
+      "new_top_level_section": false,
+      "new_section_rationale": "",
+      "lean_modules_referenced": [
+        "FKLW.FibSymbolGauge"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": true,
+      "agent_run_id": "bundle_append-2026-12-30T10:10:08Z",
+      "notes": "Revision for #836. The symmetric recoupling matrix and both braid generators are related to the cyclotomic expressions by an explicit gauge. Kernel reduction checks the original pentagon table. Vertex rescaling transports it to the symmetric gauge, where both hexagons hold. Constructing a braided category remains open."
     }
   ]
 }
