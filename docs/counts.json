@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-29T18:17:49.581467",
+  "generated": "2026-12-29T18:40:21.821260",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 60688,
-    "theorems_total": 33553,
-    "theorems_substantive": 33527,
+    "total_declarations": 60702,
+    "theorems_total": 33562,
+    "theorems_substantive": 33536,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33460,
+    "theorems_kernel_substantive": 33469,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2644,
+    "modules": 2645,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1795,6 +1795,7 @@
       "SKEFTHawking.QuantumNetwork.Swapping",
       "SKEFTHawking.QuantumNetwork.Teleportation",
       "SKEFTHawking.QuantumNetwork.ThermalAssignmentFloor",
+      "SKEFTHawking.QuantumNetwork.ThermalDiamondExact",
       "SKEFTHawking.QuantumNetwork.TraceNormCauchySchwarz",
       "SKEFTHawking.QuantumNetwork.TraceNormCongruence",
       "SKEFTHawking.QuantumNetwork.UnitaryDiamond",
@@ -2662,7 +2663,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17832,
+    "definitions": 17835,
     "structures": 608,
     "instances": 1104,
     "inductives": 145,
