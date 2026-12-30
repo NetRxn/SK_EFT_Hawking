@@ -231,7 +231,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 58 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 89 | Emergent gravity through BH thermodynamics |
-| `D4` | 1 | 66 | Topological quantum computation foundations |
+| `D4` | 1 | 71 | Topological quantum computation foundations |
 | `D5` | 1 | 29 | Dark sector under substrate constraints |
 | `D6` | 1 | 30 | Formally Verified Fault-Tolerant Quantum Computation Substra |
 | `D7` | 1 | 32 | Classical Simulability and Quantum Advantage via Tensor Netw |

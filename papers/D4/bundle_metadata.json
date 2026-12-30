@@ -330,6 +330,31 @@
       "name": "SKEFTHawking.SelfDualModularData.surfaceDim_one",
       "claims": "§7. The torus dimension is the rank. The product interpretation uses the TQFT trace rule.",
       "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.symbol_identification",
+      "claims": "§6. The symmetric Fibonacci symbols obey the full pentagon and both orientations of the matrix and vacuum hexagons.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.gauge_braids",
+      "claims": "§2 and §6. Diagonal conjugation identifies both three-strand generators before determinant normalization.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.gauge_braid_two_entries",
+      "claims": "§6. The second generator in the changed basis has the four cyclotomic entries of the right-pair braid.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.map_zeta",
+      "claims": "§6. The cyclotomic evaluation sends the generator to exp(2πi/5).",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.FKLW.FibSymbolGauge.twist_eq",
+      "claims": "§6. The Fibonacci twist is the inverse of the vacuum braiding phase.",
+      "declared": "2026-12-30"
     }
   ],
   "tier": 1,
@@ -342,7 +367,7 @@
   "stage13_redo_required": true,
   "freshness_stale": true,
   "source_manifest_last_regen": "2026-12-28T11:42:39Z",
-  "last_lift": "2026-12-30T00:12:13Z",
+  "last_lift": "2026-12-30T10:10:08Z",
   "stage10E_status": "shipped",
   "last_stage10E_authoring": "2026-05-23",
   "last_stage9_review": "2026-05-23T09:00:00Z",

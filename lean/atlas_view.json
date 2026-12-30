@@ -63640,6 +63640,195 @@
       "frontier_impact": 4
     },
     {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.D_inv",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.braid_one",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.fib_pentagon_kernel",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.gauge_F",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.gauge_braid_two_entries",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.gauge_braids",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.hexagon_R",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.hexagon_Rinv",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.isotopy_block",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.isotopy_pentagon",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.map_R1",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.map_R1_inv",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.map_Rtau",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.map_Rtau_inv",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.map_phi_inv",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.map_zeta",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.symbol_identification",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.symmetric_block",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.symmetric_pentagon",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.symmetric_vacuum",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.FibSymbolGauge.twist_eq",
+      "module": "SKEFTHawking.FKLW.FibSymbolGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.FKLW.FibonacciBraidWordLength.braidOfWord_of",
       "module": "SKEFTHawking.FKLW.FibonacciBraidWordLength",
       "atlas_kind": "TRUE",
@@ -74554,7 +74743,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FKLW.Rtau_C_pow_10",
@@ -87739,7 +87928,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.R1_not_one",
@@ -87784,7 +87973,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.Rtau_order_divides_10",
@@ -87838,7 +88027,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_R_01",
@@ -87847,7 +88036,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_R_10",
@@ -87856,7 +88045,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_R_11",
@@ -87865,7 +88054,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_R_vacuum",
@@ -87874,7 +88063,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_Rinv_00",
@@ -87883,7 +88072,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_Rinv_01",
@@ -87892,7 +88081,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_Rinv_10",
@@ -87901,7 +88090,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_Rinv_11",
@@ -87910,7 +88099,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.fib_hexagon_Rinv_vacuum",
@@ -87919,7 +88108,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FibonacciBraiding.s1s2_6_diagonal",
@@ -286261,7 +286450,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.fib_D_sq",
@@ -310845,7 +311034,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33636,
+    "theorem_nodes": 33657,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -310856,7 +311045,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 33009,
+      "TRUE:PROVED": 33030,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
