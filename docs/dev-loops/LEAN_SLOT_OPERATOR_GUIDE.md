@@ -556,7 +556,19 @@ unknown parents, an unexpected acquired base, dirty work, or foreign ownership.
 Only the original owner can retry an interrupted handback with the very same
 recorded parents/tree and exact permissible branch states; the usual build,
 epoch, cache and release path still qualifies the integrated commit. Never
-manually clear the lease or edit its record. Other behind or divergent parents
+manually clear the lease or edit its record. The isolated downstream exception additionally accepts a clean exact ancestor
+whose only incoming changes are regular-file additions/updates under
+experiments/ (not Git control files). A disjoint READY proof and archive delta
+must have the acquired commit as the unique merge base, no path or prefix
+collision, and a conflict-free Git merge-tree output whose two parent-relative
+raw blob/mode/path deltas match exactly. Its full tree (including unchanged
+files and directories) must also have distinct strict UTF-8 paths under
+Unicode canonical normalization and case folding; incoming Git control
+names are rejected case-insensitively. This is a conservative alias check,
+not a general guarantee of portability across every possible filesystem. The existing durable plan records the
+merged tree and exact public dependency; both actual upstreams and clean pinned
+public epoch are rechecked before advancing either ref. Only this rare path
+performs the extra paired remote checks. Other behind or divergent parents
 retain the existing handoff rule. This controls participating host-heavy
 operations via the existing shared lock, not arbitrary external Git or
 unwrapped processes. This is a controller source change, not a method for
@@ -668,3 +680,22 @@ writes are not intercepted.
 This staged source is not an activation; actual isolated host locking,
 transition/rollback, normal workflow and provider acknowledgement must pass.
 Do not merge or install until those gates are qualified.
+
+
+For the managed downstream role, a clean registered stale public peer that is
+an ancestor of the exact qualified published public main can be normalized
+during the ordinary private acquire/prepare, without a second public lease
+or backend. The stale-only reservation binds the peer HEAD and public epoch;
+the existing prepare guards revalidate the paired published snapshot, idle
+public backend and cache, clone the authoritative public cache, then
+fast-forward the ancestor before ordinary private preparation. Copy precedes
+the peer fast-forward so failure cannot leave a false current pin. ACTIVE
+still requires exact paired pins, matching epochs and the usual private
+activation. A pre-mutation failure preserves the ACQUIRED reservation for
+retry/cancellation (or ordinary dead-owner reclaim if untouched); a failure after PREPARING uses the existing guarded
+quarantine/recovery. No private preparation claims a new remote snapshot on
+status: the downstream free-slot `peer=preparable` advisory (JSON
+`paired_dependency_advisory`) describes a locally qualified ancestor, not a
+lease or a proof of remote stability. `peer=pinned` means the already-current
+path; `peer=unavailable` is refused. Actual stale preparation checks upstream
+again under the existing admission and lifecycle guards.

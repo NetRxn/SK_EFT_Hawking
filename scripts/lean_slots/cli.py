@@ -40,7 +40,9 @@ def _status_human(value: dict[str, Any]) -> None:
         dirty = item.get("dirty") or []
         suffix = f" dirty={len(dirty)}" if dirty else ""
         error = f" error={item['error']}" if item.get("error") else ""
-        print(f"wt{item['slot']}: {state}{owner}{suffix}{error}")
+        advisory = item.get("paired_dependency_advisory")
+        peer = f" peer={advisory}" if advisory is not None else ""
+        print(f"wt{item['slot']}: {state}{owner}{suffix}{error}{peer}")
 
 
 def _doctor_human(value: dict[str, Any]) -> None:
@@ -222,7 +224,9 @@ def main(argv: list[str] | None = None) -> int:
             print("dispatch packet matches the active public Codex lease")
             return 0
 
-        controller = Controller(inventory, create_state=args.command not in {"lifecycle", "dispatch", "_runtime"})
+        controller = Controller(inventory, create_state=args.command not in {
+            "lifecycle", "dispatch", "_runtime", "status",
+        })
         if args.command == "_proxy":
             serve(inventory, args.slot)
             return 0

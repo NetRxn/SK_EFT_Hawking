@@ -7,6 +7,7 @@ from fnmatch import fnmatchcase
 import os
 import plistlib
 import subprocess
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -425,8 +426,12 @@ def admission_snapshot(controller: Controller, *, allow_pinned: bool) -> dict[st
 
 def verify_admission(controller: Controller, snapshot: dict[str, Any], *,
                      base_sha: str, public_dependency_sha: str | None) -> None:
-    """Called only with integration, slot and build locks held."""
-    controllers = _controllers(controller)
+    """Verify an observation without creating runtime state.
+
+    Real admission calls under integration, slot and build locks; the status
+    advisory can use the same read-only checks without granting anything.
+    """
+    controllers = _controllers(controller, create_state=False)
     observed = {r["repo_role"]: r for r in snapshot["observed_repositories"]}
     if snapshot["disposition"] != "explicit-pinned":
         if set(observed) != {c.inventory.repo_role for c in controllers}:
@@ -461,9 +466,97 @@ def exact_equivalent_parent(controller: Controller, base: str, upstream: str) ->
             _git(controller.repo, "rev-parse", f"{upstream}^{{tree}}"))
 
 
-def verify_equivalent_upstream(controller: Controller, snapshot: dict[str, Any]) -> None:
-    """Rare exceptional handback checks the actual advertised remote under locks."""
-    verify_absorption(controller, snapshot)
+def _tree_delta(repo: Path, before: str, after: str) -> dict[bytes, bytes]:
+    """Exact path, old/new object and mode delta, without rename inference."""
+    # Bytes preserve unusual Git path names (text mode translates CRLF).
+    result = subprocess.run(["git", "diff-tree", "-r", "--no-commit-id", "--raw",
+                             "--no-renames", "--abbrev=64", "-z", before, after],
+                            cwd=repo, capture_output=True, check=False)
+    if result.returncode:
+        raise SlotError("READY reconciliation cannot enumerate exact tree delta")
+    fields = result.stdout.split(b"\0")
+    if fields.pop() != b"" or len(fields) % 2:
+        raise SlotError("READY reconciliation invalid tree delta")
+    delta = {}
+    for metadata, path in zip(fields[::2], fields[1::2]):
+        if not metadata.startswith(b":") or not path or path in delta:
+            raise SlotError("READY reconciliation invalid tree delta entry")
+        delta[path] = metadata
+    return delta
+
+
+def _portable_archive_parts(path: bytes) -> tuple[str, ...]:
+    """Conservative comparison keys for case/Unicode-normalizing filesystems."""
+    try:
+        parts = path.decode("utf-8", errors="strict").split("/")
+    except UnicodeDecodeError as exc:
+        raise SlotError("READY archive reconciliation requires UTF-8 paths") from exc
+    return tuple(unicodedata.normalize("NFD", unicodedata.normalize("NFD", part).casefold())
+                 for part in parts)
+
+
+def _verify_portable_archive_tree(repo: Path, tree: str) -> None:
+    # Include directories (even empty Git tree entries) and unchanged base
+    # paths: cross-parent aliases can be conflict-free to Git on case-sensitive
+    # hosts but cannot both be materialized on a normalizing filesystem.
+    result = subprocess.run(["git", "ls-tree", "-r", "-t", "--name-only", "-z", tree],
+                            cwd=repo, capture_output=True, check=False)
+    fields = result.stdout.split(b"\0")
+    if result.returncode or fields.pop() != b"":
+        raise SlotError("READY archive reconciliation cannot enumerate merged tree paths")
+    seen = {}
+    for path in fields:
+        key = _portable_archive_parts(path)
+        if not path or key in seen:
+            raise SlotError("READY archive reconciliation has a portable path collision")
+        seen[key] = path
+
+
+def experiment_reconciliation_tree(controller: Controller, base: str, upstream: str,
+                                   ready: str) -> str:
+    """Private-only append/update archive exception; exact tree proof, not a rebase."""
+    repo = controller.repo
+    if (controller.inventory.repo_role != "downstream" or
+            _git(repo, "merge-base", "--all", upstream, ready) != base):
+        raise SlotError("READY archive reconciliation requires the exact private merge base")
+    incoming = _tree_delta(repo, base, upstream)
+    proof = _tree_delta(repo, base, ready)
+    # Deliberately narrow: ordinary existing/archive file additions and
+    # modifications only. Deletions, renames, gitlinks and symlinks are not
+    # the archive-publication operation this exception is intended to cover.
+    regular = {b"100644", b"100755"}
+    for path, metadata in incoming.items():
+        old, new, _, _, status = metadata[1:].split()
+        if (not path.startswith(b"experiments/") or status not in {b"A", b"M"}
+                or old not in regular | {b"000000"} or new not in regular
+                or any(part in {".git", ".gitattributes", ".gitignore", ".gitmodules"}
+                       for part in _portable_archive_parts(path))
+                or any(unicodedata.category(char) == "Cf" for char in path.decode("utf-8"))):
+            raise SlotError("READY archive reconciliation requires experiment-only regular file additions/updates")
+    if not incoming or not proof:
+        raise SlotError("READY archive reconciliation requires two nonempty deltas")
+    def overlaps(paths: dict[bytes, bytes], other: dict[bytes, bytes]) -> bool:
+        for path in paths:
+            parts = path.split(b"/")
+            if any(b"/".join(parts[:i]) in other for i in range(1, len(parts) + 1)):
+                return True
+        return False
+    if overlaps(incoming, proof) or overlaps(proof, incoming):
+        raise SlotError("READY archive reconciliation has overlapping paths or prefixes")
+    result = _run(["git", "merge-tree", "--write-tree", upstream, ready],
+                  cwd=repo, check=False)
+    if result.returncode or len(result.stdout.split()) != 1:
+        raise SlotError("READY archive reconciliation merge-tree is not conflict-free")
+    tree = result.stdout.strip()
+    if (_git(repo, "cat-file", "-t", tree) != "tree"
+            or _tree_delta(repo, ready, tree) != incoming
+            or _tree_delta(repo, upstream, tree) != proof):
+        raise SlotError("READY archive reconciliation merged tree does not preserve both exact deltas")
+    _verify_portable_archive_tree(repo, tree)
+    return tree
+
+
+def _verify_remote_main(controller: Controller, upstream: str) -> None:
     try:
         result = _run(["git", "ls-remote", "--exit-code", "origin", "refs/heads/main"],
                       cwd=controller.repo, check=False, timeout=30,
@@ -471,35 +564,67 @@ def verify_equivalent_upstream(controller: Controller, snapshot: dict[str, Any])
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise SlotError("READY reconciliation remote cannot be verified") from exc
     if (result.returncode or result.stdout.split() !=
-            [snapshot["upstream_sha"], "refs/heads/main"]):
+            [upstream, "refs/heads/main"]):
         raise SlotError("READY reconciliation actual remote moved or cannot be verified")
+
+
+def verify_equivalent_upstream(controller: Controller, snapshot: dict[str, Any]) -> None:
+    """Rare exceptional handback checks the actual advertised remote under locks."""
+    verify_absorption(controller, snapshot)
+    _verify_remote_main(controller, snapshot["upstream_sha"])
+    if controller.inventory.repo_role == "downstream":
+        # Private archive reconciliation never changes the public dependency.
+        # Require the clean selected public main/epoch and advertised remote
+        # all equal the exact dependency bound into the durable plan.
+        paired = controller.inventory.paired_inventory()
+        if paired is None:
+            raise SlotError("READY archive reconciliation requires configured public dependency")
+        peer = Controller(paired)
+        pin = snapshot["public_dependency_sha"]
+        peer_snapshot = {"base_sha": pin, "upstream_sha": pin}
+        verify_absorption(peer, peer_snapshot)
+        peer._matching_epoch(pin)
+        _verify_remote_main(peer, pin)
+        verify_absorption(peer, peer_snapshot)
     verify_absorption(controller, snapshot)
 
 
 def absorption_snapshot(controller: Controller, *, resume: dict[str, Any] | None = None) -> dict[str, Any]:
     """Do not integrate onto a known stale or divergent upstream parent.
 
-    The exceptional public READY handback preserves both exact parents; the
+    The exceptional READY handback preserves both exact parents; the
     caller authenticates and revalidates the durable lease under all locks.
     """
     value = check(controller, refresh=False, force_fetch=True)
     role = controller.inventory.repo_role
     report = next((r for r in value["repositories"] if r["repo_role"] == role), None)
-    if (report and role == "public" and report["upstream_status"] == "known"
+    if (report and role in {"public", "downstream"} and report["upstream_status"] == "known"
             and report["observation_consistent"] and not report["dirty"]
             and report["primary_branch"] == "main"):
         local, upstream = report["primary_sha"], report["upstream_sha"]
+        extra = {}
+        if role == "downstream":
+            peer = next((r for r in value["repositories"] if r["repo_role"] == "public"), None)
+            if (peer and peer["upstream_status"] == "known" and peer["observation_consistent"]
+                    and not peer["dirty"] and peer["primary_branch"] == "main"
+                    and peer["epoch_matches"] and peer["primary_sha"] == peer["upstream_sha"]):
+                extra = {"public_dependency_sha": peer["primary_sha"]}
         if resume is not None:
             if (upstream == resume.get("upstream") and
                     local in {resume.get("base"), resume.get("target")} and
-                    (local != resume.get("base") or report["epoch_matches"])):
+                    (local != resume.get("base") or report["epoch_matches"])
+                    and (role == "public" or (extra and
+                         extra["public_dependency_sha"] == resume.get("public_dependency_sha")))):
                 return {"base_sha": local, "upstream_sha": upstream,
-                        "equivalent_parent": True}
+                        "equivalent_parent": True, **extra}
             raise SlotError("READY reconciliation interrupted; exact primary/upstream changed")
         if (report["epoch_matches"] and report["behind"] and not report["ahead"]
-                and exact_equivalent_parent(controller, local, upstream)):
+                and ((role == "public" and exact_equivalent_parent(controller, local, upstream))
+                     or (role == "downstream" and extra and report["source_equivalent"]
+                         and report["changed_paths"] and
+                         all(p.startswith("experiments/") for p in report["changed_paths"])))):
             return {"base_sha": local, "upstream_sha": upstream,
-                    "equivalent_parent": True}
+                    "equivalent_parent": True, **extra}
     if (resume is not None or not report or report["upstream_status"] != "known"
             or not report["observation_consistent"] or report["dirty"]
             or report["primary_branch"] != "main" or not report["epoch_matches"]
