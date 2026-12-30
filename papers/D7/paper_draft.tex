@@ -200,8 +200,8 @@ These include the complete graph of pair couplings on
 four variables, where belief propagation can fail even with strictly positive
 factors. Its
 normalization also makes the density of a fixed motif fall with
-system size. Nothing here bounds a runtime, a bond dimension or an approximation
-error.
+system size. A weak-coupling bound certifies positive binary pairwise marginal
+accuracy, not runtime or bond dimension.
 \end{abstract}
 
 \maketitle
@@ -281,15 +281,22 @@ rate is strictly increasing in the 4-cycle density.
 vanishes on every model with distinct scopes of at most two variables, among them
 a triangle on which belief propagation can fail when factors have zeros and a
 four-variable model on which it fails with strictly positive ones.
+
+\item A certified marginal-error bound in a finite, strictly positive binary
+pairwise model, with a weak-coupling condition for convergence and an
+explicit bound depending on the first cycle-closing walk
+(Sec.~\ref{sec:certified-bp}).
 \end{itemize}
 
 \subsection{What is not claimed}
 
 No theorem here states that a system is classically simulable, or that a
-quantum processor holds an advantage on it. No theorem bounds a runtime, an
-approximation error, or a bond dimension. Both non-convergence theorems are worst
-cases over factors: they say nothing about a given model on a graph with cycles.
-The factors constructed for the forest theorem take the value zero, and those of
+quantum processor holds an advantage on it. No theorem bounds a runtime or a
+bond dimension. The marginal-error bound of Sec.~\ref{sec:certified-bp} is
+restricted to strictly positive binary pairwise models, not arbitrary factor
+graphs. Both non-convergence theorems are worst cases over factors: neither
+alone decides the behaviour of a given model on a graph with cycles. The
+nonnegative converse uses factors that take the value zero, and those of
 Sec.~\ref{sec:positive} are strictly positive. Weights and messages are real, so the complex tensors of a
 quantum state are outside every statement here. The Bethe free energy is defined and given boundary and congruence
 properties; it is not shown to be stationary at belief-propagation fixed
@@ -998,6 +1005,87 @@ shadow of that construction at a single cycle length, evaluated on the graph
 rather than on the message space, and Secs.~\ref{sec:pairwise}
 and~\ref{sec:normalization} are the price of both simplifications.
 
+\subsection{A certified window for binary pairwise models}
+\label{sec:certified-bp}
+
+A different statistic controls the error in a restricted setting. Let $G$ be a
+finite simple interaction graph, with symmetric real couplings $J_{ij}$ that
+vanish off its edges and arbitrary real fields $\theta_i$. For spins
+$s_i\in\{-1,1\}$ the Ising measure has weight
+\[
+ \exp\left(\sum_i\theta_i s_i+\frac12\sum_{i,j}J_{ij}s_i s_j\right).
+\]
+It is strictly positive. This form includes strictly positive binary pair
+potentials after absorbing their one-spin terms into the fields and their
+constant terms into normalization. The formal update uses one field factor
+per vertex and one pair factor per edge, not arbitrary higher-arity factors.
+The cycle lengths in this subsection refer to $G$, not its bipartite
+incidence graph.
+
+Let $b\ge0$ bound $|J_{ij}|$, let the integer $D\ge0$ be such that
+$D+1$ bounds every degree, and put
+$\alpha=D\tanh b$. Write $p_v$ for the true spin-up probability. If
+$\alpha<1$, the parallel half-log-odds update $T$ has a unique fixed point $h$,
+with
+\[
+ \|T^n h_0-h\|_\infty
+ \le \frac{\|h_0-Th_0\|_\infty\alpha^n}{1-\alpha}
+\]
+from every real start. Write $B_v(h)$ for the fixed-point belief in half
+log-odds and $q_v=(1+\tanh B_v(h))/2$ for its normalized spin-up belief.
+For an integer $g\ge2$, suppose every walk starting at $v$ that is
+self-avoiding until its last edge, then returns to a visited vertex other
+than its immediate predecessor, has length at least $g$. Then
+\begin{equation}
+ |p_v-q_v|\le \tanh\bigl(b(D+1)\alpha^{g-1}\bigr).
+ \label{eq:certified-bp}
+\end{equation}
+These statements are
+\texttt{Ising.\allowbreak{}belief\_propagation\_certified}.
+
+For the repository's synchronous factor-graph update, two sweeps correspond
+to one half-log-odds step in its projected scalar cavity messages. The theorem
+\texttt{Ising.\allowbreak{}bpUpdate\_belief\_certified}
+gives the same limiting marginal bound and, for every positive initial
+message bundle $m$, a constant $C$ independent of $n$ and $v$ such that
+\[
+ |q_v-p^{(n+1)}_v(m)|\le C\alpha^{\lfloor n/2\rfloor},
+\]
+where $p^{(n+1)}_v(m)$ denotes the normalized spin-up belief after $n+1$
+sweeps. The sum of this bound and Eq.~\eqref{eq:certified-bp} bounds its
+error relative to the true marginal. The constant depends on the model
+and start; this theorem does not supply a computed numerical value of it.
+
+Even outside the contraction window, for any existing half-log-odds
+fixed point, \texttt{Ising.\allowbreak{}abs\_logOdds\_sub\_belief\_le}
+bounds the absolute error in half log-odds by a finite sum over such
+cycle-closing walks. Each walk contributes the product of
+$\tanh|J_{ij}|$ along its earlier edges and $2|J_{ij}|$ on its closing edge.
+This is an interaction-weighted loop statistic, not a density of 4-cycles.
+Without the contraction hypothesis it does not grant existence or
+convergence of the iteration.
+
+The oscillating triangle of Proposition~\ref{prop:sixcycle} uses zeros
+and is outside the strictly positive model. The positive four-variable
+example of Sec.~\ref{sec:cycles} has degree three and
+$|\tanh J|=5/9$, so any allowed $D,b$ give
+$\alpha\ge 10/9>1$. The sufficient convergence condition fails, not
+positivity. In contrast, on the same complete graph with all off-diagonal
+couplings $1/4$ and arbitrary fields,
+\texttt{Ising.\allowbreak{}complete\_four\_certified} gives a unique
+half-log-odds fixed point and marginal error at most $3/16$. The four-cycle
+screen is zero in both four-variable models. The certified bound depends
+on interaction strength as well as cycles, and does not extend here to
+factors with zeros, more than two states, higher-arity factors or complex
+tensors.
+
+The convergence condition follows the work of Mooij and Kappen
+~\cite{MooijKappen2007Convergence}. The walk construction draws on Weitz's
+self-avoiding-walk representation for the hard-core model
+~\cite{Weitz2006TreeThreshold} and the error bounds of Ihler
+~\cite{Ihler2007AccuracyBounds}. We claim machine-checked statements,
+not priority or sharper bounds than this prior work.
+
 \section{Related work}
 \label{sec:related}
 
@@ -1049,17 +1137,18 @@ Two statements would bring this development closer to a criterion for
 simulability.
 
 \paragraph{A loop-series observable.}
-A statistic on the generalized loops of Chertkov and Chernyak with
-message-dependent weights, together with a theorem that bounds the error of the
-belief-propagation estimate by it. This is the replacement for
-Definition~\ref{def:density} that Sec.~\ref{sec:limits} argues for. It needs a
-fixed point on a graph with cycles, whose existence in general no theorem here supplies.
+A general statistic on the weighted generalized loops of Chertkov and
+Chernyak, together with an error bound for the corresponding partition-function
+estimate, remains open here. The cycle-closing-walk bound of
+Sec.~\ref{sec:certified-bp} concerns single-site marginals, not that
+partition-function loop series. A fixed point on a graph with cycles is
+supplied inside the binary pairwise contraction window, not in general.
 
-\paragraph{A quantitative statement.}
-Any of: an error bound for the belief-propagation estimate in terms of a loop
-statistic; a bond-dimension requirement; a runtime. The development contains no
-theorem of this shape, and no combination of the theorems it does contain
-implies one. A simulability criterion is a quantitative object, and no result here is one.
+\paragraph{A quantitative simulability statement.}
+The certified marginal bound is a quantitative statement about a restricted
+model class. No theorem here bounds a bond-dimension requirement or a runtime,
+or turns the marginal bound into a general criterion for classical or quantum
+simulability.
 
 
 \section{Conclusion}
@@ -1074,7 +1163,9 @@ cycle: every such model settles exactly when no component has two. The density o
 4-cycles sees neither line. It is zero on the complete graph of pair couplings on
 four variables, where the iteration can fail, and zero on the lattice models that
 motivated it. A useful screen for the accuracy of belief propagation on a loopy
-lattice must depend on the factors as well as on the graph.
+lattice must depend on the factors as well as on the graph. The certified binary
+pairwise window gives an explicit example of such interaction-dependent
+control of single-site marginal error.
 
 \appendix
 
@@ -1316,18 +1407,18 @@ function with no positivity hypothesis.
 \section{Axiom closure and reproduction}
 \label{app:axioms}
 
-The transitive closure of the theorems this paper cites is \bundleTheorems{}
-theorems and \bundleDecls{} declarations across \bundleModules{} modules, and
-that is the figure a reader should use when asking how much verified content
-this paper rests on. The development these are drawn from is larger and covers
+The tracked transitive closure of the theorems this paper cites contains
+\bundleTheorems{} theorems and \bundleDecls{} declarations across
+\bundleModules{} modules. These counts are lower bounds on the full closure;
+private declarations and other unavailable dependencies are not expanded. The development these are drawn from is larger and covers
 material this paper makes no use of; none of it is counted here.
 
 The union of the axioms used by every one of those theorems is
 $\{\mathtt{propext},\ \mathtt{Classical.choice},\ \mathtt{Quot.sound}\}$, the
 three axioms of Lean's core logic. No project-local axiom appears in any of
 them, and the development contains no \texttt{sorry} in this closure.
-Non-computability enters only through the real logarithm, the real supremum,
-and the real-valued messages themselves; the 4-cycle combinatorics is a
+Non-computability enters through the real logarithm, exponential and
+hyperbolic functions, the real supremum, and the real-valued messages; the 4-cycle combinatorics is a
 decidable \texttt{Finset} filter, which is what allows the kernel to evaluate
 $|\mathrm{fourCycles}| = 4$ on the complete bipartite $2 \times 2$ graph by
 decision.
@@ -1364,6 +1455,19 @@ J.~M.~Mooij, H.~J.~Kappen,
 \emph{Sufficient conditions for convergence of the Sum-Product Algorithm},
 IEEE Trans.\ Inf.\ Theory \textbf{53}, 4422 (2007),
 DOI 10.1109/TIT.2007.909166, arXiv:cs/0504030.
+
+\bibitem{Weitz2006TreeThreshold}
+D.~Weitz,
+\emph{Counting independent sets up to the tree threshold},
+in \textit{Proceedings of the 38th Annual ACM Symposium on Theory of
+Computing} (2006), pp.~140--149,
+DOI 10.1145/1132516.1132538.
+
+\bibitem{Ihler2007AccuracyBounds}
+A.~T.~Ihler,
+\emph{Accuracy Bounds for Belief Propagation},
+in \textit{Proceedings of the 23rd Conference on Uncertainty in Artificial
+Intelligence} (2007), pp.~183--190, arXiv:1206.5277.
 
 \bibitem{Lucibello2015Thesis}
 C.~Lucibello,
