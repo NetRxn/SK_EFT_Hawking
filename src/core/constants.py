@@ -3021,7 +3021,8 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
 # 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
-COUNT_LITERAL_CEILING = 71       # hardcoded "N theorems/modules/sorry" in paper prose
+# Paper 14 dropped three obsolete census literals in the modular-data correction (#837).
+COUNT_LITERAL_CEILING = 68       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
