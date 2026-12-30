@@ -1061,16 +1061,12 @@ pure gravity Sen obtains $(212/45-3)\log a$ for the Schwarzschild
 rotation-singlet ensemble and compares it with $-2\log a$ after
 converting the loop-gravity result to the same variable and ensemble
 (Eq.~(1.5) and footnote~3 of Ref.~\cite{Sen2013Schwarzschild}).
-The comparison gives opposite signs. The substrate's choice of MTC is structurally
-selected by the abelian-MTC falsifier
-(\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}). This
-is the cross-bridge to Bundle~D4
-\S\ref{sec:topological-qc}: the same MTC carrying the entropy
-correction supports the Hayden--Preskill QEC structure.
-
-The MTC choice is therefore a substrate-level prediction, not a
-phenomenological choice: SU(2)$_k$ is the unique MTC consistent with
-both the entropy count of D3 \S 7 and the QEC structure of D4 \S 7.
+The comparison gives opposite signs. The theorem
+\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}
+excludes horizon data for which every quantum dimension is one.
+This exclusion leaves the choice of category open. Using the same
+$\mathrm{SU}(2)_k$ data in the entropy and Hayden--Preskill models
+of Sec.~\ref{sec:topological-qc} requires a separate identification.
 
 \subsection{Cosmological constant: reproduced, not solved}
 
@@ -1151,19 +1147,15 @@ network:
   (12\pi\,\alpha_{\mathrm{ADW}})$ is shared character-for-character;
   L3 PRL splash extracts the regime partition as a four-page
   submission. Cross-bridge verified in the Phase~7c.8 review pass.
-\item \textbf{D3 \S 7, 9 $\leftrightarrow$ D4 \S 7 (HP-QEC + MTC
-  structure).} The $H\_HorizonBoundaryCondition$ Prop record is
-  defined in D3's \texttt{BHEntropyMicroscopic.lean} and consumed
-  by D4 through the cross-bridge. The same SU(2)$_k$ MTC carries
-  both the entropy count of D3 \S 7 and the QEC structure of D4
-  \S 7.
+\item \textbf{Horizon entropy and quantum error correction.}
+  The boundary condition in \texttt{BHEntropyMicroscopic.lean}
+  constrains the entropy model. Applying it to a code requires
+  a choice of horizon model and a map to the code data.
 \end{itemize}
 
-The cross-bridge network closes self-consistently: D3, L1, L3, D4
-all cite the same Lean theorem names character-for-character, and
-the substrate-identity claim of this flagship leans on the
-observation that the cross-bridges close without an additional
-mechanism.
+The shared definitions permit comparisons across the four bundles.
+They do not establish that a single physical system realises all
+four descriptions.
 
 %% =====================================================================
 %% §7 — Topological QC foundations (D4)
@@ -1295,23 +1287,15 @@ network:
   that Bundle~D2 \S 3.4 uses as the Standard-Model anomaly classification
   Drinfeld-centre construction. Cross-bridge verified character-for-character
   in the Phase~7c.8 review pass.
-\item \textbf{D4 \S 7 $\leftrightarrow$ D3 \S 7, \S 9 (HP-QEC + horizon
-  boundary condition).} The Hayden--Preskill code structure consumes
-  D3's \texttt{H\_HorizonBoundaryCondition} Prop record; the
-  scrambling-time bound and code-distance biconditional are computed
-  on the same MTC structure.
-\item \textbf{D4 \S 8 $\leftrightarrow$ D3 \S 7 (RT/CH knife-edge).}
-  The Casini--Huerta knife-edge biconditional distinguishes
-  generic-MTC boundary conditions from BH-entropy-yielding conditions
-  on the same horizon MTC that anchors D3's BH entropy.
+\item \textbf{Horizon boundary condition and coding.}
+  The Hayden--Preskill model relates code distance and scrambling
+  time to fusion data. Comparing it with the entropy model requires
+  the horizon identification described above.
+\item \textbf{Entropy matching.}
+  The Ryu--Takayanagi and Casini--Huerta comparison imposes a
+  separate matching condition. Satisfaction of the horizon boundary
+  condition alone does not establish that match.
 \end{itemize}
-
-The cross-bridge network closes self-consistently: all three sibling
-bundles cite the same Lean theorem names (verified
-character-for-character in the Phase~7c.8 review pass), and the
-\texttt{H\_HorizonBoundaryCondition} Prop record is defined exactly
-once (in D3's \texttt{BHEntropyMicroscopic.lean}) and consumed by
-D4 through the cross-bridge.
 
 \paragraph{Forward reference: D6 (fault-tolerant-computation
 substrate) absorption pending.}

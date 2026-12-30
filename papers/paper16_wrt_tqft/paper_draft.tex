@@ -38,11 +38,11 @@ in Lean~4 with Mathlib, including the Temperley-Lieb algebra,
 linking-matrix operations and modular-data calculations. The general
 surgery construction and its invariance remain open.
 
-We use prior work
-establishing verified MTC instances (Ising and Fibonacci) with machine-checked
-pentagon, hexagon, and ribbon coherence~\cite{paper14}. The pipeline
-comprises seven new modules totaling ${\sim}60$~theorems with zero
-\texttt{sorry} and zero axioms.
+We use the Ising and Fibonacci symbol data of companion
+work~\cite{paper14}. Row orthogonality gives the sphere dimension.
+Several finite calculations, including the Fibonacci golden-ratio
+identity and selected framed unknot sums, use \nativedecide{} and
+therefore rely on the Lean compiler and runtime.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{The Temperley-Lieb Algebra}
@@ -180,8 +180,7 @@ $B_4$, not factoring through $B_3$) and su(3) Lie algebra spanning
 data establishing density in SU(3).
 
 \begin{acknowledgments}
-Lean~4 proofs verified by \texttt{lake build} (v4.29.0,
-Mathlib \texttt{8850ed93}). Automated proofs by the Aristotle
+The source pins Lean~4 v4.37.1 and Mathlib \texttt{58f6e1ab}. Automated proofs by the Aristotle
 theorem prover (Harmonic).
 \end{acknowledgments}
 

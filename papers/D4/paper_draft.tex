@@ -136,7 +136,7 @@ verified the proof term against the ambient axioms
 $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$;
 \emph{evaluation-checked} means the proof invokes \texttt{native\_decide},
 which delegates a decidable computation to compiled code and adds a
-per-theorem axiom (Sec.~\ref{sec:ising}, Sec.~\ref{sec:trust}).}
+per-theorem axiom (Sec.~\ref{sec:ising}, \hyperref[sec:trust]{Formalisation and trust base}).}
 \label{tab:grades}
 \begin{ruledtabular}
 \input{tables/grades.tex}
@@ -858,7 +858,7 @@ first in Sec.~\ref{sec:open}.
 \label{sec:ising}
 
 \emph{Grade: Theorem (evaluated)} for the braiding and knot
-calculations listed in Sec.~\ref{sec:trust}. The positive Gauss
+calculations listed in \hyperref[sec:trust]{Formalisation and trust base}. The positive Gauss
 sum and surface dimensions carry no evaluation axiom.
 
 The Ising category has three simple objects $1, \sigma, \psi$ with
@@ -919,19 +919,19 @@ The trefoil evaluates to
  \;=\; -\sqrt2 ,
 \label{eq:trefoil}
 \end{equation}
-an exact identity in $\mathbb{Q}(\zeta_{16})$. The figure-eight knot
-gives an unnormalised quantum trace of $-1$, and after dividing by
-$\mathcal{D}/2 = \sqrt2$ (the normalisation appropriate to the
-$\sigma$-coloured Reshetikhin--Turaev
-invariant~\cite{ReshetikhinTuraev1991,Witten1989}) yields
+an exact identity in $\mathbb{Q}(\zeta_{16})$. For the figure-eight
+braid block $B_{4_1}$ the ordinary trace is $-1$. Its rescaling in
+\texttt{figure\_eight\_normalized} is
 \begin{equation}
-\mathrm{RT}(4_1, \sigma) \;=\; -\frac{1}{\sqrt2} .
+  \frac{\operatorname{tr} B_{4_1}}{d_\sigma}=-\frac{1}{\sqrt2} .
 \label{eq:fig8}
 \end{equation}
 Both \eqref{eq:trefoil} and \eqref{eq:fig8} are exact elements of the
 cyclotomic field; \eqref{eq:fig8} is
 $\tfrac12(\zeta_{16}^6 - \zeta_{16}^2)$ in the explicit basis, which is
-$-1/\sqrt2$.
+$-1/\sqrt2$. Categorical closure first weights the ordinary trace
+by $d_\sigma$. The closure is $-d_\sigma$ and its reduced value is
+$-1$ (\texttt{figure\_eight\_block\_closure}).
 
 The Hopf link requires a more careful statement than it is usually given.
 What we prove is
@@ -971,7 +971,7 @@ ambient three. Of the results this paper puts forward as principal, 17
 carry such an evaluation axiom, and all 17 are in this section and its
 immediate neighbours. We grade them \emph{Theorem (evaluated)} rather
 than \emph{Theorem} throughout, and we do not describe the development as
-kernel-pure. Sec.~\ref{sec:trust} itemises them.
+kernel-pure. \hyperref[sec:trust]{Formalisation and trust base} itemises them.
 
 Nothing here suggests the identities are wrong; exact cyclotomic
 arithmetic executed by a compiler is not a plausible source of error, and
@@ -1352,13 +1352,11 @@ would convert the density theorem from a statement about an explicit
 matrix pair into a statement about Fibonacci anyons.
 
 \paragraph{Kirby-move invariance.}
-The product calculations in Sec.~\ref{sec:ising} use a fixed
-normalisation. The surrounding
-apparatus (Kirby-move equivalence as a relation on surgery
-presentations, handle slides, stabilisation, and exact lens-space
-evaluations) exists; what is missing is the theorem that the assigned
-number is an invariant of the three-manifold rather than of the
-presentation.
+Section~\ref{sec:ising} derives the product values in a fixed
+normalisation. The formal relation on linking matrices permits
+self-slides, which can change the magnitude of a framed unknot sum.
+A general invariant would require the full framed link data and a
+proof of invariance under the geometric Kirby moves.
 
 \paragraph{An adiabatic theorem for the dark state.}
 Section~\ref{sec:gate} proves the endpoint sign flip and the vanishing
@@ -1372,8 +1370,9 @@ assuming it, would upgrade them from \emph{Conditional} to
 \emph{Theorem}.
 
 \paragraph{Eliminate the evaluation axioms.}
-The Ising identities of Sec.~\ref{sec:ising} are correct but
-evaluation-checked. Replacing \texttt{native\_decide} with kernel
+The braiding and knot identities listed as evaluation-checked
+in Sec.~\ref{sec:ising} rely on the compiler.
+Replacing \texttt{native\_decide} with kernel
 reduction (most plausibly by a better normal form for
 $\mathbb{Q}(\zeta_{16})$ arithmetic) would put the entire paper on the
 same trust base.
@@ -1468,7 +1467,7 @@ the project's staged validation pipeline. Every proof is ultimately
 certified by the Lean~4 kernel via \texttt{lake build} on the public
 repository, independently of any AI tool, with the explicit exception of
 the \texttt{native\_decide} results itemised in
-Sec.~\ref{sec:trust}. Manuscript prose was AI-assisted and
+\hyperref[sec:trust]{Formalisation and trust base}. Manuscript prose was AI-assisted and
 human-reviewed.
 
 \begin{thebibliography}{99}
