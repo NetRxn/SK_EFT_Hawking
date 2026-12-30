@@ -1150,7 +1150,7 @@ network:
   a choice of horizon model and a map to the code data.
 \end{itemize}
 
-The shared definitions permit comparisons across the four bundles.
+The shared definitions let us compare the entropy model with the code.
 They do not establish that a single physical system realises all
 four descriptions.
 
@@ -1220,9 +1220,13 @@ four calculations. Each comparison needs its own identification.
 \end{itemize}
 
 Using one MTC in all four settings is a modelling assumption.
-The sphere product has value one for every category satisfying the
-stated hypotheses, so this number cannot identify a particular
-category or establish that the four settings agree.
+In \texttt{WRTInvariant}, the vacuum row of \texttt{SelfDualModularData}
+gives the genus-$g$ expression $\sum_i S_{0i}^{2-2g}$.
+For Ising and Fibonacci, \texttt{WRTComputation} proves agreement
+with the integer sequences of \texttt{TQFTPartition} at every genus.
+The sphere value is always one by row orthogonality, so it cannot
+identify the category. The torus distinguishes these examples by
+their ranks, three and two respectively.
 
 \subsection{Substantive Lean content shipped in D4}
 

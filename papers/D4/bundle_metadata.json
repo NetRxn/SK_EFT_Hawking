@@ -158,7 +158,7 @@
     },
     {
       "name": "SKEFTHawking.wrt_S3_formula",
-      "claims": "The definition of wrtS3 unfolds to the phase-bearing ratio p₊/D². General Kirby invariance remains open.",
+      "claims": "The equality wrtS3 = p₊/D² is definitional (rfl). The ratio retains the framing phase. General Kirby invariance remains open.",
       "declared": "2026-08-07"
     },
     {

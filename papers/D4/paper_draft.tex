@@ -991,10 +991,17 @@ the normalized vacuum row of the self-dual modular data gives
   Z(S^2\times S^1)=\sum_i S_{0i}^2=1,\qquad
   Z(T^3)=\sum_i 1=\operatorname{rk}(\mathcal C).
 \]
+In \texttt{WRTInvariant}, the dimension at genus $g$ is
+$\sum_i S_{0i}^{2-2g}$. The nonzero vacuum entries required by
+\texttt{SelfDualModularData} allow negative powers for $g>1$.
 The first value follows from row orthogonality
 (\texttt{wrt\_S2xS1\_eq\_one}). The second follows by setting
 the genus to one (\texttt{surfaceDim\_one}). The rank is three for
 Ising and two for Fibonacci. Both have one state on the sphere.
+For every genus, \texttt{WRTComputation} identifies the Ising
+sum with the integer formula in \texttt{TQFTPartition} and the
+Fibonacci sum with the sequence starting at $1,2$ and satisfying
+$a_{g+2}=5a_{g+1}-5a_g$.
 
 The definition \texttt{wrtS3} records $p_+/\mathcal{D}^2$.
 When $p_+=e^{2\pi i c/8}\mathcal D$, this quotient carries the
