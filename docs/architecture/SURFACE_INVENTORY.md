@@ -238,7 +238,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `D8` | 1 | 41 | Kernel-Verified Universal Quantum Gate Compilation — Alphabe |
 | `D9` | 1 | 50 | Kernel-Verified Quantum-Network and Device-Characterization  |
 | `D10` | 1 | 49 | Kernel-Verified Foundations of Computational Quantum Chemist |
-| `D11` | 1 | 88 | Kernel-Verified Topological Band Theory & Metamaterial Subst |
+| `D11` | 1 | 96 | Kernel-Verified Topological Band Theory & Metamaterial Subst |
 | `D12` | 1 | 12 | Kernel-Verified Detector & Readout Metrology — From Photon S |
 | `L1` | 2 | 14 | GW170817 / vestigial-graviton |
 | `L2` | 2 | 8 | Three generations from modular invariance |

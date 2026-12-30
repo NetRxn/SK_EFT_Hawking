@@ -440,6 +440,46 @@
       "name": "SKEFTHawking.TopologicalBand.haldane_four_grid_ne_continuum_five",
       "claims": "Abstract + §6.4 + Table I: at m = 5 the band is gapped, the 4x4 frame samples it, and the lattice value differs from the continuum one",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.continuumPauliChern_homotopy",
+      "claims": "§6.4. Invariance of the lower-band integral along a smooth gapped path with matching opposite edges.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldaneD_gap_iff",
+      "claims": "§6.4. For nonzero nearest-neighbour hopping, the Pauli field vanishes nowhere exactly when neither Dirac mass vanishes.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldaneChern_eq_of_mass_signs",
+      "claims": "§6.4. Matching signs at both cones give equal continuum integrals, even for opposite hopping signs.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldaneChern_phase_diagram",
+      "claims": "Abstract and §6.4. On every gapped Haldane field with nonzero hopping, the lower-band integral is half the difference of the mass signs at K and K′.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldaneChern_ne_zero_iff",
+      "claims": "§6.4. In the gapped continuum with nonzero hopping, mass inversion is necessary and sufficient for a nonzero integral.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldanePauliChern_of_abs_lt",
+      "claims": "Abstract, the Haldane figure and §6.4. At t = t₂ = 1 and φ = π/2, the continuum value is −1 for all real |m| < 3√3.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldanePauliChern_of_lt_abs",
+      "claims": "Abstract, the Haldane figure and §6.4. At the same couplings the continuum value is zero for all real |m| > 3√3.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.continuumPauliChern_neg",
+      "claims": "§6.4. Reversing the entire Pauli field negates its lower-band integral.",
+      "declared": "2026-12-30"
     }
   ],
   "tier": 1,
@@ -452,7 +492,7 @@
   "stage13_redo_required": true,
   "freshness_stale": true,
   "source_manifest_last_regen": "2026-07-30T23:27:11Z",
-  "last_lift": "2026-07-30T21:53:51Z",
+  "last_lift": "2026-12-30T10:45:54Z",
   "last_stage9_review": "2026-07-31T04:10:00Z",
   "last_stage10_review": "2026-07-30T21:00:00Z",
   "last_stage13_review": "2026-07-31",

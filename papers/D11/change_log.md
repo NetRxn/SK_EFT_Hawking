@@ -26,3 +26,12 @@ _Initial bookkeeping created 2026-07-30T21:52:22Z by `scripts/bundle_source_mani
   re-rendered.
 - The printed module, line and theorem counts are regenerated from `docs/counts.tex` and include the
   Haldane comparison modules.
+
+## 2026-12-30 — Revision from `D11_initial_draft` (§6)
+
+- Source title: Continuum Haldane phase diagram
+- Lift action: Revision
+- Insertion point: §6
+- Anchor: From the grid to the continuum
+- Stage-13 redo required: yes
+- Notes: Revision for #838. Classify the lower-band continuum integral by the signs at the Dirac cones for all gapped parameters with nonzero nearest-neighbour hopping. Transport the certified values at masses 1 and 6 by homotopy and field negation. Retain the separate grid certificates and the 4×4 counterexample at mass 5. Clarify the dependency census and the historical library survey. Stages 9, 10 and 13 remain pending.
