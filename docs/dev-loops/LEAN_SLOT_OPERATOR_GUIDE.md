@@ -550,11 +550,17 @@ This is not the looser documentation-only source equivalence. The controller
 takes the existing integration/freshness/build/host-heavy exclusions and all
 three shared slot locks. The public path may begin with other independently
 owned, exact clean READY_TO_ABSORB leases from the same qualified public
-base and epoch only when the reviewed file/path deltas are disjoint; ACTIVE,
-ACQUIRED, downstream, unverified, changed, overlapping or in-progress peer
+base, epoch, and identical-tree upstream observation only when all members
+were admitted as source-equivalent-pinned, each reviewed READY commit is a
+direct child of that base, and their exact file/path deltas are disjoint; ACTIVE,
+ACQUIRED, downstream, unverified, changed, overlapping, merge-history or in-progress peer
 leases defer handback. It advances only the invoking owner’s slot and primary,
 never a peer record or worktree. Each remaining lease is handed back by its own authenticated owner through the
-ordinary ahead-only serial absorption path. A known identical-tree parent
+ordinary ahead-only serial absorption path. Each source-equivalent-pinned
+public rebase first verifies a merge-tree preview preserves both exact raw
+blob/mode/path deltas, then checks the actual rebased tree equals that preview
+before advancing primary. A mismatch fails closed, preserving the original READY
+commit identity. A known identical-tree parent
 with an existing READY owner defers additional ordinary public admission to
 let the outstanding batch finish. The downstream exception remains single-owner.
 It retains the original READY commit and actual upstream as the two parents of
