@@ -46,7 +46,7 @@ theorem memoryDegradedFidelity_mem {F t τ : ℝ} (hlo : 1 / 4 ≤ F) (hhi : F �
   · nlinarith [mul_nonneg (le_of_lt hc0) (show (0 : ℝ) ≤ F - 1 / 4 by linarith)]
   · nlinarith [mul_nonneg (le_of_lt hc0) (show (0 : ℝ) ≤ 1 - F by linarith), hc1]
 
-/-- **FLAGSHIP — decay-inclusive end-to-end fidelity envelope.** For a `k`-swap chain
+/-- **FLAGSHIP — decay-inclusive end-to-end fidelity envelope.** For a `k`-link chain
 of Werner links each with per-link fidelity `F ∈ [1/4,1]` stored for time `t ≥ 0`
 with coherence `τ > 0`, the end-to-end fidelity provably lies in `[1/4,1]`. The
 realistic-network generalization of `swapChain_fidelity_envelope`. -/
