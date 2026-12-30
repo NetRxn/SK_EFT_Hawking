@@ -136,6 +136,26 @@
       "name": "SKEFTHawking.BeliefPropagation.PositiveCycle.exists_positive_oscillation",
       "claims": "otherwise some strictly positive factors make a belief alternate forever",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.Ising.abs_logOdds_sub_belief_le",
+      "claims": "Sec. V -- absolute half-log-odds error at any existing Ising scalar fixed point bounded by the finite coupling-weighted cycle-closing-walk sum; no general convergence assertion",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.Ising.belief_propagation_certified",
+      "claims": "ABSTRACT + Sec. V -- a unique fixed point in the restricted binary pairwise contraction window, explicit iterative and single-site marginal error bounds",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.Ising.bpUpdate_belief_certified",
+      "claims": "Sec. V -- restricted positive synchronous factor-graph beliefs approach a common limit with model- and start-dependent existential coefficient; limiting marginal error bounded",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.Ising.complete_four_certified",
+      "claims": "Sec. V -- a complete four-vertex graph with uniform couplings 1/4 and arbitrary fields has unique half-log-odds fixed point and single-site error bounded by 3/16",
+      "declared": "2026-12-30"
     }
   ],
   "tier": 1,
@@ -183,7 +203,9 @@
     "lean/SKEFTHawking/BeliefPropagationTriangle.lean",
     "lean/SKEFTHawking/BeliefPropagationCycle.lean",
     "lean/SKEFTHawking/BeliefPropagationTreeHorizon.lean",
-    "lean/SKEFTHawking/BeliefPropagationPositiveOscillation.lean"
+    "lean/SKEFTHawking/BeliefPropagationPositiveOscillation.lean",
+    "lean/SKEFTHawking/BeliefPropagationCertified.lean",
+    "lean/SKEFTHawking/BeliefPropagationCertifiedUpdate.lean"
   ],
   "headline_theorems": [
     "SKEFTHawking.BeliefPropagation.bp_converges_on_forest",
@@ -257,7 +279,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 11,
+  "compiled_pages": 12,
   "compile_gate_ok": true,
   "critical_open": 0,
   "charter_mismatch_finding": "papers/AutomatedReviews/2026-08-17-d7-stage10-redraft/D7.md (D7-R1): target_journal PRX-Q/PRX and length_target 24-60pp are not supported by the substrate; retarget recommendation filed, deliberately NOT applied here so the mismatch stays gated."
