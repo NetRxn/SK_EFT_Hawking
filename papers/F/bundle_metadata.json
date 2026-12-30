@@ -83,7 +83,7 @@
     },
     {
       "name": "SKEFTHawking.BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition",
-      "claims": "ABSTRACT + §6.5 + §10 — the abelian-MTC falsifier: it is what structurally SELECTS SU(2)_k rather than leaving the MTC a phenomenological choice, and so what makes the Kaul-Majumdar -3/2 log A correction a derivation rather than a fiat",
+      "claims": "ABSTRACT and horizon entropy discussion. All-unit quantum dimensions violate the horizon boundary condition. This does not select a unique category.",
       "declared": "2026-08-07"
     },
     {
@@ -128,12 +128,12 @@
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_trace_neg_one",
-      "claims": "§7.2 Face 2 — the figure-eight knot invariant, shipped at zero sorry",
+      "claims": "The ordinary trace on the figure-eight braid block is -1, checked by native_decide.",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_normalized",
-      "claims": "§7.2 — the normalized figure-eight invariant. The draft annotates this '(native_decide)' and that annotation is CORRECT (FigureEightKnot.lean:122; the declaration carries a ._native.native_decide marker in axiom_deps_project). Disclosed exactly as a referee should see it",
+      "claims": "The ordinary trace divided by the sigma dimension is -1/sqrt(2), checked by native_decide.",
       "declared": "2026-08-07"
     },
     {
@@ -195,7 +195,7 @@
     "ceiling": 150,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 22,
+  "compiled_pages": 21,
   "compile_gate_ok": true,
   "critical_open": 3
 }

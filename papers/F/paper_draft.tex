@@ -70,11 +70,10 @@ quantum-computation foundations of Bundle~D4 (one MTC, four faces).
 The substrate is one object; its faces are the sibling bundles'
 worth of predictive register. NO-GO results are reported as
 first-class predictive content rather than absences: GW170817 falsifies
-the vestigial-second-sound graviton at $\sim 7\times 10^{14}$; an
-abelian-MTC falsifier closes the Bekenstein--Hawking entropy with the
-Kaul--Majumdar $-3/2 \log A$ correction as a kernel-pure derivation with an
-$O(1/A)$ rate (Wave~7C: faithful $\Gamma$-Catalan log-dimension, saddle a derived
-corollary) rather than by fiat; holographic and entropic dark energy is not preferred to
+the vestigial-second-sound graviton at $\sim 7\times 10^{14}$.
+If every quantum dimension is one, the proposed horizon boundary
+condition fails. The Kaul--Majumdar logarithmic correction comes
+from a separate singlet count. Holographic and entropic dark energy is not preferred to
 $\Lambda$CDM in any published comparison that we collected, at a strength that
 depends on the horizon and on the supernova sample.
 The cosmological-constant problem is \emph{reproduced} (not solved) at
@@ -189,8 +188,8 @@ four categories.
   Wen--ADW factor-$6000$ deficit closing the
   emergent-$U(1)$-string-net-extended-to-gravity channel of Wen
   (D3 \S 4),
-  and the abelian-MTC falsifier on Bekenstein--Hawking entropy with the
-  Kaul--Majumdar $-3/2\log A$ correction (D3 \S\ref{sec:emergent-gravity}
+  and the exclusion of all-unit quantum dimensions by the horizon
+  boundary condition (D3 \S\ref{sec:emergent-gravity}
   with D4 \S\ref{sec:topological-qc}).
 \item \textbf{Structurally blocked.} The substrate's mechanism is
   inapplicable for a load-bearing structural reason that is independent
@@ -1239,10 +1238,11 @@ topological-quantum-computation register:
   $S$-matrix match.
 \item Product values $Z(S^2\times S^1)=1$ and
   $Z(T^3)=\mathrm{rk}\,\mathcal C$ from the surface dimension
-  formula, with general surgery invariance still open. The figure-eight knot
-  invariant ships closed at zero \texttt{sorry} via
-  \texttt{FigureEightKnot.figure\_eight\_trace\_neg\_one} and
-  \texttt{figure\_eight\_normalized} (\texttt{native\_decide}).
+  formula, with general surgery invariance still open. For the
+  figure-eight braid block, the ordinary trace is $-1$ and its
+  rescaling by $1/d_\sigma$ is $-1/\sqrt{2}$
+  (\texttt{figure\_eight\_trace\_neg\_one} and
+  \texttt{figure\_eight\_normalized}, both via \texttt{native\_decide}).
 \item Hayden--Preskill QEC code-distance biconditional on horizon-MTC
   boundary conditions, with the Fibonacci-anyon bound as a quantitative
   benchmark
@@ -1263,12 +1263,12 @@ tracked-hypothesis \texttt{Prop} \texttt{TPFConjecture} (formerly
 intersection of mechanisms (ii) and (iii) of D2). \emph{No axioms are
 introduced in D4; the project carries \axiomcount{} project-local
 axioms.} The
-\texttt{H\_HorizonBoundaryCondition} structure is a tracked-hypothesis
-Prop record (three substantive fields: \texttt{positivity},
-\texttt{areaLeading}, \texttt{secondLaw}; two \texttt{True}-placeholder
-fields: \texttt{modularInvariant}, \texttt{anomalyMatch}), not an
-axiom; D4 \S 7 consumes it through the QEC-MTC cross-bridge to
-Bundle~D3 \S 7. The doublon-SWAP gate's Berry-phase signature is
+\texttt{H\_HorizonBoundaryCondition} record requires nonnegative
+entropy at positive area, a positive leading coefficient, an
+asymptotic area law, monotonicity above a threshold and modular
+invariance. Anomaly matching and the identification of a physical
+code require separate hypotheses.
+The doublon-SWAP gate's Berry-phase signature is
 documented via \texttt{FermiHubbardDimer.lean} (\texttt{darkVec},
 \texttt{dark\_state\_in\_kernel}, $U_{\rm SWAP}\cdot\mathrm{darkVec} =
 -\mathrm{darkVec}$); the Berry-phase / SWAP-equivalence layer is

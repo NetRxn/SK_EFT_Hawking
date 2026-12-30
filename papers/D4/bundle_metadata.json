@@ -108,13 +108,18 @@
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_trace_neg_one",
-      "claims": "§3.5 — the unnormalised figure-eight quantum trace = -1 in Q(zeta_16), via native_decide",
+      "claims": "The ordinary trace on the figure-eight braid block is -1, checked by native_decide.",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_normalized",
-      "claims": "§3.5 — the normalised RT invariant RT(4_1, sigma) = -1/sqrt 2. Also via native_decide, and the draft says so",
+      "claims": "The ordinary trace divided by the sigma dimension is -1/sqrt(2), checked by native_decide.",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.IsingHopfTrace.figure_eight_block_closure",
+      "claims": "ABSTRACT and §7. Weighting the ordinary trace gives the categorical closure of the figure-eight braid block. Its reduced value is -1.",
+      "declared": "2026-12-30"
     },
     {
       "name": "SKEFTHawking.s3_anyon_count",
