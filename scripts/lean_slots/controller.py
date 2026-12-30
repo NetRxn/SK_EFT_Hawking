@@ -151,17 +151,17 @@ class Controller:
                 f"Lake dependency path mismatch in {lakefile}: {declared} != {expected}"
             )
 
-    def _assert_paired_dependency(
+    def _paired_dependency_heads(
         self,
         number: int,
         expected_sha: str | None = None,
         *,
         require_primary_match: bool = True,
-    ) -> str | None:
+    ) -> tuple[str | None, str | None]:
         paired = self.inventory.paired_inventory()
         if paired is None:
-            return None
-        paired_controller = Controller(paired)
+            return None, None
+        paired_controller = Controller(paired, create_state=False)
         worktree, _ = paired_controller._assert_worktree_identity(number)
         actual_root = self.inventory.paired_dependency_lean_root(number)
         expected_root = paired.lean_root(number).resolve()
@@ -191,11 +191,75 @@ class Controller:
                 f"{current_primary_sha} != {expected_sha}"
             )
         head = _git(worktree, "rev-parse", "HEAD")
+        return dependency_sha, head
+
+    def _assert_paired_dependency(
+        self, number: int, expected_sha: str | None = None, *,
+        require_primary_match: bool = True,
+    ) -> str | None:
+        dependency_sha, head = self._paired_dependency_heads(
+            number, expected_sha, require_primary_match=require_primary_match
+        )
         if head != dependency_sha:
             raise SlotError(
                 f"paired dependency wt{number} is not pinned: {head} != {dependency_sha}"
             )
         return dependency_sha
+
+    def _peer_prepare_plan(self, number: int, base_sha: str,
+                           snapshot: dict[str, Any] | None, *,
+                           expected_plan: dict[str, Any] | None = None,
+                           advanced: bool = False, remote: bool = False
+                           ) -> dict[str, Any]:
+        """Qualify only a clean registered stale public peer of the exact published pair."""
+        from .freshness import managed, verify_admission, _verify_remote_main
+        paired = self.inventory.paired_inventory()
+        if (self.inventory.repo_role != "downstream" or paired is None
+                or paired.repo_role != "public" or not managed(self)
+                or paired.idle_backend_expected()
+                or not snapshot or snapshot.get("disposition") not in {"current", "refreshed"}):
+            raise SlotError(f"paired dependency wt{number} is not pinned; no qualified peer preparation")
+        pin, head = self._paired_dependency_heads(number, snapshot.get("public_dependency_sha"))
+        peer = Controller(paired, create_state=False)
+        observed = {r["repo_role"]: r for r in snapshot["observed_repositories"]}
+        if (set(observed) != {"public", "downstream"} or
+                any(r["primary_sha"] != r["upstream_sha"] for r in observed.values()) or
+                observed["public"]["primary_sha"] != pin):
+            raise SlotError("peer preparation requires exact published paired primaries")
+        verify_admission(self, snapshot, base_sha=base_sha, public_dependency_sha=pin)
+        epoch = peer._matching_epoch(pin)
+        wt, _ = peer._assert_worktree_identity(number)
+        if (_git(wt, "rev-parse", "--path-format=absolute", "--git-common-dir") !=
+                _git(peer.repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+                or _run(["git", "merge-base", "--is-ancestor", head, pin],
+                        cwd=wt, check=False).returncode):
+            raise SlotError("peer preparation requires a registered clean public ancestor")
+        # The configured branch/root must also occur in Git's actual worktree registry.
+        registry = subprocess.run(["git", "worktree", "list", "--porcelain", "-z"],
+                                  cwd=peer.repo, capture_output=True, check=True).stdout
+        if b"worktree " + os.fsencode(wt) not in registry.split(b"\0"):
+            raise SlotError("peer preparation requires a registered public worktree")
+        cache = peer.repo / peer.inventory.raw["build"]["cwd"] / ".lake"
+        if not cache.is_dir() or not (cache / "build").exists():
+            raise SlotError("peer preparation requires qualified authoritative public cache")
+        plan = {"old_head": head, "public_epoch": epoch["epoch_id"]}
+        if expected_plan is not None:
+            if (set(expected_plan) != {"old_head", "public_epoch"}
+                    or expected_plan["public_epoch"] != epoch["epoch_id"]
+                    or head != (pin if advanced else expected_plan["old_head"])):
+                raise SlotError("public peer or epoch changed after acquisition")
+            plan = expected_plan
+        if not os.environ.get("LEAN_SLOT_SKIP_SUPERVISOR"):
+            from .supervisor import Supervisor
+            supervisor = Supervisor(paired)
+            supervisor._assert_backend_owned_or_stopped(number)
+            if supervisor.process_state("backend", number) != "down":
+                raise SlotError("public peer backend must already be idle")
+        if remote:
+            _verify_remote_main(peer, pin)
+            _verify_remote_main(self, base_sha)
+            verify_admission(self, snapshot, base_sha=base_sha, public_dependency_sha=pin)
+        return plan
 
     def _branch(self, path: Path) -> str:
         branch = _git(path, "branch", "--show-current")
@@ -357,7 +421,10 @@ class Controller:
                 )
             worktree, slot = self._assert_worktree_identity(number)
             base_sha = self._primary_sha(base_ref)
-            public_dependency_sha = self._assert_paired_dependency(number)
+            public_dependency_sha, peer_head = self._paired_dependency_heads(number)
+            peer_plan = None
+            if peer_head != public_dependency_sha:
+                peer_plan = self._peer_prepare_plan(number, base_sha, snapshot, remote=True)
             if snapshot is not None:
                 verify_admission(self, snapshot, base_sha=base_sha,
                                  public_dependency_sha=public_dependency_sha)
@@ -384,6 +451,8 @@ class Controller:
                 lease["token_hash"] = token_hash(self.inventory.token(client))
             if public_dependency_sha is not None:
                 lease["public_dependency_sha"] = public_dependency_sha
+            if peer_plan is not None:
+                lease["peer_prepare"] = peer_plan
             dirty = self._dirty(worktree)
             reason = None
             if dirty:
@@ -634,7 +703,11 @@ class Controller:
             self._quarantine(number, lease, "worktree has unabsorbed or divergent commits before prepare")
             raise SlotError(f"wt{number} quarantined; worktree has unabsorbed or divergent commits before prepare")
         public_dependency_sha = lease.get("public_dependency_sha")
-        self._assert_paired_dependency(number, public_dependency_sha)
+        if lease.get("peer_prepare") is not None:
+            self._peer_prepare_plan(number, current_base, lease.get("freshness_admission"),
+                                    expected_plan=lease["peer_prepare"])
+        else:
+            self._assert_paired_dependency(number, public_dependency_sha)
         epoch = self._matching_epoch(current_base, public_dependency_sha=public_dependency_sha)
         return worktree, current_base, epoch
 
@@ -660,9 +733,28 @@ class Controller:
                       self._authoritative_build_lock(), heavy_lock()):
                     admitted = True
                     worktree, current_base, epoch = self._prepare_inputs(number, lease)
+                    peer_plan = lease.get("peer_prepare")
+                    paired_supervisor = Supervisor(paired_inventory) if paired_inventory is not None else None
+                    if peer_plan is not None:
+                        self._peer_prepare_plan(number, current_base, lease["freshness_admission"],
+                                                expected_plan=peer_plan, remote=True)
                     preparing = True
                     lease["state"] = "PREPARING"
                     self.inventory.save_lease(number, lease)
+
+                    def normalize_peer() -> None:
+                        if peer_plan is None:
+                            return
+                        peer = Controller(paired_inventory)
+                        wt, _ = peer._assert_worktree_identity(number)
+                        # Complete the cache copy BEFORE advancing the peer HEAD.
+                        # A failed copy leaves the old pin, never a false current pin.
+                        peer._replace_lake(number)
+                        self._peer_prepare_plan(number, current_base, lease["freshness_admission"],
+                                                expected_plan=peer_plan, remote=True)
+                        _git(wt, "merge", "--ff-only", lease["public_dependency_sha"])
+                        self._peer_prepare_plan(number, current_base, lease["freshness_admission"],
+                                                expected_plan=peer_plan, advanced=True)
 
                     def publish_active() -> None:
                         # An epoch or base moving during cache replacement must
@@ -676,20 +768,25 @@ class Controller:
                                 or _git(worktree, "rev-parse", "HEAD") != current_base
                                 or self._dirty(worktree)):
                             raise SlotError("base, epoch or worktree changed during prepare")
+                        if peer_plan is not None:
+                            self._peer_prepare_plan(number, current_base, lease["freshness_admission"],
+                                                    expected_plan=peer_plan, advanced=True, remote=True)
+                            lease.pop("peer_prepare")
                         lease["state"] = "ACTIVE"
                         lease["prepared_epoch"] = epoch["epoch_id"]
                         lease["prepared_at"] = now_iso()
                         self.inventory.save_lease(number, lease)
 
                     if os.environ.get("LEAN_SLOT_SKIP_SUPERVISOR"):
+                        normalize_peer()
                         _git(worktree, "reset", "--hard", current_base)
                         self._replace_lake(number)
                         publish_active()
                     elif paired_inventory is not None:
-                        paired_supervisor = Supervisor(paired_inventory)
                         with supervisor._activating_from_unlocked(
                             number, paired_supervisor, on_healthy=publish_active
                         ):
+                            normalize_peer()
                             _git(worktree, "reset", "--hard", current_base)
                             self._replace_lake(number)
                     else:
@@ -773,11 +870,7 @@ class Controller:
             worktree, _ = self._assert_worktree_identity(number)
             dirty = self._dirty(worktree)
             try:
-                self._assert_paired_dependency(
-                    number,
-                    lease.get("public_dependency_sha"),
-                    require_primary_match=False,
-                )
+                self._assert_release_dependency(number, lease)
             except SlotError as exc:
                 self._quarantine(number, lease, str(exc))
                 raise
@@ -797,6 +890,24 @@ class Controller:
                 raise
             self.inventory.lease_path(number).unlink()
             self._reconcile_backend(number)
+
+    def _assert_release_dependency(self, number: int, lease: dict[str, Any]) -> None:
+        expected = lease.get("public_dependency_sha")
+        plan = lease.get("peer_prepare")
+        if lease["state"] == "ACQUIRED" and plan:
+            # PREPARING is durably recorded before any peer/cache mutation.
+            # Only an untouched ACQUIRED reservation can cancel/reclaim on
+            # the recorded old peer, never a quarantined or partially prepared one.
+            paired = self.inventory.paired_inventory()
+            if (paired is None or paired.repo_role != "public"
+                    or paired.idle_backend_expected()
+                    or self.inventory.repo_role != "downstream"
+                    or not isinstance(plan, dict)
+                    or set(plan) != {"old_head", "public_epoch"}
+                    or not plan["old_head"] or plan["old_head"] == expected):
+                raise SlotError("peer preparation cancellation requires untouched leased public peer")
+            expected = plan["old_head"]
+        self._assert_paired_dependency(number, expected, require_primary_match=False)
 
     def _is_absorbed(self, worktree: Path, lease: dict[str, Any]) -> tuple[bool, str]:
         """Would freeing this slot lose work? Returns (safe_to_free, explanation).
@@ -913,11 +1024,7 @@ class Controller:
             worktree, _ = self._assert_worktree_identity(number)
             dirty = self._dirty(worktree)
             try:
-                self._assert_paired_dependency(
-                    number,
-                    lease.get("public_dependency_sha"),
-                    require_primary_match=False,
-                )
+                self._assert_release_dependency(number, lease)
             except SlotError as exc:
                 self._quarantine(number, lease, str(exc))
                 raise
@@ -940,18 +1047,20 @@ class Controller:
 
     def _absorb_equivalent_parent(self, number: int, lease: dict[str, Any],
                                   snapshot: dict[str, Any]) -> dict[str, Any]:
-        """Owner-only exact-tree parent handback; all ordinary locks are held.
+        """Owner-only exact-parent handback; all ordinary locks are held.
 
         Record the two-parent candidate before moving either branch. A retry can
         only advance either original ref to that recorded commit, then qualify the
         normal build/cache path. Never modify or reinterpret the original READY
         commit's content, or adopt a different upstream on recovery.
         """
-        from .freshness import exact_equivalent_parent, verify_absorption, verify_equivalent_upstream
+        from .freshness import (exact_equivalent_parent, experiment_reconciliation_tree,
+                                verify_equivalent_upstream)
         from .supervisor import Supervisor
 
-        if self.inventory.repo_role != "public" or lease["base_ref"] != "main":
-            raise SlotError("exact READY reconciliation requires public main")
+        private = self.inventory.repo_role == "downstream"
+        if self.inventory.repo_role not in {"public", "downstream"} or lease["base_ref"] != "main":
+            raise SlotError("exact READY reconciliation requires managed main")
         if any(self.inventory.lease(n, required=False) is not None
                for n in (1, 2, 3) if n != number):
             raise SlotError("READY reconciliation deferred: peer lease present")
@@ -963,36 +1072,46 @@ class Controller:
         base = lease["base_sha"]
         ready = lease["ready_head"]
         upstream = snapshot["upstream_sha"]
-        if not exact_equivalent_parent(self, base, upstream):
+        if not private and not exact_equivalent_parent(self, base, upstream):
             raise SlotError("READY reconciliation requires an identical-tree descendant of the acquired base")
         if _run(["git", "merge-base", "--is-ancestor", base, ready],
                 cwd=worktree, check=False).returncode != 0 or base == ready:
             raise SlotError("READY reconciliation candidate not descended from acquired base")
         ready_tree = _git(worktree, "rev-parse", f"{ready}^{{tree}}")
+        extra = {}
+        if private:
+            pin = lease.get("public_dependency_sha")
+            if not pin or pin != snapshot.get("public_dependency_sha"):
+                raise SlotError("READY archive reconciliation public dependency changed")
+            extra = {"public_dependency_sha": pin}
         verify_equivalent_upstream(self, snapshot)
+        target_tree = (experiment_reconciliation_tree(self, base, upstream, ready)
+                       if private else ready_tree)
         if plan is None:
             if (snapshot["base_sha"] != base or _git(worktree, "rev-parse", "HEAD") != ready
                     or lease["state"] != "READY_TO_ABSORB"):
                 raise SlotError("READY reconciliation exact original refs changed")
             self._matching_epoch(base)
-            # Both refs are actual ancestors, with identical base trees. The
-            # resulting content is exactly the previously reviewed candidate.
-            target = _git(worktree, "commit-tree", ready_tree,
-                          "-p", upstream, "-p", ready,
-                          "-m", "Reconcile READY candidate with identical-tree upstream")
+            # Public keeps the exact READY tree. Private preserves the exact
+            # disjoint archive and proof deltas, verified by merge-tree.
+            message = ("Reconcile READY candidate with experiment-only upstream"
+                       if private else "Reconcile READY candidate with identical-tree upstream")
+            target = _git(worktree, "commit-tree", target_tree,
+                          "-p", upstream, "-p", ready, "-m", message)
             plan = {"base": base, "upstream": upstream, "ready": ready,
-                    "tree": ready_tree, "target": target}
+                    "tree": target_tree, "target": target, **extra}
             verify_equivalent_upstream(self, snapshot)
             lease["ready_reconciliation"] = plan
             lease["state"] = "INTEGRATING"
             self.inventory.save_lease(number, lease)
-        if (set(plan) != {"base", "upstream", "ready", "tree", "target"}
+        if (set(plan) != {"base", "upstream", "ready", "tree", "target"} | extra.keys()
                 or (plan["base"], plan["upstream"], plan["ready"], plan["tree"])
-                    != (base, upstream, ready, ready_tree)):
+                    != (base, upstream, ready, target_tree)
+                or any(plan[k] != value for k, value in extra.items())):
             raise SlotError("READY reconciliation recorded identity mismatch")
         target = plan["target"]
         if (_git(worktree, "show", "-s", "--format=%P", target).split() != [upstream, ready]
-                or _git(worktree, "rev-parse", f"{target}^{{tree}}") != ready_tree):
+                or _git(worktree, "rev-parse", f"{target}^{{tree}}") != target_tree):
             raise SlotError("READY reconciliation recorded candidate tree/parents mismatch")
         if (snapshot["base_sha"] not in {base, target}
                 or _git(worktree, "rev-parse", "HEAD") not in {ready, target}):
@@ -1175,6 +1294,41 @@ class Controller:
                 )
             except SlotError as exc:
                 entry["error"] = str(exc)
+            if self.inventory.repo_role == "downstream" and lease is None:
+                # Read-only dispatcher hint; actual acquire validates current
+                # remote and epochs under the existing admission locks.
+                try:
+                    if entry.get("error") or entry.get("dirty"):
+                        raise SlotError("private worktree is not clean and registered")
+                    base = self._primary_sha("main")
+                    if _run(["git", "merge-base", "--is-ancestor", "HEAD", base],
+                            cwd=worktree, check=False).returncode:
+                        raise SlotError("private worktree is not integrated")
+                    pin, head = self._paired_dependency_heads(number)
+                    if pin == head:
+                        self._matching_epoch(base, public_dependency_sha=pin)
+                        entry["paired_dependency_advisory"] = "pinned"
+                    else:
+                        from .freshness import _controllers, _ref
+                        observed = []
+                        for c in _controllers(self, create_state=False):
+                            sha = c._primary_sha("main")
+                            epoch = c._matching_epoch(sha)
+                            observed.append({
+                                "repo_role": c.inventory.repo_role, "primary_sha": sha,
+                                "epoch_id": epoch["epoch_id"],
+                                "public_dependency_sha": epoch["fingerprint"].get("public_dependency_sha"),
+                                "upstream_sha": _git(c.repo, "rev-parse", _ref(c)),
+                            })
+                        snapshot = {"disposition": "current", "base_sha": base,
+                                    "public_dependency_sha": pin, "upstream_sha": base,
+                                    "epoch_id": self._matching_epoch(base)["epoch_id"],
+                                    "observed_repositories": observed}
+                        self._peer_prepare_plan(number, base, snapshot)
+                        entry["paired_dependency_advisory"] = "preparable"
+                except (SlotError, OSError, ValueError, subprocess.SubprocessError) as exc:
+                    entry["paired_dependency_advisory"] = "unavailable"
+                    entry["paired_dependency_reason"] = str(exc)
             slots.append(entry)
         return {
             "schema_version": SCHEMA_VERSION,
