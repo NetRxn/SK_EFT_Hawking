@@ -306,6 +306,22 @@ class Inventory:
     def repo_role(self) -> str:
         return str(self.raw["repo_role"])
 
+    def is_public_primary(self) -> bool:
+        """The root side has no upstream paired dependency."""
+        return self.repo_role == "public" and self.raw.get("paired_dependency") is None
+
+    def is_paired_downstream(self) -> bool:
+        """Recognize only supported overlay roles with a configured public root.
+
+        Preserve the inventory's exact role for persisted lease/epoch/process
+        identity; downstream is the historical generic fixture name.
+        Discovery still has to establish the registered sibling and selection.
+        """
+        if self.repo_role not in {"private", "downstream"}:
+            return False
+        paired = self.paired_inventory()
+        return paired is not None and paired.is_public_primary()
+
     @property
     def client_auth_mode(self) -> str:
         """Client-to-proxy authentication mode.
