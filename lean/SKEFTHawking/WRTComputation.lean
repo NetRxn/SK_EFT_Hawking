@@ -60,6 +60,7 @@ private theorem fib_step (n : ℕ) :
   have h := fib_growth n
   rw [fibPartition, Nat.cast_sub (by omega)]
   push_cast
+  rfl
 
 private theorem fib_powers (x y : ℂ) (hs : x + y = 5) (hp : x * y = 5) (n : ℕ) :
     x^n + y^n = (fibPartition (n+1) : ℂ) := by
@@ -74,8 +75,11 @@ private theorem fib_roots :
     ((1 / fibD) ^ 2)⁻¹ + ((Real.goldenRatio / fibD) ^ 2)⁻¹ = (5 : ℝ) ∧
     ((1 / fibD) ^ 2)⁻¹ * ((Real.goldenRatio / fibD) ^ 2)⁻¹ = (5 : ℝ) := by
   have h : 0 < Real.goldenRatio + 1 := by linarith [Real.goldenRatio_pos]
-  simp only [div_pow, fibD_sq, Real.goldenRatio_sq, one_pow, inv_div]
-  constructor <;> field_simp <;> nlinarith [Real.goldenRatio_sq]
+  rw [div_pow, div_pow, Real.goldenRatio_sq, fibD_sq]
+  simp only [one_pow, inv_div]
+  have hs := Real.goldenRatio_sq
+  generalize Real.goldenRatio = p at *
+  constructor <;> field_simp <;> nlinarith
 
 /-- The two squared inverse vacuum entries satisfy the Lucas recurrence. -/
 theorem surfaceDim_fib (g : ℕ) : fibModular.surfaceDim g = (fibPartition g : ℂ) := by

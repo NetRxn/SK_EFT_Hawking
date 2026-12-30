@@ -70,7 +70,7 @@ def SelfDualModularData.surfaceDim (D : SelfDualModularData) (g : ℕ) : ℂ :=
 theorem SelfDualModularData.surfaceDim_zero (D : SelfDualModularData) :
     D.surfaceDim 0 = 1 := by
   have h := D.row_orth D.vac D.vac
-  rw [if_pos rfl] at h
+  rw [ite_eq_left rfl] at h
   unfold surfaceDim
   simp only [Nat.cast_zero, mul_zero, sub_zero]
   refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) h
