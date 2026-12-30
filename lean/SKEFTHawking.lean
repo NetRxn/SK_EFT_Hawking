@@ -701,6 +701,7 @@ import SKEFTHawking.QuadraticGaussSumEven
 import SKEFTHawking.SU2kSineSMatrix
 import SKEFTHawking.SU2kSMatrixSine
 import SKEFTHawking.SelfDualModularData
+import SKEFTHawking.SU2kOddRigidity
 import SKEFTHawking.FrobeniusSchurIndicator
 import SKEFTHawking.Uqsl2AffineHopf
 import SKEFTHawking.VerifiedStatistics

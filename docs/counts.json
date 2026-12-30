@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-30T08:33:25.712808",
+  "generated": "2026-12-30T09:07:13.835397",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 61084,
-    "theorems_total": 33667,
-    "theorems_substantive": 33641,
+    "total_declarations": 61099,
+    "theorems_total": 33673,
+    "theorems_substantive": 33647,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33579,
+    "theorems_kernel_substantive": 33585,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2655,
+    "modules": 2656,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1886,6 +1886,7 @@
       "SKEFTHawking.SU2PseudoReality",
       "SKEFTHawking.SU2kFusion",
       "SKEFTHawking.SU2kMTC",
+      "SKEFTHawking.SU2kOddRigidity",
       "SKEFTHawking.SU2kSMatrix",
       "SKEFTHawking.SU2kSMatrixSine",
       "SKEFTHawking.SU2kSineSMatrix",
@@ -2673,7 +2674,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17956,
+    "definitions": 17963,
     "structures": 610,
     "instances": 1104,
     "inductives": 147,

@@ -225514,6 +225514,60 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.SU2kOddRigidity.binary_separation",
+      "module": "SKEFTHawking.SU2kOddRigidity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SU2kOddRigidity.kernel_eq",
+      "module": "SKEFTHawking.SU2kOddRigidity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SU2kOddRigidity.odd_level_rigidity",
+      "module": "SKEFTHawking.SU2kOddRigidity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SU2kOddRigidity.scale_sq",
+      "module": "SKEFTHawking.SU2kOddRigidity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SU2kOddRigidity.signed_permutation",
+      "module": "SKEFTHawking.SU2kOddRigidity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SU2kOddRigidity.transfer",
+      "module": "SKEFTHawking.SU2kOddRigidity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.SU2kSine.periodic_shift",
       "module": "SKEFTHawking.SU2kSineSMatrix",
       "atlas_kind": "TRUE",
@@ -225538,7 +225592,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.SU2kSine.sineS_character",
@@ -311124,7 +311178,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33667,
+    "theorem_nodes": 33673,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -311135,7 +311189,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 33040,
+      "TRUE:PROVED": 33046,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
