@@ -127,13 +127,14 @@ def slot_repo(
 
 @pytest.fixture()
 def downstream_repo(
-    slot_repo, tmp_path: Path
+    slot_repo, tmp_path: Path, request: pytest.FixtureRequest
 ) -> tuple[Controller, Controller, Path, list[Path]]:
     public_controller, public_repo, public_worktrees = slot_repo
     public_head = run(public_repo, "git", "rev-parse", "main")
     for number, worktree in enumerate(public_worktrees, 1):
         run(worktree, "git", "checkout", "-B", f"worktree-wt{number}", public_head)
 
+    role = getattr(request, "param", "downstream")
     repo = tmp_path / "downstream"
     repo.mkdir()
     run(repo, "git", "init", "-b", "main")
@@ -176,7 +177,7 @@ def downstream_repo(
     (repo / "config").mkdir()
     inventory = {
         "schema_version": 1,
-        "repo_role": "downstream",
+        "repo_role": role,
         "repo_root": "..",
         "max_active_slots": 3,
         "lease_timeout_seconds": 0,
@@ -217,7 +218,7 @@ def downstream_repo(
             ],
         },
     }
-    inventory_path = repo / "config" / "lean-slots.downstream.json"
+    inventory_path = repo / "config" / f"lean-slots.{role}.json"
     inventory_path.write_text(json.dumps(inventory))
     (repo / ".codex" / "agents").mkdir(parents=True)
     (repo / ".codex" / "hooks").mkdir()
@@ -3143,6 +3144,7 @@ def _archive_ready_fixture(downstream_repo, tmp_path, monkeypatch, *, proof_path
     return c, public, repo, wt, writer, pub_writer, base, ready
 
 
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_ready_archive_preserves_exact_deltas_and_both_parents(
         downstream_repo, tmp_path, monkeypatch):
     from scripts.lean_slots.freshness import _tree_delta
@@ -3167,6 +3169,7 @@ def test_private_ready_archive_preserves_exact_deltas_and_both_parents(
     "symlink", "control-file", "dirty-slot", "dirty-main", "wrong-owner", "peer", "heavy",
     "public-source", "public-ref-race", "remote-race", "ref-race", "other-ancestry",
 ])
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_ready_archive_refuses_unsafe_inputs(downstream_repo, tmp_path, monkeypatch, fault):
     from scripts.lean_slots import freshness as f
     from scripts.lean_slots.state import heavy_lock
@@ -3234,6 +3237,7 @@ def test_private_ready_archive_refuses_unsafe_inputs(downstream_repo, tmp_path, 
 
 @pytest.mark.parametrize("phase", ["slot-only", "primary", "rewarm", "remote-after-slot", "peer-after-slot",
                                   "corrupt-plan", "foreign-owner"])
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_ready_archive_resumes_or_refuses_exact_interruption(
         downstream_repo, tmp_path, monkeypatch, phase):
     import scripts.lean_slots.controller as ctrl
@@ -3322,6 +3326,7 @@ def test_private_ready_ordinary_path_has_no_new_remote_poll(
     assert c.absorb(1)["integrated_head"] == ready
 
 @pytest.mark.parametrize("role", ["downstream", "public"])
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_ready_archive_remote_advance_after_plan_refuses_first_ref_move(
         downstream_repo, tmp_path, monkeypatch, role):
     c, _, repo, wt, writer, pub_writer, base, ready = _archive_ready_fixture(
@@ -3465,6 +3470,7 @@ def _stale_peer_fixture(downstream_repo, tmp_path, monkeypatch):
     return c, public, repo, wt, writer, pub_writer, old, pin
 
 
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_stale_peer_prepare_without_public_lease(downstream_repo, tmp_path, monkeypatch):
     c, public, repo, wt, _, _, old, pin = _stale_peer_fixture(
         downstream_repo, tmp_path, monkeypatch)
@@ -3477,24 +3483,25 @@ def test_private_stale_peer_prepare_without_public_lease(downstream_repo, tmp_pa
     monkeypatch.setattr(Controller, "_replace_lake", clone)
     lease = c.acquire(1, client="codex", base_ref="main")
     assert lease["peer_prepare"]["old_head"] == old
-    assert lease["repo_role"] == "downstream"
+    assert lease["repo_role"] == c.inventory.repo_role
     assert run(public.inventory.worktree(1), "git", "rev-parse", "HEAD") == old
     active = c.prepare(1)
     assert active["state"] == "ACTIVE" and "peer_prepare" not in active
     assert run(public.inventory.worktree(1), "git", "rev-parse", "HEAD") == pin
     assert run(public.repo, "git", "rev-parse", "HEAD") == pin
     assert (public.inventory.lean_root(1) / ".lake/build/artifact").read_text() == "built\n"
-    assert calls == [("public", 1), ("downstream", 1)]
+    assert calls == [("public", 1), (c.inventory.repo_role, 1)]
     c.release(1)
     assert c.status()["slots"][0]["paired_dependency_advisory"] == "pinned"
     calls.clear()
     c.acquire(1, client="codex", base_ref="main")
     c.prepare(1)
-    assert calls == [("downstream", 1)]
+    assert calls == [(c.inventory.repo_role, 1)]
 
 
 @pytest.mark.parametrize("fault", ["dirty", "divergent", "foreign-branch", "foreign-repo",
                                   "missing-cache", "epoch", "owner", "unpublished"])
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_stale_peer_refuses_unqualified_acquire(
         downstream_repo, tmp_path, monkeypatch, fault):
     c, public, repo, wt, _, _, old, pin = _stale_peer_fixture(
@@ -3540,6 +3547,7 @@ def test_private_stale_peer_refuses_unqualified_acquire(
 @pytest.mark.parametrize("fault", ["changed-peer", "dirty-peer", "changed-epoch",
                                   "remote", "clone", "private-clone", "foreign-owner",
                                   "contention", "cancel"])
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_stale_peer_prepare_fail_closed(
         downstream_repo, tmp_path, monkeypatch, fault):
     c, public, repo, wt, _, pub_writer, old, pin = _stale_peer_fixture(
@@ -3560,7 +3568,7 @@ def test_private_stale_peer_prepare_fail_closed(
     elif fault in {"clone", "private-clone"}:
         original = Controller._replace_lake
         def failed(controller, number):
-            if controller.inventory.repo_role == ("public" if fault == "clone" else "downstream"):
+            if controller.inventory.repo_role == ("public" if fault == "clone" else c.inventory.repo_role):
                 raise SlotError("simulated cache-copy failure")
             return original(controller, number)
         monkeypatch.setattr(Controller, "_replace_lake", failed)
@@ -3590,6 +3598,7 @@ def test_private_stale_peer_prepare_fail_closed(
 
 
 @pytest.mark.parametrize("fail", [False, True])
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_stale_peer_backend_activation_only_private(
         downstream_repo, tmp_path, monkeypatch, fail):
     c, public, repo, wt, _, _, old, pin = _stale_peer_fixture(
@@ -3621,10 +3630,11 @@ def test_private_stale_peer_backend_activation_only_private(
         assert not running
     else:
         assert c.prepare(1)["state"] == "ACTIVE"
-    assert starts == ["downstream"]
+    assert starts == [c.inventory.repo_role]
     assert run(public.inventory.worktree(1), "git", "rev-parse", "HEAD") == pin
 
 
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_stale_peer_running_backend_not_advisable(
         downstream_repo, tmp_path, monkeypatch):
     c, public, _, _, _, _, old, _ = _stale_peer_fixture(
@@ -3641,6 +3651,7 @@ def test_private_stale_peer_running_backend_not_advisable(
 
 @pytest.mark.parametrize("fault", ["untouched", "dirty-peer", "changed-peer",
                                   "preparing", "quarantined"])
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_stale_peer_dead_owner_reclaim(
         downstream_repo, tmp_path, monkeypatch, fault):
     c, public, _, _, _, _, old, pin = _stale_peer_fixture(
@@ -3677,6 +3688,7 @@ def test_private_stale_peer_dead_owner_reclaim(
             pin if fault == "changed-peer" else old)
 
 
+@pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
 def test_private_stale_peer_status_does_not_create_missing_runtime(
         downstream_repo, tmp_path, monkeypatch, capsys):
     from scripts.lean_slots.cli import main
@@ -3693,6 +3705,31 @@ def test_private_stale_peer_status_does_not_create_missing_runtime(
     assert not root.exists()
 
 
+@pytest.mark.parametrize("fault", ["unknown-role", "primary-role", "missing-pair", "ambiguous"])
+def test_paired_roles_reject_invalid_or_ambiguous_inventory(downstream_repo, fault):
+    from scripts.lean_slots.freshness import _controllers
+    c, public, _, _ = downstream_repo
+    raw = dict(c.inventory.raw)
+    if fault == "unknown-role":
+        raw["repo_role"] = "other"
+    elif fault == "primary-role":
+        raw["repo_role"] = "public"
+    elif fault == "missing-pair":
+        raw.pop("paired_dependency")
+    else:
+        raw["repo_role"] = "private"
+        (c.inventory.source.parent / "lean-slots.private.json").write_text(json.dumps(raw))
+    if fault != "ambiguous":
+        c.inventory.source.write_text(json.dumps(raw))
+        changed = Controller(Inventory.load(c.inventory.source), create_state=False)
+        with pytest.raises(SlotError):
+            _controllers(changed, create_state=False)
+    if fault != "missing-pair":
+        with pytest.raises(SlotError):
+            _controllers(public, create_state=False)
+    assert c.inventory.lease(1, required=False) is None
+
+
 def _fixture_commissioned_upgrade_mode(registry: Path) -> None:
     """Install the real local OPEN guard in a disposable managed fixture."""
     (registry / "upgrade-local.lock").touch(mode=0o600, exist_ok=False)
@@ -3701,7 +3738,7 @@ def _fixture_commissioned_upgrade_mode(registry: Path) -> None:
     mode.chmod(0o600)
 
 
-def _actual_paired_wrapper(tmp_path: Path) -> tuple[Path, Path, Path]:
+def _actual_paired_wrapper(tmp_path: Path, role: str = "downstream") -> tuple[Path, Path, Path]:
     import shutil
     root = Path(__file__).resolve().parents[1]
     registry = tmp_path / ".lean-coordinators"
@@ -3717,16 +3754,31 @@ def _actual_paired_wrapper(tmp_path: Path) -> tuple[Path, Path, Path]:
                     ignore=shutil.ignore_patterns("__pycache__"))
     base = json.loads((root / "config/lean-slots.public.json").read_text())
     (public / "config/lean-slots.public.json").write_text(json.dumps(base))
-    base["repo_role"] = "downstream"
+    base["repo_role"] = role
     base["paired_dependency"] = {"inventory": "../../SK_EFT_Hawking/config/lean-slots.public.json"}
-    (downstream / "config/lean-slots.downstream.json").write_text(json.dumps(base))
+    (downstream / f"config/lean-slots.{role}.json").write_text(json.dumps(base))
     marker = {"coordinator": "selected", "toolchain": "leanprover/lean4:v4.36.0"}
     (registry / "public-primary.json").write_text(json.dumps(marker))
-    (registry / "downstream-primary.json").write_text(json.dumps(marker))
+    (registry / f"{role}-primary.json").write_text(json.dumps(marker))
     (registry / "live-checkouts.json").write_text(json.dumps({"checkouts": [
         ".lean-coordinators/*/SK_EFT_Hawking", ".lean-coordinators/*/Downstream"]}))
     _fixture_commissioned_upgrade_mode(registry)
     return public, downstream, registry
+
+
+@pytest.mark.parametrize("role", ["downstream", "private"])
+def test_actual_registry_preserves_exact_overlay_role(tmp_path, role):
+    from scripts.lean_slots.freshness import _controllers
+    public, downstream, registry = _actual_paired_wrapper(tmp_path, role)
+    c = Controller(Inventory.load(public / "config/lean-slots.public.json"), create_state=False)
+    peer = Controller(Inventory.load(downstream / f"config/lean-slots.{role}.json"), create_state=False)
+    for current in (c, peer):
+        controllers = _controllers(current, create_state=False)
+        assert [item.inventory.repo_role for item in controllers] == ["public", role]
+        assert controllers[1].inventory.epoch_path().name == f"{role}.json"
+    (registry / f"{role}-primary.json").unlink()
+    with pytest.raises(SlotError, match="markers"):
+        _controllers(c, create_state=False)
 
 
 @pytest.mark.parametrize("mismatch", ["root", "toolchain", "missing", "backup"])
