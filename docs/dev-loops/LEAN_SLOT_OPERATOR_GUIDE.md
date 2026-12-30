@@ -557,7 +557,8 @@ ACQUIRED, downstream, unverified, changed, overlapping, merge-history or in-prog
 leases defer handback. It advances only the invoking owner’s slot and primary,
 never a peer record or worktree. Each remaining lease is handed back by its own authenticated owner through the
 ordinary ahead-only serial absorption path. Each source-equivalent-pinned
-public rebase first verifies a merge-tree preview preserves both exact raw
+public rebase whose original public upstream is a strict identical-tree descendant
+first verifies a merge-tree preview preserves both exact raw
 blob/mode/path deltas, then checks the actual rebased tree equals that preview
 before advancing primary. A mismatch fails closed, preserving the original READY
 commit identity. A known identical-tree parent
