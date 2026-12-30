@@ -534,10 +534,31 @@ def test_adr008_S_L_matches_the_inventory_it_governs() -> None:
 
 
 def test_every_lease_exit_path_reconciles_the_backend() -> None:
-    """release / reclaim / absorb each remove the lease, so each must reconcile after it."""
-    source = Path("scripts/lean_slots/controller.py").read_text()
-    assert source.count("self.inventory.lease_path(number).unlink()") == 3
-    assert source.count("self._reconcile_backend(number)") == 3
+    """Check S-L by pairing adjacent removal and reconciliation calls on every exit."""
+    tree = _module_ast("scripts/lean_slots/controller.py")
+    remove = "self.inventory.lease_path(number).unlink()"
+    reconcile = "self._reconcile_backend(number)"
+    exits = {"release", "reclaim", "absorb", "_absorb_equivalent_parent"}
+
+    # Global counts catch additional sites. Equal totals alone miss a misplaced call.
+    calls = [ast.unparse(node) for node in ast.walk(tree) if isinstance(node, ast.Call)]
+    assert calls.count(remove) == calls.count(reconcile) == len(exits)
+    controller = next(node for node in tree.body
+                      if isinstance(node, ast.ClassDef) and node.name == "Controller")
+    paired = set()
+    for method in controller.body:
+        if not isinstance(method, ast.FunctionDef):
+            continue
+        for node in ast.walk(method):
+            for _, block in ast.iter_fields(node):
+                if not isinstance(block, list):
+                    continue
+                for first, second in zip(block, block[1:]):
+                    if isinstance(first, ast.Expr) and ast.unparse(first.value) == remove:
+                        assert isinstance(second, ast.Expr), method.name
+                        assert ast.unparse(second.value) == reconcile, method.name
+                        paired.add(method.name)
+    assert paired == exits
 
 
 def test_adr008_S_M_matches_the_declared_host_limits() -> None:
