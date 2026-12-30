@@ -1,6 +1,6 @@
 {
-  "canonical_sha256": "0762e7aaac4ffd41556b4cf1ce11e5a6806e1206ac53d4b5710a5048b328033f",
-  "rows": 60659,
+  "canonical_sha256": "36a5b8f49568fb2ef2afa784d5908af0a21aef1f22745c4d4190fee37f0484df",
+  "rows": 60688,
   "schema": 1,
   "shards": {
     "0": {
@@ -60,13 +60,13 @@
       "sha256": "524a6597b05648d09adc425875089cd300719670912353860764b579eaf8c6d6"
     },
     "e": {
-      "rows": 4211,
-      "sha256": "108b923aa076a9884750f705a27fe08aacb9e48314512ca6e23ba46c271b094c"
+      "rows": 4240,
+      "sha256": "1425c09b85bf2697ddafbe8fe5dbb2aa91953b194d048c7ae89e5fbe85f02902"
     },
     "f": {
       "rows": 3660,
       "sha256": "67fa9b7e66deecc3fbea8bc5a3b246cb65fbbb8dd1196320e96c68102d263295"
     }
   },
-  "source_fingerprint": "d375fe46fcbd0a88"
+  "source_fingerprint": "665aac8664701ac8"
 }
