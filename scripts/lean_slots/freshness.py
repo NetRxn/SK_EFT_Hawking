@@ -94,6 +94,8 @@ def _controllers(controller: Controller, *, create_state: bool = True) -> list[C
     # inventory, not from private repository names or hard-coded host paths.
     inv = controller.inventory
     upstream = inv.paired_inventory() or inv
+    if not upstream.is_public_primary() or (inv != upstream and not inv.is_paired_downstream()):
+        raise SlotError("invalid public or downstream coordinator role")
     results = [Controller(upstream, create_state=create_state)]
     candidates = []
     for path in sorted(upstream.workspace_root.glob("*/config/lean-slots.*.json")):
@@ -106,7 +108,8 @@ def _controllers(controller: Controller, *, create_state: bool = True) -> list[C
         if (path.parent / str(pair.get("inventory", ""))).resolve() != upstream.source:
             continue
         candidate = Inventory.load(path)
-        if (candidate.repo_root.parent != upstream.workspace_root
+        if (not candidate.is_paired_downstream()
+                or candidate.repo_root.parent != upstream.workspace_root
                 or candidate.state_root != upstream.state_root
                 or candidate.paired_inventory() != upstream):
             raise SlotError("invalid downstream sibling coordinator inventory")
@@ -434,7 +437,8 @@ def verify_admission(controller: Controller, snapshot: dict[str, Any], *,
     controllers = _controllers(controller, create_state=False)
     observed = {r["repo_role"]: r for r in snapshot["observed_repositories"]}
     if snapshot["disposition"] != "explicit-pinned":
-        if set(observed) != {c.inventory.repo_role for c in controllers}:
+        if (len(snapshot["observed_repositories"]) != len(controllers)
+                or set(observed) != {c.inventory.repo_role for c in controllers}):
             raise SlotError("paired freshness observation changed; retry")
         for c in controllers:
             pin = observed[c.inventory.repo_role]
@@ -516,7 +520,7 @@ def experiment_reconciliation_tree(controller: Controller, base: str, upstream: 
                                    ready: str) -> str:
     """Private-only append/update archive exception; exact tree proof, not a rebase."""
     repo = controller.repo
-    if (controller.inventory.repo_role != "downstream" or
+    if (not controller.inventory.is_paired_downstream() or
             _git(repo, "merge-base", "--all", upstream, ready) != base):
         raise SlotError("READY archive reconciliation requires the exact private merge base")
     incoming = _tree_delta(repo, base, upstream)
@@ -570,9 +574,11 @@ def _verify_remote_main(controller: Controller, upstream: str) -> None:
 
 def verify_equivalent_upstream(controller: Controller, snapshot: dict[str, Any]) -> None:
     """Rare exceptional handback checks the actual advertised remote under locks."""
+    if not (controller.inventory.is_public_primary() or controller.inventory.is_paired_downstream()):
+        raise SlotError("READY reconciliation requires a qualified inventory role")
     verify_absorption(controller, snapshot)
     _verify_remote_main(controller, snapshot["upstream_sha"])
-    if controller.inventory.repo_role == "downstream":
+    if controller.inventory.is_paired_downstream():
         # Private archive reconciliation never changes the public dependency.
         # Require the clean selected public main/epoch and advertised remote
         # all equal the exact dependency bound into the durable plan.
@@ -598,12 +604,14 @@ def absorption_snapshot(controller: Controller, *, resume: dict[str, Any] | None
     value = check(controller, refresh=False, force_fetch=True)
     role = controller.inventory.repo_role
     report = next((r for r in value["repositories"] if r["repo_role"] == role), None)
-    if (report and role in {"public", "downstream"} and report["upstream_status"] == "known"
+    private = controller.inventory.is_paired_downstream()
+    if (report and (controller.inventory.is_public_primary() or private)
+            and report["upstream_status"] == "known"
             and report["observation_consistent"] and not report["dirty"]
             and report["primary_branch"] == "main"):
         local, upstream = report["primary_sha"], report["upstream_sha"]
         extra = {}
-        if role == "downstream":
+        if private:
             peer = next((r for r in value["repositories"] if r["repo_role"] == "public"), None)
             if (peer and peer["upstream_status"] == "known" and peer["observation_consistent"]
                     and not peer["dirty"] and peer["primary_branch"] == "main"
@@ -620,7 +628,7 @@ def absorption_snapshot(controller: Controller, *, resume: dict[str, Any] | None
             raise SlotError("READY reconciliation interrupted; exact primary/upstream changed")
         if (report["epoch_matches"] and report["behind"] and not report["ahead"]
                 and ((role == "public" and exact_equivalent_parent(controller, local, upstream))
-                     or (role == "downstream" and extra and report["source_equivalent"]
+                     or (private and extra and report["source_equivalent"]
                          and report["changed_paths"] and
                          all(p.startswith("experiments/") for p in report["changed_paths"])))):
             return {"base_sha": local, "upstream_sha": upstream,
