@@ -133,6 +133,22 @@
       "stage13_redo_required": true,
       "agent_run_id": "bundle_append-2026-12-30T00:05:25Z",
       "notes": "The identity comparison in the thermal-channel table and the coherence term in the control budget now use matching SDP witnesses. The control and fidelity results remain bounds. The earlier range bound is retained as a caution in §8. No new device or priority claim."
+    },
+    {
+      "date": "2026-12-30T00:26:34Z",
+      "source_paper": "D9_initial_draft",
+      "lift_action": "Revision",
+      "bundle_section_inserted": "sec:params",
+      "insertion_point_hint": "§3",
+      "new_top_level_section": false,
+      "new_section_rationale": "",
+      "lean_modules_referenced": [
+        "CoherenceFidelity"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": true,
+      "agent_run_id": "bundle_append-2026-12-30T00:26:34Z",
+      "notes": "The channel parameter is the pure dephasing time. The total transverse time includes relaxation. The fidelity formula now covers the finite conversion and the zero-dephasing endpoint. Physical-gate comparisons retain their modelling assumptions."
     }
   ]
 }

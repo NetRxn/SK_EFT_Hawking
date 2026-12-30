@@ -94,7 +94,7 @@ reports that chain, built and machine-checked end to end, and three
 results that came out of attacking it.
 
 \emph{First}, the chain exists and, on the device side, terminates.
-Stated device and link parameters ($T_1$, $T_2$, temperature, frequency,
+Stated device and link parameters ($T_1$, total $T_2$, temperature, frequency,
 window length, transmissivity, per-link fidelity) reach a certified
 interval through named theorems, and for every quantity whose evaluation
 reduces to a decaying exponential the final step is rational arithmetic
@@ -317,13 +317,13 @@ $F_{\mathrm{avg}}(\Phi) = \big(d\,F_e(\Phi)+1\big)/(d+1)$.
 The identity~\cite{Horodecki1999,Nielsen2002} is proven constructively
 rather than imported, by the construction described in
 Sec.~\ref{sec:owned}. Consider a gate of duration $t\ge0$ with
-relaxation time $T_1>0$ and pure dephasing time $T_2>0$.
-The model applies dephasing with $p = (1-e^{-t/T_2})/2$
+relaxation time $T_1>0$ and pure dephasing time $T_\phi>0$.
+The model applies dephasing with $p = (1-e^{-t/T_\phi})/2$
 followed by amplitude damping with $\gamma = 1-e^{-t/T_1}$.
 The average gate fidelity is
 \[
 F_{\mathrm{avg}}(\Phi_t) \;=\;
-\tfrac12 + \tfrac16 e^{-t/T_1} + \tfrac13 e^{-t/(2T_1)-t/T_2}
+\tfrac12 + \tfrac16 e^{-t/T_1} + \tfrac13 e^{-t/(2T_1)-t/T_\phi}
 \]
 (\lean{avgGateFidelity\_coherenceChannel}, with
 \lean{entanglementFidelity\_coherenceChannel}), monotone decreasing in
@@ -332,7 +332,22 @@ with exact endpoints $1$ at $t=0$ and floor $\tfrac12$
 (\lean{avgGateFidelity\_coherenceChannel\_ge\_half},
 \lean{avgGateFidelity\_coherenceChannel\_le\_one}). Each of those is an
 exact statement about $\Phi_t$, which is a matrix-valued function of $t$,
-$T_1$ and $T_2$ and nothing else.
+$T_1$ and $T_\phi$ and nothing else.
+
+A measured transverse relaxation time $T_2$ already includes the
+decay from amplitude damping. In this model the rates add,
+\[
+  \frac{1}{T_2}=\frac{1}{2T_1}+\frac{1}{T_\phi}.
+\]
+For $0<T_2<2T_1$, substituting $T_\phi=2T_1T_2/(2T_1-T_2)$ gives
+\[
+  F_{\mathrm{avg}}(\Phi_t)=
+  \tfrac12+\tfrac16 e^{-t/T_1}+\tfrac13 e^{-t/T_2}
+\]
+(\lean{avgGateFidelity\_totalT2}). At $T_2=2T_1$ the same formula
+holds with $p=0$ (\lean{avgGateFidelity\_noDephasing}).
+Inserting the total time directly in the formula for $p$ would
+count relaxation twice.
 
 \begin{hypothesis}[coherence-limited noise]
 \label{id:coh}
@@ -352,7 +367,7 @@ $1-d_t-\varepsilon$
 (\lean{diamondDist\_coherence\_after\_control\_le\_exact},
 \lean{sqrtFidelity\_coherence\_after\_control\_ge\_exact}).
 Only the coherence term is exact. For $t>0$ the first branch applies
-when $T_2\ge 2T_1$, since then $1-2p\ge\sqrt{1-\gamma}$.
+when $T_\phi\ge 2T_1$ (equivalently $T_2\ge T_1$), since then $1-2p\ge\sqrt{1-\gamma}$.
 The model distance in that regime is $\gamma$. The earlier additive estimate
 $\gamma+p+\varepsilon$ remains valid
 (\lean{diamondDist\_coherence\_after\_control\_le}).

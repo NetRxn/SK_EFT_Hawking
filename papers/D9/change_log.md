@@ -165,3 +165,9 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
 The identity comparison in the thermal-channel table and the coherence term in the control budget now use matching SDP witnesses. The control and fidelity results remain bounds. The earlier range bound is retained as a caution in §8. No new device or priority claim.
 
 This revises §§3, 5, 8 and 9. Stages 9, 10 and 13 remain pending.
+
+## 2026-12-30 — Revision of the D9 time convention (#874)
+
+The channel parameter is the pure dephasing time. The total transverse time includes relaxation. The fidelity formula now covers the finite conversion and the zero-dephasing endpoint. Physical-gate comparisons retain their modelling assumptions.
+
+This revises §3. Stages 9, 10 and 13 remain pending.
