@@ -353,7 +353,6 @@ Nothing else belongs here.
 | `scripts/system2_register.py` | System-2 dev-process findings register + consolidator (spec 6.2/6.3/A.4). |
 | `scripts/test_helpers.py` | test_helpers.py — isolated-state context managers for Wave 10 modules. |
 | `scripts/test_pseudofermion_convention.py` | Empirical test: Pfaffian RHMC pseudofermion convention. |
-| `scripts/tests/test_gen_kernel_nogos_module.py` | Executable source-resolution regressions for the kernel no-go register. |
 | `scripts/tests/test_lean_dep_store.py` | Small mandatory failure/concurrency controls for sharded graph storage. |
 | `scripts/tests/test_verify_generated.py` | Regression tests for read-only generated artifact parity. |
 | `scripts/update_counts.py` | Generate counts.json — the single source of truth for all project counts. Re-runs the `extract_lean_deps.py` extraction first when the Lean source hashes have changed. |
