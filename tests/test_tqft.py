@@ -123,55 +123,60 @@ class TestSurfaceDimension:
 
 
 # ═══════════════════════════════════════════════════════════════
-# Lens Space Invariants Z(L(p,1))
+# Framed lens sums A_p
 # ═══════════════════════════════════════════════════════════════
 
 
 class TestLensSpaceIsing:
-    """Ising lens space invariants from WRTComputation.lean."""
+    """Ising framed lens sums from WRTComputation.lean."""
 
     def test_lens_1_is_gauss_sum_normalized(self):
-        """Z(L(1,1)) numerator = p_+ = 2*zeta_16 (from gauss_sum theorem)."""
+        """A_1 numerator = p_+ = 2*zeta_16 (from gauss_sum theorem)."""
         z = wrt_lens_space('ising', 1)
-        # D^2 = 4, so Z = (1 + 2*theta_sigma + theta_psi) / 4
+        # D^2 = 4, so A_1 = (1 + 2*theta_sigma + theta_psi) / 4
         # = (1 + 2*e^{i*pi/8} + (-1)) / 4 = 2*e^{i*pi/8}/4 = e^{i*pi/8}/2
         expected = np.exp(1j * np.pi / 8) / 2
         assert abs(z - expected) < 1e-14
 
     def test_lens_8_vanishing(self):
-        """Z(L(8,1)) = 0 for Ising (proved in ising_lens_8_num).
+        """A_8 = 0 for Ising (proved in ising_lens_8_num).
 
-        This is the key result: L(8,1) is 'invisible' to Ising WRT.
         theta_sigma^8 = e^{i*pi} = -1, so numerator = 1 + 2*(-1) + 1 = 0.
         """
         z = wrt_lens_space('ising', 8)
         assert abs(z) < 1e-14
 
-    def test_lens_16_trivial(self):
-        """Z(L(16,1)) = 1 for Ising (proved in ising_lens_16_num).
+    def test_self_slide_changes_framed_magnitude(self):
+        """The formal matrix operation p ↦ 4p need not preserve the magnitude."""
+        p = 2
+        assert abs(abs(wrt_lens_space("ising", p)) - np.cos(np.pi / 8)) < 1e-14
+        assert abs(wrt_lens_space("ising", 4 * p)) < 1e-14
+
+    def test_lens_16_returns_to_one(self):
+        """A_16 = 1 for Ising (proved in ising_lens_16_num).
 
         theta_sigma^16 = e^{2i*pi} = 1, so numerator = 1 + 2 + 1 = 4 = D^2.
-        Z = D^2/D^2 = 1.
+        A_16 = D^2/D^2 = 1.
         """
         z = wrt_lens_space('ising', 16)
         assert abs(z - 1.0) < 1e-14
 
     def test_lens_2(self):
-        """Z(L(2,1)) for Ising: numerator = 2 + 2*zeta^2."""
+        """A_2 for Ising: numerator = 2 + 2*zeta^2."""
         z = wrt_lens_space('ising', 2)
         theta_s_sq = np.exp(2j * np.pi / 8)
         expected = (1 + 2 * theta_s_sq + 1) / 4  # theta_psi^2 = (-1)^2 = 1
         assert abs(z - expected) < 1e-14
 
     def test_lens_3(self):
-        """Z(L(3,1)) for Ising: numerator = 2*zeta^3."""
+        """A_3 for Ising: numerator = 2*zeta^3."""
         z = wrt_lens_space('ising', 3)
         theta_s_cubed = np.exp(3j * np.pi / 8)
         expected = (1 + 2 * theta_s_cubed + (-1)**3) / 4
         assert abs(z - expected) < 1e-14
 
     def test_lens_4(self):
-        """Z(L(4,1)) for Ising: numerator = 2 + 2*zeta^4 = 2 + 2i."""
+        """A_4 for Ising: numerator = 2 + 2*zeta^4 = 2 + 2i."""
         z = wrt_lens_space('ising', 4)
         theta_s_4 = np.exp(4j * np.pi / 8)  # = i
         expected = (1 + 2 * theta_s_4 + 1) / 4
@@ -179,20 +184,20 @@ class TestLensSpaceIsing:
 
 
 class TestLensSpaceFibonacci:
-    """Fibonacci lens space invariants from WRTComputation.lean."""
+    """Fibonacci framed lens sums from WRTComputation.lean."""
 
-    def test_lens_5_trivial(self):
-        """Z(L(5,1)) = 1 for Fibonacci (proved in fib_lens_5_num).
+    def test_lens_5_returns_to_one(self):
+        """A_5 = 1 for Fibonacci (proved in fib_lens_5_num).
 
         theta_tau^5 = (e^{4i*pi/5})^5 = e^{4i*pi} = 1.
         Numerator = 1 + phi^2 * 1 = 1 + (1+phi) = 2+phi = D^2.
-        So Z = D^2/D^2 = 1.
+        So A_5 = D^2/D^2 = 1.
         """
         z = wrt_lens_space('fibonacci', 5)
         assert abs(z - 1.0) < 1e-14
 
-    def test_lens_10_trivial(self):
-        """Z(L(10,1)) = 1 for Fibonacci (proved in fib_lens_10_num).
+    def test_lens_10_returns_to_one(self):
+        """A_10 = 1 for Fibonacci (twist power checked in fib_lens_10_num).
 
         theta_tau^10 = (theta_tau^5)^2 = 1. Same as L(5,1).
         """
@@ -200,7 +205,7 @@ class TestLensSpaceFibonacci:
         assert abs(z - 1.0) < 1e-14
 
     def test_lens_periodicity_5(self):
-        """Fibonacci lens space invariants have period 5 in p."""
+        """Fibonacci framed lens sums have period 5 in p."""
         for p in range(1, 6):
             z_p = wrt_lens_space('fibonacci', p)
             z_p5 = wrt_lens_space('fibonacci', p + 5)
@@ -208,10 +213,10 @@ class TestLensSpaceFibonacci:
 
 
 class TestLensSpaceGeneral:
-    """General properties of lens space invariants."""
+    """General properties of framed lens sums."""
 
     def test_lens_0_is_s2xs1_value(self):
-        """Z(L(0,1)) = Z(S^2 x S^1) in the same normalization.
+        """A_0 = Z(S^2 x S^1) in the same normalization.
 
         L(0,1) surgery = 0-framed unknot = S^2 x S^1.
         Z = (1/D^2) * sum d_i^2 * theta_i^0 = (1/D^2) * D^2 = 1.
@@ -232,7 +237,7 @@ class TestLensSpaceGeneral:
             for p in range(0, 20):
                 z = wrt_lens_space(model, p)
                 assert abs(z) <= 1.0 + 1e-14, (
-                    f"|Z(L({p},1))| = {abs(z):.6f} > 1 for {model}"
+                    f"|A_{p}| = {abs(z):.6f} > 1 for {model}"
                 )
 
 
@@ -508,8 +513,8 @@ class TestWRTInvariantsTable:
         for model, rank in [('ising', 3), ('fibonacci', 2)]:
             assert rows['S^2 x S^1'][model] == 'dim V(S²) = 1'
             assert rows['T^3'][model] == f'rank = {rank}'
-            assert rows['L(1,1)'][model] == f'|Z| ≈ {wrt_s3(model):.4f}'
-        assert rows['L(8,1)']['ising'] == '|Z| ≈ 0.0000'
+            assert rows['L(1,1)'][model] == f'|A_p| ≈ {wrt_s3(model):.4f}'
+        assert rows['L(8,1)']['ising'] == '|A_p| ≈ 0.0000'
         cells = fig_wrt_invariants_table().data[0].cells.values
         keys = ['manifold', 'surgery', 'ising', 'fibonacci', 'lean_status']
         for column, key in zip(cells, keys, strict=True):
@@ -541,12 +546,12 @@ class TestPhysicalBounds:
             assert 0 < z < 1, f"Z(S^3) = {z} out of bounds for {model}"
 
     def test_lens_space_bounded(self):
-        """|Z(L(p,1))| <= 1 for all tested p."""
+        """|A_p| <= 1 for all tested p."""
         for model in ('ising', 'fibonacci'):
             for p in range(0, 25):
                 z = wrt_lens_space(model, p)
                 assert abs(z) <= 1.0 + 1e-14, (
-                    f"|Z(L({p},1))| = {abs(z)} for {model}"
+                    f"|A_{p}| = {abs(z)} for {model}"
                 )
 
     def test_global_dim_positive(self):

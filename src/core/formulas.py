@@ -5865,7 +5865,7 @@ def wrt_s2xs1(model):
 def wrt_lens_space(model, p):
     """Framed lens sum for p-surgery on the unknot.
 
-    Z(L(p,1)) = (1/D^2) * sum_i d_i^2 * theta_i^p
+    A_p = (1/D^2) * sum_i d_i^2 * theta_i^p
 
     where d_i are quantum dimensions, theta_i are topological twists,
     and D^2 = sum_i d_i^2 is the global dimension squared.
@@ -5874,13 +5874,13 @@ def wrt_lens_space(model, p):
     value equals the positive wrt_s3(model).
 
     Examples from the framed sum
-      Ising:  Z(L(1,1)) = p_+/D^2 = 2*zeta_16 / 4
-              Z(L(8,1)) = 0
-              Z(L(16,1)) = 1
-      Fibonacci: Z(L(5,1)) = 1 (5-fold periodicity from theta_tau^5 = 1)
+      Ising:  A_1 = p_+/D^2 = 2*zeta_16 / 4
+              A_8 = 0
+              A_16 = 1
+      Fibonacci: A_5 = 1 (5-fold periodicity from theta_tau^5 = 1)
 
     Lean: ising_lens_1_num, ising_lens_8_num, ising_lens_16_num, fib_lens_5_num (WRTComputation.lean)
-    Aristotle: manual (native_decide)
+    Aristotle: manual
     Source: Turaev, "Quantum Invariants" (de Gruyter, 2010), Ch. II
 
     Args:
@@ -5888,7 +5888,7 @@ def wrt_lens_space(model, p):
         p: surgery coefficient (integer)
 
     Returns:
-        Z(L(p,1)) as complex number
+        The complex framed sum A_p
     """
     dims = mtc_quantum_dimensions(model)
     D_sq = np.sum(dims**2)
@@ -5945,8 +5945,8 @@ def wrt_invariants_table():
         rows.append({
             'manifold': f'L({p},1)',
             'surgery': f'{p}-unknot',
-            'ising': f'|Z| ≈ {abs(wrt_lens_space("ising", p)):.4f}',
-            'fibonacci': f'|Z| ≈ {abs(wrt_lens_space("fibonacci", p)):.4f}',
+            'ising': f'|A_p| ≈ {abs(wrt_lens_space("ising", p)):.4f}',
+            'fibonacci': f'|A_p| ≈ {abs(wrt_lens_space("fibonacci", p)):.4f}',
             'lean_status': 'Numerical magnitude',
         })
     return rows
