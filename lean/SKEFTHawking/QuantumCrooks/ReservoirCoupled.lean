@@ -18,13 +18,8 @@ system) measurement schemes.
      of Wave 2b §A2 is the FIRST non-trivial witness.
 
   2. `IsLindbladDetailedBalance MS β` — Stage-1 form aliased to
-     `IsReservoirCoupled` (same predicate at this layer). The
-     distinguishing content of Lindblad detailed balance over generic
-     reservoir coupling is at the substrate-evolution level (the
-     Lindblad master equation's secular-approximation algebraic
-     conditions on jump operators), which Stage 2-3 distinguishes; at
-     Stage 1 the predicate carries the "thermal reservoir" annotation
-     for downstream cross-bridges.
+     `IsReservoirCoupled` at this layer. Section 6 adds explicit rates
+     and checks the population dynamics of a finite reset separately.
 
   3. `linearResponseMeasurementScheme_isReservoirCoupled` — first
      non-trivial substantive witness: the linear-response Gaussian of
@@ -66,11 +61,8 @@ that survives every parameter choice.
     physical reservoir-coupling content. For the canonical
     `firstOrderDissipativeAction` with γ₂ > 0, c.i₂ = γ₂/β is
     automatically positive, discharging the conditional.
-  - The Lindblad detailed-balance Stage-2-3 form will distinguish via
-    explicit jump-operator conditions on a `Matrix (Fin n) (Fin n) ℂ`
-    substrate; at Stage 1 the predicate is satisfied by the linear-
-    response Gaussian via the Crooks-ratio identity at the matched
-    inverse temperature.
+  - The rates in §6 carry no assertion that the measurement scheme
+    arises from their dynamics.
 
 **MCP-driven, zero Aristotle escalation, zero new sorry, zero new axioms.**
 
@@ -86,6 +78,7 @@ References:
 - Phase 6n Roadmap recommended-next-up #12 (reservoir-coupled forms).
 -/
 import SKEFTHawking.QuantumCrooks.SKEFTConnection
+import SKEFTHawking.FiniteGibbsReset
 
 namespace SKEFTHawking.QuantumCrooks
 
@@ -116,18 +109,8 @@ def IsReservoirCoupled (MS : MeasurementScheme) (β : ℝ) : Prop :=
   IsCrooksRatio (MS.forward β) (MS.reverse β) β ∧
     0 < (MS.forward β).P 0
 
-/-- **A measurement scheme is "Lindblad detailed-balance compatible at β"**
-if it is reservoir-coupled at β. Stage-1 form is aliased to
-`IsReservoirCoupled` — at this layer, the Lindblad-DB content is
-captured by the Crooks-ratio + non-vacuity conditions; the Stage-2-3
-distinguishing content (algebraic conditions on jump operators
-satisfying secular-approximation detailed balance) requires the
-density-matrix substrate which is a separate Stage-2-3 scope.
-
-The annotation is meaningful for downstream cross-bridges: a scheme
-labeled `IsLindbladDetailedBalance` carries the implicit claim that it
-arose from a Lindblad master-equation-compatible substrate, which the
-Stage-2-3 substantive lift will verify. -/
+/-- A Stage-1 label for reservoir coupling. Neither this label nor the
+independent rates in §6 identify a generator for the measurement scheme. -/
 def IsLindbladDetailedBalance (MS : MeasurementScheme) (β : ℝ) : Prop :=
   IsReservoirCoupled MS β
 
@@ -283,20 +266,15 @@ theorem wave_2b_reservoir_coupled_closure
   · exact linearResponseMeasurementScheme_isReservoirCoupled c.i2 h_pos.ne' β
   · exact linearResponseMeasurementScheme_isLindbladDetailedBalance c.i2 h_pos.ne' β
 
-/-! ## §4. Stage 2-3 explicit thermal jump pair substrate
-(Session 14 strengthening pass)
+/-! ## §6. Positive two-level jump rates
 
-Strengthens the §1 `IsLindbladDetailedBalance` predicate (which is aliased
-to `IsReservoirCoupled` at Stage 1) by introducing a Stage-2-3 substrate
-form requiring an EXPLICIT thermal jump pair satisfying the algebraic
-detailed-balance condition `k_↓ = k_↑ · exp(-β·ω)`.
+For the gap ω = E_excited − E_ground, detailed balance reads
+`k_↑ = k_↓ · exp(-β·ω)`. The stationary populations are proportional to
+`(k_↓, k_↑)` in ground, excited order. We check the sign against both
+their ratio and the excited population of a two-level Gibbs reset.
 
-This addresses the genuine Stage-1 redundancy flagged in the
-preemptive-strengthening review: at Stage 1, the four axiomatization
-predicates and `IsLindbladDetailedBalance` are all `IsCrooksRatio` in
-disguise. Stage 2-3 distinguishes by adding substrate content (jump
-operators with detailed-balance algebra). The §4 form is *strictly
-stronger* than §1.
+The witness adds data to §1. It does not require the selected jumps to
+generate the measurement scheme.
 
 References:
 - Manzano-Horowitz-Parrondo, Phys. Rev. X 8, 031037 (2018), §III —
@@ -306,14 +284,7 @@ References:
 - `temporary/working-docs/phase6n/6n_gamma_kms_framework_finding.md`
   — KMS framework establishing the algebraic-FDR form. -/
 
-/-- **Thermal jump pair: paired raising + lowering operators with rates
-and an energy gap.**
-
-Substrate-level data structure for a 2-state Lindblad master equation
-with thermal coupling to a reservoir at inverse temperature β. The
-detailed-balance condition `k_↓ = k_↑ · exp(-β·ω)` is the standard
-Boltzmann-factor relation between the upward and downward transition
-rates at energy gap ω. -/
+/-- Positive raising and lowering rates with the signed excitation gap. -/
 structure ThermalJumpPair where
   /-- Raising rate `k_↑` (transition from ground state to excited). -/
   rate_up : ℝ
@@ -326,35 +297,100 @@ structure ThermalJumpPair where
   /-- `k_↓ > 0` (positive lowering rate). -/
   rate_down_pos : 0 < rate_down
 
-/-- **Detailed-balance condition at inverse temperature β:**
-`k_↓ = k_↑ · exp(-β · ω)`.
-
-The Boltzmann-factor balance between upward and downward transitions.
-At thermal equilibrium, the steady-state populations satisfy
-`p_excited / p_ground = (k_↑ / k_↓) = exp(β·ω)` — the Gibbs distribution. -/
+/-- Boltzmann balance at finite inverse temperature β.
+The stationary ratio p_excited / p_ground is exp(−β·ω). -/
 def ThermalJumpPair.satisfiesDetailedBalance
     (J : ThermalJumpPair) (β : ℝ) : Prop :=
-  J.rate_down = J.rate_up * Real.exp (-β * J.ω)
+  J.rate_up = J.rate_down * Real.exp (-β * J.ω)
 
-/-- **Canonical thermal jump pair constructor**: at inverse temperature β,
-energy gap ω, with raising rate `rate_up > 0`, the canonical lowering
-rate is `rate_up · exp(-β·ω)` by detailed balance.
-
-By construction, this constructor's output always satisfies detailed
-balance at β. -/
+/-- Construct the pair from the positive lowering rate. The third argument
+formerly specified the raising rate. To prescribe raising rate u, pass
+u · exp(β·ω) as the lowering rate. -/
 noncomputable def ThermalJumpPair.thermal
-    (β ω rate_up : ℝ) (h : 0 < rate_up) : ThermalJumpPair where
-  rate_up := rate_up
-  rate_down := rate_up * Real.exp (-β * ω)
+    (β ω rate_down : ℝ) (h : 0 < rate_down) : ThermalJumpPair where
+  rate_up := rate_down * Real.exp (-β * ω)
+  rate_down := rate_down
   ω := ω
-  rate_up_pos := h
-  rate_down_pos := mul_pos h (Real.exp_pos _)
+  rate_up_pos := mul_pos h (Real.exp_pos _)
+  rate_down_pos := h
 
 /-- The canonical thermal jump pair satisfies detailed balance by
 construction. -/
 theorem ThermalJumpPair.thermal_satisfiesDetailedBalance
-    (β ω rate_up : ℝ) (h : 0 < rate_up) :
-    (ThermalJumpPair.thermal β ω rate_up h).satisfiesDetailedBalance β := rfl
+    (β ω rate_down : ℝ) (h : 0 < rate_down) :
+    (ThermalJumpPair.thermal β ω rate_down h).satisfiesDetailedBalance β := rfl
+
+/-- The normalized stationary populations balance the two opposite fluxes. -/
+theorem ThermalJumpPair.stationary_populations_balance (J : ThermalJumpPair) :
+    (J.rate_down / (J.rate_down + J.rate_up)) * J.rate_up =
+      (J.rate_up / (J.rate_down + J.rate_up)) * J.rate_down := by
+  ring
+
+/-- The Boltzmann ratio is the ratio of the normalized stationary populations. -/
+theorem ThermalJumpPair.satisfiesDetailedBalance_iff_stationary_ratio
+    (J : ThermalJumpPair) (β : ℝ) :
+    J.satisfiesDetailedBalance β ↔
+      (J.rate_up / (J.rate_down + J.rate_up)) /
+        (J.rate_down / (J.rate_down + J.rate_up)) = Real.exp (-β * J.ω) := by
+  have hs : J.rate_down + J.rate_up ≠ 0 :=
+    (add_pos J.rate_down_pos J.rate_up_pos).ne'
+  have hr : (J.rate_up / (J.rate_down + J.rate_up)) /
+      (J.rate_down / (J.rate_down + J.rate_up)) = J.rate_up / J.rate_down := by
+    exact div_div_div_cancel_right₀ hs _ _
+  rw [hr, div_eq_iff J.rate_down_pos.ne', ThermalJumpPair.satisfiesDetailedBalance]
+  rw [mul_comm (Real.exp (-β * J.ω)) J.rate_down]
+
+/-- Ordered ground/excited energy labels for the two-level reset. -/
+def ThermalJumpPair.twoLevelEnergy (ω : ℝ) (i : Fin 2) : ℝ :=
+  if i = 0 then 0 else ω
+
+open FinitePositiveKernel.GibbsReset in
+/-- Positive off-diagonal rates of the existing finite Gibbs reset generator. -/
+noncomputable def ThermalJumpPair.ofGibbsReset (β ω γ : ℝ) (hγ : 0 < γ) :
+    ThermalJumpPair where
+  rate_up := γ * gibbsWeights (ThermalJumpPair.twoLevelEnergy ω) β 1
+  rate_down := γ * gibbsWeights (ThermalJumpPair.twoLevelEnergy ω) β 0
+  ω := ω
+  rate_up_pos := mul_pos hγ (gibbsWeights_pos _ _ _)
+  rate_down_pos := mul_pos hγ (gibbsWeights_pos _ _ _)
+
+open FinitePositiveKernel.GibbsReset in
+theorem ThermalJumpPair.ofGibbsReset_satisfiesDetailedBalance
+    (β ω γ : ℝ) (hγ : 0 < γ) :
+    (ThermalJumpPair.ofGibbsReset β ω γ hγ).satisfiesDetailedBalance β := by
+  change γ * gibbsWeights (ThermalJumpPair.twoLevelEnergy ω) β 1 =
+    (γ * gibbsWeights (ThermalJumpPair.twoLevelEnergy ω) β 0) * Real.exp (-β * ω)
+  simp [gibbsWeights, ThermalJumpPair.twoLevelEnergy, mul_assoc]
+
+/-- A positive inverse-temperature gap suppresses excitation. This fails
+for the reversed sign even though the equal-rates control still passes. -/
+theorem ThermalJumpPair.rate_up_lt_rate_down {J : ThermalJumpPair} {β : ℝ}
+    (h : J.satisfiesDetailedBalance β) (hgap : 0 < β * J.ω) :
+    J.rate_up < J.rate_down := by
+  have he : Real.exp (-β * J.ω) < 1 := Real.exp_lt_one_iff.mpr (by rw [neg_mul]; exact neg_lt_zero.mpr hgap)
+  rw [show J.rate_up = J.rate_down * Real.exp (-β * J.ω) from h]
+  exact mul_lt_of_lt_one_right J.rate_down_pos he
+
+open FinitePositiveKernel.GibbsReset FinitePositiveKernel.DiagonalLindblad OpenSystems in
+/-- The excited population of the actual two-level reset evolves by these rates.
+The reset includes diagonal jumps. This statement concerns one diagonal
+entry and does not identify the full generator with a two-jump model. -/
+theorem ThermalJumpPair.ofGibbsReset_excited_derivative
+    (β ω γ : ℝ) (hγ : 0 < γ) (X : Matrix (Fin 2) (Fin 2) ℂ) :
+    (lindbladGenerator 0 (jumps (gibbsWeights (ThermalJumpPair.twoLevelEnergy ω) β) γ)
+      X) 1 1 =
+    X 0 0 * ((ThermalJumpPair.ofGibbsReset β ω γ hγ).rate_up : ℂ) -
+      X 1 1 * ((ThermalJumpPair.ofGibbsReset β ω γ hγ).rate_down : ℂ) := by
+  let w := gibbsWeights (ThermalJumpPair.twoLevelEnergy ω) β
+  have hn : ∑ i, w i = 1 := gibbsWeights_normalized _ _
+  have hsum : (w 0 : ℂ) + (w 1 : ℂ) = 1 := by
+    rw [Fin.sum_univ_two] at hn
+    exact_mod_cast hn
+  rw [generator_state w (fun i => (gibbsWeights_pos _ _ i).le) hn γ hγ.le]
+  change ((γ : ℂ) • (X.trace • density w - X)) 1 1 =
+    X 0 0 * ((γ * w 1 : ℝ) : ℂ) - X 1 1 * ((γ * w 0 : ℝ) : ℂ)
+  simp [Matrix.trace, Fin.sum_univ_two, density]
+  linear_combination (γ : ℂ) * X 1 1 * hsum
 
 /-- **Substantive separation: equal rates fail detailed balance at
 nonzero β·ω.**
@@ -379,20 +415,8 @@ theorem ThermalJumpPair.equal_rates_fail_detailedBalance
   have h2 : -β * ω = 0 := (Real.exp_eq_one_iff (-β * ω)).mp h1
   exact hβω (by linarith)
 
-/-- **Stage 2-3 strengthened predicate: Lindblad detailed-balance with
-explicit jump-pair witness.**
-
-Strictly stronger than the §1 `IsLindbladDetailedBalance` predicate
-(which at Stage 1 is aliased to `IsReservoirCoupled`). The strengthening
-requires:
-  1. An explicit thermal jump pair `J` with reservoir-coupling content.
-  2. `J.satisfiesDetailedBalance β` — algebraic Boltzmann-factor relation.
-  3. Reservoir-coupling at the MS level (forward distribution non-vacuous
-     at `W = 0` plus Crooks ratio at β).
-
-Provides genuine Stage-2-3 distinguishing content beyond Stage 1: a
-Stage-2-3 witness carries jump-operator data, not just a continuum
-Gaussian work distribution. -/
+/-- A reservoir-coupled scheme and an explicit pair of rates at the same β.
+These data do not specify a coupling between the scheme and the pair. -/
 structure HasLindbladDetailedBalanceWitness
     (MS : MeasurementScheme) (β : ℝ) where
   /-- Explicit thermal jump pair providing the substrate. -/
@@ -402,34 +426,33 @@ structure HasLindbladDetailedBalanceWitness
   /-- The MS itself is reservoir-coupled at β. -/
   reservoir_coupled : IsReservoirCoupled MS β
 
-/-- **The Stage-2-3 form implies the Stage-1 `IsReservoirCoupled` predicate.**
-
-Substantive separation: the Stage-2-3 form is strictly stronger.
-This forgetful direction discards the explicit jump-pair data; the
-reverse direction (constructing jump operators from a reservoir-coupled
-MS) requires Stage 2-3 substrate machinery (Lindblad master equation
-quantization) which is genuine separate scope. -/
+/-- Forget the independently chosen jump rates. -/
 theorem hasLindbladDetailedBalanceWitness_implies_isReservoirCoupled
     {MS : MeasurementScheme} {β : ℝ}
     (h : HasLindbladDetailedBalanceWitness MS β) :
     IsReservoirCoupled MS β := h.reservoir_coupled
 
-/-- **Substantive Stage-2-3 witness: the linear-response scheme paired
-with a canonical thermal jump pair witnesses `HasLindbladDetailedBalanceWitness`.**
+/-- At any finite β, the normalized finite reset gives an independent
+pair for every reservoir-coupled scheme. -/
+theorem nonempty_lindbladWitness_iff_isReservoirCoupled
+    (MS : MeasurementScheme) (β : ℝ) :
+    Nonempty (HasLindbladDetailedBalanceWitness MS β) ↔ IsReservoirCoupled MS β := by
+  constructor
+  · rintro ⟨h⟩
+    exact h.reservoir_coupled
+  · intro h
+    exact ⟨⟨ThermalJumpPair.ofGibbsReset β 1 1 one_pos,
+      ThermalJumpPair.ofGibbsReset_satisfiesDetailedBalance β 1 1 one_pos, h⟩⟩
 
-Concrete construction showing the Stage-2-3 form is non-vacuous: at any
-`σ² ≠ 0`, `β`, `ω`, `rate_up > 0`, the canonical thermal jump pair
-satisfies detailed balance at β by construction, and the
-linear-response Gaussian is reservoir-coupled at β. Combined, they
-witness the Stage-2-3 strengthened predicate. -/
+/-- Pair the linear-response scheme with rates set by the supplied lowering rate. -/
 noncomputable def linearResponseMeasurementScheme_hasLindbladDetailedBalanceWitness
     (σ_sq : ℝ) (h_σ : σ_sq ≠ 0)
-    (β ω rate_up : ℝ) (h_k : 0 < rate_up) :
+    (β ω rate_down : ℝ) (h_k : 0 < rate_down) :
     HasLindbladDetailedBalanceWitness
       (linearResponseMeasurementScheme σ_sq) β where
-  jumps := ThermalJumpPair.thermal β ω rate_up h_k
+  jumps := ThermalJumpPair.thermal β ω rate_down h_k
   detailed_balance :=
-    ThermalJumpPair.thermal_satisfiesDetailedBalance β ω rate_up h_k
+    ThermalJumpPair.thermal_satisfiesDetailedBalance β ω rate_down h_k
   reservoir_coupled :=
     linearResponseMeasurementScheme_isReservoirCoupled σ_sq h_σ β
 
@@ -442,27 +465,21 @@ def ThermalJumpPair.symmetric (k ω : ℝ) (hk : 0 < k) : ThermalJumpPair where
   rate_up_pos := hk
   rate_down_pos := hk
 
-/-- **§4 closure summary: Stage 2-3 ThermalJumpPair substrate.**
-
-Bundles the §4 substantive content:
-  1. The canonical thermal jump pair satisfies detailed balance.
-  2. Equal-rate (symmetric) jump pairs fail detailed balance — substantive
-     separation showing the predicate is non-trivial.
-  3. The Stage-2-3 form is strictly stronger than Stage 1.
-  4. The linear-response scheme + canonical thermal jump pair is a
-     concrete substantive witness for the Stage-2-3 predicate. -/
+/-- The thermal pair with the given lowering rate satisfies balance.
+At nonzero β·ω the symmetric pair fails. The final component packages
+the thermal pair alongside the linear-response scheme. -/
 noncomputable def stage2_3_thermal_jump_pair_closure
     (σ_sq : ℝ) (h_σ : σ_sq ≠ 0)
-    (β ω rate_up : ℝ) (h_k : 0 < rate_up) (hβω : β * ω ≠ 0) :
+    (β ω rate_down : ℝ) (h_k : 0 < rate_down) (hβω : β * ω ≠ 0) :
     PProd
-      ((ThermalJumpPair.thermal β ω rate_up h_k).satisfiesDetailedBalance β)
+      ((ThermalJumpPair.thermal β ω rate_down h_k).satisfiesDetailedBalance β)
       (PProd
-        (¬ (ThermalJumpPair.symmetric rate_up ω h_k).satisfiesDetailedBalance β)
+        (¬ (ThermalJumpPair.symmetric rate_down ω h_k).satisfiesDetailedBalance β)
         (HasLindbladDetailedBalanceWitness
           (linearResponseMeasurementScheme σ_sq) β)) :=
-  ⟨ThermalJumpPair.thermal_satisfiesDetailedBalance β ω rate_up h_k,
-   ThermalJumpPair.equal_rates_fail_detailedBalance rate_up ω β h_k hβω,
+  ⟨ThermalJumpPair.thermal_satisfiesDetailedBalance β ω rate_down h_k,
+   ThermalJumpPair.equal_rates_fail_detailedBalance rate_down ω β h_k hβω,
    linearResponseMeasurementScheme_hasLindbladDetailedBalanceWitness
-     σ_sq h_σ β ω rate_up h_k⟩
+     σ_sq h_σ β ω rate_down h_k⟩
 
 end SKEFTHawking.QuantumCrooks

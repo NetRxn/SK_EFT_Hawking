@@ -391,7 +391,18 @@ def test_mixed_delta_unions_consumers_and_avoids_duplicate_browser_runs():
     assert [arg for arg in args if arg.startswith("tests/e2e")] == ["tests/e2e"]
 
 
-@pytest.mark.parametrize("path", ["mystery", "scripts/unknown.py", "src/new_scope.py", "uv.lock",
+def test_roadmap_selects_the_live_corpus_parser_alongside_proof_checks():
+    roadmap = "docs/roadmaps/Phase6n_Roadmap.md"
+    observer = "tests/test_parked_items.py"
+    assert observer in merge_commands(roadmap)
+    args = merge_commands(roadmap, "docs/roadmaps/Phase6AC_Roadmap.md",
+                          "lean/SKEFTHawking/Basic.lean")
+    assert args.count(observer) == 1
+    assert "tests/test_lean_integrity.py" in args
+
+
+@pytest.mark.parametrize("path", ["mystery", "scripts/unknown.py",
+                                  "docs/roadmaps/nested/a.md", "docs/roadmaps/a.json", "src/new_scope.py", "uv.lock",
                                   "lean/unknown", "tests/conftest.py", "tests/test_removed.py"])
 def test_uncovered_path_blocks_an_otherwise_covered_merge(path):
     with pytest.raises(ValueError, match="Explicit review"):
