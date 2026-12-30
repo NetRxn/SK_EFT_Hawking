@@ -117,6 +117,22 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-bookkeeping-2026-12-28T11:13:36Z",
       "notes": "The finite-gain amplifier passage in Sec. sec:intro states theorems of this module (#467)."
+    },
+    {
+      "date": "2026-12-30T00:05:25Z",
+      "source_paper": "D9_initial_draft",
+      "lift_action": "Revision",
+      "bundle_section_inserted": "sec:params, sec:protocol, sec:breaks, sec:related",
+      "insertion_point_hint": "§3, §5, §8 and §9",
+      "new_top_level_section": false,
+      "new_section_rationale": "",
+      "lean_modules_referenced": [
+        "ThermalDiamondExact"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": true,
+      "agent_run_id": "bundle_append-2026-12-30T00:05:25Z",
+      "notes": "The identity comparison in the thermal-channel table and the coherence term in the control budget now use matching SDP witnesses. The control and fidelity results remain bounds. The earlier range bound is retained as a caution in §8. No new device or priority claim."
     }
   ]
 }

@@ -11,13 +11,10 @@ the `√(1−N)`-weighted amplitude-damping pair (de-excitation `|1⟩→|0⟩`)
 `E₀=√(1−N)[[1,0],[0,√(1−γ)]]`, `E₁=√(1−N)[[0,√γ],[0,0]]`,
 `E₂=√N[[√(1−γ),0],[0,1]]`,   `E₃=√N[[0,0],[√γ,0]]`.
 
-`N = 0` recovers ordinary amplitude damping. Unlike the Pauli channels, GAD is *not* Pauli-covariant,
-so its diamond distance to the identity has no one-line closed form; we give a kernel-pure **two-sided
-bracket**. The lower bound `(1−N)γ` is *exact and achievable*: on the unentangled excited product input
-`|1⟩⟨1|⊗|1⟩⟨1|` the output–input difference is the real diagonal `(1−N)γ·(E_{(0,1)}−E_{(1,1)})` with
-trace norm `2(1−N)γ`, so `traceDist = (1−N)γ` — the thermal de-excitation flux. The upper bound is the
-trivial CPTP channel-distance cap `1` (the exact value needs the `√(1−γ)`-dependent eigenvector witness,
-as for amplitude damping).
+`N = 0` recovers ordinary amplitude damping. This file evaluates the excited input,
+which gives the lower bound `(1−N)γ`, and records the universal upper bound 1.
+The excited input need not be optimal. See `ThermalDiamondExact` for the exact
+distance to the identity from matching primal and dual witnesses.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
@@ -151,14 +148,9 @@ theorem genAmpDamp_out_diff {γ N : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hN
   simp only [ampDampInput, Matrix.diagonal_apply, Prod.ext_iff, ampDampOutDiff, Matrix.diagonal_apply]
   fin_cases y <;> fin_cases α <;> fin_cases y' <;> fin_cases β <;> push_cast <;> simp
 
-/-- **Generalized (thermal) amplitude-damping two-sided diamond bracket:**
-`(1−N)γ ≤ diamondDist (genAmpDampKraus γ N) (id) ≤ 1`. The lower bound is the exact achievable thermal
-de-excitation flux (worst-case unentangled excited input). The upper bound `≤ 1` is the *trivial* CPTP
-channel-distance cap (`diamondDist_le_one`) and carries no GAD-specific information: a tight upper bound
-is left to the dual-witness route (`diamondDist_le_dual_witness`, Phase 6AI), since GAD is not covariant
-and its exact value needs the `√(1−γ)`-dependent eigenvector witness, as for amplitude damping. For
-`N = 0` the lower bound recovers the amplitude-damping value `γ`. The substantive, verified content here
-is the exact-achievable lower bound; the `≤ 1` conjunct is only the always-true cap. -/
+/-- The excited input gives the thermal de-excitation flux `(1−N)γ`. This lower
+bound is sharp for `N = 0`. The upper bound is the universal channel-distance cap.
+For the exact distance across the family see `diamondDist_genAmpDamp_eq`. -/
 theorem diamondDist_genAmpDamp_bracket {γ N : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hN0 : 0 ≤ N)
     (hN1 : N ≤ 1) :
     (1 - N) * γ ≤ diamondDist (genAmpDampKraus γ N) (idKrausPad 3 2) ∧
