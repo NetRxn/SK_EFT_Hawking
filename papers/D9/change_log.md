@@ -159,3 +159,9 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: The finite-gain amplifier passage in Sec. sec:intro states theorems of this module (#467).
+
+## 2026-12-30 — Exact thermal and coherence distances (#825)
+
+The identity comparison in the thermal-channel table and the coherence term in the control budget now use matching SDP witnesses. The control and fidelity results remain bounds. The earlier range bound is retained as a caution in §8. No new device or priority claim.
+
+This revises §§3, 5, 8 and 9. Stages 9, 10 and 13 remain pending.

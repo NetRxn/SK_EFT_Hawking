@@ -316,10 +316,11 @@ $F_{\mathrm{avg}}(\Phi) = \big(d\,F_e(\Phi)+1\big)/(d+1)$.
 % Acquire before the attribution sweep clears this claim.
 The identity~\cite{Horodecki1999,Nielsen2002} is proven constructively
 rather than imported, by the construction described in
-Sec.~\ref{sec:owned}. For the standard $T_1/T_2$
-model channel of a duration-$t$ gate, amplitude damping with
-$\gamma = 1-e^{-t/T_1}$ composed after dephasing with
-$p = (1-e^{-t/T_2})/2$, it closes to a formula:
+Sec.~\ref{sec:owned}. Consider a gate of duration $t\ge0$ with
+relaxation time $T_1>0$ and pure dephasing time $T_2>0$.
+The model applies dephasing with $p = (1-e^{-t/T_2})/2$
+followed by amplitude damping with $\gamma = 1-e^{-t/T_1}$.
+The average gate fidelity is
 \[
 F_{\mathrm{avg}}(\Phi_t) \;=\;
 \tfrac12 + \tfrac16 e^{-t/T_1} + \tfrac13 e^{-t/(2T_1)-t/T_2}
@@ -339,15 +340,22 @@ The realized gate channel is at least as noisy as $\Phi_t$.
 \end{hypothesis}
 
 Identification~\ref{id:coh} is what turns the formula into a ceiling on a
-physical gate, and it is the only thing that does. Composition with a
-control-error budget gives the composed-gate bound
-(\lean{diamondDist\_coherence\_after\_control\_le}) with its fidelity
-reading (\lean{sqrtFidelity\_coherence\_after\_control\_ge}) and both
-binding regimes identified
-(\lean{diamondDist\_coherence\_after\_control\_le\_coherence\_binds},
-\lean{diamondDist\_coherence\_after\_control\_le\_control\_binds}), so a
-budget can be apportioned between decoherence and control without leaving
-the verified layer.
+physical gate, and it is the only thing that does. The exact distance
+$d_t$ to the identity is
+given by Eq.~\eqref{eq:thermal-diamond} with $b=0$, $c=\gamma$ and
+$a=1-\sqrt{1-\gamma}(1-2p)$
+(\lean{diamondDist\_coherenceChannel\_eq}). If a control channel is
+within $\varepsilon$ of its ideal in diamond distance, composing the
+model noise after control gives an error of at most $d_t+\varepsilon$
+and a stabilized output square-root fidelity of at least
+$1-d_t-\varepsilon$
+(\lean{diamondDist\_coherence\_after\_control\_le\_exact},
+\lean{sqrtFidelity\_coherence\_after\_control\_ge\_exact}).
+Only the coherence term is exact. For $t>0$ the first branch applies
+when $T_2\ge 2T_1$, since then $1-2p\ge\sqrt{1-\gamma}$.
+The model distance in that regime is $\gamma$. The earlier additive estimate
+$\gamma+p+\varepsilon$ remains valid
+(\lean{diamondDist\_coherence\_after\_control\_le}).
 
 \subsection{Readout error: one channel where no conversion is lost}
 
@@ -724,33 +732,62 @@ what makes these families the practical route to a worst-case budget, and
 it is the route Sec.~\ref{sec:rb} recommends in place of a benchmark
 average.
 
-\begin{table}
-\caption{Exact diamond distances to the identity, closed by an explicit
-dual witness. Every row except the last is an equality, not a bound. The
-last row is a lower bound, which is what is proven for that family.}
+\begin{table*}
+\caption{Exact diamond distances to the identity. The last row uses
+the thermal-channel parameters of Eq.~\eqref{eq:thermal-diamond}.}
 \label{tab:exact}
 \begin{ruledtabular}
-\footnotesize
 \input{tables/exact.tex}
 \end{ruledtabular}
-\end{table}
+\end{table*}
 
 The method does not need Pauli covariance. Amplitude damping
 (\lean{ampDampKraus}) commutes with conjugation by diagonal unitaries
-but not by $X$, and an explicit diagonal dual witness together with the
-excited-state input gives its exact value,
+and fails to commute with conjugation by $X$ when $\gamma>0$.
+A diagonal dual witness and the excited input give the exact value
 $\ddist(\mathcal A_\gamma,\mathrm{id}) = \gamma$ for $0\le\gamma\le1$
 (\lean{diamondDist\_ampDamp\_eq}).
-Generalized amplitude damping toward a bath of excited population $N$ has
-a \emph{lower} bound only, $(1-N)\gamma \le
-\ddist(\Phi_{\gamma,N},\mathrm{id})$, recovering the exact value $\gamma$
-at $N=0$ (\lean{diamondDist\_genAmpDamp\_bracket}). The bound is not
-sharp across the family: at $N=1$ it is $0$, while the channel there is
-amplitude damping toward the excited state. The upper endpoint
-proven alongside it in that declaration is the universal range bound
-$\ddist \le 1$, which every channel pair satisfies and which therefore
-says nothing about this family. That is an instance of the fourth failure
-class of Sec.~\ref{sec:breaks} and we report it as one.
+
+For a qubit channel, let $b$ be the excitation probability, $c$ the
+relaxation probability and $1-a$ the real coherence multiplier.
+Suppose the Choi difference from the identity in input--output order
+$00,01,10,11$ has diagonal $(-b,b,c,-c)$ and entry $-a$ at
+$(00,11)$ and $(11,00)$, with all remaining entries zero. For $a,b,c\geq 0$ and
+$M=\max(b,c)$, its distance to the identity is
+\begin{equation}
+\label{eq:thermal-diamond}
+d(a,b,c)=
+\begin{cases}
+M, & a\le M,\\[2pt]
+\dfrac{a^2-bc}{2a-b-c}, & a>M .
+\end{cases}
+\end{equation}
+The theorem \lean{diamondDist\_eq\_thermalDiamondValue} proves this
+formula. The denominator in the second branch is positive since
+$2M\ge b+c$.
+To see where the change of branch comes from, set $D=2a-b-c$.
+In Theorem~\ref{thm:sdp}, take $q\in[0,1]$, $r=1-q$ and
+$\sigma=\operatorname{diag}(q,r)$. Give $X$ diagonal $(qr,q,r,qr)$
+and corner entries $-qr$, with other entries zero. Its corner block
+is $qr$ times the outer product of $(1,-1)$ with itself. The slack
+$\sigma\otimes\mathbf 1-X$ is supported on that block and equals the
+outer product of $(q,r)$ with itself there. This feasible pair gives
+$bq+cr+Dqr$. In the first branch the endpoint for the larger
+transition attains $M$. In the second, $q=(a-c)/D$ attains $d$.
+A matching dual matrix has diagonal $(d-b,b,c,d-c)$ and corner
+entries $0$ in the first branch and $d-a$ in the second. Call it $W$. Its output
+partial trace is $dI$. The corner block of $W-J$ has diagonal $(d,d)$
+and off-diagonal entries $a$ or $d$, respectively, so $W-J\succeq0$.
+In the first branch $W$ is diagonal and nonnegative. In the second,
+$d-b=(a-b)^2/D$ and $d-c=(a-c)^2/D$. Their product is $(d-a)^2$,
+so $W\succeq0$ here too.
+
+For generalized amplitude damping with bath population $N$ and
+$0\le N,\gamma\le1$, take $b=N\gamma$, $c=(1-N)\gamma$ and
+$a=1-\sqrt{1-\gamma}$ (\lean{diamondDist\_genAmpDamp\_eq}).
+At $N=0$ this gives $\gamma$. At $N=1/2$ and $\gamma=3/4$ the two
+transition probabilities are both $3/8$, yet the distance is $7/16$.
+The interior witness detects the extra loss of coherence.
 
 Composition then turns per-stage distances into end-to-end budgets:
 $\ddist$ is subadditive under channel composition
@@ -1358,9 +1395,8 @@ the one-sided-local specializations of the monotonicity underlying
 $E_D \le E_N$, and the standard LOCC statement of
 Ref.~\cite{VidalWerner2002} is cited, not formalized. The
 continuous-variable converse behind the rate-bound functions of
-Sec.~\ref{sec:capacity} is likewise of this class, as are the DEJMPS
-convergence basin~\cite{Macchiavello1998} and an exact diamond distance
-for the generalized amplitude-damping channel. The logarithm enclosure of
+Sec.~\ref{sec:capacity} is likewise of this class, as is the DEJMPS
+convergence basin~\cite{Macchiavello1998}. The logarithm enclosure of
 Sec.~\ref{sec:worked-network} is the cheapest open item in the class and
 the one with the widest reach: it is the single missing piece between the
 rate side of the chain and the same kernel-terminating property the
@@ -1389,12 +1425,11 @@ theorem named for the thing it wanted.
 assistant.} A statement can be true, unconditional, kernel-pure and
 carry no information, and no proof assistant will say so, because
 checking is about truth and this is about content. Four shapes of it
-appear in our own corpus. A \emph{trivial endpoint}: the generalized
-amplitude-damping declaration proves a bracket whose upper end is the
-universal range bound $\ddist \le 1$, so half of it says nothing about
-the channel family it names, and reporting it as two-sided overstates by
-exactly that half. A \emph{hypothesis wearing a conclusion}:
-Theorem~\ref{thm:caves} read as a claim about amplifiers. That reading
+appear in our own corpus. A \emph{trivial endpoint} occurs in the earlier
+\lean{diamondDist\_genAmpDamp\_bracket}. Its upper endpoint is the
+universal range bound $\ddist\le 1$. The exact value in
+Eq.~\eqref{eq:thermal-diamond} needs the matching witnesses. A \emph{hypothesis wearing a conclusion}
+occurs in Theorem~\ref{thm:caves} when read as a claim about amplifiers. That reading
 returns the binder multiplied by $4\sigma$, and what the theorem derives
 concerns the source alone. A \emph{closure statement read as a bound}:
 the swap-chain envelope, whose proved interval is the image of its
@@ -1531,8 +1566,8 @@ distance in Refs.~\cite{FormalPapers2025Corpus,KuprelQuantum2026}. We
 make no priority claim for either result. For generalized amplitude
 damping, Ref.~\cite{BateninPreece2026} reports a Lean proof of the exact
 diamond distance between the channel and its equilibrium replacement,
-which is a different pair from the one bounded in
-Sec.~\ref{sec:protocol}. These descriptions come from reading the
+whereas Eq.~\eqref{eq:thermal-diamond} compares the channel to the identity.
+We make no priority claim for this calculation. These descriptions come from reading the
 statements, or for Lean-QIT, QICLean and Ref.~\cite{BateninPreece2026}
 the published descriptions; we did not build the libraries. On the
 protocol side, composable security of BB84 has been formalized in

@@ -4259,6 +4259,8 @@ import SKEFTHawking.QuantumNetwork.QECSuppression
 import SKEFTHawking.QuantumNetwork.PLOBRateBound
 -- Phase 6AK Wave 6AK.4 (2026-06-03): generalized (thermal) amplitude-damping two-sided diamond bracket.
 import SKEFTHawking.QuantumNetwork.GeneralizedAmpDamp
+-- Matching witnesses for the exact distances of thermal and coherence channels to the identity.
+import SKEFTHawking.QuantumNetwork.ThermalDiamondExact
 -- Phase 6AK Wave FU-1 (2026-06-03): qutrit Weyl–Heisenberg leakage channel exact diamond distance
 -- (n = 3 instance of the unitary-error-basis theorem).
 import SKEFTHawking.QuantumNetwork.QutritWeyl
