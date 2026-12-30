@@ -42,7 +42,7 @@ Our contributions are:
 \item Lean~4 definitions of pivotal, spherical, ribbon, and modular tensor categories, organized as a typeclass hierarchy extending Mathlib's categorical infrastructure.
 \item Complete verified instances of the Ising and Fibonacci MTCs, with all coherence conditions (pentagon, hexagon, ribbon) checked by \nativedecide{} over decidable algebraic number fields.
 \item Categorical knot invariants computed in Lean~4: the trefoil evaluates to $-1$ via the Reshetikhin--Turaev construction applied to the Ising MTC.
-\item Verified TQFT partition functions $Z(\Sigma_g)$ for genera $g = 0, 1, 2$ for both Ising and Fibonacci theories.
+\item Surface dimensions from normalized Ising and Fibonacci modular data at every genus.
 \item SU(3)$_k$ fusion categories at levels $k=1$ (the $\Zn{3}$ fusion ring) and $k=2$ (6 anyons with a Fibonacci subcategory).
 \item A formalization of the Müger center as a full subcategory carrying its canonical \texttt{SymmetricCategory} instance, plus a machine-checked Direction~1 of the Müger equivalence ($\det S \neq 0 \Rightarrow Z_2(\mathcal{C}) = \mathrm{Vec}$) instantiated for SU(2)$_1$, Ising, and Fibonacci.
 \item Frobenius-Perron dimensions derived from fusion matrices via explicit eigenvector certificates, including a unified $\varphi$-triple-origin theorem identifying the golden ratio as the FPdim of three independent Lie algebra contexts (A$_1$ at level~1 / Fibonacci, A$_1$ at level~3 / SU(2)$_3$, and G$_2$ at level~1).
@@ -167,17 +167,29 @@ The trefoil knot, represented as the closure of $\sigma_1^3 \in B_2$, evaluates 
 \section{TQFT Partition Functions}
 \label{sec:tqft}
 
-A $(2+1)$-dimensional TQFT assigns to each closed surface $\Sigma_g$ of genus $g$ a vector space whose dimension is the partition function $Z(\Sigma_g)$. For an MTC with simple objects $\{a\}$ and quantum dimensions $\{d_a\}$:
+The trace of the identity on a surface state space gives the
+partition function of the product with a circle. In the normalization
+$S_{0a}=d_a/D$ with $D^2=\sum_a d_a^2$, the Verlinde expression is
 \begin{equation}
-Z(\Sigma_g) = \sum_a d_a^{2-2g}
+ Z(\Sigma_g\times S^1)=\dim V(\Sigma_g)
+ =\sum_a S_{0a}^{2-2g}
+ =D^{2g-2}\sum_a d_a^{2-2g}.
 \end{equation}
+At genus zero the vacuum row has squared norm one. At genus one each
+simple object contributes one, so the rank is $Z(T^3)$.
 
-We verify this formula for the Ising MTC ($d = (1, \sqrt{2}, 1)$, $D^2 = 4$) and Fibonacci MTC ($d = (1, \varphi)$, $D^2 = 2 + \varphi$) at genera $g = 0, 1, 2$ in \lean{TQFTPartition.lean}. The $g=0$ (sphere) normalization $Z(S^2) = 1$ and $g=1$ (torus) dimension $Z(T^2) = n_{\text{anyons}}$ serve as consistency checks.
+For Ising the inverse squared entries of the vacuum row are $4,2,4$.
+For Fibonacci they are $(5+\sqrt5)/2$ and $(5-\sqrt5)/2$. Raising
+each entry in these lists to the power $g-1$ and summing gives
+$1,3,10$ and $1,2,5$, respectively, at $g=0,1,2$.
+The Lean statements \lean{surfaceDim\_ising} and \lean{surfaceDim\_fib}
+identify these sums with the sequences in \lean{TQFTPartition.lean}
+for every genus. The product trace interpretation is the TQFT input.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.7\textwidth]{figures/tqft_partition.png}
-\caption{TQFT partition functions $Z(\Sigma_g)$ verified in Lean~4.}
+\includegraphics[width=0.9\textwidth]{figures/tqft_partition.png}
+\caption{Surface dimensions from the normalized vacuum rows. The sphere has one state in both models.}
 \label{fig:tqft}
 \end{figure}
 
@@ -264,18 +276,13 @@ integer linking matrices, with standard presentations for $S^3$ (empty),
 $S^2 \times S^1$ (0-framed unknot), lens spaces $L(p,1)$, and the
 Hopf link defined and verified.
 
-\texttt{WRTInvariant.lean} defines the invariant via
-$Z(M) = p_+ \cdot D^{-2}$ for the empty surgery,
-with $Z(S^2 \times S^1) = n$ (rank, proved) connecting directly to our
-verified MTC data. The structure \texttt{MTCWithTwist} extends
-\texttt{PreModularData} with topological twists $\theta_i$, global
-dimension $D^2 = \sum d_i^2$, and Gauss sum $p_+ = \sum d_i^2 \theta_i$.
-Concrete verification targets: Ising ($D^2 = 4$, $Z(S^2 \times S^1) = 3$)
-and Fibonacci ($D^2 = (5{+}\sqrt{5})/2$, $Z(S^2 \times S^1) = 2$)
-follow directly from our existing modular data.
-
-This formalizes surgery presentations, the WRT surgery formula, and a
-quantum 3-manifold invariant inside Lean~4.
+\texttt{WRTInvariant.lean} uses the normalized vacuum row to obtain
+$Z(S^2\times S^1)=1$. The ranks $3$ and $2$ for Ising and Fibonacci
+are the respective values of $Z(T^3)$. The separate Gauss sum
+$p_+=\sum_i d_i^2\theta_i$ enters the phase-bearing ratio $p_+/D^2$.
+With $p_+=e^{2\pi i c/8}D$, removing the framing phase gives $1/D$.
+The modular-data calculations alone do not establish invariance of
+a surgery formula under Kirby moves.
 
 \subsection{Kirby moves}
 

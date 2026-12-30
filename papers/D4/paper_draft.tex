@@ -146,12 +146,9 @@ per-theorem axiom (Sec.~\ref{sec:ising}, Sec.~\ref{sec:trust}).}
 Two consequences of that grading are worth stating in the introduction
 rather than burying.
 
-First, the Witten--Reshetikhin--Turaev partition functions we record in
-Sec.~\ref{sec:ising} are \emph{Encoding}-grade: the two headline
-identities are true by unfolding the definitions that name them, and
-they establish the normalisation convention rather than any invariance
-property. Kirby-move invariance, which is the content a reader would
-expect from a WRT section, is not proved here.
+First, Sec.~\ref{sec:ising} derives the sphere and torus dimensions
+from modular data. The three-sphere Gauss ratio fixes a framing
+convention by definition. Kirby-move invariance remains open.
 
 Second, the layer that relates horizon modular data to quantum error
 correction is, measured against its Lean statements,
@@ -984,15 +981,22 @@ assurance.
 
 \subsection{Witten--Reshetikhin--Turaev partition functions}
 
-\emph{Grade: Encoding.}
+\emph{Grade: Theorem for the dimensions. Encoding for the Gauss ratio.}
 
-The development records two WRT identities: the partition function on
-$S^2 \times S^1$ equals the rank of the category, and the partition
-function on $S^3$ equals $p_+/\mathcal{D}^2$. Both are true by unfolding
-the definitions that name them: the first because the $S^2 \times S^1$
-partition function is \emph{defined} as the rank, the second because the
-$S^3$ partition function is \emph{defined} as that quotient. They fix the
-Kirby-colour normalisation convention and establish nothing about it.
+With the product trace rule $Z(\Sigma\times S^1)=\dim V(\Sigma)$,
+the normalized vacuum row of the self-dual modular data gives
+\[
+  Z(S^2\times S^1)=\sum_i S_{0i}^2=1,\qquad
+  Z(T^3)=\sum_i 1=\operatorname{rk}(\mathcal C).
+\]
+The first value follows from row orthogonality
+(\texttt{wrt\_S2xS1\_eq\_one}). The second follows by setting
+the genus to one (\texttt{surfaceDim\_one}). The rank is three for
+Ising and two for Fibonacci. Both have one state on the sphere.
+
+The definition \texttt{wrtS3} records $p_+/\mathcal{D}^2$.
+When $p_+=e^{2\pi i c/8}\mathcal D$, this quotient carries the
+framing phase. Removing it gives the positive value $1/\mathcal D$.
 
 What a WRT section would need, and what is absent, is invariance under
 the Kirby moves: the statement that the assigned number depends only
@@ -1001,7 +1005,7 @@ describe it. The development does contain genuine surrounding material:
 Kirby-move equivalence on surgery presentations as a relation, with
 handle-slide and stabilisation steps, the identification of zero-framed
 surgery on the unknot with $S^2 \times S^1$, and exact lens-space
-evaluations for the Ising category at sixteen framings. But the bridge
+evaluations for the Ising category at selected framings. But the bridge
 from those to invariance of the invariant is not built, and we do not
 claim it. We also note, since the surrounding literature makes it
 natural to reach for, that no form of the Lickorish--Wallace theorem is
@@ -1317,7 +1321,7 @@ formula holds entry by entry for $\mathrm{SU}(2)_k$ at every level
 (Sec.~\ref{sec:modular}), and Casini--Huerta saturation is
 biconditional with triviality of the category
 (Sec.~\ref{sec:entropy}). Two of the weakest are also the ones with the
-most confident names: the Witten--Reshetikhin--Turaev identities are
+most confident names: the three-sphere Gauss ratio is
 definitional, and the error-correction layer is the theory of the
 logarithm on $[1,\infty)$ under coding vocabulary.
 
@@ -1346,8 +1350,8 @@ would convert the density theorem from a statement about an explicit
 matrix pair into a statement about Fibonacci anyons.
 
 \paragraph{Kirby-move invariance.}
-The Witten--Reshetikhin--Turaev material of Sec.~\ref{sec:ising} fixes a
-normalisation and proves nothing about it. The surrounding
+The product calculations in Sec.~\ref{sec:ising} use a fixed
+normalisation. The surrounding
 apparatus (Kirby-move equivalence as a relation on surgery
 presentations, handle slides, stabilisation, and exact lens-space
 evaluations) exists; what is missing is the theorem that the assigned

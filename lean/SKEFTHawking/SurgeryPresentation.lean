@@ -95,8 +95,8 @@ where D± are Gauss sums, b₊/b₋ are signature components,
 and F_RT is the Reshetikhin-Turaev evaluation.
 
 Concrete targets from our verified MTCs:
-  - Ising: Z(S³) = 1/2, Z(S²×S¹) = 3
-  - Fibonacci: Z(S³) = 1/D where D² = (5+√5)/2, Z(S²×S¹) = 2
+  - Ising: Z(S³) = 1/2, Z(S²×S¹) = 1, Z(T³) = 3
+  - Fibonacci: Z(S³) = 1/D where D² = (5+√5)/2, Z(S²×S¹) = 1, Z(T³) = 2
   - dim V(Σ_g) via Verlinde formula from S-matrix
 -/
 

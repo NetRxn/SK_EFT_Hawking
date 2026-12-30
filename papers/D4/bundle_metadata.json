@@ -152,13 +152,8 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.wrt_S2xS1_eq_rank",
-      "claims": "§5.1 — Z_WRT(S^2 x S^1) = rk(C). ⚠️ DEFINITIONAL ENCODING: the draft states this is an `rfl` sanity-check on the definitional unfolding",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.wrt_S3_formula",
-      "claims": "§5.2 — Z_WRT(S^3) = p+/D^2. ⚠️ Also definitional (`rfl`-discharged), encoding the Kirby-colour normalisation rather than proving Kirby-move invariance. The draft names Kirby-move invariance as the principal deferred WRT item",
+      "claims": "The definition of wrtS3 unfolds to the phase-bearing ratio p₊/D². General Kirby invariance remains open.",
       "declared": "2026-08-07"
     },
     {
@@ -320,6 +315,16 @@
       "name": "SKEFTHawking.FKLW.SolovayKitaevExplicit.exists_word_of_covers_two",
       "claims": "Sec. 3: the SU(2) recursion from a base cover, step constant K = 5",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.wrt_S2xS1_eq_one",
+      "claims": "§5. The sphere product has value one by vacuum-row orthogonality.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.SelfDualModularData.surfaceDim_one",
+      "claims": "§5. The torus dimension is the rank. The product interpretation uses the TQFT trace rule.",
+      "declared": "2026-12-30"
     }
   ],
   "tier": 1,
@@ -330,9 +335,9 @@
   "stage10_status": "pending",
   "stage13_status": "pending",
   "stage13_redo_required": true,
-  "freshness_stale": false,
+  "freshness_stale": true,
   "source_manifest_last_regen": "2026-12-28T11:42:39Z",
-  "last_lift": "2026-12-28T11:42:39Z",
+  "last_lift": "2026-12-30T00:12:13Z",
   "stage10E_status": "shipped",
   "last_stage10E_authoring": "2026-05-23",
   "last_stage9_review": "2026-05-23T09:00:00Z",

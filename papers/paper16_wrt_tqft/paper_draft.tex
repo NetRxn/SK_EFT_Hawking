@@ -17,19 +17,13 @@ WRT TQFT Pipeline in Lean~4}
 \date{\today}
 
 \begin{abstract}
-We present a formalization in Lean~4 of the
-Witten-Reshetikhin-Turaev 3-manifold invariant pipeline. Starting from
-verified modular tensor category data (Ising and Fibonacci MTCs with
-machine-checked R-matrices, F-symbols, pentagon, hexagon, and ribbon
-conditions), we build a complete chain through the Temperley-Lieb
-algebra, Jones-Wenzl idempotents, surgery presentations for
-3-manifolds, to the WRT surgery formula connecting topological data
-to algebraic invariants. Concrete computations verified by
-\nativedecide{}: Ising $D^2 = 4$, Gauss sum $p_+ = 2\zeta_{16}$;
-Fibonacci $D^2 = 2 + \varphi$ with $\varphi^2 = \varphi + 1$. The Temperley-Lieb algebra (3~relation types), Jones-Wenzl recurrence,
-surgery presentations ($S^3$, $S^2 \times S^1$, lens spaces), and the
-WRT formula are each formalized in Lean~4. Zero sorry, zero axioms
-across 7~new Lean~4 modules.
+We formalize computations with Ising and Fibonacci modular data in
+Lean~4, together with the Temperley--Lieb relations, Jones--Wenzl
+recurrence and surgery presentations. The normalized vacuum row
+gives one state on the sphere and as many states on the torus as
+there are simple objects. We distinguish the phase-bearing Gauss
+sum from the positive normalization of the three-sphere. A construction
+of the invariant for arbitrary surgery presentations remains open.
 \end{abstract}
 
 \maketitle
@@ -111,23 +105,32 @@ The WRT invariant connects MTC data to 3-manifold topology via the
 surgery formula. We define \lean{MTCWithTwist} extending
 \lean{PreModularData} with topological twist eigenvalues $\theta_i$,
 global dimension $D^2 = \sum_i d_i^2$, and Gauss sum
-$p_+ = \sum_i d_i^2 \theta_i$. The invariant for the empty surgery is:
+$p_+ = \sum_i d_i^2 \theta_i$. The positive normalization
+is $Z(S^3)=1/D$. With $p_+=e^{2\pi i c/8}D$, the ratio recorded by
+\lean{wrtS3} is $p_+/D^2=e^{2\pi i c/8}/D$. It retains the framing
+phase of the $+1$ unknot sum.
+
+For a product, take $Z(\Sigma\times S^1)=\dim V(\Sigma)$.
+The normalized vacuum row gives
 \begin{equation}
-  Z(S^3) = p_+ \cdot D^{-2}
+  \begin{aligned}
+     Z(S^2\times S^1)&=\sum_i S_{0i}^2=\sum_i d_i^2/D^2=1,\\
+     Z(T^3)&=\sum_i 1=n .
+  \end{aligned}
 \end{equation}
-and $Z(S^2 \times S^1)$ equals the rank (number of simple objects),
-proved as a definitional equality.
+The first equality of values uses row orthogonality in the self-dual
+modular data. The rank $n$ counts the simple objects.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{Verified Computations}
 
 Using verified MTC data from companion work~\cite{paper14}:
 
-\textbf{Ising MTC} (SU(2)$_2$, 3 simple objects $\{1, \sigma, \psi\}$):
+\textbf{Ising MTC} ($\theta_\sigma=\zeta_{16}$, 3 simple objects $\{1, \sigma, \psi\}$):
 \begin{itemize}
   \item $D^2 = 1 + (\sqrt{2})^2 + 1 = 4$ \quad (\nativedecide{} over $\mathbb{Q}(\zeta_{16})$)
   \item $p_+ = 1 + 2\theta_\sigma + \theta_\psi = 2\zeta_{16}$ \quad (proved)
-  \item $Z(S^2 \times S^1) = 3$ \quad (rank)
+  \item $Z(S^2 \times S^1) = 1$ and $Z(T^3) = 3$ (rank)
   \item Braiding gates: $\sigma_1 = \mathrm{diag}(\zeta^{-1}, \zeta^3)$ (Clifford)
   \item \textbf{Lens space invariants} $Z(L(p,1))$ for $p = 1,2,3,4,8,16$:
     numerator $= 1 + 2\theta_\sigma^p + (-1)^p$, all proved.
@@ -140,7 +143,7 @@ Using verified MTC data from companion work~\cite{paper14}:
   \item $\varphi^2 = \varphi + 1$ \quad (\nativedecide{} over $\mathbb{Q}(\zeta_5)$)
   \item $D^2 = 1 + \varphi^2 = 2 + \varphi$ \quad (proved)
   \item $\theta_\tau = \zeta_5^2 = e^{4\pi i/5}$ \quad (proved)
-  \item $Z(S^2 \times S^1) = 2$ \quad (rank)
+  \item $Z(S^2 \times S^1) = 1$ and $Z(T^3) = 2$ (rank)
 \end{itemize}
 
 %% ══════════════════════════════════════════════════════════════════
@@ -158,14 +161,10 @@ $\binom{3}{1}_q = [3]_q$ (for $B_n/C_n$ types).
 %% ══════════════════════════════════════════════════════════════════
 \section{Conclusion}
 
-We have presented a formalization of the WRT 3-manifold invariant
-pipeline in Lean~4: from algebraic MTC data through the Temperley-Lieb
-algebra, Jones-Wenzl idempotents, surgery presentations with Kirby
-moves, to concrete verified invariant values and anyonic braiding
-gates. Nine Lean~4 modules, ${\sim}115$~theorems, zero sorry, zero
-axioms. The Ising and Fibonacci computations demonstrate that verified
-MTC data can produce both verified topological invariants and verified
-quantum gates.
+The calculation separates the sphere and torus product values from
+the framing convention in the one-component surgery sum. The Lean
+development encodes surgery presentations and verifies the modular
+arithmetic. It does not prove Kirby invariance of a general WRT sum.
 
 Braiding gates computed via $B = F^{-1}RF$: Ising gates generate the
 Clifford group, Fibonacci gates generate a dense subgroup of SU(2)

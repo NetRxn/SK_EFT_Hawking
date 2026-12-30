@@ -174,3 +174,12 @@ All four recorded in `docs/review_finding_supersessions.json`. Post-remediation:
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: Unitarity and the Verlinde formula of SU(2)_k are stated at every level.
+
+## 2026-12-30 — Revision from `paper16_wrt_tqft` (§5)
+
+- Source title: Modular product values and framing
+- Lift action: Revision
+- Insertion point: §5
+- Anchor: Witten–Reshetikhin–Turaev partition functions
+- Stage-13 redo required: yes
+- Notes: Revision for #837. The product trace of the sphere is one, while the torus gives the rank. The modular calculation does not construct the TQFT or identify a physical horizon. The phase in the Gauss sum is distinct from positive normalization.

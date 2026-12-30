@@ -12,9 +12,9 @@ where:
   d_i = quantum dimensions
   F_RT = Reshetikhin-Turaev evaluation of colored link
 
-This module defines the invariant for the simplest cases (unlinks)
-where F_RT reduces to products of S-matrix entries, and verifies
-against known values for S³, S²×S¹, and lens spaces.
+This file evaluates a normalized Gauss sum and defines the sphere product
+using the surface dimension formula. Identifying these numbers with a
+topological theory requires the corresponding normalization and trace rules.
 
 References:
   Reshetikhin-Turaev, Invent. Math. 103 (1991), 547-597
@@ -25,6 +25,7 @@ References:
 import Mathlib
 import SKEFTHawking.RibbonCategory
 import SKEFTHawking.SurgeryPresentation
+import SKEFTHawking.SelfDualModularData
 
 universe u
 
@@ -62,66 +63,52 @@ def MTCWithTwist.gaussPlus (D : MTCWithTwist R) : R :=
 
 /-! ## 2. WRT Invariant for Unlinks (0 linking) -/
 
-/--
-**WRT invariant for S³** (the empty surgery presentation).
-
-Z(S³) = 1/D² · p₊ (or equivalently, Z(S³) = p₊/D² for empty link).
-For normalized convention: Z(S³) = 1/(p₊ · p₋) · p₊ = 1/p₋.
-
-We use the simplest formula: Z(S³) = D⁻² · p₊.
--/
+/-- The phase-bearing Gauss ratio p₊/D². In modular conventions with
+p₊ = exp(2πi c/8) D, it retains that phase. The positive normalization
+for the empty surgery presentation is 1/D. -/
 def wrtS3 (D : MTCWithTwist R) (hD : D.globalDimSq ≠ 0) : R :=
   D.gaussPlus * (D.globalDimSq)⁻¹
 
-/--
-**WRT invariant for S² × S¹** (0-framed unknot).
+open SelfDualModularData
 
-Z(S² × S¹) = rank = number of simple objects.
-This follows from the surgery formula: the 0-framed unknot sum gives
-Σ_i d_i · S_{0i} / S_{00} · d_i = Σ_i d_i² / D = n (by Verlinde).
--/
-def wrtS2xS1 (D : MTCWithTwist R) : R := D.n
+/-- The Verlinde dimension expression in the normalized vacuum row.
+The vacuum entries are nonzero by `S_vacuum_ne`. Integrality in the two
+examples below will follow by comparison with natural-number sequences. -/
+def SelfDualModularData.surfaceDim (D : SelfDualModularData) (g : ℕ) : ℂ :=
+  ∑ i, D.S D.vac i ^ (2 - 2 * (g : ℤ))
 
--- WRT for lens space L(p,1) = D⁻² · Σ_i d_i² · θ_i^p: deferred (needs zpow)
+/-- The sphere has one state by vacuum row orthogonality. -/
+theorem SelfDualModularData.surfaceDim_zero (D : SelfDualModularData) :
+    D.surfaceDim 0 = 1 := by
+  have h := D.row_orth D.vac D.vac
+  rw [if_pos rfl] at h
+  unfold surfaceDim
+  simp only [Nat.cast_zero, mul_zero, sub_zero]
+  refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) h
+  rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by rfl, zpow_natCast, pow_two]
 
-/-! ## 3. Concrete Verification Targets -/
+/-- At genus one each summand is one, so the dimension is the rank. -/
+theorem SelfDualModularData.surfaceDim_one (D : SelfDualModularData) :
+    D.surfaceDim 1 = D.n := by
+  simp [surfaceDim]
 
-/-- For any MTC, Z(S² × S¹) = n (number of simple objects). -/
-theorem wrt_S2xS1_eq_rank (D : MTCWithTwist R) :
-    wrtS2xS1 D = D.n := rfl
+theorem SelfDualModularData.surfaceDim_succ (D : SelfDualModularData) (g : ℕ) :
+    D.surfaceDim (g+1) = ∑ i, ((D.S D.vac i ^ 2)⁻¹) ^ g := by
+  unfold surfaceDim
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [show 2 - 2 * ((↑(g+1 : ℕ)) : ℤ) = -↑(2*g : ℕ) by omega,
+    zpow_neg, zpow_natCast, pow_mul, inv_pow]
 
-/--
-For any MTC with p₊ ≠ 0, Z(S³) can be computed from the Gauss sum.
-This is the normalization used in the Kirby color approach.
--/
+/-- Product convention Z(Σ × S¹) = dim V(Σ), specialized to the sphere.
+This defines the product value from modular data. It does not build the TQFT functor. -/
+def wrtS2xS1 (D : SelfDualModularData) : ℂ := D.surfaceDim 0
+
+/-- The product value at genus zero follows from the normalized vacuum row. -/
+theorem wrt_S2xS1_eq_one (D : SelfDualModularData) : wrtS2xS1 D = 1 :=
+  D.surfaceDim_zero
+
+/-- Unfold the Gauss-ratio convention used by `wrtS3`. -/
 theorem wrt_S3_formula (D : MTCWithTwist R) (hD : D.globalDimSq ≠ 0) :
     wrtS3 D hD = D.gaussPlus * (D.globalDimSq)⁻¹ := rfl
 
-/-! ## 4. Ising MTC Data -/
-
-/-
-Ising MTC verification targets (from IsingBraiding.lean + su2k2_data):
-  3 objects {1, σ, ψ}, dims (1, √2, 1), D² = 4
-  θ₁ = 1, θ_σ = e^{3πi/8}, θ_ψ = -1
-  Z(S³) = 1/2, Z(S²×S¹) = 3
-Fibonacci: 2 objects {1,τ}, D²=(5+√5)/2, Z(S²×S¹) = 2
--/
-
--- Ising D² = 4: computable from 1² + (√2)² + 1² = 4
-
--- Fibonacci: 2 objects {1,τ}, D²=(5+√5)/2, universal for TQC (FLW)
-
-/-! ## 6. Module Summary -/
-
-/-! ## Module summary
-
-WRTInvariant module: surgery formula connecting MTC data to 3-manifold invariants.
-  - MTCWithTwist: PreModularData + topological twists θ_i
-  - Global dimension D², Gauss sums p₊/p₋
-  - wrtS3: Z(S³) = p₊ · D⁻²
-  - wrtS2xS1: Z(S²×S¹) = rank (proved)
-  - Concrete targets: Ising (D²=4, rank=3), Fibonacci (D²=(5+√5)/2, rank=2)
-  - First WRT invariant formalization in any proof assistant
-  - Phase 5k W3: Kirby invariance proof (handle slide + blow-up lemmas)
--/
 end SKEFTHawking

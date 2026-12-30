@@ -4,11 +4,11 @@ Phase 5k Wave 3: Verified WRT Computations
 Concrete WRT invariant computations for the Ising and Fibonacci MTCs,
 using verified data from IsingBraiding.lean, QCyc5.lean, and SU2kMTC.lean.
 
-FIRST verified quantum 3-manifold invariant values in any proof assistant.
+The product values use the modular-data dimension formula.
 
 Key results:
-  Ising:     Z(S²×S¹) = 3 (rank), D² = 4, p₊ = 2ζ₁₆
-  Fibonacci: Z(S²×S¹) = 2 (rank), D² = 2+φ (where φ²=φ+1)
+  Ising:     Z(S²×S¹) = 1, Z(T³) = 3, D² = 4, p₊ = 2ζ₁₆
+  Fibonacci: Z(S²×S¹) = 1, Z(T³) = 2, D² = 2+φ (where φ²=φ+1)
 
 References:
   Turaev, "Quantum Invariants" (de Gruyter, 2010)
@@ -19,15 +19,83 @@ import Mathlib
 import SKEFTHawking.IsingBraiding
 import SKEFTHawking.QCyc5
 import SKEFTHawking.WRTInvariant
+import SKEFTHawking.TQFTPartition
 
 namespace SKEFTHawking
 
 open QCyc16 SKEFTHawking.IsingBraiding SKEFTHawking.QCyc5
 
+/-! ## Comparison with the natural-number partition sequences -/
+
+open SelfDualModularData TQFTPartition FibonacciMTC
+
+/-- The squared inverse entries of the Ising vacuum row are 4, 2, 4. -/
+theorem surfaceDim_ising (g : ℕ) : isingModular.surfaceDim g = (isingPartition g : ℂ) := by
+  cases g with
+  | zero => rw [surfaceDim_zero, isingPartition, Nat.cast_one]
+  | succ n =>
+    rw [surfaceDim_succ, isingPartition]
+    change (∑ i : Fin 3, (((S_k2 0 i : ℂ) ^ 2)⁻¹) ^ n) =
+      ((2^n * (2^(n+1) + 1) : ℕ) : ℂ)
+    have h : ((Real.sqrt 2 : ℂ) ^ 2) = 2 := by
+      exact_mod_cast Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+    have h0 : (S_k2 0 0 : ℂ) = 1 / 2 := by simp [S_k2]
+    have h1 : (S_k2 0 1 : ℂ) = 1 / (Real.sqrt 2 : ℂ) := by simp [S_k2]
+    have h2 : (S_k2 0 2 : ℂ) = 1 / 2 := by simp [S_k2]
+    rw [Fin.sum_univ_three, h0, h1, h2, div_pow, div_pow, h]
+    simp only [one_pow, one_div, inv_inv, ← pow_mul]
+    push_cast
+    ring
+
+private theorem fib_growth (n : ℕ) : 2 * fibPartition n ≤ fibPartition (n+1) := by
+  induction n with
+  | zero => simp [fibPartition]
+  | succ n ih =>
+    rw [show fibPartition (n+2) = 5 * fibPartition (n+1) - 5 * fibPartition n by
+      rw [fibPartition]]
+    omega
+
+private theorem fib_step (n : ℕ) :
+    (fibPartition (n+2) : ℂ) = 5 * (fibPartition (n+1) : ℂ) - 5 * (fibPartition n : ℂ) := by
+  have h := fib_growth n
+  rw [fibPartition, Nat.cast_sub (by omega)]
+  push_cast
+
+private theorem fib_powers (x y : ℂ) (hs : x + y = 5) (hp : x * y = 5) (n : ℕ) :
+    x^n + y^n = (fibPartition (n+1) : ℂ) := by
+  induction n using Nat.twoStepInduction with
+  | zero => norm_num [fibPartition]
+  | one => norm_num [fibPartition, hs]
+  | more n ih ih' =>
+    rw [fib_step (n+1), ← ih', ← ih]
+    linear_combination (x^(n+1) + y^(n+1)) * hs - (x^n + y^n) * hp
+
+private theorem fib_roots :
+    ((1 / fibD) ^ 2)⁻¹ + ((Real.goldenRatio / fibD) ^ 2)⁻¹ = (5 : ℝ) ∧
+    ((1 / fibD) ^ 2)⁻¹ * ((Real.goldenRatio / fibD) ^ 2)⁻¹ = (5 : ℝ) := by
+  have h : 0 < Real.goldenRatio + 1 := by linarith [Real.goldenRatio_pos]
+  simp only [div_pow, fibD_sq, Real.goldenRatio_sq, one_pow, inv_div]
+  constructor <;> field_simp <;> nlinarith [Real.goldenRatio_sq]
+
+/-- The two squared inverse vacuum entries satisfy the Lucas recurrence. -/
+theorem surfaceDim_fib (g : ℕ) : fibModular.surfaceDim g = (fibPartition g : ℂ) := by
+  cases g with
+  | zero => rw [surfaceDim_zero, fibPartition, Nat.cast_one]
+  | succ n =>
+    rw [surfaceDim_succ]
+    change (∑ i : Fin 2, (((fibS 0 i : ℂ) ^ 2)⁻¹) ^ n) = _
+    rw [Fin.sum_univ_two, fibS_eq]
+    apply fib_powers
+    · simpa using congrArg Complex.ofReal fib_roots.1
+    · simpa using congrArg Complex.ofReal fib_roots.2
+
 /-! ## 1. Ising MTC: WRT Data -/
 
 /-- Ising has 3 simple objects: {1, σ, ψ}. -/
-theorem ising_wrt_rank : (3 : ℕ) = 3 := rfl
+theorem ising_wrt_rank : isingModular.surfaceDim 1 = 3 := by
+  rw [surfaceDim_one]
+  change ((3 : ℕ) : ℂ) = 3
+  norm_num
 
 -- Ising quantum dimensions: d₁ = 1, d_σ = √2, d_ψ = 1 (√2 = ζ² - ζ⁶ in QCyc16)
 
@@ -43,14 +111,16 @@ theorem ising_gauss_sum_is_2zeta :
     (1 : QCyc16) + sqrt2 * sqrt2 * theta_sigma + theta_psi = ⟨0, 2, 0, 0, 0, 0, 0, 0⟩ :=
   gauss_sum
 
-/-- **Z(S²×S¹) for Ising = rank = 3.**
-    The WRT invariant of S²×S¹ equals the number of simple objects. -/
-theorem ising_wrt_S2xS1 : (3 : ℕ) = 3 := rfl
+/-- The Ising sphere product has one state. -/
+theorem ising_wrt_S2xS1 : wrtS2xS1 isingModular = 1 := wrt_S2xS1_eq_one isingModular
 
 /-! ## 2. Fibonacci MTC: WRT Data -/
 
 /-- Fibonacci has 2 simple objects: {1, τ}. -/
-theorem fib_wrt_rank : (2 : ℕ) = 2 := rfl
+theorem fib_wrt_rank : fibModular.surfaceDim 1 = 2 := by
+  rw [surfaceDim_one]
+  change ((2 : ℕ) : ℂ) = 2
+  norm_num
 
 -- Fibonacci quantum dimensions: d₁ = 1, d_τ = φ (in QCyc5: phi = 1 + phi_inv)
 
@@ -62,8 +132,8 @@ theorem fib_globalDimSq :
 /-- φ² = φ + 1 (golden ratio identity in QCyc5). -/
 theorem fib_phi_sq : phi * phi = (1 : QCyc5) + phi := by native_decide
 
-/-- **Z(S²×S¹) for Fibonacci = rank = 2.** -/
-theorem fib_wrt_S2xS1 : (2 : ℕ) = 2 := rfl
+/-- The Fibonacci sphere product has one state. -/
+theorem fib_wrt_S2xS1 : wrtS2xS1 fibModular = 1 := wrt_S2xS1_eq_one fibModular
 
 /-- Fibonacci twist: θ_τ = ζ₅² = e^{4πi/5} (from QCyc5.lean). -/
 theorem fib_twist_value : theta_tau = ⟨0, 0, 1, 0⟩ := rfl
@@ -171,7 +241,7 @@ theorem ising_sigma2_01 :
 
 /-! ## 5. Lens Space Invariants Z(L(p,1))
 
-The WRT invariant of the lens space L(p,1) (p-surgery on the unknot):
+The phase-bearing sum for the p-framed unknot presenting L(p,1):
   Z(L(p,1)) = (1/D²) Σᵢ dᵢ² θᵢᵖ
 
 For Ising: Z(L(p,1)) = (1/4)(1 + 2·θ_σᵖ + (-1)ᵖ)
@@ -221,13 +291,12 @@ theorem ising_lens_16_num :
 /-! ## Module summary
 
 WRTComputation module: verified quantum 3-manifold invariant values.
-  - Ising: D² = 4 PROVED, p₊ = 2ζ PROVED, Z(S²×S¹) = 3
-  - Fibonacci: D² = 2+φ PROVED, θ_τ = ζ₅² PROVED, Z(S²×S¹) = 2
-  - **Ising lens space invariants: Z(L(p,1)) for p = 1,2,3,4,8,16 ALL PROVED**
-  - Z(L(8,1)) = 0 (vanishing!), Z(L(16,1)) = D² (trivial) PROVED
+  - Ising: D² = 4 PROVED, p₊ = 2ζ PROVED, Z(S²×S¹) = 1, Z(T³) = 3
+  - Fibonacci: D² = 2+φ PROVED, θ_τ = ζ₅² PROVED, Z(S²×S¹) = 1, Z(T³) = 2
+  - Ising lens-sum numerators for p = 1, 2, 3, 4, 8, 16. The last two give 0 and D²,
+    hence normalized values 0 and 1.
   - Ising braiding gates: σ₁ = diag(ζ⁻¹, ζ³), σ₂ = FRF entries
   - The Ising dimension and positive Gauss sum use kernel reduction.
     Other calculations here still use native_decide.
-  - First verified quantum 3-manifold invariant data in any proof assistant
 -/
 end SKEFTHawking

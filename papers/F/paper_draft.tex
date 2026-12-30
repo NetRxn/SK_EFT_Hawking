@@ -1195,11 +1195,9 @@ HaydenPreskill2007,WalkerWang2012,PastawskiYoshidaHarlowPreskill2015}).
 
 \subsection{One MTC, four faces}
 
-The synthesis claim NEW to D4 (which the substrate-identity claim
-of this flagship inherits) is the observation that the substrate
-carries a \emph{single} MTC: the SU(2)$_k$ Chern--Simons MTC at the
-horizon. The single MTC underwrites four ostensibly distinct
-substrate computations:
+We examine the proposal that a single modular tensor category,
+the horizon $\mathrm{SU}(2)_k$ Chern--Simons category, underlies
+four calculations. Each comparison needs its own identification.
 
 \begin{itemize}
 \item \textbf{Face 1 (Drinfeld centre).} The Drinfeld-centre
@@ -1211,11 +1209,12 @@ substrate computations:
   toric-code anchor.
 \item \textbf{Face 2 (WRT partition function).} The
   Witten--Reshetikhin--Turaev~\cite{ReshetikhinTuraev1991,Witten1989}
-  partition function on $S^{2}\times S^{1}$ evaluates to
-  $Z(S^{2}\times S^{1}) = \mathrm{rk}\,\mathcal{C}$ (the rank of the
-  MTC), and the surgery-formula evaluation on $S^{3}$ delivers a
-  closed-form expression for the substrate's BH partition-function
-  count of Bundle~D3 \S 7. The trefoil-knot invariant
+  product trace rule identifies $Z(\Sigma\times S^1)$ with
+  $\dim V(\Sigma)$. For self-dual modular data the normalized vacuum
+  row gives $Z(S^2\times S^1)=1$ by orthogonality. At genus one each
+  simple object contributes one, giving $Z(T^3)=\mathrm{rk}\,\mathcal C$.
+  These dimension identities alone do not establish an entropy count
+  for a physical horizon. The trefoil-knot invariant
   $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$ is a load-bearing
   closed-form check.
 \item \textbf{Face 3 (Hayden--Preskill QEC).} The horizon-MTC supports
@@ -1223,22 +1222,21 @@ substrate computations:
   whose code distance and scrambling time satisfy a biconditional
   agreement with the anyonic-fusion-admissibility predicate
   (\texttt{QECHolographyBridge.HPCode.code\_distance\_scaling\_matches\_anyonic\_fusion\_iff\_fusion\_in\_admissible\_class}).
-  The substrate's MTC is the same MTC that supplies the
-  Bekenstein--Hawking entropy of D3 \S 7 (Face 2) and the boundary-condition
-  Prop record \texttt{H\_HorizonBoundaryCondition}.
+  Connecting this MTC to the entropy calculation in D3 \S 7
+  requires a separate horizon identification. The boundary condition
+  is recorded in \texttt{H\_HorizonBoundaryCondition}.
 \item \textbf{Face 4 (RT/Casini--Huerta knife-edge).} The
   Ryu--Takayanagi / Casini--Huerta entanglement-entropy biconditional
   distinguishes generic-MTC boundary conditions from
   BH-entropy-yielding conditions through a knife-edge predicate.
-  The same MTC carries both the entropy count of D3 \S 7 and the
-  entanglement-entropy structure of the boundary CFT.
+  The proposed identification relates the entropy count of D3 \S 7
+  to the entanglement entropy of the boundary CFT.
 \end{itemize}
 
-The unifying claim is that the substrate carries one MTC, not four,
-and the four faces are equivalent descriptions of a single
-algebraic object on the substrate side. This is the D4 synthesis
-claim NEW to D4, which the F flagship lifts here as a substrate-identity
-contribution.
+Using one MTC in all four settings is a modelling assumption.
+The sphere product has value one for every category satisfying the
+stated hypotheses, so this number cannot identify a particular
+category or establish that the four settings agree.
 
 \subsection{Substantive Lean content shipped in D4}
 
@@ -1252,8 +1250,9 @@ topological-quantum-computation register:
   and ribbon equations, plus the closed-form trefoil invariant
   $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$ and the Hopf-link
   $S$-matrix match.
-\item WRT TQFT partition function on $S^{2}\times S^{1}$ and the
-  Lickorish surgery formula on three-manifolds; the figure-eight knot
+\item Product values $Z(S^2\times S^1)=1$ and
+  $Z(T^3)=\mathrm{rk}\,\mathcal C$ from the surface dimension
+  formula, with general surgery invariance still open. The figure-eight knot
   invariant ships closed at zero \texttt{sorry} via
   \texttt{FigureEightKnot.figure\_eight\_trace\_neg\_one} and
   \texttt{figure\_eight\_normalized} (\texttt{native\_decide}).

@@ -150,6 +150,16 @@
       "name": "SKEFTHawking.FRScreening.not_canScreen",
       "claims": "f(R): no body of potential up to 0.01 suppresses the extra force at those fits",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.wrt_S2xS1_eq_one",
+      "claims": "§7. The sphere product has value one by vacuum-row orthogonality.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.SelfDualModularData.surfaceDim_one",
+      "claims": "§7. The torus dimension is the rank. The product interpretation uses the TQFT trace rule.",
+      "declared": "2026-12-30"
     }
   ],
   "tier": 0,
@@ -162,7 +172,7 @@
   "stage13_redo_required": true,
   "freshness_stale": true,
   "source_manifest_last_regen": "2026-06-10T20:28:10Z",
-  "last_lift": "2026-06-10T20:28:10Z",
+  "last_lift": "2026-12-30T00:12:13Z",
   "last_stage9_review": "2026-05-04T17:30:00Z",
   "last_stage10_review": "2026-05-04T20:30:00Z",
   "last_stage13_review": "2026-06-10T19:45:00Z",
