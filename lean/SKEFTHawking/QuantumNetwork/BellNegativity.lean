@@ -196,8 +196,7 @@ theorem bellDiagState_equal_outcomes (p : Fin 4 → ℝ) :
   constructor <;>
     simp [bellDiagState, Matrix.trace, Matrix.diag_apply, Fintype.sum_prod_type,
       Fin.sum_univ_two, Fin.sum_univ_four, Matrix.add_apply, Matrix.smul_apply,
-      smul_eq_mul, bellBlock_apply, pauliOp, pauliX, pauliY, pauliZ, Matrix.one_apply,
-      Complex.mul_re, Complex.mul_im] <;> ring
+      smul_eq_mul, bellBlock_apply, pauliOp, pauliX, pauliY, pauliZ, Matrix.one_apply] <;> ring
 
 /-- Both equal-outcome probabilities of the end-to-end Werner state give
 the per-basis error. The singlet (index 2) contributes to neither sum. -/
@@ -209,7 +208,8 @@ theorem endToEndQBER_eq_bell_errors (F : ℝ) (k : ℕ) :
   obtain ⟨hz, hx⟩ := bellDiagState_equal_outcomes (wernerWeights (endToEndFidelity F k))
   dsimp only
   rw [hz, hx]
-  simp [wernerWeights, endToEndQBER] <;> ring
+  simp [wernerWeights, endToEndQBER]
+  ring
 
 theorem bellPTeig_werner_zero (F : ℝ) : bellPTeig (wernerWeights F) 0 = (1 - 2 * F) / 2 := by
   simp [bellPTeig, wernerWeights, bellY, Fin.sum_univ_four]; ring
