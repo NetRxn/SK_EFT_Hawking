@@ -11941,7 +11941,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6w/primary-sources/Weitz2006TreeThreshold.pdf',
         'used_in': ['papers/D7/paper_draft.tex'],
         'provides': ['Section 3, Theorem 3.1: self-avoiding-walk tree representation for hard-core occupancy marginals'],
-        'notes': 'Prior art for the walk construction; author manuscript read at https://www.math.cmu.edu/~af1p/Teaching/Markov_Chain_Mixing/Papers/ind_from_tree.pdf. Canonical literature cache acquisition remains required if the recorded target is absent.',
+        'notes': 'The cached March 2006 manuscript is available at https://web.stanford.edu/~montanar/TEACHING/Stat375/papers/weitz2.pdf.',
     },
     'Ihler2007AccuracyBounds': {
         'authors': 'Ihler, A. T.',
@@ -11957,7 +11957,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6w/primary-sources/Ihler2007AccuracyBounds.pdf',
         'used_in': ['papers/D7/paper_draft.tex'],
         'provides': ['Sections 3 and 5: self-avoiding-walk and Bethe tree comparison yields bounds on belief-propagation marginal errors'],
-        'notes': 'Prior art for the marginal error comparison; corrected author-hosted full text read at https://ics.uci.edu/~ihler/papers/uai07.pdf. Canonical literature cache acquisition remains required if the recorded target is absent.',
+        'notes': 'The cached UAI 2007 paper is arXiv:1206.5277. The author also provides a corrected version at https://ics.uci.edu/~ihler/papers/uai07.pdf.',
     },
     'Lucibello2015Thesis': {
         'authors': 'Lucibello, C.',
