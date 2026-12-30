@@ -5100,3 +5100,32 @@ def test_exact_parent_batch_rebase_mutation_stops_before_primary(slot_repo, down
     assert lease["ready_head"] == ready
     assert run(repo, "git", "show", f"{ready}:proof-2.txt") == "reviewed proof 2"
     assert c.inventory.lease_path(3).read_bytes() == peer3
+
+
+def test_exact_parent_batch_leaves_ordinary_paired_doc_equivalent_rebase(slot_repo, downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, repo, wt = slot_repo
+    downstream, _, downstream_repo_path, _ = downstream_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    writer = _fresh_upstream(downstream_repo_path, tmp_path, "downstream")
+    c.build()
+    downstream.build()
+    base = run(repo, "git", "rev-parse", "HEAD")
+    _fresh_commit(writer, "docs/ordinary.md", "downstream doc equivalent")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    for n in (1, 2):
+        receipt = c.acquire(n, client="codex", base_ref="main")["freshness_admission"]
+        assert receipt["disposition"] == "source-equivalent-pinned"
+        assert receipt["upstream_sha"] == base == receipt["base_sha"]
+        c.prepare(n)
+        commit(wt[n-1], f"proof-{n}.txt", f"proof {n}")
+        if n == 2:
+            commit(wt[n-1], "second.txt", "ordinary second commit")
+        c.ready(n)
+    c.absorb(1)
+    c.absorb(2)
+    assert (repo / "proof-1.txt").read_text() == "proof 1"
+    assert (repo / "proof-2.txt").read_text() == "proof 2"
+    assert (repo / "second.txt").read_text() == "ordinary second commit"
+    assert all(c.inventory.lease(n, required=False) is None for n in (1,2))
