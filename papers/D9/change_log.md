@@ -166,6 +166,12 @@ The identity comparison in the thermal-channel table and the coherence term in t
 
 This revises §§3, 5, 8 and 9. Stages 9, 10 and 13 remain pending.
 
+## 2026-12-30 — Revision of the D9 time convention (#874)
+
+The channel parameter is the pure dephasing time. The total transverse time includes relaxation. The fidelity formula now covers the finite conversion and the zero-dephasing endpoint. Physical-gate comparisons retain their modelling assumptions.
+
+This revises §3. Stages 9, 10 and 13 remain pending.
+
 ## 2026-12-30 — Werner bit-error probability and link count
 
 The asymptotic rate uses the equal-outcome probability in each basis for a singlet target. The Werner error is two thirds of the infidelity. The fidelity plot counts identical links, so a nonempty chain uses one fewer swap. No finite-key, hardware or general protocol claim is made.

@@ -303,6 +303,16 @@
       "name": "SKEFTHawking.QuantumNetwork.sqrtFidelity_coherence_after_control_ge_exact",
       "claims": "§3. The same budget gives a lower bound on stabilized output square-root fidelity.",
       "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.avgGateFidelity_totalT2",
+      "claims": "§3. For 0 < T₂ < 2T₁ the model average fidelity uses the total transverse decay factor.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.avgGateFidelity_noDephasing",
+      "claims": "§3. The zero-dephasing model realizes the total-time endpoint T₂ = 2T₁.",
+      "declared": "2026-12-30"
     }
   ],
   "length_target": {
