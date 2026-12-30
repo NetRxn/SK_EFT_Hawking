@@ -425,11 +425,13 @@ against current Lean state at lift time, 2026-06-10).
   `exists_choiDualValue_eq`; exact named-channel distances
   (`diamondDist_dephasing_eq` = γ, `diamondDist_depolarizing_eq` = p,
   `diamondDist_pauliKraus_eq` = 1−p₀,
-  `diamondDist_errorBasisKraus_eq`, `diamondDist_spamBitFlip_eq` = q)
-  vs honest two-sided BRACKETS for the non-covariant channels
-  (`diamondDist_ampDamp_ge`/`diamondDist_ampDamp_le`,
-  `diamondDist_genAmpDamp_bracket`) — verify the draft never claims
-  exactness for amplitude damping or its thermal generalization.
+  `diamondDist_errorBasisKraus_eq`, `diamondDist_spamBitFlip_eq` = q,
+  `diamondDist_ampDamp_eq` = γ). For `diamondDist_genAmpDamp_eq` and
+  `diamondDist_coherenceChannel_eq` check the identity target, the two
+  branches of `thermalDiamondValue` and the excitation/relaxation order.
+  The older `diamondDist_genAmpDamp_bracket` alone supplies a lower bound
+  and the universal cap. The control and fidelity conclusions with the
+  exact coherence term remain inequalities.
 - **Sharp Audenaert** `quantum_fannes_audenaert_sharp`
   (`SharpFannesAudenaert.lean`): sharp constant `log(d−1)`,
   UNCONDITIONAL for density operators on the monotone regime

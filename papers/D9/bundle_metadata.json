@@ -8,9 +8,9 @@
   "stage10_status": "pending",
   "stage13_status": "pending",
   "stage13_redo_required": true,
-  "freshness_stale": false,
+  "freshness_stale": true,
   "source_manifest_last_regen": "2026-12-28T11:13:37Z",
-  "last_lift": "2026-12-28T11:13:36Z",
+  "last_lift": "2026-12-30T00:05:25Z",
   "last_stage9_review": "2026-06-10T20:00:00Z",
   "last_stage10_review": null,
   "last_stage13_review": "2026-06-10T20:00:00Z",
@@ -146,7 +146,7 @@
     },
     {
       "name": "SKEFTHawking.QuantumNetwork.diamondDist_genAmpDamp_bracket",
-      "claims": "§2 — the LOWER bound (1-N)γ on the diamond distance for the non-covariant thermal amplitude-damping family, achievable and recovering γ at N=0. The upper endpoint proven alongside it is the universal range bound ≤ 1, which carries no information about this family, so this is not a two-sided bracket. See redraft finding F5.",
+      "claims": "§8. The original lower bound comes from the excited input. The universal upper bound 1 carries no thermal information.",
       "declared": "2026-08-06"
     },
     {
@@ -211,7 +211,7 @@
     },
     {
       "name": "SKEFTHawking.QuantumNetwork.diamondDist_coherence_after_control_le",
-      "claims": "§5 — composed coherence-after-control gate bound",
+      "claims": "§3. Earlier additive coherence and control bound, retained for comparison.",
       "declared": "2026-08-06"
     },
     {
@@ -268,6 +268,31 @@
       "name": "SKEFTHawking.QuantumNetwork.fdt_noise_floor_amplifier_gain",
       "claims": "§1 — the amplifier noise floor at gain G ≥ 1, without the Caves bound as a hypothesis",
       "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_eq_thermalDiamondValue",
+      "claims": "§5. The two-branch SDP value for the qubit Choi difference with real coherence loss and nonnegative transition probabilities.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_genAmpDamp_eq",
+      "claims": "§5. Exact generalized amplitude-damping distance to the identity for all bath populations and damping probabilities.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_coherenceChannel_eq",
+      "claims": "§3. Distance of the coherence channel to the composed identity at nonnegative duration and positive time constants.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_coherence_after_control_le_exact",
+      "claims": "§3. The exact coherence term plus the control budget bounds the composed distance above.",
+      "declared": "2026-12-30"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.sqrtFidelity_coherence_after_control_ge_exact",
+      "claims": "§3. The same budget gives a lower bound on stabilized output square-root fidelity.",
+      "declared": "2026-12-30"
     }
   ],
   "length_target": {

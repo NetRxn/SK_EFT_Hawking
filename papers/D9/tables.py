@@ -21,7 +21,7 @@ _EXACT_ROWS = (
     ('Cyclic-shift leakage', 'leakage prob.', r"\lean{diamondDist\_shiftLeakage\_eq}"),
     ('Readout bit-flip $q$', '$q$', r"\lean{diamondDist\_spamBitFlip\_eq}"),
     (r"Amp.\ damping $\gamma$", r"$\gamma$", r"\lean{diamondDist\_ampDamp\_eq}"),
-    (r"Gen.\ amp.\ damping", r"$\ge (1-N)\gamma$", r"\lean{diamondDist\_genAmpDamp\_bracket}"),
+    (r"Gen.\ amp.\ damping", r"$d(a,b,c)$", r"\lean{diamondDist\_genAmpDamp\_eq}"),
 )
 
 _CLASSES_ROWS = (
@@ -42,7 +42,7 @@ TABLES = {
         "rows": lambda: [dict(zip(('datum', 'certification', 'route'), row, strict=True)) for row in _WHAT_CERTIFIES_ROWS],
     },
     "exact": {
-        "description": "Exact distances and bounds by channel",
+        "description": "Exact distances to the identity by channel",
         "columns": [
             Col("channel", 'Channel', align="l"),
             Col("distance", r"$\ddist(\Phi,\mathrm{id})$", align="l"),
