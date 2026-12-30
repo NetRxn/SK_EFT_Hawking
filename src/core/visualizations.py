@@ -13441,7 +13441,7 @@ def fig_qnet_bb84_key_rate() -> go.Figure:
 
 
 def fig_qnet_swap_chain_envelope() -> go.Figure:
-    """End-to-end fidelity of a k-swap Werner chain vs chain length, for several
+    """End-to-end fidelity of a k-link Werner chain vs link count, for several
     per-link fidelities, inside the kernel-proven [1/4, 1] envelope band."""
     from src.core import formulas as F
     blue, amber, grey = COLORS["steel_blue"], COLORS["amber"], COLORS["cross"]
@@ -13459,7 +13459,7 @@ def fig_qnet_swap_chain_envelope() -> go.Figure:
                                  marker=dict(size=6, color=col)))
     fig.add_hline(y=0.25, line=dict(color=COLORS["horizon"], width=1, dash="dot"))
     fig.add_hline(y=1.0, line=dict(color=COLORS["horizon"], width=1, dash="dot"))
-    fig.update_xaxes(title="number of entanglement swaps  k", dtick=1, showgrid=True, gridcolor="#eee")
+    fig.update_xaxes(title="number of Werner links  k", dtick=1, showgrid=True, gridcolor="#eee")
     fig.update_yaxes(title="end-to-end fidelity  F_e2e", range=[0.2, 1.05], showgrid=True, gridcolor="#eee")
     fig.update_layout(
         title="Swap-chain end-to-end fidelity within the proven [1/4,1] envelope",

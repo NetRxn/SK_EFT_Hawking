@@ -131,7 +131,7 @@ theorem teleport_beats_classical_iff_unconditional (F : ℝ) :
     2 / 3 < teleportAvgFidelity F haarPauliZSqAverage ↔ 1 / 2 < F :=
   teleport_beats_classical_iff F haarPauliConstant_haarPauliZSqAverage
 
-/-- **Unconditional chain teleportation usefulness:** the `k`-swap Werner end-to-end
+/-- **Unconditional chain teleportation usefulness:** the `k`-link Werner end-to-end
 state teleports above the classical bound iff the `k`-fold Werner parameter exceeds `1/3`. -/
 theorem teleport_useful_over_chain_unconditional (F : ℝ) (k : ℕ) :
     2 / 3 < teleportAvgFidelity (endToEndFidelity F k) haarPauliZSqAverage

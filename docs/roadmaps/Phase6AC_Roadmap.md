@@ -7,7 +7,7 @@
 ## Wave catalog
 | Wave | Content | Status |
 |---|---|---|
-| **W1** | BB84 secret-key rate: `binEntropyBit` (bits renormalization of Mathlib nats `binEntropy`) + `bb84KeyRate r(e)=1−2h₂(e)`; perfect-channel `r(0)=1`; **crossover proven not hardcoded** — `bb84KeyRate_pos_iff_binEntropy_lt` (positive ⇔ `binEntropy e < log 2/2`), `bb84KeyRate_strictAntiOn` (rate ↓ in error), `bb84_crossover_exists` (IVT: `e*∈(0,1/2)` with `r(e*)=0`), `bb84KeyRate_pos_iff_lt_crossover` (positive ⇔ `e<e*`), and `bb84_positiveKey_fidelity_threshold` (network: positive key ⇔ `F_e2e > 1−e*`) | ✅ DONE (`SecretKeyRate.lean`, kernel-pure {propext,Classical.choice,Quot.sound}) |
+| **W1** | BB84 secret-key rate: `binEntropyBit` (bits renormalization of Mathlib nats `binEntropy`) + `bb84KeyRate r(e)=1−2h₂(e)`; perfect-channel `r(0)=1`; **crossover proven not hardcoded** — `bb84KeyRate_pos_iff_binEntropy_lt` (positive ⇔ `binEntropy e < log 2/2`), `bb84KeyRate_strictAntiOn` (rate ↓ in error), `bb84_crossover_exists` (IVT: `e*∈(0,1/2)` with `r(e*)=0`), `bb84KeyRate_pos_iff_lt_crossover` (positive ⇔ `e<e*`), and `bb84_positiveKey_fidelity_threshold` (Werner chain: positive rate formula ⇔ `F_e2e > 1−3e*/2`) | ✅ DONE (`SecretKeyRate.lean`, kernel-pure {propext,Classical.choice,Quot.sound}) |
 | **W2** | Multipartite GHZ-vs-W random-party rate: GHZ₃ rate + Fortescue–Lo Thm 3.5 (`W₃ rate ≥ GHZ₃`, strict under loss); composes with shipped `fortescueLoYield` | ✅ DONE (`MultipartiteComparison.lean`, kernel-pure) |
 | **W3** | Teleportation (PROBE-GATED): Mathlib Haar lemma `∫_{S²}(⟨ψ|σ_k|ψ⟩)²dμ=1/3`? If tractable → Horodecki `f_avg=(2F+1)/3` + `F>1/2` utility threshold. If hard → algebraic skeleton + Haar fact as a TRACKED HYPOTHESIS (Prop arg), NOT a project axiom | ✅ DONE — **probe-gate → tracked hypothesis** (`Teleportation.lean`, kernel-pure, ZERO new axioms) |
 | **W4** | Packaging: D6 §6 + preprint extended with W1–W3 + fresh-context Stage-13 → FULLY CLEAN | ✅ DONE (D6 §6 + preprint §3b, LaTeX compile PASS; Stage-13 GREEN — `docs/audits/stage13_phase6AC_2026-06-01.md`) |
@@ -15,7 +15,7 @@
 ## Decisions (pinned at phase open)
 - **Bits vs nats.** Mathlib's `Real.binEntropy` is in *nats* (natural log): `binEntropy p = p·log p⁻¹ + (1−p)·log(1−p)⁻¹`, with `binEntropy_two_inv : binEntropy 2⁻¹ = log 2`. The Shor–Preskill formula `r=1−2h₂(e)` uses *bits*, so define `binEntropyBit p := binEntropy p / log 2` (then `h₂(1/2)=1`, `r(0)=1`). The crossover `r(e*)=0 ⟺ h₂(e*)=1/2 ⟺ binEntropy e* = log 2/2`.
 - **Crossover not hardcoded.** Existence of `e*` via `intermediate_value_Icc'` on the continuous, strictly-decreasing rate (`bb84KeyRate_continuous` + `binEntropy_strictMonoOn`); uniqueness on `[0,1/2]` from `bb84KeyRate_strictAntiOn`. The decimal `≈0.11` is never asserted — it is the implicit root of `h₂(e)=1/2`.
-- **Useful-half restriction.** `binEntropy` is symmetric about `1/2`, so `r(e)` has a spurious positive branch for `e→1`. The network positive-key threshold is stated under `1/2 ≤ F_e2e` (QBER `∈[0,1/2]`) to select the physical branch.
+- **Physical error range.** For a Werner chain, `1/4 ≤ F_e2e ≤ 1` implies `0 ≤ 2(1−F_e2e)/3 ≤ 1/2`, so the rate is evaluated on the decreasing branch.
 
 ## Citations (primary sources)
 - **BB84 key rate** `r=1−2h₂(e)`: Shor & Preskill, *Phys. Rev. Lett.* **85**, 441 (2000). (The other 6AC citations — Fortescue–Lo PRL 98/PRA 78, D'Hondt–Panangaden, Smolin–Verstraete–Winter PRA 72, Horodecki PRA 60, Massar–Popescu PRL 74 — are catalogued in `Lit-Search/Phase-6AA/6AA-network-protocol-exact-formulas.md`.)
