@@ -5766,6 +5766,7 @@ import SKEFTHawking.FaultTolerance.CircuitFaultSpatialReadout
 import SKEFTHawking.FaultTolerance.CircuitFaultSpatialLookup
 import SKEFTHawking.FaultTolerance.CircuitFaultSpatialTies
 import SKEFTHawking.FaultTolerance.CircuitFaultSpatialPaths
+import SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold
 import SKEFTHawking.FaultTolerance.CircuitFaultStaticLinearStar
 import SKEFTHawking.FaultTolerance.CircuitFaultTripleCertificate
 import SKEFTHawking.FaultTolerance.Malignant
