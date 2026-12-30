@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -3116,6 +3117,580 @@ def test_freshness_equivalent_ready_remote_advance_after_plan_refuses_first_ref_
     assert run(wt[0], "git", "rev-parse", "HEAD") == ready
     assert c.inventory.lease(1)["state"] == "INTEGRATING"
     assert c.inventory.lease(1)["ready_reconciliation"]["ready"] == ready
+
+
+def _archive_ready_fixture(downstream_repo, tmp_path, monkeypatch, *, proof_path="proof.txt"):
+    from scripts.lean_slots import freshness as f
+    c, public, repo, wt = downstream_repo
+    (repo / "experiments").mkdir()
+    (repo / "experiments" / "old.txt").write_text("old archive")
+    run(repo, "git", "add", "experiments")
+    run(repo, "git", "commit", "-m", "existing experiment archive")
+    pub_writer = _fresh_upstream(public.repo, tmp_path, "public")
+    writer = _fresh_upstream(repo, tmp_path, "downstream")
+    public.build()
+    c.build()
+    base = run(repo, "git", "rev-parse", "HEAD")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    c.acquire(1, client="codex", base_ref="main")
+    c.prepare(1)
+    target = wt[0] / proof_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("reviewed proof candidate")
+    run(wt[0], "git", "add", proof_path)
+    run(wt[0], "git", "commit", "-m", "new proof")
+    ready = c.ready(1)["ready_head"]
+    return c, public, repo, wt, writer, pub_writer, base, ready
+
+
+def test_private_ready_archive_preserves_exact_deltas_and_both_parents(
+        downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots.freshness import _tree_delta
+    c, public, repo, wt, writer, _, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    upstream = _fresh_commit(writer, "experiments/new.json", "new archive")
+    upstream = _fresh_commit(writer, "experiments/old.txt", "updated archive")
+    result = c.absorb(1)
+    target = result["integrated_head"]
+    assert run(repo, "git", "show", "-s", "--format=%P", target).split() == [upstream, ready]
+    assert _tree_delta(repo, ready, target) == _tree_delta(repo, base, upstream)
+    assert _tree_delta(repo, upstream, target) == _tree_delta(repo, base, ready)
+    assert run(repo, "git", "rev-parse", "HEAD") == target
+    assert run(wt[0], "git", "rev-parse", "HEAD") == target
+    assert not c._dirty(repo) and not c._dirty(wt[0])
+    assert c.inventory.lease(1, required=False) is None
+    assert c._matching_epoch(target)["epoch_id"] == result["epoch"]["epoch_id"]
+
+
+@pytest.mark.parametrize("fault", [
+    "outside", "pin", "controller", "same", "prefix", "prefix-reverse", "rename",
+    "symlink", "control-file", "dirty-slot", "dirty-main", "wrong-owner", "peer", "heavy",
+    "public-source", "public-ref-race", "remote-race", "ref-race", "other-ancestry",
+])
+def test_private_ready_archive_refuses_unsafe_inputs(downstream_repo, tmp_path, monkeypatch, fault):
+    from scripts.lean_slots import freshness as f
+    from scripts.lean_slots.state import heavy_lock
+    import contextlib
+    proof = {"same": "experiments/new.txt", "prefix": "experiments/new.txt/inside",
+             "prefix-reverse": "experiments/new.txt"}.get(fault, "proof.txt")
+    c, public, repo, wt, writer, pub_writer, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch, proof_path=proof)
+    incoming = {"outside": "docs/notice.md", "pin": "lean/lean-toolchain",
+                "controller": "scripts/lean_slots/override.py", "control-file": "experiments/.gitattributes",
+                "prefix-reverse": "experiments/new.txt/inside"}.get(fault, "experiments/new.txt")
+    if fault == "rename":
+        run(writer, "git", "mv", "experiments/old.txt", "experiments/renamed.txt")
+        run(writer, "git", "commit", "-m", "renamed archive")
+        run(writer, "git", "push", "origin", "main")
+    elif fault == "symlink":
+        (writer / incoming).symlink_to("../lean/lean-toolchain")
+        run(writer, "git", "add", incoming)
+        run(writer, "git", "commit", "-m", "archive symlink")
+        run(writer, "git", "push", "origin", "main")
+    else:
+        upstream = _fresh_commit(writer, incoming, "incoming")
+    if fault == "dirty-slot":
+        (wt[0] / "uncommitted.txt").write_text("preserve")
+    elif fault == "dirty-main":
+        (repo / "uncommitted.txt").write_text("preserve")
+    elif fault == "wrong-owner":
+        monkeypatch.delenv("LEAN_SLOT_OWNER_PID")
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "different-test-session")
+    elif fault == "peer":
+        public.acquire(2, client="codex", base_ref="main")
+    elif fault == "public-source":
+        _fresh_commit(pub_writer, "lean/Test.lean", "-- upstream public source")
+    elif fault == "other-ancestry":
+        run(writer, "git", "checkout", "--detach", base + "^")
+        path = writer / "experiments" / "nonancestor.txt"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("not ancestor")
+        run(writer, "git", "add", "experiments/nonancestor.txt")
+        run(writer, "git", "commit", "-m", "divergent archive")
+        divergent = run(writer, "git", "rev-parse", "HEAD")
+        bare = tmp_path / "remote-fixtures" / "downstream.git"
+        run(writer, "git", "push", "origin", "HEAD:refs/heads/nonancestor-fixture")
+        run(tmp_path, "git", "--git-dir", str(bare), "update-ref", "refs/heads/main", divergent, upstream)
+    elif fault in {"public-ref-race", "remote-race", "ref-race"}:
+        original = f.absorption_snapshot
+        def raced(controller):
+            snapshot = original(controller)
+            if fault == "public-ref-race":
+                _fresh_commit(pub_writer, "lean/Test.lean", "-- later public source")
+            else:
+                _fresh_commit(writer, "experiments/later.txt", "later archive")
+                if fault == "ref-race":
+                    run(repo, "git", "fetch", "origin", "main")
+            return snapshot
+        monkeypatch.setattr(f, "absorption_snapshot", raced)
+    ctx = heavy_lock() if fault == "heavy" else contextlib.nullcontext()
+    with ctx, pytest.raises(SlotError):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1)["state"] == "READY_TO_ABSORB"
+    assert c.inventory.lease(1).get("ready_reconciliation") is None
+
+
+@pytest.mark.parametrize("phase", ["slot-only", "primary", "rewarm", "remote-after-slot", "peer-after-slot",
+                                  "corrupt-plan", "foreign-owner"])
+def test_private_ready_archive_resumes_or_refuses_exact_interruption(
+        downstream_repo, tmp_path, monkeypatch, phase):
+    import scripts.lean_slots.controller as ctrl
+    c, public, repo, wt, writer, pub_writer, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    upstream = _fresh_commit(writer, "experiments/new.txt", "new archive")
+    original_git, original_replace = ctrl._git, c._replace_lake
+    def interrupted(path, *args, **kwargs):
+        if args[:2] == ("merge", "--ff-only"):
+            if path == wt[0] and phase in {"remote-after-slot", "peer-after-slot"}:
+                result = original_git(path, *args, **kwargs)
+                if phase == "remote-after-slot":
+                    _fresh_commit(writer, "experiments/later.txt", "later")
+                else:
+                    _fresh_commit(pub_writer, "lean/Test.lean", "-- later source")
+                return result
+            if path == repo:
+                if phase == "primary":
+                    original_git(path, *args, **kwargs)
+                if phase in {"slot-only", "primary", "corrupt-plan", "foreign-owner"}:
+                    raise RuntimeError("interrupted")
+        return original_git(path, *args, **kwargs)
+    if phase == "rewarm":
+        monkeypatch.setattr(c, "_replace_lake", lambda _: (_ for _ in ()).throw(RuntimeError("interrupted")))
+    else:
+        monkeypatch.setattr(ctrl, "_git", interrupted)
+    with pytest.raises((RuntimeError, SlotError)):
+        c.absorb(1)
+    record = c.inventory.lease(1)["ready_reconciliation"]
+    target = record["target"]
+    assert record["ready"] == ready and record["upstream"] == upstream
+    assert record["public_dependency_sha"] == run(public.repo, "git", "rev-parse", "HEAD")
+    assert run(wt[0], "git", "rev-parse", "HEAD") == target
+    expected_primary = target if phase in {"primary", "rewarm"} else base
+    assert run(repo, "git", "rev-parse", "HEAD") == expected_primary
+    monkeypatch.setattr(ctrl, "_git", original_git)
+    monkeypatch.setattr(c, "_replace_lake", original_replace)
+    if phase == "corrupt-plan":
+        lease = c.inventory.lease(1)
+        lease["ready_reconciliation"]["tree"] = "0" * 40
+        c.inventory.save_lease(1, lease)
+    elif phase == "foreign-owner":
+        monkeypatch.delenv("LEAN_SLOT_OWNER_PID")
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "different-test-session")
+    if phase in {"remote-after-slot", "peer-after-slot", "corrupt-plan", "foreign-owner"}:
+        with pytest.raises(SlotError):
+            c.absorb(1)
+        assert run(repo, "git", "rev-parse", "HEAD") == expected_primary
+        assert c.inventory.lease(1)["ready_reconciliation"]["target"] == target
+    else:
+        assert c.absorb(1)["integrated_head"] == target
+        assert c.inventory.lease(1, required=False) is None
+
+
+def test_private_ready_archive_remote_advance_during_plan_preserves_ready(
+        downstream_repo, tmp_path, monkeypatch):
+    import scripts.lean_slots.controller as ctrl
+    c, public, repo, wt, writer, _, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    _fresh_commit(writer, "experiments/new.txt", "new archive")
+    original = ctrl._git
+    def raced(path, *args, **kwargs):
+        result = original(path, *args, **kwargs)
+        if args and args[0] == "commit-tree":
+            _fresh_commit(writer, "experiments/later.txt", "later")
+        return result
+    monkeypatch.setattr(ctrl, "_git", raced)
+    with pytest.raises(SlotError):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1).get("ready_reconciliation") is None
+
+
+def test_private_ready_ordinary_path_has_no_new_remote_poll(
+        downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, _, repo, wt, _, _, _, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    original = f._run
+    def guard(command, **kwargs):
+        assert command[:2] != ["git", "ls-remote"]
+        assert command[:2] != ["git", "merge-tree"]
+        return original(command, **kwargs)
+    monkeypatch.setattr(f, "_run", guard)
+    assert c.absorb(1)["integrated_head"] == ready
+
+@pytest.mark.parametrize("role", ["downstream", "public"])
+def test_private_ready_archive_remote_advance_after_plan_refuses_first_ref_move(
+        downstream_repo, tmp_path, monkeypatch, role):
+    c, _, repo, wt, writer, pub_writer, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    _fresh_commit(writer, "experiments/new.txt", "new archive")
+    original = type(c.inventory).save_lease
+    def raced(inventory, number, lease):
+        original(inventory, number, lease)
+        if lease.get("ready_reconciliation"):
+            if role == "public":
+                _fresh_commit(pub_writer, "lean/Test.lean", "-- later")
+            else:
+                _fresh_commit(writer, "experiments/later.txt", "later")
+    monkeypatch.setattr(type(c.inventory), "save_lease", raced)
+    with pytest.raises(SlotError):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1)["state"] == "INTEGRATING"
+    assert c.inventory.lease(1)["ready_reconciliation"]["ready"] == ready
+
+
+def test_private_ready_archive_rejects_merge_tree_missing_exact_delta(
+        downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, _, repo, wt, writer, _, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    _fresh_commit(writer, "experiments/new.txt", "new archive")
+    wrong_tree = run(wt[0], "git", "rev-parse", ready + "^{tree}")
+    original = f._run
+    def corrupt(command, **kwargs):
+        if command[:2] == ["git", "merge-tree"]:
+            return subprocess.CompletedProcess(command, 0, wrong_tree + "\n", "")
+        return original(command, **kwargs)
+    monkeypatch.setattr(f, "_run", corrupt)
+    with pytest.raises(SlotError, match="preserve both exact deltas"):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1).get("ready_reconciliation") is None
+
+
+def test_private_ready_archive_preserves_exact_unusual_paths_and_modes(
+        downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots.freshness import _tree_delta
+    c, _, repo, _, writer, _, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    path = "experiments/odd\r\nname.txt"
+    upstream = _fresh_commit(writer, path, "exact bytes")
+    (writer / path).chmod(0o755)
+    run(writer, "git", "add", path)
+    run(writer, "git", "commit", "-m", "archive mode")
+    run(writer, "git", "push", "origin", "main")
+    upstream = run(writer, "git", "rev-parse", "HEAD")
+    target = c.absorb(1)["integrated_head"]
+    delta = _tree_delta(repo, ready, target)
+    assert delta == _tree_delta(repo, base, upstream)
+    assert delta[path.encode()].split()[1] == b"100755"
+
+@pytest.mark.parametrize(("proof_path", "incoming"), [
+    ("experiments/Report.txt", "experiments/report.txt"),
+    ("experiments/café.txt", "experiments/café.txt"),
+    ("proof.txt", "experiments/OLD.txt"),  # unchanged base alias
+    ("experiments/R", "experiments/r/child.txt"),
+    ("experiments/Folder/first.txt", "experiments/folder/second.txt"),
+    ("proof.txt", "experiments/.GITATTRIBUTES"),
+    ("proof.txt", "experiments/Sub/.GitIgnore"),
+    ("proof.txt", "experiments/.GITMODULES"),
+])
+def test_private_ready_archive_refuses_portable_aliases(
+        downstream_repo, tmp_path, monkeypatch, proof_path, incoming):
+    c, _, repo, wt, writer, _, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch, proof_path=proof_path)
+    # Insert the exact Git path using an index entry, so the test creates
+    # the same tree even if native checkout is case/normalization insensitive.
+    blob = run(writer, "git", "rev-parse", "HEAD:experiments/old.txt")
+    run(writer, "git", "-c", "core.ignorecase=false", "-c", "core.precomposeunicode=false",
+        "update-index", "--add", "--cacheinfo", f"100644,{blob},{incoming}")
+    run(writer, "git", "commit", "-m", "exact portable alias test")
+    run(writer, "git", "push", "origin", "main")
+    with pytest.raises(SlotError, match="portable path collision|experiment-only regular"):
+        c.absorb(1)
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1)["state"] == "READY_TO_ABSORB"
+    assert c.inventory.lease(1).get("ready_reconciliation") is None
+
+
+def test_private_ready_archive_refuses_invalid_utf8_path(
+        downstream_repo, tmp_path, monkeypatch):
+    c, _, repo, wt, writer, _, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    blob = run(writer, "git", "rev-parse", "HEAD:experiments/old.txt")
+    subprocess.run([b"git", b"update-index", b"--add", b"--cacheinfo",
+                    b"100644," + blob.encode() + b",experiments/invalid-\xff"],
+                   cwd=writer, check=True)
+    run(writer, "git", "commit", "-m", "invalid UTF-8 test")
+    run(writer, "git", "push", "origin", "main")
+    # Existing upstream observation fails closed before the rare-path gate.
+    with pytest.raises(SlotError, match="upstream main differs or is unknown"):
+        c.absorb(1)
+    # Independently exercise the full-tree check on the actual Git object.
+    from scripts.lean_slots.freshness import _verify_portable_archive_tree
+    with pytest.raises(SlotError, match="UTF-8 paths"):
+        _verify_portable_archive_tree(writer, run(writer, "git", "rev-parse", "HEAD^{tree}"))
+    assert run(repo, "git", "rev-parse", "HEAD") == base
+    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
+    assert c.inventory.lease(1).get("ready_reconciliation") is None
+
+
+def test_private_ready_archive_accepts_distinct_unicode_paths(
+        downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots.freshness import _tree_delta
+    c, _, repo, _, writer, _, base, ready = _archive_ready_fixture(
+        downstream_repo, tmp_path, monkeypatch, proof_path="experiments/Résumé.txt")
+    upstream = _fresh_commit(writer, "experiments/café.txt", "distinct archive")
+    target = c.absorb(1)["integrated_head"]
+    assert _tree_delta(repo, ready, target) == _tree_delta(repo, base, upstream)
+    assert _tree_delta(repo, upstream, target) == _tree_delta(repo, base, ready)
+
+
+def _stale_peer_fixture(downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, public, repo, wt = downstream_repo
+    # Actual production public policy is leased, not default always-warm.
+    path = public.inventory.source
+    inv = json.loads(path.read_text())
+    inv["server"]["backend_policy"] = "leased"
+    path.write_text(json.dumps(inv))
+    run(public.repo, "git", "add", str(path))
+    run(public.repo, "git", "commit", "-m", "leased peer")
+    public = Controller(Inventory.load(path))
+    pub_writer = _fresh_upstream(public.repo, tmp_path, "public")
+    writer = _fresh_upstream(repo, tmp_path, "downstream")
+    public.build()
+    c.build()
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    old = run(public.inventory.worktree(1), "git", "rev-parse", "HEAD")
+    pin = run(public.repo, "git", "rev-parse", "HEAD")
+    assert old != pin
+    return c, public, repo, wt, writer, pub_writer, old, pin
+
+
+def test_private_stale_peer_prepare_without_public_lease(downstream_repo, tmp_path, monkeypatch):
+    c, public, repo, wt, _, _, old, pin = _stale_peer_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    assert c.status()["slots"][0]["paired_dependency_advisory"] == "preparable"
+    calls = []
+    original = Controller._replace_lake
+    def clone(controller, number):
+        calls.append((controller.inventory.repo_role, number))
+        return original(controller, number)
+    monkeypatch.setattr(Controller, "_replace_lake", clone)
+    lease = c.acquire(1, client="codex", base_ref="main")
+    assert lease["peer_prepare"]["old_head"] == old
+    assert lease["repo_role"] == "downstream"
+    assert run(public.inventory.worktree(1), "git", "rev-parse", "HEAD") == old
+    active = c.prepare(1)
+    assert active["state"] == "ACTIVE" and "peer_prepare" not in active
+    assert run(public.inventory.worktree(1), "git", "rev-parse", "HEAD") == pin
+    assert run(public.repo, "git", "rev-parse", "HEAD") == pin
+    assert (public.inventory.lean_root(1) / ".lake/build/artifact").read_text() == "built\n"
+    assert calls == [("public", 1), ("downstream", 1)]
+    c.release(1)
+    assert c.status()["slots"][0]["paired_dependency_advisory"] == "pinned"
+    calls.clear()
+    c.acquire(1, client="codex", base_ref="main")
+    c.prepare(1)
+    assert calls == [("downstream", 1)]
+
+
+@pytest.mark.parametrize("fault", ["dirty", "divergent", "foreign-branch", "foreign-repo",
+                                  "missing-cache", "epoch", "owner", "unpublished"])
+def test_private_stale_peer_refuses_unqualified_acquire(
+        downstream_repo, tmp_path, monkeypatch, fault):
+    c, public, repo, wt, _, _, old, pin = _stale_peer_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    peer = public.inventory.worktree(1)
+    if fault == "dirty":
+        (peer / "protect.txt").write_text("preserve")
+    elif fault == "divergent":
+        commit(peer, "protect.txt", "preserve")
+    elif fault == "foreign-branch":
+        run(peer, "git", "checkout", "-b", "foreign")
+    elif fault == "foreign-repo":
+        peer.rename(peer.with_name(peer.name + "-preserved"))
+        run(tmp_path, "git", "clone", "--branch", "worktree-wt1", str(public.repo), str(peer))
+    elif fault == "missing-cache":
+        shutil.rmtree(public.repo / "lean/.lake")
+    elif fault == "epoch":
+        public.inventory.epoch_path().unlink()
+        # Ordinary freshness may legitimately rebuild a missing epoch.
+        # Force a failed rebuild: admission must not normalize an unqualified peer.
+        original = Controller._build_locked
+        def fail_build(controller):
+            if controller.inventory.repo_role == "public":
+                raise SlotError("unqualified public epoch")
+            return original(controller)
+        monkeypatch.setattr(Controller, "_build_locked", fail_build)
+    elif fault == "owner":
+        public.acquire(1, client="codex", base_ref="main")
+    elif fault == "unpublished":
+        commit(public.repo, "new.txt", "unpublished")
+        public.build()
+        c.build()
+    before = run(peer, "git", "rev-parse", "HEAD")
+    if fault != "owner":
+        assert c.status()["slots"][0]["paired_dependency_advisory"] == "unavailable"
+    with pytest.raises(SlotError):
+        c.acquire(1, client="codex", base_ref="main")
+    assert run(peer, "git", "rev-parse", "HEAD") == before
+    if fault != "owner":
+        assert c.inventory.lease(1, required=False) is None
+
+
+@pytest.mark.parametrize("fault", ["changed-peer", "dirty-peer", "changed-epoch",
+                                  "remote", "clone", "private-clone", "foreign-owner",
+                                  "contention", "cancel"])
+def test_private_stale_peer_prepare_fail_closed(
+        downstream_repo, tmp_path, monkeypatch, fault):
+    c, public, repo, wt, _, pub_writer, old, pin = _stale_peer_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    c.acquire(1, client="codex", base_ref="main")
+    peer = public.inventory.worktree(1)
+    if fault == "changed-peer":
+        run(peer, "git", "merge", "--ff-only", pin)
+    elif fault == "dirty-peer":
+        (peer / "protect.txt").write_text("preserve")
+    elif fault == "changed-epoch":
+        path = public.inventory.epoch_path()
+        epoch = read_json(path)
+        epoch["epoch_id"] = "different-epoch"
+        path.write_text(json.dumps(epoch))
+    elif fault == "remote":
+        _fresh_commit(pub_writer, "new.txt", "later upstream")
+    elif fault in {"clone", "private-clone"}:
+        original = Controller._replace_lake
+        def failed(controller, number):
+            if controller.inventory.repo_role == ("public" if fault == "clone" else "downstream"):
+                raise SlotError("simulated cache-copy failure")
+            return original(controller, number)
+        monkeypatch.setattr(Controller, "_replace_lake", failed)
+    elif fault == "foreign-owner":
+        monkeypatch.delenv("LEAN_SLOT_OWNER_PID")
+        monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "foreign")
+    elif fault == "contention":
+        lock = c.inventory.state_root / "locks/supervisor.lock"
+        lock.mkdir(parents=True)
+        with pytest.raises(DirectoryLockBusy):
+            c.prepare(1)
+        assert c.inventory.lease(1)["state"] == "ACQUIRED"
+        lock.rmdir()
+        assert c.prepare(1)["state"] == "ACTIVE"
+        return
+    elif fault == "cancel":
+        c.release(1)
+        assert c.inventory.lease(1, required=False) is None
+        assert run(peer, "git", "rev-parse", "HEAD") == old
+        return
+    with pytest.raises(SlotError):
+        c.prepare(1)
+    assert c.inventory.lease(1)["state"] == (
+        "QUARANTINED" if fault in {"clone", "private-clone"} else "ACQUIRED")
+    assert run(peer, "git", "rev-parse", "HEAD") == (
+        pin if fault in {"changed-peer", "private-clone"} else old)
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_private_stale_peer_backend_activation_only_private(
+        downstream_repo, tmp_path, monkeypatch, fail):
+    c, public, repo, wt, _, _, old, pin = _stale_peer_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    c.acquire(1, client="codex", base_ref="main")
+    monkeypatch.delenv("LEAN_SLOT_SKIP_SUPERVISOR")
+    running = set()
+    starts = []
+    monkeypatch.setattr(Supervisor, "_running",
+                        lambda self, kind, n: (self.inventory.repo_role, kind) in running)
+    monkeypatch.setattr(Supervisor, "process_state",
+                        lambda self, kind, n: "running" if (self.inventory.repo_role, kind) in running else "down")
+    monkeypatch.setattr(Supervisor, "_assert_backend_owned_or_stopped", lambda self, n: None)
+    monkeypatch.setattr(Supervisor, "_start_proxy_unlocked", lambda self, n: None)
+    def start(self, number):
+        starts.append(self.inventory.repo_role)
+        running.add((self.inventory.repo_role, "backend"))
+    monkeypatch.setattr(Supervisor, "_start_backend_unlocked", start)
+    monkeypatch.setattr(Supervisor, "_stop_backend_unlocked",
+                        lambda self, n: running.discard((self.inventory.repo_role, "backend")))
+    def healthy(self, number):
+        if fail:
+            raise SlotError("private backend probe failed")
+    monkeypatch.setattr(Supervisor, "assert_healthy", healthy)
+    if fail:
+        with pytest.raises(SlotError, match="private backend probe failed"):
+            c.prepare(1)
+        assert c.inventory.lease(1)["state"] == "QUARANTINED"
+        assert not running
+    else:
+        assert c.prepare(1)["state"] == "ACTIVE"
+    assert starts == ["downstream"]
+    assert run(public.inventory.worktree(1), "git", "rev-parse", "HEAD") == pin
+
+
+def test_private_stale_peer_running_backend_not_advisable(
+        downstream_repo, tmp_path, monkeypatch):
+    c, public, _, _, _, _, old, _ = _stale_peer_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    monkeypatch.delenv("LEAN_SLOT_SKIP_SUPERVISOR")
+    monkeypatch.setattr(Supervisor, "_assert_backend_owned_or_stopped", lambda self, n: None)
+    monkeypatch.setattr(Supervisor, "process_state", lambda self, kind, n: "running")
+    assert c.status()["slots"][0]["paired_dependency_advisory"] == "unavailable"
+    with pytest.raises(SlotError, match="backend must already be idle"):
+        c.acquire(1, client="codex", base_ref="main")
+    assert run(public.inventory.worktree(1), "git", "rev-parse", "HEAD") == old
+    assert c.inventory.lease(1, required=False) is None
+
+
+@pytest.mark.parametrize("fault", ["untouched", "dirty-peer", "changed-peer",
+                                  "preparing", "quarantined"])
+def test_private_stale_peer_dead_owner_reclaim(
+        downstream_repo, tmp_path, monkeypatch, fault):
+    c, public, _, _, _, _, old, pin = _stale_peer_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    owner = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        monkeypatch.setenv("LEAN_SLOT_OWNER_PID", str(owner.pid))
+        lease = c.acquire(1, client="codex", base_ref="main")
+        # Existing live-owner rule remains mandatory.
+        with pytest.raises(SlotError, match="still alive"):
+            c.reclaim(1)
+        assert c.inventory.lease(1)["state"] == "ACQUIRED"
+    finally:
+        owner.terminate()
+        owner.wait(timeout=10)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_PID", str(os.getpid()))
+    peer = public.inventory.worktree(1)
+    if fault == "dirty-peer":
+        (peer / "protect.txt").write_text("preserved")
+    elif fault == "changed-peer":
+        run(peer, "git", "merge", "--ff-only", pin)
+    elif fault in {"preparing", "quarantined"}:
+        lease["state"] = fault.upper()
+        c.inventory.save_lease(1, lease)
+    if fault == "untouched":
+        c.reclaim(1)
+        assert c.inventory.lease(1, required=False) is None
+        assert run(peer, "git", "rev-parse", "HEAD") == old
+    else:
+        with pytest.raises(SlotError):
+            c.reclaim(1)
+        assert c.inventory.lease(1)["state"] == "QUARANTINED"
+        assert run(peer, "git", "rev-parse", "HEAD") == (
+            pin if fault == "changed-peer" else old)
+
+
+def test_private_stale_peer_status_does_not_create_missing_runtime(
+        downstream_repo, tmp_path, monkeypatch, capsys):
+    from scripts.lean_slots.cli import main
+    c, _, _, _, _, _, _, _ = _stale_peer_fixture(
+        downstream_repo, tmp_path, monkeypatch)
+    root = c.inventory.state_root
+    root.rename(root.with_name("preserved-runtime"))
+    value = Controller(c.inventory, create_state=False).status()
+    assert all(slot["paired_dependency_advisory"] == "unavailable" for slot in value["slots"])
+    assert not root.exists()
+    assert main(["--inventory", str(c.inventory.source), "status", "--json"]) == 0
+    value = json.loads(capsys.readouterr().out)
+    assert all(slot["paired_dependency_advisory"] == "unavailable" for slot in value["slots"])
+    assert not root.exists()
 
 
 def _fixture_commissioned_upgrade_mode(registry: Path) -> None:

@@ -82837,6 +82837,375 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.Canary.covered",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.Canary.joint_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.Path.append",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.covers_of_path",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.cx_step",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.detector_step",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.dot_toggle",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.eval_addRead",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.eval_clear",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.eval_cx",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.eval_effect",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.eval_inject",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.fixed_body",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.last_step",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.measure_step",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.noise_step",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.observable_step",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.output_value",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.reset_step",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.start_value",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.sum_bump",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.sum_flip",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.Pull.tick_step",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPull",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.boundary_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.covers_of_slots",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.dataX_sums",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.dataX_zero",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.difference_sums",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.empty",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.excludes_four",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.prepend",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.project_xor",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.source_distance_five",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.tag_alternating",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Fold.tag_xor",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Readout.readoutX",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialReadout",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Readout.readoutZ",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialReadout",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Readout.replay_of_linked",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialReadout",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Ties.anchored_of_extension",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialTies",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Ties.middle_rejected",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialTies",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Ties.reported_hits",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialTies",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.Transport.additive",
       "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
       "atlas_kind": "TRUE",
@@ -82900,6 +83269,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.bitmapChecks_of_cache",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialLookup",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.bitmapZ_negative_control",
       "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialBitmap",
       "atlas_kind": "TRUE",
@@ -82916,6 +83294,33 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.checkAnchors_of_cache",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialLookup",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.checkSourceFrom_spec",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.excludes_four_of_paths",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPaths",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.incidence_iff",
@@ -82936,13 +83341,22 @@
       "frontier_impact": 2
     },
     {
-      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.matchingPairRows_agreement_of_bitmap",
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.matchingPairRows_agreement_in_pool",
       "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialBitmap",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.matchingPairRows_agreement_of_bitmap",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialBitmap",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.matchingPairRows_agreement_of_bitmapX",
@@ -83026,6 +83440,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.page_rejections",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialLookup",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.partnerBitmap_control",
       "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialBitmap",
       "atlas_kind": "TRUE",
@@ -83037,6 +83460,15 @@
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.partnerBitmap_iff",
       "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialBitmap",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.path_mem",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPaths",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -83068,7 +83500,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.relabel_xor",
@@ -83077,7 +83509,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.relabel_zero",
@@ -83086,7 +83518,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.repeat_signedStep",
@@ -83125,6 +83557,69 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.sourceContract_spatial_subset",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.sourceSlot_forward",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.source_distance_five_of_paths",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPaths",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.source_forward_mem",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.source_negative_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.source_positive_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.source_stim_mem",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.spatialBit_sourceBit",
       "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialLayout",
       "atlas_kind": "TRUE",
@@ -83132,6 +83627,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.star_of_paths",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPaths",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.stepX_control",
@@ -83206,6 +83710,24 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.triangle_mem",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPaths",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.two_move_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialPaths",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Spatial.unorderedPair_free",
       "module": "SKEFTHawking.FaultTolerance.CircuitFaultSpatialMatching",
       "atlas_kind": "TRUE",
@@ -83230,7 +83752,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.firstNonzero",
@@ -83239,7 +83761,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.firstSubset",
@@ -83248,7 +83770,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.isStar",
@@ -83275,7 +83797,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.secondSubset",
@@ -83284,7 +83806,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.thirdNonzero",
@@ -83293,7 +83815,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.zero_detector_xor",
@@ -83302,7 +83824,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StaticStarIndex.brecOn.eq",
@@ -83347,7 +83869,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkGrouping_sound",
@@ -83401,7 +83923,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkStarSignatures_of_anchored",
@@ -83482,7 +84004,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.excludesThrough_iff",
@@ -83491,7 +84013,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.excludesThrough_three_of_pair_agreement",
@@ -83500,7 +84022,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.excludesThrough_three_of_tripleShards",
@@ -83518,7 +84040,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.explicitStarHubChunks_cover",
@@ -83572,7 +84094,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.matchingPairRows_agreement_of_check",
@@ -83617,7 +84139,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.mem_sourceOccurrences_iff",
@@ -83626,7 +84148,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.minimum_four_allCuts",
@@ -83653,7 +84175,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.packedLookbackParity_testBit",
@@ -83680,7 +84202,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.parity_append",
@@ -83689,7 +84211,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.parity_perm",
@@ -83770,7 +84292,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.FaultTolerance.ExRec.M_one_le",
@@ -310179,7 +310701,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33562,
+    "theorem_nodes": 33620,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -310190,7 +310712,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 32935,
+      "TRUE:PROVED": 32993,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
