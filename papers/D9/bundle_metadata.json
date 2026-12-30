@@ -9,7 +9,7 @@
   "stage13_status": "pending",
   "stage13_redo_required": true,
   "freshness_stale": true,
-  "source_manifest_last_regen": "2026-12-28T11:13:37Z",
+  "source_manifest_last_regen": "2026-12-30T00:20:56Z",
   "last_lift": "2026-12-30T00:05:25Z",
   "last_stage9_review": "2026-06-10T20:00:00Z",
   "last_stage10_review": null,
@@ -96,7 +96,7 @@
     },
     {
       "name": "SKEFTHawking.QuantumNetwork.diamondDist_ampDamp_eq",
-      "claims": "§4 — exact distance of amplitude damping from the identity",
+      "claims": "§5. The distance of amplitude damping to the identity equals the damping probability.",
       "declared": "2026-12-27"
     },
     {
@@ -206,7 +206,7 @@
     },
     {
       "name": "SKEFTHawking.QuantumNetwork.avgGateFidelity_coherenceChannel_antitone",
-      "claims": "§5 — the coherence-limited average-gate-fidelity ceiling is monotone in gate duration",
+      "claims": "§3. Average gate fidelity of the coherence channel decreases weakly with duration.",
       "declared": "2026-08-06"
     },
     {

@@ -316,10 +316,11 @@ $F_{\mathrm{avg}}(\Phi) = \big(d\,F_e(\Phi)+1\big)/(d+1)$.
 % Acquire before the attribution sweep clears this claim.
 The identity~\cite{Horodecki1999,Nielsen2002} is proven constructively
 rather than imported, by the construction described in
-Sec.~\ref{sec:owned}. For the standard $T_1/T_2$
-model channel of a duration-$t$ gate, amplitude damping with
-$\gamma = 1-e^{-t/T_1}$ composed after dephasing with
-$p = (1-e^{-t/T_2})/2$, it closes to a formula:
+Sec.~\ref{sec:owned}. Consider a gate of duration $t\ge0$ with
+relaxation time $T_1>0$ and pure dephasing time $T_2>0$.
+The model applies dephasing with $p = (1-e^{-t/T_2})/2$
+followed by amplitude damping with $\gamma = 1-e^{-t/T_1}$.
+The average gate fidelity is
 \[
 F_{\mathrm{avg}}(\Phi_t) \;=\;
 \tfrac12 + \tfrac16 e^{-t/T_1} + \tfrac13 e^{-t/(2T_1)-t/T_2}
@@ -339,8 +340,8 @@ The realized gate channel is at least as noisy as $\Phi_t$.
 \end{hypothesis}
 
 Identification~\ref{id:coh} is what turns the formula into a ceiling on a
-physical gate, and it is the only thing that does. For this model, $T_2$ denotes
-the pure dephasing time. The exact distance $d_t$ to the identity is
+physical gate, and it is the only thing that does. The exact distance
+$d_t$ to the identity is
 given by Eq.~\eqref{eq:thermal-diamond} with $b=0$, $c=\gamma$ and
 $a=1-\sqrt{1-\gamma}(1-2p)$
 (\lean{diamondDist\_coherenceChannel\_eq}). If a control channel is
@@ -742,8 +743,8 @@ the thermal-channel parameters of Eq.~\eqref{eq:thermal-diamond}.}
 
 The method does not need Pauli covariance. Amplitude damping
 (\lean{ampDampKraus}) commutes with conjugation by diagonal unitaries
-but not by $X$, and an explicit diagonal dual witness together with the
-excited-state input gives its exact value,
+and fails to commute with conjugation by $X$ when $\gamma>0$.
+A diagonal dual witness and the excited input give the exact value
 $\ddist(\mathcal A_\gamma,\mathrm{id}) = \gamma$ for $0\le\gamma\le1$
 (\lean{diamondDist\_ampDamp\_eq}).
 
