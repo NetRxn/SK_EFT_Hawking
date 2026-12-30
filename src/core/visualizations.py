@@ -13449,7 +13449,7 @@ def fig_qnet_swap_chain_envelope() -> go.Figure:
     fig = go.Figure()
     # envelope band [1/4, 1] (swapChain_fidelity_envelope)
     fig.add_trace(go.Scatter(x=ks + ks[::-1], y=[1.0] * len(ks) + [0.25] * len(ks),
-                             fill="toself", fillcolor="rgba(141,153,174,0.15)",
+                             mode="lines", fill="toself", fillcolor="rgba(141,153,174,0.15)",
                              line=dict(width=0), name="proven envelope [1/4, 1]",
                              hoverinfo="skip", showlegend=False))
     for Fl, col, dash in [(0.95, blue, "solid"), (0.85, amber, "dot"), (0.75, grey, "dash")]:
