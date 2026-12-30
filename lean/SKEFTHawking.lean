@@ -4717,6 +4717,7 @@ import SKEFTHawking.TopologicalBand.HaldaneChernOne
 import SKEFTHawking.TopologicalBand.HaldaneChernFive
 import SKEFTHawking.TopologicalBand.HaldaneChernComparison
 import SKEFTHawking.TopologicalBand.WilsonDiracTrivial
+import SKEFTHawking.TopologicalBand.HaldanePhaseDiagram
 import SKEFTHawking.TopologicalBand.WilsonDiracPositive
 import SKEFTHawking.TopologicalBand.OccupiedPauliArea
 -- Model-independent machinery for concrete FHS lattice-Chern computations, promoted out of

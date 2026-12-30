@@ -109960,7 +109960,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.GrapheneBand.haldaneD_diracK'",
@@ -109969,7 +109969,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.GrapheneBand.haldaneD_eq_honeycombD",
@@ -110059,7 +110059,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.GrapheneBand.haldane_trivial_phase_chern_zero",
@@ -276604,7 +276604,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.cellDirection_pos",
@@ -276748,7 +276748,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.contDiff_haldane_chart_field",
@@ -276780,6 +276780,24 @@
     {
       "fqn": "SKEFTHawking.TopologicalBand.continuous_triangleHomotopy",
       "module": "SKEFTHawking.TopologicalBand.HemisphereAdmission",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.continuumPauliChern_homotopy",
+      "module": "SKEFTHawking.TopologicalBand.HaldanePhaseDiagram",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.continuumPauliChern_neg",
+      "module": "SKEFTHawking.TopologicalBand.HaldanePhaseDiagram",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -276820,7 +276838,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.dNormSq_sphereNormalize",
@@ -277057,6 +277075,33 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneChern_eq_of_mass_signs",
+      "module": "SKEFTHawking.TopologicalBand.HaldanePhaseDiagram",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneChern_ne_zero_iff",
+      "module": "SKEFTHawking.TopologicalBand.HaldanePhaseDiagram",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneChern_phase_diagram",
+      "module": "SKEFTHawking.TopologicalBand.HaldanePhaseDiagram",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.haldaneD44_eq_haldaneTorusField",
       "module": "SKEFTHawking.TopologicalBand.HaldaneChernComparison",
       "atlas_kind": "TRUE",
@@ -277082,6 +277127,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneD_gap_iff",
+      "module": "SKEFTHawking.TopologicalBand.HaldanePhaseDiagram",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.haldaneD_ne_zero_of_mesh_receipts",
@@ -277165,13 +277219,31 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.haldanePauliChern_of_abs_lt",
+      "module": "SKEFTHawking.TopologicalBand.HaldanePhaseDiagram",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldanePauliChern_of_lt_abs",
+      "module": "SKEFTHawking.TopologicalBand.HaldanePhaseDiagram",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.haldanePauliChern_one",
       "module": "SKEFTHawking.TopologicalBand.HaldaneChernComparison",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.haldanePauliChern_six",
@@ -277180,7 +277252,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.haldanePlaquetteArg_bounds",
@@ -277612,7 +277684,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.occupiedSphereEdgeFlux_reverse",
@@ -311034,7 +311106,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33657,
+    "theorem_nodes": 33665,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -311045,7 +311117,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 33030,
+      "TRUE:PROVED": 33038,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
