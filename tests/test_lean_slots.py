@@ -4936,7 +4936,16 @@ def _equivalent_public_batch(slot_repo, downstream_repo, tmp_path, monkeypatch, 
         control = downstream if fault == "private" and n == count else c
         if fault in {"active", "acquired"} and n == count:
             continue
-        name = "proof-1.txt" if fault == "overlap" and n == count else f"proof-{n}.txt"
+        name = f"proof-{n}.txt"
+        if fault == "overlap" and n == count:
+            name = "proof-1.txt"
+        elif fault == "portable-alias" and n == count:
+            name = "PROOF-1.TXT"
+        elif fault == "prefix" and n == count:
+            name = "proof-1.txt/sub"
+        elif fault == "generated-overlap":
+            name = "lean/generated/imports.lean"
+        (control.inventory.worktree(n) / name).parent.mkdir(parents=True, exist_ok=True)
         commit(control.inventory.worktree(n), name, f"reviewed proof {n}")
         control.ready(n)
     monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "batch-owner-1")
@@ -4971,7 +4980,7 @@ def test_exact_parent_batch_serial_preserves_other_ready_owners(slot_repo, downs
     assert c._matching_epoch(run(repo, "git", "rev-parse", "HEAD"))
 
 
-@pytest.mark.parametrize("fault", ["active", "acquired", "private", "overlap", "dirty", "changed-head", "stale-epoch", "bad-owner", "bad-grant"])
+@pytest.mark.parametrize("fault", ["active", "acquired", "private", "overlap", "portable-alias", "prefix", "generated-overlap", "dirty", "changed-head", "stale-epoch", "bad-owner", "bad-grant"])
 def test_exact_parent_batch_rejects_unsafe_peer_without_mutation(slot_repo, downstream_repo, tmp_path, monkeypatch, fault):
     c, downstream, repo, wt, writer, base, upstream = _equivalent_public_batch(
         slot_repo, downstream_repo, tmp_path, monkeypatch, count=2, fault=fault)
