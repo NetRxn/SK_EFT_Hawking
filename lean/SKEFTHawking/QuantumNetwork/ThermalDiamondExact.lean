@@ -48,7 +48,7 @@ private theorem diag_psd {u b c v : ℝ} (hu : 0 ≤ u) (hb : 0 ≤ b) (hc : 0 �
     ext i j
     by_cases h : i = j
     · subst j; simp
-    · simp [thermalBlock, Matrix.diagonal_apply, h]
+    · simp [thermalBlock, h]
   rw [e]
   apply Matrix.posSemidef_diagonal_iff.mpr
   rintro ⟨i,j⟩
@@ -61,20 +61,20 @@ private theorem slack_psd {t a : ℝ} (ha : 0 ≤ a) (hat : a ≤ t) :
   convert h using 1
   ext ⟨i, j⟩ ⟨l, m⟩
   fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases m <;>
-    simp [thermalBlock, Prod.ext_iff] <;> ring
+    simp [thermalBlock, Prod.ext_iff]
 
 private theorem dual_trace (t b c w : ℝ) :
     ptrace2 (thermalBlock (t - b) b c (t - c) w) = (t : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [ptrace2, thermalBlock, Matrix.smul_apply, Fin.sum_univ_two] <;> ring
+    simp [ptrace2, thermalBlock, Matrix.smul_apply, Fin.sum_univ_two]
 
 private theorem dual_sub (t b c w a : ℝ) :
     thermalBlock (t - b) b c (t - c) w - thermalBlock (-b) b c (-c) (-a) =
       thermalBlock t 0 0 t (w + a) := by
   ext ⟨i, j⟩ ⟨l, m⟩
   fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases m <;>
-    simp [thermalBlock, Prod.ext_iff] <;> ring
+    simp [thermalBlock, Prod.ext_iff]
 
 private def marginal (q r : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal ![(q : ℂ), (r : ℂ)]
@@ -100,7 +100,7 @@ private theorem primal_slack {q r : ℝ} (hs : q + r = 1) :
       thermalBlock (q*r) q r (q*r) (-(q*r)) = thermalBlock (q^2) 0 0 (r^2) (q*r) := by
     ext ⟨i, j⟩ ⟨l, m⟩
     fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases m <;>
-      simp [marginal, Matrix.kroneckerMap_apply, Matrix.one_apply, Matrix.diagonal_apply,
+      simp [marginal, Matrix.kroneckerMap_apply,
         thermalBlock, Prod.ext_iff, hqc, hrc]
   rw [e]
   simpa using block_psd (show (0 : ℝ) ≤ 1 by norm_num) (le_refl 0) (le_refl 0) q r
@@ -160,7 +160,7 @@ private theorem interior (hK : IsKrausChannel K) (hL : IsKrausChannel L) {a b c 
       dsimp [q,r]; rw [← add_div, div_eq_iff hD.ne']; dsimp [D]; ring
     have hv : b*q + c*r + (2*a-b-c)*q*r = t := by
       change b*q + c*r + D*q*r = t
-      dsimp [t,q,r]; field_simp; dsimp [D]; ring
+      dsimp [t,q,r]; field_simp; ring
     exact (le_of_eq hv.symm).trans (lower hK hL hJ hq hr hs)
 
 end ThermalDiamond
@@ -204,7 +204,7 @@ theorem genAmpDamp_choi_diff {γ N : ℝ}
   simp only [choiMatrix, krausMap_idKrausPad, Fin.sum_univ_four, genAmpDampKraus,
     Matrix.smul_apply, smul_eq_mul, scaled_entry hN0, scaled_entry (sub_nonneg.mpr hN1)]
   fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases m <;>
-    simp [thermalBlock, Matrix.single_apply, Prod.ext_iff, Complex.conj_ofReal,
+    simp [thermalBlock, Prod.ext_iff, Complex.conj_ofReal,
       ← Complex.ofReal_mul, Real.mul_self_sqrt (sub_nonneg.mpr hγ1), Real.mul_self_sqrt hγ0] <;>
     push_cast <;> ring
 
@@ -239,7 +239,7 @@ private theorem dephase_single {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (i l : 
     smul_eq_mul] at h
   rw [sub_eq_iff_eq_add.mp h]
   fin_cases i <;> fin_cases l <;> fin_cases j <;> fin_cases m <;>
-    simp [dephasingChoiBase, Matrix.smul_apply, Matrix.single_apply, Prod.ext_iff] <;> ring
+    simp [dephasingChoiBase, Matrix.smul_apply, Prod.ext_iff] <;> ring
 
 theorem coherenceKraus_choi_diff {γ p : ℝ}
     (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -253,7 +253,7 @@ theorem coherenceKraus_choi_diff {γ p : ℝ}
     krausMap_idKrausPad, dephase_single hp0 hp1, krausMap_smul, Matrix.smul_apply,
     smul_eq_mul, sub_eq_iff_eq_add.mp h]
   fin_cases i <;> fin_cases l <;> fin_cases j <;> fin_cases m <;>
-    simp [ampDampChoiDiff, thermalBlock, Matrix.single_apply, Prod.ext_iff] <;> ring
+    simp [ampDampChoiDiff, thermalBlock, Prod.ext_iff] <;> ring
 
 /-- Exact distance to the composed identity for all dephasing probabilities. -/
 theorem diamondDist_coherenceKraus_eq {γ p : ℝ}
