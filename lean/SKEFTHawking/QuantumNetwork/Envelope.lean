@@ -5,7 +5,7 @@ import SKEFTHawking.QuantumNetwork.EndToEnd
 # Fidelity envelope for the swap-chain reference scenario (Phase 6AA, Wave 5)
 
 The capstone of the model-independent FIDELITY envelope: for the reference
-scenario of a chain of `k` entanglement swaps of Werner links with per-link
+scenario of a chain of `k` identical Werner links with per-link
 fidelity `F ∈ [1/4, 1]`, the end-to-end fidelity provably lies in a certified
 interval. It is a verified envelope: **any computed end-to-end fidelity outside it
 is provably inconsistent with the Werner-swap-chain model**, and it is
@@ -22,8 +22,8 @@ theorem wernerParam_mem_Icc {F : ℝ} (hlo : 1 / 4 ≤ F) (hhi : F ≤ 1) :
     0 ≤ wernerParam F ∧ wernerParam F ≤ 1 := by
   unfold wernerParam; constructor <;> linarith
 
-/-- **W5 capstone — swap-chain fidelity envelope.** For a chain of `k` entanglement
-swaps of Werner links each with per-link fidelity `F ∈ [1/4, 1]`, the end-to-end
+/-- **W5 capstone — swap-chain fidelity envelope.** For a chain of `k` identical
+Werner links each with per-link fidelity `F ∈ [1/4, 1]`, the end-to-end
 fidelity provably lies in `[1/4, 1]`. Model-independent: any computed end-to-end
 fidelity outside this interval is provably inconsistent with the model. -/
 theorem swapChain_fidelity_envelope (F : ℝ) (k : ℕ) (hlo : 1 / 4 ≤ F) (hhi : F ≤ 1) :

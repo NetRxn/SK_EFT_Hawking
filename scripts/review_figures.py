@@ -1706,12 +1706,12 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_qnet_swap_chain_envelope",
         function="fig_qnet_swap_chain_envelope",
         caption=(
-            "D6 §6 (Phase 6AA/6AB) — end-to-end fidelity of a k-swap Werner chain vs "
+            "D9 §5 (Phase 6AA/6AB) — end-to-end fidelity of a k-link Werner chain vs "
             "chain length for several per-link fidelities, inside the kernel-proven "
             "[1/4,1] envelope (swapChain_fidelity_envelope). Lean: Envelope.lean."
         ),
         needs_experiments=False, expected_traces=4,
-        expected_axes={"xaxis": "swaps", "yaxis": "fidelity"},
+        expected_axes={"xaxis": "links", "yaxis": "fidelity"},
         physics_checks=[],
         color_keys=["steel_blue", "amber", "cross"],
     ),

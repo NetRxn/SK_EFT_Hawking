@@ -825,8 +825,8 @@ Ref.~\cite{CompanionCompilation}, which consumes this layer.
 
 \subsection{Protocol-level quantities}
 
-For a chain of $k$ entanglement swaps of Werner links~\cite{WernerState1989}
-with per-link fidelity $F$, the Werner-parameter representation
+A chain of $k \ge 1$ identical Werner links~\cite{WernerState1989}
+uses $k-1$ entanglement swaps. For per-link fidelity $F$, the Werner parameter
 $w = (4F-1)/3$ makes the swap multiplicative (\lean{wernerSwapFidelity}),
 which is the Briegel--D\"ur--Cirac--Zoller composition
 law~\cite{BDCZ1998}, with the closed form
@@ -889,15 +889,20 @@ where the swap-chain closed form re-enters.
 For key rates, the BB84 asymptotic rate is $r(e) = 1 - 2h_2(e)$
 (\lean{bb84KeyRate}, with the bits-normalized binary
 entropy)~\cite{BB84,ShorPreskill2000}, strictly decreasing
-(\lean{bb84KeyRate\_strictAntiOn}), positive exactly when
+on $[0,\tfrac12]$ (\lean{bb84KeyRate\_strictAntiOn}), positive exactly when
 $h_2(e) < \tfrac12$ (\lean{bb84KeyRate\_pos\_iff\_binEntropy\_lt}), with
 a genuine crossover $e^* \in (0,\tfrac12)$ satisfying $r(e^*) = 0$
 produced by the intermediate-value theorem
 (\lean{bb84\_crossover\_exists}; Fig.~\ref{fig:bb84}). The conventional
 threshold near $11\%$ is recovered as the implicit root of
 $h_2(e) = \tfrac12$ and no decimal is asserted in the formal layer.
-Composition with the end-to-end quantum bit error rate gives the fidelity
-threshold for positive key over a chain
+For the singlet target, equal raw bits give errors after the bit flip.
+Two of the three equally weighted triplets contribute in each basis
+(\lean{bellDiagState\_equal\_outcomes}),
+so $e_Z=e_X=2(1-F_{\mathrm{e2e}})/3$
+(\lean{endToEndQBER\_eq\_bell\_errors}). This lies in $[0,\tfrac12]$
+throughout the fidelity envelope. The asymptotic formula is therefore
+positive exactly when $F_{\mathrm{e2e}}>1-3e^*/2$
 (\lean{bb84\_positiveKey\_fidelity\_threshold}), which takes the
 crossover as a parameter satisfying $r(e^*) = 0$ on $[0,\tfrac12]$, where
 strict antitonicity makes it unique.
@@ -976,7 +981,8 @@ bounded.
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_qnet_swap_chain_envelope.png}
 \caption{End-to-end fidelity $F_{\mathrm{e2e}} = (1+3w^k)/4$ of a
-$k$-swap Werner chain versus the number of swaps $k$, for per-link
+Werner chain versus its link count $k$ ($k=0$ denotes the ideal empty
+chain), for per-link
 fidelities $F = 0.95$, $0.85$, $0.75$ (\lean{endToEndFidelity}). The
 substantive content is the decay rate: the Werner parameter
 $w = (4F-1)/3$ is exponentiated by the chain, so the approach to the
