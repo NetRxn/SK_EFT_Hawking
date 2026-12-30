@@ -214,15 +214,16 @@ class Controller:
         """Qualify only a clean registered stale public peer of the exact published pair."""
         from .freshness import managed, verify_admission, _verify_remote_main
         paired = self.inventory.paired_inventory()
-        if (self.inventory.repo_role != "downstream" or paired is None
-                or paired.repo_role != "public" or not managed(self)
+        if (not self.inventory.is_paired_downstream() or paired is None
+                or not managed(self)
                 or paired.idle_backend_expected()
                 or not snapshot or snapshot.get("disposition") not in {"current", "refreshed"}):
             raise SlotError(f"paired dependency wt{number} is not pinned; no qualified peer preparation")
         pin, head = self._paired_dependency_heads(number, snapshot.get("public_dependency_sha"))
         peer = Controller(paired, create_state=False)
         observed = {r["repo_role"]: r for r in snapshot["observed_repositories"]}
-        if (set(observed) != {"public", "downstream"} or
+        if (len(snapshot["observed_repositories"]) != 2 or
+                set(observed) != {paired.repo_role, self.inventory.repo_role} or
                 any(r["primary_sha"] != r["upstream_sha"] for r in observed.values()) or
                 observed["public"]["primary_sha"] != pin):
             raise SlotError("peer preparation requires exact published paired primaries")
@@ -901,7 +902,7 @@ class Controller:
             paired = self.inventory.paired_inventory()
             if (paired is None or paired.repo_role != "public"
                     or paired.idle_backend_expected()
-                    or self.inventory.repo_role != "downstream"
+                    or not self.inventory.is_paired_downstream()
                     or not isinstance(plan, dict)
                     or set(plan) != {"old_head", "public_epoch"}
                     or not plan["old_head"] or plan["old_head"] == expected):
@@ -1058,8 +1059,9 @@ class Controller:
                                 verify_equivalent_upstream)
         from .supervisor import Supervisor
 
-        private = self.inventory.repo_role == "downstream"
-        if self.inventory.repo_role not in {"public", "downstream"} or lease["base_ref"] != "main":
+        private = self.inventory.is_paired_downstream()
+        if (not (self.inventory.is_public_primary() or private)
+                or lease["base_ref"] != "main"):
             raise SlotError("exact READY reconciliation requires managed main")
         if any(self.inventory.lease(n, required=False) is not None
                for n in (1, 2, 3) if n != number):
@@ -1294,10 +1296,14 @@ class Controller:
                 )
             except SlotError as exc:
                 entry["error"] = str(exc)
-            if self.inventory.repo_role == "downstream" and lease is None:
+            if self.inventory.repo_role in {"private", "downstream"} and lease is None:
                 # Read-only dispatcher hint; actual acquire validates current
                 # remote and epochs under the existing admission locks.
                 try:
+                    if not self.inventory.is_paired_downstream():
+                        raise SlotError("unqualified downstream inventory role or dependency")
+                    from .freshness import _controllers, _ref
+                    controllers = _controllers(self, create_state=False)
                     if entry.get("error") or entry.get("dirty"):
                         raise SlotError("private worktree is not clean and registered")
                     base = self._primary_sha("main")
@@ -1309,9 +1315,8 @@ class Controller:
                         self._matching_epoch(base, public_dependency_sha=pin)
                         entry["paired_dependency_advisory"] = "pinned"
                     else:
-                        from .freshness import _controllers, _ref
                         observed = []
-                        for c in _controllers(self, create_state=False):
+                        for c in controllers:
                             sha = c._primary_sha("main")
                             epoch = c._matching_epoch(sha)
                             observed.append({
