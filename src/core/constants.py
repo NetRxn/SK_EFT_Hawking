@@ -5614,6 +5614,24 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/374',
     },
+    'su2_bare_link_weighted_tv_large_beta': {
+        'fork_id': 'su2-bare-link-weighted-tv-large-beta',
+        'backing_theorems': [
+            'SKEFTHawking.LatticeGauge.Antipodal.eventually_no_weighted',
+            'SKEFTHawking.LatticeGauge.Antipodal.eventually_no_dobrushin',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'For arbitrarily large Wilson coefficients, some finite unfixed periodic 4D SU(2) '
+            'box of side at least three admits positive diagonal weights giving a strict row '
+            'or column contraction of the bare-link total variation influence matrix.'
+        ),
+        'scope_limit': (
+            'The obstruction holds for all sufficiently large coefficients, uniformly in the '
+            'side length. It gives no sharp threshold, continuum conclusion or mass gap result.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/1151',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════

@@ -216,7 +216,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.AXIOM_METADATA` | 10 |
 | `constants.HYPOTHESIS_REGISTRY` | 46 |
 | `constants.PLACEHOLDER_THEOREMS` | 38 |
-| `constants.KERNEL_NOGO_REGISTRY` | 66 |
+| `constants.KERNEL_NOGO_REGISTRY` | 67 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 18 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
 | `provenance.PARAMETER_PROVENANCE` | 216 |

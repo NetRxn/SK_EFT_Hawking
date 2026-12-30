@@ -8998,7 +8998,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 15
+      "frontier_impact": 18
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.su2CompactSpace",
@@ -9007,7 +9007,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 20
+      "frontier_impact": 21
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.su2ContinuousInv",
@@ -9016,7 +9016,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.su2HaarInvariant",
@@ -9034,7 +9034,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.su2SecondCountable",
@@ -9043,7 +9043,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 16
+      "frontier_impact": 18
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.su2TopologicalGroup",
@@ -12454,7 +12454,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.ADW.QuaternionSU2Sphere.block_det",
@@ -12796,7 +12796,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.QuaternionSU2Sphere.normalizedSphere_monomial",
@@ -12985,7 +12985,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.ADW.QuaternionSU2Sphere.su2Haar_monomial",
@@ -13147,7 +13147,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.QuaternionSU2Sphere.unit_ofLp_iff",
@@ -84655,6 +84655,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.LocalStoch.of_bounded_fibers",
+      "module": "SKEFTHawking.FaultTolerance.ReverseBoundedFiber",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.LocalStoch.of_fibers",
       "module": "SKEFTHawking.FaultTolerance.CircuitNoiseThreshold",
       "atlas_kind": "TRUE",
@@ -119791,6 +119800,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_endpoint_wuNullCarrier",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_enriquesDatum_iff_kummerRep",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -119801,6 +119819,24 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_enriquesDatum_of_ktSpinPresentationDatum",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_eventually_no_dobrushin",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_eventually_no_weighted",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -120629,6 +120665,15 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_odd_dressed_zero",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_ofSubmodule_L",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -147853,6 +147898,312 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.adjacent_card",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.adjacent_symm",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.antipodal_marginals",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.eventually_no_dobrushin",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.eventually_no_weighted",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.haar_separation",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.incident_card",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.influence_lower",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.mem_adjacent",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.scalar_continuous",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 5
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.separation_tendsto",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.singleton_tilt",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.tilt_prob",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.weighted_bound",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.weighted_wilson",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.Antipodal.wrong_side",
+      "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.all_bad_bound",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.all_links_cap",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.box_canary",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.chord_inv",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.chord_mul",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.chord_translate",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.cost_cap",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.cost_lower",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.face_count",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.gibbs_bound",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.haar_cap",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.haar_cap_scale",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.horizontal_lower",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.plaquette_cap",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.powered_rarity",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.sphere_cap",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.torus_bound",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.trace_deficit",
+      "module": "SKEFTHawking.LatticeGauge.FiniteRarity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
       "fqn": "SKEFTHawking.LatticeGauge.GaussianField.latticeNorm_nonneg",
       "module": "SKEFTHawking.LatticeGauge.Lattice.Sites",
       "atlas_kind": "TRUE",
@@ -148165,7 +148516,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.LatticeGauge.continuous_gibbsConditionalWeight_sigma",
@@ -148768,7 +149119,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.LatticeGauge.measurable_inner_integral",
@@ -148912,7 +149263,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.LatticeGauge.pow_half_floor_le_exp",
@@ -148930,7 +149281,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.LatticeGauge.sharesPlaquette_card_le_plaq_containing",
@@ -149038,7 +149389,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.LatticeGauge.specialUnitaryGroup_gaugeReTr_eq",
@@ -149056,7 +149407,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.LatticeGauge.specialUnitary_strongCoupling_decay_uniform",
@@ -153745,7 +154096,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.CovarianceBoundMultisite.measurableSet_multiFiber",
@@ -153853,7 +154204,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 9
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.DobrushinCondition.h\u03b1_pos",
@@ -153871,7 +154222,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.DobrushinCondition.row_summable",
@@ -153925,7 +154276,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 17
+      "frontier_impact": 27
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.GibbsSpec.measurable_condDist",
@@ -153934,7 +154285,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.GibbsSpec.proper",
@@ -153943,7 +154294,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.IsCoupling.fst_marginal",
@@ -153952,7 +154303,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 9
+      "frontier_impact": 11
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.IsCoupling.isProb",
@@ -153961,7 +154312,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 18
+      "frontier_impact": 21
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.IsCoupling.snd_marginal",
@@ -153970,7 +154321,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 9
+      "frontier_impact": 11
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.IsGibbsMeasure.dlr",
@@ -153979,7 +154330,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 12
+      "frontier_impact": 13
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.MarkovKernel.isProb",
@@ -154015,7 +154366,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.NNBoltzmannWeight.w_pos",
@@ -154564,7 +154915,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.abstract_neumann_iteration",
@@ -154600,7 +154951,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.canonicalMaximalCoupling_compact_measurable",
@@ -154609,7 +154960,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.canonicalMaximalCoupling_compact_snd",
@@ -154618,7 +154969,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.canonicalMaximalCoupling_fst",
@@ -154673,6 +155024,123 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_coefficient_summable",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_condDist_map_update",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_coupling",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_coupling_integral",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_diagonal_bound",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_finite_iteration",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_neumann",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_partial_tendsto",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_power_row",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_power_step",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_residual",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_uniform_bound",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.comparison_update",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.condDist_cylinder_eq_of_agree_on_zero_influence",
@@ -154900,6 +155368,60 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.MarkovSemigroups.dobrushin_comparison",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.dobrushin_comparison_coupling",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.dobrushin_comparison_coupling_integral",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.dobrushin_comparison_local",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.dobrushin_comparison_local_uniform",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MarkovSemigroups.dobrushin_comparison_uniform",
+      "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.MarkovSemigroups.dobrushin_correlation_decay_direct",
       "module": "SKEFTHawking.MarkovSemigroups.Dobrushin.NeumannSeries",
       "atlas_kind": "TRUE",
@@ -155077,7 +155599,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.fiber_toReal_tsum_eq_one",
@@ -155113,7 +155635,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 17
+      "frontier_impact": 18
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.integrableOn_meas_le_Ioc",
@@ -155221,7 +155743,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 12
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.iterateInfluence_one",
@@ -155383,7 +155905,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 19
+      "frontier_impact": 28
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.marginalAtSite_apply",
@@ -155419,7 +155941,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.marginalTvDist_le_one",
@@ -155473,7 +155995,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.measurable_diag",
@@ -155482,7 +156004,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.measurable_liftToSite",
@@ -155599,7 +156121,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.overlap_le_left",
@@ -155725,7 +156247,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.tvDist_le_one",
@@ -155734,7 +156256,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.tvDist_marginal_le_influenceCoeff_sum",
@@ -155743,7 +156265,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.tvDist_nonneg",
@@ -155815,7 +156337,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.MarkovSemigroups.tv_integral_bound",
@@ -162034,7 +162556,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 24
+      "frontier_impact": 25
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairData.CharPairStrBundled.embInj",
@@ -162772,7 +163294,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.top_L",
@@ -168244,7 +168766,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTRankZeroCollapseSupply.RankZeroCollapseSupply.geometricSpinRepresentable",
@@ -186681,6 +187203,348 @@
     {
       "fqn": "SKEFTHawking.Q_L_largest_multiplet",
       "module": "SKEFTHawking.SMFermionData",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.col",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.covariance_eq",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.covariance_sum",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.joint_rev",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.mass",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 5
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.mean_deriv",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.mean_zero",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.nonneg",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.p_nonneg",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 6
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.partition_pos",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.partition_zero",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.path_exchange",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.prob_deriv",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.prob_nonneg",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.prob_sum",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.prob_zero",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.reciprocal",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.response_symmetric",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.reverse_response",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.row",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.sector",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.start_marginal",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.stationary",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.symmetric_part_nonneg",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.weight_deriv",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Contact.zero_mean",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.conserves",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.cycle_entries",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.cycle_formula",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.cycle_reverse",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.permutation_response",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.swap_cross",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.swap_entries",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.swap_formula",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.swap_symmetric",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.Controls.three_terms",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.gibbs_split",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumCrooks.FiniteResponse.transfer_eq_gain",
+      "module": "SKEFTHawking.QuantumCrooks.FiniteExchangeResponse",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -300718,6 +301582,123 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "WeightedCommutatorTail.centeredBlock_eq_zero",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "WeightedCommutatorTail.coeff_antitone",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "WeightedCommutatorTail.coeff_pos",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "WeightedCommutatorTail.comm_mul",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "WeightedCommutatorTail.comm_one",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "WeightedCommutatorTail.norm_block_le",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "WeightedCommutatorTail.norm_centeredBlock_le",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "WeightedCommutatorTail.norm_comm_centeredBlock_le",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "WeightedCommutatorTail.norm_comm_mul_le",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "WeightedCommutatorTail.norm_comm_pow_le",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "WeightedCommutatorTail.norm_comm_residual_le",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "WeightedCommutatorTail.norm_weighted_comm_le",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "WeightedCommutatorTail.scaled_bounds",
+      "module": "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "WetterichNJL.chirality_factor_bounded",
       "module": "SKEFTHawking.WetterichNJL",
       "atlas_kind": "TRUE",
@@ -305565,6 +306546,19 @@
       "false_statement": "In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, full canonical scalar source cutoff, a fixed observable map preserving one and integrable upper-triangle source coefficients, the identity and complete site product can give a positive semidefinite normalized pairing arbitrarily close to a real partition zero where the single-site numerator survives. False. The leading coefficient is the nonzero measure mass and the minor inequality fails throughout a punctured neighborhood. The omitted-site control in control_punctured realizes the hypotheses. Physical admission and the interacting moment require separate evidence."
     },
     {
+      "id": "su2-bare-link-weighted-tv-large-beta",
+      "backing_theorems": [
+        "SKEFTHawking.LatticeGauge.Antipodal.eventually_no_weighted",
+        "SKEFTHawking.LatticeGauge.Antipodal.eventually_no_dobrushin"
+      ],
+      "frontier_impact": 2,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "su2-bare-link-weighted-tv-large-beta",
+      "nogo_kind": "refutation",
+      "false_statement": "For arbitrarily large Wilson coefficients, some finite unfixed periodic 4D SU(2) box of side at least three admits positive diagonal weights giving a strict row or column contraction of the bare-link total variation influence matrix."
+    },
+    {
       "id": "synthetic-smith-map-to-tied-carrier",
       "backing_theorems": [
         "SKEFTHawking.PinPlusGMTiedData.gmTiedStr_grade_even_of_isEmpty",
@@ -305590,6 +306584,20 @@
       "fork_id": "taylor-leg-end-convention-trap",
       "nogo_kind": "structural_forcing",
       "false_statement": "The structured-bordism Taylor extension leg ('boundary classes bounding in the membrane Q have vanishing enhancement') can be stated as a PLAIN joint sum q_\u03c3 \u2295 q_\u03c4, or \u03c3-side-only, vanishing on ker(H\u2081(\u2202Q)\u2192H\u2081(Q)). FALSE (W-A re-gate, Fable round 2, 2026-07-13 \u2014 both failures fire through the HONEST T2 cylinder, no certificate blocks them): plain-joint forces 2q = 0 on cylinder-kernel classes (the anti-diagonal), killing every odd enhancement value \u2014 the \u211dP\u00b2/\u211dP\u2074 witness (q(gen)=1, 1+1=2\u22600 in \u2124/4) becomes uninstantiable (cylBor totality fails); \u03c3-side-only is vacuous on cylinders, making Bor(reflCylinder) relate ARBITRARY structures \u2014 the torsor collapses and the Brown/abk8 map is ill-defined (1 \u2260 \u22121 in \u2124/8 erased). The ONLY correct form negates the \u03c4-END (per Bor-end, not per boundary component): q_\u03c3 \u2295 (Z4Quadratic.neg q_\u03c4) vanishes on ker(H\u2081(\u2202Q;\u2124/2)\u2192H\u2081(Q;\u2124/2)). Under that form all 12 TangentialData ops instantiate and Brown-invariance is forced (Lagrangian + Gauss factorization)."
+    },
+    {
+      "id": "tied-carrier-inhabitation-equiv-free",
+      "backing_theorems": [
+        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.charPairBorTied_nonempty_iff_free",
+        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.ofSubmodule_L",
+        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.jointLagrangian_top"
+      ],
+      "frontier_impact": 2,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "tied-carrier-inhabitation-equiv-free",
+      "nogo_kind": "structural_forcing",
+      "false_statement": "The membrane-tied CharPairBorTied (L = ker mem.bInc) is a strictly finer bordism-witness class than the refuted free-L CharPairBor \u2014 the tie alone filters geometrically-unrealizable Lagrangians. FALSE (W-A re-gate round 5, Fable, 2026-07-14, kernel-checked): EVERY submodule of the joint boundary space is the computed kernel of a synthetic membrane (GeoMembrane.ofSubmodule via a quotient basis; ofSubmodule_L exact), so Nonempty (CharPairBorTied b \u03c3 \u03c4) \u2194 Nonempty (CharPairBor b \u03c3 \u03c4) (charPairBorTied_nonempty_iff_free) \u2014 the tied carrier is inhabitation-EQUIVALENT to the free one, and every round-3/free-form exploit transfers wholesale (round-4.5's doubleKillerBorTied is one instance of this general fact). Also: GeoMembrane.top (mid = 0, kernel \u22a4) inhabits for ALL end forms and JointLagrangian is VACUOUS at \u22a4 (jointLagrangian_top) \u2014 only the Taylor leg ever blocks a degenerate membrane. RULE: the tie is a SHAPE, not a filter, until mem is forced through geometric-realization data carrying the (n,q,surf) basis tie. NOTE (THE FLIP, 2026-07-15): the live carrier's Bor is now CharPairBorRealized \u2014 the strict refinement this fork says the tie alone is not; the fork stays TRUE at the tied level (the backing theorems are structure-level and persist) and is the permanent record of WHY the realized refinement is load-bearing."
     },
     {
       "id": "wadm-sqop-gauge-w2-filter-vacuous",
@@ -305817,20 +306825,6 @@
       "fork_id": "spin4-vector-in-trivially-padded-dirac",
       "nogo_kind": "structural_forcing",
       "false_statement": "A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector action to the ADW Dirac spinor with trivial real padding. False. The two central signs force both output components to vanish. Conjugation on off-diagonal matrix blocks is a different action and remains possible."
-    },
-    {
-      "id": "tied-carrier-inhabitation-equiv-free",
-      "backing_theorems": [
-        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.charPairBorTied_nonempty_iff_free",
-        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.GeoMembrane.ofSubmodule_L",
-        "SKEFTHawking.PinPlusCharPairGeoRealizationGate.jointLagrangian_top"
-      ],
-      "frontier_impact": 1,
-      "kernel_pure": true,
-      "registered": true,
-      "fork_id": "tied-carrier-inhabitation-equiv-free",
-      "nogo_kind": "structural_forcing",
-      "false_statement": "The membrane-tied CharPairBorTied (L = ker mem.bInc) is a strictly finer bordism-witness class than the refuted free-L CharPairBor \u2014 the tie alone filters geometrically-unrealizable Lagrangians. FALSE (W-A re-gate round 5, Fable, 2026-07-14, kernel-checked): EVERY submodule of the joint boundary space is the computed kernel of a synthetic membrane (GeoMembrane.ofSubmodule via a quotient basis; ofSubmodule_L exact), so Nonempty (CharPairBorTied b \u03c3 \u03c4) \u2194 Nonempty (CharPairBor b \u03c3 \u03c4) (charPairBorTied_nonempty_iff_free) \u2014 the tied carrier is inhabitation-EQUIVALENT to the free one, and every round-3/free-form exploit transfers wholesale (round-4.5's doubleKillerBorTied is one instance of this general fact). Also: GeoMembrane.top (mid = 0, kernel \u22a4) inhabits for ALL end forms and JointLagrangian is VACUOUS at \u22a4 (jointLagrangian_top) \u2014 only the Taylor leg ever blocks a degenerate membrane. RULE: the tie is a SHAPE, not a filter, until mem is forced through geometric-realization data carrying the (n,q,surf) basis tie. NOTE (THE FLIP, 2026-07-15): the live carrier's Bor is now CharPairBorRealized \u2014 the strict refinement this fork says the tie alone is not; the fork stays TRUE at the tied level (the backing theorems are structure-level and persist) and is the permanent record of WHY the realized refinement is load-bearing."
     },
     {
       "id": "uniform-scalar-source-interval-at-small-coupling",
@@ -309649,6 +310643,16 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.KernelNoGos.nogo_endpoint_wuNullCarrier",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.KernelNoGos.nogo_enriquesDatum_iff_kummerRep",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -309660,6 +310664,26 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_enriquesDatum_of_ktSpinPresentationDatum",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_eventually_no_dobrushin",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_eventually_no_weighted",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -310580,6 +311604,16 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_odd_dressed_zero",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_ofSubmodule_L",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -311844,18 +312878,18 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33747,
+    "theorem_nodes": 33856,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 658,
-    "registered_obstructions": 66,
+    "obstruction_nodes": 663,
+    "registered_obstructions": 67,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 627,
-      "TRUE:PROVED": 33120,
+      "OBSTRUCTION:OBSTRUCTION": 631,
+      "TRUE:PROVED": 33225,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
