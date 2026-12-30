@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-29T20:30:21.759572",
+  "generated": "2026-12-29T21:02:07.821491",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 60788,
-    "theorems_total": 33585,
-    "theorems_substantive": 33559,
+    "total_declarations": 60833,
+    "theorems_total": 33597,
+    "theorems_substantive": 33571,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33492,
+    "theorems_kernel_substantive": 33504,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2650,
+    "modules": 2651,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -767,6 +767,7 @@
       "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
       "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
       "SKEFTHawking.FaultTolerance.CircuitFaultSpatialBitmap",
+      "SKEFTHawking.FaultTolerance.CircuitFaultSpatialFold",
       "SKEFTHawking.FaultTolerance.CircuitFaultSpatialGauge",
       "SKEFTHawking.FaultTolerance.CircuitFaultSpatialLayout",
       "SKEFTHawking.FaultTolerance.CircuitFaultSpatialLookup",
@@ -2668,7 +2669,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17869,
+    "definitions": 17884,
     "structures": 608,
     "instances": 1104,
     "inductives": 145,
@@ -2682,8 +2683,8 @@
   },
   "python": {
     "python_modules": 143,
-    "test_files": 251,
-    "pytest_cases": 8877,
+    "test_files": 252,
+    "pytest_cases": 8885,
     "notebooks": 91,
     "papers": 42,
     "figures": 169
