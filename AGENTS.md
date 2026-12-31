@@ -51,7 +51,7 @@ worktree. See the operator guide for the dispatch and commissioning contract.
   series adding or editing regular `lean/**/*.lean` proof files (excluding
   hidden paths and lakefiles), run `slotctl ready --slot N`
   then `slotctl handback --slot N`. This retains a local Git ref and restores
-  the slot and its cache to the original base. It leaves `main`, remote refs
+  the public slot and its cache to the original base. It leaves `main`, remote refs
   and build epochs unchanged. Release clean no-change work directly.
 - Retry interrupted `HANDING_BACK` with the same owner and command. For a
   lost owner use the guide's verified stale recovery. Preserve holds and

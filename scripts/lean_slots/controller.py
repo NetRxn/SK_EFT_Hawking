@@ -717,11 +717,15 @@ class Controller:
         atomic_json(self.inventory.epoch_path(), epoch)
         return epoch
 
-    def _replace_lake(self, number: int) -> None:
+    def _lake_source(self) -> Path:
         source = self.repo / self.inventory.raw["build"]["cwd"] / ".lake"
-        destination = self.inventory.lean_root(number) / ".lake"
         if not source.is_dir() or not (source / "build").exists():
             raise SlotError(f"authoritative Lake cache is missing or unbuilt: {source}")
+        return source
+
+    def _replace_lake(self, number: int) -> None:
+        source = self._lake_source()
+        destination = self.inventory.lean_root(number) / ".lake"
         parent = destination.parent
         temporary = Path(tempfile.mkdtemp(prefix=".lake.slotctl.", dir=parent))
         backup = parent / f".lake.slotctl.backup.{os.getpid()}"
