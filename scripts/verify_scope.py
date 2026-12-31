@@ -282,12 +282,19 @@ def main(argv: list[str] | None = None) -> int:
             print("Local feedback. Use --merge-gate on the clean candidate before integration.")
         if args.plan or not commands:
             return 0
+        receipt_expected=None
+        if candidate and os.environ.get("LEAN_MERGE_RECEIPT_STORE"):
+            if notices:
+                raise ValueError("Exact machine receipt unavailable: unresolved NOT CERTIFIED scope notices.")
+            from merge_receipt import preflight_public_gate
+            receipt_expected=preflight_public_gate(candidate)
         if any("scripts/slotctl.py" in cmd and "build" in cmd for cmd in commands):
             _require_build_checkout()
         before = _tree_state()
         if candidate and (before["head"] != candidate[2] or before["changed_files"]):
             raise ValueError("Candidate changed during selection.")
         failed = []
+        measurements = []
         for command, label in commands.items():
             print(f"\nRunning {label}", flush=True)
             start = time.monotonic()
@@ -302,7 +309,10 @@ def main(argv: list[str] | None = None) -> int:
             if "pytest" in command and (full_pytest or any(arg.startswith("tests/e2e") for arg in command)):
                 env["SKEFT_REQUIRE_BROWSER"] = "1"
             result = subprocess.run(command, cwd=REPO, env=env)
-            print(f"{label} — exit {result.returncode}, {time.monotonic() - start:.2f} s", flush=True)
+            elapsed = time.monotonic() - start
+            print(f"{label} — exit {result.returncode}, {elapsed:.2f} s", flush=True)
+            measurements.append({"label": label, "argv": list(command),
+                                 "exit_code": result.returncode, "seconds": elapsed})
             if result.returncode:
                 failed.append(label)
                 stops = {"scripts/slotctl.py", "scripts/lean_version_check.py", "scripts/verify_generated.py"}
@@ -319,6 +329,10 @@ def main(argv: list[str] | None = None) -> int:
         if failed:
             print("Failed:", ", ".join(failed), file=sys.stderr)
             return 1
+        if receipt_expected is not None:
+            from merge_receipt import emit_public_gate
+            receipt = emit_public_gate(candidate, measurements, receipt_expected)
+            print("Exact machine receipt:", receipt["path"], receipt["sha256"])
         print("Passed:", ", ".join(commands.values()))
         return 0
     except (OSError, ValueError, ContinuityError, SlotError) as exc:
