@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-30T20:24:17.740983",
+  "generated": "2026-12-30T21:17:37.119553",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 61554,
-    "theorems_total": 33916,
-    "theorems_substantive": 33890,
+    "total_declarations": 61577,
+    "theorems_total": 33934,
+    "theorems_substantive": 33908,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33828,
+    "theorems_kernel_substantive": 33846,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2669,
+    "modules": 2670,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1192,6 +1192,7 @@
       "SKEFTHawking.LaplaceMethod",
       "SKEFTHawking.LaplaceMethodAsymptotic",
       "SKEFTHawking.LatticeContent",
+      "SKEFTHawking.LatticeGauge.AnnealedPathBound",
       "SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay",
       "SKEFTHawking.LatticeGauge.FiniteRarity",
       "SKEFTHawking.LatticeGauge.GaugeField.Connection",
@@ -2687,7 +2688,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 18093,
+    "definitions": 18096,
     "structures": 615,
     "instances": 1104,
     "inductives": 147,

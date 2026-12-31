@@ -148123,6 +148123,168 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.abs_integral_le",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.alpha_le",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.count_of_encoding",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.count_of_walks",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.disjoint_box_bound",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.integrable_pathProduct",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.integrable_weight",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.integral_pathProduct_le",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.integral_pathProduct_tail",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.integral_weight_le",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.joint_of_chessboard",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.joint_of_packing",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.packing",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.path_sum_le",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.prod_le_pathProduct",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.repeated_event",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.tail_le_exp",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.LatticeGauge.AnnealedPathBound.weight_eq",
+      "module": "SKEFTHawking.LatticeGauge.AnnealedPathBound",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.LatticeGauge.Antipodal.adjacent_card",
       "module": "SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence",
       "atlas_kind": "TRUE",
@@ -148399,7 +148561,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.LatticeGauge.FiniteRarity.sphere_cap",
@@ -313418,7 +313580,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33916,
+    "theorem_nodes": 33934,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -313429,7 +313591,7 @@
     "registered_obstructions": 67,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 631,
-      "TRUE:PROVED": 33285,
+      "TRUE:PROVED": 33303,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
