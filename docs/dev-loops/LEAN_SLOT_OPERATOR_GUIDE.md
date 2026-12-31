@@ -840,8 +840,8 @@ See ADR-008, Continuous handback across independent leads.
    the exact returned ref into the clean authorized integration checkout.
    Verify its head against the receipt. Incorporate current main and preserve
    result ancestry. Run the applicable authoritative build and scoped merge
-   checks on the exact candidate, obtain independent review and land through
-   the authorized publisher. Repeat verification on head, base or dependency
+   checks on the exact candidate, obtain independent review and land with
+   the configured guarded merge command. Repeat verification on head, base or dependency
    movement. Preserve private material in its owning repository.
 5. After landing, verify upstream containment. Run
    `freshness --refresh --force-fetch` at the safe boundary and check both
@@ -852,6 +852,23 @@ See ADR-008, Continuous handback across independent leads.
    ancestry. Preserve and investigate any unresolved receipt.
 
 ## Publication of retained results
+
+The worker returns scoped changes, evidence and remaining assumptions to
+the lead that dispatched it, with a commit only where the worker protocol
+permits. A native Claude worker returns edits. Its lead verifies and commits
+them while ACTIVE. The lead checks correctness, file scope, base and pins,
+runs ready and handback, and verifies the retained ref and FREE state.
+The lead owns integration, independent review, the authoritative
+build, PR, guarded merge and verification on main. For a combined candidate,
+name one writer and record each handoff on the owning issue with exact
+refs, evidence and next action. Other contributors verify their results
+through containment.
+
+A clean handback releases a number. It does not finish a research goal.
+Keep related work together, heartbeat on schedule and use the shared pool
+again for the next eligible task without waiting for an operator release.
+While a prerequisite is in review, advance an independent part of the goal.
+Do not reserve a number while waiting for review or publication.
 
 Review and prepare candidates while other leads work. For an independently
 qualified standalone or hosted **primary**, fetch the exact result from
@@ -885,17 +902,45 @@ This explicit local-first choice holds new admissions until publication.
 Use it only when the qualified independent build route is unavailable.
 Keep all checks, the publication owner and the exact recovery record.
 
-For rolling publication, line up a short integration window after checks
-and independent review. Coordinate the next return boundary with active
-owners. Do not park workers for a pending review. Keep replenishing until
-the exact candidate is ready to land. At the agreed boundary finish current
-work, recheck the three numbers and both published heads, then use the
-authorized publisher. If the window or verification is lost before landing,
-preserve the candidate, reopen ordinary eligible work and requalify.
-Do not take over leases. After a source landing, including external changes,
-run the selected primary's
-`slotctl freshness --refresh --force-fetch --align-published` through
-its project interpreter. This also aligns clean behind-only documentary
-or identical-tree parents. It refuses unsafe states and defers while busy.
-Inspect exact heads, dependency, epochs and containment. A further remote
-change requires fresh qualification. Default documentary bursts still coalesce.
+### Remote publication and local alignment
+
+Once the exact candidate has passed its gates and independent review,
+the owning lead runs the reviewed publication procedure. Standalone
+collaborators follow their own repository's route. Keep replenishing
+eligible work throughout review and qualification. Time source merges
+near natural returns if a long alignment delay would strand capacity.
+
+1. On a shared deployment use the native merge command with the local
+   admission interlock where installed. It defers before claiming a write
+   if a grant is being prepared or a slot is still ACQUIRED. Let the
+   owner finish preparation normally. After a definite pre-claim refusal,
+   recheck the candidate and retry on the next eligible opportunity.
+   On older deployments without this interlock, coordinate directly with
+   other leads for the actual write. Account for outstanding requests
+   and let preparations finish before landing. A dependency change during
+   peer preparation can quarantine that slot.
+2. In ordinary OPEN operation the lead invokes the guarded merge for one
+   exact candidate at a time. No peer release is required with the interlock.
+   Active workers keep proving on their original pins. Owners can heartbeat,
+   commit and return rolling proofs in either order. A handback that finds
+   the integration lock busy can retry under the same owner after checking
+   its state. Never move a live pin, transfer a lease or advance a managed
+   primary during proof work. Preserve explicit local integration and
+   upgrade restrictions. Requalify any candidate whose head, target base
+   or qualified dependency changes. On an uncertain write preserve the
+   intent and reconcile before retrying. Keep new grants deferred until
+   the outcome and current upstream refs are verified. Never clear a
+   pending publication by hand or assume a timeout means failure.
+3. Verify the published tree and ancestry of each retained commit. Run
+   `slotctl freshness --force-fetch` after landing on the managed host.
+   A cached result can predate the merge. Inspect the disposition.
+   `refresh-needed` (exit 1) can mean a successful remote merge awaits
+   local alignment. Do not repeat the merge. New admissions can defer.
+   Keep useful independent work moving. Never routinely override freshness.
+4. At the next verified idle boundary, with all numbers free, clean eligible
+   checkouts and no competing heavy operations, run the selected primary's
+   `slotctl freshness --refresh --force-fetch --align-published` through its
+   project interpreter. Check both current heads, the exact dependency,
+   epochs, retained result containment and remaining pending work.
+   Align a successful landing even if a second candidate is delayed.
+   Return to ordinary eligible acquisition as soon as verification passes.
