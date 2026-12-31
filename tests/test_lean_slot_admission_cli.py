@@ -111,12 +111,13 @@ def test_persistent_admission_inode_does_not_block_runtime_stop_rewake(slot_repo
         def stop(self):
             events.append("stop")
 
-        def status(self):
-            return {"slots": [
+        def observed_slots(self):
+            return [
                 {"proxy_running": False, "backend_running": False,
-                 "proxy_state": "down", "backend_state": "down"}
+                 "proxy_state": "down", "backend_state": "down",
+                 "proxy_port_open": False, "backend_port_open": False}
                 for _ in range(3)
-            ]}
+            ]
 
     monkeypatch.setattr(runtime, "_resolve", lambda: None)
     monkeypatch.setattr(module, "Supervisor", NoEndpointIO)

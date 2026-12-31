@@ -38,6 +38,35 @@ def _port_open(host: str, port: int, timeout: float = 0.15) -> bool:
         return False
 
 
+def _port_observation(host: str, port: int, timeout: float = 0.15) -> bool | None:
+    """Status-only: denied or inconclusive observation is not a closed port."""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except ConnectionRefusedError:
+        return False
+    except OSError:
+        return None
+
+
+def _process_observation(pid: int, signature: str | None) -> bool | None:
+    """Status-only: stable identity, proven absence, or unavailable observation."""
+    if pid <= 0 or not signature:
+        return None
+    actual = process_start_signature(pid)
+    if actual is not None:
+        return actual == signature
+    # Signal zero is an existence/permission query, never a process mutation.
+    # A missing ps result alone cannot distinguish a gone PID from denied ps.
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return None
+    return None
+
+
 class Supervisor:
     def __init__(self, inventory: Inventory | None = None):
         self.inventory = inventory or Inventory.load()
@@ -54,8 +83,8 @@ class Supervisor:
     def _running(self, kind: str, number: int) -> bool:
         return self.process_state(kind, number) == "running"
 
-    def process_state(self, kind: str, number: int) -> str:
-        """`running` | `stale` | `down` — distinguishing the two ways of not being usable.
+    def process_state(self, kind: str, number: int, *, observe: bool = False) -> str:
+        """`running` | `stale` | `down` (or `unknown` in observational mode).
 
         `stale` means the process is ALIVE and its port is very likely still answering, but
         it loaded an earlier implementation or inventory. Reporting that identically to
@@ -63,9 +92,13 @@ class Supervisor:
         is the wrong diagnosis and the wrong fix: the remedy is a supervisor restart.
         """
         metadata = self._metadata(kind, number)
-        if not metadata or not process_matches(
-            int(metadata.get("pid", 0)), metadata.get("signature")
-        ):
+        if not metadata:
+            return "down"
+        identify = _process_observation if observe else process_matches
+        matched = identify(int(metadata.get("pid", 0)), metadata.get("signature"))
+        if matched is None:
+            return "unknown"
+        if not matched:
             return "down"
         if metadata.get("runtime_fingerprint") != self._runtime_fingerprint(kind, number):
             return "stale"
@@ -793,6 +826,29 @@ class Supervisor:
             "active_dispatch": active_dispatch,
             "cleanup_status": cleanup.status,
         }
+
+    def observed_slots(self) -> list[dict[str, Any]]:
+        """Read-only lifecycle view; keep the operational supervisor predicates intact."""
+        host = str(self.inventory.raw["server"]["host"])
+        slots = []
+        for number in (1, 2, 3):
+            slot = self.inventory.slot(number)
+            item = {"slot": number, "repo_role": self.inventory.repo_role}
+            for kind in ("proxy", "backend"):
+                port = int(slot[f"{kind}_port"])
+                state = self.process_state(kind, number, observe=True)
+                port_open = _port_observation(host, port)
+                item.update({
+                    f"{kind}_port": port,
+                    f"{kind}_state": state,
+                    f"{kind}_port_open": port_open,
+                    f"{kind}_running": (
+                        None if state == "unknown" or port_open is None
+                        else state == "running" and port_open
+                    ),
+                })
+            slots.append(item)
+        return slots
 
     def status(self) -> dict[str, Any]:
         host = str(self.inventory.raw["server"]["host"])
