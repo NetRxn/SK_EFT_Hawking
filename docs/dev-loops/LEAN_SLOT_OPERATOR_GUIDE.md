@@ -38,10 +38,18 @@ required retries. A run over 60 seconds misses the budget even if tests pass.
 Investigate overruns without skipping required checks. Report explicit extended
 qualification and merge checks separately.
 
-For large test modules, iteration gives partial feedback. The scoped merge
-plan adds every case in each affected module. Changes to
-`test_lean_slot_admission.py` also select the CLI and freshness consumers.
-Changes to shared `test_lean_slots.py` select the whole slots profile.
+For a controller regression, test the decision at its source. Use the
+temporary inventory for configuration and endpoint policy. Reserve linked
+worktrees for behavior that depends on Git. Test role identity at the
+boundary where it is read or persisted. Avoid multiplying independent
+faults by role aliases. Use actual lead sessions for deployment acceptance.
+
+Put ordinary command regressions in `test_lean_slot_admission_cli.py`.
+Keep managed publication and pin checks in `test_lean_slot_admission_freshness.py`.
+Changes to a large test module give partial feedback during iteration and
+require that module at merge. Only changes to `tests/lean_slot_fixtures.py`
+require all controller consumers. Compiler, checkout and provider tests
+remain separately selected and are included in the full slots profile.
 This can take many minutes. Review `--merge-gate --since origin/main --plan`
 and add `--qualify-slot-fixtures` to execute that gate when indicated.
 Without the flag the expanded gate stops before running any command.
@@ -54,7 +62,8 @@ uv run python -m pytest -q -m '' -p scripts.merge_pytest tests/test_lean_slot_ha
 ```
 
 Use `uv run python scripts/verify_scope.py --profile slots` for the complete
-controller matrix, including those waves. On a managed host append
+controller matrix, including those waves. On a managed host, the slots profile,
+edits to `tests/test_public_primary_guard.py` and merge or full gates accept
 `--workspace /absolute/path/to/workspace` to supply read-only context to
 the live MCP classification test. It validates the registration and inventory.
 A standalone run missing the live configuration leaves that check unmeasured
@@ -513,7 +522,8 @@ or alternate layouts with `LEAN_SLOT_STATE_DIR`.
 
 Participating heavy operations under the same OS user on a host contend on
 `/var/tmp/skeft-lean-heavy-<uid>.lock` independently of checkout or inventory.
-The authoritative build, prepare/cache replacement, handback, absorb, actual freshness
+The authoritative build, prepare/cache replacement, handback with cache
+restoration, absorb, actual freshness
 refresh, dependency extraction, independent generated graph parity extraction,
 direct validation build and AxiomAudit take admission automatically at their
 heavy subprocess boundaries. The independent cold/warm extraction regression
@@ -829,8 +839,12 @@ See ADR-008, Continuous handback across independent leads.
    Keep infrastructure and generated changes separate. After reviewing the
    assignment, run `ready` then `handback` on the assigned number. Record the
    returned ref, base, head, epoch, dependency and tests on the owning issue.
-   The command stops the backend, copies the prepared cache from the primary,
-   restores the slot and frees the number. It does not push or build.
+   The command stops the backend, restores the base and frees the number.
+   A public return always restores the cache before exposing its pin. For a
+   downstream return with both backend policies set to `leased`, the idle
+   downstream cache is unqualified until the next prepare replaces it. An
+   interrupted return or an idle backend policy requires immediate restoration.
+   No handback pushes or builds.
 3. Retry interrupted `HANDING_BACK` with the same owner and number. A retained
    ref alone does not prove the slot is free. Check the lease first. If the
    owner has ended, verified stale reclaim can finish the same recorded return.
@@ -891,6 +905,12 @@ in an ordinary worktree or copy a cache there. Use the repository's native
 build and scoped merge gate with the correct project environment, real
 dependency pins and current main. A local ref, fixture build or worker
 diagnostic is insufficient.
+
+When the qualification checkout changes, check the inputs required by its
+selected gate there. For citation checks, resolve `src.core.workspace.lit_search_dir()`
+from that checkout and verify the cited sources are present. The controller
+`--workspace` test option does not supply a literature corpus. Keep source
+texts outside Git and preserve the original notebook and writer.
 
 For a managed-only integration, first assemble and review the exact
 candidate outside the slots. At the next agreed idle boundary a lead

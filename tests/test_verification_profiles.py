@@ -248,24 +248,34 @@ def test_heavy_wrapper_routes_to_existing_slot_observers_without_build(merge):
     inputs = [fixture, "scripts/lean_slots/handback.py", "scripts/verify_scope.py"]
     reviewed, limits = profiles.plan(inputs, merge=merge)
     [cases] = [cmd for _, cmd in reviewed if "pytest" in cmd]
-    admission = {fixture, "tests/test_lean_slot_admission_cli.py",
-                 "tests/test_lean_slot_admission_freshness.py"}
     assert "tests/test_verify_scope.py" in cases
     assert any("recovery_at_every_boundary" in t for t in cases)
     assert all("default Python" not in label for label, _ in reviewed)
-    assert any(("--counts" if merge else "counts_fresh") in cmd for _, cmd in reviewed)
-    if merge:
-        assert set(cases).intersection(profiles.SLOT_TESTS) == admission | {"tests/test_lean_slots_upgrade_gate.py"}
-        assert not any(arg.partition("::")[0] in admission and "::" in arg for arg in cases)
-    else:
-        assert not admission.intersection(cases)
+    assert any("--counts" in cmd for _, cmd in reviewed)
+    assert not any("counts_fresh" in cmd for _, cmd in reviewed)
+    if not merge:
+        mixed, _ = profiles.plan([fixture, "lean/SKEFTHawking/Example.lean"])
+        assert any("counts_fresh" in cmd for _, cmd in mixed)
+        assert not any("--counts" in cmd for _, cmd in mixed)
+    assert (fixture in cases) is merge
+    if not merge:
         assert set(profiles._ADMISSION + profiles._RETURN) <= set(cases)
-        assert any("--qualify-slot-fixtures" in notice and all(path in notice for path in admission)
-                   for notice in limits)
-    shared, _ = profiles.plan(["tests/test_lean_slots.py"], merge=merge)
+        assert any("--qualify-slot-fixtures" in notice and fixture in notice for notice in limits)
+    shared, _ = profiles.plan(["tests/lean_slot_fixtures.py"], merge=merge)
     [cases] = [cmd for _, cmd in shared if "pytest" in cmd]
-    assert (profiles.SLOT_TESTS <= set(cases)) is merge
+    assert (set(profiles._CONTROLLER) <= set(cases)) is merge
     assert ("tests/test_lean_slot_handback_waves.py" in cases) is merge
+    assert not set(profiles._HOST + profiles._PROVIDER).intersection(cases)
+    for path in profiles._HOST + profiles._PROVIDER:
+        steps, _ = profiles.plan([path], merge=merge)
+        [cases] = [cmd for _, cmd in steps if "pytest" in cmd]
+        assert cases[cases.index("") + 1:] == [path]
+    for path in ("scripts/lean_slots/controller.py", "scripts/lean_slots/cli.py", "scripts/lean_slots/freshness.py"):
+        steps, _ = profiles.plan([path], merge=merge)
+        [cases] = [cmd for _, cmd in steps if "pytest" in cmd]
+        assert "tests/test_lean_slot_admission_freshness.py" in cases
+        assert any(case.endswith("::test_only_typed_lock_receipt_retries") for case in cases)
+    assert profiles.slot_fixture_modules(["tests/test_lean_slots.py"]) == {"tests/test_lean_slots.py"}
     if merge:
         inputs = ["AGENTS.md", "scripts/lean_slots/handback.py"]
         mixed, _ = profiles.plan(inputs, merge=True)

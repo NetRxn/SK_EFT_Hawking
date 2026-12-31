@@ -572,6 +572,17 @@ the slot. A submitted result is pending review and integration. It is neither
 an absorbed result nor a successful epoch. No main, peer, epoch or remote ref
 moves at handback. There is no extra service, operator, worker or proof cache.
 
+**Cache ownership on return.** A public half can supply a pinned dependency
+to the next downstream lease. Always restore its cache under heavy admission
+before returning the public checkout to its base. A downstream cache has no
+such consumer. When both policies are `leased`, an uninterrupted downstream
+return verifies the authoritative cache, stops its backend and restores Git
+without taking machine-heavy admission. The idle slot cache is unqualified.
+S-G still requires a fresh guarded copy before the next activation, even on
+the same epoch. Default idle policies and recovery from `HANDING_BACK` retain
+the guarded copy on return. Keep the integration, slot, lifecycle and
+authoritative-build locks on every path.
+
 Keep the authenticated READY lease until retention and return to the known
 base have succeeded. Under the integration and numbered exclusions, reject
 changed heads, dirty paths, changed ownership or pins, ambiguous recovery,

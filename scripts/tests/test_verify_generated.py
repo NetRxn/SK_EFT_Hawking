@@ -222,13 +222,14 @@ def test_graph_actual_foreground_admission(tmp_path, artifacts, monkeypatch, cap
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     fake = bin_dir / "lake"
-    code = (
-        f"from pathlib import Path; import sys,time; Path({str(marker)!r}).touch(); "
-        + ("time.sleep(10)" if mode == "timeout" else
-           "sys.exit(7)" if mode == "ordinary_failure" else
-           f"print({json.dumps(artifacts, separators=(',', ':'))!r})")
-    )
-    fake.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-c", code]) + ' "$@"\n')
+    # Signal entry before starting another interpreter. Use one direct child
+    # so the timeout exercises the real runner without a surviving descendant.
+    command = {
+        "timeout": "exec sleep 10",
+        "ordinary_failure": "exit 7",
+        "ok": "printf '%s\\n' " + shlex.quote(json.dumps(artifacts, separators=(",", ":"))),
+    }[mode]
+    fake.write_text(f"#!/bin/sh\n: > {shlex.quote(str(marker))} || exit 1\n{command}\n")
     fake.chmod(0o755)
     monkeypatch.setenv("PATH", str(bin_dir) + os.pathsep + os.environ["PATH"])
     scratch = tmp_path / "fresh-scratch"

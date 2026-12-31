@@ -11,8 +11,9 @@ import pytest
 
 from scripts.lean_slots import cli, freshness, state
 from scripts.lean_slots.admission import Admission
-from tests.test_lean_slots import _stale_peer_fixture, commit, run
-from tests.test_lean_slots import downstream_repo, slot_repo  # noqa: F401
+from scripts.lean_slots.supervisor import Supervisor
+from tests.lean_slot_fixtures import _stale_peer_fixture, commit, run
+from tests.lean_slot_fixtures import downstream_repo, slot_repo  # noqa: F401
 
 
 pytestmark = pytest.mark.parametrize("downstream_repo", ["private"], indirect=True)
@@ -157,6 +158,9 @@ def test_mixed_waves_with_waiter_and_concurrent_publication(pair, call, tmp_path
         call(first, "first", "absorb", 1, code=2)
         assert first.inventory.lease(1)["state"] == "READY_TO_ABSORB"
         stale.write_text("unpublished")
+        with state.heavy_lock():
+            assert "already locked" in call(first, "first", "handback", 1, code=2)
+            assert first.inventory.lease(1)["state"] == "READY_TO_ABSORB"
     with ThreadPoolExecutor(max_workers=1) as pool:
         waiter = pool.submit(_wait_for_slot, other, tmp_path)
         deadline = time.monotonic() + 15
@@ -228,17 +232,57 @@ def test_mixed_waves_with_waiter_and_concurrent_publication(pair, call, tmp_path
     assert queue.summary()["grant_count"] == 6 and queue.summary()["free_slots"] == [1, 2, 3]
 
 
-def test_fixed_refusal_and_flexible_handback_preserve_dirty_peer(pair, call):
+def test_fixed_refusal_and_flexible_handback_preserve_dirty_peer(pair, call, monkeypatch):
     public, down, _ = pair
     unsaved = public.inventory.worktree(1) / "unsaved.txt"
     unsaved.write_text("keep")
     assert "dirty" in call(down, "lead", "acquire", 1, code=2)
     assert call(down, "lead", "acquire", "any")["slot"] == 2
     _prepare(call, down, "lead", 2)
-    _handback(call, down, "lead", _ready(call, down, "lead", 2, "Flexible"))
-    summary = Admission(down.inventory).summary()
-    assert summary["grant_count"] == 1 and summary["free_slots"] == [1, 2, 3]
-    assert not summary["requests"] and unsaved.read_text() == "keep"
+    ready = _ready(call, down, "lead", 2, "Flexible")
+    artifact = down.inventory.lean_root(2) / ".lake/build/Flexible.olean"
+    artifact.write_text("unpublished")
+    with state.heavy_lock():
+        for role in (down, public):
+            with monkeypatch.context() as patch:
+                patch.setattr(state.Inventory, "paired_inventory",
+                              lambda inv: public.inventory if inv is down.inventory else None)
+                patch.setitem(role.inventory.raw["server"], "backend_policy", "default")
+                with pytest.raises(state.DirectoryLockBusy):
+                    down.handback(2)
+        source = down.repo / "lean/.lake/build"
+        source.rename(source.with_name("missing"))
+        assert "missing or unbuilt" in call(down, "lead", "handback", 2, code=2)
+        assert down.inventory.lease(2)["state"] == "READY_TO_ABSORB"
+        source.with_name("missing").rename(source)
+        result = _handback(call, down, "lead", ready)
+        assert artifact.exists()
+        summary = Admission(down.inventory).summary()
+        assert summary["grant_count"] == 1 and summary["free_slots"] == [1, 2, 3]
+        assert not summary["requests"] and unsaved.read_text() == "keep"
+        assert call(down, "next", "acquire", 2)["slot"] == 2
+        assert "remains ACQUIRED" in call(down, "next", "prepare", 2, code=2)
+        assert artifact.exists()
+    active = _prepare(call, down, "next", 2)
+    assert active["public_dependency_sha"] == result["public_dependency_sha"]
+    assert not artifact.exists() and unsaved.read_text() == "keep"
+    assert call(down, "next", "pending")["results"] == [result]
+    retry = _ready(call, down, "next", 2, "Retry")
+    artifact.write_text("unpublished")
+
+    def stop_failed(self, number):
+        raise state.SlotError("backend stop failed")
+
+    with state.heavy_lock():
+        with monkeypatch.context() as patch:
+            patch.delenv("LEAN_SLOT_SKIP_SUPERVISOR")
+            patch.setattr(Supervisor, "_assert_backend_owned_or_stopped", lambda *_: None)
+            patch.setattr(Supervisor, "_stop_backend_unlocked", stop_failed)
+            assert "backend stop failed" in call(down, "next", "handback", 2, code=2)
+        assert "already locked" in call(down, "next", "handback", 2, code=2)
+        assert down.inventory.lease(2)["state"] == "HANDING_BACK"
+    _handback(call, down, "next", retry)
+    assert not artifact.exists()
 
 
 @pytest.mark.parametrize("fault", ["head", "peer"])
