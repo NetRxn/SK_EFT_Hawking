@@ -156,6 +156,8 @@ uv sync                                       # install/sync deps
 uv run python scripts/verify_scope.py         # local iteration; add --plan to preview
 uv run python scripts/verify_scope.py --profile lean       # portable Lean source checks
 uv run python scripts/verify_scope.py --profile frontend   # server and Chromium tests
+uv run python scripts/verify_scope.py --profile slots      # full controller qualification, add --workspace PATH on managed hosts
+uv run python scripts/verify_scope.py --merge-gate --since origin/main --plan  # review any required --qualify-slot-fixtures
 uv run python scripts/verify_scope.py --merge-gate --since origin/main  # use the current fetched base
 uv run python scripts/verify_scope.py --full-gate          # optional repository-wide verification
 uv run python -m pytest -q                    # deterministic default collection

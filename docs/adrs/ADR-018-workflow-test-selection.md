@@ -21,6 +21,21 @@ On the measured baseline, a template or browser-test edit selected the default P
 
 ## What the scoped gate measures
 
+- [Controller feedback](../dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md#controller-verification)
+  ([#1195](https://github.com/NetRxn/SK_EFT_Hawking/issues/1195)) combines
+  fast policy checks and representative real Git, process, ownership and
+  recovery scenarios. Local and merge selection use the same required
+  controller targets, including a successful CLI handback and reuse for
+  admission and return changes. Run changed small test modules in full.
+  For large modules named in `_SLOT_FIXTURES`, iteration uses representative
+  cases. Merge adds complete affected modules including unchanged consumers.
+  Changes to shared `test_lean_slots.py` require the entire slots profile.
+  Review the merge plan and supply `--qualify-slot-fixtures` to execute the
+  expanded gate. The flag cannot reduce the selection.
+  Preserve count parity for test and census inputs and architecture and module
+  checks for script edits. Unclassified scope requires review. Keep the
+  complete slots profile and full gate available independently.
+
 - The graph check compares a cold candidate extraction with the tracked graph after the controller build. An unchanged graph path means those bytes also match the base. A hash change alone cannot prove parity. Budget minutes for this step. Extractor changes additionally exercise the cold and warm cache regression, which currently makes its own cold traversal.
 - A regenerated graph or atlas selects export, integrity, dashboard and parity tests. Data alone does not launch Chromium. Graph and atlas code changes and extraction changes with new graph data exercise the interactive tabs. Dashboard inputs select the browser directory. The runner requires evidence for each test file even when the directory is selected once. For changes confined to graph extraction function bodies, the separate synthetic database writer test does not run. Changes to the writer, shared state or its tests retain that requirement.
 - Proof merges enforce the live compiler-trust ceiling at zero headroom. For `src/core/constants.py` the selector compares syntax between Git revisions without executing the module. Appended literal no-go entries, edits inside existing tracked-hypothesis records and a tightened nonnegative integer trust ceiling qualify for the narrower route, separately or together. A hypothesis edit also runs the substrate gates. Every merge that changes this file runs the hypothesis ledger and rendered-document checks, so a new hypothesis cannot merge with an outdated document. It also runs `chain_backing_targets_resolve`, which fails when a claims review still cites a hypothesis marked `eliminated`. Adding, removing or renaming a hypothesis key stays broad, because paper references resolve against those keys. Setting `status` to `eliminated` keeps the key and the narrower route but removes the graph node, which is why the citation check runs. A `dependent_theorems` edit can block a paper's AssumptionDisclosure gate. That is publication readiness: `readiness_submission_gate` fails it at submission and it does not block a merge. Local selection also checks intermediate HEAD and index contents. Broad merge routes and all narrower routes keep read-only count parity before readers, inventory and native trust checks. Appended records and hypothesis edits also exercise registry validation, generated Lean alias parity and graph consumers. A Lean merge checks registered backing theorems even when the registry itself has not changed. Ambiguous edits, no-go registry rewrites and other constant changes retain the broad workflows. Any additional changed path adds its own requirements.

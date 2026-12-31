@@ -17,6 +17,40 @@ hook delivery in a fresh client. Missing or stale policy blocks work.
 
 ---
 
+## Controller verification
+
+For either client or standalone operation, use `uv run python scripts/verify_scope.py`
+for local edits and `--merge-gate --since origin/main` on the clean integrated
+candidate. Review `--plan` first. Both select required scenarios by changed path.
+The 30-second budget covers normal controller tests including startup, setup, execution
+and teardown. Record timing overruns and investigate them. Never truncate a run
+or accept skipped checks. Candidate version, counts and other required gates
+retain their own evidence.
+
+For large test modules, iteration gives partial feedback. The scoped merge
+plan adds every case in each affected module. Changes to
+`test_lean_slot_admission.py` also select the CLI and freshness consumers.
+Changes to shared `test_lean_slots.py` select the whole slots profile.
+This can take many minutes. Review `--merge-gate --since origin/main --plan`
+and add `--qualify-slot-fixtures` to execute that gate when indicated.
+Without the flag the expanded gate stops before running any command.
+
+For changes to the interaction of admission, handback and publication, also
+exercise repeated mixed waves in disposable repositories from the candidate.
+
+```bash
+uv run python -m pytest -q -m '' -p scripts.merge_pytest tests/test_lean_slot_handback_waves.py
+```
+
+Use `uv run python scripts/verify_scope.py --profile slots` for the complete
+controller matrix, including those waves. On a managed host append
+`--workspace /absolute/path/to/workspace` to supply read-only context to
+the live MCP classification test. It validates the registration and inventory.
+A standalone run missing the live configuration leaves that check unmeasured
+and cannot pass complete qualification. Expand coverage for new behavior,
+uncertain impact or regressions under ADR-018. Live acceptance and deployment
+remain separate.
+
 ## Host requirements — read this before a full swarm
 
 A slot swarm is bounded by kernel resources, not only by the heavy-backend semaphore. Each

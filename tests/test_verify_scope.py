@@ -475,6 +475,22 @@ def test_merge_requires_each_selected_target(tmp_path, monkeypatch, source, succ
     if not success:
         assert "test_subject.py" in result.stdout and "Unmeasured" in result.stdout
     else:
+        # A named target can expand via parametrized fixtures.
+        (tmp_path / "suite/test_subject.py").write_text(
+            "import pytest\n@pytest.fixture(params=[1,2])\n"
+            "def case(request): return request.param\n"
+            "def test_subject(case): assert case in (1,2)\n")
+        selected = command[:-len(args)] + ["suite/test_subject.py::test_subject"]
+        measured = subprocess.run(selected, cwd=tmp_path, capture_output=True, text=True)
+        assert measured.returncode == 0 and "2 passed" in measured.stdout
+        partial = subprocess.run([*selected, "--deselect=" + selected[-1] + "[2]"],
+                                 cwd=tmp_path, capture_output=True, text=True)
+        assert partial.returncode == 1 and "Unmeasured" in partial.stdout
+        (tmp_path / "suite/test_subject.py").write_text(
+            "import pytest\n@pytest.mark.parametrize('n', [1, 2])\n"
+            "def test_subject(n):\n    if n == 2: pytest.skip('not measured')\n")
+        skipped = subprocess.run(selected, cwd=tmp_path, capture_output=True, text=True)
+        assert skipped.returncode == 1 and "Unmeasured" in skipped.stdout
         # Timing must not mask a genuine failure even if all targets collect.
         (tmp_path / "suite/test_subject.py").write_text("def test_subject(): assert False")
         failed = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
@@ -572,8 +588,42 @@ def test_explicit_workspace_context_only_reaches_version_and_pytest(repo, monkey
         assert verify_scope.os.environ["SKEFT_LIVE_WORKSPACE"] == "/stale-context"
 
 
-def test_workspace_flag_requires_gate_and_existing_directory(repo, capsys):
-    assert verify_scope.main(["--profile", "python", "--workspace", str(repo), "--plan"]) == 2
+def test_workspace_flag_requires_gate_and_existing_directory(tmp_path, capsys, monkeypatch):
+    from types import SimpleNamespace
+
+    context = ["--workspace", str(tmp_path)]
+    assert verify_scope.main(["--profile", "python", *context, "--plan"]) == 2
     assert "--workspace requires" in capsys.readouterr().err
-    assert verify_scope.main(["--full-gate", "--workspace", str(repo / "absent"), "--plan"]) == 2
-    assert verify_scope.main(["--full-gate", "--workspace", str(repo / "base.md"), "--plan"]) == 2
+    assert verify_scope.main(["--full-gate", "--workspace", str(tmp_path / "absent"), "--plan"]) == 2
+    assert verify_scope.main(["--full-gate", "--workspace", __file__, "--plan"]) == 2
+    slots = ["--profile", "slots"]
+    assert verify_scope.main([*slots, "--profile", "python", *context, "--plan"]) == 2
+    assert verify_scope.main([*slots, "--plan"]) == 0
+    assert "No explicit live workspace" in capsys.readouterr().out
+
+    seen = []
+    def record(command, *, cwd, env):
+        seen.append((command, env.get("SKEFT_LIVE_WORKSPACE")))
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(verify_scope, "_tree_state", lambda: {})
+    monkeypatch.setattr(verify_scope.subprocess, "run", record)
+    assert verify_scope.main([*slots, *context]) == 0
+    [(command, supplied)] = seen
+    assert "tests/test_lean_slot_handback_waves.py" in command
+    assert "scripts.merge_pytest" in command and supplied == str(tmp_path.resolve())
+
+    seen.clear()
+    monkeypatch.setattr(verify_scope, "_merge_scope", lambda _: (
+        ("main", "base", "head"), ["tests/test_lean_slot_admission.py"]))
+    monkeypatch.setattr(verify_scope, "_tree_state", lambda: {"head": "head", "changed_files": {}})
+    monkeypatch.setattr(verify_scope, "_commit", lambda _: "base")
+    opt_in = "--qualify-slot-fixtures"
+    assert verify_scope.main([opt_in, "--plan"]) == 2
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 0
+    plan = capsys.readouterr().out
+    assert opt_in in plan and "tests/test_lean_slot_admission_freshness.py" in plan
+    assert verify_scope.main(["--merge-gate"]) == 2
+    assert opt_in in capsys.readouterr().err and not seen
+    assert verify_scope.main(["--merge-gate", opt_in]) == 0
+    [cases] = [cmd for cmd, _ in seen if "pytest" in cmd]
+    assert "scripts.merge_pytest" in cases and "tests/test_lean_slot_admission_cli.py" in cases

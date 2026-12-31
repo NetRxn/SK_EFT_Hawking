@@ -14,7 +14,7 @@ import time
 
 from codex_continuity import ContinuityError, source_state
 from lean_slots.state import Inventory, SlotError
-from verification_profiles import PROFILES, plan as _plan
+from verification_profiles import PROFILES, SLOT_TESTS, plan as _plan, slot_fixture_modules
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -213,14 +213,18 @@ def main(argv: list[str] | None = None) -> int:
     select.add_argument("--merge-gate", action="store_true", help="verify affected workflows on a clean candidate")
     select.add_argument("--full-gate", action="store_true", help="opt in to the full integration backstop")
     parser.add_argument("--workspace", type=Path,
-                        help="read-only live workspace context for an explicit merge or full gate")
+                        help="read-only live workspace context for the slots profile, merge or full gate")
+    parser.add_argument("--qualify-slot-fixtures", action="store_true",
+                        help="allow the scoped merge gate to run affected heavy controller test modules")
     parser.add_argument("--plan", action="store_true", help="print the commands without running them")
     args = parser.parse_args(argv)
     try:
         notices = []
         candidate = None
-        if args.workspace is not None and not (args.merge_gate or args.full_gate):
-            raise ValueError("--workspace requires --merge-gate or --full-gate.")
+        if args.qualify_slot_fixtures and not args.merge_gate:
+            raise ValueError("--qualify-slot-fixtures requires --merge-gate.")
+        if args.workspace is not None and not (args.merge_gate or args.full_gate or args.profile == ["slots"]):
+            raise ValueError("--workspace requires --merge-gate, --full-gate or --profile slots.")
         workspace = args.workspace.resolve(strict=True) if args.workspace is not None else None
         if workspace is not None and not workspace.is_dir():
             raise ValueError("--workspace must name a directory.")
@@ -242,6 +246,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.profile:
             steps, notices = _plan([], args.profile)
             print("Requested workflows:", ", ".join(args.profile))
+            if "slots" in args.profile and workspace is None:
+                notices.append("No explicit live workspace. Missing local MCP evidence remains unmeasured. "
+                               "Use --profile slots --workspace PATH on a managed host.")
         else:
             paths, basis, base = _changes(args.since)
             print(f"Selecting from {basis} ({len(paths)} paths)")
@@ -263,10 +270,11 @@ def main(argv: list[str] | None = None) -> int:
         commands = {}
         for label, args_list in steps:
             command = tuple(args_list)
-            if args.merge_gate and "pytest" in command:
+            controller_tests = any(arg.partition("::")[0] in SLOT_TESTS for arg in command)
+            if "pytest" in command and (args.merge_gate or controller_tests and not args.full_gate):
                 # Report expensive setup, call and teardown phases without changing selection.
                 command += ("-p", "scripts.merge_pytest", "--durations=25", "--durations-min=0.1")
-                if _graph_extraction_only(paths, candidate):
+                if args.merge_gate and _graph_extraction_only(paths, candidate):
                     command += ("--deselect=tests/test_build_graph.py::TestPGWrite::",)
                     print("File-backed extractors changed. The synthetic database writer is unchanged.")
             if "scripts/validate.py" in command:
@@ -278,6 +286,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {label}\n    {shlex.join(command)}")
         for notice in notices:
             print(f"  NOT CERTIFIED: {notice}")
+        if args.merge_gate and slot_fixture_modules(paths):
+            print("Heavy controller qualification includes complete affected modules and can take "
+                  "many minutes. Execution requires --qualify-slot-fixtures.")
+            if not args.plan and not args.qualify_slot_fixtures:
+                raise ValueError("Review --plan, then repeat the merge gate with --qualify-slot-fixtures.")
         if not (args.merge_gate or args.full_gate):
             print("Local feedback. Use --merge-gate on the clean candidate before integration.")
         if args.plan or not commands:

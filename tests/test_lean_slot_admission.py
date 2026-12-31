@@ -8,12 +8,25 @@ import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import pytest
 
 from scripts.lean_slots.admission import Admission, AdmissionDeferred, assignments
-from scripts.lean_slots.state import DirectoryLockBusy, SlotError
+from scripts.lean_slots.controller import Controller
+from scripts.lean_slots.state import DirectoryLockBusy, Inventory, SlotError
 from tests.test_lean_slots import slot_repo, downstream_repo  # noqa: F401
+
+
+def queue_controller(tmp_path, monkeypatch, role="public"):
+    """Real queue files, process identities and locks. No Git worktrees before admission."""
+    config = tmp_path / "config" / "inventory.json"
+    config.parent.mkdir()
+    template = Path(__file__).resolve().parents[1] / "config/lean-slots.public.json"
+    config.write_text(json.dumps(json.loads(template.read_text()) | {"repo_role": role}))
+    monkeypatch.setenv("LEAN_SLOT_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("LEAN_SLOT_OWNER_PID", str(os.getpid()))
+    return Controller(Inventory.load(config))
 
 
 def ticket(controller, team, request_id, slots=(1, 2, 3)):
@@ -98,8 +111,9 @@ def test_cancellation_dedup_restricted_and_idle_capacity(slot_repo):
     assert scheduler.summary()["free_slots"] == [1, 2, 3]
 
 
-def test_canceled_live_generation_does_not_block(slot_repo):
-    c, _, _ = slot_repo
+@pytest.mark.slow
+def test_canceled_live_generation_does_not_block(tmp_path, monkeypatch):
+    c = queue_controller(tmp_path, monkeypatch)
     scheduler = Admission(c.inventory)
     q = ticket(c, "red", "same", (1,))
     # Simulate interruption while the admission lock is busy. Publication of
@@ -272,8 +286,9 @@ def test_slow_dirty_check_does_not_publish_expired_quarantine(slot_repo, monkeyp
     assert c.inventory.lease(1, required=False) is None
 
 
-def test_flock_hardlink_fails_closed(slot_repo):
-    c, _, _ = slot_repo
+@pytest.mark.slow
+def test_flock_hardlink_fails_closed(tmp_path, monkeypatch):
+    c = queue_controller(tmp_path, monkeypatch)
     scheduler = Admission(c.inventory)
     assert scheduler.summary()["requests"] == []
     os.link(scheduler.lock_path, scheduler.lock_path.parent / "alias")

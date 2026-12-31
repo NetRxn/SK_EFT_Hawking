@@ -107,12 +107,18 @@ works on a Python-equipped checkout before Lean packages are available.
 
 See [test-suite evaluation](docs/audits/2026-12-11-test-selection.md) for measured costs and environment assumptions.
 
-For ADR-008 infrastructure changes, run at minimum:
+For ADR-008 infrastructure changes run the normal change selector and inspect
+the selected controller cases. Include the clean scoped merge gate before landing.
 
 ```bash
-uv run python scripts/verify_scope.py --profile slots
+uv run python scripts/verify_scope.py
 git diff --check
 ```
+
+Use `--profile slots` for full controller qualification, adding `--workspace PATH`
+for read-only managed context. If the scoped merge plan lists heavy fixture
+qualification, review the affected modules and add `--qualify-slot-fixtures`
+to that gate. The operator guide covers mixed waves and standalone evidence.
 
 Apply the relevant Lean and dependency checks to the merge candidate. For wave
 close and publication, follow the gates in `docs/WAVE_EXECUTION_PIPELINE.md`.
