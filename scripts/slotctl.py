@@ -4,9 +4,38 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
-from lean_slots.cli import main, parser
+
+def _project_python() -> bool:
+    """Reject a foreign interpreter before importing controller code."""
+    root = Path(__file__).resolve().parents[1]
+    pin = root / ".python-version"
+    managed = any(os.path.lexists(p / ".lean-coordinators") for p in root.parents)
+    env = root / ".venv"
+    if sys.version_info < (3, 14):
+        return False
+    if managed and (
+        not (env / "pyvenv.cfg").is_file() or env.resolve() != env
+        or Path(sys.prefix).resolve() != env or pin.is_symlink()
+    ):
+        return False
+    if not managed and not pin.exists():
+        return True
+    try:
+        return pin.read_text().strip() == f"{sys.version_info.major}.{sys.version_info.minor}"
+    except (OSError, ValueError):
+        return False
+
+
+if not _project_python():
+    raise SystemExit(
+        "slotctl requires the project Python version. From the assigned primary use "
+        ".venv/bin/python scripts/slotctl.py with the same arguments."
+    )
+
+from lean_slots.cli import main, parser  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 INSPECT = {"status", "doctor", "dispatch-check"}

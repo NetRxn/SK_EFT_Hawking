@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -108,3 +111,92 @@ def test_trusted_local_worker_profiles_have_no_token_dependency() -> None:
         content = agent.read_text()
         assert "bearer_token_env_var" not in content
         assert "?client=codex" in content
+
+@pytest.mark.parametrize("slot", [1, 2, 3])
+def test_worker_hook_launches_from_managed_roots(tmp_path, slot):
+    """Run the profile command. Tool inputs are data only, never executed."""
+    profile = tomllib.loads((ROOT / ".codex/agents" / f"lean-wt{slot}-worker.toml").read_text())
+    entry, = profile["hooks"]["PreToolUse"]
+    assert all(re.fullmatch(entry["matcher"], name) for name in ("Bash", "exec_command"))
+    command = entry["hooks"][0]["command"]
+    assert "python3" not in command
+    workspace = tmp_path.resolve() / "workspace with spaces"
+    registry = workspace / ".lean-coordinators"
+    launch = workspace / "SK_EFT_Hawking"
+    primary = registry / "current" / "SK_EFT_Hawking"
+    worktree = primary / ".claude/worktrees" / f"wt{slot}"
+    worktree.mkdir(parents=True)
+    pin = "leanprover/lean4:v99.1.2"
+    marker = registry / "public-primary.json"
+    marker.write_text(json.dumps({"coordinator": "current", "toolchain": pin}))
+    registration = registry / "live-checkouts.json"
+    registration.write_text(json.dumps({"checkouts": [".lean-coordinators/current/SK_EFT_Hawking"]}))
+    relative = Path(".codex/hooks/pre_tool_use_policy.py")
+    interpreter = Path(sys.executable).resolve()
+    for root in (launch, primary):
+        env = root / ".venv"
+        (env / "bin").mkdir(parents=True)
+        (root / ".python-version").write_text(f"{sys.version_info.major}.{sys.version_info.minor}")
+        (env / "pyvenv.cfg").write_text(f"home = {interpreter.parent}\n")
+        (env / "bin/python").symlink_to(interpreter)
+        (root / relative).parent.mkdir(parents=True)
+        (root / relative).write_bytes((ROOT / relative).read_bytes())
+        (root / "config").mkdir()
+        (root / "config/lean-slots.public.json").write_text('{"repo_role": "public", "repo_root": ".."}')
+        (root / "lean").mkdir()
+        (root / "lean/lean-toolchain").write_text(pin + "\n")
+
+    def run(cwd, cmd="lake build"):
+        return subprocess.run(
+            ["/bin/sh", "-c", command], cwd=cwd, env={"PATH": "/missing", "PYTHONHOME": "/missing"},
+            input=json.dumps({"tool_name": "exec_command", "tool_input": {"cmd": cmd}}),
+            text=True, capture_output=True, timeout=10,
+        )
+
+    for cwd in (workspace, launch, primary, worktree):
+        denied = run(cwd)
+        assert denied.returncode == 0, denied.stderr
+        assert json.loads(denied.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+    for action in ("lifecycle stop", "freshness --refresh", "--inventory other build"):
+        blocked = run(worktree, f".venv/bin/python scripts/slotctl.py {action}")
+        assert json.loads(blocked.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+    allowed = run(worktree, ".venv/bin/python scripts/slotctl.py status --json")
+    assert allowed.returncode == 0 and not allowed.stdout
+    allowed = run(worktree, "git status --short")
+    assert allowed.returncode == 0 and not allowed.stdout
+    for path, bad in (
+        (primary / ".python-version", "0.0"),
+        (primary / "lean/lean-toolchain", pin + "-wrong"),
+        (primary / relative, "# stale policy"),
+        (launch / relative, "raise SystemExit(0)"),
+        (primary / "config/lean-slots.public.json", '{"repo_role": "public", "repo_root": "."}'),
+        (primary / "config/lean-slots.public.json", '{"repo_role": "wrong"}'),
+        (registration, '{"checkouts": []}'),
+        (marker, "invalid"),
+    ):
+        old = path.read_bytes()
+        path.write_text(bad)
+        assert run(worktree).returncode == 2
+        path.write_bytes(old)
+    (primary / ".venv/bin/python").unlink()
+    assert run(worktree).returncode == 2
+
+
+def test_controller_guidance_uses_managed_environment_and_resolved_pins():
+    for name in ("AGENTS.md", "CLAUDE.md", "docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md"):
+        text = (ROOT / name).read_text()
+        assert "lean/lean-toolchain" in text and "lean/lake-manifest.json" in text
+        assert not re.search(r"(?<!\.venv/bin/)\bpython3?\s+scripts/slotctl\.py", text)
+        assert "leanprover/lean4:v" not in text
+
+
+def test_unsupported_python_explains_recovery_before_controller_imports():
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-S", "-c",
+         "import sys, runpy; sys.version_info = (3, 9, 6); runpy.run_path(sys.argv[1])",
+         str(ROOT / "scripts/slotctl.py")],
+        capture_output=True, text=True, timeout=10,
+    )
+    assert result.returncode != 0
+    assert ".venv/bin/python scripts/slotctl.py" in result.stderr
+    assert "Traceback" not in result.stderr

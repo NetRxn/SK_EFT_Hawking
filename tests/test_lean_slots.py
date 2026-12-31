@@ -3769,6 +3769,10 @@ def _actual_paired_wrapper(tmp_path: Path, role: str = "downstream") -> tuple[Pa
     (registry / "live-checkouts.json").write_text(json.dumps({"checkouts": [
         ".lean-coordinators/*/SK_EFT_Hawking", ".lean-coordinators/*/Downstream"]}))
     _fixture_commissioned_upgrade_mode(registry)
+    import venv
+    for path in (public, downstream):
+        venv.EnvBuilder(with_pip=False, symlinks=True).create(path / ".venv")
+        (path / ".python-version").write_text(f"{sys.version_info.major}.{sys.version_info.minor}")
     return public, downstream, registry
 
 
@@ -3799,7 +3803,7 @@ def test_freshness_actual_wrapper_refuses_mismatched_paired_selection(tmp_path, 
         downstream.rename(downstream.with_name("Backup"))
     else:
         marker.unlink()
-    result = subprocess.run([sys.executable, "scripts/slotctl.py", "freshness", "--refresh"],
+    result = subprocess.run([str(public / ".venv/bin/python"), "scripts/slotctl.py", "freshness", "--refresh"],
                             cwd=public, capture_output=True, text=True,
                             env={k: v for k, v in os.environ.items() if not k.startswith("LEAN_SLOT_")})
     assert result.returncode == 2
@@ -3811,7 +3815,7 @@ def test_freshness_actual_wrapper_refuses_mismatched_paired_selection(tmp_path, 
 def test_freshness_actual_wrapper_generates_single_periodic_job_without_install(tmp_path):
     import plistlib
     public, _, _ = _actual_paired_wrapper(tmp_path)
-    result = subprocess.run([sys.executable, "scripts/slotctl.py", "freshness", "--launch-agent"],
+    result = subprocess.run([str(public / ".venv/bin/python"), "scripts/slotctl.py", "freshness", "--launch-agent"],
                             cwd=public, capture_output=True, text=True,
                             env={k: v for k, v in os.environ.items() if not k.startswith("LEAN_SLOT_")})
     assert result.returncode == 0, result.stderr
@@ -4672,9 +4676,6 @@ def test_runtime_daemon_self_expires_without_idle_fetch(tmp_path, monkeypatch):
 def test_runtime_proxy_interpreters_and_shared_fingerprint(tmp_path, monkeypatch):
     public, downstream, _ = _actual_paired_wrapper(tmp_path)
     monkeypatch.setenv("LEAN_SLOT_STATE_DIR", str(public.parent / ".lean-slots"))
-    for path in (public, downstream):
-        (path / ".venv/bin").mkdir(parents=True)
-        (path / ".venv/bin/python").symlink_to(sys.executable)
     up = Supervisor(Inventory.load(public / "config/lean-slots.public.json"))
     down = Supervisor(Inventory.load(downstream / "config/lean-slots.downstream.json"))
     assert up.proxy_command(1)[0] == str(public / ".venv/bin/python")

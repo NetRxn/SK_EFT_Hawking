@@ -4,6 +4,17 @@
 This guide is the operator's copy for the shared three-slot control plane, which **Codex and
 Claude Code both use**. A slot may be driven by either client, never by two writers at once.
 
+Follow the host's current authorization first. In a managed workspace,
+resolve the public primary via `.lean-coordinators/public-primary.json` and
+`live-checkouts.json`. Run the examples there with that project's managed
+Python 3.14 or newer. Never sync an environment during a lease.
+Read `lean/lean-toolchain`, `lean/lakefile.toml` and `lean/lake-manifest.json`
+in the selected primary. Verify the marker and resolved Mathlib, PhysLib and REPL
+revisions as one qualified set. The REPL tag can differ from the Lean release.
+After a profile or hook change, verify launch and selected copies agree,
+regenerate configuration at an approved idle boundary and check actual
+hook delivery in a fresh client. Missing or stale policy blocks work.
+
 ---
 
 ## Host requirements — read this before a full swarm
@@ -18,13 +29,13 @@ prevent.
 `slotctl doctor` reports the declared limits for the platform it is running on:
 
 ```bash
-uv run python scripts/slotctl.py doctor
+.venv/bin/python scripts/slotctl.py doctor
 ```
 
 A shortfall is reported with the exact command to run, e.g. on macOS:
 
 ```bash
-sudo sysctl -w kern.maxvnodes=786432
+sudo sysctl -w kern.maxvnodes=1048576
 ```
 
 ### Why this needs a boot-time job, not just the command above
@@ -47,7 +58,7 @@ sudo tee /Library/LaunchDaemons/local.leanslots.maxvnodes.plist >/dev/null <<'PL
   <array>
     <string>/usr/sbin/sysctl</string>
     <string>-w</string>
-    <string>kern.maxvnodes=786432</string>
+    <string>kern.maxvnodes=1048576</string>
   </array>
   <key>RunAtLoad</key><true/>
 </dict>
@@ -84,8 +95,8 @@ every host.** The requirement is declared data, not code, in `config/lean-slots.
 
 ```json
 "host_limits": [
-  {"platform": "Darwin", "sysctl": "kern.maxvnodes", "minimum": 786432,
-   "why": "...", "remedy": "sudo sysctl -w kern.maxvnodes=786432"}
+  {"platform": "Darwin", "sysctl": "kern.maxvnodes", "minimum": 1048576,
+   "why": "...", "remedy": "sudo sysctl -w kern.maxvnodes=1048576"}
 ]
 ```
 
@@ -151,16 +162,18 @@ every checkout of that workspace. An independently prepared standalone environme
 managed-workspace registry retains its ordinary ADR-008 workflow; it is not a second primary of
 the managed workspace.
 
-For a toolchain change, wait until every slot is released, set the new version in the file, gate
-the candidate, then move the primary to it. The primary accepts no changes in between.
+For a toolchain change, qualify the candidate before changing any selector.
+Follow the host's coordinated upgrade procedure. Drain leases, fence publication,
+validate the paired transition and preserve rollback evidence. Only the designated
+operator may change selectors as part of that procedure. The primary accepts no changes in between.
 
 ```bash
-uv run python scripts/slotctl.py config render --scope both          # Codex
-uv run python scripts/slotctl.py config render --client claude       # Claude
-uv run python scripts/slotctl.py lifecycle status  # managed workspace; passive
+.venv/bin/python scripts/slotctl.py config render --scope both          # Codex
+.venv/bin/python scripts/slotctl.py config render --client claude       # Claude
+.venv/bin/python scripts/slotctl.py lifecycle status  # managed workspace; passive
 # A managed acquire wakes the pair; optional start for commissioning:
-uv run python scripts/slotctl.py lifecycle start
-uv run python scripts/slotctl.py doctor
+.venv/bin/python scripts/slotctl.py lifecycle start
+.venv/bin/python scripts/slotctl.py doctor
 ```
 
 The active workstation inventory uses `server.client_auth = "trusted-local"`: the MCP front
@@ -174,13 +187,14 @@ other project's servers untouched in their original order. The pre-activation bl
 snapshotted **once** and restored by `config render --client claude --rollback`, which is the
 supported way back to the legacy stdio path.
 
-**Codex** configuration is gitignored and generated in this repository and at the workspace
-root. `config render` refuses to overwrite a locally modified generated file unless `--force`
+**Codex** configuration is gitignored. The renderer targets this repository
+and, for workspace scope, its immediate parent. Check the actual destinations.
+A nested primary does not update the native launch folder automatically. `config render` refuses to overwrite a locally modified generated file unless `--force`
 is explicit.
 
 Bearer authentication is banked for a future shared-user deployment. To use it, select
 `server.client_auth = "bearer"` in that deployment's inventory, render configuration, and run
-`eval "$(uv run python scripts/slotctl.py session env --client codex --rotate-token)"` in the
+`eval "$(.venv/bin/python scripts/slotctl.py session env --client codex --rotate-token)"` in the
 launching shell. Token rotation is invalid in trusted-local mode and must never occur while
 leases are active.
 
@@ -229,7 +243,7 @@ is only the backend refusing a direct connection. Diagnose against the proxy por
 the `?client=<name>` query hint — under `trusted-local` auth that hint *is* the client identity,
 so a probe without it is unauthenticated by construction.
 
-Identical for both clients; only `--client` differs. The endpoints are **lease-gated**: every
+Use the actual authorized client, team and session identity. The endpoints are **lease-gated**: every
 tool call is rejected unless the slot holds an `ACTIVE` lease whose `client` matches the one in
 the endpoint URL. A dispatch without a lease yields a connected server whose every call fails
 closed.
@@ -237,8 +251,8 @@ closed.
 ```bash
 # Acquire and prepare IMMEDIATELY before dispatching this slot's worker, per task,
 # never as a batch up front — a slot prepared early goes stale when main advances.
-uv run python scripts/slotctl.py acquire --slot 2 --client claude --base-ref main
-uv run python scripts/slotctl.py prepare --slot 2
+.venv/bin/python scripts/slotctl.py acquire --slot 2 --client codex --team codex --base-ref main --wait-seconds 60
+.venv/bin/python scripts/slotctl.py prepare --slot 2
 
 # Dispatch skeft-qa:lean-worker-wt2 (Claude) or lean_wt2_worker (Codex),
 # without additional provider worktree isolation, using mcp__skeft_wt2__*.
@@ -247,11 +261,11 @@ uv run python scripts/slotctl.py prepare --slot 2
 # with its exact absolute worktree path and one bounded task.
 # A worker running longer than the lease timeout (900s in the shipped inventory)
 # needs its heartbeat refreshed by the LEAD — workers do not touch the controller:
-uv run python scripts/slotctl.py heartbeat --slot 2
+.venv/bin/python scripts/slotctl.py heartbeat --slot 2
 
 # After the worker commits and reports success:
-uv run python scripts/slotctl.py ready  --slot 2
-uv run python scripts/slotctl.py absorb --slot 2
+.venv/bin/python scripts/slotctl.py ready  --slot 2
+.venv/bin/python scripts/slotctl.py absorb --slot 2
 ```
 
 `prepare` resets the worktree to the base and installs a `.lake` matching the published
@@ -265,12 +279,28 @@ For a no-change task, use `release` after confirming the worktree is clean with 
 commits:
 
 ```bash
-uv run python scripts/slotctl.py release --slot 2
+.venv/bin/python scripts/slotctl.py release --slot 2
 ```
 
 An explicitly resolved quarantine may also be released by its owning session once the worktree
 is clean and its HEAD is contained in the base. The controller never resets or deletes
 quarantined work.
+
+A fixed number is immediate by default. The example uses a bounded
+`--wait-seconds 60` for ordinary contention. `--slot any` defaults to 300
+seconds and the maximum wait is 900. Waiting requires `--team` or
+`LEAN_SLOT_TEAM`. Use one stable label per authorized team and the real
+session owner for each lease. A flexible request can stop on an unsuitable
+number. Recheck status, doctor, ownership and eligibility before a bounded
+retry on a verified number. Never retry through a hold or quarantine.
+
+For a policy change, update the SHA-256 of the hook in all three profile
+commands together. A mismatched launch copy must stop before executing policy.
+
+Before advancing a shared dependency, check for active dependent work.
+Coordinate handback order so dependent results can be verified against
+their original pin. An unpublished primary may hold further admissions
+even after a successful build. Preserve existing leases and checkpoints.
 
 ### Concurrent preparation
 
@@ -389,11 +419,11 @@ differ. A Codex worker on a slot leased to Claude is refused at dispatch, and vi
 ## Recovery and diagnostics
 
 ```bash
-uv run python scripts/slotctl.py status
-uv run python scripts/slotctl.py status --json
-uv run python scripts/slotctl.py doctor
-uv run python scripts/slotctl.py reclaim --slot 2
-uv run python scripts/slotctl.py supervisor status
+.venv/bin/python scripts/slotctl.py status
+.venv/bin/python scripts/slotctl.py status --json
+.venv/bin/python scripts/slotctl.py doctor
+.venv/bin/python scripts/slotctl.py reclaim --slot 2
+.venv/bin/python scripts/slotctl.py supervisor status
 ```
 
 Heartbeat expiry or a dead owner never authorizes deleting work. Dirty files or unabsorbed
@@ -427,7 +457,7 @@ For a scratch raw build or assembly that has no automatic admission, from its
 intended working directory run, for example:
 
 ```sh
-python /path/to/checkout/scripts/lean_heavy.py -- lake build
+/path/to/checkout/.venv/bin/python /path/to/checkout/scripts/lean_heavy.py -- lake build
 ```
 
 Use this only for a known foreground command. Every unfinished descendant must
@@ -602,9 +632,9 @@ From either **selected** primary, use its existing native wrapper (no model or
 API service is needed):
 
 ```bash
-uv run python scripts/slotctl.py lifecycle status
-uv run python scripts/slotctl.py lifecycle start
-uv run python scripts/slotctl.py lifecycle stop
+.venv/bin/python scripts/slotctl.py lifecycle status
+.venv/bin/python scripts/slotctl.py lifecycle start
+.venv/bin/python scripts/slotctl.py lifecycle stop
 ```
 
 `status` is passive; `start` is idempotent; `stop` refuses active or pending
