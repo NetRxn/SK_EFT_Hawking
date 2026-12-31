@@ -162,8 +162,10 @@ every checkout of that workspace. An independently prepared standalone environme
 managed-workspace registry retains its ordinary ADR-008 workflow; it is not a second primary of
 the managed workspace.
 
-For a toolchain change, wait until every slot is released, set the new version in the file, gate
-the candidate, then move the primary to it. The primary accepts no changes in between.
+For a toolchain change, qualify the candidate before changing any selector.
+Follow the host's coordinated upgrade procedure. Drain leases, fence publication,
+validate the paired transition and preserve rollback evidence. Only the designated
+operator may change selectors as part of that procedure. The primary accepts no changes in between.
 
 ```bash
 .venv/bin/python scripts/slotctl.py config render --scope both          # Codex
@@ -185,8 +187,9 @@ other project's servers untouched in their original order. The pre-activation bl
 snapshotted **once** and restored by `config render --client claude --rollback`, which is the
 supported way back to the legacy stdio path.
 
-**Codex** configuration is gitignored and generated in this repository and at the workspace
-root. `config render` refuses to overwrite a locally modified generated file unless `--force`
+**Codex** configuration is gitignored. The renderer targets this repository
+and, for workspace scope, its immediate parent. Check the actual destinations.
+A nested primary does not update the native launch folder automatically. `config render` refuses to overwrite a locally modified generated file unless `--force`
 is explicit.
 
 Bearer authentication is banked for a future shared-user deployment. To use it, select
@@ -290,6 +293,9 @@ seconds and the maximum wait is 900. Waiting requires `--team` or
 session owner for each lease. A flexible request can stop on an unsuitable
 number. Recheck status, doctor, ownership and eligibility before a bounded
 retry on a verified number. Never retry through a hold or quarantine.
+
+For a policy change, update the SHA-256 of the hook in all three profile
+commands together. A mismatched launch copy must stop before executing policy.
 
 Before advancing a shared dependency, check for active dependent work.
 Coordinate handback order so dependent results can be verified against

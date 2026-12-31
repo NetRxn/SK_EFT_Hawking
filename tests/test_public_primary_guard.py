@@ -43,6 +43,9 @@ def checkout(parent: Path, name: str = "SK_EFT_Hawking") -> Path:
                            ("config/lean-slots.public.json", "{}")):
         (repo / relative).parent.mkdir()
         (repo / relative).write_text(text)
+    import venv
+    venv.EnvBuilder(with_pip=False, symlinks=True).create(repo / ".venv")
+    (repo / ".python-version").write_text(f"{sys.version_info.major}.{sys.version_info.minor}")
     return repo
 
 
@@ -56,7 +59,7 @@ def managed(tmp_path: Path) -> tuple[Path, Path, Path]:
 
 
 def invoke(repo: Path, args: tuple[str, ...], *, allowed: bool, env: dict | None = None) -> str:
-    done = subprocess.run([sys.executable, "-B", str(repo / "scripts/slotctl.py"), *args],
+    done = subprocess.run([str(repo / ".venv/bin/python"), "-B", str(repo / "scripts/slotctl.py"), *args],
                           cwd=repo, env=env or {}, capture_output=True, text=True, timeout=20)
     assert "Traceback" not in done.stderr, done.stderr
     assert "usage:" not in done.stderr, done.stderr
@@ -83,6 +86,15 @@ def test_inspection_and_shutdown_work_everywhere(managed, args):
 def test_only_selected_primary_may_build_even_with_matching_version(managed):
     ordinary, selected, _ = managed
     invoke(selected, ("build",), allowed=True)
+    wrapper = selected / "scripts/slotctl.py"
+    wrong = subprocess.run([sys.executable, "-B", str(wrapper), "status"],
+                           capture_output=True, text=True, timeout=10)
+    assert wrong.returncode != 0 and ".venv/bin/python" in wrong.stderr
+    pin = selected / ".python-version"
+    version = pin.read_text()
+    pin.unlink()
+    assert ".venv/bin/python" in invoke(selected, ("status",), allowed=False)
+    pin.write_text(version)
     assert "refusing build" in invoke(ordinary, ("build",), allowed=False)
     (ordinary / "lean/lean-toolchain").write_text(OLD)
     assert OLD in invoke(ordinary, ("build",), allowed=False)

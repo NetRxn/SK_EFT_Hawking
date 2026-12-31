@@ -142,7 +142,7 @@ def test_worker_hook_launches_from_managed_roots(tmp_path, slot):
         (root / relative).parent.mkdir(parents=True)
         (root / relative).write_bytes((ROOT / relative).read_bytes())
         (root / "config").mkdir()
-        (root / "config/lean-slots.public.json").write_text('{"repo_role": "public"}')
+        (root / "config/lean-slots.public.json").write_text('{"repo_role": "public", "repo_root": ".."}')
         (root / "lean").mkdir()
         (root / "lean/lean-toolchain").write_text(pin + "\n")
 
@@ -157,12 +157,19 @@ def test_worker_hook_launches_from_managed_roots(tmp_path, slot):
         denied = run(cwd)
         assert denied.returncode == 0, denied.stderr
         assert json.loads(denied.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+    for action in ("lifecycle stop", "freshness --refresh", "--inventory other build"):
+        blocked = run(worktree, f".venv/bin/python scripts/slotctl.py {action}")
+        assert json.loads(blocked.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+    allowed = run(worktree, ".venv/bin/python scripts/slotctl.py status --json")
+    assert allowed.returncode == 0 and not allowed.stdout
     allowed = run(worktree, "git status --short")
     assert allowed.returncode == 0 and not allowed.stdout
     for path, bad in (
         (primary / ".python-version", "0.0"),
         (primary / "lean/lean-toolchain", pin + "-wrong"),
         (primary / relative, "# stale policy"),
+        (launch / relative, "raise SystemExit(0)"),
+        (primary / "config/lean-slots.public.json", '{"repo_role": "public", "repo_root": "."}'),
         (primary / "config/lean-slots.public.json", '{"repo_role": "wrong"}'),
         (registration, '{"checkouts": []}'),
         (marker, "invalid"),

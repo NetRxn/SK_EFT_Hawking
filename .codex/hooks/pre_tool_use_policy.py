@@ -22,8 +22,7 @@ _FORBIDDEN = re.compile(
     r"lake\s+exe\s+cache\s+get\b|"
     r"git\s+(?:merge|rebase|cherry-pick|reset|pull|push|fetch|switch|checkout|"
     r"clean|restore|worktree|update-ref|symbolic-ref|branch)\b|"
-    r"(?:\S*/)?slotctl\.py\s+(?:acquire|prepare|ready|heartbeat|absorb|release|reclaim|build|"
-    r"config|session|supervisor|dispatch(?!-check))\b|"
+    r"""(?:\S*/)?slotctl\.py['"]?(?=\s|$)(?![ \t]+(?:status|doctor|dispatch-check)(?:\s|$))|"""
     r"(?:rm|cp|mv)\b[^\n;&|]*\.lake(?:/|\b)"
     r")",
     re.IGNORECASE,
@@ -77,6 +76,8 @@ def _worker_runtime(*, selected_pass: bool) -> None:
         raise RuntimeError("invalid coordinator")
     patterns = json.loads((registry / "live-checkouts.json").read_text())["checkouts"]
     selected = registry / name / "SK_EFT_Hawking"
+    if not isinstance(patterns, list) or not all(isinstance(p, str) for p in patterns):
+        raise RuntimeError("invalid registration")
     if not any(len(parts := Path(pattern).parts) == 3
                and parts[0] == registry.name and fnmatchcase(name, parts[1])
                and parts[2] == selected.name for pattern in patterns):
@@ -84,10 +85,12 @@ def _worker_runtime(*, selected_pass: bool) -> None:
     hook = selected / ".codex/hooks/pre_tool_use_policy.py"
     env = selected / ".venv"
     inventory = selected / "config/lean-slots.public.json"
-    if (any(p.resolve() != p for p in (selected, hook, env, inventory))
+    info = json.loads(inventory.read_text())
+    if (any(p.resolve() != p for p in (selected, hook, env, inventory, selected / ".python-version"))
+            or (inventory.parent / info["repo_root"]).resolve() != selected
             or not (env / "pyvenv.cfg").is_file()
             or (selected / "lean/lean-toolchain").read_text().strip() != pin
-            or json.loads(inventory.read_text())["repo_role"] != "public"
+            or info["repo_role"] != "public"
             or here.read_bytes() != hook.read_bytes()):
         raise RuntimeError("selected worker policy or pin mismatch")
     if selected != root:
@@ -102,6 +105,12 @@ def main() -> int:
         payload = json.load(sys.stdin)
     except (ValueError, OSError):
         return 2
+    if not isinstance(payload, dict) or not isinstance(payload.get("tool_input"), dict):
+        return 2
+    if payload.get("tool_name") in {"Bash", "exec_command"}:
+        data = payload["tool_input"]
+        if not isinstance(data.get("cmd") or data.get("command"), str):
+            return 2
     result = decision(payload)
     if result is not None:
         print(json.dumps(result))
