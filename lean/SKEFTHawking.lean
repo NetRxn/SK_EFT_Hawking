@@ -5825,6 +5825,7 @@ import SKEFTHawking.LatticeGauge.AnnealedPathBound
 import SKEFTHawking.LatticeGauge.WilsonSlab
 import SKEFTHawking.LatticeGauge.CoarseWilson
 import SKEFTHawking.LatticeGauge.RevealPrefix
+import SKEFTHawking.LatticeGauge.InducedEscape
 import SKEFTHawking.LatticeGauge.StarPotential
 import SKEFTHawking.LatticeGauge.CoarseWilsonPacking
 import SKEFTHawking.LatticeGauge.CoarseWilsonReveal
