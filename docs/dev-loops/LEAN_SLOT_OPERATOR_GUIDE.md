@@ -608,7 +608,13 @@ uv run python scripts/slotctl.py lifecycle stop
 ```
 
 `status` is passive; `start` is idempotent; `stop` refuses active or pending
-commands, leases, backend activity, or held controller/heavy locks. The legacy
+commands, leases, backend activity, or held controller/heavy locks.
+If process or port visibility is restricted, lifecycle status reports `unknown`
+rather than claiming dormancy. Lease counts are independent confirmed records;
+zero leases do not imply the endpoints are down. JSON endpoint `*_port_open`
+and `*_running` fields can be null when observation is unavailable. An identified
+daemon can still be awake while its endpoint observations are unavailable.
+An unknown status never authorizes starting, stopping or claiming a slot. The legacy
 `supervisor start` and `supervisor stop` spelling on a selected managed
 primary routes to the same paired action; `supervisor status` retains the
 role-specific inspection output. Do not try to start or stop only one side.

@@ -27,7 +27,7 @@ from .state import (
     Inventory, SlotError, atomic_json, canonical_digest, heavy_lock, heavy_lock_path,
     process_matches, process_start_signature, read_json, sha256_bytes, tool_list_key,
 )
-from .supervisor import Supervisor, _port_open
+from .supervisor import Supervisor, _port_open, _process_observation
 
 
 IDLE_SECONDS = 7200
@@ -408,27 +408,31 @@ class Runtime:
     def status(self) -> dict:
         self._resolve()
         value = self._record()
-        alive = self._alive(value)
+        alive = (False if value is None else
+                 _process_observation(value["pid"], value["signature"]))
         slots = []
         for c in self.controllers:
-            slots.extend(Supervisor(c.inventory).status()["slots"])
-        listeners = any(item["proxy_running"] or item["backend_running"]
-                        or item["proxy_state"] != "down" or item["backend_state"] != "down"
-                        for item in slots)
-        if not listeners:
-            listeners = any(
-                _port_open(str(c.inventory.raw["server"]["host"]),
-                           int(c.inventory.slot(n)[f"{kind}_port"]))
-                for c in self.controllers for n in (1, 2, 3) for kind in ("proxy", "backend")
-            )
+            slots.extend(Supervisor(c.inventory).observed_slots())
+        listeners = any(
+            item[f"{kind}_state"] in {"running", "stale"}
+            or item[f"{kind}_port_open"] is True
+            for item in slots for kind in ("proxy", "backend")
+        )
+        uncertain = any(
+            item[f"{kind}_state"] == "unknown" or item[f"{kind}_port_open"] is None
+            for item in slots for kind in ("proxy", "backend")
+        )
         leases = self._leases()
         if alive:
             assert value is not None
             phase = ("unknown" if not self._owns(value)
                      else "stale" if value["fingerprint"] != self._fingerprint()
                      else "awake" if self._ready(value) else "starting")
+        elif alive is None:
+            phase = "unknown"
         else:
-            phase = "orphaned" if listeners or leases else "dormant"
+            phase = ("orphaned" if listeners or leases
+                     else "unknown" if uncertain else "dormant")
         return {"state": phase,
                 "idle_grace_seconds": IDLE_SECONDS, "shared_slots": 3,
                 "active_leases": leases, "slots": slots}

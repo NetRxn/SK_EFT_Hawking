@@ -4952,7 +4952,7 @@ def test_runtime_divergent_shared_tool_cache_refuses_only_wake(tmp_path, monkeyp
     # Both diagnosis and the existing safe explicit stop remain available.
     monkeypatch.setattr(runtime, "_leases", lambda: 0)
     monkeypatch.setattr(module, "_port_open", lambda *_: False)
-    monkeypatch.setattr(module.Supervisor, "status", lambda _: {"slots": []})
+    monkeypatch.setattr(module.Supervisor, "observed_slots", lambda _: [])
     stopped = []
     monkeypatch.setattr(runtime, "_ensure_quiescent", lambda: None)
     monkeypatch.setattr(runtime, "_stop_endpoints", lambda: stopped.append(True))
@@ -5181,3 +5181,82 @@ def test_exact_parent_batch_leaves_ordinary_paired_doc_equivalent_rebase(slot_re
     assert (repo / "proof-2.txt").read_text() == "proof 2"
     assert (repo / "second.txt").read_text() == "ordinary second commit"
     assert all(c.inventory.lease(n, required=False) is None for n in (1,2))
+
+
+def test_lifecycle_visibility_readback_through_cli(tmp_path, monkeypatch, capsys):
+    """The ordinary paired status command must not convert inspection denial to dormancy."""
+    import socket
+    from scripts.lean_slots import cli, supervisor
+    from scripts.lean_slots.runtime import Runtime
+
+    public, downstream, _ = _actual_paired_wrapper(tmp_path)
+    # Existing fixture supplies canonical registry/inventories; no live processes.
+    (downstream / "scripts").mkdir()
+    (downstream / "scripts/slotctl.py").write_text("# fixture wrapper\n")
+    for repo in (public, downstream):
+        (repo / ".venv/bin").mkdir(parents=True)
+        (repo / ".venv/bin/python").symlink_to(sys.executable)
+    runtime = Runtime(Inventory.load(public / "config/lean-slots.public.json"))
+    runtime._resolve()
+    inv = runtime.public.inventory
+    args = ["--inventory", str(inv.source), "lifecycle", "status", "--json"]
+
+    def status(expected, leases=0):
+        assert cli.main(args) == 0
+        got = json.loads(capsys.readouterr().out)
+        assert got["state"] == expected
+        assert got["active_leases"] == leases
+        assert got["shared_slots"] == 3
+        assert len(got["slots"]) == 6
+        return got["slots"][0]
+
+    def refused(*a, **kw):
+        raise ConnectionRefusedError()
+    def denied(*a, **kw):
+        raise PermissionError()
+    monkeypatch.setattr(socket, "create_connection", refused)
+    assert status("dormant")["proxy_running"] is False
+    monkeypatch.setattr(socket, "create_connection", denied)
+    item = status("unknown")
+    assert item["proxy_running"] is None and item["proxy_port_open"] is None
+    inv.save_lease(1, {"schema_version": 1, "slot": 1, "state": "ACQUIRED"})
+    status("orphaned", 1)
+
+    runtime.root.mkdir(mode=0o700, exist_ok=True)
+    fake_pid = 12345
+    signature = "Sun Dec 28 12:34:56 2026 " + " ".join(runtime._daemon_command("fixture"))
+    value = {"pid": fake_pid, "signature": signature, "nonce": "fixture",
+             "fingerprint": runtime._fingerprint()}
+    atomic_json(runtime.root / "daemon.json", value)
+    atomic_json(runtime.root / "ready.json", {k: value[k] for k in ("nonce", "pid", "signature")})
+    metadata = {"pid": fake_pid, "signature": signature,
+                "runtime_fingerprint": Supervisor(inv)._runtime_fingerprint("proxy", 1)}
+    atomic_json(inv.process_path("proxy", 1), metadata)
+
+    monkeypatch.setattr(supervisor, "process_start_signature", lambda _: None)
+    def kill_denied(pid, sig):
+        assert pid == fake_pid and sig == 0
+        raise PermissionError()
+    monkeypatch.setattr(os, "kill", kill_denied)
+    item = status("unknown", 1)
+    assert item["proxy_state"] == "unknown" and item["proxy_running"] is None
+
+    # Matched identity is real evidence even when the port cannot be inspected.
+    monkeypatch.setattr(supervisor, "process_start_signature", lambda _: signature)
+    item = status("awake", 1)
+    assert item["proxy_state"] == "running" and item["proxy_running"] is None
+
+    # PID recycled: known old identity is absent. A live port is an orphan signal.
+    monkeypatch.setattr(supervisor, "process_start_signature", lambda _: "different signature")
+    monkeypatch.setattr(socket, "create_connection", lambda *a, **kw: __import__("contextlib").nullcontext())
+    assert status("orphaned", 1)["proxy_port_open"] is True
+
+    # Missing ps output and definite process absence may establish a clean stop.
+    inv.lease_path(1).unlink()
+    monkeypatch.setattr(supervisor, "process_start_signature", lambda _: None)
+    def gone(pid, sig):
+        assert pid == fake_pid and sig == 0
+        raise ProcessLookupError()
+    monkeypatch.setattr(os, "kill", gone)
+    monkeypatch.setattr(socket, "create_connection", refused)
+    assert status("dormant")["proxy_state"] == "down"
