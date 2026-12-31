@@ -6,7 +6,7 @@ This module proves self-contained facts about two explicitly chosen scalar model
 **Model 1 (uniform subsonic strip).** A Galilean scalar wave in a uniform flow `v`, with
 transverse wavenumber `q`, has the dispersion relation `(ω - v k)² = c² (k² + q²)`. A real axial
 wavenumber `k` exists exactly when `ω² ≥ (c² - v²) q²`. The static cutoff `ω² ≥ c² q²` is the
-case `v = 0` and overestimates the threshold whenever `v ≠ 0` and `q ≠ 0`.
+case `v = 0` and overestimates the threshold whenever `v ≠ 0` and `q > 0`.
 
 **Model 2 (averaged relation, constant `c`, prescribed parallel flow `u φ`).** For a probability
 measure `μ` on the cross-section and a profile `φ ∈ L²(μ)` of mean one, put `β = ∫ φ² ∂μ`. The
@@ -19,12 +19,14 @@ chosen averaged relation is `∫ (V - u φ)² ∂μ = c²`. Its upstream branch
 * A sheared profile is vortical, so the potential-flow acoustic metric is not derived for it.
 * The long-wave limit that would give the averaged relation of Model 2 is NOT proved here. The
   relation is taken as a definition of the model.
+* Using the averaged relation for a channel would need reflecting walls, waves long compared with
+  the width `W`, and a slow gradient, `κ W / c ≪ 1`. None of these is assumed or checked here.
 * No device shift and no replacement percentage follows from this module. Other closures of the
-  transverse problem give other signs.
+  transverse problem can give a different sign or no correction; this is not proved here.
 
 `QuasiOneDReduction.surface_gravity_correction_bound` takes its bound as a hypothesis, and
-`DiracFluidWKB.channelCutoffEnergy` is the static cutoff `c_s k_n`. Neither is used or justified
-here.
+`DiracFluidWKB.channelCutoffEnergy` is the static cutoff `c_s k_n`. Neither is used here. Model 1
+recovers the form `c q` only at `v = 0`.
 -/
 
 import Mathlib
@@ -42,7 +44,8 @@ def StripDispersion (c v q ω k : ℝ) : Prop :=
   (ω - v * k) ^ 2 = c ^ 2 * (k ^ 2 + q ^ 2)
 
 /-- The root of the Model 1 relation with the plus sign,
-`k₊ = (-vω + c √(ω² - (c² - v²) q²)) / (c² - v²)`. -/
+`k₊ = (-vω + c √(ω² - (c² - v²) q²)) / (c² - v²)`. It is a root only for subsonic flow at or above
+the threshold; the Lean square root of a negative number is `0`. -/
 noncomputable def axialRootPlus (c v q ω : ℝ) : ℝ :=
   (-(v * ω) + c * √(ω ^ 2 - (c ^ 2 - v ^ 2) * q ^ 2)) / (c ^ 2 - v ^ 2)
 
@@ -155,7 +158,7 @@ theorem exists_real_axial_static_iff {c : ℝ} (hc : 0 < c) (q ω : ℝ) :
 /-- **The static cutoff overestimates the moving threshold.** Hypotheses: `hv : |v| < c`
 (subsonic), `hv0 : v ≠ 0` (moving), `hq : 0 < q`. There is a frequency with a real axial
 wavenumber in the moving strip and none in the static strip of the same `c` and `q`. -/
-theorem exists_propagating_below_static_cutoff {c v q : ℝ} (hv : |v| < c) (hv0 : v ≠ 0)
+theorem exists_real_axial_below_static_cutoff {c v q : ℝ} (hv : |v| < c) (hv0 : v ≠ 0)
     (hq : 0 < q) :
     ∃ ω : ℝ, ω ^ 2 < c ^ 2 * q ^ 2 ∧ (∃ k : ℝ, StripDispersion c v q ω k) ∧
       ¬ ∃ k : ℝ, StripDispersion c 0 q ω k := by
@@ -262,7 +265,7 @@ theorem dirichlet_sine_mode {W : ℝ} (hW : 0 < W) :
   · rw [show Real.pi / W * (W / 2) = Real.pi / 2 by field_simp, Real.sin_pi_div_two]
     exact one_ne_zero
 
-/-- **The constant is a nonzero Neumann mode.** For every `W` the constant function `1` solves the
+/-- **The constant is a nonzero Neumann mode.** The physical case is `W > 0`. The constant function `1` solves the
 transverse equation with `q = 0`, and its one-sided derivative vanishes at both walls. So the
 uniform mode excluded by `dirichlet_mode_wavenumber_ne_zero` is allowed by Neumann walls. -/
 theorem neumann_constant_mode (W : ℝ) :
@@ -279,7 +282,8 @@ section Averaged
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {φ : Ω → ℝ}
 
-/-- The profile factor `β = ∫ φ² ∂μ` of a cross-section profile `φ`. -/
+/-- The profile factor `β = ∫ φ² ∂μ` of a cross-section profile `φ`. The integral is `0` when `φ²`
+is not integrable; the theorems below assume `φ ∈ L²(μ)`. -/
 noncomputable def profileBeta (μ : Measure Ω) (φ : Ω → ℝ) : ℝ := ∫ y, φ y ^ 2 ∂μ
 
 /-- **`β - 1` is the variance of the profile.** Hypotheses: `μ` is a probability measure,
@@ -381,7 +385,7 @@ theorem upstreamBranch_isLeast {Ω : Type*} [MeasurableSpace Ω] {μ : Measure �
     unfold upstreamBranch
     linarith [neg_abs_le (V - u)]
 
-/-- The shifted critical mean flow `u_H = c / √β` of Model 2. -/
+/-- The shifted critical mean flow `u_H = c / √β` of Model 2, used for `β > 0`. -/
 noncomputable def criticalFlow (c β : ℝ) : ℝ := c / √β
 
 /-- `u_H > 0`. Hypotheses: `hc : 0 < c`, `hβ : 0 < β`. -/
@@ -445,9 +449,10 @@ theorem hasDerivAt_upstreamBranch {c β : ℝ} (hc : 0 < c) (hβ : 0 < β) :
 `d/dx V_m(u(x)) = β u'` at `x_H`.
 
 This compares the branch gradient with the mean-flow gradient at the SAME shifted point `x_H`
-only. It is not a comparison with the centre-line sonic point, and it gives no device shift. The
+only. It is not a comparison with the gradient at the mean sonic point `u = c` or at the
+centre-line sonic point, and it gives no device shift. The
 averaged relation behind `V_m` is the chosen scalar model. A sheared profile is vortical, so the
-potential-flow acoustic metric is not derived for it, and other closures give other signs. -/
+potential-flow acoustic metric is not derived for it. -/
 theorem hasDerivAt_upstreamBranch_comp {c β u' x_H : ℝ} {u : ℝ → ℝ} (hc : 0 < c) (hβ : 0 < β)
     (hux : u x_H = criticalFlow c β) (hu : HasDerivAt u u' x_H) :
     HasDerivAt (fun x => upstreamBranch c β (u x)) (β * u') x_H := by

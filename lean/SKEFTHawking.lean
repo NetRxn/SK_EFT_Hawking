@@ -645,6 +645,7 @@ import SKEFTHawking.HiddenSectorMixedCharge
 import SKEFTHawking.MixedChargeAnomalyIndex
 import SKEFTHawking.CosmologicalConstant
 import SKEFTHawking.QuasiOneDReduction
+import SKEFTHawking.ShearedChannelReduction
 import SKEFTHawking.GalileanPressure
 import SKEFTHawking.DrinfeldCenterBridge
 import SKEFTHawking.VecGMonoidal
@@ -5794,9 +5795,11 @@ import SKEFTHawking.FaultTolerance.LocalStochastic
 import SKEFTHawking.FaultTolerance.ReverseBoundedFiber
 import SKEFTHawking.FaultTolerance.ConnectedSetCount
 import SKEFTHawking.FaultTolerance.MinWeightClusters
+import SKEFTHawking.FaultTolerance.MinimalUndetectedSets
 import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
 import SKEFTHawking.FaultTolerance.ToricCodeThreshold
 import SKEFTHawking.FaultTolerance.RepeatedMeasurementThreshold
+import SKEFTHawking.FaultTolerance.RowWeightThreshold
 import SKEFTHawking.FaultTolerance.SyndromeCircuit
 import SKEFTHawking.FaultTolerance.CircuitNoiseThreshold
 import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion
@@ -5840,6 +5843,9 @@ import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
 import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.MarkovSemigroups.Dobrushin.Comparison
+import SKEFTHawking.MarkovSemigroups.Dobrushin.Sweep
+import SKEFTHawking.MarkovSemigroups.Dobrushin.SingleSiteUpdate
+import SKEFTHawking.MarkovSemigroups.Dobrushin.FiniteDependence
 import SKEFTHawking.SupertranslationBound
 import SKEFTHawking.EvenUnimodularRanks
 import SKEFTHawking.A1ExtLowDegrees
