@@ -1879,6 +1879,7 @@ import SKEFTHawking.SphericalStationaryHorizon
 import SKEFTHawking.ADMFormalism
 import SKEFTHawking.StationaryRadialMass
 import SKEFTHawking.KottlerHorizons
+import SKEFTHawking.KottlerGenerator
 import SKEFTHawking.TetradFormalism
 import SKEFTHawking.CausalStructure
 import SKEFTHawking.PenroseSingularity
@@ -5823,11 +5824,15 @@ import SKEFTHawking.LatticeGauge.FiniteRarity
 import SKEFTHawking.LatticeGauge.AnnealedPathBound
 import SKEFTHawking.LatticeGauge.WilsonSlab
 import SKEFTHawking.LatticeGauge.CoarseWilson
+import SKEFTHawking.LatticeGauge.RevealPrefix
+import SKEFTHawking.LatticeGauge.StarPotential
 import SKEFTHawking.LatticeGauge.CoarseWilsonPacking
 import SKEFTHawking.LatticeGauge.CoarseWilsonReveal
+import SKEFTHawking.LatticeGauge.HaarAgreement
 import SKEFTHawking.LatticeGauge.CoarseWilsonExchange
 import SKEFTHawking.LatticeGauge.StarBoundary
 import SKEFTHawking.LatticeGauge.StarCoupling
+import SKEFTHawking.LatticeGauge.StarLayerReveal
 import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
 import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
