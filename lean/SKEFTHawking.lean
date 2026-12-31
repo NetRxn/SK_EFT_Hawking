@@ -5831,6 +5831,7 @@ import SKEFTHawking.LatticeGauge.HaarAgreement
 import SKEFTHawking.LatticeGauge.CoarseWilsonExchange
 import SKEFTHawking.LatticeGauge.StarBoundary
 import SKEFTHawking.LatticeGauge.StarCoupling
+import SKEFTHawking.LatticeGauge.StarLayerReveal
 import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
 import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
