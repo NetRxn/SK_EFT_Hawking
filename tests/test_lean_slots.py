@@ -2031,6 +2031,9 @@ elif sys.argv[1:4] == ["mcp", "list", "--json"]:
             enabled = True
         entries.append(dict(name=name, enabled=enabled, transport={
             "type":"streamable_http", "url":"http://127.0.0.1:29001/mcp?client=codex"}))
+    if "builtin" in config.get("mcp_servers", {}):
+        sys.exit(63)
+    entries.append(dict(name="builtin", enabled=True, transport={"type":"stdio"}))
     if mode == "duplicate":
         entries.append(entries[0])
     print(json.dumps(entries))
@@ -2041,6 +2044,12 @@ elif sys.argv[1] == "app-server":
             continue
         result = {}
         if req["method"] == "hooks/list":
+            original = dict(enabled=True, key="existing", currentHash="original",
+                            trustStatus="trusted", eventName="sessionStart")
+            if not options:
+                result = dict(data=[dict(cwd=os.getcwd(), hooks=[original], warnings=[], errors=[])])
+                print(json.dumps({"id":req["id"],"result":result}), flush=True)
+                continue
             group, = config["hooks"]["PreToolUse"]
             hook = dict(command=group["hooks"][0]["command"], matcher=group["matcher"],
                         enabled=True, trustStatus="trusted", eventName="preToolUse",
@@ -2053,7 +2062,9 @@ elif sys.argv[1] == "app-server":
             if mode == "binary":
                 with open(__file__, "a") as binary:
                     print("# changed", file=binary)
-            result = dict(data=[dict(cwd=os.getcwd(), hooks=[hook], warnings=[], errors=[])])
+            if mode == "overwrite":
+                original["currentHash"] = "changed"
+            result = dict(data=[dict(cwd=os.getcwd(), hooks=[original, hook], warnings=[], errors=[])])
         print(json.dumps({"id":req["id"],"result":result}), flush=True)
 elif sys.argv[1] != "exec":
     sys.exit(62)
@@ -2086,11 +2097,11 @@ def test_checked_codex_dispatch_blocks_old_packet_before_launch(
     packet_path.write_text(json.dumps(packet))
     assert main(argv) == 0
     calls = [json.loads(line) for line in marker.read_text().splitlines()]
-    help_call, discover, current, effective, hooks, dispatch = calls
+    help_call, discover, current, effective, inherited, hooks, dispatch = calls
     assert help_call["argv"] == ["exec", "--help"]
     assert discover["argv"] == ["mcp", "list", "--json"]
     assert Path(discover["cwd"]).name == "known-client-root"
-    assert all(c["cwd"] == packet["worktree"] for c in (current, effective, hooks, dispatch))
+    assert all(c["cwd"] == packet["worktree"] for c in (current, effective, inherited, hooks, dispatch))
     assert all(not c["lead_owner_present"] for c in calls)
     assert dispatch["argv"][:4] == ["exec", "--strict-config", "--sandbox", "read-only"]
     settings = dispatch["argv"][4:-2]
@@ -2164,7 +2175,7 @@ def test_checked_codex_dispatch_opt_in_write_uses_slot_cwd(
     dispatch = json.loads(marker.read_text().splitlines()[-1])
     assert dispatch["cwd"] == str(worktrees[0])
     assert dispatch["argv"][3] == "workspace-write"
-    for mode in ("ignore", "duplicate", "untrusted", "changed", "binary"):
+    for mode in ("ignore", "duplicate", "untrusted", "changed", "binary", "overwrite"):
         monkeypatch.setenv("FAKE_CODEX_MODE", mode)
         marker.write_text("")
         assert main([*argv, "--write-worktree"]) == 2

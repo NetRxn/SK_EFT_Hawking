@@ -255,12 +255,20 @@ def _native_hooks(executable, worktree, env, options):
 def _qualify_worker(executable, packet, env, options, policy):
     worktree = Path(packet["worktree"])
     matcher, command, _ = policy
+    inherited = _native_hooks(executable, worktree, env, [])
     hooks = _native_hooks(executable, worktree, env, options)
+    for old in inherited:
+        if not old.get("enabled"):
+            continue
+        if (not old.get("key") or not old.get("currentHash")
+                or not any(new.get("enabled") and all(new.get(k) == old.get(k)
+                            for k in ("key", "currentHash", "trustStatus")) for new in hooks)):
+            raise SlotError("worker configuration changes an inherited hook")
     if not isinstance(hooks, list) or not any(
         isinstance(h, dict) and h.get("eventName") == "preToolUse"
         and h.get("handlerType") == "command" and h.get("command") == command
         and h.get("matcher") == matcher and h.get("enabled") is True
-        and h.get("async") is False and h.get("trustStatus") == "trusted"
+        and h.get("async") is False and h.get("trustStatus") in {"trusted", "managed"}
         for h in hooks
     ):
         raise SlotError("assigned worker guard is absent, disabled or untrusted")
@@ -277,6 +285,20 @@ def _qualify_worker(executable, packet, env, options, policy):
         raise SlotError("worker guard failed the controller denial check")
 
 
+def _slot_server(key, entry):
+    # Built-in stdio services have no transport definition in settings.
+    # An override for one of them can invalidate the entire Codex config.
+    # Cover every slot name and local HTTP alias, including other families.
+    from urllib.parse import urlsplit
+    transport = entry.get("transport")
+    if not isinstance(transport, dict):
+        raise SlotError("unknown worker transport")
+    url = transport.get("url", "")
+    return (bool(re.search(r"(?:^|_)wt[123]$", key, re.I))
+            or (transport.get("type") == "streamable_http"
+                and urlsplit(url).hostname in {"127.0.0.1", "::1", "localhost"}))
+
+
 def _worker_options(inventory, packet, launch_root, executable, env, policy):
     worktree = Path(packet["worktree"])
     name = packet["endpoint"]
@@ -285,7 +307,7 @@ def _worker_options(inventory, packet, launch_root, executable, env, policy):
     servers = _registrations(executable, worktree, env)
     if name in servers:
         _check_endpoint(servers, name, url)
-    # No knowledge of other endpoint families. Limit the worker to one server.
+    # Keep exactly one Lean endpoint, preserving unrelated client services.
     matcher, command, _ = policy
     settings = [
         f'mcp_servers.{name}.url="{url}"',
@@ -298,11 +320,13 @@ def _worker_options(inventory, packet, launch_root, executable, env, policy):
         "hooks.PreToolUse=[{matcher=" + json.dumps(matcher)
         + ',hooks=[{type="command",timeout=10,command=' + json.dumps(command) + "}]}]",
     ]
-    settings.extend(f"mcp_servers.{other}.enabled=false" for other in sorted(servers) if other != name)
+    settings.extend(f"mcp_servers.{other}.enabled=false" for other in sorted(servers)
+                    if other != name and _slot_server(other, servers[other]))
     options = [arg for setting in settings for arg in ("-c", setting)]
     effective = _registrations(executable, worktree, env, options)
     _check_endpoint(effective, name, url)
-    if any(entry["enabled"] for key, entry in effective.items() if key != name):
+    if any(entry["enabled"] and _slot_server(key, entry)
+           for key, entry in effective.items() if key != name):
         raise SlotError("unexpected enabled MCP server in assigned worktree")
     _qualify_worker(executable, packet, env, options, policy)
     return options
