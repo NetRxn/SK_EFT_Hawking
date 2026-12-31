@@ -35,9 +35,11 @@ worktree. See the operator guide for the dispatch and commissioning contract.
   and `doctor --json`. Inspect `slotctl pending` at startup and before publication
   for retained results outside local `main`. Use `acquire --slot any` for
   flexible work with the actual client, stable team and real session owner.
-  Prepare the granted number immediately before dispatch. Use the checked `slotctl dispatch`
-  CLI path for deterministic admission; a native `lean_wtN_worker` must run
-  `slotctl dispatch-check` with the assigned packet before its first Lean call.
+  Prepare the granted number immediately before dispatch. In Desktop assign
+  the native `lean_wtN_worker`. It must run `slotctl dispatch-check` with the
+  assigned packet before its first Lean call or edit. For a separate CLI
+  launch use the checked `slotctl dispatch` path. Stop that launch if its
+  checks fail. Never use raw exec to bypass the checks.
 - A worker edits only its assigned worktree, uses only its matching
   `skeft_wtN` MCP server, commits its assigned paths, and reports the commit.
 - Workers never run `lake build`, `lake clean`, `lean_build`, dependency/cache
@@ -108,8 +110,7 @@ See [test-suite evaluation](docs/audits/2026-12-11-test-selection.md) for measur
 For ADR-008 infrastructure changes, run at minimum:
 
 ```bash
-uv run python -m pytest tests/test_lean_slots.py -q
-uv run python -m pytest tests/test_codex_lean_slot_policy.py -q
+uv run python scripts/verify_scope.py --profile slots
 git diff --check
 ```
 

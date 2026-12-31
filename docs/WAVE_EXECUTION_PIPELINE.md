@@ -304,6 +304,12 @@ Verify the total theorem count matches the `constants.py` header, and that
 
 ## Stage 6: PYTHON TESTS
 
+Controller tests that create real slot worktrees use the existing `slow`
+marker. For controller changes run `uv run python scripts/verify_scope.py
+--profile slots` and the scoped merge gate. To include all cases in a
+direct pytest selection pass `-m ""`. Ordinary proof iteration uses the
+Lean profile. Live shared-machine acceptance is a separate operator exercise.
+
 **Purpose:** Validate all computations, including physical reasonableness.
 
 Write tests in `tests/test_<domain>.py` for every new `src/` module, covering:

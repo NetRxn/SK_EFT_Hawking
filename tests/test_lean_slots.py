@@ -25,7 +25,9 @@ def run(cwd: Path, *command: str) -> str:
     ).stdout.strip()
 
 
-@pytest.fixture()
+# This fixture creates three real Git worktrees. Mark its consumers, including
+# indirect paired fixtures, while keeping pure policy tests in the fast suite.
+@pytest.fixture(params=[pytest.param(None, marks=pytest.mark.slow, id="worktrees")])
 def slot_repo(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[Controller, Path, list[Path]]:
@@ -4139,6 +4141,12 @@ def test_machine_heavy_cross_clone_entrypoints_and_ordinary_worker(slot_repo, tm
             ready = c.inventory.lease_path(1).read_bytes()
             head = run(repo, "git", "rev-parse", "HEAD")
             epoch = c.inventory.epoch_path().read_bytes()
+            # A live peer prevents local integration before build admission.
+            with pytest.raises(SlotError, match="absorb would invalidate wt2"):
+                c.absorb(1)
+            assert c.inventory.lease_path(2).read_bytes() == before
+            assert c.inventory.lease_path(1).read_bytes() == ready
+            c.release(2)
             with pytest.raises(DirectoryLockBusy, match="machine-local heavy"):
                 c.absorb(1)
             assert c.inventory.lease_path(1).read_bytes() == ready
