@@ -104,7 +104,7 @@ def test_runner_owns_pytest_selection(repo, monkeypatch):
 
     def record_child(command, **kwargs):
         if command[0] == "uv":
-            seen.append(kwargs["env"])
+            seen.append((tuple(command), kwargs["env"]))
             return SimpleNamespace(returncode=0)
         return original(command, **kwargs)
 
@@ -113,8 +113,9 @@ def test_runner_owns_pytest_selection(repo, monkeypatch):
         [("browser", ["uv", "run", "python", "-m", "pytest", "-m", "e2e", "tests/e2e"])], []))
     monkeypatch.setattr(verify_scope.subprocess, "run", record_child)
     assert verify_scope.main(["--profile", "frontend"]) == 0
-    assert len(seen) == 1 and "PYTEST_ADDOPTS" not in seen[0]
-    assert seen[0]["SKEFT_REQUIRE_BROWSER"] == "1"
+    assert len(seen) == 1 and "PYTEST_ADDOPTS" not in seen[0][1]
+    assert seen[0][1]["SKEFT_REQUIRE_BROWSER"] == "1"
+    assert not any(arg.startswith("--durations") for arg in seen[0][0])
 
 def test_full_backstop_verifies_snapshot_before_readers_and_executes_notebooks():
     commands = [argv for _, argv in verify_scope._full_plan()]
@@ -424,6 +425,7 @@ def test_merge_plan_identifies_revisions_and_verifies_policy(repo, capsys):
     for ref in ("main", "HEAD"):
         assert git(repo, "rev-parse", ref).stdout.decode().strip() in out
     assert "tests/test_verify_scope.py" in out and "-p scripts.merge_pytest" in out
+    assert "--durations=25 --durations-min=0.1" in out
     assert "scripts/lean_version_check.py --candidate ." in out
     assert "tests/e2e" not in out
     (repo / "untracked").touch()
@@ -465,11 +467,19 @@ def test_merge_requires_each_selected_target(tmp_path, monkeypatch, source, succ
     (tmp_path / "suite/test_good.py").write_text("def test_good(): pass")
     (tmp_path / "suite/test_subject.py").write_text(source)
     args = ["suite"] if use_directory else ["suite/test_good.py", "suite/test_subject.py"]
-    result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "scripts.merge_pytest",
-                             *args], cwd=tmp_path, capture_output=True, text=True)
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "scripts.merge_pytest",
+               "--durations=25", "--durations-min=0.1", *args]
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == (0 if success else 1), result.stdout + result.stderr
+    assert "slowest 25 durations" in result.stdout
     if not success:
         assert "test_subject.py" in result.stdout and "Unmeasured" in result.stdout
+    else:
+        # Timing must not mask a genuine failure even if all targets collect.
+        (tmp_path / "suite/test_subject.py").write_text("def test_subject(): assert False")
+        failed = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+        assert failed.returncode == 1, failed.stdout + failed.stderr
+        assert "failed" in failed.stdout and "slowest 25 durations" in failed.stdout
 
 
 @pytest.mark.parametrize("changed,exclude_pg", [
@@ -549,6 +559,11 @@ def test_explicit_workspace_context_only_reaches_version_and_pytest(repo, monkey
         assert "SKEFT_LIVE_WORKSPACE" not in validation[1]
         assert "PYTEST_ADDOPTS" not in pytest_command[1]
         assert ("scripts.merge_pytest" in pytest_command[0]) is (gate == "--merge-gate")
+        timing = ("--durations=25", "--durations-min=0.1")
+        expected = tuple(steps[0][1])
+        if gate == "--merge-gate":
+            expected += ("-p", "scripts.merge_pytest", *timing)
+        assert pytest_command[0] == expected
         assert "--require-measured" in validation[0]
         for _, env in seen:
             assert env["LEAN_SLOT_CONFIG"] == "/existing-config"
