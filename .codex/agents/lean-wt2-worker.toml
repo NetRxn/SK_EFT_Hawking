@@ -43,10 +43,23 @@ tool_timeout_sec = 120
 disabled_tools = ["lean_build"]
 
 [[hooks.PreToolUse]]
-matcher = "Bash|mcp__skeft_wt[123]__lean_build"
+matcher = "Bash|exec_command|mcp__skeft_wt[123]__lean_build"
 
 [[hooks.PreToolUse.hooks]]
 type = "command"
-command = "/usr/bin/python3 .codex/hooks/pre_tool_use_policy.py"
+command = '''
+d=$(pwd -P) || exit 2
+local_root=
+while [ -n "$d" ] && [ "$d" != / ]; do
+  if [ -d "$d/.lean-coordinators" ]; then local_root="$d/SK_EFT_Hawking"; break; fi
+  if [ -z "$local_root" ] && [ -f "$d/config/lean-slots.public.json" ]; then local_root=$d; fi
+  d=${d%/*}
+done
+if [ -n "$local_root" ] && [ ! -L "$local_root" ] && [ ! -L "$local_root/.venv" ] && [ -f "$local_root/.venv/pyvenv.cfg" ]; then
+  "$local_root/.venv/bin/python" -I -B -S "$local_root/.codex/hooks/pre_tool_use_policy.py" --worker && exit 0
+fi
+echo 'ADR-008 worker policy unavailable. Stop and report to the lead.' >&2
+exit 2
+'''
 timeout = 10
 statusMessage = "Checking ADR-008 worker authority"

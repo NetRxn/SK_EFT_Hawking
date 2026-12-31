@@ -27,8 +27,12 @@ worktree. See the operator guide for the dispatch and commissioning contract.
 
 - `wt1`, `wt2`, and `wt3` are the only parallel Lean capacity slots. Do not
   create Codex-only `wt4`–`wt6` worktrees.
-- The primary, non-worktree orchestrator acquires and prepares a slot with
-  `python3 scripts/slotctl.py ...` before dispatch. Use the checked `slotctl dispatch`
+- The authorized lead resolves the registered public primary in a managed
+  workspace. Read `lean/lean-toolchain`, `lean/lakefile.toml` and `lean/lake-manifest.json`
+  in the selected primary. Verify the marker and resolved Mathlib, PhysLib and REPL
+  revisions as one qualified set. The REPL tag can differ from the Lean release.
+  From that primary run `.venv/bin/python scripts/slotctl.py status --json`
+  and `doctor --json`, then acquire and prepare an eligible slot before dispatch. Use the checked `slotctl dispatch`
   CLI path for deterministic admission; a native `lean_wtN_worker` must run
   `slotctl dispatch-check` with the assigned packet before its first Lean call.
 - A worker edits only its assigned worktree, uses only its matching
@@ -107,6 +111,6 @@ The tracked dependency graph is `lean/lean_deps_shards/` and its separate
 `lean/lean_deps.json.hash` source fingerprint. Run
 `uv run python scripts/extract_lean_deps.py` to regenerate; stage the shard
 directory and source hash as a unit. To obtain legacy array bytes for external
-consumers, run `python scripts/extract_lean_deps.py --materialize /tmp/lean_deps.json`.
+consumers, run `.venv/bin/python scripts/extract_lean_deps.py --materialize /tmp/lean_deps.json`.
 In-tree Python consumers use the snapshot reader, not the legacy file path.
 A materialized file is not a freshness receipt and should never be committed.

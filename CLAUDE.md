@@ -54,6 +54,12 @@ may change shared lifecycle state under the existing controller. Native local
 worker activation requires that operator's explicit authorization and successful
 commissioning; a goal or a cached plugin instruction is not permission.
 
+Follow host authorization before any local operation. Run
+`.venv/bin/python scripts/slotctl.py` from the registered public primary
+for managed status and doctor checks. Read `lean/lean-toolchain`, `lean/lakefile.toml` and `lean/lake-manifest.json`
+in the selected primary. Verify the marker and resolved Mathlib, PhysLib and REPL
+revisions as one qualified set. The REPL tag can differ from the Lean release.
+
 Distinguish ordinary research Git worktrees from the three managed Lean slots.
 For ordinary native workers, the lead explicitly selects and verifies the
 actual isolated checkout/worktree, base and file scope; do not assume the
@@ -205,7 +211,7 @@ candidate tactics, pick the winner → 5. write it, repeat from 3 → 6. when
 - **For hard proofs, read the relevant `Lit-Search/Phase-*/` deep-research file directly**
   — never delegate depth-reading to a subagent (summaries lose load-bearing coefficient
   identities / sector architectures). Subagents are fine for breadth scans.
-- Aristotle runs on Lean/Mathlib 4.28.0; we run 4.37.1 → use sparingly, only after the
+- Check Aristotle compatibility at submission. Use sparingly, only after the
   MCP loop is exhausted and the sorry is decomposed to ≤12-term targets. User gets
   first & last call on submissions.
 
@@ -244,7 +250,7 @@ A ruthless post-wave review remains mandatory.
 - **Densities** are quasi-1D linear densities [m⁻¹], not 3D.
 - **Visualization:** Plotly only (not matplotlib); colorblind-accessible blue/amber.
 - **Formula provenance:** every `formulas.py` entry references its Lean theorem + Aristotle run ID.
-- **Mathlib pin:** `lean/lakefile.toml` (`58f6e1ab`, the v4.37.1 tag; toolchain `leanprover/lean4:v4.37.1`). Mathlib, PhysLib (`7e1f558b`), the REPL dep (`a82fa1a9`, v4.37.0) and the toolchain move as ONE matched set — never bump one alone.
+- **Dependency updates** must move the qualified set above together.
 - **pytest:** `pythonpath = ["."]`.
 - **Dependencies: if we import it, we declare it.** An undeclared import works only while
   some *other* package happens to pull it in, and `uv lock --upgrade` can drop that carrier

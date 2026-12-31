@@ -4,9 +4,19 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
-from lean_slots.cli import main, parser
+_pin = Path(__file__).resolve().parents[1] / ".python-version"
+if sys.version_info < (3, 14) or (
+    _pin.is_file() and _pin.read_text().strip() != f"{sys.version_info[0]}.{sys.version_info[1]}"
+):
+    raise SystemExit(
+        "slotctl requires the project Python version. From the assigned primary use "
+        ".venv/bin/python scripts/slotctl.py with the same arguments."
+    )
+
+from lean_slots.cli import main, parser  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 INSPECT = {"status", "doctor", "dispatch-check"}
