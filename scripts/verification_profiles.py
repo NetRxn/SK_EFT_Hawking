@@ -57,13 +57,24 @@ _INPUTS = {
     "slots": (
         "scripts/slotctl.py", "scripts/lean_heavy.py", "scripts/lean_slots/*",
         "scripts/setup_lean_worktree_slots.sh",
-        "config/lean-slots*.json", ".codex/*", "AGENTS.md", "tests/test_lean_slot*.py",
+        "tests/lean_slot_fixtures.py", "config/lean-slots*.json", ".codex/*", "AGENTS.md", "tests/test_lean_slot*.py",
         "tests/test_codex_lean_slot_policy.py", "tests/test_public_primary_guard.py",
         "scripts/lean_version_check.py", "tests/test_lean_version_check.py",
         "docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md", "docs/dev-loops/HARNESS_GUIDE.md",
     ),
     "architecture": ("docs/architecture/*", "docs/adrs/*"),
 }
+
+# The explicit profile is the union. Only controller tests import shared fixtures.
+_SHARED = "tests/lean_slot_fixtures.py"
+_PUBLICATION = "tests/test_lean_slot_admission_freshness.py"
+_CONTROLLER = (
+    "tests/test_lean_slots.py", "tests/test_lean_slots_upgrade_gate.py",
+    "tests/test_lean_slot_admission.py", "tests/test_lean_slot_admission_cli.py",
+    _PUBLICATION, "tests/test_lean_slot_handback.py", "tests/test_lean_slot_handback_waves.py",
+)
+_HOST = ("tests/test_public_primary_guard.py", "tests/test_lean_version_check.py")
+_PROVIDER = ("tests/test_codex_lean_slot_policy.py",)
 
 _TESTS = {
     "lean": ("tests/test_lean_integrity.py",),
@@ -81,11 +92,7 @@ _TESTS = {
                  "tests/test_flags_ratchet_seam.py", "tests/test_native_decide_ratchet.py",
                  "tests/test_d5_bundles_readiness.py::TestTheOpenRequiredPopulationRatchets"),
     "plugin": (PLUGIN_TESTS, "tests/test_plugin_lifecycle.py", "tests/test_plugin_prompt_code_refs.py"),
-    "slots": ("tests/test_lean_slots.py", "tests/test_codex_lean_slot_policy.py",
-              "tests/test_lean_slot_admission.py", "tests/test_lean_slot_admission_cli.py",
-              "tests/test_lean_slot_admission_freshness.py", "tests/test_lean_slots_upgrade_gate.py",
-              "tests/test_lean_slot_handback.py", "tests/test_lean_slot_handback_waves.py",
-              "tests/test_public_primary_guard.py", "tests/test_lean_version_check.py"),
+    "slots": (*_CONTROLLER, *_HOST, *_PROVIDER),
     "architecture": ("tests/test_architecture_claims.py", "tests/test_architecture_inventory.py"),
 }
 _CHECKS = {
@@ -138,13 +145,14 @@ _SLOT = "tests/test_lean_slots.py::test_"
 _QUEUE = "tests/test_lean_slot_admission.py::test_"
 _OWNER = ("tests/test_lean_slots_upgrade_gate.py",
           _SLOT + "a_different_session_cannot_drive_another_sessions_lease")
+_RETRY = _QUEUE + "only_typed_lock_receipt_retries"
 _CYCLE = "tests/test_lean_slot_admission_cli.py::test_cli_wait_holds_activity_and_preserves_fixed_acquire"
 _ADMISSION = (_CYCLE, _QUEUE + "maximal_compatible_matching", _QUEUE + "continuous_competition_favors_last_unserved_team",
               _QUEUE + "canceled_live_generation_does_not_block", _QUEUE + "flock_hardlink_fails_closed",
               _QUEUE + "neutral_separate_processes_real_queue_lock",
               _QUEUE + "flexible_skip_preserves_ticket_and_rematches_other_waiters",
               "tests/test_lean_slot_admission_cli.py::test_cli_rejects_invalid_wait_without_waking",
-              "tests/test_lean_slot_admission_freshness.py::test_only_typed_lock_receipt_retries")
+              _RETRY)
 _PREPARE = (_SLOT + "prepare_preserves_ignored_research_on_path_collision",
             _SLOT + "distinct_owner_prepare_contention_keeps_clean_lease_retryable")
 _PIN = (_SLOT + "active_downstream_gate_rechecks_dependency_pin",
@@ -165,10 +173,10 @@ _HEAVY = (_SLOT + "machine_heavy_crash_foreign_and_signal_fail_closed",)
 _SLOT_ROUTES = {
     "scripts/lean_slots/admission.py": _ADMISSION,
     "scripts/lean_slots/claude_config.py": (_SLOT + "activate_rollback_reactivate_preserves_the_original_snapshot",),
-    "scripts/lean_slots/cli.py": _ENTRY + _ADMISSION + _RETURN,
-    "scripts/lean_slots/controller.py": _ADMISSION + _PREPARE + _PIN + _RETURN,
+    "scripts/lean_slots/cli.py": _ENTRY + _ADMISSION + _RETURN + (_PUBLICATION,),
+    "scripts/lean_slots/controller.py": _ADMISSION + _PREPARE + _PIN + _RETURN + (_PUBLICATION,),
     "scripts/lean_slots/dispatch.py": _DISPATCH,
-    "scripts/lean_slots/freshness.py": _PIN + _PREPARE,
+    "scripts/lean_slots/freshness.py": _PIN + _PREPARE + (_PUBLICATION, _RETRY),
     "scripts/lean_slots/handback.py": _RETURN + _PREPARE,
     "scripts/lean_slots/host_limits.py": (_SLOT + "a_knob_below_its_declared_minimum_fails_with_a_runnable_remedy",),
     "scripts/lean_slots/proxy.py": (_SLOT + "the_offline_reply_never_covers_tool_dispatch",
@@ -178,7 +186,11 @@ _SLOT_ROUTES = {
     "scripts/lean_slots/supervisor.py": _BACKEND,
     "scripts/lean_slots/upgrade_gate.py": _ADMISSION + _RETURN,
     "scripts/lean_heavy.py": _HEAVY,
-    "scripts/slotctl.py": _ENTRY + (_CYCLE, "tests/test_public_primary_guard.py::test_standalone_checkout_is_unaffected"),
+    "scripts/slotctl.py": _ENTRY + (
+        _CYCLE, "tests/test_public_primary_guard.py::test_standalone_checkout_is_unaffected",
+        "tests/test_public_primary_guard.py::test_commands_requiring_selected_primary",
+        "tests/test_public_primary_guard.py::test_inspection_and_shutdown_work_everywhere",
+        "tests/test_public_primary_guard.py::test_only_selected_primary_may_build_even_with_matching_version"),
     "scripts/lean_version_check.py": _ENTRY + (
         "tests/test_lean_version_check.py::test_one_old_compiled_file_under_a_current_pin_fails",
         "tests/test_lean_version_check.py::test_candidate_is_judged_by_its_own_pin",
@@ -198,7 +210,7 @@ _SLOT_ROUTES = {
 _SLOT_FIXTURES = {
     "tests/test_lean_slots.py": _PREPARE + _PIN + _RETURN,
     "tests/test_lean_slot_admission.py": _ADMISSION,
-    "tests/test_lean_slot_admission_freshness.py": _ADMISSION + _PIN,
+    _SHARED: _ADMISSION + _PREPARE + _PIN + _RETURN,
     "tests/test_lean_slot_handback.py": _RETURN,
     "tests/test_lean_slot_handback_waves.py": _RETURN + _ADMISSION,
 }
@@ -206,13 +218,9 @@ _SLOT_FIXTURES = {
 
 def slot_fixture_modules(paths):
     """Merge requires whole affected modules, including unchanged consumers."""
-    modules = set(_SLOT_FIXTURES).intersection(paths)
-    if "tests/test_lean_slots.py" in modules:
-        return SLOT_TESTS
-    if "tests/test_lean_slot_admission.py" in modules:
-        modules.update(("tests/test_lean_slot_admission_cli.py",
-                        "tests/test_lean_slot_admission_freshness.py"))
-    return modules
+    if _SHARED in paths:
+        return set(_CONTROLLER)
+    return set(_SLOT_FIXTURES).intersection(paths)
 
 
 def plan(paths, profiles=(), *, merge=False, proof_constants=None):
@@ -344,8 +352,9 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
         if "slots" in matched:
             reasons.add("controller")
             active.update(matched - {"slots"})
-            if path in SLOT_TESTS and (ROOT / path).is_file():
-                tests.update(_OWNER)
+            if (path in SLOT_TESTS or path == _SHARED) and (ROOT / path).is_file():
+                if path in _CONTROLLER or path == _SHARED:
+                    tests.update(_OWNER)
                 tests.update(_SLOT_FIXTURES.get(path, (path,)))
                 checks.add("counts_fresh")
             elif path in _SLOT_ROUTES and (ROOT / path).is_file():
@@ -474,7 +483,11 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     if "lean-deep" in active:
         steps.append(("authoritative Lean build", [*uv_python, "scripts/slotctl.py", "build"]))
         steps.append(("candidate Lean extraction", [*uv_python, "scripts/extract_lean_deps.py", "--check"]))
-    if merge or proof_constants or paths & _COUNTS:
+    # A checkout timestamp can trigger an unrelated regeneration. Measure
+    # the collected census directly for controller fixtures on a stable graph.
+    fixture_counts = (fixtures and active <= {"architecture"} and not graph_code
+                      and not paths & _GRAPH_DATA)
+    if merge or proof_constants or paths & _COUNTS or fixture_counts:
         parity = []
         if merge and "lean-deep" in active:
             parity.append("--graph")

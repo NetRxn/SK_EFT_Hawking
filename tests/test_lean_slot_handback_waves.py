@@ -11,8 +11,8 @@ import pytest
 
 from scripts.lean_slots import cli, freshness, state
 from scripts.lean_slots.admission import Admission
-from tests.test_lean_slots import _stale_peer_fixture, commit, run
-from tests.test_lean_slots import downstream_repo, slot_repo  # noqa: F401
+from tests.lean_slot_fixtures import _stale_peer_fixture, commit, run
+from tests.lean_slot_fixtures import downstream_repo, slot_repo  # noqa: F401
 
 
 pytestmark = pytest.mark.parametrize("downstream_repo", ["private"], indirect=True)

@@ -588,7 +588,7 @@ def test_explicit_workspace_context_only_reaches_version_and_pytest(repo, monkey
         assert verify_scope.os.environ["SKEFT_LIVE_WORKSPACE"] == "/stale-context"
 
 
-def test_workspace_flag_requires_gate_and_existing_directory(tmp_path, capsys, monkeypatch):
+def test_workspace_flag_requires_live_consumer_and_existing_directory(tmp_path, capsys, monkeypatch):
     from types import SimpleNamespace
 
     context = ["--workspace", str(tmp_path)]
@@ -613,8 +613,17 @@ def test_workspace_flag_requires_gate_and_existing_directory(tmp_path, capsys, m
     assert "scripts.merge_pytest" in command and supplied == str(tmp_path.resolve())
 
     seen.clear()
+    paths = ["scripts/lean_slots/controller.py"]
+    monkeypatch.setattr(verify_scope, "_changes", lambda _: (paths, "working tree", "HEAD"))
+    assert verify_scope.main(context) == 2 and not seen
+    paths[:] = ["tests/test_public_primary_guard.py"]
+    assert verify_scope.main(context) == 0
+    assert [(ctx, "scripts.merge_pytest" in cmd) for cmd, ctx in seen if "pytest" in cmd] == [
+        (str(tmp_path.resolve()), True)]
+    assert all(ctx is None for cmd, ctx in seen if "pytest" not in cmd)
+    seen.clear()
     monkeypatch.setattr(verify_scope, "_merge_scope", lambda _: (
-        ("main", "base", "head"), ["tests/test_lean_slot_admission.py"]))
+        ("main", "base", "head"), ["tests/lean_slot_fixtures.py"]))
     monkeypatch.setattr(verify_scope, "_tree_state", lambda: {"head": "head", "changed_files": {}})
     monkeypatch.setattr(verify_scope, "_commit", lambda _: "base")
     opt_in = "--qualify-slot-fixtures"

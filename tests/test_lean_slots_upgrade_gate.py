@@ -65,7 +65,7 @@ def test_runtime_retries_release_only_for_current_unleased_backend(tmp_path, mon
     from scripts.lean_slots.runtime import Runtime
     from scripts.lean_slots.state import Inventory
     from scripts.lean_slots.supervisor import Supervisor
-    from tests.test_lean_slots import _actual_paired_wrapper
+    from tests.lean_slot_fixtures import _actual_paired_wrapper
 
     public, downstream, _ = _actual_paired_wrapper(tmp_path)
     (downstream / "scripts").mkdir()
