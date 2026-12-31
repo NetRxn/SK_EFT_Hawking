@@ -11,11 +11,12 @@ Michael R. Douglas; the upstream git history also credits Fred Rajasekaran.
 | `MarkovSemigroups/` otherwise | [`mrdouglasny/markov-semigroups`](https://github.com/mrdouglasny/markov-semigroups/tree/acf649108ea2222f4a8544a2782f448cb502492a) | `acf649108ea2222f4a8544a2782f448cb502492a` |
 | `LatticeGauge/Lattice/Sites.lean`; `AsymLatticeSites` and its instance in `Lattice/CellComplex.lean` | [`mrdouglasny/gaussian-field`](https://github.com/mrdouglasny/gaussian-field/tree/dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33) | `dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33` |
 
-Eleven modules that extend the port were written in this repository: `MarkovSemigroups/Compat.lean`,
+Twelve modules that extend the port were written in this repository: `MarkovSemigroups/Compat.lean`,
 `MarkovSemigroups/Dobrushin/Comparison.lean`, `MarkovSemigroups/Dobrushin/Sweep.lean`,
 `MarkovSemigroups/Dobrushin/SingleSiteUpdate.lean`,
 `MarkovSemigroups/Dobrushin/FiniteDependence.lean`,
 `MarkovSemigroups/Dobrushin/UniquenessTheorem.lean`,
+`MarkovSemigroups/Dobrushin/InfinitePairs.lean`,
 `MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean`,
 `MarkovSemigroups/NearestNeighbor/ConditioningDecay.lean`,
 `LatticeGauge/UnitaryStrongCouplingDecay.lean`,
@@ -64,6 +65,7 @@ header and names its source file and commit in its first lines.
   condition has at most one Gibbs measure, on any site set and any measurable spin space.
   It does not prove existence, decay or a mass gap. On a finite site set
   `gibbs_unique_of_fintype` gives the same conclusion without the condition.
+  `Dobrushin/InfinitePairs.lean` applies it to infinitely many interacting pairs of spins.
 
 Except for the last item, these are fixed-lattice statements in the strong-coupling (high-temperature) regime, the
 regime of Dobrushin uniqueness. They involve no continuum limit, no weak coupling and no
@@ -141,5 +143,5 @@ From `lean/`, `lake build SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 SKEFTHawking.ClassicalIsingDecay
 SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
 SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
-SKEFTHawking.MarkovSemigroups.Dobrushin.UniquenessTheorem` builds the results above. When a ported file changes,
+SKEFTHawking.MarkovSemigroups.Dobrushin.InfinitePairs` builds the results above. When a ported file changes,
 update its `port_sha256` in the manifest.

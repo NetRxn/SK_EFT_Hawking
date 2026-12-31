@@ -29,8 +29,9 @@ correlations, spatial mixing, a comparison of finite volumes with different boun
 a mass gap. The dependence hypothesis `h_dep_F` is a real restriction: finite support of the
 influence coefficients alone does not exclude dependence on the tail of the configuration, because
 an influence coefficient only compares configurations that differ at one site. Together `hfinsupp`
-and `h_dep_F` say that each conditional marginal depends on finitely many spins. The control has no
-interaction, so it does not show the hypotheses for a specification with nonzero influence.
+and `h_dep_F` say that each conditional marginal depends on finitely many spins. The control here
+has no interaction. `Dobrushin/InfinitePairs.lean` gives infinitely many interacting pairs with
+nonzero influence; it is a product of finite systems.
 
 The argument is the standard one. No novelty is claimed.
 

@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-31T17:38:57.593160",
+  "generated": "2026-12-31T17:45:49.674241",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 62264,
-    "theorems_total": 34313,
-    "theorems_substantive": 34287,
+    "total_declarations": 62186,
+    "theorems_total": 34257,
+    "theorems_substantive": 34231,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 34225,
+    "theorems_kernel_substantive": 34169,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2696,
+    "modules": 2692,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1289,13 +1289,9 @@
       "SKEFTHawking.MarkovSemigroups.Dobrushin.CondTVBridge",
       "SKEFTHawking.MarkovSemigroups.Dobrushin.CovarianceBound",
       "SKEFTHawking.MarkovSemigroups.Dobrushin.CovarianceBoundMultisite",
-      "SKEFTHawking.MarkovSemigroups.Dobrushin.FiniteDependence",
       "SKEFTHawking.MarkovSemigroups.Dobrushin.NeumannSeries",
-      "SKEFTHawking.MarkovSemigroups.Dobrushin.SingleSiteUpdate",
       "SKEFTHawking.MarkovSemigroups.Dobrushin.Specification",
-      "SKEFTHawking.MarkovSemigroups.Dobrushin.Sweep",
       "SKEFTHawking.MarkovSemigroups.Dobrushin.Uniqueness",
-      "SKEFTHawking.MarkovSemigroups.Dobrushin.UniquenessTheorem",
       "SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay",
       "SKEFTHawking.MarkovSemigroups.NearestNeighbor.CovarianceDecay",
       "SKEFTHawking.MarkovSemigroups.NearestNeighbor.TensorDobrushin",
@@ -2714,7 +2710,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 18275,
+    "definitions": 18265,
     "structures": 624,
     "instances": 1110,
     "inductives": 147,
@@ -2729,7 +2725,7 @@
   "python": {
     "python_modules": 143,
     "test_files": 258,
-    "pytest_cases": 9005,
+    "pytest_cases": 9011,
     "notebooks": 91,
     "papers": 42,
     "figures": 169
