@@ -8,15 +8,20 @@ For a Gibbs specification `γ` on `I → S` and a site `x`, the single-site upda
 
 - `abs_integral_sub_integral_le_mul_tvDist`: a measurable function with oscillation at most `L`
   has expectations under two probability measures that differ by at most `L * tvDist p q`.
-  Here `tvDist` is the supremum over measurable sets, with maximum 1. The constant is attained
-  by a two-point example, `integral_sub_integral_eq_mul_tvDist_dirac`.
+  Here `tvDist` is `SKEFTHawking.MarkovSemigroups.tvDist`, the supremum over measurable sets of the
+  difference of the two probabilities, with values in `[0, 1]`. It is not Mathlib's
+  `MeasureTheory.tvDist`, which has values in `[0, 2]` for probability measures. The constant is
+  attained by a two-point example, `integral_sub_integral_eq_mul_tvDist_dirac`.
 - `singleSiteApply_eq_integral_update`: the update resamples only the spin at `x`, with law the
   marginal at `x` of the conditional distribution.
 - `abs_singleSiteApply_le`, `measurable_singleSiteApply`: the update preserves a uniform bound and
   measurability.
-- `integral_singleSiteApply`: a Gibbs measure is stationary under the update.
-- `abs_singleSiteApply_sub_le`: the one-step bound on site oscillations. The oscillation at `x`
-  becomes `0`, and the oscillation at `y ≠ x` grows by at most `influenceCoeff γ x y * c x`.
+- `integral_singleSiteApply_of_integrable`: a Gibbs measure is stationary under the update, for
+  every function integrable for that measure. `integral_singleSiteApply` is the case of a bounded
+  measurable function.
+- `abs_singleSiteApply_sub_le`: the one-step bound on site oscillations. If `c` bounds the site
+  oscillations of `f`, then `0` at `x` and `c y + influenceCoeff γ x y * c x` at `y ≠ x` bound
+  those of the update.
 - `singleSiteApply_eq_of_eqOn`: the update keeps finite dependence, given a finite set of sites
   that determines the conditional marginal at `x`.
 
@@ -37,6 +42,8 @@ The argument is the standard one. No novelty is claimed.
 -/
 
 import Mathlib
+import SKEFTHawking.MarkovSemigroups.Convergence.Doeblin
+import SKEFTHawking.MarkovSemigroups.Convergence.IntegralBounds
 import SKEFTHawking.MarkovSemigroups.Dobrushin.Uniqueness
 
 namespace SKEFTHawking.MarkovSemigroups
@@ -64,17 +71,10 @@ lemma integrable_of_abs_sub_le (p : Measure X) [IsFiniteMeasure p] {g : X → �
     rw [Real.norm_eq_abs]
     linarith [hosc s t₀]
 
-/-- The tail function of a finite measure is integrable on a bounded interval. -/
-private lemma integrableOn_measureReal_le (p : Measure X) [IsFiniteMeasure p] (h : X → ℝ) (L : ℝ) :
-    IntegrableOn (fun t : ℝ => p.real {a | t ≤ h a}) (Set.Ioc 0 L) := by
-  have hanti : Antitone (fun t : ℝ => p.real {a | t ≤ h a}) := fun s t hst =>
-    measureReal_mono (fun a (ha : t ≤ h a) => hst.trans ha)
-  exact (hanti.antitoneOn (Set.Icc 0 L)).integrableOn_isCompact isCompact_Icc
-    |>.mono_set Set.Ioc_subset_Icc_self
-
 /-- **Total variation bound with constant one.** If the values of a measurable function differ by
 at most `L`, its expectations under two probability measures differ by at most
-`L * tvDist p q`. -/
+`L * tvDist p q`. The proof shifts the function to take values in `[0, L]` and applies
+`tv_integral_bound`. -/
 theorem abs_integral_sub_integral_le_mul_tvDist (p q : Measure X)
     [IsProbabilityMeasure p] [IsProbabilityMeasure q] {g : X → ℝ} (hg : Measurable g)
     {L : ℝ} (hosc : ∀ s t, |g s - g t| ≤ L) :
@@ -102,26 +102,11 @@ theorem abs_integral_sub_integral_le_mul_tvDist (p q : Measure X)
     simp only [hh]
     rw [integral_sub (integrable_of_abs_sub_le r hg hosc) (integrable_const m)]
     simp
-  -- Layer-cake formula on `(0, L]`.
-  have hlayer : ∀ (r : Measure X) [IsProbabilityMeasure r],
-      ∫ s, h s ∂r = ∫ t in Set.Ioc 0 L, r.real {a | t ≤ h a} := by
-    intro r _
-    have hint : Integrable h r :=
-      (integrable_of_abs_sub_le r hg hosc).sub (integrable_const m)
-    exact hint.integral_eq_integral_Ioc_meas_le (ae_of_all _ h0) (ae_of_all _ h1)
-  have hdiff : ∫ s, g s ∂p - ∫ s, g s ∂q =
-      ∫ t in Set.Ioc 0 L, (p.real {a | t ≤ h a} - q.real {a | t ≤ h a}) := by
-    rw [integral_sub (integrableOn_measureReal_le p h L) (integrableOn_measureReal_le q h L),
-      ← hlayer p, ← hlayer q, hshift p, hshift q]
-    ring
-  have hbound : ‖∫ t in Set.Ioc 0 L, (p.real {a | t ≤ h a} - q.real {a | t ≤ h a})‖ ≤
-      tvDist p q * volume.real (Set.Ioc 0 L) := by
-    refine norm_setIntegral_le_of_norm_le_const measure_Ioc_lt_top fun t _ => ?_
-    exact abs_toReal_sub_le_tvDist p q _ (measurableSet_le measurable_const hmeas)
-  rw [hdiff, ← Real.norm_eq_abs]
-  refine hbound.trans (le_of_eq ?_)
-  rw [Real.volume_real_Ioc_of_le hL]
-  ring
+  have hint : ∀ (r : Measure X) [IsProbabilityMeasure r], Integrable h r := fun r _ =>
+    (integrable_of_abs_sub_le r hg hosc).sub (integrable_const m)
+  have hbound := tv_integral_bound p q h hmeas L hL (hint p) (hint q) h0 h1 (tvDist p q)
+    (tvDist_nonneg p q) (abs_toReal_sub_le_tvDist p q)
+  rwa [hshift p, hshift q, sub_sub_sub_cancel_right] at hbound
 
 /-- **The constant one is attained.** For the two point masses on `Bool` and the indicator of
 `true`, which has oscillation `1`, both sides of the total variation bound equal `1`. -/
@@ -148,7 +133,10 @@ end TotalVariation
 
 variable {I : Type*} [DecidableEq I] {S : Type*} [MeasurableSpace S]
 
-/-- The single-site update at `x`: average `f` against the conditional distribution at `x`. -/
+/-- The single-site update at `x`: average `f` against the conditional distribution at `x`.
+
+The integral is the Bochner integral, so its value at `σ` is `0` when `f` is not integrable for
+`γ.condDist {x} σ`. This cannot happen for a bounded measurable `f`. -/
 def singleSiteApply (γ : GibbsSpec I S) (x : I) (f : SpinConfig I S → ℝ) :
     SpinConfig I S → ℝ :=
   fun σ => ∫ τ, f τ ∂(γ.condDist {x} σ)
@@ -180,7 +168,11 @@ lemma ae_eq_update (γ : GibbsSpec I S) (x : I) {f : SpinConfig I S → ℝ} (hf
   exact (mem_ae_iff_prob_eq_one hE).mpr hone
 
 /-- **Update integral.** The single-site update resamples the spin at `x` from the marginal at `x`
-of the conditional distribution and leaves all other spins fixed. -/
+of the conditional distribution and leaves all other spins fixed.
+
+Versions at the level of measures exist for finite site sets with restricted spin spaces, for
+example `comparison_condDist_map_update` in `Dobrushin/Comparison.lean`. Here the site set and the
+spin space are arbitrary, and the statement is about integrals of measurable functions. -/
 theorem singleSiteApply_eq_integral_update (γ : GibbsSpec I S) (x : I)
     {f : SpinConfig I S → ℝ} (hf : Measurable f) (σ : SpinConfig I S) :
     singleSiteApply γ x f σ =
@@ -224,16 +216,9 @@ lemma bind_condDist_eq (γ : GibbsSpec I S) (μ : Measure (SpinConfig I S))
     [IsProbabilityMeasure μ] (hμ : IsGibbsMeasure γ μ) (Λ : Finset I) :
     μ.bind (condDistKernel γ Λ) = μ := by
   ext A hA
-  have hmeas : Measurable fun σ => γ.condDist Λ σ A :=
-    (condDistKernel γ Λ).measurable_coe hA
-  rw [Measure.bind_apply hA (condDistKernel γ Λ).measurable.aemeasurable]
-  simp only [condDistKernel_apply]
-  have hfin : ∫⁻ σ, γ.condDist Λ σ A ∂μ ≠ ⊤ := by
-    refine ne_top_of_le_ne_top ENNReal.one_ne_top ?_
-    calc ∫⁻ σ, γ.condDist Λ σ A ∂μ ≤ ∫⁻ _, 1 ∂μ := lintegral_mono fun σ => prob_le_one
-      _ = 1 := by simp
-  rw [← ENNReal.toReal_eq_toReal_iff' hfin (measure_ne_top μ A), hμ.dlr Λ A hA,
-    integral_toReal hmeas.aemeasurable (ae_of_all _ fun σ => measure_lt_top _ _)]
+  rw [← ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ A) (measure_ne_top μ A), hμ.dlr Λ A hA]
+  exact bind_toReal_eq_integral μ (condDistKernel γ Λ)
+    (condDistKernel γ Λ).measurable.aemeasurable A hA
 
 /-- **Stationarity.** A Gibbs measure is invariant under the single-site update, for every
 integrable function. -/
