@@ -121,7 +121,7 @@
    "upstream": "markov-semigroups",
    "upstream_path": "MarkovSemigroups/Dobrushin/Uniqueness.lean",
    "upstream_sha256": "e8793e2fa36c6b7253454da33e7577620a6900421c42a0988049f4449be89f7b",
-   "port_sha256": "e2e1a9dd19b4450821c953daf596cd375302831b8a8508ebf3aec8ed9a8e30d0"
+   "port_sha256": "f49e969f76b529ac2d16ea420ae5b9073b4d8de48e3dbbffd03a9574c09b1d80"
   },
   {
    "path": "lean/SKEFTHawking/MarkovSemigroups/NearestNeighbor/TensorDobrushin.lean",
@@ -170,7 +170,7 @@
    "upstream": "lgt",
    "upstream_path": "LGT/Gibbs/YMDobrushin.lean",
    "upstream_sha256": "a1f81bdeaddfe562cbbc37c44485cbcf556cfba5fe334fc311f8dc8702eebad3",
-   "port_sha256": "722c8835524997ee284adecf8c15d5d72cef762c49bae97ae8837ced553946cf"
+   "port_sha256": "39e8637906de0193f2fdee434035dff01c11bae86278fcbec105415b0ffcfd6a"
   },
   {
    "path": "lean/SKEFTHawking/LatticeGauge/Gibbs/YMIsGibbs.lean",
@@ -218,7 +218,7 @@
    "upstream": "lgt",
    "upstream_path": "LGT/MassGap/DobrushinVerification.lean",
    "upstream_sha256": "fc3e316cc01210c1715fd72d51d8f595c957c8eadc13894f1c33a5a1f48d97f3",
-   "port_sha256": "08da30dd15bf373097176d207d4478414a57a6813eac3ea267ce7546a2bfb297"
+   "port_sha256": "f7d4439ff2ba0e700f3349d49f26d67ee09b650fb1c7aa620d46f91ef1a2c946"
   },
   {
    "path": "lean/SKEFTHawking/LatticeGauge/MassGap/DoeblinCondition.lean",
@@ -290,7 +290,12 @@
   "lean/SKEFTHawking/LatticeGauge/UnitaryStrongCouplingDecay.lean",
   "lean/SKEFTHawking/ClassicalIsingDecay.lean",
   "lean/SKEFTHawking/LatticeGauge/CompactGroupStrongCouplingDecay.lean",
-  "lean/SKEFTHawking/MarkovSemigroups/NearestNeighbor/ConditioningDecay.lean"
+  "lean/SKEFTHawking/MarkovSemigroups/NearestNeighbor/ConditioningDecay.lean",
+  "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/Comparison.lean",
+  "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/Sweep.lean",
+  "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/SingleSiteUpdate.lean",
+  "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/FiniteDependence.lean",
+  "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/UniquenessTheorem.lean"
  ],
  "port_modifications": "Described per kind of edit in README.md, section \"The port\". Every ported file differs from upstream."
 }

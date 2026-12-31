@@ -182,26 +182,22 @@ theorem dobrushin_sufficient (d : ℕ) (hd : 2 ≤ d) (hn : 1 ≤ n)
 
 /-! ## Main result: Dobrushin uniqueness for YM at strong coupling
 
-Combining the influence bound with the interaction geometry gives
-Dobrushin's condition. By the Dobrushin uniqueness theorem
-(markov-semigroups/Dobrushin/Uniqueness.lean), this implies:
-1. Unique Gibbs measure for the gauge-fixed lattice model
-2. Exponential correlation decay with rate
-     m ≥ -log(dobrushinAlpha) > 0
-3. Mass gap for the original Yang-Mills theory (gauge invariance
-   transfers the result from gauge-fixed to full theory) -/
+Combining the influence bound with the interaction geometry bounds the
+column sum `dobrushinAlpha` below 1. The theorem below states this
+numerical bound and that the powers of `dobrushinAlpha` decay
+exponentially. By itself it proves no decay of correlations and no mass
+gap. The decay theorems are in `LatticeGauge/UnitaryStrongCouplingDecay.lean`. -/
 
 /-- The Yang-Mills model satisfies Dobrushin's condition at strong coupling.
 
 For β < 1/(4n · 8(d-1)) = 1/(32n(d-1)), the Dobrushin column sum is < 1.
-Combined with `dobrushin_uniqueness` from markov-semigroups, this gives
-unique Gibbs measure + exponential correlation decay = mass gap. -/
+This is a statement about the number `dobrushinAlpha` only. -/
 theorem ym_satisfies_dobrushin (d : ℕ) (hd : 2 ≤ d) (hn : 1 ≤ n)
     (β : ℝ) (hβ : 0 ≤ β)
     (hβ_small : β < 1 / (4 * ↑n * ↑(maxNeighbors d))) :
     -- Dobrushin column sum < 1
     dobrushinAlpha n d β < 1 ∧
-    -- Mass gap: ∃ positive decay rate
+    -- The powers of the column sum decay at a positive rate
     ∃ m : ℝ, 0 < m ∧ ∀ (k : ℕ), (dobrushinAlpha n d β) ^ k ≤ exp (-m * k) := by
   constructor
   · exact dobrushin_sufficient n d hd hn β hβ hβ_small

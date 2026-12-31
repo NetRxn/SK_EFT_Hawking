@@ -5,30 +5,29 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Ported from github.com/mrdouglasny/markov-semigroups at commit acf649108ea2
 (file `MarkovSemigroups/Dobrushin/Uniqueness.lean`). Modified: moved to Lean and Mathlib v4.36.0, placed in a
 `SKEFTHawking` namespace, imports consolidated, raised elaboration limits and native evaluation removed where present.
-Two theorems whose hypothesis restated their conclusion are removed.
+Four declarations whose hypothesis restated their conclusion are removed. The uniqueness theorem is
+proved in `Dobrushin/UniquenessTheorem.lean`.
 See `docs/references/lattice-gauge-dobrushin/README.md`.
 
 # Dobrushin's Uniqueness Condition
 
 ## Overview
 
-Dobrushin's uniqueness condition is a criterion for a Gibbs
-specification to have a unique Gibbs measure with exponentially
-decaying correlations. It bounds the influence of boundary
-conditions at each site on the conditional distribution at
-another site, via a matrix of total-variation influence coefficients.
-
-If the supremum over columns of the influence matrix is strictly
-less than 1, the specification has a unique Gibbs measure, and
-correlations between spatially separated observables decay
-exponentially in distance.
+Dobrushin's condition bounds the influence of boundary conditions
+at each site on the conditional distribution at another site, via a
+matrix of total-variation influence coefficients. It is used for
+uniqueness of the Gibbs measure and for decay of correlations. This
+file proves neither. It defines the condition and proves
+single-site estimates. For finite range specifications,
+`Dobrushin/UniquenessTheorem.lean` proves that there is at most one
+Gibbs measure, from the row sums alone.
 
 ## Main definitions
 
 - `influenceCoeff` — C(x,y): TV distance of conditional at x when
   boundary at y changes (sup over all boundary conditions)
-- `DobrushinCondition` — sup_y Σ_x C(x,y) < 1
-- `dobrushin_uniqueness` — unique Gibbs measure under Dobrushin condition
+- `DobrushinCondition` — row sums and column sums of C at most α < 1
+- `marginalTvDist_contraction` — the single-site marginals of two Gibbs measures
 
 ## References
 
@@ -111,11 +110,13 @@ influence matrix are strictly less than 1.
 Column sums Σ_x C(x,y) ≤ α: "changing site y affects all others by < 1 total"
 Row sums Σ_y C(x,y) ≤ α: "site x is affected by all others by < 1 total"
 
-For symmetric C (which holds for all nearest-neighbor models with
-symmetric interactions), row sums = column sums automatically.
+If C is symmetric, row and column sums agree. A symmetric interaction
+alone does not make C symmetric, since C(x,y) also depends on the other
+neighbors of x.
 
-Dobrushin's original condition uses column sums only, but row sums
-simplify the uniqueness proof (contraction on sup instead of L¹). -/
+The structure asks for both bounds. The uniqueness theorem
+`dobrushin_uniqueness` in `Dobrushin/UniquenessTheorem.lean` uses only
+the rows, the total influence on a site. -/
 structure DobrushinCondition (γ : GibbsSpec I S) where
   /-- The contraction constant α < 1. -/
   α : ℝ
@@ -762,18 +763,16 @@ by the row sum of C times the full-configuration TV disagreement:
 
     marginalTvDist μ₁ μ₂ x ≤ α · tvDist μ₁ μ₂
 
-This is the corrected analogue of the old `tvDist_contraction`. The
-old statement asserted contraction of the full `tvDist`, i.e.
-`tvDist ≤ α · tvDist`, but that derivation relied on the (false)
-single-site Lipschitz bound on **arbitrary** measurable sets. Under
-the corrected marginal definition of `influenceCoeff`, the Lipschitz
+Only the marginal at `x` is controlled, not the full `tvDist`. Under
+the marginal definition of `influenceCoeff`, the Lipschitz
 bound `|γ({x},σ)(A) - γ({x},τ)(A)| ≤ C(x,y)` only holds for cylinder
 sets `A = {σ | σ x ∈ B}`, so only the **marginal** disagreement at
 site `x` is controlled by `α · tvDist`.
 
-Strict contraction of the full TV then requires the bootstrap
-"marginals at every site determine the Gibbs measure", which is
-isolated as a bridge hypothesis in `dobrushin_uniqueness`. -/
+This lemma alone does not give uniqueness: equal single-site marginals
+do not determine a measure on configurations. The uniqueness theorem in
+`Dobrushin/UniquenessTheorem.lean` uses functions of finitely many spins
+instead. -/
 lemma marginalTvDist_contraction
     [Countable S] [MeasurableSingletonClass S]
     [MeasurableEq (SpinConfig I S)]
@@ -816,87 +815,6 @@ lemma marginalTvDist_contraction
     _ = (∑' y, influenceCoeff γ x y) * tvDist μ₁ μ₂ := tsum_mul_right
     _ ≤ hD.α * tvDist μ₁ μ₂ :=
         mul_le_mul_of_nonneg_right (hD.row_bound x) (tvDist_nonneg μ₁ μ₂)
-
-/-- **[DEPRECATED/Bridge] Full-TV contraction.** Historically the
-Dobrushin argument concluded `tvDist μ₁ μ₂ ≤ α · tvDist μ₁ μ₂`
-directly. Under the correct marginal definition of `influenceCoeff`
-this requires an extra bridge — full TV of two Gibbs measures is
-determined by the supremum of marginal TV distances (over all finite
-joint marginals), and the single-site contraction only controls
-single-site marginals. Callers of `dobrushin_uniqueness` now supply
-this bridge via `hMargToFull`. This lemma is kept only as a name
-bound to the bridge for backward compatibility. -/
-lemma tvDist_contraction [Nonempty I] [Countable S] [MeasurableSingletonClass S]
-    [MeasurableEq (SpinConfig I S)]
-    (γ : GibbsSpec I S)
-    (hD : DobrushinCondition γ)
-    (μ₁ μ₂ : Measure (SpinConfig I S))
-    [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
-    (h₁ : IsGibbsMeasure γ μ₁) (h₂ : IsGibbsMeasure γ μ₂)
-    -- Finite-range structural hypotheses
-    (hfinsupp : ∀ x, (Function.support (influenceCoeff γ x ·)).Finite)
-    (h_dep_F : ∀ (x : I) (B : Set S),
-      MeasurableSet B →
-      ∀ (σ τ : SpinConfig I S),
-        (∀ y ∈ (hfinsupp x).toFinset, σ y = τ y) →
-        (γ.condDist {x} σ ((· x) ⁻¹' B)).toReal =
-        (γ.condDist {x} τ ((· x) ⁻¹' B)).toReal)
-    -- Bridge hypothesis: full TV is dominated by marginal TV between
-    -- Gibbs measures. This encapsulates "single-site marginals determine
-    -- the Gibbs measure" + a supremum estimate; it is a consequence of
-    -- the DLR equations but requires the monotone-class / π-system
-    -- machinery on the product σ-algebra to formalize.
-    (hMargToFull : ∀ x, tvDist μ₁ μ₂ ≤ marginalTvDist μ₁ μ₂ x) :
-    tvDist μ₁ μ₂ ≤ hD.α * tvDist μ₁ μ₂ := by
-  obtain ⟨x⟩ : Nonempty I := inferInstance
-  have hmarg := marginalTvDist_contraction γ hD μ₁ μ₂ h₁ h₂ hfinsupp h_dep_F x
-  exact (hMargToFull x).trans hmarg
-
-/-! ## Main theorems -/
-
-/-- **Dobrushin's uniqueness theorem.**
-
-Under Dobrushin's condition, the Gibbs specification has at most
-one Gibbs measure.
-
-Proof outline:
-1. By `tvDist_contraction`, tvDist(μ₁, μ₂) ≤ α · tvDist(μ₁, μ₂).
-2. Since α < 1 and tvDist ≥ 0, this forces tvDist(μ₁, μ₂) = 0.
-3. By `eq_of_tvDist_eq_zero`, μ₁ = μ₂.
--/
-theorem dobrushin_uniqueness [Nonempty I] [Countable S] [MeasurableSingletonClass S]
-    [MeasurableEq (SpinConfig I S)]
-    (γ : GibbsSpec I S)
-    (hD : DobrushinCondition γ)
-    (μ₁ μ₂ : Measure (SpinConfig I S))
-    [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
-    (h₁ : IsGibbsMeasure γ μ₁) (h₂ : IsGibbsMeasure γ μ₂)
-    -- Finite-range structural hypotheses
-    (hfinsupp : ∀ x, (Function.support (influenceCoeff γ x ·)).Finite)
-    (h_dep_F : ∀ (x : I) (B : Set S),
-      MeasurableSet B →
-      ∀ (σ τ : SpinConfig I S),
-        (∀ y ∈ (hfinsupp x).toFinset, σ y = τ y) →
-        (γ.condDist {x} σ ((· x) ⁻¹' B)).toReal =
-        (γ.condDist {x} τ ((· x) ⁻¹' B)).toReal)
-    -- Bridge hypothesis: full TV is dominated by marginal TV at some
-    -- site. For Gibbs measures this follows from the DLR equations
-    -- (a measure is determined by its single-site marginals via DLR),
-    -- but formalizing this requires monotone-class machinery on
-    -- `Measure (I → S)` not currently available in-project. Callers
-    -- supply this from their specific setting (e.g. finite volume
-    -- specifications, or product-σ-algebra generator arguments).
-    (hMargToFull : ∀ x, tvDist μ₁ μ₂ ≤ marginalTvDist μ₁ μ₂ x) :
-    μ₁ = μ₂ := by
-  apply eq_of_tvDist_eq_zero
-  -- We have tvDist ≤ α * tvDist with α < 1.
-  -- This means (1 - α) * tvDist ≤ 0.
-  -- Since 1 - α > 0 and tvDist ≥ 0, we get tvDist = 0.
-  have hcontract := tvDist_contraction γ hD μ₁ μ₂ h₁ h₂ hfinsupp h_dep_F hMargToFull
-  have hα_lt := hD.hα_lt
-  have hα_pos := hD.hα_pos
-  have hnn := tvDist_nonneg μ₁ μ₂
-  nlinarith
 
 end
 

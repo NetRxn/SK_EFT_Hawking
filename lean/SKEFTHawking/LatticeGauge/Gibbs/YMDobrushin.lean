@@ -13,9 +13,8 @@ Verifies that the `ymGibbsSpec` (defined in LGT/Gibbs/YMSpec.lean)
 satisfies Dobrushin's uniqueness condition when the coupling β is
 sufficiently small.
 
-This bridges the lgt-specific YM construction to the abstract
-`DobrushinCondition` and ultimately `dobrushin_uniqueness` from
-markov-semigroups.
+This connects the lgt-specific YM construction to the abstract
+`DobrushinCondition` used by the covariance bounds.
 
 ## Architecture
 
@@ -512,14 +511,11 @@ def ymDobrushinCondition_of_plaqPerLink
 
 /-! ## Path to uniqueness
 
-With `ymDobrushinCondition` realized as an actual `DobrushinCondition`
-term, the abstract `dobrushin_uniqueness` theorem from markov-semigroups
-gives:
-
-  ∀ μ₁ μ₂ Gibbs measures for ymGibbsSpec, μ₁ = μ₂.
-
-This is the uniqueness of the Yang-Mills Gibbs measure at strong
-coupling, which (combined with gauge invariance) gives the mass gap. -/
+The lattice here is finite, so `gibbs_unique_of_fintype`
+(`MarkovSemigroups/Dobrushin/Sweep.lean`) gives at most one Gibbs
+measure for `ymGibbsSpec` at every coupling, without Dobrushin's
+condition. Uniqueness on a finite lattice does not give a mass gap. The
+condition proved here is used for decay of covariances. -/
 
 end
 

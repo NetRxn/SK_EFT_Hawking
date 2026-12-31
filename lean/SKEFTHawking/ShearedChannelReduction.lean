@@ -265,8 +265,8 @@ theorem dirichlet_sine_mode {W : ℝ} (hW : 0 < W) :
   · rw [show Real.pi / W * (W / 2) = Real.pi / 2 by field_simp, Real.sin_pi_div_two]
     exact one_ne_zero
 
-/-- **The constant is a nonzero Neumann mode.** The physical case is `W > 0`. The constant function `1` solves the
-transverse equation with `q = 0`, and its one-sided derivative vanishes at both walls. So the
+/-- **The constant is a nonzero Neumann mode.** The physical case is `W > 0`. The constant function
+`1` solves the transverse equation with `q = 0`, and its one-sided derivative vanishes at both walls. So the
 uniform mode excluded by `dirichlet_mode_wavenumber_ne_zero` is allowed by Neumann walls. -/
 theorem neumann_constant_mode (W : ℝ) :
     IsTransverseSolution W 0 (fun _ => 1) (fun _ => 0) ∧

@@ -11,7 +11,11 @@ Michael R. Douglas; the upstream git history also credits Fred Rajasekaran.
 | `MarkovSemigroups/` otherwise | [`mrdouglasny/markov-semigroups`](https://github.com/mrdouglasny/markov-semigroups/tree/acf649108ea2222f4a8544a2782f448cb502492a) | `acf649108ea2222f4a8544a2782f448cb502492a` |
 | `LatticeGauge/Lattice/Sites.lean`; `AsymLatticeSites` and its instance in `Lattice/CellComplex.lean` | [`mrdouglasny/gaussian-field`](https://github.com/mrdouglasny/gaussian-field/tree/dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33) | `dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33` |
 
-Six modules were written in this repository: `MarkovSemigroups/Compat.lean`,
+Eleven modules were written in this repository: `MarkovSemigroups/Compat.lean`,
+`MarkovSemigroups/Dobrushin/Comparison.lean`, `MarkovSemigroups/Dobrushin/Sweep.lean`,
+`MarkovSemigroups/Dobrushin/SingleSiteUpdate.lean`,
+`MarkovSemigroups/Dobrushin/FiniteDependence.lean`,
+`MarkovSemigroups/Dobrushin/UniquenessTheorem.lean`,
 `MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean`,
 `MarkovSemigroups/NearestNeighbor/ConditioningDecay.lean`,
 `LatticeGauge/UnitaryStrongCouplingDecay.lean`,
@@ -55,7 +59,13 @@ header and names its source file and commit in its first lines.
   most `∑_{x ∈ N} α^dist(y,x) / (1 - α)`, hence by at most `|N| α^r / (1 - α)` when `N`
   is at distance at least `r` (`conditioning_decay_of_far`). The bound is useful only where `|N| α^r` is small.
 
-These are fixed-lattice statements in the strong-coupling (high-temperature) regime, the
+- `SKEFTHawking.MarkovSemigroups.dobrushin_uniqueness`
+  (`Dobrushin/UniquenessTheorem.lean`): a finite range specification under Dobrushin's
+  condition has at most one Gibbs measure, on any site set and any measurable spin space.
+  It does not prove existence, decay or a mass gap. On a finite site set
+  `gibbs_unique_of_fintype` gives the same conclusion without the condition.
+
+Except for the last item, these are fixed-lattice statements in the strong-coupling (high-temperature) regime, the
 regime of Dobrushin uniqueness. They involve no continuum limit, no weak coupling and no
 spectral gap of a transfer operator. The lattice gauge result is not the continuum
 Yang–Mills mass gap. The Ising window is far from the critical temperature.
@@ -94,7 +104,10 @@ No retained upstream statement or definition is changed. The edits are:
   `NearestNeighbor/TensorDobrushin.lean` are public; upstream marks them private.
 - `dobrushin_correlation_decay` and `dobrushin_existence` are removed from
   `Dobrushin/Uniqueness.lean`. Upstream states each with its conclusion as a hypothesis,
-  and nothing in the closure uses them. The proved decay results are the covariance bounds
+  and nothing in the closure uses them. `dobrushin_uniqueness` and `tvDist_contraction` are
+  removed for the same reason: their hypothesis `hMargToFull` is equivalent to uniqueness.
+  The name `dobrushin_uniqueness` now belongs to the theorem in
+  `Dobrushin/UniquenessTheorem.lean`, which has no such hypothesis. The proved decay results are the covariance bounds
   in `Dobrushin/CovarianceBoundMultisite.lean` and `Dobrushin/NeumannSeries.lean`.
 - `MarkovSemigroups/Compat.lean` restates one lemma name that Mathlib v4.36.0 dropped.
 
@@ -106,10 +119,9 @@ No retained upstream statement or definition is changed. The edits are:
   declares an axiom.
 - Upstream uses "mass gap" (`ym_mass_gap_*`, the `MassGap/` directory) for exponential
   decay of the plaquette two-point function on a fixed finite lattice at strong coupling.
-- `dobrushin_uniqueness` and `tvDist_contraction` (`Dobrushin/Uniqueness.lean`) and
-  `dobrushin_correlation_decay_nn` (`Dobrushin/NeumannSeries.lean`) are conditional: each
-  takes an explicit bridge hypothesis (`hMargToFull`, `hCov`). The three theorems above go
-  through `Dobrushin/CovarianceBoundMultisite.lean` and assume none of these.
+- `dobrushin_correlation_decay_nn` (`Dobrushin/NeumannSeries.lean`) is conditional: it takes
+  an explicit bridge hypothesis (`hCov`). The covariance theorems above go
+  through `Dobrushin/CovarianceBoundMultisite.lean` and do not assume it.
 - Upstream commentary is retained, including remarks about work in progress, notes on
   tool-assisted review, and references to upstream planning files that are not vendored
   (`PLAN_B2.md`, `PLAN_PHASE3.md`). Where a comment and the code disagree, the code and

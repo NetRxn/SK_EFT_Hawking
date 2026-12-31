@@ -12,7 +12,7 @@ the spins in the support of row `x`.
   finitely many spins under two Gibbs measures differ by at most `α ^ n` times the sum of its site
   oscillation bounds, for every `n`.
 - `gibbs_unique_of_influence_row_bound`: for `0 ≤ α < 1`, `γ` has at most one Gibbs measure.
-- `dobrushin_uniqueness_of_finite_range`: the same conclusion from `DobrushinCondition γ`. Only the
+- `dobrushin_uniqueness`: the same conclusion from `DobrushinCondition γ`. Only the
   row bound of that structure is used.
 - `independentSpec` and `isGibbsMeasure_independentSpec_iff`: a control. For independent spins, on
   any site set, all hypotheses hold with `α = 0`, and the product measure is the only Gibbs measure.
@@ -28,7 +28,8 @@ The theorems say that there is at most one Gibbs measure. They do not prove exis
 correlations, spatial mixing, a comparison of finite volumes with different boundary conditions, or
 a mass gap. The dependence hypothesis `h_dep_F` is a real restriction: finite support of the
 influence coefficients alone does not exclude dependence on the tail of the configuration, because
-an influence coefficient only compares configurations that differ at one site. The control has no
+an influence coefficient only compares configurations that differ at one site. Together `hfinsupp`
+and `h_dep_F` say that each conditional marginal depends on finitely many spins. The control has no
 interaction, so it does not show the hypotheses for a specification with nonzero influence.
 
 The argument is the standard one. No novelty is claimed.
@@ -159,7 +160,7 @@ theorem gibbs_unique_of_influence_row_bound (γ : GibbsSpec I S) {α : ℝ} (hα
 `DobrushinCondition γ`, with rows of finite support that carry the dependence of the conditional
 marginals, there is at most one Gibbs measure. Of `DobrushinCondition` only `0 ≤ α < 1` and the row
 bound are used. Existence of a Gibbs measure is not claimed. -/
-theorem dobrushin_uniqueness_of_finite_range (γ : GibbsSpec I S) (hD : DobrushinCondition γ)
+theorem dobrushin_uniqueness (γ : GibbsSpec I S) (hD : DobrushinCondition γ)
     (hfinsupp : ∀ x, (Function.support (influenceCoeff γ x ·)).Finite)
     (h_dep_F : ∀ (x : I) (B : Set S), MeasurableSet B → ∀ (σ τ : SpinConfig I S),
       (∀ y ∈ (hfinsupp x).toFinset, σ y = τ y) →
