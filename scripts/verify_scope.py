@@ -213,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     select.add_argument("--merge-gate", action="store_true", help="verify affected workflows on a clean candidate")
     select.add_argument("--full-gate", action="store_true", help="opt in to the full integration backstop")
     parser.add_argument("--workspace", type=Path,
-                        help="read-only live workspace context for the slots profile, merge or full gate")
+                        help="read-only context for live host tests, the slots profile, merge or full gate")
     parser.add_argument("--qualify-slot-fixtures", action="store_true",
                         help="allow the scoped merge gate to run affected heavy controller test modules")
     parser.add_argument("--plan", action="store_true", help="print the commands without running them")
@@ -223,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
         candidate = None
         if args.qualify_slot_fixtures and not args.merge_gate:
             raise ValueError("--qualify-slot-fixtures requires --merge-gate.")
-        if args.workspace is not None and not (args.merge_gate or args.full_gate or args.profile == ["slots"]):
+        if args.workspace is not None and args.profile and args.profile != ["slots"]:
             raise ValueError("--workspace requires --merge-gate, --full-gate or --profile slots.")
         workspace = args.workspace.resolve(strict=True) if args.workspace is not None else None
         if workspace is not None and not workspace.is_dir():
@@ -251,6 +251,11 @@ def main(argv: list[str] | None = None) -> int:
                                "Use --profile slots --workspace PATH on a managed host.")
         else:
             paths, basis, base = _changes(args.since)
+            live_test = "tests/test_public_primary_guard.py" in paths
+            if workspace is not None and not live_test:
+                raise ValueError("--workspace requires live host tests, --merge-gate, --full-gate or --profile slots.")
+            if live_test and workspace is None:
+                print("Host tests selected. Use --workspace PATH if the live MCP config is outside this checkout.")
             print(f"Selecting from {basis} ({len(paths)} paths)")
             for path in paths:
                 print(f"  {path!r}")

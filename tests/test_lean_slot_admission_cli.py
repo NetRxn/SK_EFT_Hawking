@@ -1,12 +1,11 @@
-"""Exact #2321+2322 CLI composition controls, no real runtime activation."""
+"""Controller contract through the public CLI using local Git and inert builds."""
 from contextlib import contextmanager
 import json
 
 import pytest
 
 from scripts.lean_slots import cli
-from tests.test_lean_slot_admission import queue_controller
-from tests.test_lean_slots import commit, run, slot_repo  # noqa: F401
+from tests.lean_slot_fixtures import commit, queue_controller, run, slot_repo  # noqa: F401
 
 
 def test_cli_wait_holds_activity_and_preserves_fixed_acquire(slot_repo, monkeypatch, capsys):

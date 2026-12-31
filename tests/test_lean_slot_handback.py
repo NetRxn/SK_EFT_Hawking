@@ -3,8 +3,8 @@ import pytest
 
 from scripts.lean_slots import handback, freshness
 from scripts.lean_slots.state import SlotError
-from tests.test_lean_slots import _fresh_commit, _stale_peer_fixture, commit, run
-from tests.test_lean_slots import downstream_repo, slot_repo  # noqa: F401
+from tests.lean_slot_fixtures import _fresh_commit, _stale_peer_fixture, commit, run
+from tests.lean_slot_fixtures import downstream_repo, slot_repo  # noqa: F401
 
 
 @pytest.fixture()
