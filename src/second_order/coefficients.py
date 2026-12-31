@@ -18,15 +18,18 @@ Results (from second_order_enumeration.py, validated against Phase 1 Lean):
 
     General formula: floor((N+1)/2) + 1 at order N
 
-Physical implications:
-    At first order, δ_diss = Γ_H/κ is frequency-INDEPENDENT.
-    At second order, the correction becomes frequency-dependent:
+Legacy correction convention:
+    This module implements the algebra of the historical truncated SK model,
+    not a derivation of the physical KMS symmetry or damping. See #763/#766.
+    Its dimensionless second-order correction is
 
-        δ^(2)(ω) = γ_{2,1} · (ω/Λ_x)³ + γ_{2,2} · (ω²/Λ²) · (ω/Λ_x)
+        δ^(2)(k, ω) = [γ_{2,1} k³ + γ_{2,2} (ω/c_s)² k] / κ.
 
-    where Λ is the EFT cutoff and Λ_x ~ κ/c_s is the spatial momentum scale
-    set by the background flow gradient. This generates a non-trivial spectral
-    shape that is in principle measurable.
+    The two normalized coefficients have units of length³/time. Under the
+    strict truncated-noise assumption γ_{2,2} = -γ_{2,1}, this vanishes on
+    the acoustic shell k = ω/c_s. A supplied dispersive wavenumber need not
+    be on that shell. This identity does not establish a physical Hawking
+    temperature shift or select a wavenumber in an inhomogeneous flow.
 
 Lean formalization:
     SecondOrderSK.lean provides:
@@ -316,49 +319,39 @@ def hawking_correction_second_order(
     coeffs: FullCoeffs,
     kappa: float,
     c_s: float,
-    v_gradient: float,
+    v_gradient: float | None = None,
+    *,
+    k: float | np.ndarray | None = None,
 ) -> float | np.ndarray:
-    """Second-order correction to the Hawking spectrum (frequency-dependent).
+    """Dimensionless second-order correction in the legacy SK convention.
 
-    δ^(2)(ω) = γ_{2,1} · (ω · ξ / c_s)³ / κ
-             + γ_{2,2} · (ω · ξ / c_s)² · (v' · ξ / c_s) / κ
-
-    where ξ = c_s / κ is the natural length scale at the horizon.
-
-    The key new physics:
-    1. The correction is frequency-dependent → spectral shape distortion
-    2. Both terms are odd powers of ω/Λ_x → asymmetry between ω > 0 and ω < 0
-    3. The v_gradient dependence shows this is purely a background-flow effect
+    δ^(2) = [γ_{2,1} k³ + γ_{2,2} (ω/c_s)² k] / κ,
+    with the normalized coefficients in length³/time. The acoustic default
+    k = ω/c_s recovers the conditional on-shell cancellation when
+    γ_{2,2} = -γ_{2,1} (the strict truncated-noise model).
 
     Args:
-        omega: Mode frequency (or array of frequencies).
+        omega: Frequency in the canonical damping convention (1/time).
         coeffs: Full first + second order transport coefficients.
-        kappa: Surface gravity at the acoustic horizon.
-        c_s: Sound speed at the horizon.
-        v_gradient: Gradient of the background flow velocity dv/dx at the horizon.
+        kappa: Surface gravity (1/time).
+        c_s: Sound speed (length/time).
+        v_gradient: Retained for compatibility with existing callers. It is
+            not a mode wavenumber and does not enter this correction directly.
+        k: Optional signed mode wavenumber (1/length), e.g. from a specified
+            dispersive branch. Default is the acoustic value ω/c_s. This
+            function does not solve the moving-fluid dispersion relation.
 
     Returns:
-        δ^(2)(ω) — the frequency-dependent second-order correction.
-
-    Note:
-        The total effective temperature through second order is:
-            T_eff(ω) = T_H · [1 + δ_diss + δ^(2)(ω) + ...]
-        where δ_diss is the constant first-order correction.
+        Dimensionless δ^(2) in the legacy convention, not a validated
+        microscopic prediction (see #763/#766).
     """
-    # Natural length and momentum scales
-    xi = c_s / kappa  # healing-length-like scale at the horizon
+    from src.core.formulas import second_order_correction
 
-    # Dimensionless frequency
-    omega_bar = omega * xi / c_s  # = ω / κ
-
-    # Dimensionless flow gradient
-    v_bar = v_gradient * xi / c_s  # = v' / κ (typically ~ 1 at the horizon)
-
-    # Second-order correction from the two transport coefficients
-    delta_cubic = coeffs.second.gamma_2_1 * omega_bar**3 / kappa
-    delta_mixed = coeffs.second.gamma_2_2 * omega_bar**2 * v_bar / kappa
-
-    return delta_cubic + delta_mixed
+    if k is None:
+        k = omega / c_s
+    return second_order_correction(
+        k, omega, c_s, coeffs.second.gamma_2_1, coeffs.second.gamma_2_2, kappa
+    )
 
 
 def hawking_correction_third_order(
@@ -404,9 +397,11 @@ def effective_temperature(
     coeffs: FullCoeffs,
     kappa: float,
     c_s: float,
-    v_gradient: float,
+    v_gradient: float | None = None,
+    *,
+    k: float | np.ndarray | None = None,
 ) -> float | np.ndarray:
-    """Full effective Hawking temperature through second order.
+    """Legacy effective-temperature expression through second order.
 
     T_eff(ω) = T_H · [1 + δ_diss + δ^(2)(ω)]
 
@@ -415,7 +410,8 @@ def effective_temperature(
         coeffs: Full transport coefficients through second order.
         kappa: Surface gravity.
         c_s: Sound speed at horizon.
-        v_gradient: Flow velocity gradient at horizon.
+        v_gradient: Retained for compatibility; not a mode wavenumber.
+        k: Optional signed mode wavenumber; defaults to ω/c_s.
 
     Returns:
         T_eff(ω) for each frequency.
@@ -428,7 +424,7 @@ def effective_temperature(
 
     # Second-order correction (frequency-dependent)
     delta_2 = hawking_correction_second_order(
-        omega, coeffs, kappa, c_s, v_gradient)
+        omega, coeffs, kappa, c_s, v_gradient, k=k)
 
     return T_H * (1 + delta_1 + delta_2)
 
@@ -437,7 +433,7 @@ def effective_temperature(
 # Spectral distortion analysis
 # ═══════════════════════════════════════════════════════════════════
 
-def planck_spectrum(omega: np.ndarray, T: float) -> np.ndarray:
+def planck_spectrum(omega: np.ndarray, T: float | np.ndarray) -> np.ndarray:
     """Planck (Bose-Einstein) spectrum. Delegates to canonical formulas.planck_occupation."""
     from src.core.formulas import planck_occupation
     return planck_occupation(omega, T)
@@ -448,32 +444,34 @@ def spectral_distortion(
     coeffs: FullCoeffs,
     kappa: float,
     c_s: float,
-    v_gradient: float,
+    v_gradient: float | None = None,
+    *,
+    k: float | np.ndarray | None = None,
 ) -> np.ndarray:
     """Compute the spectral distortion relative to a perfect Planck spectrum.
 
     The distortion is defined as:
         Δn(ω) / n_Planck(ω) = [n_actual(ω) - n_Planck(ω, T_H)] / n_Planck(ω, T_H)
 
-    At first order, this is approximately constant (~ δ_diss · ω/T_H).
-    At second order, the ω-dependence of δ^(2)(ω) creates a frequency-dependent
-    distortion that deviates from the constant first-order shift.
-
-    This is the key observable: a measurement of the Hawking spectrum shape
-    that goes beyond just measuring T_eff.
+    This compares Planck occupations using the legacy effective-temperature
+    expression, not a microscopic calculation of the emitted spectrum.
+    A constant first-order temperature shift itself changes the occupation
+    in a frequency-dependent way. A nonzero second-order term can further
+    change that shape.
 
     Args:
         omega: Frequency array (positive values, in units where ℏ = 1).
         coeffs: Full transport coefficients.
         kappa: Surface gravity.
         c_s: Sound speed at horizon.
-        v_gradient: Flow velocity gradient at horizon.
+        v_gradient: Retained for compatibility; not a mode wavenumber.
+        k: Optional signed mode wavenumber; defaults to ω/c_s.
 
     Returns:
         Relative spectral distortion array.
     """
     T_H = kappa / (2 * np.pi)  # Natural units (ℏ=k_B=1); see formulas.hawking_temperature for SI
-    T_eff = effective_temperature(omega, coeffs, kappa, c_s, v_gradient)
+    T_eff = effective_temperature(omega, coeffs, kappa, c_s, v_gradient, k=k)
 
     n_planck = planck_spectrum(omega, T_H)
     n_actual = planck_spectrum(omega, T_eff)

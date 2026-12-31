@@ -334,10 +334,12 @@ def second_order_correction(k, omega, c_s, gamma_2_1, gamma_2_2, kappa):
 
     δ⁽²⁾(ω) = [γ_{2,1}·k³ + γ_{2,2}·ω²·k/c_s²] / κ
 
-    This is FREQUENCY-DEPENDENT — the new physics of Phase 2.
-    With the positivity constraint γ_{2,2} = -γ_{2,1}, it simplifies to:
+    In the legacy SK convention, if the strict truncated-noise constraint
+    γ_{2,2} = -γ_{2,1} holds, it simplifies to:
     δ⁽²⁾(ω) = γ_{2,1}·k·(k² - ω²/c_s²) / κ
-    which vanishes for acoustic modes (k = ω/c_s) and grows with dispersion.
+    which vanishes for acoustic modes (k = ω/c_s). This conditional identity
+    does not establish a physical KMS relation or determine a dispersive
+    branch (see #763/#766).
 
     Lean: secondOrder_vanishes_on_shell_with_positivity (WKBAnalysis.lean)
     Aristotle: 518636d7
@@ -354,7 +356,12 @@ def second_order_correction(k, omega, c_s, gamma_2_1, gamma_2_2, kappa):
     Returns:
         δ⁽²⁾(ω) (dimensionless)
     """
-    Gamma_H_2 = gamma_2_1 * k**3 + gamma_2_2 * (omega**2 * k / c_s**2)
+    # Factoring the common k makes opposite coefficients cancel exactly on
+    # the acoustic default k = omega / c_s, including in floating point.
+    # Weight each channel before its second multiplication to avoid an
+    # unnecessary intermediate square overflow with widely scaled inputs.
+    q = omega / c_s
+    Gamma_H_2 = k * (gamma_2_1 * k * k + gamma_2_2 * q * q)
     return Gamma_H_2 / kappa
 
 
@@ -1744,18 +1751,22 @@ def planck_occupation(omega, T):
 
     Args:
         omega: Mode frequency (scalar or array)
-        T: Temperature (same units as omega)
+        T: Temperature (scalar or array broadcastable with omega, same units)
 
     Returns:
         Occupation number (≥ 0 for ω > 0, T > 0)
     """
     import numpy as np
-    if T <= 0:
-        return np.zeros_like(omega) if hasattr(omega, '__len__') else 0.0
-    x = np.asarray(omega) / T
-    result = np.where(x > 500, 0.0, 1.0 / (np.exp(np.minimum(x, 500)) - 1.0))
+    if np.ndim(T) == 0:
+        if T <= 0:
+            return np.zeros_like(omega) if hasattr(omega, '__len__') else 0.0
+        x = np.asarray(omega) / T
+    else:
+        T = np.asarray(T)
+        nonpositive = T <= 0
+        x = np.where(nonpositive, 501.0, np.asarray(omega) / np.where(nonpositive, 1.0, T))
+    result = np.where(x > 500, 0.0, 1.0 / np.expm1(np.minimum(x, 500)))
     return float(result) if np.ndim(result) == 0 else result
-    return 1.0 / (np.exp(x) - 1.0)
 
 
 # ════════════════════════════════════════════════════════════════════
