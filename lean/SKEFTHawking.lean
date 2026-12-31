@@ -1804,6 +1804,7 @@ import SKEFTHawking.NEGFTransportCertificate
 import SKEFTHawking.TransportKernelDualCertificate
 import SKEFTHawking.FiniteLeadTransport
 import SKEFTHawking.FiniteLeadPartitionNoise
+import SKEFTHawking.FiniteLeadKramers
 import SKEFTHawking.FiniteLeadCounterexamples
 import SKEFTHawking.DiracFluidWKB
 import SKEFTHawking.VestigialInflationNoGo
