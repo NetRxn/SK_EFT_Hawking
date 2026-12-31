@@ -205,6 +205,23 @@ def test_port_provenance_checks_source_bytes(port, name):
     assert not any(arg.startswith("tests/e2e") for arg in args)
 
 
+def test_dobrushin_source_change_checks_port_provenance():
+    source = "lean/SKEFTHawking/MarkovSemigroups/Convergence/Doeblin.lean"
+    steps, _ = verify_scope._plan([source])
+    args = [arg for _, argv in steps for arg in argv]
+    assert "tests/test_lean_integrity.py" in args
+    assert not any(arg.startswith("tests/e2e") for arg in args)
+
+    proof_only = merge_commands(source)
+    mixed = merge_commands(source,
+                           "docs/references/lattice-gauge-dobrushin/README.md",
+                           "docs/references/lattice-gauge-dobrushin/source-manifest.json")
+    assert mixed == proof_only
+    assert {"tests/test_lean_integrity.py", "scripts/slotctl.py", "build",
+            "scripts/extract_lean_deps.py", "--check"} <= set(mixed)
+    assert not any(arg.startswith("tests/e2e") for arg in mixed)
+
+
 def test_lean_merge_measures_trust_without_browser_or_paper():
     args = merge_commands("lean/SKEFTHawking/Proof.lean", "lean/lean_deps.json",
                           "lean/atlas_view.json", "docs/counts.tex", "docs/counts.json")

@@ -645,6 +645,7 @@ import SKEFTHawking.HiddenSectorMixedCharge
 import SKEFTHawking.MixedChargeAnomalyIndex
 import SKEFTHawking.CosmologicalConstant
 import SKEFTHawking.QuasiOneDReduction
+import SKEFTHawking.ShearedChannelReduction
 import SKEFTHawking.GalileanPressure
 import SKEFTHawking.DrinfeldCenterBridge
 import SKEFTHawking.VecGMonoidal
@@ -1803,6 +1804,7 @@ import SKEFTHawking.NEGFTransportCertificate
 import SKEFTHawking.TransportKernelDualCertificate
 import SKEFTHawking.FiniteLeadTransport
 import SKEFTHawking.FiniteLeadPartitionNoise
+import SKEFTHawking.FiniteLeadKramers
 import SKEFTHawking.FiniteLeadCounterexamples
 import SKEFTHawking.DiracFluidWKB
 import SKEFTHawking.VestigialInflationNoGo
@@ -5794,9 +5796,11 @@ import SKEFTHawking.FaultTolerance.LocalStochastic
 import SKEFTHawking.FaultTolerance.ReverseBoundedFiber
 import SKEFTHawking.FaultTolerance.ConnectedSetCount
 import SKEFTHawking.FaultTolerance.MinWeightClusters
+import SKEFTHawking.FaultTolerance.MinimalUndetectedSets
 import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
 import SKEFTHawking.FaultTolerance.ToricCodeThreshold
 import SKEFTHawking.FaultTolerance.RepeatedMeasurementThreshold
+import SKEFTHawking.FaultTolerance.RowWeightThreshold
 import SKEFTHawking.FaultTolerance.SyndromeCircuit
 import SKEFTHawking.FaultTolerance.CircuitNoiseThreshold
 import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion

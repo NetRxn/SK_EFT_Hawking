@@ -113,19 +113,56 @@ def test_mertens_compatibility_source_matches_manifest():
     assert hashlib.sha256(source.read_bytes()).hexdigest() == port["adapted_sha256"]
 
 
-def test_dobrushin_port_matches_manifest():
-    """The manifest hashes the current ported files, and the modules written here exist."""
+def _dobrushin_port_manifest():
     directory = PROJECT_ROOT / "docs/references/lattice-gauge-dobrushin"
-    manifest = json.loads((directory / "source-manifest.json").read_text())
+    return json.loads((directory / "source-manifest.json").read_text())
+
+
+def _check_dobrushin_port_manifest(manifest):
     assert manifest["modules"] and manifest["original_modules"]
     ported = [m["path"] for m in manifest["modules"]]
     paths = ported + manifest["original_modules"]
-    assert len(paths) == len(set(paths))
+    assert len(paths) == len(set(paths)), "duplicate module paths in source-manifest.json"
+
+    # The port README documents these two roots and the retained attribution headers.
+    # Local modules also live under these roots, so directory membership alone is
+    # not enough. Discover the port independently of the manifest's classification.
+    discovered = {
+        source.relative_to(PROJECT_ROOT).as_posix()
+        for name in ("MarkovSemigroups", "LatticeGauge")
+        for source in (LEAN_DIR / "SKEFTHawking" / name).rglob("*.lean")
+        if any(line.startswith("Ported from github.com/mrdouglasny/")
+               for line in source.read_text(encoding="utf-8").splitlines())
+    }
+    assert discovered, "no Dobrushin port attribution headers found"
+    missing_ports = sorted(discovered - set(ported))
+    unexpected_ports = sorted(set(ported) - discovered)
+    assert not missing_ports and not unexpected_ports, (
+        f"missing ported modules: {missing_ports}; unexpected ported modules: {unexpected_ports}"
+    )
+
     stale = [m["path"] for m in manifest["modules"]
              if hashlib.sha256((PROJECT_ROOT / m["path"]).read_bytes()).hexdigest() != m["port_sha256"]]
     assert not stale, f"port_sha256 is stale for {stale}"
     missing = [p for p in manifest["original_modules"] if not (PROJECT_ROOT / p).is_file()]
     assert not missing, f"original modules missing: {missing}"
+
+
+def test_dobrushin_port_matches_manifest():
+    """Every attributed port is classified and hashed; locally written modules exist."""
+    _check_dobrushin_port_manifest(_dobrushin_port_manifest())
+
+
+@pytest.mark.parametrize("reclassify", [False, True], ids=["omitted", "reclassified"])
+def test_dobrushin_port_manifest_rejects_missing_attested_source(reclassify):
+    """Removing a real port from the hashed set must fail, even as an original module."""
+    manifest = _dobrushin_port_manifest()
+    removed = manifest["modules"].pop(0)
+    if reclassify:
+        manifest["original_modules"].append(removed["path"])
+    with pytest.raises(AssertionError, match="missing ported modules") as exc:
+        _check_dobrushin_port_manifest(manifest)
+    assert removed["path"] in str(exc.value)
 
 
 def test_lean_toolchain():
