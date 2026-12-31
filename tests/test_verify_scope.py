@@ -197,9 +197,10 @@ def test_graph_delta_adds_targeted_consumers(path):
     assert not any(a.startswith("tests/e2e") for a in args)
 
 
+@pytest.mark.parametrize("port", ["mertens-cancellation", "lattice-gauge-dobrushin"])
 @pytest.mark.parametrize("name", ["README.md", "source-manifest.json"])
-def test_mertens_provenance_checks_source_bytes(name):
-    args = merge_commands(f"docs/references/mertens-cancellation/{name}")
+def test_port_provenance_checks_source_bytes(port, name):
+    args = merge_commands(f"docs/references/{port}/{name}")
     assert "tests/test_lean_integrity.py" in args
     assert not any(arg.startswith("tests/e2e") for arg in args)
 

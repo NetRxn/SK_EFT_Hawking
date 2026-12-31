@@ -15,6 +15,8 @@ _INPUTS = {
     "lean": (
         "docs/references/mertens-cancellation/README.md",
         "docs/references/mertens-cancellation/source-manifest.json",
+        "docs/references/lattice-gauge-dobrushin/README.md",
+        "docs/references/lattice-gauge-dobrushin/source-manifest.json",
     ),
     "lean-deep": (
         "scripts/extract_lean_deps.py", "scripts/validation/checks/lean_*.py",

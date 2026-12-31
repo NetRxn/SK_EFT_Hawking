@@ -113,6 +113,21 @@ def test_mertens_compatibility_source_matches_manifest():
     assert hashlib.sha256(source.read_bytes()).hexdigest() == port["adapted_sha256"]
 
 
+def test_dobrushin_port_matches_manifest():
+    """The manifest hashes the current ported files, and the modules written here exist."""
+    directory = PROJECT_ROOT / "docs/references/lattice-gauge-dobrushin"
+    manifest = json.loads((directory / "source-manifest.json").read_text())
+    assert manifest["modules"] and manifest["original_modules"]
+    ported = [m["path"] for m in manifest["modules"]]
+    paths = ported + manifest["original_modules"]
+    assert len(paths) == len(set(paths))
+    stale = [m["path"] for m in manifest["modules"]
+             if hashlib.sha256((PROJECT_ROOT / m["path"]).read_bytes()).hexdigest() != m["port_sha256"]]
+    assert not stale, f"port_sha256 is stale for {stale}"
+    missing = [p for p in manifest["original_modules"] if not (PROJECT_ROOT / p).is_file()]
+    assert not missing, f"original modules missing: {missing}"
+
+
 def test_lean_toolchain():
     """lean-toolchain is well-formed and IN LOCKSTEP with the REPL dep's tag.
 
