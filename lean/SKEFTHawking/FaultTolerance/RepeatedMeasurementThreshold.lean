@@ -316,7 +316,7 @@ theorem exists_isMinWeightHistoryDecoder (H : Matrix ρ ι (ZMod 2)) (T : ℕ) :
 
 /-- A minimum-weight decoder of records is a minimum-weight decoder of syndrome
 changes. -/
-private theorem exists_decoder_of_history {H : Matrix ρ ι (ZMod 2)}
+theorem exists_decoder_of_history {H : Matrix ρ ι (ZMod 2)}
     {D : (Fin (T + 1) → ρ → ZMod 2) → Loc ι ρ T → ZMod 2} (hD : IsMinWeightHistoryDecoder H D) :
     ∃ D', IsMinWeightDecoder (historyMatrix H T) D' ∧
       ∀ h, D' (historyMatrix H T *ᵥ h) = D (record H h) := by

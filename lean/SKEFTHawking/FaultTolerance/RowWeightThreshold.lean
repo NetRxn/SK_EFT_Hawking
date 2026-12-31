@@ -56,6 +56,7 @@ variable {ι ρ ρ' : Type*} [Fintype ι] [DecidableEq ι]
 /-- The rate `1 / (4 (w - 1)²)`: a threshold for checks of weight at most `w`. -/
 noncomputable def rowThreshold (w : ℕ) : ℝ := 1 / (4 * ((w : ℝ) - 1) ^ 2)
 
+/-- The rate is positive for `w ≥ 2`. -/
 theorem rowThreshold_pos {w : ℕ} (hw : 2 ≤ w) : 0 < rowThreshold w := by
   have : (0 : ℝ) < (w : ℝ) - 1 := by
     have : (2 : ℝ) ≤ w := by exact_mod_cast hw
@@ -72,6 +73,7 @@ theorem sqrt_div_rowThreshold {w : ℕ} (hw : 2 ≤ w) (p : ℝ) :
     show 4 * ((w : ℝ) - 1) ^ 2 = (2 * ((w : ℝ) - 1)) ^ 2 by ring,
     Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
 
+/-- Below the rate, the ratio `√(p / p₀)` of the geometric series is less than one. -/
 theorem sqrt_div_rowThreshold_lt_one {w : ℕ} (hw : 2 ≤ w) {p : ℝ} (hp : p < rowThreshold w) :
     √(p / rowThreshold w) < 1 := by
   rw [Real.sqrt_lt' one_pos, one_pow, div_lt_one (rowThreshold_pos hw)]; exact hp
@@ -105,7 +107,7 @@ theorem clusterThreshold_lt_rowThreshold {w k : ℕ} (hw : 2 ≤ w) (hk : 1 ≤ 
   rw [clusterThreshold, rowThreshold,
     show 4 * ((w : ℝ) - 1) ^ 2 = (2 * ((w : ℝ) - 1)) ^ 2 by ring]
   refine one_div_lt_one_div_of_lt (by positivity) (pow_lt_pow_left₀ ?_ (by positivity) two_ne_zero)
-  nlinarith
+  nlinarith [mul_le_mul_of_nonneg_right he.le (zero_le_one.trans hk')]
 
 /-- One perfect measurement: under the hypothesis `c(w-1) ≤ k + 1` of
 `CSSCode.measure_failure_le`, with `c ≥ 1`, the rate here is the larger one. -/
@@ -123,33 +125,6 @@ theorem clusterThreshold_lt_rowThreshold_of_repeated {w c k : ℕ} (hk : 1 ≤ k
 /-! ### One perfect measurement -/
 
 variable {Ω : Type*} [MeasurableSpace Ω]
-
-/-- The contribution of the minimal undetected sets of size `m` through one column. -/
-private theorem minUndetected_term_le {q m : ℕ} (hq : 1 ≤ q) (hm : 1 ≤ m) {p : ℝ≥0} (hp : p ≤ 1) :
-    ((q ^ (m - 1) : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) ≤
-      ENNReal.ofReal ((2 * q * √(p : ℝ)) ^ m / q) := by
-  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-  have hs0 : 0 ≤ √(p : ℝ) := Real.sqrt_nonneg _
-  have hs1 : √(p : ℝ) ≤ 1 := Real.sqrt_le_one.2 (by exact_mod_cast hp)
-  have h2 : (p : ℝ) ^ ((m + 1) / 2) ≤ √(p : ℝ) ^ m := by
-    calc (p : ℝ) ^ ((m + 1) / 2) = √(p : ℝ) ^ (2 * ((m + 1) / 2)) := by
-          rw [pow_mul, Real.sq_sqrt p.coe_nonneg]
-      _ ≤ √(p : ℝ) ^ m := pow_le_pow_of_le_one hs0 hs1 (by omega)
-  have hreal : ((q ^ (m - 1) : ℕ) : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) ≤
-      (2 * q * √(p : ℝ)) ^ m / q := by
-    rw [le_div_iff₀ hq', Nat.cast_pow]
-    calc _ = ((q : ℝ) ^ (m - 1) * q) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) := by ring
-      _ = (q : ℝ) ^ m * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) := by
-          rw [← pow_succ, Nat.sub_add_cancel hm]
-      _ ≤ (q : ℝ) ^ m * (2 ^ m * √(p : ℝ) ^ m) := by gcongr
-      _ = _ := by rw [← mul_pow, ← mul_pow]; congr 1; ring
-  calc _ = ENNReal.ofReal
-        (((q ^ (m - 1) : ℕ) : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2))) := by
-        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
-          ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_pow p.coe_nonneg,
-          ENNReal.ofReal_natCast, ENNReal.ofReal_coe_nnreal]
-        norm_num
-    _ ≤ _ := ENNReal.ofReal_le_ofReal hreal
 
 /-- **Failure probability for one check matrix, from the row weight.** Let every
 row of `H` have at most `w ≥ 2` nonzero entries, and let every zero-syndrome
@@ -169,74 +144,15 @@ theorem measure_decodingFailure_le_of_sqrt {H : Matrix ρ ι (ZMod 2)}
     μ {ω | e ω + D (H *ᵥ e ω) ∉ W} ≤
       ENNReal.ofReal (Fintype.card ι / ((w : ℝ) - 1) *
         ((2 * ((w : ℝ) - 1) * √(p : ℝ)) ^ d / (1 - 2 * ((w : ℝ) - 1) * √(p : ℝ)))) := by
-  classical
-  have hq1 : 1 ≤ w - 1 := by omega
-  have hcast : (w : ℝ) - 1 = ((w - 1 : ℕ) : ℝ) := by
-    rw [Nat.cast_sub (by omega), Nat.cast_one]
-  rw [hcast] at hp ⊢
-  generalize hq : w - 1 = q at hp hq1 ⊢
-  have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hq1
-  have hs0 : 0 ≤ √(p : ℝ) := Real.sqrt_nonneg _
-  have hp1 : p ≤ 1 := by
-    have h1 : √(p : ℝ) ≤ 1 := by nlinarith
-    exact_mod_cast Real.sqrt_le_one.1 h1
-  set x := 2 * (q : ℝ) * √(p : ℝ) with hx
-  have hx0 : 0 ≤ x := by positivity
-  let fam : ι → ℕ → Finset (Finset ι) := fun v m =>
-    univ.filter fun K => v ∈ K ∧ K.card = m ∧ MinUndetected H K
-  let bad : Finset ι → Set Ω := fun K =>
-    ⋃ R ∈ K.powersetCard ((K.card + 1) / 2), ⋂ i ∈ R, fail i
-  let I : Finset ℕ := (Ico d (Fintype.card ι + 1)).filter (1 ≤ ·)
-  have hsub : {ω | e ω + D (H *ᵥ e ω) ∉ W} ⊆
-      ⋃ v ∈ (univ : Finset ι), ⋃ m ∈ I, ⋃ K ∈ fam v m, bad K := by
-    intro ω hω
-    obtain ⟨K, -, hK, -, hdK, hhalf⟩ := exists_minUndetected_cluster hd hD hω
-    obtain ⟨v, hv⟩ := hK.1
-    obtain ⟨R, hRK, hR⟩ := exists_subset_card_eq
-      (show (K.card + 1) / 2 ≤ (binSupp (e ω) ∩ K).card by omega)
-    simp only [bad, Set.mem_iUnion]
-    refine ⟨v, mem_univ v, K.card, ?_, K, ?_, R, ?_, ?_⟩
-    · have := card_le_univ K
-      have := card_pos.2 ⟨v, hv⟩
-      simp only [I, mem_filter, mem_Ico]; omega
-    · simp [fam, hv, hK]
-    · exact mem_powersetCard.2 ⟨hRK.trans inter_subset_right, hR⟩
-    · simp only [Set.mem_iInter]
-      exact fun i hi => he ω i (mem_binSupp.1 (mem_inter.1 (hRK hi)).1)
-  have hterm : ∀ v, ∀ m ∈ I, μ (⋃ K ∈ fam v m, bad K) ≤ ENNReal.ofReal (x ^ m / q) := by
-    intro v m hm
-    have hm1 : 1 ≤ m := (mem_filter.1 hm).2
-    calc _ ≤ ∑ K ∈ fam v m, μ (bad K) := measure_biUnion_finset_le _ _
-      _ ≤ ∑ _K ∈ fam v m, (2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2) :=
-          sum_le_sum fun K hK => by
-            have hcard : K.card = m := (mem_filter.1 hK).2.2.1
-            have := hloc.measure_half_le K
-            simpa only [bad, hcard] using this
-      _ = ((fam v m).card : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
-          rw [sum_const, nsmul_eq_mul]
-      _ ≤ ((q ^ (m - 1) : ℕ) : ℝ≥0∞) *
-            ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
-          gcongr
-          exact hq ▸ card_minUndetected_le hrow v _ fun K hK => (mem_filter.1 hK).2
-      _ ≤ _ := minUndetected_term_le hq1 hm1 hp1
-  have hsum : ∑ m ∈ I, x ^ m / q ≤ x ^ d / (1 - x) / q := by
-    rw [← sum_div]
-    gcongr
-    exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => pow_nonneg hx0 _).trans
-      (geom_sum_Ico_le_of_lt_one hx0 hp)
-  calc μ {ω | e ω + D (H *ᵥ e ω) ∉ W}
-      ≤ ∑ v : ι, ∑ m ∈ I, μ (⋃ K ∈ fam v m, bad K) :=
-        (measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans
-          (sum_le_sum fun v _ => measure_biUnion_finset_le _ _))
-    _ ≤ ∑ _v : ι, ∑ m ∈ I, ENNReal.ofReal (x ^ m / q) :=
-        sum_le_sum fun v _ => sum_le_sum fun m hm => hterm v m hm
-    _ ≤ ∑ _v : ι, ENNReal.ofReal (x ^ d / (1 - x) / q) := sum_le_sum fun v _ => by
-        rw [← ENNReal.ofReal_sum_of_nonneg fun m _ => by positivity]
-        exact ENNReal.ofReal_le_ofReal hsum
-    _ = ENNReal.ofReal (Fintype.card ι / q * (x ^ d / (1 - x))) := by
-        rw [sum_const, card_univ, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-          ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-        congr 1; ring
+  have hw' : (1 : ℝ) ≤ (w : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ w := by exact_mod_cast hw
+    linarith
+  refine hloc.measure_le_of_count (P := MinUndetected H) (N := fun m => (w - 1) ^ (m - 1))
+    (by linarith) hw' (fun m hm => le_of_eq ?_) (fun v m => card_minUndetected_le hrow v) hp
+    fun ω hω => ?_
+  · rw [Nat.cast_pow, Nat.cast_sub (by omega), Nat.cast_one, ← pow_succ', Nat.sub_add_cancel hm]
+  · obtain ⟨K, -, hK, -, hdK, hhalf⟩ := exists_minUndetected_cluster hd hD hω
+    exact ⟨K, binSupp (e ω), hK, hK.1, hdK, hhalf, fun i hi => he ω i (mem_binSupp.1 hi)⟩
 
 /-- **Threshold for one check matrix, from the row weight.** The bound of
 `measure_decodingFailure_le_of_sqrt` for `p < p₀ = 1/(4(w-1)²)`, written as
@@ -298,25 +214,6 @@ section Repeated
 
 variable [Fintype ρ] [DecidableEq ρ] {T : ℕ}
 
-/-- A minimum-weight decoder of records is a minimum-weight decoder of syndrome
-changes. -/
-private theorem exists_syndromeChange_decoder {H : Matrix ρ ι (ZMod 2)}
-    {D : (Fin (T + 1) → ρ → ZMod 2) → Loc ι ρ T → ZMod 2} (hD : IsMinWeightHistoryDecoder H D) :
-    ∃ D', IsMinWeightDecoder (historyMatrix H T) D' ∧
-      ∀ h, D' (historyMatrix H T *ᵥ h) = D (record H h) := by
-  classical
-  let pre : (Fin (T + 1) × ρ → ZMod 2) → Loc ι ρ T → ZMod 2 := fun s =>
-    if hs : ∃ h, historyMatrix H T *ᵥ h = s then hs.choose else 0
-  have key : ∀ h : Loc ι ρ T → ZMod 2,
-      record H (pre (historyMatrix H T *ᵥ h)) = record H h := fun h => by
-    have hs : ∃ h' : Loc ι ρ T → ZMod 2, historyMatrix H T *ᵥ h' = historyMatrix H T *ᵥ h :=
-      ⟨h, rfl⟩
-    simp only [pre, dite_eq_left hs]
-    exact (record_eq_iff H _ _).2 hs.choose_spec
-  refine ⟨fun s => D (record H (pre s)), fun h => ?_, fun h => by simp only [key]⟩
-  simp only [key]
-  exact ⟨(record_eq_iff H _ _).1 (hD h).1, (hD h).2⟩
-
 /-- **Threshold for one check matrix with repeated measurement, from the row
 weight.** The checks of `H` have weight at most `w`. After `T` faulty rounds and a
 perfect one, with local stochastic noise at rate `p < p₀ = 1/(4(w+1)²)` on qubits
@@ -334,7 +231,7 @@ theorem measure_repeated_decodingFailure_le_rowWeight {H : Matrix ρ ι (ZMod 2)
     μ {ω | total (h ω) + total (D (record H (h ω))) ∉ W} ≤
       ENNReal.ofReal ((Fintype.card ι * (T + 1) + Fintype.card ρ * T : ℕ) / ((w : ℝ) + 1) *
         (√(p / rowThreshold (w + 2)) ^ d / (1 - √(p / rowThreshold (w + 2))))) := by
-  obtain ⟨D', hD', hDD'⟩ := exists_syndromeChange_decoder hD
+  obtain ⟨D', hD', hDD'⟩ := exists_decoder_of_history hD
   have hmain := measure_decodingFailure_le_rowWeight (W := W.comap total) (by omega : 2 ≤ w + 2)
     (historyMatrix_row_card hrow)
     (fun x hx hxW => (hd _ (mulVec_total_eq_zero hx) hxW).trans (card_binSupp_total_le x))

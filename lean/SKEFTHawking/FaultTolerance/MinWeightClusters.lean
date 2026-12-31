@@ -157,32 +157,28 @@ theorem card_correction_le {H : Matrix ρ ι (ZMod 2)} {D : (ρ → ZMod 2) → 
   rw [hon, hoff] at h2
   omega
 
-/-- **Clusters behind a wrong outcome.** If minimum-weight decoding of the
-error `e` leaves a residual outside `W`, some connected set of at least `d`
-qubits has errors on at least half of them. -/
-theorem exists_cluster {H : Matrix ρ ι (ZMod 2)} {W : Submodule (ZMod 2) (ι → ZMod 2)} {d : ℕ}
-    (hd : ∀ c : ι → ZMod 2, H *ᵥ c = 0 → c ∉ W → d ≤ (binSupp c).card)
-    {D : (ρ → ZMod 2) → ι → ZMod 2} (hD : IsMinWeightDecoder H D) {e : ι → ZMod 2}
-    (he : e + D (H *ᵥ e) ∉ W) :
-    ∃ K : Finset ι, NoCut (qubitGraph H) K ∧ K.Nonempty ∧ d ≤ K.card ∧
-      K.card ≤ 2 * (binSupp e ∩ K).card := by
-  have h0 : H *ᵥ (e + D (H *ᵥ e)) = 0 := by
-    rw [mulVec_add, (hD e).1]
-    funext r
-    exact CharTwo.add_self_eq_zero _
-  obtain ⟨K, hKc, hcut, hK0, hKW⟩ := exists_noCut_part h0 he
-  have hsupp : binSupp (restr K (e + D (H *ᵥ e))) = K := by
-    ext i
-    by_cases hi : i ∈ K
-    · have := mem_binSupp.1 (hKc hi)
-      simpa [restr, hi] using this
-    · simp [restr, hi]
-  refine ⟨K, hcut, ?_, hsupp ▸ hd _ hK0 hKW, ?_⟩
-  · rw [nonempty_iff_ne_empty]
-    rintro rfl
-    refine hKW ?_
-    convert W.zero_mem
-    funext i; simp [restr]
+omit [DecidableEq ι] in
+/-- An error and its minimum-weight correction add up to a vector with zero syndrome. -/
+theorem mulVec_residual_eq_zero {H : Matrix ρ ι (ZMod 2)} {D : (ρ → ZMod 2) → ι → ZMod 2}
+    (hD : IsMinWeightDecoder H D) (e : ι → ZMod 2) : H *ᵥ (e + D (H *ᵥ e)) = 0 := by
+  rw [mulVec_add, (hD e).1]
+  funext r
+  exact CharTwo.add_self_eq_zero _
+
+/-- The part of a vector on a subset of its support has that subset as support. -/
+theorem binSupp_restr {c : ι → ZMod 2} {K : Finset ι} (h : K ⊆ binSupp c) :
+    binSupp (restr K c) = K := by
+  ext i
+  by_cases hi : i ∈ K
+  · simpa [restr, hi] using mem_binSupp.1 (h hi)
+  · simp [restr, hi]
+
+/-- If the residual is nonzero on all of `K` and its part on `K` has zero
+syndrome, the error is nonzero on at least half of `K`. -/
+theorem card_le_two_mul_error {H : Matrix ρ ι (ZMod 2)} {D : (ρ → ZMod 2) → ι → ZMod 2}
+    (hD : IsMinWeightDecoder H D) {e : ι → ZMod 2} {K : Finset ι}
+    (hKc : K ⊆ binSupp (e + D (H *ᵥ e))) (hK0 : H *ᵥ restr K (e + D (H *ᵥ e)) = 0) :
+    K.card ≤ 2 * (binSupp e ∩ K).card := by
   have hle := card_correction_le hD e hK0
   have hcover : K ⊆ (binSupp e ∩ K) ∪ (binSupp (D (H *ᵥ e)) ∩ K) := fun i hi => by
     have hne := mem_binSupp.1 (hKc hi)
@@ -194,5 +190,22 @@ theorem exists_cluster {H : Matrix ρ ι (ZMod 2)} {W : Submodule (ZMod 2) (ι �
     exact hne (by simp [h1, h2])
   have := (card_le_card hcover).trans (card_union_le _ _)
   omega
+
+/-- **Clusters behind a wrong outcome.** If minimum-weight decoding of the
+error `e` leaves a residual outside `W`, some connected set of at least `d`
+qubits has errors on at least half of them. -/
+theorem exists_cluster {H : Matrix ρ ι (ZMod 2)} {W : Submodule (ZMod 2) (ι → ZMod 2)} {d : ℕ}
+    (hd : ∀ c : ι → ZMod 2, H *ᵥ c = 0 → c ∉ W → d ≤ (binSupp c).card)
+    {D : (ρ → ZMod 2) → ι → ZMod 2} (hD : IsMinWeightDecoder H D) {e : ι → ZMod 2}
+    (he : e + D (H *ᵥ e) ∉ W) :
+    ∃ K : Finset ι, NoCut (qubitGraph H) K ∧ K.Nonempty ∧ d ≤ K.card ∧
+      K.card ≤ 2 * (binSupp e ∩ K).card := by
+  obtain ⟨K, hKc, hcut, hK0, hKW⟩ := exists_noCut_part (mulVec_residual_eq_zero hD e) he
+  refine ⟨K, hcut, ?_, binSupp_restr hKc ▸ hd _ hK0 hKW, card_le_two_mul_error hD hKc hK0⟩
+  rw [← ne_empty_iff_nonempty]
+  rintro rfl
+  refine hKW ?_
+  convert W.zero_mem
+  funext i; simp [restr]
 
 end SKEFTHawking.FaultTolerance

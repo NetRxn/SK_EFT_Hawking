@@ -38,6 +38,7 @@ def Undetected (H : Matrix ρ ι (ZMod 2)) (K : Finset ι) : Prop := H *ᵥ rest
 def MinUndetected (H : Matrix ρ ι (ZMod 2)) (K : Finset ι) : Prop :=
   K.Nonempty ∧ Undetected H K ∧ ∀ T ⊆ K, T.Nonempty → Undetected H T → T = K
 
+/-- A set is undetected when the entries of every row over it add up to zero. -/
 theorem undetected_iff_sum {H : Matrix ρ ι (ZMod 2)} {K : Finset ι} :
     Undetected H K ↔ ∀ r, ∑ i ∈ K, H r i = 0 := by
   simp [Undetected, funext_iff, mulVec, dotProduct, restr]
@@ -54,6 +55,7 @@ theorem undetected_iff_even {H : Matrix ρ ι (ZMod 2)} {K : Finset ι} :
     revert x; decide
   rw [h, ZMod.natCast_eq_zero_iff_even]
 
+/-- Removing an undetected subset from an undetected set leaves an undetected set. -/
 theorem Undetected.sdiff {H : Matrix ρ ι (ZMod 2)} {K T : Finset ι} (hK : Undetected H K)
     (hT : Undetected H T) (h : T ⊆ K) : Undetected H (K \ T) := by
   unfold Undetected at *
@@ -223,31 +225,10 @@ theorem exists_minUndetected_cluster {H : Matrix ρ ι (ZMod 2)}
     (he : e + D (H *ᵥ e) ∉ W) :
     ∃ K ⊆ binSupp (e + D (H *ᵥ e)), MinUndetected H K ∧ restr K (e + D (H *ᵥ e)) ∉ W ∧
       d ≤ K.card ∧ K.card ≤ 2 * (binSupp e ∩ K).card := by
-  have h0 : H *ᵥ (e + D (H *ᵥ e)) = 0 := by
-    rw [mulVec_add, (hD e).1]
-    funext r
-    exact CharTwo.add_self_eq_zero _
-  obtain ⟨K, hKc, hK, hKW⟩ := exists_minUndetected_part h0 he
+  obtain ⟨K, hKc, hK, hKW⟩ := exists_minUndetected_part (mulVec_residual_eq_zero hD e) he
   have hK0 : H *ᵥ restr K (e + D (H *ᵥ e)) = 0 := by
     rw [restr_eq_restr_one hKc]; exact hK.2.1
-  have hsupp : binSupp (restr K (e + D (H *ᵥ e))) = K := by
-    ext i
-    by_cases hi : i ∈ K
-    · have := mem_binSupp.1 (hKc hi)
-      simpa [restr, hi] using this
-    · simp [restr, hi]
-  refine ⟨K, hKc, hK, hKW, hsupp ▸ hd _ hK0 hKW, ?_⟩
-  have hle := card_correction_le hD e hK0
-  have hcover : K ⊆ (binSupp e ∩ K) ∪ (binSupp (D (H *ᵥ e)) ∩ K) := fun i hi => by
-    have hne := mem_binSupp.1 (hKc hi)
-    rw [mem_union, mem_inter, mem_inter, mem_binSupp, mem_binSupp]
-    by_contra hcon
-    push Not at hcon
-    have h1 : e i = 0 := by by_contra h; exact hcon.1 h hi
-    have h2 : D (H *ᵥ e) i = 0 := by by_contra h; exact hcon.2 h hi
-    exact hne (by simp [h1, h2])
-  have := (card_le_card hcover).trans (card_union_le _ _)
-  omega
+  exact ⟨K, hKc, hK, hKW, binSupp_restr hKc ▸ hd _ hK0 hKW, card_le_two_mul_error hD hKc hK0⟩
 
 /-! ### Controls -/
 

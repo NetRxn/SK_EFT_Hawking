@@ -101,33 +101,103 @@ theorem LocalStoch.measure_half_le {μ : Measure Ω} {fail : ι → Set Ω} {p :
         gcongr
         exact_mod_cast Nat.choose_le_two_pow _ _
 
-/-- The contribution of the clusters of size `m` through one qubit. -/
-private theorem cluster_term_le {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m) {p : ℝ≥0} (hp : p ≤ 1) :
-    (((m * k + 1).choose (m - 1) : ℕ) : ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) ≤
-      ENNReal.ofReal (√(p / clusterThreshold k) ^ m / k) := by
-  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  have h1 := mul_choose_le_exp_pow hk hm
+/-- The contribution of the sets of size `m` through one qubit, if there are at
+most `N` of them and `q N ≤ a ^ m`. -/
+private theorem count_term_le {N m : ℕ} {a q : ℝ} (hq : 0 < q) (hN : q * N ≤ a ^ m)
+    {p : ℝ≥0} (hp : p ≤ 1) :
+    (N : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) ≤
+      ENNReal.ofReal ((2 * a * √(p : ℝ)) ^ m / q) := by
   have hs0 : 0 ≤ √(p : ℝ) := Real.sqrt_nonneg _
   have hs1 : √(p : ℝ) ≤ 1 := Real.sqrt_le_one.2 (by exact_mod_cast hp)
   have h2 : (p : ℝ) ^ ((m + 1) / 2) ≤ √(p : ℝ) ^ m := by
     calc (p : ℝ) ^ ((m + 1) / 2) = √(p : ℝ) ^ (2 * ((m + 1) / 2)) := by
           rw [pow_mul, Real.sq_sqrt p.coe_nonneg]
       _ ≤ √(p : ℝ) ^ m := pow_le_pow_of_le_one hs0 hs1 (by omega)
-  have hreal : (((m * k + 1).choose (m - 1) : ℕ) : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) ≤
-      √(p / clusterThreshold k) ^ m / k := by
-    rw [le_div_iff₀ hk', sqrt_div_clusterThreshold]
-    calc _ = ((k : ℝ) * ((m * k + 1).choose (m - 1) : ℝ)) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) := by
-          ring
-      _ ≤ (Real.exp 1 * k) ^ m * (2 ^ m * √(p : ℝ) ^ m) := by gcongr
+  have hreal : (N : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) ≤ (2 * a * √(p : ℝ)) ^ m / q := by
+    have h3 : 0 ≤ a ^ m := (by positivity : 0 ≤ q * N).trans hN
+    rw [le_div_iff₀ hq]
+    calc _ = (q * N) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) := by ring
+      _ ≤ a ^ m * (2 ^ m * √(p : ℝ) ^ m) := by gcongr
       _ = _ := by rw [← mul_pow, ← mul_pow]; congr 1; ring
-  calc _ = ENNReal.ofReal
-        ((((m * k + 1).choose (m - 1) : ℕ) : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2))) := by
+  calc _ = ENNReal.ofReal ((N : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2))) := by
         rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
           ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_pow p.coe_nonneg,
           ENNReal.ofReal_natCast, ENNReal.ofReal_coe_nnreal]
         norm_num
     _ ≤ _ := ENNReal.ofReal_le_ofReal hreal
+
+/-- **Union bound over half-faulty sets.** Suppose every outcome in `B` comes with
+a nonempty set `K` of at least `d` locations that has the property `P` and is at
+least half faulty. If at most `N m` sets of size `m` with the property `P` contain
+a given location, and `q N m ≤ a ^ m`, then local stochastic noise at rate `p` with
+`x = 2a√p < 1` gives `B` probability at most `(n/q) x^d / (1 - x)`. -/
+theorem LocalStoch.measure_le_of_count {P : Finset ι → Prop} {N : ℕ → ℕ} {a q : ℝ}
+    (hq : 0 < q) (ha : 1 ≤ a) (hN : ∀ m, 1 ≤ m → q * N m ≤ a ^ m)
+    (hcount : ∀ (v : ι) (m : ℕ) (𝒮 : Finset (Finset ι)),
+      (∀ K ∈ 𝒮, v ∈ K ∧ K.card = m ∧ P K) → 𝒮.card ≤ N m)
+    {μ : Measure Ω} {fail : ι → Set Ω} {p : ℝ≥0} (hloc : LocalStoch μ fail p)
+    (hp : 2 * a * √(p : ℝ) < 1) {B : Set Ω} {d : ℕ}
+    (hB : ∀ ω ∈ B, ∃ K F : Finset ι, P K ∧ K.Nonempty ∧ d ≤ K.card ∧
+      K.card ≤ 2 * (F ∩ K).card ∧ ∀ i ∈ F, ω ∈ fail i) :
+    μ B ≤ ENNReal.ofReal (Fintype.card ι / q *
+      ((2 * a * √(p : ℝ)) ^ d / (1 - 2 * a * √(p : ℝ)))) := by
+  classical
+  have hs0 : 0 ≤ √(p : ℝ) := Real.sqrt_nonneg _
+  have hp1 : p ≤ 1 := by
+    have h1 : √(p : ℝ) ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_right ha hs0]
+    exact_mod_cast Real.sqrt_le_one.1 h1
+  set x := 2 * a * √(p : ℝ) with hx
+  have hx0 : 0 ≤ x := by positivity
+  let fam : ι → ℕ → Finset (Finset ι) := fun v m =>
+    univ.filter fun K => v ∈ K ∧ K.card = m ∧ P K
+  let bad : Finset ι → Set Ω := fun K =>
+    ⋃ R ∈ K.powersetCard ((K.card + 1) / 2), ⋂ i ∈ R, fail i
+  let I : Finset ℕ := (Ico d (Fintype.card ι + 1)).filter (1 ≤ ·)
+  have hsub : B ⊆ ⋃ v ∈ (univ : Finset ι), ⋃ m ∈ I, ⋃ K ∈ fam v m, bad K := by
+    intro ω hω
+    obtain ⟨K, F, hPK, ⟨v, hv⟩, hdK, hhalf, hF⟩ := hB ω hω
+    obtain ⟨R, hRK, hR⟩ := exists_subset_card_eq
+      (show (K.card + 1) / 2 ≤ (F ∩ K).card by omega)
+    simp only [bad, Set.mem_iUnion]
+    refine ⟨v, mem_univ v, K.card, ?_, K, ?_, R, ?_, ?_⟩
+    · have := card_le_univ K
+      have := card_pos.2 ⟨v, hv⟩
+      simp only [I, mem_filter, mem_Ico]; omega
+    · simp [fam, hv, hPK]
+    · exact mem_powersetCard.2 ⟨hRK.trans inter_subset_right, hR⟩
+    · simp only [Set.mem_iInter]
+      exact fun i hi => hF i (mem_inter.1 (hRK hi)).1
+  have hterm : ∀ v, ∀ m ∈ I, μ (⋃ K ∈ fam v m, bad K) ≤ ENNReal.ofReal (x ^ m / q) := by
+    intro v m hm
+    calc _ ≤ ∑ K ∈ fam v m, μ (bad K) := measure_biUnion_finset_le _ _
+      _ ≤ ∑ _K ∈ fam v m, (2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2) :=
+          sum_le_sum fun K hK => by
+            have hcard : K.card = m := (mem_filter.1 hK).2.2.1
+            have := hloc.measure_half_le K
+            simpa only [bad, hcard] using this
+      _ = ((fam v m).card : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
+          rw [sum_const, nsmul_eq_mul]
+      _ ≤ (N m : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
+          gcongr
+          exact hcount v m _ fun K hK => (mem_filter.1 hK).2
+      _ ≤ _ := count_term_le hq (hN m (mem_filter.1 hm).2) hp1
+  have hsum : ∑ m ∈ I, x ^ m / q ≤ x ^ d / (1 - x) / q := by
+    rw [← sum_div]
+    gcongr
+    exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => pow_nonneg hx0 _).trans
+      (geom_sum_Ico_le_of_lt_one hx0 hp)
+  calc μ B ≤ ∑ v : ι, ∑ m ∈ I, μ (⋃ K ∈ fam v m, bad K) :=
+        (measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans
+          (sum_le_sum fun v _ => measure_biUnion_finset_le _ _))
+    _ ≤ ∑ _v : ι, ∑ m ∈ I, ENNReal.ofReal (x ^ m / q) :=
+        sum_le_sum fun v _ => sum_le_sum fun m hm => hterm v m hm
+    _ ≤ ∑ _v : ι, ENNReal.ofReal (x ^ d / (1 - x) / q) := sum_le_sum fun v _ => by
+        rw [← ENNReal.ofReal_sum_of_nonneg fun m _ => by positivity]
+        exact ENNReal.ofReal_le_ofReal hsum
+    _ = ENNReal.ofReal (Fintype.card ι / q * (x ^ d / (1 - x))) := by
+        rw [sum_const, card_univ, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+          ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+        congr 1; ring
 
 /-- **Threshold for one check matrix.** Let the qubit graph of `H` have degree
 at most `k + 1`, and let every zero-syndrome vector outside `W` have weight at
@@ -146,74 +216,19 @@ theorem measure_decodingFailure_le {H : Matrix ρ ι (ZMod 2)} [DecidableRel (qu
     μ {ω | e ω + D (H *ᵥ e ω) ∉ W} ≤
       ENNReal.ofReal (Fintype.card ι / k * (√(p / clusterThreshold k) ^ d /
         (1 - √(p / clusterThreshold k)))) := by
-  classical
-  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  have hp0 := clusterThreshold_pos hk
-  set x := √(p / clusterThreshold k) with hx
-  have hx0 : 0 ≤ x := Real.sqrt_nonneg _
-  have hx1 : x < 1 := by
-    rw [hx, Real.sqrt_lt' one_pos, one_pow, div_lt_one hp0]; exact hp
-  have hp1 : p ≤ 1 := by
-    have h1 : clusterThreshold k ≤ 1 := by
-      have h2 : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp zero_le_one
-      have h3 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-      rw [clusterThreshold, div_le_one (by positivity)]
-      exact one_le_pow₀ (by nlinarith)
-    exact_mod_cast hp.le.trans h1
-  let fam : ι → ℕ → Finset (Finset ι) := fun v m =>
-    univ.filter fun K => v ∈ K ∧ K.card = m ∧ NoCut (qubitGraph H) K
-  let bad : Finset ι → Set Ω := fun K =>
-    ⋃ R ∈ K.powersetCard ((K.card + 1) / 2), ⋂ i ∈ R, fail i
-  let I : Finset ℕ := (Ico d (Fintype.card ι + 1)).filter (1 ≤ ·)
-  have hsub : {ω | e ω + D (H *ᵥ e ω) ∉ W} ⊆
-      ⋃ v ∈ (univ : Finset ι), ⋃ m ∈ I, ⋃ K ∈ fam v m, bad K := by
-    intro ω hω
-    obtain ⟨K, hcut, ⟨v, hv⟩, hdK, hhalf⟩ := exists_cluster hd hD hω
-    obtain ⟨R, hRK, hR⟩ := exists_subset_card_eq
-      (show (K.card + 1) / 2 ≤ (binSupp (e ω) ∩ K).card by omega)
-    simp only [bad, Set.mem_iUnion]
-    refine ⟨v, mem_univ v, K.card, ?_, K, ?_, R, ?_, ?_⟩
-    · have := card_le_univ K
-      have := card_pos.2 ⟨v, hv⟩
-      simp only [I, mem_filter, mem_Ico]; omega
-    · simp [fam, hv, hcut]
-    · exact mem_powersetCard.2 ⟨hRK.trans inter_subset_right, hR⟩
-    · simp only [Set.mem_iInter]
-      exact fun i hi => he ω i (mem_binSupp.1 (mem_inter.1 (hRK hi)).1)
-  have hterm : ∀ v, ∀ m ∈ I, μ (⋃ K ∈ fam v m, bad K) ≤ ENNReal.ofReal (x ^ m / k) := by
-    intro v m hm
-    have hm1 : 1 ≤ m := (mem_filter.1 hm).2
-    calc _ ≤ ∑ K ∈ fam v m, μ (bad K) := measure_biUnion_finset_le _ _
-      _ ≤ ∑ _K ∈ fam v m, (2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2) :=
-          sum_le_sum fun K hK => by
-            have hcard : K.card = m := (mem_filter.1 hK).2.2.1
-            have := hloc.measure_half_le K
-            simpa only [bad, hcard] using this
-      _ = ((fam v m).card : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
-          rw [sum_const, nsmul_eq_mul]
-      _ ≤ (((m * k + 1).choose (m - 1) : ℕ) : ℝ≥0∞) *
-            ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
-          gcongr
-          exact card_noCut_le _ hdeg v _ fun K hK => (mem_filter.1 hK).2
-      _ ≤ _ := cluster_term_le hk hm1 hp1
-  have hsum : ∑ m ∈ I, x ^ m / k ≤ x ^ d / (1 - x) / k := by
-    rw [← sum_div]
-    gcongr
-    exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => pow_nonneg hx0 _).trans
-      (geom_sum_Ico_le_of_lt_one hx0 hx1)
-  calc μ {ω | e ω + D (H *ᵥ e ω) ∉ W}
-      ≤ ∑ v : ι, ∑ m ∈ I, μ (⋃ K ∈ fam v m, bad K) :=
-        (measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans
-          (sum_le_sum fun v _ => measure_biUnion_finset_le _ _))
-    _ ≤ ∑ _v : ι, ∑ m ∈ I, ENNReal.ofReal (x ^ m / k) :=
-        sum_le_sum fun v _ => sum_le_sum fun m hm => hterm v m hm
-    _ ≤ ∑ _v : ι, ENNReal.ofReal (x ^ d / (1 - x) / k) := sum_le_sum fun v _ => by
-        rw [← ENNReal.ofReal_sum_of_nonneg fun m _ => by positivity]
-        exact ENNReal.ofReal_le_ofReal hsum
-    _ = ENNReal.ofReal (Fintype.card ι / k * (x ^ d / (1 - x))) := by
-        rw [sum_const, card_univ, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-          ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-        congr 1; ring
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hx : √(p / clusterThreshold k) = 2 * (Real.exp 1 * k) * √(p : ℝ) := by
+    rw [sqrt_div_clusterThreshold]; ring
+  have hx1 : √(p / clusterThreshold k) < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow, div_lt_one (clusterThreshold_pos hk)]; exact hp
+  rw [hx] at hx1 ⊢
+  refine hloc.measure_le_of_count (P := NoCut (qubitGraph H))
+    (N := fun m => (m * k + 1).choose (m - 1)) (by linarith)
+    (one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one) hk1)
+    (fun m hm => mul_choose_le_exp_pow hk hm) (fun v m => card_noCut_le _ hdeg v) hx1
+    fun ω hω => ?_
+  obtain ⟨K, hcut, hne, hdK, hhalf⟩ := exists_cluster hd hD hω
+  exact ⟨K, binSupp (e ω), hcut, hne, hdK, hhalf, fun i hi => he ω i (mem_binSupp.1 hi)⟩
 
 /-- The bound in the form `(p / p₀)^(d/2)`. -/
 theorem sqrt_div_pow_eq_rpow {k : ℕ} (hk : 1 ≤ k) (p : ℝ≥0) (d : ℕ) :
