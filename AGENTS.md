@@ -41,6 +41,21 @@ worktree. See the operator guide for the dispatch and commissioning contract.
 - The operator workflow and activation commands are in
   `docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md`; the normative design is ADR-008.
 
+## Breaking public interfaces
+
+Before advancing a public exported theorem or API signature **or semantic**
+change, the lead identifies actual affected downstream callers (including
+non-Lean code, tests and documented contracts), stages compatible updates
+with their owners, and lets already-pinned affected work finish its final
+gates and reviewed publication readiness, not merely release its leases.
+Coordinate one quiet qualification of the exact candidate pair using existing
+affected tests/builds. Where those gates require a selected local primary
+advance, do so only within the explicit coordinated scope, holding further
+publication and new affected admissions outside that qualification until the
+exact pair is verified and reviewed. If qualification fails, retain the work and hold publication.
+Keep nonpublic evidence in its owning repository; the public record must
+not disclose it. Nonbreaking changes retain the ordinary scoped workflow.
+
 ## Validation
 
 Start local iteration with `uv run python scripts/verify_scope.py`. Add `--plan`
