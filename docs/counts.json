@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-31T14:07:39.970707",
+  "generated": "2026-12-31T14:39:38.641733",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 62029,
-    "theorems_total": 34148,
-    "theorems_substantive": 34122,
+    "total_declarations": 62051,
+    "theorems_total": 34157,
+    "theorems_substantive": 34131,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 34060,
+    "theorems_kernel_substantive": 34069,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2687,
+    "modules": 2688,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1208,6 +1208,7 @@
       "SKEFTHawking.LatticeGauge.Gibbs.YMIsGibbs",
       "SKEFTHawking.LatticeGauge.Gibbs.YMSpec",
       "SKEFTHawking.LatticeGauge.HaarAgreement",
+      "SKEFTHawking.LatticeGauge.InducedEscape",
       "SKEFTHawking.LatticeGauge.Lattice.CellComplex",
       "SKEFTHawking.LatticeGauge.Lattice.LatticeDistance",
       "SKEFTHawking.LatticeGauge.Lattice.Sites",
@@ -2705,7 +2706,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 18240,
+    "definitions": 18247,
     "structures": 622,
     "instances": 1109,
     "inductives": 147,
