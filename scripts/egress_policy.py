@@ -14,6 +14,16 @@ REPO = Path(__file__).resolve().parents[1]
 _INFER = {"github.com", "raw.githubusercontent.com"}
 _CODE = _INFER | {"gitlab.com", "bitbucket.org", "gist.github.com", "codeberg.org",
                   "sourceforge.net", "hub.docker.com"}
+# Common site routes are not repository owners. Review the actual repository
+# before approving a grant. Offline validation cannot establish that it exists.
+_SITE_ROUTES = set("""
+    about account actions apps assets auth blog business codespaces collections contact
+    copilot customer-stories dashboard discussions education enterprise enterprises events
+    explore features gist github github-copilot github-marketplace github-sponsors issues
+    join login logout marketplace new notifications organizations orgs password_reset
+    pricing products projects pulls readme search security sessions settings signup site
+    solutions sponsors stars support team teams topics trending users watch
+""".split())
 _LABEL = r"(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 _PROJECT = r"/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,99}"
 
@@ -79,6 +89,8 @@ def _target(value, prefix):
     if prefix is not None:
         if (not re.fullmatch(_PROJECT, prefix) or ".." in prefix or "--" in prefix.split("/")[1]
                 or prefix.lower().endswith((".git", ".")) or "-/" in prefix):
+            raise ValueError
+        if host in _INFER and prefix.split("/")[1].lower() in _SITE_ROUTES:
             raise ValueError
     elif host in _CODE:
         raise ValueError

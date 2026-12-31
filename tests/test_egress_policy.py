@@ -93,7 +93,8 @@ def test_host_grant_preserves_uncommitted_changes_and_mode(guard):
 
 def test_bad_targets_and_rationales_are_never_written(guard):
     original = guard.read_bytes()
-    for value in ("github.com", "githubusercontent.com", "docker.com", "hub.docker.com",
+    for value in ("https://github.com/orgs/leanprover/repositories",
+                  "github.com", "githubusercontent.com", "docker.com", "hub.docker.com",
                   "raw.githubusercontent.com", "gitlab.com", "sub.github.com", "github.com.evil.org",
                   "http://archive.edu", "https://user@archive.edu", "https://archive.edu/x?token",
                   "https://archive.edu/#x", "https://archive.edu:443", "https://github.com/owner",
@@ -101,7 +102,7 @@ def test_bad_targets_and_rationales_are_never_written(guard):
                   "127.0.0.1", "co.uk", "-a.edu", "a-.edu", "☃.com", "test-only-token.edu"):
         with pytest.raises(ValueError):
             policy.propose(value, "prior work", "2026-08-01")
-    for prefix in ("", "/", "/a", "/a/b/c", "/../repo", "/a--b/c", "/a/b\n", "/a/b#c", "/a/test-only-token"):
+    for prefix in ("/Orgs/leanprover", "/users/name", "", "/", "/a", "/a/b/c", "/../repo", "/a--b/c", "/a/b\n", "/a/b#c", "/a/test-only-token"):
         with pytest.raises(ValueError):
             policy.propose("github.com", "prior work", "2026-08-01", prefix)
     for reason in (" ", "private notes", "test-only-token", "two\nlines", "/Users/example/x", "~/src"):
