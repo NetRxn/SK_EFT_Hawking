@@ -169,11 +169,13 @@ uv run python scripts/validate.py --list      # list checks; --check <name> runs
 uv run python scripts/review_figures.py       # PNGs + structural figure checks
 uv run python scripts/provenance_dashboard.py # provenance command center (localhost:8050)
 
-# Lean 4
-cd lean && lake build                         # library only; should be clean (zero sorry)
-rm -rf .lake/build && lake build SKEFTHawking.ExtractDeps   # trusted clean baseline
-# (plain `lake build` misses ExtractDeps.olean → breaks graph_integrity; do NOT use
-#  `lake build extractDeps` — macOS arg-length link failure.)
+# Lean 4 — integration leads only. Workers never build or clean caches.
+# Managed workspace, selected primary at the integration boundary:
+.venv/bin/python scripts/slotctl.py build
+# Fresh standalone checkout only, with dependencies prepared, from its root:
+(cd lean && ../.venv/bin/python ../scripts/lean_heavy.py -- lake build SKEFTHawking.ExtractDeps)
+# This includes ExtractDeps.olean for graph integrity. Avoid the extractDeps
+# executable target, which can exceed the macOS linker argument limit.
 
 # Rust RHMC (after editing rust/src/lib.rs; Python 3.14 needs the PYO3 flag)
 PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 uv pip install -e rust/ --force-reinstall --no-deps
@@ -208,7 +210,10 @@ write→`lake build`→parse-error:
 1. `lean_file_outline` to orient → 2. write the statement with `sorry`, save →
 3. `lean_goal` at the `sorry` (see the actual goal) → 4. `lean_multi_attempt` 4–6
 candidate tactics, pick the winner → 5. write it, repeat from 3 → 6. when
-`lean_goal` says "no goals", drop the `sorry` and `lake build` to finalize.
+`lean_goal` says "no goals", remove the `sorry`, check the full file for
+diagnostics and verify the axioms. Workers report the result to their lead.
+The lead follows the [wave pipeline](docs/WAVE_EXECUTION_PIPELINE.md) for
+integration and build checks.
 
 **Hard rules (do not violate):**
 - **No `set_option maxHeartbeats`/`synthInstance.maxHeartbeats` in a proof body.** A
