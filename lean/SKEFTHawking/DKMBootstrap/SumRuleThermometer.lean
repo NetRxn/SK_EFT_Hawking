@@ -18,14 +18,24 @@ ordered pairs, the normalizations are
   `BECResponseTail.firstMoment` over upward pairs.
 
 With `ε = √(2m₁/χ)` the bounds are `χ/β ≤ S ≤ (χε/2) coth(βε/2)`. The left one
-caps the temperature and the right one, when `S > χε/2`, bounds it below. Some
-transition driven by `ρ` lies within a root mean square gap built from the
-same sums, and in the ground state that gap is `ε ≤ m₁/S`.
+caps the temperature and the right one, when `S > χε/2`, bounds it below.
 
-The results hold in equilibrium only. The ceiling concerns the lowest
-excitation reached by `ρ`. It is not a dispersion relation or a lifetime, and
-nothing here concerns a Hawking temperature. The inequalities are standard:
-the ground-state ceiling follows Feynman (1954), and the finite-temperature
+At positive temperature some transition driven by `ρ` has energy at most
+`√(2 m₁/χ')`, with `χ'` the unequal-energy part of `χ`. The full `χ` can fail
+there, because its equal-energy term adds weight at zero gap
+(`full_response_ceiling_fails`). For a nondegenerate ground state the two agree
+and the ceiling is `ε ≤ m₁/S`. The bound is on a transition energy, not on an
+energy above the ground state.
+
+The response `χ` is defined by its spectral sum. That it is the derivative of
+`⟨ρ⟩` with respect to a conjugate field is not proved here. The wall-sector
+result assumes the interacting eigenbasis and the form premises of
+`BECResponseTail`; they are not proved here.
+
+The results hold in equilibrium only. The ceiling is not a dispersion relation
+or a lifetime, and nothing here concerns a Hawking temperature. The
+inequalities are standard. The ceiling `m₁/S` is Feynman's (1954);
+`√(2 m₁/χ)` is the standard sharper sum-rule form. The finite-temperature noise
 bounds are those of Falk and Bruch (1969) and Dyson, Lieb and Simon (1978).
 No novelty is claimed.
 -/
@@ -421,8 +431,13 @@ theorem noise_eq_of_zero_gaps {w : ι → ℝ} {β χ S : ℝ} (hχ : HasSum w (
 
 /-! ## Ground state -/
 
-/-- Zero-temperature sum rules. `W` is the excitation strength, with
-`S = ∑ W`, `m₁ = ∑ W Δ` and `χ = 2 ∑ W/Δ`. -/
+/-- Zero-temperature sum rules for excitation strengths `W ≥ 0` at positive
+excitation energies `Δ`. The noise `S = ∑ W` is the total strength and is
+assumed positive, the first moment `m₁ = ∑ W Δ` is the energy-weighted strength,
+and the static response `χ = 2 ∑ W/Δ` is twice the inverse-energy-weighted
+strength. Three conclusions hold: some excitation with positive strength has
+energy at most `√(2m₁/χ)`, this ceiling is at most `m₁/S`, and
+`S ≤ χ √(2m₁/χ)/2`. -/
 theorem ground_state_ceiling {W Δ : ι → ℝ} {χ m₁ S : ℝ} (hW : ∀ i, 0 ≤ W i)
     (hΔ : ∀ i, 0 < Δ i) (hS0 : 0 < S) (hS : HasSum W S)
     (hm : HasSum (fun i ↦ W i * Δ i) m₁) (hχ : HasSum (fun i ↦ W i / Δ i) (χ / 2)) :
@@ -962,9 +977,9 @@ theorem finite_gibbs_noise_bounds [Nonempty n] {H ρ : Matrix n n ℂ} (hH : H.I
     let χ := gibbsStaticResponse hH β ρ
     let S := gibbsVariance H β ρ
     0 ≤ χ ∧ χ / β ≤ S ∧ S ≤ χ / 2 * noiseKernel β √(2 * gibbsEnergyMoment H β ρ / χ) := by
-  have h := gibbs_noise_bounds (I := levelIntensity hH ρ) hβ Summable.of_finite (fun _ _ ↦ sq_nonneg _)
-    (levelIntensity_symm hH hρ) (levelIntensity_diag hH hρ) Summable.of_finite
-    (gibbsEnergyMoment_hasSum hH hρ β)
+  have h := gibbs_noise_bounds (I := levelIntensity hH ρ) hβ Summable.of_finite
+    (fun _ _ ↦ sq_nonneg _) (levelIntensity_symm hH hρ) (levelIntensity_diag hH hρ)
+    Summable.of_finite (gibbsEnergyMoment_hasSum hH hρ β)
   rw [← gibbsVariance_eq hH hρ] at h
   exact h
 
@@ -994,8 +1009,13 @@ theorem finite_gibbs_exists_transition [Nonempty n] {H ρ : Matrix n n ℂ} (hH 
   exact ⟨j, k, h1, fun h ↦ by simp [levelIntensity, h] at h2, h3⟩
 
 /-- Ground-state sum rules for a finite Hermitian matrix with a nondegenerate
-lowest level `g`. The noise is `⟨ρ²⟩ - ⟨ρ⟩²` in that eigenvector. Some excited
-level reached by the observable lies within `√(2m₁/χ)`, itself at most `m₁/S`. -/
+lowest level `g`. The noise `S = ⟨ρ²⟩ - ⟨ρ⟩²` in that eigenvector is assumed
+positive. The first moment `m₁` sums the squared matrix elements from `g` to the
+other levels, each weighted by its excitation energy, and the static response
+`χ` is twice the sum with the inverse excitation energy as weight. Three
+conclusions hold: some excited level reached by the observable lies within
+`√(2m₁/χ)` of the ground state, this ceiling is at most `m₁/S`, and
+`S ≤ χ √(2m₁/χ)/2`. -/
 theorem finite_ground_state_ceiling {H ρ : Matrix n n ℂ} (hH : H.IsHermitian)
     (hρ : ρ.IsHermitian) {g : n} (hg : ∀ i, i ≠ g → hH.eigenvalues g < hH.eigenvalues i)
     (hS : 0 < (eigenElements hH (ρ * ρ) g g).re - levelDiagonal hH ρ g ^ 2) :
@@ -1073,6 +1093,48 @@ theorem equal_energy_term_needed {β : ℝ} (hβ : 0 < β) :
   rw [this]
   nlinarith
 
+/-- The ceiling needs the unequal-energy response. For levels `0, 1` and the
+observable with rows `(1, 1)` and `(1, -1)`, the root mean square gap formed
+with the full response, equal-energy term included, is below one at every
+positive `β`, although every pair of different levels is one apart. -/
+theorem full_response_ceiling_fails {β : ℝ} (hβ : 0 < β) :
+    let E : Fin 2 → ℝ := ![0, 1]
+    let ρ : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, -1]
+    let I : Fin 2 → Fin 2 → ℝ := fun j k ↦ ρ j k ^ 2
+    let m₁ := (∑ i, pairedMoment E β I i) / 2
+    let χ := staticResponse E β I (fun j ↦ ρ j j)
+    √(2 * m₁ / χ) < 1 ∧ ∀ j k, E j < E k → E k - E j = 1 := by
+  intro E ρ I m₁ χ
+  let t := gibbsProbability E β 0 - gibbsProbability E β 1
+  have hsum : gibbsProbability E β 0 + gibbsProbability E β 1 = 1 := by
+    have := (gibbs_probability_sum E β Summable.of_finite).2
+    rwa [tsum_fintype, Fin.sum_univ_two] at this
+  have hp (j : Fin 2) : 0 < gibbsProbability E β j := by
+    refine div_pos (Real.exp_pos _) ?_
+    rw [tsum_fintype]
+    exact Finset.sum_pos (fun j _ ↦ Real.exp_pos (-β * E j)) Finset.univ_nonempty
+  have ht : 0 ≤ t := sub_nonneg.2 (gibbs_probability_antitone E hβ.le (by simp [E]))
+  have ht1 : 0 < 1 - t ^ 2 := by
+    have : 1 - t ^ 2 = 4 * (gibbsProbability E β 0 * gibbsProbability E β 1) := by
+      simp only [t]
+      linear_combination (-(gibbsProbability E β 0 + gibbsProbability E β 1) - 1) * hsum
+    rw [this]
+    exact mul_pos four_pos (mul_pos (hp 0) (hp 1))
+  have hχ : χ = 2 * t + β * (1 - t ^ 2) := by
+    simp only [χ, staticResponse, crossResponse, equalEnergyNoise, thermalMean, tsum_fintype,
+      Fintype.sum_prod_type, Fin.sum_univ_two]
+    simp [E, I, ρ, t]
+    linear_combination β * hsum
+  have hm : m₁ = t := by
+    simp only [m₁, pairedMoment, Fintype.sum_prod_type, Fin.sum_univ_two]
+    simp [E, I, ρ, t]
+  have hpos : 0 < β * (1 - t ^ 2) := mul_pos hβ ht1
+  refine ⟨?_, fun j k h ↦ ?_⟩
+  · rw [Real.sqrt_lt' one_pos, one_pow, hm, hχ, div_lt_one (by linarith)]
+    linarith
+  · fin_cases j <;> fin_cases k <;> simp [E] at h ⊢
+    linarith
+
 /-! ## Interacting gas in a wall sector -/
 
 section WallSector
@@ -1098,13 +1160,21 @@ def wallDiagonal (basis : HilbertBasis ι ℂ (BosonicHilbert 0 (T / 2) N)) (f :
 variable [Fact (0 < T)] {a : ℝ} {odd : Bool} {V U : ℝ → ℝ}
     {hV : ContDiff ℝ ∞ V} {hU : ContDiff ℝ ∞ U} {hEven : Function.Even U}
 
-/-- The wall-sector density noise and static response obey the two-sided bound,
-under the premises of `wall_paired_first_moment` and no others. The noise is
-`∑ p_j ‖ρ e_j‖² - (∑ p_j ⟨ρ⟩_j)²` in the interacting eigenbasis, and the response
-includes the equal-energy term. The first moment is at most `a N C²`, which
-gives an upper bound free of the state. If the pairs of different energy
-respond, some density transition has a positive energy at most
-`√(2 a N C²/χ')`. -/
+/-- The wall-sector density noise and static response obey the two-sided bound
+in the canonical state at fixed particle number `N` in one wall sector. The
+noise is `∑ p_j ‖ρ e_j‖² - (∑ p_j ⟨ρ⟩_j)²` in the interacting eigenbasis, and the
+response includes the equal-energy term.
+
+The assumed inputs are those of `wall_paired_first_moment`. `WallSpectrum` gives
+a complete eigenbasis of the interacting Hamiltonian. `WallFormPremises` gives
+the energy shift, the heat trace, the summable first energy, the form expansion
+and the kinetic product rule. They are not proved here. Under these hypotheses
+all the sums in the statement converge.
+
+The first moment is at most `a N C²`, which replaces the thermal average of
+`f'²` by its supremum. `χ` still depends on the state. Here `M` is twice the
+first moment. If the pairs of different energy respond, some density transition
+has a positive energy at most `√(M/χ')`, itself at most `√(2 a N C²/χ')`. -/
 theorem wall_noise_bounds [Nonempty ι]
     (spec : WallSpectrum T N a odd V U hV hU hEven ι)
     {β : ℝ} (hβ : 0 < β) (ha : 0 ≤ a) {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f}
@@ -1120,8 +1190,9 @@ theorem wall_noise_bounds [Nonempty ι]
     let M := ∑' i, firstMoment (upwardGap spec.energy i) (upwardWeight spec.energy p I i)
     χ / β ≤ S ∧ S ≤ χ / 2 * noiseKernel β √(M / χ) ∧
       S ≤ χ / 2 * noiseKernel β √(2 * a * N * C ^ 2 / χ) ∧
-      (0 < χ' → ∃ j k, spec.energy j < spec.energy k ∧ 0 < I j k ∧
-        spec.energy k - spec.energy j ≤ √(2 * a * N * C ^ 2 / χ')) := by
+      (0 < χ' → (∃ j k, spec.energy j < spec.energy k ∧ 0 < I j k ∧
+        spec.energy k - spec.energy j ≤ √(M / χ')) ∧
+          √(M / χ') ≤ √(2 * a * N * C ^ 2 / χ')) := by
   intro I d p S χ χ' M
   let F := wallDensity T N f hf
   have hp := gibbs_probability_sum spec.energy β form.heatTrace
@@ -1182,7 +1253,7 @@ theorem wall_noise_bounds [Nonempty ι]
   · obtain ⟨j, k, h1, h2, h3⟩ :=
       gibbs_exists_transition hβ form.heatTrace hI hsymm hdiag hsum hM hpos
     rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)] at h3
-    exact ⟨j, k, h1, h2, h3.trans (Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hMle hpos.le))⟩
+    exact ⟨⟨j, k, h1, h2, h3⟩, Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hMle hpos.le)⟩
 
 end WallSector
 
