@@ -19,17 +19,24 @@ trigonometric sum. This module evaluates that sum for scalar, spinor and vector 
   coefficients.
 * `conicalOp_scalar`, `conicalOp_spinor`, `conicalOp_vector`, `conicalOp_maxwell`: the operator
   `1 - n d/dn` at `n = 1` applied to the closed forms.
-* `samples_do_not_determine`: the values at `n = 1/N` do not determine that number.
+* `samples_do_not_determine`: for the scalar coefficient, the values at `n = 1/N` do not
+  determine that number.
 
 ## Scope
 
-The cones are those of angle `2π/N` with `N` a positive integer, and the fields are free and
-minimally coupled. The method of images is standard, and the vector contact term is that of
-D. Kabat, hep-th/9503016. No novelty is claimed. The image form of the heat kernel on the cone
-is the definition used here (`surfaceCoeff`); it is not derived from an operator on the cone.
+The cones are those of angle `2π/N` with `N` a positive integer (odd `N` for spinors), and the
+fields are free and minimally coupled. For even `N` the spinor lift used here does not close.
+The Maxwell count, the vector less two scalar ghosts, assumes covariant Feynman gauge.
 
-The continuation from `n = 1/N` to `n` near `1` is an assumption. The operator statements take
-as hypothesis that the function of `n` equals the closed form near `n = 1`, and
+The method of images is standard, and the vector contact term is that of D. Kabat,
+hep-th/9503016. That term belongs to the conical entropy and not to the entanglement entropy, so
+the Maxwell value must not be read as an entanglement entropy. No novelty is claimed. The image
+form of the heat kernel on the cone is the definition used here (`surfaceCoeff`); it is not
+derived from an operator on the cone.
+
+The continuation from `n = 1/N` to `n` near `1` is an assumption here; derivations at general
+angle exist in the literature and are not formalized. The operator statements take as
+hypothesis that the function of `n` equals the closed form near `n = 1`, and
 `samples_do_not_determine` shows that the integer cones do not supply this hypothesis, even for
 real-analytic functions. Nothing here identifies an entropy or a Newton constant.
 -/
@@ -290,8 +297,9 @@ theorem trace_vectorRotation (d : ℕ) (θ : ℝ) :
   simp
   ring
 
-/-- The lift to a two-component spinor of the rotation through `2π/N`, with the sign for which
-the lift has order `N` when `N` is odd (`spinorLift_pow_self`). -/
+/-- The lift `L` to a two-component spinor of the rotation through `2π/N` (odd `N` for spinors),
+with the sign for which `L` satisfies `L ^ N = 1` when `N` is odd (`spinorLift_pow_self`). For
+even `N` the lift does not close: `L ^ N = -1`. -/
 def spinorLift (N : ℕ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal ![-Complex.exp ((π / N : ℝ) * Complex.I),
     -Complex.exp ((-(π / N) : ℝ) * Complex.I)]
@@ -344,7 +352,8 @@ def surfaceCoeff (w : ℕ → ℝ) (N : ℕ) (s : ℝ) : ℝ :=
 /-- Scalar surface coefficient: unit weights. -/
 def scalarSurface (N : ℕ) (s : ℝ) : ℝ := surfaceCoeff (fun _ => 1) N s
 
-/-- Spinor surface coefficient per component, with the weights of `trace_spinorLift_pow`. -/
+/-- Spinor surface coefficient per component, with the weights of `trace_spinorLift_pow`. It
+describes a spinor on the cone for odd `N` only, since for even `N` the lift does not close. -/
 def spinorSurface (N : ℕ) (s : ℝ) : ℝ :=
   surfaceCoeff (fun k => (-1) ^ k * cos (π * k / N)) N s
 
@@ -353,7 +362,8 @@ def spinorSurface (N : ℕ) (s : ℝ) : ℝ :=
 def vectorSurface (d N : ℕ) (s : ℝ) : ℝ :=
   surfaceCoeff (fun k => (vectorRotation d (2 * π * k / N)).trace) N s
 
-/-- Maxwell surface coefficient in four dimensions: the vector less two scalar ghosts. -/
+/-- Maxwell surface coefficient in four dimensions: the vector less two scalar ghosts, the count
+in covariant Feynman gauge. -/
 def maxwellSurface (N : ℕ) (s : ℝ) : ℝ := vectorSurface 2 N s - 2 * scalarSurface N s
 
 /-- The surface coefficient as a finite trigonometric sum. -/
@@ -487,8 +497,9 @@ theorem conicalOp_maxwell {c : ℝ → ℝ} (h : c =ᶠ[𝓝 1] vectorClosed 2) 
   rw [conicalOp_vector 2 h]; norm_num
 
 /-- **The integer cones do not determine the number.** For every real `t` there is a function,
-real-analytic on `n > 0` (the exponent `⊤` of `ContDiffOn`), that equals the scalar surface coefficient at every `n = 1/N` and for which
-`(1 - n d/dn) c = t` at `n = 1`. It adds a multiple of `sin(π/n)` to the closed form. -/
+real-analytic on `n > 0` (the exponent `⊤` of `ContDiffOn` is `ω`), that equals the scalar
+surface coefficient at every `n = 1/N` and for which `(1 - n d/dn) c = t` at `n = 1`. It adds a
+multiple of `sin(π/n)` to the closed form. -/
 theorem samples_do_not_determine (t : ℝ) :
     ∃ c : ℝ → ℝ, ContDiffOn ℝ ⊤ c (Set.Ioi 0) ∧
       (∀ N : ℕ, 1 ≤ N → ∀ s : ℝ, 0 < s → c (1 / N) = scalarSurface N s) ∧
