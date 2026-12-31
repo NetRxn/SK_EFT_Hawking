@@ -11,7 +11,7 @@ Michael R. Douglas; the upstream git history also credits Fred Rajasekaran.
 | `MarkovSemigroups/` otherwise | [`mrdouglasny/markov-semigroups`](https://github.com/mrdouglasny/markov-semigroups/tree/acf649108ea2222f4a8544a2782f448cb502492a) | `acf649108ea2222f4a8544a2782f448cb502492a` |
 | `LatticeGauge/Lattice/Sites.lean`; `AsymLatticeSites` and its instance in `Lattice/CellComplex.lean` | [`mrdouglasny/gaussian-field`](https://github.com/mrdouglasny/gaussian-field/tree/dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33) | `dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33` |
 
-Eleven modules were written in this repository: `MarkovSemigroups/Compat.lean`,
+Eleven modules that extend the port were written in this repository: `MarkovSemigroups/Compat.lean`,
 `MarkovSemigroups/Dobrushin/Comparison.lean`, `MarkovSemigroups/Dobrushin/Sweep.lean`,
 `MarkovSemigroups/Dobrushin/SingleSiteUpdate.lean`,
 `MarkovSemigroups/Dobrushin/FiniteDependence.lean`,
@@ -23,10 +23,11 @@ Eleven modules were written in this repository: `MarkovSemigroups/Compat.lean`,
 lemma `condDist_cylinder_eq_of_agree_on_zero_influence` in `CovarianceDecay.lean` restates
 an argument from upstream `LGT/MassGap/StrongCoupling.lean` for a general specification.
 `UnitaryStrongCouplingDecay.lean` and `CompactGroupStrongCouplingDecay.lean` also adapt proof
-steps and statements from that upstream file.
+steps and statements from that upstream file. Later files in `LatticeGauge/` without a port
+header are also original to this repository and are not listed here or in the manifest.
 
 The [manifest](source-manifest.json) records the upstream path and hash and the ported
-hash of every module. The [Apache 2.0 license](LICENSE) is the `lgt` copy, verbatim.
+hash of every ported module. The [Apache 2.0 license](LICENSE) is the `lgt` copy, verbatim.
 `markov-semigroups` carries the same text with minor wording variants, and
 `gaussian-field` the short Apache-2.0 grant that refers to the canonical text. None of
 the three repositories ships a `NOTICE` file. Each ported file keeps its copyright
@@ -58,7 +59,6 @@ header and names its source file and commit in its first lines.
   spins on a set `N` of sites changes the probability of any event at a site `y` by at
   most `∑_{x ∈ N} α^dist(y,x) / (1 - α)`, hence by at most `|N| α^r / (1 - α)` when `N`
   is at distance at least `r` (`conditioning_decay_of_far`). The bound is useful only where `|N| α^r` is small.
-
 - `SKEFTHawking.MarkovSemigroups.dobrushin_uniqueness`
   (`Dobrushin/UniquenessTheorem.lean`): a finite range specification under Dobrushin's
   condition has at most one Gibbs measure, on any site set and any measurable spin space.
@@ -97,7 +97,9 @@ No retained upstream statement or definition is changed. The edits are:
 - `Dir2D` has a hand-written `Fintype` instance in place of `deriving`.
 - `haveI` and `letI` on propositions are `have` and `let`.
 - Comments that named an unfinished-proof placeholder are reworded where the step is
-  proved. Other upstream commentary is kept verbatim.
+  proved. Comments in `Uniqueness.lean`, `YMSpec.lean`, `YMDobrushin.lean` and
+  `DobrushinVerification.lean` that derived decay or a mass gap from uniqueness are
+  corrected. Other upstream commentary is kept verbatim.
 - `AsymLatticeSites` is inlined in `Lattice/CellComplex.lean`, which removes the dependency
   on the torus development of `gaussian-field`.
 - `influenceCoeff_self_eq_zero` and `influenceCoeff_le_indicator` in
@@ -107,8 +109,9 @@ No retained upstream statement or definition is changed. The edits are:
   and nothing in the closure uses them. `dobrushin_uniqueness` and `tvDist_contraction` are
   removed for the same reason: their hypothesis `hMargToFull` is equivalent to uniqueness.
   The name `dobrushin_uniqueness` now belongs to the theorem in
-  `Dobrushin/UniquenessTheorem.lean`, which has no such hypothesis. The proved decay results are the covariance bounds
-  in `Dobrushin/CovarianceBoundMultisite.lean` and `Dobrushin/NeumannSeries.lean`.
+  `Dobrushin/UniquenessTheorem.lean`, which has no such hypothesis. The covariance
+  bounds are proved in `Dobrushin/CovarianceBoundMultisite.lean`;
+  `Dobrushin/NeumannSeries.lean` proves decay of the influence series.
 - `MarkovSemigroups/Compat.lean` restates one lemma name that Mathlib v4.36.0 dropped.
 
 ## Reading the upstream wording
@@ -119,10 +122,10 @@ No retained upstream statement or definition is changed. The edits are:
   declares an axiom.
 - Upstream uses "mass gap" (`ym_mass_gap_*`, the `MassGap/` directory) for exponential
   decay of the plaquette two-point function on a fixed finite lattice at strong coupling.
-- `dobrushin_correlation_decay_nn` (`Dobrushin/NeumannSeries.lean`) is conditional: it takes
-  an explicit bridge hypothesis (`hCov`). The covariance theorems above go
+- The four `dobrushin_correlation_decay_*` theorems in `Dobrushin/NeumannSeries.lean` are
+  conditional: each takes an explicit bridge hypothesis (`hCov`). The covariance theorems above go
   through `Dobrushin/CovarianceBoundMultisite.lean` and do not assume it.
-- Upstream commentary is retained, including remarks about work in progress, notes on
+- Apart from the corrections listed above, upstream commentary is retained, including remarks about work in progress, notes on
   tool-assisted review, and references to upstream planning files that are not vendored
   (`PLAN_B2.md`, `PLAN_PHASE3.md`). Where a comment and the code disagree, the code and
   this file govern.
@@ -135,5 +138,8 @@ No retained upstream statement or definition is changed. The edits are:
 ## Building and updating
 
 From `lean/`, `lake build SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
-SKEFTHawking.ClassicalIsingDecay` builds everything here. When a ported file changes,
+SKEFTHawking.ClassicalIsingDecay
+SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
+SKEFTHawking.MarkovSemigroups.Dobrushin.UniquenessTheorem` builds the results above. When a ported file changes,
 update its `port_sha256` in the manifest.

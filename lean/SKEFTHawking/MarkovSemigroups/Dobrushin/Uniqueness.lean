@@ -27,7 +27,6 @@ Gibbs measure, from the row sums alone.
 - `influenceCoeff` — C(x,y): TV distance of conditional at x when
   boundary at y changes (sup over all boundary conditions)
 - `DobrushinCondition` — row sums and column sums of C at most α < 1
-- `marginalTvDist_contraction` — the single-site marginals of two Gibbs measures
 
 ## References
 

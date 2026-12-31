@@ -515,7 +515,8 @@ The lattice here is finite, so `gibbs_unique_of_fintype`
 (`MarkovSemigroups/Dobrushin/Sweep.lean`) gives at most one Gibbs
 measure for `ymGibbsSpec` at every coupling, without Dobrushin's
 condition. Uniqueness on a finite lattice does not give a mass gap. The
-condition proved here is used for decay of covariances. -/
+condition derived here from an influence bound is used for decay of
+covariances. -/
 
 end
 
