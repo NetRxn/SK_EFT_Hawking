@@ -89,7 +89,7 @@ class Gate:
         if value is None: return
         phase=value["phase"]
         if phase=="OPEN": return
-        if phase=="DRAIN" and kind=="absorb": return
+        if phase=="DRAIN" and kind in {"absorb", "handback"}: return
         if phase=="DRAIN" and kind=="reclaim" and value["owner"]==local_owner(): return
         if phase=="VALIDATING" and value["owner"]==local_owner() and kind in {"admission","build","refresh","observe","wake"}: return
         raise SlotError("managed upgrade phase refuses "+kind)

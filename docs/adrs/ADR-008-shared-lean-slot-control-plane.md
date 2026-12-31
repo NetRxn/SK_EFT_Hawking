@@ -198,12 +198,15 @@ FREE
   -> PREPARING
   -> ACTIVE
   -> READY_TO_ABSORB
+  -> HANDING_BACK -> FREE (rolling proof return, retryable on interruption)
+
+Legacy local integration from READY_TO_ABSORB
   -> INTEGRATING
   -> REBUILDING
   -> REWARMING
   -> FREE
 
-Any invariant failure -> QUARANTINED
+Unsafe mutation -> QUARANTINED except a recorded retryable transition
 ```
 
 - `ACQUIRED` records ownership before a worker is spawned.
@@ -257,7 +260,11 @@ Any invariant failure -> QUARANTINED
 1. Trusted-local mode requires loopback binding and uses a nonsecret client identity label, not a credential. Bearer mode generates a token outside Git, supplies it through an environment-backed header, and stores only its hash in the lease.
 2. Every slot-affecting controller command verifies owner process/session identity, client-auth mode, repository role, worktree realpath, branch, and lease state; bearer mode additionally verifies the token hash.
 3. Heartbeat expiry alone does not authorize destructive reclaim. Reclaim also requires the recorded owner process/session to be absent and a Git audit to show no dirty files or unabsorbed commits.
-4. If work exists, reclaim moves the slot to `QUARANTINED` and reports exact recovery commands; it does not reset automatically.
+   An authenticated `HANDING_BACK` intent may be completed after that same
+   owner-absence audit. Require its unchanged clean result or restored base,
+   exact retained commit before recycling, and all original pin checks.
+   Unavailable process evidence cannot establish absence.
+4. If other work exists, reclaim moves the slot to `QUARANTINED` and reports exact recovery commands; it does not reset automatically.
 5. The endpoint gate checks the active lease before resource creation and tool dispatch. A stale client connection therefore cannot reactivate a released slot.
 
 ### Controller command contract
@@ -269,7 +276,10 @@ slotctl doctor
 slotctl status [--json]
 slotctl acquire --slot N --repo-role ROLE --client CLIENT --base-ref REF
 slotctl prepare --slot N
-slotctl ready --slot N
+slotctl ready --slot N [--local-integration]
+slotctl handback --slot N
+slotctl pending
+slotctl freshness --refresh --force-fetch [--align-published]
 slotctl absorb --slot N
 slotctl release --slot N
 slotctl reclaim --slot N
@@ -320,7 +330,7 @@ When live Claude testing becomes available, the Claude activation change set mus
 1. Acquiring an already leased slot fails closed, including cross-client acquisition.
 2. Three different slots may be active simultaneously; a fourth heavy backend cannot start.
 3. Dirty or untracked slot contents prevent reset/reclaim and produce `QUARANTINED`, not data loss.
-4. Owner death with a clean, fully absorbed slot permits audited stale reclaim; owner death with work does not.
+4. Owner death with a clean, fully absorbed slot permits audited stale reclaim; other work must be preserved. Only a recorded HANDING_BACK intent may resume its audited return.
 5. Endpoint project-root mismatch and repository-role mismatch fail before LSP/REPL creation.
 6. A released lease cannot call tools through an existing HTTP session; bearer mode additionally rejects stale or wrong client credentials.
 7. A daemon crash does not lose lease state; restart either reattaches to the matching lease or stays inactive.
@@ -523,3 +533,57 @@ selected role wrapper. The source mechanism is locally cooperative, not
 an enforcement boundary for ad hoc controller APIs or unwrapped host
 processes; host commissioning and actual idle-resource verification are
 separate acceptance evidence.
+
+## Continuous handback across independent leads
+
+The numbered pool is shared by all authorized leads, clients and repository
+roles. A lead can originate work anywhere in the dependency graph. Leads do
+not reserve a number, a role or a publication turn for the duration of a goal.
+Every individual lease retains its actual owner. Existing authorization,
+worker isolation, branch validation and S-G through S-I still apply.
+
+**Selection.** A waiting flexible request that encounters a typed, purely
+slot-local refusal before any mutation removes that number from its own
+compatible set and rematches under admission authority. Preserve identity,
+team, order and original deadline. A dirty tree or peer and an ineligible
+stale half can exclude a number. Never retry another number through a global
+failure, cancellation, quarantine or any partial mutation. Fixed requests
+stay fixed. The final grant repeats the ordinary locked checks.
+
+**Separate returning work from advancing main.** In a rolling workspace the
+normal result path is ready followed by handback. The same owner freezes a
+clean committed result and returns it to a durable Git ref before releasing
+the slot. Its identity records the exact result, base, role, paired dependency
+and build provenance. The controller verifies containment before recycling
+the slot. A submitted result is pending review and integration. It is neither
+an absorbed result nor a successful epoch. No main, peer, epoch or remote ref
+moves at handback. There is no extra service, operator, worker or proof cache.
+
+Keep the authenticated READY lease until retention and return to the known
+base have succeeded. Under the integration and numbered exclusions, reject
+changed heads, dirty paths, changed ownership or pins, ambiguous recovery,
+and any competing reconciliation. A retry after interruption must identify
+the same durable result. Absence of an owner never authorizes automatic
+publication or discarding work. Preserve the original stale-owner protocol.
+
+**Publication.** The returning lead owns the result through publication or
+records an explicit handoff with its issue, exact refs, verification scope
+and next action. An independent lead can take another eligible pair during
+review. Pending results remain visible and recoverable after the original
+session exits. Use the existing clean candidate, scoped gate, independent
+review, authoritative build and guarded publication procedure. Requalify on
+base, dependency or candidate movement. Verify containment on the published
+branch and reconcile primaries and exact dependent epochs through guarded
+freshness. Active workers keep their original pins. They may still hand back
+to retained refs while a newly published head awaits a safe refresh.
+
+Local-first absorption remains a separately chosen integration operation.
+All members of a same-role READY batch must have independently selected
+`ready --local-integration` before an owner may advance over another READY
+lease. A default rolling READY lease protects its base. Ordinary same-role
+builds must not replace an ACTIVE, READY or returning worker's epoch.
+A managed public integration must not invalidate a downstream reservation
+or proof. Preserve the READY result and use handback instead. Never infer
+permission to consume locally unpublished work from an empty slot or a
+successful local build. The existing publication hold still covers legacy
+unpublished primaries. A deferred review should no longer create that state.

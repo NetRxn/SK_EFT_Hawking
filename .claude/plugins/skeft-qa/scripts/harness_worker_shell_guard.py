@@ -1,7 +1,7 @@
 """PreToolUse(Bash) — deny build / cache / integration commands to SUBAGENT workers.
 
-ADR-008 parity with `.codex/hooks/pre_tool_use_policy.py`: workers prove and commit; the
-orchestrator builds, publishes caches, and integrates.
+ADR-008 parity with `.codex/hooks/pre_tool_use_policy.py`. The owning lead
+commits Claude proof edits and handles lease transitions and integration.
 
 SCOPE: subagents only, keyed on `agent_id` (present for a subagent, absent for the lead —
 the same discriminator `harness_common.read_marker` uses). The lead is never affected.
@@ -49,7 +49,10 @@ DENIED: tuple[tuple[str, str], ...] = (
     (r"\bgit\s+rebase\b", "integration is the orchestrator's"),
     (r"\bgit\s+cherry-pick\b", "breaks ancestry; the reset guard then reads absorbed work "
                                "as unmerged (62e8da08)"),
-    (r"\bslotctl(\.py)?\b[^\n]*\b(build|absorb|supervisor)\b",
+    # Match the managed entry point even with inventory/options before the verb.
+    (r"""\bslotctl\.py['"]?(?=\s|$)(?![ \t]+(?:status|doctor|dispatch-check)(?:\s|$))""",
+     "slot lifecycle is the orchestrator's"),
+    (r"\bslotctl(\.py)?\b[^\n]*\b(build|ready|handback|release|reclaim|absorb|supervisor)\b",
      "slot lifecycle is the orchestrator's"),
 )
 
@@ -84,7 +87,7 @@ def decide(ev: object) -> str:
             return _deny(
                 f"DENIED for a slot worker: {why}. Your gate is the MCP loop "
                 f"(`lean_diagnostic_messages` / `lean_goal` / `lean_verify`). Report what you "
-                f"need built; the lead runs it on main after the merge. ADR-008.")
+                f"need built to the owning lead. ADR-008.")
     return _ALLOW
 
 

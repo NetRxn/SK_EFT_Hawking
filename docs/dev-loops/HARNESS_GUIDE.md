@@ -220,12 +220,14 @@ evidence, then dispatch only the corresponding fixed worker without extra
 isolation. Use the full assignment in the parallel-worktrees reference.
 The lead maintains heartbeats, verifies the returned scope and commits
 Claude worker changes. Check dependent work before advancing the primary.
-Follow the guide for ready and absorb or clean no-change release. Preserve
+For rolling proof work use ready then handback. The lead checks pending,
+owns review and guarded publication and verifies the resulting epoch.
+Reserve absorb for explicit local integration. Release clean no-change work. Preserve
 a hold, a failed handback or a quarantine for guarded recovery.
 
 **Cost, measured.** A slot's Lean server (`lake serve` + `lean --server` + `lean --worker`) is spawned
 lazily on the first tool call and previously measured ~4.4 GB per active slot;
-`release`/`absorb` reclaim that backend. This measurement is not a claim that
+`release`, `handback` and `absorb` reclaim that backend. This measurement is not a claim that
 every idle paired front door or on-demand transition costs nothing. Inspect
 the actual selected runtime and current operator guide; do not stop a supervisor
 merely to reclaim a released slot's memory. Budget active slots accordingly.

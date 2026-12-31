@@ -72,13 +72,15 @@ The atlas (`lean/atlas_view.json`, derived — cannot drift) is the machine-trut
 Keep a tightly-coupled single-file chain on one authorized Lean slot. For ordinary
 non-Lean research use explicit provider isolation as appropriate, never a numbered
 Lean slot or independent Lean service. Fan out only for independent sub-chains.
-The authorized lead follows the existing neutral lifecycle from the selected primary;
-no extra provider worktree around a leased slot.
+The authorized lead runs `.venv/bin/python scripts/slotctl.py` (shortened to
+`slotctl` below) from the registered primary. Check `status --json`, `doctor --json`
+and `pending` before work. Never wrap a leased slot in another provider worktree.
 
-1. **`slotctl acquire --slot N --client claude --base-ref main`** then **`slotctl prepare --slot N`** —
-   the slot endpoints reject every tool call without an ACTIVE lease, so this is what makes the slot usable,
-   not a formality. `prepare` resets the slot to the base and installs a `.lake` matching the published
-   build epoch. Both refuse on a dirty or unabsorbed slot (→ `QUARANTINED`), so nothing is lost.
+1. Use `slotctl acquire --slot any --client claude --team TEAM --base-ref main`
+   with the authorized stable team label and actual session owner. Request a
+   fixed number only when required. Run `slotctl prepare --slot N` for the granted
+   number. It installs a `.lake` matching the published epoch at the lease base.
+   Only an ACTIVE lease enables proof calls. Preserve any hold or quarantine.
    ⚠️ Never reach for `git reset --hard` / `git clean` on a slot — the auto-mode permission classifier
    denies them. Do not reset or copy a managed slot outside the controller.
 2. `Agent(subagent_type="skeft-qa:lean-worker-wtN", prompt="SLOT N=…, use mcp__skeft_wtN__*, <one independent
@@ -90,11 +92,14 @@ no extra provider worktree around a leased slot.
    receipt and exact assignment described in the reference. This fixed Claude role has
    no Bash/Git/other-slot or build tools; do not request provider worktree isolation.
    The manager owns heartbeat and verifies/commits the worker's scoped handback.
-3. The manager commits the verified assigned paths while the lease is ACTIVE, or
-   releases clean no-change work. **`slotctl ready --slot N`** then **`slotctl absorb --slot N`** — audits the slot, rebases onto the
-   current base, fast-forwards `main` (never cherry-picks), runs the authoritative gate under the
-   integration lock, publishes the epoch, rewarms and releases. Use `release --slot N` for a no-change slot.
-   Both reclaim the slot's ~4.4 GB Lean server automatically, so an idle slot costs nothing.
+3. The owning lead commits the verified assigned paths while ACTIVE. For clean
+   linear proof commits confined to `lean/**/*.lean`, run `slotctl ready --slot N`
+   then `slotctl handback --slot N`. Record the returned local ref and SHA for
+   review. The controller restores the slot and its cache without advancing
+   `main`, pushing or publishing an epoch. Release clean no-change work directly.
+4. Check `slotctl pending` before publication. The lead owns independent review,
+   guarded integration, authoritative build and publication through verified
+   containment or explicit handoff. See `references/parallel-worktrees.md` for recovery.
 
 **Before a full fan-out, run `slotctl doctor`** — it asserts the host's declared kernel limits (a swarm is
 bounded by **vnodes**, not file descriptors) and prints the exact remedy for a shortfall.
@@ -103,8 +108,8 @@ bounded by **vnodes**, not file descriptors) and prints the exact remedy for a s
 relief — Lake takes one job per core, so 3 building slots is 3× the machine. Measured 2026-07-28: three
 concurrent slot builds stretched the lead's ~15 s pre-commit hook past **10 minutes**, which reads
 exactly like a broken toolchain and isn't. Workers gate on `lean_diagnostic_messages` / `lean_goal` /
-`lean_verify` (per-file, near-free); **you** run `lake build`, `lake build SKEFTHawking.ExtractDeps`, and
-`validate.py` on `main` — or let `absorb` run them. A worker needing a NEW module importable reports it
+`lean_verify` (per-file, near-free). **You** run the authoritative gate through the selected controller
+and verification lane. A worker needing a NEW module importable reports it
 and **you** build it. ⚠️ Lake has never had `-j`; even one named module takes the whole machine, which is
 why the grant is not delegable. A `PreToolUse(Bash)` guard enforces this for subagents; it never
 constrains you.

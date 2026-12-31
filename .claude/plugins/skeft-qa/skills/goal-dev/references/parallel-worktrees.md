@@ -30,9 +30,11 @@ leases are available.
 
 ## Lead's flow (per independent sub-chain)
 
-1. From the assigned primary use the neutral controller to acquire and prepare
-   the selected slot for the actual client, immediately before launching that
-   worker. Check the returned ACTIVE lease, role/client, owner, exact path,
+1. From the registered primary use `.venv/bin/python scripts/slotctl.py`
+   (shortened to `slotctl` below). Check `status --json`, `doctor --json` and
+   `pending` at startup. Immediately before dispatch, acquire a slot for the
+   actual client, stable team and real session owner. Prefer `--slot any` when
+   flexible. Prepare the granted number. Check the ACTIVE lease, role/client, owner, exact path,
    branch and base SHA, toolchain, successful-build epoch and endpoint. Never
    reset a dirty, foreign-owned, stale or quarantined slot or copy caches by hand.
 2. Select the fixed slot-specific native worker role above. Supply the absolute
@@ -47,9 +49,25 @@ leases are available.
 3. The lead owns heartbeat during the assignment. The worker verifies its
    assigned proof via matching MCP tools, returns changed paths and evidence,
    and never stages or commits. The lead verifies the diff and scoped paths,
-   commits under the ACTIVE lease, then follows ready/absorb and the authoritative
-   build/release. Clean no-change work is released directly. Preserve all
-   findings/work on failure; no raw Git integration or replacement instance.
+   then commits under the ACTIVE lease. Release clean no-change work directly.
+4. Use clean linear proof commits adding or editing regular `lean/**/*.lean`
+   files. Exclude hidden paths and lakefiles. Only the owner runs
+   `slotctl ready --slot N` then `slotctl handback --slot N`. Record the
+   full receipt and evidence on the owning issue. The controller verifies retention and
+   restores the original slot and cache before releasing the number. It leaves
+   `main`, peer work, remote refs and build epochs unchanged. Other eligible
+   work can proceed during review.
+5. Check `slotctl pending` before publication for retained refs outside local
+   `main`. The lead owns the clean candidate, scoped gate, independent review,
+   authoritative build and guarded publication. Preserve the exact result
+   ref and SHA through integration. Verify published containment
+   and guarded refresh. For an explicit handoff record the issue, exact refs,
+   verification scope and next action.
+
+If `HANDING_BACK` is interrupted, the same owner retries `slotctl handback --slot N`.
+If ownership is lost, follow the operator guide for verified stale recovery.
+Preserve holds, quarantines and unexpected state. Local `absorb` is exceptional
+and may be held by conflicting live peers. No raw Git integration or replacement instance.
 
 The lead's controller and endpoint admission, role tool allowlist, and source
 scope review are distinct controls. A file-tool allowlist is not an OS sandbox.
@@ -97,8 +115,8 @@ diagnosis time before anyone suspects load.
 
 **Layered enforcement, not prose alone:** `lean_build` is absent from the endpoint's tool list
 server-side; a `PreToolUse(Bash)` guard denies `lake build|clean|update`, cache mutation and
-integration commands to subagents (never to the lead); and `slotctl absorb`/`build` hold locks that
-serialize whatever survives. Matching policy applies on the Codex side, and a cross-client test
+integration commands including `slotctl handback` to subagents (never to the lead).
+Controller locks serialize integration. A cross-client test
 asserts both deny the same command set.
 
 > **Maintainer caveat (do not regress):** a worker's slot commit depends on `scripts/pre-commit-sync.sh`

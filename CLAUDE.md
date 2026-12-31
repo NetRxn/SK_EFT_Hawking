@@ -67,8 +67,21 @@ provider automatically creates one. No ordinary worker starts another Lean
 instance or clones Lean caches. For Lean workers the lead uses the assigned
 primary and neutral lifecycle first, then the named slot-specific role with
 its exact absolute worktree and endpoint; **no extra provider worktree
-isolation around an already leased slot**. The lead owns heartbeat, integration,
-build and release. Follow the [slot operator guide](docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md)
+isolation around an already leased slot**. The lease owner heartbeats, verifies
+the worker's scoped edits and commits while ACTIVE. For clean linear proof
+commits adding or editing regular `lean/**/*.lean` files (excluding hidden
+paths and lakefiles), that owner runs `slotctl ready --slot N`
+then `slotctl handback --slot N`. This retains a local result ref and restores
+the original slot and cache without moving `main`, publishing an epoch or
+pushing. Release clean no-change work directly. Retry interrupted `HANDING_BACK`
+as the same owner or use verified stale recovery. Local `absorb` is exceptional
+and may be held by peer work.
+
+Check `slotctl pending` at startup and before publication for retained results
+outside local `main`. Record the full receipt and evidence on the owning issue.
+Preserve result ancestry. The lead owns independent review, guarded integration,
+authoritative build and publication through verified containment or explicit
+handoff. Follow the [slot operator guide](docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md)
 and the installed, reviewed `goal-dev` parallel-worktrees reference. Do not
 replace missing tools with shell, another slot or a scratch Lean instance.
 

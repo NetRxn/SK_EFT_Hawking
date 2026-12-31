@@ -14,6 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[4]          # SK_EFT_Hawking
 PLUGIN_SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(REPO / "scripts"))
@@ -21,6 +23,11 @@ sys.path.insert(0, str(PLUGIN_SCRIPTS))
 import repo_state_probe as rsp   # noqa: E402
 import harness_common as hc      # noqa: E402
 import reset_slot as rs          # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def isolated_controller_state(monkeypatch):
+    monkeypatch.delenv("LEAN_SLOT_STATE_DIR", raising=False)
 
 
 def _git(cwd, *args):
@@ -132,6 +139,9 @@ def test_live_slot_pointer(tmp_path):
     _add_slot(repo, 2, ahead=3)
     ptr = hc._live_slot_pointer(repo, {"slots": [2]})
     assert "NOT MAIN" in ptr and "wt2" in ptr and "3 ahead" in ptr
+    (repo.parent / ".lean-coordinators").mkdir()
+    assert hc._live_slot_pointer(repo, {"slots": [2]}) == ""
+    assert "status, doctor and pending" in hc.FIRST_ACTION
 
 
 def test_live_head_anchor_prepends_slot_pointer(tmp_path):
@@ -258,6 +268,17 @@ def test_reset_ownership_guard_refuses_then_force(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["reset_slot.py", "1"])
     assert rs.main() == 1                                   # refused (A owns it)
     monkeypatch.setattr(sys, "argv", ["reset_slot.py", "1", "--force"])
+    # Even a clean, reused slot must never be force-claimed through a goal marker.
+    for name in (".lean-coordinators", ".lean-slots"):
+        marker = repo.parent / name
+        marker.mkdir()
+        with monkeypatch.context() as scope:
+            scope.setattr(rs, "_run", lambda *_: pytest.fail("unexpected Git action"))
+            assert rs.main() == 1
+        marker.rmdir()
+    with monkeypatch.context() as scope:
+        scope.setenv("LEAN_SLOT_STATE_DIR", str(tmp_path / "other-state"))
+        assert rs.main() == 1
     assert rs.main() == 0                                   # --force reclaims + transfers
     a = json.loads((repo / ".claude/dev-harness/managed/sidA.json").read_text())
     b = json.loads((repo / ".claude/dev-harness/managed/sidB.json").read_text())

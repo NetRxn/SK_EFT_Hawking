@@ -272,14 +272,17 @@ def _idle(controllers: list[Controller]) -> None:
 
 
 def check(controller: Controller, *, refresh: bool = False,
-          force_fetch: bool = False) -> dict[str, Any]:
+          force_fetch: bool = False, align_published: bool = False) -> dict[str, Any]:
     from .upgrade_gate import Gate
     with Gate(controller.inventory).authorize("refresh" if refresh else "observe"):
-        return _check(controller, refresh=refresh, force_fetch=force_fetch)
+        if align_published and not (refresh and force_fetch):
+            raise SlotError("exact alignment requires --refresh --force-fetch")
+        return _check(controller, refresh=refresh, force_fetch=force_fetch,
+                      align_published=align_published)
 
 
 def _check(controller: Controller, *, refresh: bool = False,
-           force_fetch: bool = False) -> dict[str, Any]:
+           force_fetch: bool = False, align_published: bool = False) -> dict[str, Any]:
     """Return a local receipt; never claim a fresh remote on an offline probe."""
     inv = controller.inventory
     receipt = inv.state_root / "freshness.json"
@@ -295,7 +298,10 @@ def _check(controller: Controller, *, refresh: bool = False,
                                       "repositories": reports, "builds": [],
                                       "disposition": "observed"}
             blocked = _reason(reports)
-            needed = _needs_refresh(reports)
+            def needs_alignment(rows):
+                return _needs_refresh(rows) or (align_published and any(r["behind"] for r in rows))
+
+            needed = needs_alignment(reports)
             if blocked:
                 result.update(disposition="blocked", reason=blocked)
             elif not needed:
@@ -323,18 +329,21 @@ def _check(controller: Controller, *, refresh: bool = False,
                         blocked = _reason(reports)
                         if blocked:
                             raise SlotError(blocked)
-                        if not _needs_refresh(reports):
+                        if not needs_alignment(reports):
                             result["disposition"] = "current"
                         else:
                             # Together, advance clean behind-only primaries if at
                             # least one actually needs refreshed build inputs.
-                            # Do not advance a purely documentary sibling unless
-                            # its own build or dependency is now invalid.
+                            # In a paired source refresh, leaving a documentary
+                            # sibling behind would disable exact peer preparation.
+                            # Pure document bursts still coalesce by default.
+                            align_pair = align_published or any(
+                                r["behind"] and not r["source_equivalent"] for r in reports)
                             from .upgrade_gate import admission_mutation_started, admission_refresh_completed
                             admission_mutation_started()
                             for c, r in zip(controllers, reports):
-                                if r["behind"] and not r["source_equivalent"]:
-                                    _git(c.repo, "merge", "--ff-only", r["upstream_sha"])
+                                if r["behind"] and align_pair:
+                                    _git(c.repo, "merge", "--ff-only", "--no-overwrite-ignore", r["upstream_sha"])
                             # Public before downstream. Reuse any exact matching
                             # epoch; a changed dependency invalidates downstream.
                             for c in controllers:
@@ -353,7 +362,7 @@ def _check(controller: Controller, *, refresh: bool = False,
                             blocked = _reason(latest)
                             if blocked:
                                 result.update(disposition="blocked", reason=blocked)
-                            elif _needs_refresh(latest):
+                            elif needs_alignment(latest):
                                 result["disposition"] = "refresh-needed"
                             elif any(r["behind"] for r in latest):
                                 result["disposition"] = "source-equivalent-pinned"

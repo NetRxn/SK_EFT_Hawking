@@ -1,21 +1,9 @@
-"""Guarded worktree-slot reset for the parallel Lean-dev fan-out (v4.1, RC1/FM-1/FM-2).
+"""Legacy operator reset for unmanaged, unleased worktrees only.
 
-Resets slot `wtN` to current `main` via `git checkout -B` — the **guardrail-safe** recipe.
-This is NOT `git reset --hard`: the auto-mode permission classifier denies `reset --hard` on a
-worktree the agent did not create this session (that is a Claude Code permission heuristic, NOT a
-dev-harness hook — there is no Bash guardrail in this plugin). `checkout -B` advances the slot's
-branch to `main` non-destructively and is not denied.
-
-GUARD (the real invariant — "never clobber unmerged work"): refuses if the slot's branch holds any
-commit not reachable from `main`, so the lead must merge/cherry-pick first; nothing is ever lost.
-
-After the reset it **auto-re-clones the slot's `.lake` build** when main advanced since the slot's
-last sync (staleness-gated on main's HEAD SHA — `_reclone_lake_if_stale`), so the slot's LSP always
-matches its git tree without a manual copy.
-
-cwd-safe repo resolution: reuses `harness_common.repo_root()` (cache-safe, launch-robust). Stdlib
-only; fail-soft with a clear message. Invoked by the `/reset-slot` command and referenced by
-`goal-dev/references/parallel-worktrees.md`.
+Refuse managed workspaces before checking legacy marker ownership or touching
+Git and cache state, including under `--force`. For unmanaged worktrees only,
+the command checks for commits outside the base before checkout and refreshes
+the cache if the base SHA has changed.
 """
 import json
 import os
@@ -25,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness_common import repo_root, harness_dir, marker_path  # noqa: E402  (sibling helpers)
+from harness_common import controller_workspace, repo_root, harness_dir, marker_path  # noqa: E402
 
 
 def _run(args, cwd=None):
@@ -172,6 +160,9 @@ def main():
     root = repo_root()
     if root is None:
         print("⚠ repo root unresolved — launch from the workspace root or inside the repo. No action.")
+        return 1
+    if controller_workspace(root):
+        print("Managed workspace. Use the registered controller and operator guide. No action.")
         return 1
     slot = root / ".claude" / "worktrees" / f"wt{n}"
     if not (slot / ".git").exists():
