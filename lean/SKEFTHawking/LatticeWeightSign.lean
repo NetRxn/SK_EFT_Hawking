@@ -14,8 +14,10 @@ The proof uses two facts. A real matrix that commutes with a complex structure h
 
 * `hopping_det_nonneg`: the general statement for blocks that anticommute with `J`.
 * `tetrad_det_nonneg`: the statement for blocks `J₁ C` in the 8 × 8 real representation. Any link
-  that commutes with `J₂` may be part of `C`. Spin rotations do, because `J₂` commutes with each
-  gamma matrix (`J2Z_gammaZ`); that step is not formalized.
+  that commutes with `J₂` may be part of `C`.
+* `J2_commute_spinSum`: real linear combinations of gamma matrices times ordered products
+  of real factors `a I + b Γᵢ Γⱼ` or their transposes commute with `J₂`.
+* `spin_hopping_det_nonneg`: the sign for these links after antisymmetrizing the hopping matrix.
 * `frozen_tetrad_det_nonneg`: the statement for links equal to one and any real field `h`.
 
 The matrices `gammaZ`, `J1Z` and `J2Z` are those of the simulation code, and the relations between
@@ -230,5 +232,121 @@ theorem frozen_tetrad_det_nonneg {Y : Type*} [Fintype Y] [DecidableEq Y]
     rw [Matrix.mul_smul, Matrix.smul_mul, ← toReal_mul, J2Z_gammaZ, toReal_mul]
   · rw [hB, Matrix.mul_sum]
     exact Finset.sum_congr rfl fun a _ => (Matrix.mul_smul _ _ _).symm
+
+/-! ### Real spin links and directed hops -/
+
+/-- The real coefficients include `cos θ` and `-sin θ` for the Givens half-angle `θ`.
+Commutation needs neither normalization nor a choice of lift. -/
+structure SpinFactor where
+  i : Fin 4
+  j : Fin 4
+  a : ℝ
+  b : ℝ
+
+/-- One real factor in the ordered link product. -/
+def SpinFactor.matrix (f : SpinFactor) : Matrix (Fin 8) (Fin 8) ℝ :=
+  f.a • (1 : Matrix (Fin 8) (Fin 8) ℝ) + f.b • (toReal (gammaZ f.i) * toReal (gammaZ f.j))
+
+theorem J2_commute_gamma (i : Fin 4) : Commute (toReal J2Z) (toReal (gammaZ i)) := by
+  simp only [Commute, SemiconjBy, ← toReal_mul, J2Z_gammaZ]
+
+theorem J2_commute_gamma_mul (i j : Fin 4) :
+    Commute (toReal J2Z) (toReal (gammaZ i) * toReal (gammaZ j)) :=
+  (J2_commute_gamma i).mul_right (J2_commute_gamma j)
+
+theorem J2_commute_factor (f : SpinFactor) : Commute (toReal J2Z) f.matrix :=
+  ((Commute.one_right (toReal J2Z)).smul_right f.a).add_right
+    ((J2_commute_gamma_mul f.i f.j).smul_right f.b)
+
+/-- The empty list gives the identity. Factors need not commute with one another. -/
+def spinLink (fs : List SpinFactor) : Matrix (Fin 8) (Fin 8) ℝ :=
+  (fs.map SpinFactor.matrix).prod
+
+theorem J2_commute_spinLink (fs : List SpinFactor) : Commute (toReal J2Z) (spinLink fs) := by
+  refine Commute.list_prod_right _ _ fun M hM ↦ ?_
+  obtain ⟨f, _, rfl⟩ := List.mem_map.mp hM
+  exact J2_commute_factor f
+
+theorem J2_transpose : (toReal J2Z)ᵀ = -toReal J2Z := by
+  have h : J2Zᵀ = -J2Z := by decide +kernel
+  change toReal (J2Zᵀ) = _
+  rw [h, toReal_neg]
+
+/-- Backward transport uses transpose, even without an orthogonality assumption. -/
+theorem J2_commute_transpose {M : Matrix (Fin 8) (Fin 8) ℝ} (h : Commute (toReal J2Z) M) :
+    Commute (toReal J2Z) Mᵀ := by
+  simpa only [Commute, SemiconjBy, Matrix.transpose_mul, J2_transpose, Matrix.neg_mul,
+    Matrix.mul_neg, neg_inj] using congrArg Matrix.transpose h.eq.symm
+
+/-- Real linear combinations preserve commutation. The scalar `i` represented by `J₁`
+anticommutes with `J₂` by `J2Z_J1Z`. -/
+theorem J2_commute_linearCombination {ι : Type*} [Fintype ι]
+    (w : ι → ℝ) (M : ι → Matrix (Fin 8) (Fin 8) ℝ) (h : ∀ k, Commute (toReal J2Z) (M k)) :
+    Commute (toReal J2Z) (∑ k, w k • M k) :=
+  Commute.sum_right _ _ _ fun k _ ↦ (h k).smul_right (w k)
+
+/-- A directed contribution before the common left factor `J₁`. The signed weight can include
+the staggered phase, the factor of one half, and a zero for an absent neighbor. -/
+structure SpinHop where
+  weight : ℝ
+  gamma : Fin 4
+  link : List SpinFactor
+  backward : Bool
+
+/-- The link is transposed only for a backward hop. -/
+def SpinHop.transport (h : SpinHop) : Matrix (Fin 8) (Fin 8) ℝ :=
+  toReal (gammaZ h.gamma) * (if h.backward then (spinLink h.link)ᵀ else spinLink h.link)
+
+variable {ι : Type*} [Fintype ι]
+
+/-- The matrix `C` in a directed block `J₁ C`. -/
+def spinSum (h : ι → SpinHop) : Matrix (Fin 8) (Fin 8) ℝ :=
+  ∑ k, (h k).weight • (h k).transport
+
+theorem J2_commute_spinSum (h : ι → SpinHop) : Commute (toReal J2Z) (spinSum h) := by
+  refine J2_commute_linearCombination (fun k ↦ (h k).weight) (fun k ↦ (h k).transport) fun k ↦ ?_
+  refine (J2_commute_gamma (h k).gamma).mul_right ?_
+  split
+  · exact J2_commute_transpose (J2_commute_spinLink _)
+  · exact J2_commute_spinLink _
+
+/-- A directed block before antisymmetrization. -/
+def spinBlock (h : ι → SpinHop) : Matrix (Fin 8) (Fin 8) ℝ :=
+  toReal J1Z * spinSum h
+
+theorem J2_anticommute_spinBlock (h : ι → SpinHop) :
+    toReal J2Z * spinBlock h = -(spinBlock h * toReal J2Z) := by
+  unfold spinBlock
+  rw [← Matrix.mul_assoc, ← toReal_mul, J2Z_J1Z, toReal_neg, toReal_mul, Matrix.neg_mul,
+    Matrix.mul_assoc, (J2_commute_spinSum h).eq, Matrix.mul_assoc]
+
+/-- Antisymmetrization pairs the block from one site to another with the transposed
+block in the reverse direction. The two families of contributions can be independent. -/
+theorem J2_anticommute_antisymm (f g : ι → SpinHop) :
+    toReal J2Z * ((1 / 2 : ℝ) • (spinBlock f - (spinBlock g)ᵀ)) =
+      -(((1 / 2 : ℝ) • (spinBlock f - (spinBlock g)ᵀ)) * toReal J2Z) := by
+  have ht : toReal J2Z * (spinBlock g)ᵀ = -((spinBlock g)ᵀ * toReal J2Z) := by
+    simpa only [Matrix.transpose_mul, Matrix.transpose_neg, J2_transpose, Matrix.neg_mul,
+      Matrix.mul_neg, neg_neg] using (congrArg Matrix.transpose (J2_anticommute_spinBlock g)).symm
+  rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub, Matrix.sub_mul,
+    J2_anticommute_spinBlock, ht, ← smul_neg]
+  congr 1
+  abel
+
+/-- **Sign of the even-to-odd determinant for real spin links.** The two sublattices
+are indexed by the same finite type. The entries must be the indicated blocks of
+`(A - Aᵀ) / 2`, where `eo` and `oe` specify the two directions of the raw matrix `A`.
+This exact real statement uses only the form of the factors emitted by
+`_spin4_from_so4_givens`. It does not require them to lift a prescribed rotation. -/
+theorem spin_hopping_det_nonneg {Y : Type*} [Fintype Y] [DecidableEq Y]
+    (eo oe : Y → Y → ι → SpinHop) (B : Matrix (Y × Fin 8) (Y × Fin 8) ℝ)
+    (hB : ∀ y y', (Matrix.of fun i j ↦ B (y, i) (y', j)) =
+      (1 / 2 : ℝ) • (spinBlock (eo y y') - (spinBlock (oe y' y))ᵀ)) : 0 ≤ B.det := by
+  refine hopping_det_nonneg (toReal J2Z) (toReal J1Z) ?_ ?_ ?_ B fun y y' ↦ ?_
+  · rw [← toReal_mul, J2Z_sq, toReal_neg, toReal_one]
+  · rw [← toReal_mul, J1Z_sq, toReal_neg, toReal_one]
+  · rw [← toReal_mul, J2Z_J1Z, toReal_neg, toReal_mul]
+  · rw [hB]
+    exact J2_anticommute_antisymm _ _
 
 end SKEFTHawking.LatticeWeightSign

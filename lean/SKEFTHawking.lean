@@ -645,6 +645,7 @@ import SKEFTHawking.HiddenSectorMixedCharge
 import SKEFTHawking.MixedChargeAnomalyIndex
 import SKEFTHawking.CosmologicalConstant
 import SKEFTHawking.QuasiOneDReduction
+import SKEFTHawking.GalileanPressure
 import SKEFTHawking.DrinfeldCenterBridge
 import SKEFTHawking.VecGMonoidal
 import SKEFTHawking.ToricCodeCenter
