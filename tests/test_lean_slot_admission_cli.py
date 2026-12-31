@@ -2,12 +2,18 @@
 from contextlib import contextmanager
 import json
 
+import pytest
+
 from scripts.lean_slots import cli
-from tests.test_lean_slots import slot_repo  # noqa: F401
+from tests.test_lean_slot_admission import queue_controller
+from tests.test_lean_slots import commit, run, slot_repo  # noqa: F401
 
 
 def test_cli_wait_holds_activity_and_preserves_fixed_acquire(slot_repo, monkeypatch, capsys):
-    controller, _, _ = slot_repo
+    controller, repo, worktrees = slot_repo
+    monkeypatch.delenv("LEAN_SLOT_OWNER_PID")
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "first")
+    controller.build()
     events = []
     class TestRuntime:
         @staticmethod
@@ -49,11 +55,34 @@ def test_cli_wait_holds_activity_and_preserves_fixed_acquire(slot_repo, monkeypa
     assert events == [("enter", True), ("wait", (1, 2, 3)), ("exit",)]
 
     controller.release(got["slot"])
-    controller.release(fixed["slot"])
+
+    def call(command):
+        assert cli.main(args[:2] + [command, "--slot", "1"]) == 0
+        return json.loads(capsys.readouterr().out)
+
+    assert call("prepare")["state"] == "ACTIVE"
+    proof = "lean/Result.lean"
+    head = commit(worktrees[0], proof, "example : True := trivial")
+    assert call("ready")["ready_head"] == head
+    retained = call("handback")
+    assert retained["head"] == head
+    assert run(worktrees[0], "git", "rev-parse", "HEAD") == fixed["base_sha"]
+    assert run(repo, "git", "rev-parse", "main") == fixed["base_sha"]
+
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "next")
+    assert cli.main(args + ["--slot", "1"]) == 0
+    assert json.loads(capsys.readouterr().out)["owner_session_hash"] != fixed["owner_session_hash"]
+    assert call("prepare")["state"] == "ACTIVE"
+    assert not (worktrees[0] / proof).exists()
+    assert cli.main(args[:2] + ["pending"]) == 0
+    assert json.loads(capsys.readouterr().out)["results"] == [retained]
+    assert cli.main(args[:2] + ["release", "--slot", "1"]) == 0
+    assert controller.inventory.lease(1, required=False) is None
 
 
-def test_cli_rejects_invalid_wait_without_waking(slot_repo, monkeypatch, capsys):
-    controller, _, _ = slot_repo
+@pytest.mark.slow
+def test_cli_rejects_invalid_wait_without_waking(tmp_path, monkeypatch, capsys):
+    controller = queue_controller(tmp_path, monkeypatch)
     class NoWake:
         @staticmethod
         def enabled(_controller):

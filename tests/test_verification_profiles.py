@@ -211,8 +211,8 @@ def test_explicit_notebooks_and_data_changes_force_execution(paths, named):
 def test_lean_slot_operator_guide_routes_to_controller_observers():
     steps, _ = profiles.plan(["docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md"], merge=True)
     commands = [argv for _, argv in steps]
-    assert any("tests/test_lean_slots.py" in argv and
-               "tests/test_lean_version_check.py" in argv for argv in commands)
+    assert any(set(profiles._ENTRY + profiles._OWNER) <= set(argv) for argv in commands)
+    assert not any("tests/test_lean_slots.py" in argv for argv in commands)
     assert not any("scripts/slotctl.py" in argv and "build" in argv for argv in commands)
 
 
@@ -221,10 +221,55 @@ def test_lean_slot_operator_guide_routes_to_controller_observers():
 def test_heavy_wrapper_routes_to_existing_slot_observers_without_build(merge):
     steps, notices = profiles.plan(["scripts/lean_heavy.py"], merge=merge)
     commands = [argv for _, argv in steps]
-    assert any("tests/test_lean_slots.py" in argv and
-               "tests/test_codex_lean_slot_policy.py" in argv for argv in commands)
+    assert any(set(profiles._HEAVY + profiles._OWNER) <= set(argv) for argv in commands)
+    assert not any("tests/test_lean_slots.py" in argv or "--counts" in argv for argv in commands)
     assert not any("scripts/slotctl.py" in argv and "build" in argv for argv in commands)
     assert not any("No automatic workflow" in notice for notice in notices)
     # The exception is the specific wrapper, not an unbounded scripts allowlist.
     with pytest.raises(ValueError, match="Explicit review"):
         profiles.plan(["scripts/unclassified_heavy_scratch.py"], merge=True)
+    with pytest.raises(ValueError, match="Explicit review"):
+        profiles.plan(["scripts/lean_slots/new_protocol.py"], merge=merge)
+    steps, _ = profiles.plan(["scripts/lean_slots/controller.py", "scripts/lean_slots/dispatch.py"],
+                             merge=merge)
+    [pytest_cmd] = [argv for _, argv in steps if "pytest" in argv]
+    targets = pytest_cmd[pytest_cmd.index("") + 1:]
+    assert len(targets) == len(set(targets))
+    assert "tests/test_lean_slot_handback_waves.py" not in pytest_cmd
+    assert "tests/test_lean_slots.py" not in pytest_cmd
+    assert "tests/test_codex_lean_slot_policy.py" in pytest_cmd
+    assert any("preserves_ignored_research" in t for t in pytest_cmd)
+    assert any("recovery_at_every_boundary" in t for t in pytest_cmd)
+    assert profiles._CYCLE in pytest_cmd
+    assert any("separate_processes_real_queue_lock" in t for t in pytest_cmd)
+    assert any("rechecks_dependency_pin" in t for t in pytest_cmd)
+    assert not any("tests/e2e" in cmd or "scripts/slotctl.py" in cmd for _, cmd in steps)
+    fixture = "tests/test_lean_slot_admission.py"
+    inputs = [fixture, "scripts/lean_slots/handback.py", "scripts/verify_scope.py"]
+    reviewed, limits = profiles.plan(inputs, merge=merge)
+    [cases] = [cmd for _, cmd in reviewed if "pytest" in cmd]
+    admission = {fixture, "tests/test_lean_slot_admission_cli.py",
+                 "tests/test_lean_slot_admission_freshness.py"}
+    assert "tests/test_verify_scope.py" in cases
+    assert any("recovery_at_every_boundary" in t for t in cases)
+    assert all("default Python" not in label for label, _ in reviewed)
+    assert any(("--counts" if merge else "counts_fresh") in cmd for _, cmd in reviewed)
+    if merge:
+        assert set(cases).intersection(profiles.SLOT_TESTS) == admission | {"tests/test_lean_slots_upgrade_gate.py"}
+        assert not any(arg.partition("::")[0] in admission and "::" in arg for arg in cases)
+    else:
+        assert not admission.intersection(cases)
+        assert set(profiles._ADMISSION + profiles._RETURN) <= set(cases)
+        assert any("--qualify-slot-fixtures" in notice and all(path in notice for path in admission)
+                   for notice in limits)
+    shared, _ = profiles.plan(["tests/test_lean_slots.py"], merge=merge)
+    [cases] = [cmd for _, cmd in shared if "pytest" in cmd]
+    assert (profiles.SLOT_TESTS <= set(cases)) is merge
+    assert ("tests/test_lean_slot_handback_waves.py" in cases) is merge
+    if merge:
+        inputs = ["AGENTS.md", "scripts/lean_slots/handback.py"]
+        mixed, _ = profiles.plan(inputs, merge=True)
+        [cases] = [cmd for _, cmd in mixed if "pytest" in cmd]
+        assert "tests/test_verify_scope.py" in cases
+        assert "tests/test_codex_lean_slot_policy.py" in cases
+        assert any("recovery_at_every_boundary" in t for t in cases)

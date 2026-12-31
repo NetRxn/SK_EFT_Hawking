@@ -37,7 +37,10 @@ worktree. See the operator guide for the dispatch and commissioning contract.
   flexible work with the actual client, stable team and real session owner.
   Prepare the granted number immediately before dispatch. In Desktop assign
   the native `lean_wtN_worker`. It must run `slotctl dispatch-check` with the
-  assigned packet before its first Lean call or edit. For a separate CLI
+  assigned packet before its first Lean call or edit. Verify a real diagnostic
+  on the assigned endpoint before editing. A shared tool catalog is normal.
+  Access only the assigned number and follow the command restrictions below
+  even when a client does not load a role-specific hook. For a separate CLI
   launch use the checked `slotctl dispatch` path. Stop that launch if its
   checks fail. Never use raw exec to bypass the checks.
 - A worker edits only its assigned worktree, uses only its matching
@@ -107,12 +110,18 @@ works on a Python-equipped checkout before Lean packages are available.
 
 See [test-suite evaluation](docs/audits/2026-12-11-test-selection.md) for measured costs and environment assumptions.
 
-For ADR-008 infrastructure changes, run at minimum:
+For ADR-008 infrastructure changes run the normal change selector and inspect
+the selected controller cases. Include the clean scoped merge gate before landing.
 
 ```bash
-uv run python scripts/verify_scope.py --profile slots
+uv run python scripts/verify_scope.py
 git diff --check
 ```
+
+Use `--profile slots` for full controller qualification, adding `--workspace PATH`
+for read-only managed context. If the scoped merge plan lists heavy fixture
+qualification, review the affected modules and add `--qualify-slot-fixtures`
+to that gate. The operator guide covers mixed waves and standalone evidence.
 
 Apply the relevant Lean and dependency checks to the merge candidate. For wave
 close and publication, follow the gates in `docs/WAVE_EXECUTION_PIPELINE.md`.

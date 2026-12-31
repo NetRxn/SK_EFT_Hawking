@@ -315,11 +315,13 @@ Verify the total theorem count matches the `constants.py` header, and that
 
 ## Stage 6: PYTHON TESTS
 
-Controller tests that create real slot worktrees use the existing `slow`
-marker. For controller changes run `uv run python scripts/verify_scope.py
---profile slots` and the scoped merge gate. To include all cases in a
-direct pytest selection pass `-m ""`. Ordinary proof iteration uses the
-Lean profile. Live shared-machine acceptance is a separate operator exercise.
+For controller changes run `uv run python scripts/verify_scope.py` during
+iteration and the scoped merge gate on the clean candidate. Both include
+the selected `slow` cases. The [operator guide](dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md)
+covers required `--qualify-slot-fixtures` for heavy merge plans, mixed waves and
+full `--profile slots` qualification with read-only `--workspace PATH` context.
+Direct pytest needs `-m ""` to include slow cases. Ordinary proof iteration
+uses the Lean profile. Live acceptance remains a separate operator exercise.
 
 **Purpose:** Validate all computations, including physical reasonableness.
 

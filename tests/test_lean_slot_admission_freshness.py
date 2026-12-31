@@ -8,6 +8,7 @@ import pytest
 from scripts.lean_slots import cli, freshness as f
 from scripts.lean_slots.admission import Admission
 from scripts.lean_slots.state import DirectoryLockBusy, SlotError
+from tests.test_lean_slot_admission import queue_controller
 from tests.test_lean_slots import slot_repo, downstream_repo, _fresh_upstream  # noqa: F401
 
 
@@ -128,6 +129,7 @@ def test_paired_role_wait_survives_actual_freshness_overlap(
     downstream.release(1)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("disposition,tag,reason,retry", [
     ("deferred", "lock-contention", "arbitrary lock message", True),
     ("deferred", None, "another freshness caller holds the lock", False),
@@ -137,9 +139,12 @@ def test_paired_role_wait_survives_actual_freshness_overlap(
     ("blocked", None, "upstream freshness unknown", False),
     ("refresh-needed", None, "new upstream", False),
 ])
-def test_only_typed_lock_receipt_retries(downstream_repo, monkeypatch,
+def test_only_typed_lock_receipt_retries(tmp_path, monkeypatch,
                                        disposition, tag, reason, retry):
-    downstream, _, _, _ = downstream_repo
+    downstream = queue_controller(tmp_path, monkeypatch, role="downstream")
+    # The failure precedes worktree access. The overlap test above exercises
+    # actual paired admission and Git ref observations.
+    monkeypatch.setattr(downstream, "_primary_sha", lambda ref: "a" * 40)
     receipt = {"disposition": disposition, "repositories": [], "reason": reason}
     if tag is not None:
         receipt["deferred_kind"] = tag
@@ -149,13 +154,13 @@ def test_only_typed_lock_receipt_retries(downstream_repo, monkeypatch,
         return receipt
     monkeypatch.setattr(f, "check", check)
     monkeypatch.setattr(f, "managed", lambda _: True)
-    with pytest.raises(SlotError) as e:
+    with pytest.raises(SlotError, match=reason) as e:
         f.admission_snapshot(downstream, allow_pinned=False)
     assert isinstance(e.value, DirectoryLockBusy) is retry
     if not retry:
         # Controller.acquire_wait does not spend the requested budget on an
         # unknown/blocked/malformed condition; no implicit pinned fallback.
-        with pytest.raises(SlotError) as blocked:
+        with pytest.raises(SlotError, match=reason) as blocked:
             downstream.acquire_wait(client="codex", base_ref="main",
                                     team="blue", slots=(1,), wait_seconds=15)
         assert not isinstance(blocked.value, DirectoryLockBusy)

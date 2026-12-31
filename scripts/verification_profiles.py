@@ -131,6 +131,90 @@ _EXTRACTOR = {"scripts/extract_lean_deps.py", "scripts/lean_dep_store.py", "lean
               "lean/SKEFTHawking/AxiomClosure.lean"}
 
 
+# Keep --profile slots intact. These are mandatory targets for known changes,
+# including slow cases. Use representative real transactions across each boundary.
+SLOT_TESTS = frozenset(_TESTS["slots"])
+_SLOT = "tests/test_lean_slots.py::test_"
+_QUEUE = "tests/test_lean_slot_admission.py::test_"
+_OWNER = ("tests/test_lean_slots_upgrade_gate.py",
+          _SLOT + "a_different_session_cannot_drive_another_sessions_lease")
+_CYCLE = "tests/test_lean_slot_admission_cli.py::test_cli_wait_holds_activity_and_preserves_fixed_acquire"
+_ADMISSION = (_CYCLE, _QUEUE + "maximal_compatible_matching", _QUEUE + "continuous_competition_favors_last_unserved_team",
+              _QUEUE + "canceled_live_generation_does_not_block", _QUEUE + "flock_hardlink_fails_closed",
+              _QUEUE + "neutral_separate_processes_real_queue_lock",
+              _QUEUE + "flexible_skip_preserves_ticket_and_rematches_other_waiters",
+              "tests/test_lean_slot_admission_cli.py::test_cli_rejects_invalid_wait_without_waking",
+              "tests/test_lean_slot_admission_freshness.py::test_only_typed_lock_receipt_retries")
+_PREPARE = (_SLOT + "prepare_preserves_ignored_research_on_path_collision",
+            _SLOT + "distinct_owner_prepare_contention_keeps_clean_lease_retryable")
+_PIN = (_SLOT + "active_downstream_gate_rechecks_dependency_pin",
+        _SLOT + "actual_registry_preserves_exact_overlay_role",
+        _SLOT + "freshness_controller_rejects_changed_epoch_on_same_commit")
+_RETURN = (_CYCLE, "tests/test_lean_slot_handback.py::test_recovery_at_every_boundary[worktrees-reclaim]",
+           _SLOT + "absorb_refuses_a_head_changed_after_ready")
+_BACKEND = (_SLOT + "handback_rolls_back_on_counterpart_start_failure",
+            _SLOT + "runtime_dead_daemon_with_leases_is_not_dormant",
+            _SLOT + "runtime_kernel_activity_lock_is_shared_and_crash_releases")
+_ENTRY = ("tests/test_public_primary_guard.py::test_selected_primary_on_the_wrong_version_is_refused",
+          "tests/test_lean_version_check.py::test_checkout_on_an_old_pin_fails",
+          "tests/test_codex_lean_slot_policy.py::test_controller_guidance_uses_managed_environment_and_resolved_pins",
+          "tests/test_codex_lean_slot_policy.py::test_unsupported_python_explains_recovery_before_controller_imports")
+_DISPATCH = ("tests/test_codex_lean_slot_policy.py",
+             _SLOT + "checked_codex_dispatch_opt_in_write_uses_slot_cwd")
+_HEAVY = (_SLOT + "machine_heavy_crash_foreign_and_signal_fail_closed",)
+_SLOT_ROUTES = {
+    "scripts/lean_slots/admission.py": _ADMISSION,
+    "scripts/lean_slots/claude_config.py": (_SLOT + "activate_rollback_reactivate_preserves_the_original_snapshot",),
+    "scripts/lean_slots/cli.py": _ENTRY + _ADMISSION + _RETURN,
+    "scripts/lean_slots/controller.py": _ADMISSION + _PREPARE + _PIN + _RETURN,
+    "scripts/lean_slots/dispatch.py": _DISPATCH,
+    "scripts/lean_slots/freshness.py": _PIN + _PREPARE,
+    "scripts/lean_slots/handback.py": _RETURN + _PREPARE,
+    "scripts/lean_slots/host_limits.py": (_SLOT + "a_knob_below_its_declared_minimum_fails_with_a_runnable_remedy",),
+    "scripts/lean_slots/proxy.py": (_SLOT + "the_offline_reply_never_covers_tool_dispatch",
+                                    _SLOT + "lean_build_is_denied_even_with_active_lease", *_PIN),
+    "scripts/lean_slots/runtime.py": _BACKEND,
+    "scripts/lean_slots/state.py": _PIN + _BACKEND + _HEAVY + _RETURN,
+    "scripts/lean_slots/supervisor.py": _BACKEND,
+    "scripts/lean_slots/upgrade_gate.py": _ADMISSION + _RETURN,
+    "scripts/lean_heavy.py": _HEAVY,
+    "scripts/slotctl.py": _ENTRY + (_CYCLE, "tests/test_public_primary_guard.py::test_standalone_checkout_is_unaffected"),
+    "scripts/lean_version_check.py": _ENTRY + (
+        "tests/test_lean_version_check.py::test_one_old_compiled_file_under_a_current_pin_fails",
+        "tests/test_lean_version_check.py::test_candidate_is_judged_by_its_own_pin",
+        "tests/test_lean_version_check.py::test_failing_lsof_cannot_pass",
+        "tests/test_lean_version_check.py::test_standalone_checkout_has_nothing_to_compare"),
+    "scripts/setup_lean_worktree_slots.sh": _ENTRY + _PREPARE,
+    "config/lean-slots.public.json": _PIN + ("tests/test_codex_lean_slot_policy.py",),
+    "AGENTS.md": _ENTRY,
+    "docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md": _ENTRY,
+    "docs/dev-loops/HARNESS_GUIDE.md": _ENTRY,
+    ".codex/config.template.toml": _DISPATCH,
+    ".codex/hooks/pre_tool_use_policy.py": _DISPATCH,
+    **{f".codex/agents/lean-wt{n}-worker.toml": _DISPATCH for n in range(1, 4)},
+}
+
+# Keep iteration bounded for modules with large matrices or shared fixtures.
+_SLOT_FIXTURES = {
+    "tests/test_lean_slots.py": _PREPARE + _PIN + _RETURN,
+    "tests/test_lean_slot_admission.py": _ADMISSION,
+    "tests/test_lean_slot_admission_freshness.py": _ADMISSION + _PIN,
+    "tests/test_lean_slot_handback.py": _RETURN,
+    "tests/test_lean_slot_handback_waves.py": _RETURN + _ADMISSION,
+}
+
+
+def slot_fixture_modules(paths):
+    """Merge requires whole affected modules, including unchanged consumers."""
+    modules = set(_SLOT_FIXTURES).intersection(paths)
+    if "tests/test_lean_slots.py" in modules:
+        return SLOT_TESTS
+    if "tests/test_lean_slot_admission.py" in modules:
+        modules.update(("tests/test_lean_slot_admission_cli.py",
+                        "tests/test_lean_slot_admission_freshness.py"))
+    return modules
+
+
 def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     """Return deduplicated (label, argv) steps and the verification limits."""
     active = set(profiles)
@@ -146,6 +230,13 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
         f"lean/lean_deps_shards/{b}.jsonl" for b in "0123456789abcdef"
     }
     paths = {"lean/lean_deps.json" if path in graph_members else path for path in paths}
+    fixtures = slot_fixture_modules(paths)
+    if fixtures:
+        if merge:
+            tests.update(fixtures)
+        else:
+            notices.append("Representative controller cases only. Merge requires --qualify-slot-fixtures "
+                           "to run all cases in " + ", ".join(sorted(fixtures)))
     review = []
     controls = []
     reasons = set()
@@ -170,11 +261,11 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
         reasons.add("tracked hypotheses")
         tests.update(("tests/test_d5_lean_substrate.py", "tests/test_substrate_integrity_gates.py"))
         checks.update(("tracked_hypothesis_ledger", "tracked_hypotheses_fresh"))
+    if paths & _POLICY:
+        reasons.add("verification policy")
+        tests.update(("tests/test_verify_scope.py", "tests/test_verification_profiles.py",
+                      "scripts/tests/test_verify_generated.py", "tests/test_collection_census.py"))
     if merge:
-        if paths & _POLICY:
-            reasons.add("verification policy")
-            tests.update(("tests/test_verify_scope.py", "tests/test_verification_profiles.py",
-                          "scripts/tests/test_verify_generated.py", "tests/test_collection_census.py"))
         if graph_code or paths & (_GRAPH_DATA - {"docs/ATLAS_HEATMAP.md"}):
             reasons.add("graph and atlas consumers")
             tests.update(_GRAPH_CONSUMERS)
@@ -209,16 +300,6 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
             ).is_file():
                 review.append(path)
                 continue
-            if path in _POLICY:
-                if path == "AGENTS.md":
-                    tests.add("tests/test_codex_lean_slot_policy.py")
-                if path.startswith("scripts/"):
-                    checks.update(("architecture_inventory_fresh", "module_census_fresh"))
-                if path.startswith("tests/"):
-                    checks.add("counts_fresh")
-                if path.startswith("docs/adrs/"):
-                    active.add("architecture")
-                continue
             if path == "docs/PERMANENT_TRACKED_HYPOTHESES.md":
                 checks.update(("tracked_hypothesis_ledger", "tracked_hypotheses_fresh"))
                 continue
@@ -249,6 +330,32 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
             ):
                 review.append(path)
                 continue
+        if path in _POLICY:
+            if path == "AGENTS.md":
+                tests.add("tests/test_codex_lean_slot_policy.py")
+            if path.startswith("scripts/"):
+                checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+            if path.startswith("tests/"):
+                checks.add("counts_fresh")
+            if path.startswith("docs/adrs/"):
+                active.add("architecture")
+            if "slots" not in matched:
+                continue
+        if "slots" in matched:
+            reasons.add("controller")
+            active.update(matched - {"slots"})
+            if path in SLOT_TESTS and (ROOT / path).is_file():
+                tests.update(_OWNER)
+                tests.update(_SLOT_FIXTURES.get(path, (path,)))
+                checks.add("counts_fresh")
+            elif path in _SLOT_ROUTES and (ROOT / path).is_file():
+                tests.update(_OWNER)
+                tests.update(_SLOT_ROUTES[path])
+                if path.startswith("scripts/"):
+                    checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+            else:
+                raise ValueError(f"Explicit review required for unknown controller input {path}")
+            continue
         if path in _ENVIRONMENT:
             active.update(("python", "notebooks", "frontend", "plugin", "papers", "ratchets"))
             # Python environment changes invalidate the notebook execution cache's premise.

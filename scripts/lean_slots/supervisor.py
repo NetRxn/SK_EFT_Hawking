@@ -63,9 +63,12 @@ class Supervisor:
         is the wrong diagnosis and the wrong fix: the remedy is a supervisor restart.
         """
         metadata = self._metadata(kind, number)
-        if not metadata or not process_matches(
-            int(metadata.get("pid", 0)), metadata.get("signature")
-        ):
+        if not metadata:
+            return "down"
+        pid = metadata.get("pid")
+        if type(pid) is not int or pid <= 0:
+            raise SlotError(f"invalid {kind} pid receipt for wt{number}")
+        if not process_matches(pid, metadata.get("signature")):
             return "down"
         if metadata.get("runtime_fingerprint") != self._runtime_fingerprint(kind, number):
             return "stale"
