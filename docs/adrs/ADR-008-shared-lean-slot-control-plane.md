@@ -366,7 +366,7 @@ Status as of 2026-08-14. A test is **PASSED** only where a real client exercised
    succeeded with no intervention — reconnect is transparent to the caller.
 
    ⚠️ **Project-root stability needed a discriminating test.** Comparing HEADs proves nothing:
-   `prepare` resets the slot to the base, so wt1 and `main` sit at the same commit and every read
+   `prepare` fast-forwards the clean slot to the base without overwriting ignored files, so wt1 and `main` sit at the same commit and every read
    looks identical from either root. Verified instead by planting a module that exists **only** in
    the slot's tree and resolving it through the endpoint — plus the backend argv, which stays
    pinned to `…/worktrees/wt1/lean`. A same-content check would have passed against the wrong root.

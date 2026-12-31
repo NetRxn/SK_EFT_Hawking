@@ -2315,6 +2315,24 @@ def test_prepare_active_publication_serializes_supervisor_start(slot_repo, monke
     assert not (controller.inventory.state_root / "locks/supervisor.lock").exists()
 
 
+def test_prepare_preserves_ignored_research_on_path_collision(slot_repo):
+    controller, repo, worktrees = slot_repo
+    wt = worktrees[1]
+    name = "local-notes.md"
+    commit(repo, name, "incoming tracked content")
+    (repo / ".git/info/exclude").write_text(name + "\n")
+    (wt / name).write_text("original ignored content")
+    assert run(wt, "git", "status", "--porcelain") == ""
+    old = run(wt, "git", "rev-parse", "HEAD")
+    controller.build()
+    controller.acquire(2, client="codex", base_ref="main")
+    with pytest.raises(SlotError, match="git merge --ff-only --no-overwrite-ignore"):
+        controller.prepare(2)
+    assert controller.inventory.lease(2)["state"] == "QUARANTINED"
+    assert run(wt, "git", "rev-parse", "HEAD") == old
+    assert (wt / name).read_text() == "original ignored content"
+
+
 @pytest.mark.parametrize("changed", ["dirty", "unabsorbed", "base", "epoch"])
 def test_prepare_retry_rechecks_worktree_base_and_epoch_after_contention(slot_repo, changed):
     controller, repo, worktrees = slot_repo

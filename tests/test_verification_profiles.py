@@ -129,6 +129,10 @@ def test_slot_and_plugin_inputs_select_existing_observers():
 def test_explicit_workflows_supply_runnable_test_targets(profile):
     commands, _, _ = _selection(named=[profile])
     assert commands
+    if profile == "slots":
+        [selected] = [cmd for cmd in commands if "pytest" in cmd]
+        assert selected[selected.index("pytest") + 1:][:3] == ["-q", "-m", ""]
+        assert set(selected[selected.index("") + 1:]) == set(profiles._TESTS["slots"])
     for argv in commands:
         if "pytest" in argv:
             for arg in argv:

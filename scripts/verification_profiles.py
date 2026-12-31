@@ -6,7 +6,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILES = ("lean", "lean-deep", "papers", "notebooks", "frontend", "ratchets", "python", "plugin")
+PROFILES = ("lean", "lean-deep", "papers", "notebooks", "frontend", "ratchets", "python", "plugin", "slots")
 PLUGIN_TESTS = ".claude/plugins/skeft-qa/tests"
 
 # These are change triggers. A path can activate multiple workflows. Source consumers

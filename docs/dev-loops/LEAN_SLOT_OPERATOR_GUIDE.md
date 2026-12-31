@@ -269,7 +269,12 @@ closed.
 .venv/bin/python scripts/slotctl.py pending
 ```
 
-`prepare` resets the worktree to the base and installs a `.lake` matching the published
+`prepare` fast-forwards a clean ancestral worktree to the base. It refuses
+to overwrite ignored files on incoming paths. Keep lead notebooks and
+research inputs at their original locations. Resolve the exact sources
+before dispatch and pass read-only references to the worker. An absent
+ignored file in a worker checkout does not establish that it is missing
+from the original research checkout. Preparation installs a `.lake` matching the published
 successful-build epoch — a stronger freshness predicate than the HEAD stamp it replaced.
 
 Reserve `absorb` for explicit local integration. Each member of a same-role

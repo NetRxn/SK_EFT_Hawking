@@ -802,7 +802,7 @@ class Controller:
                         peer._replace_lake(number)
                         self._peer_prepare_plan(number, current_base, lease["freshness_admission"],
                                                 expected_plan=peer_plan, remote=True)
-                        _git(wt, "merge", "--ff-only", lease["public_dependency_sha"])
+                        _git(wt, "merge", "--ff-only", "--no-overwrite-ignore", lease["public_dependency_sha"])
                         self._peer_prepare_plan(number, current_base, lease["freshness_admission"],
                                                 expected_plan=peer_plan, advanced=True)
 
@@ -829,7 +829,7 @@ class Controller:
 
                     if os.environ.get("LEAN_SLOT_SKIP_SUPERVISOR"):
                         normalize_peer()
-                        _git(worktree, "reset", "--hard", current_base)
+                        _git(worktree, "merge", "--ff-only", "--no-overwrite-ignore", current_base)
                         self._replace_lake(number)
                         publish_active()
                     elif paired_inventory is not None:
@@ -837,11 +837,11 @@ class Controller:
                             number, paired_supervisor, on_healthy=publish_active
                         ):
                             normalize_peer()
-                            _git(worktree, "reset", "--hard", current_base)
+                            _git(worktree, "merge", "--ff-only", "--no-overwrite-ignore", current_base)
                             self._replace_lake(number)
                     else:
                         with supervisor._paused_backend_unlocked(number, on_healthy=publish_active):
-                            _git(worktree, "reset", "--hard", current_base)
+                            _git(worktree, "merge", "--ff-only", "--no-overwrite-ignore", current_base)
                             self._replace_lake(number)
             except DirectoryLockBusy as exc:
                 if not admitted:
@@ -1305,12 +1305,12 @@ class Controller:
         # writers cannot race these operations.
         verify_equivalent_upstream(self, snapshot)
         if _git(worktree, "rev-parse", "HEAD") == ready:
-            _git(worktree, "merge", "--ff-only", target)
+            _git(worktree, "merge", "--ff-only", "--no-overwrite-ignore", target)
         if (_git(worktree, "rev-parse", "HEAD") != target or self._dirty(worktree)):
             raise SlotError("READY reconciliation slot did not reach clean recorded target")
         verify_equivalent_upstream(self, snapshot)
         if snapshot["base_sha"] == base:
-            _git(self.repo, "merge", "--ff-only", target)
+            _git(self.repo, "merge", "--ff-only", "--no-overwrite-ignore", target)
         if (_git(self.repo, "rev-parse", "HEAD") != target or self._dirty(self.repo)):
             raise SlotError("READY reconciliation primary did not reach clean recorded target")
         lease["integrated_head"] = target
@@ -1468,7 +1468,7 @@ class Controller:
                     self._quarantine(number, lease, "exact READY serial handback tree mismatch")
                     raise SlotError("exact READY serial handback tree mismatch; primary unchanged")
                 try:
-                    _git(self.repo, "merge", "--ff-only", slot_head)
+                    _git(self.repo, "merge", "--ff-only", "--no-overwrite-ignore", slot_head)
                 except SlotError as exc:
                     self._quarantine(
                         number, lease, f"fast-forward integration failed: {exc}"

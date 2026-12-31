@@ -281,13 +281,24 @@ verification gauntlet passed.
 
 **Purpose:** Confirm the formalization is complete and counts are consistent.
 
+For all build requirements in this pipeline, a managed worker uses only its
+leased diagnostic endpoint. The lead runs the authoritative build at the
+integration boundary from the selected primary with
+`.venv/bin/python scripts/slotctl.py build`. This builds the ExtractDeps target.
+Confirm the exact candidate and epoch, then apply the extraction and count
+checks. Never clean a managed cache manually.
+
+The direct commands below apply only to a standalone, unmanaged checkout.
+Use a disposable build directory for a clean baseline.
+
 ```bash
 cd lean
 lake build                               # library only; must complete clean
 lake build SKEFTHawking.ExtractDeps      # + ExtractDeps.olean (graph_integrity, counts_fresh)
 
 # Trustworthy but slow clean baseline (after toolchain or structural changes):
-rm -rf .lake/build && lake build SKEFTHawking.ExtractDeps
+# In a fresh standalone checkout with dependencies prepared:
+lake build SKEFTHawking.ExtractDeps
 ```
 
 **Use exactly that rebuild command.** A bare `lake build` leaves `ExtractDeps.olean` missing and
@@ -990,7 +1001,7 @@ uv run python -m pytest -q                      # deterministic default collecti
 uv run python scripts/validate.py               # whole suite (--list to enumerate)
 uv run python scripts/validate.py --check <name>
 uv run python scripts/review_figures.py         # figures + structural checks
-cd lean && lake build                           # Lean build
+.venv/bin/python scripts/slotctl.py build        # managed lead at Stage 5
 
 # Aristotle — subcommand CLI (read docs/references/Theorm_Proving_Aristotle_Lean.md first)
 uv run python scripts/submit_to_aristotle.py sorries [<target>...]
