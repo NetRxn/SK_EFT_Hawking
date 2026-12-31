@@ -1802,6 +1802,7 @@ import SKEFTHawking.LandauerConductance
 import SKEFTHawking.NEGFTransportCertificate
 import SKEFTHawking.TransportKernelDualCertificate
 import SKEFTHawking.FiniteLeadTransport
+import SKEFTHawking.FiniteLeadPartitionNoise
 import SKEFTHawking.FiniteLeadCounterexamples
 import SKEFTHawking.DiracFluidWKB
 import SKEFTHawking.VestigialInflationNoGo
@@ -4377,6 +4378,7 @@ import SKEFTHawking.FiniteStrategyPreparation
 import SKEFTHawking.FiniteRelaxation
 import SKEFTHawking.FiniteKMSComparison
 import SKEFTHawking.FiniteHistoryMoments
+import SKEFTHawking.ThreeSettingMassBound
 import SKEFTHawking.ReversibleWindowCertificate
 import SKEFTHawking.ResponseSequenceDimension
 import SKEFTHawking.FiniteProjectiveRepeat
