@@ -11,9 +11,19 @@ Python 3.14 or newer. Never sync an environment during a lease.
 Read `lean/lean-toolchain`, `lean/lakefile.toml` and `lean/lake-manifest.json`
 in the selected primary. Verify the marker and resolved Mathlib, PhysLib and REPL
 revisions as one qualified set. The REPL tag can differ from the Lean release.
-After a profile or hook change, verify launch and selected copies agree,
-regenerate configuration at an approved idle boundary and check actual
-hook delivery in a fresh client. Missing or stale policy blocks work.
+After a profile or hook change, verify that launch and selected copies agree.
+Regenerate configuration at an approved idle boundary and check the effective
+role and tools in the actual client. Stop on a mismatched profile, failed
+required check or refusal. Leave trust and permissions unchanged.
+
+In native Codex, a named worker can inherit the lead's MCP catalog. Seeing
+other numbers confers no assignment. Require the correct role, ACTIVE lease,
+absolute worktree, assigned packet, successful dispatch check and a real
+diagnostic on the matching endpoint before editing. Use only that endpoint.
+Do not test access to a sibling. The worker must follow all command restrictions
+whether or not the client applies an additional shell guard. Record observed
+hook delivery separately from a policy replay. The checked CLI below has its
+own mandatory preflight.
 
 ---
 
@@ -22,10 +32,11 @@ hook delivery in a fresh client. Missing or stale policy blocks work.
 For either client or standalone operation, use `uv run python scripts/verify_scope.py`
 for local edits and `--merge-gate --since origin/main` on the clean integrated
 candidate. Review `--plan` first. Both select required scenarios by changed path.
-The 30-second budget covers normal controller tests including startup, setup, execution
-and teardown. Record timing overruns and investigate them. Never truncate a run
-or accept skipped checks. Candidate version, counts and other required gates
-retain their own evidence.
+Routine controller feedback targets 30 seconds and has a hard ceiling of
+60 seconds. Measure elapsed time from startup through teardown, including
+required retries. A run over 60 seconds misses the budget even if tests pass.
+Investigate overruns without skipping required checks. Report explicit extended
+qualification and merge checks separately.
 
 For large test modules, iteration gives partial feedback. The scoped merge
 plan adds every case in each affected module. Changes to
@@ -323,6 +334,12 @@ commits:
 ```bash
 .venv/bin/python scripts/slotctl.py release --slot 2
 ```
+
+On managed hosts, an unrelated preparation can briefly hold the lifecycle
+lock during clean return. A successful release still frees the number.
+The existing runtime retries retirement of an owned surplus backend on its
+next observation after contention clears. It rechecks the lease under lock.
+Check status before any recovery and never stop a process manually.
 
 An explicitly resolved quarantine may also be released by its owning session once the worktree
 is clean and its HEAD is contained in the base. The controller never resets or deletes

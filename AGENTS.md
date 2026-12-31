@@ -37,7 +37,10 @@ worktree. See the operator guide for the dispatch and commissioning contract.
   flexible work with the actual client, stable team and real session owner.
   Prepare the granted number immediately before dispatch. In Desktop assign
   the native `lean_wtN_worker`. It must run `slotctl dispatch-check` with the
-  assigned packet before its first Lean call or edit. For a separate CLI
+  assigned packet before its first Lean call or edit. Verify a real diagnostic
+  on the assigned endpoint before editing. A shared tool catalog is normal.
+  Access only the assigned number and follow the command restrictions below
+  even when a client does not load a role-specific hook. For a separate CLI
   launch use the checked `slotctl dispatch` path. Stop that launch if its
   checks fail. Never use raw exec to bypass the checks.
 - A worker edits only its assigned worktree, uses only its matching
