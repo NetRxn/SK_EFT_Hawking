@@ -607,14 +607,8 @@ theorem traceDist_recoveredState_maxEntangled (hAB : ∀ a ∈ A, ∀ b ∈ B, b
 
 /-! ### The half diamond distance -/
 
-/-- A numbering of the computational basis of the physical qubits. One exists, but this one is
-an arbitrary choice, so the results below hold for every numbering `β`. -/
-noncomputable def bitsEquiv (ι : Type*) [Fintype ι] [DecidableEq ι] :
-    Fin (2 ^ Fintype.card ι) ≃ Bits ι :=
-  (Fintype.equivFinOfCardEq (by simp [ZMod.card])).symm
-
 /-- Kraus operators `√p(e) X(a) Z(b) V` of storage with Pauli residuals of law `p`. The output
-basis is numbered by `β`. -/
+basis is numbered by `β`; the results below hold for every numbering `β`. -/
 noncomputable def storedKraus (β : Fin (2 ^ Fintype.card ι) ≃ Bits ι) (p : PauliLabel ι → ℝ)
     (V : Matrix (Bits ι) (Fin n) ℂ) :
     Fin (Fintype.card (PauliLabel ι)) → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ :=
@@ -939,7 +933,7 @@ def repeatedResidual (Q : CSSCode ρ ρ' ι)
 
 omit [DecidableEq ρ] [DecidableEq ρ'] in
 /-- **Repeated measurement: the half diamond distance is the probability of
-`RepeatedFailure`.** -/
+`RepeatedFailure`**, for any `K` satisfying `hK`. -/
 theorem rectDiamondDist_eq_measure_repeatedFailure (Q : CSSCode ρ ρ' ι)
     (DX : (Fin (T + 1) → ρ' → ZMod 2) → Loc ι ρ' T → ZMod 2)
     (DZ : (Fin (T + 1) → ρ → ZMod 2) → Loc ι ρ T → ZMod 2)
@@ -958,7 +952,8 @@ theorem rectDiamondDist_eq_measure_repeatedFailure (Q : CSSCode ρ ρ' ι)
   simp only [Submodule.mem_prod, not_and_or]
   rfl
 
-/-- **Stored states with repeated faulty measurement.** Checks of weight at most `w`; qubit
+/-- **Stored states with repeated faulty measurement.** Checks of weight at most `w`, code
+distance at least `d`, and separate minimum-weight decoding of the two records; qubit
 errors before each of `T + 1` rounds and flips in the first `T` rounds are local stochastic
 noise at rate `p < p₀ = 1/(4(w+1)²)`; the last round is perfect. Under the hypothesis `hK`
 that `K` acts as the Pauli mixture of the residuals, the half diamond distance between `K` and
@@ -1018,7 +1013,8 @@ def circuitResidual (Q : CSSCode ρ ρ' ι) {τX : ρ → ι → Fin D} {τZ : �
     (Q.zRound τX τZ).qubitError fZ (Fin.last T) + (Q.zRound τX τZ).qubitError
       (DZ ((Q.zRound τX τZ).measured fZ)) (Fin.last T))
 
-/-- **Circuit faults: the half diamond distance is the probability of `CircuitFailure`.** -/
+/-- **Circuit faults: the half diamond distance is the probability of `CircuitFailure`**, for
+any `K` satisfying `hK`. -/
 theorem rectDiamondDist_eq_measure_circuitFailure (Q : CSSCode ρ ρ' ι)
     {τX : ρ → ι → Fin D} {τZ : ρ' → ι → Fin D}
     (DX : (Fin (T + 1) → ρ' → ZMod 2) → Fin T × (Q.xRound τX τZ).Fault → ZMod 2)
@@ -1043,7 +1039,8 @@ theorem rectDiamondDist_eq_measure_circuitFailure (Q : CSSCode ρ ρ' ι)
   rfl
 
 /-- **Stored states under circuit faults.** Checks of weight at most `w`, qubits in at most `c`
-checks of each type, `T` rounds with one ancilla per check and `D` layers of CNOTs, and a
+checks of each type, code distance at least `d`, `1 ≤ w`, `1 ≤ c`, and separate minimum-fault
+decoding of the two types; `T` rounds with one ancilla per check and `D` layers of CNOTs, and a
 perfect last round. For each error type the elementary faults are local stochastic noise at
 rate `p < p₀ = clusterThreshold k`, `k = circuitDegree w c D`. Under the hypothesis `hK` that
 `K` acts as the Pauli mixture of the residuals, the half diamond distance between `K` and ideal

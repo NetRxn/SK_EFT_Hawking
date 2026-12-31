@@ -2,7 +2,8 @@ import SKEFTHawking.ExceptionalPoint
 import SKEFTHawking.PauliMatrices
 
 /-!
-# A square-root splitting at an exceptional point does not raise the precision per input
+# A square-root splitting at an exceptional point does not raise the information per input
+carried by the surviving state above the lossless maximum `4 t² ‖V‖²`
 
 **The sensor.** Take the matrix `ptBloch 1` at its exceptional point, remove the gain by
 subtracting `i`, and add a perturbation `θ σ_z`:
@@ -22,7 +23,8 @@ information about `θ` of the normalized output. Then
 * `exp(-itH(θ))` is a contraction (`norm_propagator_le_one`);
 * `‖∂φ/∂θ‖ ≤ t‖V‖` (`norm_deriv_outputState_le`);
 * `P F = 4 (‖∂φ‖² - |⟨φ, ∂φ⟩|² / P)` (`normSq_mul_pureStateQFI`);
-* `P F ≤ 4 t² ‖V‖²` (`normSq_mul_pureStateQFI_le`).
+* `P F ≤ 4 t² ‖V‖²` (`normSq_mul_pureStateQFI_le`), and also
+  `P F + (∂P)² / P ≤ 4 t² ‖V‖²` (`normSq_mul_pureStateQFI_add_le`).
 
 The bound does not contain the spectrum of `H(θ)`. It holds at the exceptional point
 (`epSensor_precision_le`: `P F ≤ 4t²`), and `G = 0`, `H₀ = 0`, `V = σ_z` attains it
@@ -32,8 +34,11 @@ The bound does not contain the spectrum of `H(θ)`. It holds at the exceptional 
 
 * Passive systems only (`G ≥ 0`). With real gain, amplifier noise must be added; that case is
   not covered.
-* `P F` is the information in the surviving outputs per input. The information in the event
-  "the input was lost" is not counted.
+* The parameter enters as `θV` with `V` self-adjoint. Sensing a loss rate, driven sensors and
+  inputs that depend on `θ` are not covered.
+* `P F` is the information in the surviving outputs per input. The information in whether the
+  input survived (the `θ`-dependence of `P`) is not counted. Its part `(∂P)² / P` is included in
+  `normSq_mul_pureStateQFI_add_le`; its other part `(∂P)² / (1 - P)` is not.
 * The comparison is at equal numbers of inputs and equal times. It is not a statement about
   detector noise or other technical noise.
 * Pure input states, one input at a time.
@@ -87,7 +92,9 @@ theorem epSensor_det_eq_zero_iff (θ : ℝ) (lam : ℂ) :
   have : ((θ : ℂ) + I) ^ 2 + 1 = (θ : ℂ) ^ 2 + 2 * I * θ := by linear_combination Complex.I_sq
   rw [this]
 
-/-- The distance between the two eigenvalues. -/
+/-- The distance between the two eigenvalues, as a function of the perturbation `θ` at the
+exceptional point. The splitting of `ptBloch g` itself, as a function of `g`, is
+`eigenvalueSplitting` in `NonHermitianWinding.lean`. -/
 noncomputable def epSplitting (θ : ℝ) : ℝ := 2 * √(|θ| * ‖(θ : ℂ) + 2 * I‖)
 
 /-- The characteristic determinant has two roots, counted with multiplicity. -/
@@ -216,8 +223,8 @@ theorem norm_propagator_le_one {H₀ G V : E →L[ℂ] E} (hH : IsSelfAdjoint H�
   exact norm_exp_smul_le_one (re_inner_lossyHamiltonian_le hH hG hV θ) ht
 
 /-- Two contraction semigroups differ by at most `t` times the distance of the generators. -/
-theorem norm_exp_sub_exp_le {A B : E →L[ℂ] E} (hA : ∀ x, (inner ℂ x (A x)).re ≤ 0)
-    (hB : ∀ x, (inner ℂ x (B x)).re ≤ 0) {t : ℝ} (ht : 0 ≤ t) :
+theorem norm_exp_smul_sub_exp_smul_le_of_dissipative {A B : E →L[ℂ] E}
+    (hA : ∀ x, (inner ℂ x (A x)).re ≤ 0) (hB : ∀ x, (inner ℂ x (B x)).re ≤ 0) {t : ℝ} (ht : 0 ≤ t) :
     ‖NormedSpace.exp (t • B) - NormedSpace.exp (t • A)‖ ≤ t * ‖B - A‖ := by
   set F : ℝ → E →L[ℂ] E :=
     fun s => NormedSpace.exp ((t - s) • A) * NormedSpace.exp (s • B) with hF
@@ -248,8 +255,8 @@ theorem norm_propagator_sub_le {H₀ G V : E →L[ℂ] E} (hH : IsSelfAdjoint H�
     ‖propagator (lossyHamiltonian H₀ G V θ') t - propagator (lossyHamiltonian H₀ G V θ) t‖
       ≤ t * ‖V‖ * |θ' - θ| := by
   rw [propagator_eq, propagator_eq]
-  refine (norm_exp_sub_exp_le (re_inner_lossyHamiltonian_le hH hG hV θ)
-    (re_inner_lossyHamiltonian_le hH hG hV θ') ht).trans_eq ?_
+  refine (norm_exp_smul_sub_exp_smul_le_of_dissipative
+    (re_inner_lossyHamiltonian_le hH hG hV θ) (re_inner_lossyHamiltonian_le hH hG hV θ') ht).trans_eq ?_
   have h : (-I) • lossyHamiltonian H₀ G V θ' - (-I) • lossyHamiltonian H₀ G V θ
       = (-I * ((θ' - θ : ℝ) : ℂ)) • V := by
     unfold lossyHamiltonian
@@ -331,7 +338,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 /-- The curve `φ/‖φ‖`. -/
 noncomputable def normalizedState (φ : ℝ → E) (θ : ℝ) : E := ((‖φ θ‖⁻¹ : ℝ) : ℂ) • φ θ
 
-/-- The quantum Fisher information `4 (‖∂n‖² - |⟨n, ∂n⟩|²)` of a curve `n` of unit vectors. -/
+/-- The quantum Fisher information `4 (‖∂n‖² - |⟨n, ∂n⟩|²)` of a curve `n` of unit vectors. It is
+meaningful only where `n` is differentiable and of unit norm. -/
 noncomputable def pureStateQFI (n : ℝ → E) (θ : ℝ) : ℝ :=
   4 * (‖deriv n θ‖ ^ 2 - ‖inner ℂ (n θ) (deriv n θ)‖ ^ 2)
 
@@ -382,11 +390,27 @@ theorem normSq_mul_pureStateQFI_le_deriv {φ : ℝ → E} {φ' : E} {θ : ℝ} (
   have : 0 ≤ ‖inner ℂ (φ θ) φ'‖ ^ 2 / ‖φ θ‖ ^ 2 := by positivity
   linarith
 
-/-- **The information per input is at most `4t²‖V‖²`** for every passive system, whatever the
-spectrum of `H₀ - iG + θV`. Here `P = ‖φ‖²` is the probability that the input was not lost, and
-the information in the event "the input was lost" is not counted. The statement compares equal
-numbers of inputs, not detector noise. With real gain, amplifier noise must be added and the
-statement does not apply. -/
+/-- `P F + (∂P)² / P ≤ 4 ‖∂φ‖²` for `P = ‖φ‖²`, since `∂P = 2 Re ⟨φ, ∂φ⟩`. -/
+theorem normSq_mul_pureStateQFI_add_le_deriv {φ : ℝ → E} {φ' : E} {θ : ℝ}
+    (h : HasDerivAt φ φ' θ) (h0 : φ θ ≠ 0) :
+    ‖φ θ‖ ^ 2 * pureStateQFI (normalizedState φ) θ
+      + deriv (fun s => ‖φ s‖ ^ 2) θ ^ 2 / ‖φ θ‖ ^ 2 ≤ 4 * ‖φ'‖ ^ 2 := by
+  have hP : HasDerivAt (fun s => ‖φ s‖ ^ 2) (2 * (inner ℂ (φ θ) φ').re) θ := by
+    let _ := InnerProductSpace.rclikeToReal ℂ E
+    exact h.norm_sq
+  have hN : 0 < ‖φ θ‖ ^ 2 := by positivity
+  have hre : (inner ℂ (φ θ) φ').re ^ 2 ≤ ‖inner ℂ (φ θ) φ'‖ ^ 2 :=
+    sq_le_sq' (abs_le.1 (Complex.abs_re_le_norm _)).1 (Complex.re_le_norm _)
+  have h1 := div_le_div_of_nonneg_right hre hN.le
+  rw [normSq_mul_pureStateQFI h h0, hP.deriv, mul_pow, mul_div_assoc]
+  linarith
+
+/-- **The information per input is at most `4t²‖V‖²`** for every system of the form
+`H₀ - iG + θV` with `G ≥ 0`, whatever its spectrum. Here `P = ‖φ‖²` is the probability that the
+input was not lost. The information in whether the input survived (the `θ`-dependence of `P`) is
+not counted. Sensing a loss rate, driven sensors and inputs that depend on `θ` are not covered.
+The statement compares equal numbers of inputs, not detector noise. With real gain, amplifier
+noise must be added and the statement does not apply. -/
 theorem normSq_mul_pureStateQFI_le [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
     (hH : IsSelfAdjoint H₀) (hG : G.IsPositive) (hV : IsSelfAdjoint V) {ψ : E} (hψ : ‖ψ‖ = 1)
     {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
@@ -394,6 +418,22 @@ theorem normSq_mul_pureStateQFI_le [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
       ≤ 4 * t ^ 2 * ‖V‖ ^ 2 := by
   have h0 : ψ ≠ 0 := fun h => by simp [h] at hψ
   refine (normSq_mul_pureStateQFI_le_deriv
+    (differentiableAt_outputState H₀ G V ψ t θ).hasDerivAt
+    (outputState_ne_zero H₀ G V h0 t θ)).trans ?_
+  have h := norm_deriv_outputState_le hH hG hV hψ ht θ
+  calc _ ≤ 4 * (t * ‖V‖) ^ 2 := by gcongr
+    _ = _ := by ring
+
+/-- The same bound with the term `(∂P)² / P` added to `P F`. The Fisher information of the event
+"the input survived" is `(∂P)² / P + (∂P)² / (1 - P)`; the second term is not covered. -/
+theorem normSq_mul_pureStateQFI_add_le [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
+    (hH : IsSelfAdjoint H₀) (hG : G.IsPositive) (hV : IsSelfAdjoint V) {ψ : E} (hψ : ‖ψ‖ = 1)
+    {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
+    ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
+        + deriv (fun θ => ‖outputState H₀ G V ψ t θ‖ ^ 2) θ ^ 2 / ‖outputState H₀ G V ψ t θ‖ ^ 2
+      ≤ 4 * t ^ 2 * ‖V‖ ^ 2 := by
+  have h0 : ψ ≠ 0 := fun h => by simp [h] at hψ
+  refine (normSq_mul_pureStateQFI_add_le_deriv
     (differentiableAt_outputState H₀ G V ψ t θ).hasDerivAt
     (outputState_ne_zero H₀ G V h0 t θ)).trans ?_
   have h := norm_deriv_outputState_le hH hG hV hψ ht θ
@@ -418,14 +458,6 @@ theorem isSelfAdjoint_toOp {M : Matrix (Fin 2) (Fin 2) ℂ} (hM : M.IsHermitian)
 theorem σ_z_eq_diagonal : σ_z = Matrix.diagonal ![(1 : ℂ), -1] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [σ_z]
-
-theorem isHermitian_σ_z : σ_z.IsHermitian := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [σ_z]
-
-theorem isHermitian_σ_x : σ_x.IsHermitian := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [σ_x]
 
 open scoped Matrix.Norms.L2Operator in
 theorem norm_toOp_σ_z : ‖toOp σ_z‖ = 1 := by
@@ -455,8 +487,8 @@ theorem epSensor_precision_le {ψ : EuclideanSpace ℂ (Fin 2)} (hψ : ‖ψ‖ 
       = lossyHamiltonian (toOp σ_x) (toOp (Matrix.diagonal ![0, 2])) (toOp σ_z) θ := fun θ => by
     rw [epSensor_eq_passive]
     simp only [toOp, lossyHamiltonian, map_add, map_sub, map_smul]
-  have h2 := normSq_mul_pureStateQFI_le (isSelfAdjoint_toOp isHermitian_σ_x) isPositive_loss
-    (isSelfAdjoint_toOp isHermitian_σ_z) hψ ht θ
+  have h2 := normSq_mul_pureStateQFI_le (isSelfAdjoint_toOp σ_x_hermitian) isPositive_loss
+    (isSelfAdjoint_toOp σ_z_hermitian) hψ ht θ
   rw [norm_toOp_σ_z, one_pow, mul_one] at h2
   simp only [h]
   exact h2
