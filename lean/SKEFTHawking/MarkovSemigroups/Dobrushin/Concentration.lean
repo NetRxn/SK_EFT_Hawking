@@ -18,15 +18,17 @@ of length `r i`, which gives the constant `1/8` in the exponential moment.
 
 In this library `influenceCoeff γ x y` is the influence of the spin at `y` on the law at `x`. The
 sum defining `r i` therefore runs over the first index of `D`, and the estimate
-`∑ r i ^ 2 ≤ ∑ δ i ^ 2 / (1 - c)²` needs the row bound and the column bound together.
+`∑ r i ^ 2 ≤ ∑ δ i ^ 2 / (1 - c)²` uses the row bound and the column bound together.
 
 Scope. The site set and the spin space are finite and the result holds only inside a proved
 Dobrushin window. It concerns one configuration drawn from the Gibbs measure. It does not cover
 hybrid Monte Carlo or an average over a run of correlated configurations.
 
 Concentration under Dobrushin's condition is known: C. Külske, Commun. Math. Phys. 239 (2003), and
-S. Chatterjee, *Concentration inequalities with exchangeable pairs* (2005). No novelty is claimed
-for the mathematics.
+S. Chatterjee, *Concentration inequalities with exchangeable pairs* (2005). Chatterjee's bound
+(Ph.D. thesis, Stanford, arXiv:math/0507526) has `1 - ‖C‖₂` in place of `2 (1 - c)²` and is
+stronger when `c > 1/2`; the constant here is not claimed to be optimal. No novelty is claimed for
+the mathematics.
 -/
 
 namespace SKEFTHawking.MarkovSemigroups
@@ -100,7 +102,8 @@ theorem sum_sq_le_of_row_col (A : I → I → ℝ) (c : ℝ) (hA : ∀ i j, 0 �
 
 /-- The row bound alone gives no estimate of this kind. With every row sum equal to `1/2`, the
 ratio of `∑ r i ^ 2` to `∑ δ i ^ 2` exceeds any prescribed `K`, even when `r = δ + Aᵀ r`. In the
-example every site is influenced by site `0` only, so column `0` has a large sum. -/
+example every site is influenced by site `0` only, so column `0` has a large sum. This is a
+statement about nonnegative matrices, not about a Gibbs measure. -/
 theorem row_bound_alone_insufficient (K : ℝ) :
     ∃ (n : ℕ) (A : Fin n → Fin n → ℝ) (δ r : Fin n → ℝ),
       (∀ i j, 0 ≤ A i j) ∧ (∀ i, ∑ j, A i j = 1 / 2) ∧ (∀ i, 0 ≤ δ i) ∧ (∀ i, 0 ≤ r i) ∧
@@ -370,8 +373,8 @@ lemma reveal_second_moment_le (μ : Measure (SpinConfig I S)) [IsProbabilityMeas
     linarith
 
 omit [Fintype I] [Fintype S] [MeasurableSingletonClass S] in
-lemma cond_empty (μ : Measure (SpinConfig I S)) [IsProbabilityMeasure μ] (a : I → S) :
-    condFiniteSupportMeasure μ ∅ a = μ := by
+lemma condFiniteSupportMeasure_empty (μ : Measure (SpinConfig I S)) [IsProbabilityMeasure μ]
+    (a : I → S) : condFiniteSupportMeasure μ ∅ a = μ := by
   have : multiFiber (∅ : Finset I) a = Set.univ := by ext σ; simp [mem_multiFiber]
   simp [condFiniteSupportMeasure, this]
 
@@ -384,7 +387,7 @@ theorem exp_moment_le_of_conditionalRangeBound (μ : Measure (SpinConfig I S))
   obtain ⟨a⟩ : Nonempty (I → S) := nonempty_of_isProbabilityMeasure μ
   have h := reveal_exp_moment_le μ f r hr s Finset.univ ∅ (by simp) (by simp) a
     (by simp [multiFiber])
-  rwa [cond_empty] at h
+  rwa [condFiniteSupportMeasure_empty] at h
 
 /-- Variance bound for the sequential revealing of coordinates. -/
 theorem variance_le_of_conditionalRangeBound (μ : Measure (SpinConfig I S))
@@ -394,11 +397,13 @@ theorem variance_le_of_conditionalRangeBound (μ : Measure (SpinConfig I S))
   obtain ⟨a⟩ : Nonempty (I → S) := nonempty_of_isProbabilityMeasure μ
   have h := reveal_second_moment_le μ f r hr Finset.univ ∅ (by simp) (by simp) a
     (by simp [multiFiber])
-  rw [cond_empty] at h
+  rw [condFiniteSupportMeasure_empty] at h
   rwa [variance_eq_integral (measurable_of_finite f).aemeasurable]
 
 omit [DecidableEq I] in
-/-- An exponential moment bound `exp(s² V / 8)` gives the two-sided tail `2 exp(-2 t² / V)`. -/
+/-- An exponential moment bound `exp(s² V / 8)` gives the two-sided tail `2 exp(-2 t² / V)`. If
+`V` vanishes, division by zero makes the right side `2` and the statement carries no
+information. -/
 lemma two_sided_tail_of_exp_moment (μ : Measure (SpinConfig I S)) [IsProbabilityMeasure μ]
     (X : SpinConfig I S → ℝ) (V : ℝ) (hV : 0 ≤ V)
     (h : ∀ s, ∫ σ, Real.exp (s * X σ) ∂μ ≤ Real.exp (s ^ 2 * V / 8)) (t : ℝ) (ht : 0 ≤ t) :
@@ -424,7 +429,8 @@ lemma two_sided_tail_of_exp_moment (μ : Measure (SpinConfig I S)) [IsProbabilit
       exact le_abs.1 (show t ≤ |X σ| from hσ)
     _ ≤ _ := (measureReal_union_le _ _).trans (by linarith)
 
-/-- Two-sided tail for the sequential revealing of coordinates. -/
+/-- Two-sided tail for the sequential revealing of coordinates. If every `r i` vanishes, division
+by zero makes the right side `2` and the statement carries no information. -/
 theorem tail_le_of_conditionalRangeBound (μ : Measure (SpinConfig I S))
     [IsProbabilityMeasure μ] (f : SpinConfig I S → ℝ) (r : I → ℝ)
     (hr : ConditionalRangeBound μ f r) (t : ℝ) (ht : 0 ≤ t) :
@@ -741,7 +747,8 @@ lemma pi_conditionalRangeBound (f : SpinConfig I S → ℝ) (δ : I → ℝ)
 
 /-- **McDiarmid's inequality** for independent spins in a finite space. The bound is the one in
 `dobrushin_concentration` at `c = 0`. It is proved here directly from the revealing step, with no
-Gibbs specification for the product measure. -/
+Gibbs specification for the product measure. If every `δ i` vanishes, division by zero makes the
+right side `2` and the statement carries no information. -/
 theorem mcdiarmid_finite (f : SpinConfig I S → ℝ) (δ : I → ℝ) (hf : SiteOscillationBound f δ)
     (t : ℝ) (ht : 0 ≤ t) :
     (Measure.pi ν).real {σ | t ≤ |f σ - ∫ τ, f τ ∂Measure.pi ν|} ≤
