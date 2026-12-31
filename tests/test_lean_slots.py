@@ -3770,8 +3770,9 @@ def _actual_paired_wrapper(tmp_path: Path, role: str = "downstream") -> tuple[Pa
         ".lean-coordinators/*/SK_EFT_Hawking", ".lean-coordinators/*/Downstream"]}))
     _fixture_commissioned_upgrade_mode(registry)
     import venv
-    venv.EnvBuilder(with_pip=False, symlinks=True).create(public / ".venv")
-    (public / ".python-version").write_text(f"{sys.version_info.major}.{sys.version_info.minor}")
+    for path in (public, downstream):
+        venv.EnvBuilder(with_pip=False, symlinks=True).create(path / ".venv")
+        (path / ".python-version").write_text(f"{sys.version_info.major}.{sys.version_info.minor}")
     return public, downstream, registry
 
 
@@ -4675,9 +4676,6 @@ def test_runtime_daemon_self_expires_without_idle_fetch(tmp_path, monkeypatch):
 def test_runtime_proxy_interpreters_and_shared_fingerprint(tmp_path, monkeypatch):
     public, downstream, _ = _actual_paired_wrapper(tmp_path)
     monkeypatch.setenv("LEAN_SLOT_STATE_DIR", str(public.parent / ".lean-slots"))
-    for path in (public, downstream):
-        (path / ".venv/bin").mkdir(parents=True)
-        (path / ".venv/bin/python").symlink_to(sys.executable)
     up = Supervisor(Inventory.load(public / "config/lean-slots.public.json"))
     down = Supervisor(Inventory.load(downstream / "config/lean-slots.downstream.json"))
     assert up.proxy_command(1)[0] == str(public / ".venv/bin/python")
