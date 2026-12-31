@@ -388,6 +388,24 @@ class Controller:
             # reclaim would make the next one fail too — forever.
             self.inventory.save_lease(number, lease, touch_heartbeat=False)
 
+    def publication_pending_path(self) -> Path:
+        """Optional managed publisher intent, serialized with acquisition.
+
+        The publisher records an opaque identity before an upstream write
+        and clears it only after a verified outcome and tracking refresh.
+        """
+        return self.inventory.state_root / "publication-pending.json"
+
+    @staticmethod
+    def publication_pending(path: Path) -> bool:
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            return False
+        except OSError as exc:
+            raise SlotError("cannot establish upstream publication status") from exc
+        return True
+
     @controller_authorized("admission", slot=True)
     def acquire(self, number: int, *, client: str, base_ref: str,
                 allow_pinned: bool = False, team: str | None = None,
@@ -413,6 +431,10 @@ class Controller:
                 # Exclude concurrent absorb/build between observation and lease
                 # publication. Nonblocking conflicts never create a lease.
                 stack.enter_context(self._integration_lock())
+                # The sender can time out before the upstream write completes.
+                # Recheck under lock even for preexisting or pinned observations.
+                if self.publication_pending(self.publication_pending_path()):
+                    raise SlotError("upstream publication unresolved; reconcile before new admission")
             stack.enter_context(self._slot_lock(number))
             if snapshot is not None:
                 stack.enter_context(self._authoritative_build_lock())
