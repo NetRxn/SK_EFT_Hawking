@@ -46,7 +46,8 @@ theorem even_card_of_mul_conj_eq_neg (B : Matrix n n ℂ) {c : ℝ} (hc : 0 < c)
   linarith [pow_pos hc (Fintype.card n)]
 
 /-- A complex space with a conjugate-linear map whose square is a negative real scalar has even
-dimension. No inner product is needed. -/
+dimension. No inner product is needed. In infinite dimension `finrank` is zero and the statement
+is empty. -/
 theorem even_finrank_of_antilinear_sq_neg {E : Type*} [AddCommGroup E] [Module ℂ E]
     (J : E →ₛₗ[starRingEnd ℂ] E) {c : ℝ} (hc : 0 < c)
     (hJ : ∀ v, J (J v) = -(c : ℂ) • v) : Even (finrank ℂ E) := by
@@ -79,7 +80,7 @@ private theorem conj_sq {A : Matrix n n ℂ} (hA : Aᵀ = -A) (v : n → ℂ) :
   rw [star_mulVec, star_star, ← mulVec_transpose, h, neg_mulVec, mulVec_mulVec]
 
 omit [DecidableEq n] in
-private theorem even_finrank_of_pos{A : Matrix n n ℂ} (hA : Aᵀ = -A) {c : ℝ} (hc : 0 < c) :
+private theorem even_finrank_of_pos {A : Matrix n n ℂ} (hA : Aᵀ = -A) {c : ℝ} (hc : 0 < c) :
     Even (finrank ℂ (End.eigenspace (mulVecLin (Aᴴ * A)) (c : ℂ))) := by
   have hmem (v : End.eigenspace (mulVecLin (Aᴴ * A)) (c : ℂ)) :
       (Aᴴ * A) *ᵥ (v : n → ℂ) = (c : ℂ) • (v : n → ℂ) := by
@@ -270,7 +271,7 @@ private theorem paired_sums {T : ι → ℝ} {k : ℕ} {t : Fin k → ℝ} {e : 
     ring
 
 omit [Fintype ι] in
-private theorem paired_mem{T : ι → ℝ} {k : ℕ} {t : Fin k → ℝ} {e : ι ≃ Fin k ⊕ Fin k}
+private theorem paired_mem {T : ι → ℝ} {k : ℕ} {t : Fin k → ℝ} {e : ι ≃ Fin k ⊕ Fin k}
     (h : ∀ i, T i = Sum.elim t t (e i)) (hT : ∀ i, T i ∈ Set.Icc (0 : ℝ) 1) (j : Fin k) :
     t j ∈ Set.Icc (0 : ℝ) 1 := by
   simpa [h] using hT (e.symm (Sum.inl j))
@@ -438,7 +439,8 @@ theorem leadScattering_antisymm {H : Matrix D D ℂ} (hH : H.IsHermitian)
 /-- Time reversal data for a device with two leads. Each antiunitary is a unitary matrix followed
 by entrywise conjugation. It is block diagonal: `VD` acts on the device, `VL` and `VR` on the
 channels of each lead. It commutes with the Hamiltonian and with the couplings, and squares to
-minus one on each lead. The square on the device is not used and is not assumed. -/
+minus one on each lead, so each lead has an even number of channels. A lead with a single helical
+channel is not covered. The square on the device is not used and is not assumed. -/
 structure LeadTimeReversal (H : Matrix D D ℂ) (WL : Matrix D L ℂ) (WR : Matrix D R ℂ)
     (VD : Matrix D D ℂ) (VL : Matrix L L ℂ) (VR : Matrix R R ℂ) : Prop where
   device_unitary : VD ∈ unitaryGroup D ℂ
@@ -600,7 +602,7 @@ private theorem witness_gram :
     IsUnit (leadRetardedArg 1 W 0 0).det ∧ S.toBlocks₁₂ᴴ * S.toBlocks₁₂ =
       ((1 / 2 : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   intro W S
-  have harg: leadRetardedArg 1 W 0 0 = (Complex.I - 1) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  have harg : leadRetardedArg 1 W 0 0 = (Complex.I - 1) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
     have hW : W * Wᴴ = (2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
       simp [W, conjTranspose_fromCols_eq_fromRows_conjTranspose, fromCols_mul_fromRows, two_smul]
     rw [leadRetardedArg, retardedArg, hW, smul_smul]

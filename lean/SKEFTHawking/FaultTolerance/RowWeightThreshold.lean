@@ -15,7 +15,8 @@ most `(n / (w - 1)) x^d / (1 - x)` per check matrix, with
 * `measure_repeated_decodingFailure_le_rowWeight` and
   `CSSCode.measure_repeated_failure_le_rowWeight`: `T` faulty rounds and a
   perfect one. The space-time checks have weight at most `w + 2`, so the rate is
-  `rowThreshold (w + 2) = 1 / (4 (w + 1)²)`.
+  `rowThreshold (w + 2) = 1 / (4 (w + 1)²)`. The number of columns is then
+  `N = n (T + 1) + |ρ| T`, and the prefactor is `N / (w + 1)`.
 * `clusterThreshold_lt_rowThreshold`: this rate is larger than the rate
   `clusterThreshold k` proved sufficient in `BoundedDegreeThreshold`.
 * `ToricCode`: `1/36` for one perfect measurement, `1/100` for repeated
@@ -27,18 +28,24 @@ at least half of them in error (`exists_minUndetected_cluster`). At most
 and there are at most `2^m` choices of the half.
 
 Reading the rates. They are lower bounds on thresholds, for local stochastic
-noise. In the statements about one check matrix, `p` is the rate of the one
+noise and for code families whose distance grows faster than `log n`. If only
+`d ≥ D log n`, the bound vanishes when `x < e^(-1/D)`; for bounded `d` it does not
+vanish. In the statements about one check matrix, `p` is the rate of the one
 error type which that matrix detects. In the statements about a CSS code, one
 event per qubit covers both types, so `p` is the rate of "`X` or `Z`". If `X`
 and `Z` flips are independent, each at rate `r`, that rate is `2r - r²`, not `r`.
+The theorem about one check matrix, used once per type, then asks for
+`r < rowThreshold w` only.
 
-Source. The count and its use for decoding are due to Dumer, Kovalev and
-Pryadko, PRL 115, 050502 (arXiv:1412.6172), who treat independent noise. Their
-value per error type for checks of weight four is slightly higher, about
-`0.0286` against `1/36`. Nothing here is claimed as new.
+Source. The count, its use for decoding and the step from `w` to `w + 2` for
+repeated measurement are due to Dumer, Kovalev and Pryadko, PRL 115, 050502
+(arXiv:1412.6172), who treat independent noise. Their value per error type for
+checks of weight four is slightly higher: about `0.0286`, from
+`6 √(p (1 - p)) = 1` and printed there as `0.029`, against `1/36`. Nothing here is
+claimed as new.
 
-Not covered: faults inside the circuits that measure the checks, losses,
-efficient decoding.
+Not covered: faults inside the circuits that measure the checks, a faulty last
+round, losses, efficient decoding.
 -/
 
 import SKEFTHawking.FaultTolerance.MinimalUndetectedSets

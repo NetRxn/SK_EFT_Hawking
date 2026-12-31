@@ -213,7 +213,7 @@ theorem exists_minUndetected_part {H : Matrix ρ ι (ZMod 2)}
 
 /-- **Minimal undetected sets behind a wrong outcome.** If minimum-weight
 decoding of the error `e` leaves a residual outside `W`, the residual is nonzero
-on some minimal undetected set `K` of at least `d` columns, its part on `K` is
+at every column of some minimal undetected set `K` of at least `d` columns, its part on `K` is
 outside `W`, and `e` is nonzero on at least half of `K`. By
 `restr_eq_restr_one` that part is the indicator of `K`. -/
 theorem exists_minUndetected_cluster {H : Matrix ρ ι (ZMod 2)}
