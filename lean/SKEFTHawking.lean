@@ -1875,6 +1875,7 @@ import SKEFTHawking.EnergyConditions
 import SKEFTHawking.Curvature
 import SKEFTHawking.EinsteinTensor
 import SKEFTHawking.ExactSolutions
+import SKEFTHawking.SphericalStationaryHorizon
 import SKEFTHawking.ADMFormalism
 import SKEFTHawking.TetradFormalism
 import SKEFTHawking.CausalStructure
@@ -5820,6 +5821,8 @@ import SKEFTHawking.LatticeGauge.FiniteRarity
 import SKEFTHawking.LatticeGauge.AnnealedPathBound
 import SKEFTHawking.LatticeGauge.WilsonSlab
 import SKEFTHawking.LatticeGauge.CoarseWilson
+import SKEFTHawking.LatticeGauge.CoarseWilsonPacking
+import SKEFTHawking.LatticeGauge.CoarseWilsonReveal
 import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
 import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
