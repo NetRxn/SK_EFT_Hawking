@@ -1,11 +1,11 @@
 {
-  "canonical_sha256": "3617b1ee26ebc3b1c7f6ad34fa8eea33c2c4148438461068674ce9115ad22975",
-  "rows": 61894,
+  "canonical_sha256": "1696f6f4a08383a30d8494298b949e70881052d8eb7c171b4a18ea6c7d6ba19a",
+  "rows": 61987,
   "schema": 1,
   "shards": {
     "0": {
-      "rows": 3843,
-      "sha256": "7c182b2be0ceb1bca6042c81afcb1c255fba44f3a113a79ac57098582cdf76c4"
+      "rows": 3866,
+      "sha256": "9516ee827d49e933f41be8eea1a19b2406ef578b10ac7d7c8127a52948e338bd"
     },
     "1": {
       "rows": 3377,
@@ -20,16 +20,16 @@
       "sha256": "42f4ebb0c58fd9c88a48fff48e3b02db3469a57c7360f1042b557144b932f6c1"
     },
     "4": {
-      "rows": 4223,
-      "sha256": "ea05de012ea4275aee4d0dff9ff3ba6b194233233204a1f5cdcc938a4e07f9a3"
+      "rows": 4238,
+      "sha256": "f1af16222307330d0e4b2bdd839c8b26f7f3f2671b76db0f27031b7c662bbdc4"
     },
     "5": {
       "rows": 3519,
       "sha256": "a9214e6a065cf60a6caef39a0b1c3b3f242c1e7688f849b06287b3d5d904d7ee"
     },
     "6": {
-      "rows": 3538,
-      "sha256": "1cd2f44a1b4c4658adcdcd896425c57f704c76e382a8497846bd9afbb1fb5a2b"
+      "rows": 3549,
+      "sha256": "ef160e697857f3f0991246e970d0eed625ec47717a7b5d05a9a3013eb117e000"
     },
     "7": {
       "rows": 4192,
@@ -40,8 +40,8 @@
       "sha256": "ccd277795520ad28e8547692fbeafde88f1d89ebc7d833b250120a7bc70714d4"
     },
     "9": {
-      "rows": 4184,
-      "sha256": "340cd20ddd0f73e5657648665ddde3a4e875cbf0bfdd8ba34f31ab567edc8202"
+      "rows": 4191,
+      "sha256": "9e0fe0209a50619e39d74368e4efb8ab86b8716117c651cc520d4e7afdf6282a"
     },
     "a": {
       "rows": 5439,
@@ -60,13 +60,13 @@
       "sha256": "7df2bfa0a29f10850613eb6e025c5bb0af3c1b4bcbfb56239559e3eeaf0d5707"
     },
     "e": {
-      "rows": 4337,
-      "sha256": "7b3dc7ee7f94f14c9f4ab73544eca8dccba9aea986a51de85a70e027161dd130"
+      "rows": 4374,
+      "sha256": "4241bf48adc2c9725b8565e33065750ad0af6aa5e3838b0ba38d8281b401fded"
     },
     "f": {
       "rows": 3670,
       "sha256": "b5825448abdfc375b6686c8eea0a86dc45ec2c1f962d99987592e77f7c55ff06"
     }
   },
-  "source_fingerprint": "66991ebcce91d0de"
+  "source_fingerprint": "99505046c380a206"
 }
