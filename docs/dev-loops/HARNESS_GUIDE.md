@@ -2,6 +2,12 @@
 
 **Audience:** you (the human driving the loop) and any future session that needs to *use* the harness rather than build it. This is the forward-facing "how do I actually run this" manual. The design rationale lives in the harness design spec (kept on the private design side); this guide is operations only. (A private sibling plugin mirrors this same model for the private repo and has its own guide there; everything below is the public `skeft-qa` side.)
 
+> **Check host authority first.** This guide describes a commissioned Claude
+> client. Keep disabled clients inactive. The [operator guide](LEAN_SLOT_OPERATOR_GUIDE.md)
+> governs slot admission, setup and recovery. For managed work, confirm the
+> selected marker, `lean/lean-toolchain` and resolved `lean/lake-manifest.json`
+> against the qualified set before dispatch.
+
 > **TL;DR**
 > 1. **Launch Claude Code from inside `SK_EFT_Hawking/`** (the normal case — a standalone clone of this repo). The plugin resolves its repo from your cwd, so it Just Works. *(For ordinary non-Lean research, a workspace launch or assigned provider worktree can also resolve the project; verify the actual assigned root. Managed Lean roles instead require the operator-selected native role root and matching registration, as specified in §2.)*
 > 2. Arm a loop: **`/skeft-qa:goal-prompt <what the loop should achieve>`**. It prints a `/goal <condition>` — paste that to start the native loop.
@@ -118,12 +124,14 @@ If the SessionStart re-injection ever prints "⚠ System-2 harvest hasn't run in
 ```bash
 # 1. Commit the source change (the cache is keyed by the committed HEAD).
 # 2. Refresh:
-claude plugin marketplace update
-claude plugin update skeft-qa@skeft-local --scope local   # run from BOTH the workspace root AND inside SK_EFT_Hawking/
-# 3. Restart Claude Code (and fully quit+reopen Desktop) — "restart required to apply".
+# Only when authorized, update this plugin from each registered launch folder.
+claude plugin update skeft-qa@skeft-local --scope local
+# 3. Check the effective plugin in a fresh authorized session at an idle boundary.
 ```
-> ⚠ **skeft-qa has two local install records** (one per launch point: the workspace root and `SK_EFT_Hawking/`). `claude plugin update` only refreshes the record for your *current* cwd, so run it from **both** to update both. Verify with:
-> `python3 -c "import json;d=json.load(open('$HOME/.claude/plugins/installed_plugins.json'));[print(r['projectPath'].split('/')[-1],'->',r['installPath'].split('/')[-1]) for r in d['plugins']['skeft-qa@skeft-local']]"`
+> Verify every registered launch folder independently. From the project
+> root, run `.venv/bin/python -B scripts/plugin_lifecycle.py status` to compare
+> installed records with committed source. An active session may still be
+> using the previous copy. Never restart another session to apply a change.
 
 (The private sibling plugin now follows this exact model — same git-SHA keying, same command shape, documented on the private side. It used to declare a `version` in its `plugin.json`, which pins the cache to that string: `claude plugin update` then compares versions rather than content and prints `already at the latest version` while serving a **stale** cache. Two committed, docs-mandated components sat missing from every session that way before it was caught on 2026-07-28. Per the plugin reference: omit `version` and Claude Code falls back to the git commit SHA, so every commit is a new version. **Neither plugin should ever declare one.**)
 
@@ -138,7 +146,11 @@ claude plugin update skeft-qa@skeft-local --scope local   # run from BOTH the wo
 - **Positive state is recomputed live, never remembered (Live-Anchor redesign, 2026-06-24).** After a compaction the loop's FIRST_ACTION runs `scripts/repo_state_probe.py` — the LIVE REPO-STATE anchor (commits since arm, working-tree, and for a Lean goal the atlas engine inventory + the `lean_diagnostic_messages` live-sorry mandate) — which **supersedes any narrated frontier/summary**. The prose lab-notebook FRONTIER is no longer injected (it was the proven drift vector behind System-2 `compaction-summary-quality`). Negative/procedural state (dead/banned/superseded routes) lives in `docs/dev-loops/SETTLED_FORKS.md` — a mandated read; grep it before any "impossible/needs-banned" reasoning. Lean-specific behavior is gated by the marker's `mode` field (default `general`; Lean is opt-in, never assumed for a non-Lean goal). Full spec: `LIVE_ANCHOR_REDESIGN_SPEC.md`.
 - **A hook MUST NOT write a git-tracked path (QI invariant, 2026-06-24).** Every harness-written artifact (marker, watermark, snapshot, `regen_requested.flag`, the boundary atlas `atlas_view.boundary.json`) lives under the **gitignored** `.claude/dev-harness/` — so a hook never dirties the working tree with un-authored diffs. The PreCompact hook only *stages* (synchronous snapshot + flag, <1s, no context injection); the heavy atlas regen runs as the agent's backgrounded Bash post-compact (ENFILE-single-flighted), writing the gitignored boundary atlas — never the tracked `lean/atlas_view.json`. Destinations resolve **launch-independently** (hooks via `repo_root()`/`REPO_DIR_NAME`; repo scripts via `__file__`), so workspace-parent vs. in-repo launch is irrelevant.
 - **Self-improving, never self-mutating:** findings are tagged by review tier and *proposed*; the agent never edits CLAUDE.md / roadmaps / hooks / gates on the fly.
-- **Runs under the project's Python 3.14, from any cwd.** Harness scripts are invoked with **`uv run --no-sync python`** (which yields the uv-managed 3.14 even at the workspace root, via an ephemeral interpreter), **never bare `python3`** (that's the system 3.9.x). Repo *resolution* and *stdlib* helpers run from any cwd; *project-dependency* scripts (`validate.py`, `system2_register`→`src.core`, `update_counts`, `lake`) `cd` into the repo first so `uv` gives them the repo's deps/pythonpath. **Maintainers: keep `uv run --no-sync python`; do not switch to bare `python3`, and do not add a workspace-root uv project — the project scripts need *each repo's own* env, which a root project can't supply.**
+- **Python selection.** Verify the actual interpreter at each launch location.
+  A parent directory may resolve a different environment from the repository.
+  Keep ordinary plugin commands scoped to their project and avoid automatic
+  dependency sync. From the registered primary use its `.venv/bin/python`
+  to run `scripts/slotctl.py`. Stop on a missing or mismatched project pin.
 - **The transcript path is captured deterministically, never guessed.** At arm time `goal-prompt` records the loop's transcript (`jsonl_path` in the marker) via `harness_common_cli.py jsonl-path ${CLAUDE_SESSION_ID}`. The **session id is not invented or predicted** — it's the real current id Claude Code supplies as `${CLAUDE_SESSION_ID}`, which is exactly the basename CC names the transcript by. Only the *path around that id* is assembled, and it's fully determined by the id + the cwd: `~/.claude/projects/<cwd-slug>/<sid>.jsonl` (slug = the cwd with every non-alphanumeric → `-`, CC's own encoding). The resolver returns an existing file if one is on disk (e.g. a resumed session), else the reconstructed path — so it works on a **first-turn arm**, when CC hasn't flushed the `.jsonl` yet (the harvest reads it later, by which point CC has written it to exactly that path). If `${CLAUDE_SESSION_ID}` is empty it returns `""` and `goal-prompt` STOPs rather than arm a marker pointing at the wrong/no transcript — it can never resolve a *different* session's file.
 
 ---
@@ -193,33 +205,23 @@ its **own** build-isolated Lean LSP behind a shared loopback endpoint (`mcp__ske
 into the workspace `.mcp.json`), so up to 3 admitted workers can run in parallel, subject to the shared
 paired slot capacity and controller admission, freshness and integration coordination.
 
-**Why persistent static slots** (not inline per-subagent MCP): inline `mcpServers` in subagent
-frontmatter **do not surface** via the Agent tool here (verified) — only **inherited** `.mcp.json`
-servers do, and those attach at **session start**, so the slots must pre-exist. One-time setup:
-`scripts/setup_lean_worktree_slots.sh` creates `wt1/2/3` + COW-clones the build into each (~500 MB real
-disk for all 3 — the `.lake` clones are APFS copy-on-write; `du`'s ~43 GB is logical/COW-blind).
-Endpoints are generated by `slotctl config render --client claude` and served by
-`slotctl supervisor start` — **one process per slot for the whole workstation**, shared with Codex rather
-than spawned per client or per subagent (ADR-008). **Restart once after rendering** so they attach.
+**Commissioning and recovery.** Verify the actual profile and matching HTTP
+endpoint from the native client. Follow the operator guide for the selected
+pair's lifecycle. Do not run a setup script, seed a cache or reset a persistent
+worktree during routine dispatch. A connected endpoint grants no lease.
 
-⛔ **The endpoints are lease-gated:** every tool call is rejected unless the slot holds an ACTIVE lease
-whose client matches. A connected server with no lease fails every call — acquiring is what makes a slot
-usable, not a formality.
-
-Lead flow, per task: **`slotctl acquire --slot N --client claude --base-ref main`** → **`slotctl prepare
---slot N`** (resets the slot to the base and installs a `.lake` matching the published successful-build
-epoch; refuses on a dirty or unabsorbed slot, quarantining rather than discarding — **never** hand-type
-`git reset --hard`/`git clean`, which the auto-mode permission classifier denies on a slot) → **dispatch**
-`Agent(subagent_type="skeft-qa:lean-worker-wt2", prompt="SLOT N=2, path=<abs …/wt2>, use
-mcp__skeft_wt2__*. <brick>")` → worker proves MCP-first via its own `mcp__skeft_wtN__*`, kernel-pure,
-returns scoped changes and proof evidence; lead commits under ACTIVE lease and maintains heartbeat → **`slotctl ready --slot N`** then **`slotctl absorb --slot N`**, which rebases,
-fast-forwards (never cherry-picks), runs the authoritative gate under an integration lock, publishes the
-epoch, rewarms and releases. The slot **stays** for the next task — don't delete. **Fan out only when the
-proof DAG has genuinely branched**, and only to slots `slotctl status` reports FREE.
-Do not use the legacy reset command to prepare or repair a managed slot; the lead uses the selected controller only.
-⚠️ Run managed `slotctl` commands from the operator-selected coordinator primary for the correct
-repository role. A managed worker, non-selected primary or wrong-role root is not an alternate
-controller; the canonical entrypoint refuses that context. Stop and correct the launch root.
+**Per task**, the authorized lead uses the selected primary's
+`.venv/bin/python scripts/slotctl.py` for status, doctor and all controller
+operations. Check the active client and team, branch, eligible number,
+epoch and published base. Reserve just before dispatch. For ordinary
+contention use bounded waiting with a stable team and real session owner.
+Prepare the acquired number, verify ACTIVE and the complete assigned
+evidence, then dispatch only the corresponding fixed worker without extra
+isolation. Use the full assignment in the parallel-worktrees reference.
+The lead maintains heartbeats, verifies the returned scope and commits
+Claude worker changes. Check dependent work before advancing the primary.
+Follow the guide for ready and absorb or clean no-change release. Preserve
+a hold, a failed handback or a quarantine for guarded recovery.
 
 **Cost, measured.** A slot's Lean server (`lake serve` + `lean --server` + `lean --worker`) is spawned
 lazily on the first tool call and previously measured ~4.4 GB per active slot;
