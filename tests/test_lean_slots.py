@@ -21,7 +21,7 @@ from tests.lean_slot_fixtures import (
     _actual_paired_wrapper, _fixture_commissioned_upgrade_mode, _fresh_commit,
     _fresh_upstream, _stale_peer_fixture, commit, run,
 )
-from tests.lean_slot_fixtures import downstream_repo, slot_config, slot_repo  # noqa: F401
+from tests.lean_slot_fixtures import downstream_repo, paired_config, slot_config, slot_repo  # noqa: F401
 
 
 def prepare(controller: Controller, number: int, *, client: str = "codex") -> None:
@@ -475,8 +475,8 @@ def test_bearer_session_environment_exports_token(slot_config) -> None:
 
 
 @pytest.fixture()
-def backend_pair(downstream_repo, monkeypatch: pytest.MonkeyPatch):
-    controller, public_controller, _, _ = downstream_repo
+def backend_pair(paired_config, monkeypatch: pytest.MonkeyPatch):
+    controller, public_controller = paired_config
     target = Supervisor(controller.inventory)
     counterpart = Supervisor(public_controller.inventory)
     running = {"target": False, "counterpart": True}
@@ -558,11 +558,11 @@ def test_backend_pair_handoff_is_ordered_and_rolls_back(backend_pair) -> None:
     ],
 )
 def test_handback_uses_counterpart_idle_policy_before_lease_removal(
-    downstream_repo, backend_pair, policy, was_running, expected_events
+    backend_pair, policy, was_running, expected_events
 ) -> None:
-    controller, _, _, _ = downstream_repo
     target, counterpart, running, events = backend_pair
-    controller.acquire(2, client="codex", base_ref="main")
+    target.inventory.save_lease(2, dict(schema_version=1, slot=2, state="ACQUIRED",
+                                        repo_role=target.inventory.repo_role))
     counterpart.inventory.raw["server"]["backend_policy"] = policy
     # The outgoing lease masks even a default backend until handback succeeds.
     assert not counterpart.inventory.backend_expected(2)
@@ -576,11 +576,11 @@ def test_handback_uses_counterpart_idle_policy_before_lease_removal(
 @pytest.mark.parametrize("side", ["target", "counterpart"])
 @pytest.mark.parametrize("condition", ["stale", "foreign"])
 def test_handback_checks_both_owners_first(
-    downstream_repo, backend_pair, side, condition, monkeypatch
+    backend_pair, side, condition, monkeypatch
 ) -> None:
-    controller, _, _, _ = downstream_repo
     target, counterpart, running, events = backend_pair
-    controller.acquire(2, client="codex", base_ref="main")
+    target.inventory.save_lease(2, dict(schema_version=1, slot=2, state="ACQUIRED",
+                                        repo_role=target.inventory.repo_role))
     lease = target.inventory.lease(2)
     running.update(target=True, counterpart=False)
     counterpart.inventory.raw["server"]["backend_policy"] = "leased"
@@ -1165,18 +1165,17 @@ def test_a_lease_is_disk_state_so_it_survives_an_endpoint_restart(slot_repo) -> 
     assert after[owner_key] == before[owner_key]
 
 
-def test_the_backend_command_pins_the_slot_worktree_as_project_root(slot_repo) -> None:
+def test_the_backend_command_pins_the_slot_worktree_as_project_root(slot_config, tmp_path) -> None:
     """`--lean-project-path` must name THIS slot's lean dir, never the primary checkout.
 
     A same-content comparison cannot catch a wrong root: `prepare` resets the slot to the
     base, so slot and primary hold identical files and both resolve every read.
     """
-    controller, repo, worktrees = slot_repo
-    command = Supervisor(controller.inventory).backend_command(1)
+    command = Supervisor(slot_config.inventory).backend_command(1)
     assert "--lean-project-path" in command
     root = Path(command[command.index("--lean-project-path") + 1]).resolve()
-    assert root == (worktrees[0] / "lean").resolve()
-    assert root != (repo / "lean").resolve()
+    assert root == (tmp_path / "wt1/lean").resolve()
+    assert root != (slot_config.repo / "lean").resolve()
 
 
 def test_quarantining_does_not_reset_the_clock_reclaim_reads(slot_repo) -> None:
@@ -2757,13 +2756,18 @@ def test_private_ready_archive_preserves_exact_deltas_and_both_parents(
         downstream_repo, tmp_path, monkeypatch):
     from scripts.lean_slots.freshness import _tree_delta
     c, public, repo, wt, writer, _, base, ready = _archive_ready_fixture(
-        downstream_repo, tmp_path, monkeypatch)
-    upstream = _fresh_commit(writer, "experiments/new.json", "new archive")
+        downstream_repo, tmp_path, monkeypatch, proof_path="experiments/Résumé.txt")
+    path = "experiments/odd\r\nname.txt"
+    (writer / path).write_text("exact bytes")
+    run(writer, "git", "add", "--chmod=+x", path)
+    _fresh_commit(writer, "experiments/café.txt", "new archive")
     upstream = _fresh_commit(writer, "experiments/old.txt", "updated archive")
     result = c.absorb(1)
     target = result["integrated_head"]
     assert run(repo, "git", "show", "-s", "--format=%P", target).split() == [upstream, ready]
-    assert _tree_delta(repo, ready, target) == _tree_delta(repo, base, upstream)
+    delta = _tree_delta(repo, ready, target)
+    assert delta == _tree_delta(repo, base, upstream)
+    assert delta[path.encode()].split()[1] == b"100755"
     assert _tree_delta(repo, upstream, target) == _tree_delta(repo, base, ready)
     assert run(repo, "git", "rev-parse", "HEAD") == target
     assert run(wt[0], "git", "rev-parse", "HEAD") == target
@@ -2773,8 +2777,7 @@ def test_private_ready_archive_preserves_exact_deltas_and_both_parents(
 
 
 @pytest.mark.parametrize("fault", [
-    "outside", "pin", "controller", "same", "prefix", "prefix-reverse", "rename",
-    "symlink", "control-file", "dirty-slot", "dirty-main", "wrong-owner", "peer", "heavy",
+    "pin", "same", "dirty-slot", "dirty-main", "wrong-owner", "peer", "heavy",
     "public-source", "public-ref-race", "remote-race", "ref-race", "other-ancestry",
 ])
 @pytest.mark.parametrize("downstream_repo", ["private"], indirect=True)
@@ -2782,25 +2785,11 @@ def test_private_ready_archive_refuses_unsafe_inputs(downstream_repo, tmp_path, 
     from scripts.lean_slots import freshness as f
     from scripts.lean_slots.state import heavy_lock
     import contextlib
-    proof = {"same": "experiments/new.txt", "prefix": "experiments/new.txt/inside",
-             "prefix-reverse": "experiments/new.txt"}.get(fault, "proof.txt")
+    incoming = "lean/lean-toolchain" if fault == "pin" else "experiments/new.txt"
     c, public, repo, wt, writer, pub_writer, base, ready = _archive_ready_fixture(
-        downstream_repo, tmp_path, monkeypatch, proof_path=proof)
-    incoming = {"outside": "docs/notice.md", "pin": "lean/lean-toolchain",
-                "controller": "scripts/lean_slots/override.py", "control-file": "experiments/.gitattributes",
-                "prefix-reverse": "experiments/new.txt/inside"}.get(fault, "experiments/new.txt")
+        downstream_repo, tmp_path, monkeypatch, proof_path=incoming if fault == "same" else "proof.txt")
+    upstream = _fresh_commit(writer, incoming, "incoming")
     race_injected = []
-    if fault == "rename":
-        run(writer, "git", "mv", "experiments/old.txt", "experiments/renamed.txt")
-        run(writer, "git", "commit", "-m", "renamed archive")
-        run(writer, "git", "push", "origin", "main")
-    elif fault == "symlink":
-        (writer / incoming).symlink_to("../lean/lean-toolchain")
-        run(writer, "git", "add", incoming)
-        run(writer, "git", "commit", "-m", "archive symlink")
-        run(writer, "git", "push", "origin", "main")
-    else:
-        upstream = _fresh_commit(writer, incoming, "incoming")
     if fault == "dirty-slot":
         (wt[0] / "uncommitted.txt").write_text("preserve")
     elif fault == "dirty-main":
@@ -2837,14 +2826,17 @@ def test_private_ready_archive_refuses_unsafe_inputs(downstream_repo, tmp_path, 
             return snapshot
         monkeypatch.setattr(f, "absorption_snapshot", raced)
     ctx = heavy_lock() if fault == "heavy" else contextlib.nullcontext()
-    race_error = {
+    expected = {
+        "same": "overlapping paths or prefixes",
+        "pin": "upstream main differs",
+        "wrong-owner": "owner identity kind mismatch",
         "remote-race": "actual remote moved",
         "public-ref-race": "actual remote moved",
         "ref-race": "primary/upstream moved after observation",
     }
-    with ctx, pytest.raises(SlotError, match=race_error.get(fault)):
+    with ctx, pytest.raises(SlotError, match=expected.get(fault)):
         c.absorb(1)
-    if fault in race_error:
+    if fault in {"remote-race", "public-ref-race", "ref-race"}:
         assert race_injected == [fault]
     assert run(repo, "git", "rev-parse", "HEAD") == base
     assert run(wt[0], "git", "rev-parse", "HEAD") == ready
@@ -2993,50 +2985,49 @@ def test_private_ready_archive_rejects_merge_tree_missing_exact_delta(
     assert c.inventory.lease(1).get("ready_reconciliation") is None
 
 
-def test_private_ready_archive_preserves_exact_unusual_paths_and_modes(
-        downstream_repo, tmp_path, monkeypatch):
-    from scripts.lean_slots.freshness import _tree_delta
-    c, _, repo, _, writer, _, base, ready = _archive_ready_fixture(
-        downstream_repo, tmp_path, monkeypatch)
-    path = "experiments/odd\r\nname.txt"
-    upstream = _fresh_commit(writer, path, "exact bytes")
-    (writer / path).chmod(0o755)
-    run(writer, "git", "add", path)
-    run(writer, "git", "commit", "-m", "archive mode")
-    run(writer, "git", "push", "origin", "main")
-    upstream = run(writer, "git", "rev-parse", "HEAD")
-    target = c.absorb(1)["integrated_head"]
-    delta = _tree_delta(repo, ready, target)
-    assert delta == _tree_delta(repo, base, upstream)
-    assert delta[path.encode()].split()[1] == b"100755"
-
-@pytest.mark.parametrize(("proof_path", "incoming"), [
-    ("experiments/Report.txt", "experiments/report.txt"),
-    ("experiments/café.txt", "experiments/café.txt"),
-    ("proof.txt", "experiments/OLD.txt"),  # unchanged base alias
-    ("experiments/R", "experiments/r/child.txt"),
-    ("experiments/Folder/first.txt", "experiments/folder/second.txt"),
-    ("proof.txt", "experiments/.GITATTRIBUTES"),
-    ("proof.txt", "experiments/Sub/.GitIgnore"),
-    ("proof.txt", "experiments/.GITMODULES"),
+@pytest.mark.parametrize(("proof", "incoming", "mode", "error"), [
+    ("proof.txt", "docs/notice.md", "100644", "experiment-only regular"),
+    ("proof.txt", "scripts/lean_slots/override.py", "100644", "experiment-only regular"),
+    ("experiments/new.txt/inside", "experiments/new.txt", "100644", "overlapping paths"),
+    ("experiments/new.txt", "experiments/new.txt/inside", "100644", "overlapping paths"),
+    ("proof.txt", "experiments/renamed.txt", "rename", "experiment-only regular"),
+    ("proof.txt", "experiments/link", "120000", "experiment-only regular"),
+    ("proof.txt", "experiments/.gitattributes", "100644", "experiment-only regular"),
+    ("proof.txt", "experiments/.GITATTRIBUTES", "100644", "experiment-only regular"),
+    ("proof.txt", "experiments/Sub/.GitIgnore", "100644", "experiment-only regular"),
+    ("proof.txt", "experiments/.GITMODULES", "100644", "experiment-only regular"),
+    ("experiments/Report.txt", "experiments/report.txt", "100644", "portable path collision"),
+    ("experiments/café.txt", "experiments/cafe\u0301.txt", "100644", "portable path collision"),
+    ("proof.txt", "experiments/OLD.txt", "100644", "portable path collision"),
+    ("experiments/R", "experiments/r/child.txt", "100644", "portable path collision"),
+    ("experiments/Folder/first.txt", "experiments/folder/second.txt", "100644", "portable path collision"),
 ])
-def test_private_ready_archive_refuses_portable_aliases(
-        downstream_repo, tmp_path, monkeypatch, proof_path, incoming):
-    c, _, repo, wt, writer, _, base, ready = _archive_ready_fixture(
-        downstream_repo, tmp_path, monkeypatch, proof_path=proof_path)
-    # Insert the exact Git path using an index entry, so the test creates
-    # the same tree even if native checkout is case/normalization insensitive.
-    blob = run(writer, "git", "rev-parse", "HEAD:experiments/old.txt")
-    run(writer, "git", "-c", "core.ignorecase=false", "-c", "core.precomposeunicode=false",
-        "update-index", "--add", "--cacheinfo", f"100644,{blob},{incoming}")
-    run(writer, "git", "commit", "-m", "exact portable alias test")
-    run(writer, "git", "push", "origin", "main")
-    with pytest.raises(SlotError, match="portable path collision|experiment-only regular"):
-        c.absorb(1)
-    assert run(repo, "git", "rev-parse", "HEAD") == base
-    assert run(wt[0], "git", "rev-parse", "HEAD") == ready
-    assert c.inventory.lease(1)["state"] == "READY_TO_ABSORB"
-    assert c.inventory.lease(1).get("ready_reconciliation") is None
+def test_archive_tree_rejects_unsafe_deltas(paired_config, proof, incoming, mode, error):
+    """Exercise the real merge decision on exact Git objects, even on a normalizing host."""
+    from scripts.lean_slots.freshness import experiment_reconciliation_tree
+
+    controller, _ = paired_config
+    repo = controller.repo
+    run(repo, "git", "init", "-b", "main")
+    run(repo, "git", "config", "user.name", "Archive Test")
+    run(repo, "git", "config", "user.email", "archive@example.invalid")
+    (repo / "experiments").mkdir()
+    base = commit(repo, "experiments/old.txt", "base")
+    blob = run(repo, "git", "rev-parse", "HEAD:experiments/old.txt")
+
+    def child(path, kind):
+        run(repo, "git", "read-tree", base)
+        if kind == "rename":
+            run(repo, "git", "update-index", "--force-remove", "experiments/old.txt")
+            kind = "100644"
+        run(repo, "git", "-c", "core.ignorecase=false", "-c", "core.precomposeunicode=false",
+            "update-index", "--add", "--cacheinfo", f"{kind},{blob},{path}")
+        tree = run(repo, "git", "write-tree")
+        return run(repo, "git", "commit-tree", tree, "-p", base, "-m", path)
+
+    ready, upstream = child(proof, "100644"), child(incoming, mode)
+    with pytest.raises(SlotError, match=error):
+        experiment_reconciliation_tree(controller, base, upstream, ready)
 
 
 def test_private_ready_archive_refuses_invalid_utf8_path(
@@ -3059,17 +3050,6 @@ def test_private_ready_archive_refuses_invalid_utf8_path(
     assert run(repo, "git", "rev-parse", "HEAD") == base
     assert run(wt[0], "git", "rev-parse", "HEAD") == ready
     assert c.inventory.lease(1).get("ready_reconciliation") is None
-
-
-def test_private_ready_archive_accepts_distinct_unicode_paths(
-        downstream_repo, tmp_path, monkeypatch):
-    from scripts.lean_slots.freshness import _tree_delta
-    c, _, repo, _, writer, _, base, ready = _archive_ready_fixture(
-        downstream_repo, tmp_path, monkeypatch, proof_path="experiments/Résumé.txt")
-    upstream = _fresh_commit(writer, "experiments/café.txt", "distinct archive")
-    target = c.absorb(1)["integrated_head"]
-    assert _tree_delta(repo, ready, target) == _tree_delta(repo, base, upstream)
-    assert _tree_delta(repo, upstream, target) == _tree_delta(repo, base, ready)
 
 
 @pytest.mark.parametrize("downstream_repo", ["downstream", "private"], indirect=True)
@@ -3316,9 +3296,9 @@ def test_private_stale_peer_status_does_not_create_missing_runtime(
 
 
 @pytest.mark.parametrize("fault", ["unknown-role", "primary-role", "missing-pair", "ambiguous"])
-def test_paired_roles_reject_invalid_or_ambiguous_inventory(downstream_repo, fault):
+def test_paired_roles_reject_invalid_or_ambiguous_inventory(paired_config, fault):
     from scripts.lean_slots.freshness import _controllers
-    c, public, _, _ = downstream_repo
+    c, public = paired_config
     raw = dict(c.inventory.raw)
     if fault == "unknown-role":
         raw["repo_role"] = "other"

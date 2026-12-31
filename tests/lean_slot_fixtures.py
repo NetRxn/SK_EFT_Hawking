@@ -183,6 +183,20 @@ def downstream_repo(
     lake_build = repo / "lean" / ".lake" / "build"
     lake_build.mkdir(parents=True)
     (lake_build / "artifact").write_text("downstream built\n")
+    controller = _configured_downstream(repo, role)
+    run(repo, "git", "add", "config", ".codex")
+    run(repo, "git", "commit", "-m", "add downstream slot infrastructure")
+    return controller, public_controller, repo, worktrees
+
+
+@pytest.fixture()
+def paired_config(slot_config, tmp_path):
+    repo = tmp_path / "downstream"
+    repo.mkdir()
+    return _configured_downstream(repo, "downstream"), slot_config
+
+
+def _configured_downstream(repo, role):
     (repo / "config").mkdir()
     inventory = {
         "schema_version": 1,
@@ -238,10 +252,7 @@ def downstream_repo(
     )
     (repo / ".codex" / "agents" / "worker.toml").write_text("name = 'worker'\n")
     (repo / ".codex" / "hooks" / "pre_tool_use_policy.py").write_text("# policy\n")
-    run(repo, "git", "add", "config", ".codex")
-    run(repo, "git", "commit", "-m", "add downstream slot infrastructure")
-    controller = Controller(Inventory.load(inventory_path))
-    return controller, public_controller, repo, worktrees
+    return Controller(Inventory.load(inventory_path))
 
 
 def commit(worktree: Path, filename: str, content: str) -> str:

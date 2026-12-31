@@ -901,6 +901,12 @@ build and scoped merge gate with the correct project environment, real
 dependency pins and current main. A local ref, fixture build or worker
 diagnostic is insufficient.
 
+When the qualification checkout changes, check the inputs required by its
+selected gate there. For citation checks, resolve `src.core.workspace.lit_search_dir()`
+from that checkout and verify the cited sources are present. The controller
+`--workspace` test option does not supply a literature corpus. Keep source
+texts outside Git and preserve the original notebook and writer.
+
 For a managed-only integration, first assemble and review the exact
 candidate outside the slots. At the next agreed idle boundary a lead
 acquires and prepares one ordinary lease against that exact base, verifies

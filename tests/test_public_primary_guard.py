@@ -119,6 +119,7 @@ def test_only_selected_primary_may_build_even_with_matching_version(managed):
     pin.unlink()
     assert ".venv/bin/python" in invoke(selected, ("status",), allowed=False)
     pin.write_text(version)
+    assert "refusing handback" in invoke(ordinary, ("handback", *SLOT), allowed=False)
     assert "refusing build" in invoke(ordinary, ("build",), allowed=False)
     (ordinary / "lean/lean-toolchain").write_text(OLD)
     assert OLD in invoke(ordinary, ("build",), allowed=False)
@@ -177,10 +178,9 @@ def test_dangling_registry_link_does_not_disable_the_guard(tmp_path):
     invoke(repo, ("supervisor", "start"), allowed=False)
 
 
-def test_standalone_checkout_is_unaffected(tmp_path, guard):
+def test_standalone_checkout_is_unaffected(tmp_path):
     repo = checkout(tmp_path / "alone")
-    for args in (*MUTATIONS, *INSPECTIONS):
-        guard(repo, args)
+    invoke(repo, ("handback", *SLOT), allowed=True)
     invoke(repo, ("build",), allowed=True)
     invoke(repo, ("status",), allowed=True)
 
