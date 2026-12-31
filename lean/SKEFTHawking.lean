@@ -5821,6 +5821,8 @@ import SKEFTHawking.LatticeGauge.FiniteRarity
 import SKEFTHawking.LatticeGauge.AnnealedPathBound
 import SKEFTHawking.LatticeGauge.WilsonSlab
 import SKEFTHawking.LatticeGauge.CoarseWilson
+import SKEFTHawking.LatticeGauge.RevealPrefix
+import SKEFTHawking.LatticeGauge.StarPotential
 import SKEFTHawking.LatticeGauge.CoarseWilsonPacking
 import SKEFTHawking.LatticeGauge.CoarseWilsonReveal
 import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
