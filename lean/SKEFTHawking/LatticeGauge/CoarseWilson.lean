@@ -4,8 +4,8 @@ import Mathlib.Probability.Kernel.Condexp
 /-!
 # From a pinned spin to a Wilson bound
 
-Work at fixed horizontal field first. The near endpoint is measurable outside the pinned
-region. A scalar odd test at the other endpoint controls the operator norm with no dimension
+Work at fixed horizontal field first. The exterior reveals the vertical link at R.
+A scalar odd test at zero controls the operator norm with no dimension
 loss. The geometric argument uses the unwrapped square grid of coarse corners.
 
 For the actual SU(2) gauge law the height bound follows directly by averaging signs
