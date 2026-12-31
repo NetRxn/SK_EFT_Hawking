@@ -483,7 +483,11 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     if "lean-deep" in active:
         steps.append(("authoritative Lean build", [*uv_python, "scripts/slotctl.py", "build"]))
         steps.append(("candidate Lean extraction", [*uv_python, "scripts/extract_lean_deps.py", "--check"]))
-    if merge or proof_constants or paths & _COUNTS:
+    # A checkout timestamp can trigger an unrelated regeneration. Measure
+    # the collected census directly for controller fixtures on a stable graph.
+    fixture_counts = (fixtures and active <= {"architecture"} and not graph_code
+                      and not paths & _GRAPH_DATA)
+    if merge or proof_constants or paths & _COUNTS or fixture_counts:
         parity = []
         if merge and "lean-deep" in active:
             parity.append("--graph")

@@ -251,7 +251,12 @@ def test_heavy_wrapper_routes_to_existing_slot_observers_without_build(merge):
     assert "tests/test_verify_scope.py" in cases
     assert any("recovery_at_every_boundary" in t for t in cases)
     assert all("default Python" not in label for label, _ in reviewed)
-    assert any(("--counts" if merge else "counts_fresh") in cmd for _, cmd in reviewed)
+    assert any("--counts" in cmd for _, cmd in reviewed)
+    assert not any("counts_fresh" in cmd for _, cmd in reviewed)
+    if not merge:
+        mixed, _ = profiles.plan([fixture, "lean/SKEFTHawking/Example.lean"])
+        assert any("counts_fresh" in cmd for _, cmd in mixed)
+        assert not any("--counts" in cmd for _, cmd in mixed)
     assert (fixture in cases) is merge
     if not merge:
         assert set(profiles._ADMISSION + profiles._RETURN) <= set(cases)

@@ -35,8 +35,10 @@ On the measured baseline, a template or browser-test edit selected the default P
   compiler and provider policy checks follow their own inputs. Review
   the merge plan and supply `--qualify-slot-fixtures` to execute an expanded
   gate. The flag cannot reduce the selection.
-  Preserve count parity for test and census inputs and architecture and module
-  checks for script edits. Unclassified scope requires review. Keep the
+  Check the collected census and rendered counts directly for large controller
+  fixture edits on an unchanged graph. Use the existing read-only merge parity
+  command so checkout timestamps cannot trigger regeneration. Preserve mixed
+  proof routes and architecture and module checks for script edits. Unclassified scope requires review. Keep the
   complete slots profile and full gate available independently.
 
   Use a temporary inventory without a Git repository for configuration,
