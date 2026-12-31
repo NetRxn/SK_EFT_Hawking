@@ -21,16 +21,17 @@ instance when it dephases in the energy basis (`transition_dephasingKraus`).
 * `sum_joint_exp`: the average of `exp(-β(W - ΔF))` is `g = tr[ρ₁ Φ(1)]` (`efficacy`), with `ρ₁`
   the Gibbs state at the final energies.
 * `average_ge`: `⟨W⟩ ≥ ΔF - β⁻¹ log g` for `β > 0`.
-* `efficacy_eq_one_of_unital`, `efficacy_eq_one_iff_diag`: `g = 1` for unital channels, and
-  `g = 1` for all final energies exactly when the diagonal of `Φ(1)` is one. This is weaker than
-  `Φ(1) = 1` (`plusReset_control`).
+* `efficacy_eq_one_of_unital`, `efficacy_eq_one_iff_diag`: `g = 1` for unital channels, and,
+  at a fixed `β ≠ 0`, `g = 1` for all final energies exactly when the diagonal of `Φ(1)` is one.
+  This is weaker than `Φ(1) = 1` (`plusReset_control`).
 * `efficacy_ampDampKraus`: amplitude damping has `g = 1 + γ tanh(βΔ/2)`.
 * `joint_crooks_of_unitary`, `crooks_shifted_of_unitary`: one unitary Kraus operator returns the
   relations of `FiniteWork`.
 
 These relations are known: D. Kafri and S. Deffner, Phys. Rev. A 86, 044302 (2012);
 A. E. Rastegin, J. Stat. Mech. (2013) P06016; T. Albash, D. A. Lidar, M. Marvian and P. Zanardi,
-Phys. Rev. E 88, 032146 (2013). No novelty is claimed.
+Phys. Rev. E 88, 032146 (2013). No novelty is claimed. The predicate in `KafriDeffner.lean` is
+not changed or derived here.
 -/
 
 noncomputable section
@@ -118,7 +119,8 @@ theorem Z_eq_sum (E : n → ℝ) : Z E β = ∑ i, Real.exp (-β * E i) := by
   exact (inv_mul_eq_one₀ (Z_pos E β).ne').mp h
 
 /-- The exponential of the free-energy difference, at every real `β`. At `β = 0` both sides are
-one, because both partition functions equal the dimension. -/
+one, because both partition functions equal the dimension. At `β = 0`, `deltaF` is zero by the
+convention for division by zero, and its value does not matter because it is multiplied by `β`. -/
 theorem exp_shift (W : ℝ) :
     Real.exp (β * (W - deltaF E₀ E₁ β)) = Real.exp (β * W) * Z E₁ β / Z E₀ β := by
   rcases eq_or_ne β 0 with rfl | hβ
