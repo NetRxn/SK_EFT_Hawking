@@ -91,3 +91,16 @@ def test_main_fails_closed_on_bad_stdin(monkeypatch, capsys):
     assert rc == 0
     assert '"permissionDecision": "deny"' in out
     assert "failing closed" in out
+
+
+def test_repository_scope_and_canonical_urls():
+    def fetch(url):
+        return guard.evaluate({"tool_name": "WebFetch", "tool_input": {"url": url}})
+
+    repo = "https://github.com/leanprover/lean4"
+    assert fetch(repo + "/tree/master") is None
+    for url in (repo + "x", repo + "/../other", repo + "/%2e%2e/other",
+                repo + "/x%2F..", repo.replace("github", "sub.github"),
+                "https://user@arxiv.org", "https://arxiv.org:8443/",
+                "http://arxiv.org", "https://arxiv.org/?q=%2FUsers%2Fsomeone"):
+        assert fetch(url) is not None

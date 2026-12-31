@@ -15,17 +15,9 @@ Denylist = committed research_egress_denylist.sample.txt (baseline, always)
 Both live in this script's directory; the local file is gitignored so it may hold
 literals (incl. firewall terms) without ever being committed.
 
-Stdlib only. Owning document: docs/architecture/QA_QI_INFRASTRUCTURE_MAP.md §1.5 (the
-enforcement layer — whitelist forms, how to add an entry, and the three places that name
-scholarly domains of which only this one enforces). What a claim may rest on once a fetch
-lands: docs/adrs/ADR-014-source-acquisition-and-citation-fidelity.md.
-
-⚠️ This docstring cited `docs/dev-loops/RESEARCH_LADDER_AND_WEB_EGRESS.md` as its "full spec"
-from the day it shipped until 2026-08-15. That file never existed, so the only description of
-this fail-closed control was its own source; and a later reader, trusting the path, created the
-phantom rather than asking which document already owned the surface — producing a second
-description beside QA_QI_INFRASTRUCTURE_MAP §1.5, which had owned it all along. A dangling
-reference invents a home if you let it.
+Stdlib only. Upstream documentation in SK_EFT_Hawking:
+docs/architecture/QA_QI_INFRASTRUCTURE_MAP.md §1.5 (fetch policy) and
+docs/adrs/ADR-014-source-acquisition-and-citation-fidelity.md (citation quality).
 """
 from __future__ import annotations
 
@@ -34,7 +26,7 @@ import os
 import posixpath
 import re
 import sys
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlsplit
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _SAMPLE = os.path.join(_HERE, "research_egress_denylist.sample.txt")
@@ -348,7 +340,7 @@ def _path_allowed(host: str, path: str) -> bool:
         norm = "/" + norm
     norm = norm.casefold()
     for entry_host, prefix in _PATH_WHITELIST:
-        if not _host_matches(host, entry_host):
+        if host != entry_host:
             continue
         pref = prefix.casefold()
         if norm == pref or norm.startswith(pref + "/"):
@@ -367,6 +359,10 @@ def evaluate(ev: dict):
         return None
     tool_input = ev.get("tool_input") or {}
     text = json.dumps(tool_input, ensure_ascii=False)
+    # Check encoded query terms too, without treating them as new grants.
+    decoded = unquote(text)
+    if decoded != text:
+        text += "\n" + decoded
     for rx, category in _load_patterns():
         if rx.search(text):
             return (
@@ -375,16 +371,20 @@ def evaluate(ev: dict):
                 f"and retry. (dev-harness web-egress guard)"
             )
     if tool == "WebFetch":
-        parsed = urlparse(tool_input.get("url", ""))
+        url = tool_input.get("url", "")
+        if re.search(r"[\x00-\x20\x7f\\]|%(?![a-fA-F0-9]{2})", url):
+            return "[web-egress] malformed URL"
+        parsed = urlsplit(url)
         host = parsed.hostname or ""
-        if not _host_allowed(host) and not _path_allowed(host, parsed.path):
-            return (
-                f"[web-egress] WebFetch to non-whitelisted domain "
-                f"'{host or tool_input.get('url', '')}'. Only scholarly primaries / greylist "
-                f"are allowed (see docs/architecture/QA_QI_INFRASTRUCTURE_MAP.md §1.5). "
-                f"Do NOT reason from a remembered whitelist: if a fetch returns content it "
-                f"was sanctioned. To request a domain, name the SOURCE you need it for."
-            )
+        if (parsed.scheme != "https" or parsed.netloc.lower() != host
+                or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", host)):
+            return "[web-egress] use a canonical HTTPS URL without credentials or port"
+        if not _host_allowed(host):
+            # Do not let a client or proxy reinterpret path boundaries on code hosts.
+            if (re.search(r"%(?:2f|5c|25)", parsed.path, re.I)
+                    or ".." in unquote(parsed.path).split("/")
+                    or not _path_allowed(host, parsed.path)):
+                return "[web-egress] non-whitelisted domain or path. Name the source needed."
     return None
 
 

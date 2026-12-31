@@ -179,7 +179,7 @@ a `/` boundary, so a single code-hosting repository is reachable without grantin
 host. **Never promote a code-hosting host to a bare `_WHITELIST` entry** — it serves arbitrary
 user-controlled content, a far broader grant than a prior-art check needs.
 
-⚠️ **`_WHITELIST` is the ONLY whitelist. Nothing else may enumerate domains.**
+⚠️ **The two tables in the guard are the only whitelist. Nothing else may enumerate domains.**
 
 `agents/research-scout.md` carries none, deliberately — an earlier revision embedded a list that
 drifted from the guard, and the agent now states that it does not hold the whitelist and must not
@@ -216,22 +216,26 @@ it goes in `_WHITELIST`; nowhere else confers access.
 adversarial reviewers. Filtering the fetch layer to police what may be cited is a category error,
 and is how the settings subset came to exist and then drift unnoticed.
 
-**Adding an entry — use [`scripts/egress_policy.py`](../../scripts/egress_policy.py), not an
-editor.** Widening egress is a five-step sequence in which every step has a silent failure mode
-this project has already hit, so it is a command rather than a remembered ritual:
+**Adding an entry** with [the policy CLI](../../scripts/egress_policy.py)
 
 ```bash
-uv run python scripts/egress_policy.py add <domain> --for "<what needs it>" --date <YYYY-MM-DD>
-git commit …                     # the cache is keyed by the committed HEAD SHA
+uv run python scripts/egress_policy.py add example.edu --for "Archive of primary sources" --dry-run
+# Check the scope, then repeat without --dry-run. Review, test and publish the edit.
+uv run python -m pytest -q tests/test_egress_policy.py .claude/plugins/skeft-qa/tests/test_web_egress_guard.py
+# From the clean published checkout
 uv run python scripts/plugin_lifecycle.py sync
-# then RESTART Claude Code — the operator's call, never automated
 ```
 
-`add` refuses a host already covered (matching is subdomain-aware, so it catches parent
-entries), refuses anything that is not a bare registrable host, refuses a bare entry for a
-**code host** and directs you to `--path`, and requires `--date` because an undated grant cannot
-be audited. It then **imports the edited guard and asserts the domain resolves** before running
-the egress tests — a write that lands in a comment fails there rather than at the next fetch.
+The CLI validates the proposed guard in memory and dates the grant automatically
+(`--date YYYY-MM-DD` overrides the date). A host grant includes subdomains.
+For GitHub, supply an HTTPS repository URL or use `github.com --path /owner/repo`.
+Path grants require the exact host. Fetches require canonical HTTPS URLs without
+credentials or ports. Use a new Claude session after refresh.
+
+For a client without the plugin hook, send each sanitized query to
+`scripts/egress_policy.py check search` on stdin, or the canonical URL followed
+by any prompt on subsequent lines to `check fetch`. Only exit zero permits that
+request. This local check sends nothing and cannot intercept hosted tools.
 
 `sync` discovers the install records from Claude Code's own installed-plugins record rather than
 assuming a fixed number: this plugin has one record **per launch point**, and `claude plugin
