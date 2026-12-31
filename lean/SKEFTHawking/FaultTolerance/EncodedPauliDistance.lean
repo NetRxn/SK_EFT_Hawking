@@ -12,22 +12,38 @@ Result. For every input state, entangled with any finite reference, the output i
 input (`exists_recoveredState_eq`). So its trace distance to the ideal encoded state is at
 most `q`, and the maximally entangled input attains `q`. The half diamond distance between
 the noisy and the ideal storage channels is exactly `q`
-(`rectDiamondDist_storedKraus`). For the residuals of a decoder, `q` is the probability
-of `CSSCode.LogicalFailure` (`CSSCode.rectDiamondDist_eq_measure_failure`), so the
-threshold bounds for bit strings bound the error of stored states
-(`CSSCode.stored_state_error_le_rowWeight`).
+(`rectDiamondDist_storedKraus`). For any random residual label `r` it is the probability
+that `r` is not a stabilizer (`rectDiamondDist_residualLaw`). For the residuals of a
+decoder this is the failure event of the bit-string theorems, so their bounds hold for
+stored states:
+
+* one perfect syndrome measurement, `CSSCode.LogicalFailure`:
+  `CSSCode.rectDiamondDist_eq_measure_failure`, `CSSCode.stored_state_error_le_rowWeight`;
+* repeated faulty measurement and a perfect last round, `CSSCode.RepeatedFailure`:
+  `CSSCode.rectDiamondDist_eq_measure_repeatedFailure`,
+  `CSSCode.stored_state_error_repeated_le_rowWeight`;
+* faults inside the measurement circuits and a perfect last round,
+  `CSSCode.CircuitFailure`: `CSSCode.rectDiamondDist_eq_measure_circuitFailure`,
+  `CSSCode.stored_state_error_circuit_le`.
 
 Scope. The noise is a classical mixture of Pauli operators whose law does not depend on
-the state. Not covered: coherent noise, leakage, fault histories that depend on the
-input, and any circuit schedule. That a real recovery schedule acts as such a mixture is
-an explicit hypothesis (`hK` below), not a result. The distance is taken at the physical
-encoded output; it can differ from the distance after a further recovery step.
+the state. Not covered: coherent noise, leakage and fault histories that depend on the
+input. That a real recovery schedule acts as such a mixture is an explicit hypothesis
+(`hK` below) in all three cases, not a result; in the last two cases the label is the
+final qubit error of the fault model together with the correction. The distance is taken
+at the physical encoded output; it can differ from the distance after a further recovery
+step.
+
+Without a code, the distance between two Pauli channels on `N` qubits is the total
+variation distance of their laws: `diamondDist_pauliStringKraus` in
+`QuantumNetwork/PauliStringDiamond.lean`.
 
 This is standard stabilizer theory (Gottesman, quant-ph/9705052). No novelty is claimed.
 -/
 
 import SKEFTHawking.QuantumNetwork.DiamondRectangular
 import SKEFTHawking.FaultTolerance.RowWeightThreshold
+import SKEFTHawking.FaultTolerance.CircuitNoiseThreshold
 
 namespace SKEFTHawking.FaultTolerance
 
@@ -89,12 +105,12 @@ theorem pauliXZ_mul (e f : PauliLabel ι) :
   · rw [ite_eq_right hx, ite_eq_right (fun h' => hx (h.2 h'))]; simp
 
 omit [DecidableEq ι] in
-theorem pauliXZ_zero :pauliXZ (0 : PauliLabel ι) = 1 := by
+theorem pauliXZ_zero : pauliXZ (0 : PauliLabel ι) = 1 := by
   ext x y
   simp [pauliXZ, Matrix.one_apply]
 
 omit [DecidableEq ι] in
-theorem pauliXZ_conjTranspose(e : PauliLabel ι) :
+theorem pauliXZ_conjTranspose (e : PauliLabel ι) :
     (pauliXZ e)ᴴ = bitSign (e.2 ⬝ᵥ e.1) • pauliXZ e := by
   ext x y
   simp only [pauliXZ, Matrix.conjTranspose_apply, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
@@ -204,7 +220,7 @@ theorem trace_codeProjector_mul_pauliXZ {e : PauliLabel ι} (he : e ∉ A.prod B
     rw [pauliXZ_mul, Matrix.trace_smul, trace_pauliXZ, ite_eq_right this, smul_zero]
   · simp
 
-/-- The code space has dimension `2^n / (|A| |B|)`. -/
+/-- The trace is `2^n / (|A| |B|)`; for `A ⊥ B` this is the dimension of the code space. -/
 theorem trace_codeProjector :
     (codeProjector A B).trace = (2 : ℂ) ^ Fintype.card ι / (Nat.card A * Nat.card B) := by
   classical
@@ -421,7 +437,8 @@ theorem le_traceDist_of_mul_eq {T ρ : Matrix κ κ ℂ} {q : ℝ} (hT : IsDensi
   linarith
 
 /-- The distance depends only on the action on states with a reference, not on the choice of
-Kraus operators. -/
+Kraus operators. The version for equal maps on the system alone is `rectDiamondDist_congr`
+in `QuantumNetwork/DiamondHermitianPreserving.lean`. -/
 theorem rectDiamondDist_congr_left {k m m' m₂ : ℕ} {K : Fin m → Matrix (Fin k) (Fin n) ℂ}
     {K' : Fin m' → Matrix (Fin k) (Fin n) ℂ} {L : Fin m₂ → Matrix (Fin k) (Fin n) ℂ}
     (h : ∀ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator τ →
@@ -482,7 +499,8 @@ theorem isDensityOperator_recoveredState (hV : Vᴴ * V = 1) (hp : ∀ e, 0 ≤ 
   exact_mod_cast hsum
 
 /-- **The recovered state is a mixture of the ideal state and one other state.** The weight
-of the other state `σ` is `failureMass`, and `σ` has the reference marginal of the input. -/
+of the other state `σ` is `failureMass`, and `σ` has the reference marginal of the input. The
+weight is the same for all inputs; `σ` may depend on the input. -/
 theorem exists_recoveredState_eq (hAB : ∀ a ∈ A, ∀ b ∈ B, b ⬝ᵥ a = 0)
     (hV : IsCodeIsometry A B V) (hp : ∀ e, 0 ≤ p e) (hsum : ∑ e, p e = 1)
     {ρ : Matrix (Fin n × α) (Fin n × α) ℂ} (hρ : IsDensityOperator ρ) :
@@ -589,63 +607,71 @@ theorem traceDist_recoveredState_maxEntangled (hAB : ∀ a ∈ A, ∀ b ∈ B, b
 
 /-! ### The half diamond distance -/
 
-/-- A numbering of the computational basis of the physical qubits. -/
+/-- A numbering of the computational basis of the physical qubits. One exists, but this one is
+an arbitrary choice, so the results below hold for every numbering `β`. -/
 noncomputable def bitsEquiv (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Fin (2 ^ Fintype.card ι) ≃ Bits ι :=
   (Fintype.equivFinOfCardEq (by simp [ZMod.card])).symm
 
-/-- Kraus operators `√p(e) X(a) Z(b) V` of storage with Pauli residuals of law `p`. -/
-noncomputable def storedKraus (p : PauliLabel ι → ℝ) (V : Matrix (Bits ι) (Fin n) ℂ) :
+/-- Kraus operators `√p(e) X(a) Z(b) V` of storage with Pauli residuals of law `p`. The output
+basis is numbered by `β`. -/
+noncomputable def storedKraus (β : Fin (2 ^ Fintype.card ι) ≃ Bits ι) (p : PauliLabel ι → ℝ)
+    (V : Matrix (Bits ι) (Fin n) ℂ) :
     Fin (Fintype.card (PauliLabel ι)) → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ :=
   fun j => ((√(p ((Fintype.equivFin _).symm j)) : ℝ) : ℂ) •
-    (pauliXZ ((Fintype.equivFin _).symm j) * V).submatrix (bitsEquiv ι) id
+    (pauliXZ ((Fintype.equivFin _).symm j) * V).submatrix β id
 
-/-- The ideal storage channel `ρ ↦ V ρ Vᴴ`, with one Kraus operator. -/
-noncomputable def idealKraus (V : Matrix (Bits ι) (Fin n) ℂ) :
+/-- The ideal storage channel `ρ ↦ V ρ Vᴴ`, with one Kraus operator. The output basis is
+numbered by `β`. -/
+def idealKraus (β : Fin (2 ^ Fintype.card ι) ≃ Bits ι) (V : Matrix (Bits ι) (Fin n) ℂ) :
     Fin 1 → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ :=
-  fun _ => V.submatrix (bitsEquiv ι) id
+  fun _ => V.submatrix β id
+
+variable (β : Fin (2 ^ Fintype.card ι) ≃ Bits ι)
 
 /-- The numbering of the output basis, with the reference. -/
-noncomputable def bitsProdEquiv (ι α : Type*) [Fintype ι] [DecidableEq ι] :
+def bitsProdEquiv (β : Fin (2 ^ Fintype.card ι) ≃ Bits ι) (α : Type*) :
     Fin (2 ^ Fintype.card ι) × α ≃ Bits ι × α :=
-  (bitsEquiv ι).prodCongr (Equiv.refl α)
+  β.prodCongr (Equiv.refl α)
 
+omit [DecidableEq ι] in
 theorem applyLeft_submatrix (W : Matrix (Bits ι) (Fin n) ℂ)
     (ρ : Matrix (Fin n × α) (Fin n × α) ℂ) :
-    applyLeft (W.submatrix (bitsEquiv ι) id) ρ
-      = (applyLeft W ρ).submatrix (bitsProdEquiv ι α) (bitsProdEquiv ι α) := rfl
+    applyLeft (W.submatrix β id) ρ
+      = (applyLeft W ρ).submatrix (bitsProdEquiv β α) (bitsProdEquiv β α) := rfl
 
+omit [DecidableEq ι] in
 theorem stabOut_idealKraus (ρ : Matrix (Fin n × α) (Fin n × α) ℂ) :
-    stabOut (idealKraus V) ρ
-      = (applyLeft V ρ).submatrix (bitsProdEquiv ι α) (bitsProdEquiv ι α) := by
+    stabOut (idealKraus β V) ρ
+      = (applyLeft V ρ).submatrix (bitsProdEquiv β α) (bitsProdEquiv β α) := by
   rw [← applyLeft_submatrix]
   simp [stabOut, idealKraus, applyLeft]
 
 theorem stabOut_storedKraus (hp : ∀ e, 0 ≤ p e) (ρ : Matrix (Fin n × α) (Fin n × α) ℂ) :
-    stabOut (storedKraus p V) ρ
-      = (recoveredState p V ρ).submatrix (bitsProdEquiv ι α) (bitsProdEquiv ι α) := by
+    stabOut (storedKraus β p V) ρ
+      = (recoveredState p V ρ).submatrix (bitsProdEquiv β α) (bitsProdEquiv β α) := by
   have h : ∀ (c : ℝ) (W : Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ),
       applyLeft ((c : ℂ) • W) ρ = ((c * c : ℝ) : ℂ) • applyLeft W ρ := fun c W => by
     unfold applyLeft
     rw [Matrix.smul_kronecker, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.smul_mul,
       Matrix.mul_smul, smul_smul]
     simp
-  have h1 : stabOut (storedKraus p V) ρ = ∑ j, applyLeft (storedKraus p V j) ρ := rfl
+  have h1 : stabOut (storedKraus β p V) ρ = ∑ j, applyLeft (storedKraus β p V j) ρ := rfl
   rw [h1]
   simp only [storedKraus, h, Real.mul_self_sqrt (hp _)]
   rw [(Fintype.equivFin (PauliLabel ι)).symm.sum_comp fun e =>
-    (p e : ℂ) • applyLeft ((pauliXZ e * V).submatrix (bitsEquiv ι) id) ρ]
+    (p e : ℂ) • applyLeft ((pauliXZ e * V).submatrix β id) ρ]
   ext x y
   simp [recoveredState, Matrix.sum_apply, applyLeft_submatrix]
 
 /-- The noisy storage map preserves the trace. -/
 theorem isRectKrausChannel_storedKraus (hV : Vᴴ * V = 1) (hp : ∀ e, 0 ≤ p e)
-    (hsum : ∑ e, p e = 1) : IsRectKrausChannel (storedKraus p V) := by
+    (hsum : ∑ e, p e = 1) : IsRectKrausChannel (storedKraus β p V) := by
   have hs : ∀ W : Matrix (Bits ι) (Fin n) ℂ,
-      (W.submatrix (bitsEquiv ι) id)ᴴ * W.submatrix (bitsEquiv ι) id = Wᴴ * W := fun W => by
+      (W.submatrix β id)ᴴ * W.submatrix β id = Wᴴ * W := fun W => by
     rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, Matrix.submatrix_id_id]
-  have h : ∀ e, (((√(p e) : ℝ) : ℂ) • (pauliXZ e * V).submatrix (bitsEquiv ι) id)ᴴ
-      * (((√(p e) : ℝ) : ℂ) • (pauliXZ e * V).submatrix (bitsEquiv ι) id)
+  have h : ∀ e, (((√(p e) : ℝ) : ℂ) • (pauliXZ e * V).submatrix β id)ᴴ
+      * (((√(p e) : ℝ) : ℂ) • (pauliXZ e * V).submatrix β id)
       = (p e : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) := fun e => by
     rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, hs, pauliXZ_mul_isometry hV,
       smul_smul]
@@ -659,30 +685,38 @@ theorem isRectKrausChannel_storedKraus (hV : Vᴴ * V = 1) (hp : ∀ e, 0 ≤ p 
 
 theorem traceDist_stabOut_storedKraus (hp : ∀ e, 0 ≤ p e)
     (ρ : Matrix (Fin n × α) (Fin n × α) ℂ) :
-    traceDist (stabOut (storedKraus p V) ρ) (stabOut (idealKraus V) ρ)
+    traceDist (stabOut (storedKraus β p V) ρ) (stabOut (idealKraus β V) ρ)
       = traceDist (recoveredState p V ρ) (applyLeft V ρ) := by
   unfold traceDist
-  rw [stabOut_storedKraus hp, stabOut_idealKraus,
-    ← traceNorm_reindex_equiv (bitsProdEquiv ι α) (recoveredState p V ρ - applyLeft V ρ)]
+  rw [stabOut_storedKraus β hp, stabOut_idealKraus,
+    ← traceNorm_reindex_equiv (bitsProdEquiv β α) (recoveredState p V ρ - applyLeft V ρ)]
   rfl
 
 /-- **The half diamond distance of storage is the failure probability.** The normalization is
 that of `rectDiamondDist`: the supremum of the trace distance `½‖·‖₁`, so the diamond norm of
-the difference is `2 * failureMass`. -/
+the difference is `2 * failureMass`. The value does not depend on the numbering `β`. -/
 theorem rectDiamondDist_storedKraus (hAB : ∀ a ∈ A, ∀ b ∈ B, b ⬝ᵥ a = 0)
     (hV : IsCodeIsometry A B V) (hp : ∀ e, 0 ≤ p e) (hsum : ∑ e, p e = 1) :
-    rectDiamondDist (storedKraus p V) (idealKraus V) = failureMass p A B := by
+    rectDiamondDist (storedKraus β p V) (idealKraus β V) = failureMass p A B := by
   refine le_antisymm (Real.sSup_le ?_ (failureMass_nonneg hp)) ?_
   · rintro d ⟨ρ, hρ, rfl⟩
-    rw [traceDist_stabOut_storedKraus hp]
+    rw [traceDist_stabOut_storedKraus β hp]
     exact traceDist_recoveredState_le hAB hV hp hsum hρ
   · have := hV.neZero
-    rw [← traceDist_recoveredState_maxEntangled hAB hV hp hsum, ← traceDist_stabOut_storedKraus hp]
+    rw [← traceDist_recoveredState_maxEntangled hAB hV hp hsum,
+      ← traceDist_stabOut_storedKraus β hp]
     exact le_ancillaDiamondDist _ _ isDensityOperator_maxEntangled
 
 end Recovered
 
-/-! ### Residuals of a CSS decoder -/
+/-! ### Random residual labels
+
+Below, `K` is an implementation of the noisy storage and recovery, as a channel from the
+stored space to the data qubits only: ancillas and measurement records are traced out. The
+hypothesis `hK` says that on every input with a reference `K` acts as the classical Pauli
+mixture given by the law of the residual label, in the numbering `β` of the output basis.
+`storedKraus` satisfies `hK` trivially; for a circuit it must be proved, including that the
+correction is applied and the record discarded. It is not derived here. -/
 
 section Link
 
@@ -719,7 +753,50 @@ theorem failureMass_residualLaw (hr : ∀ e, MeasurableSet (r ⁻¹' {e}))
   ext ω
   simp
 
+variable (β : Fin (2 ^ Fintype.card ι) ≃ Bits ι) {A B : Submodule (ZMod 2) (Bits ι)} {n : ℕ}
+  {V : Matrix (Bits ι) (Fin n) ℂ}
+
+/-- **The half diamond distance is the probability that the residual is not a stabilizer**,
+for any random residual label `r`. -/
+theorem rectDiamondDist_residualLaw (hAB : ∀ a ∈ A, ∀ b ∈ B, b ⬝ᵥ a = 0)
+    (hV : IsCodeIsometry A B V) (hr : ∀ e, MeasurableSet (r ⁻¹' {e})) :
+    rectDiamondDist (storedKraus β (residualLaw μ r) V) (idealKraus β V)
+      = μ.real {ω | r ω ∉ A.prod B} := by
+  rw [rectDiamondDist_storedKraus β hAB hV (residualLaw_nonneg _ _) (sum_residualLaw hr),
+    failureMass_residualLaw hr]
+
+/-- The same for an implementation `K` that acts as the mixture of the residuals. -/
+theorem rectDiamondDist_eq_of_residualLaw (hAB : ∀ a ∈ A, ∀ b ∈ B, b ⬝ᵥ a = 0)
+    (hV : IsCodeIsometry A B V) (hr : ∀ e, MeasurableSet (r ⁻¹' {e}))
+    {m : ℕ} {K : Fin m → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ}
+    (hK : ∀ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator τ →
+      stabOut K τ = stabOut (storedKraus β (residualLaw μ r) V) τ) :
+    rectDiamondDist K (idealKraus β V) = μ.real {ω | r ω ∉ A.prod B} := by
+  rw [rectDiamondDist_congr_left hK, rectDiamondDist_residualLaw β hAB hV hr]
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Every event for a random variable in a finite type is measurable if the fibres are. -/
+theorem measurableSet_preimage_of_fibres {F : Type*} [Finite F] {f : Ω → F}
+    (hf : ∀ v, MeasurableSet (f ⁻¹' {v})) (s : Set F) : MeasurableSet (f ⁻¹' s) := by
+  rw [← Set.biUnion_preimage_singleton]
+  exact s.toFinite.measurableSet_biUnion fun v _ => hf v
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- A label whose `X` part is a function of `f` and whose `Z` part is a function of `g` has
+measurable fibres if `f` and `g` do. -/
+theorem measurableSet_label {F G : Type*} [Finite F] [Finite G] {f : Ω → F} {g : Ω → G}
+    (hf : ∀ v, MeasurableSet (f ⁻¹' {v})) (hg : ∀ v, MeasurableSet (g ⁻¹' {v}))
+    (φ : F → Bits ι) (ψ : G → Bits ι) (e : PauliLabel ι) :
+    MeasurableSet ((fun ω => ((φ (f ω), ψ (g ω)) : PauliLabel ι)) ⁻¹' {e}) := by
+  have h : (fun ω => ((φ (f ω), ψ (g ω)) : PauliLabel ι)) ⁻¹' {e}
+      = f ⁻¹' {v | φ v = e.1} ∩ g ⁻¹' {v | ψ v = e.2} := by
+    ext ω; exact Prod.ext_iff
+  rw [h]
+  exact (measurableSet_preimage_of_fibres hf _).inter (measurableSet_preimage_of_fibres hg _)
+
 end Link
+
+/-! ### Residuals of a CSS decoder -/
 
 namespace CSSCode
 
@@ -750,7 +827,8 @@ def residual (Q : CSSCode ρ ρ' ι) (DX : (ρ' → ZMod 2) → ι → ZMod 2)
     (DZ : (ρ → ZMod 2) → ι → ZMod 2) (eX eZ : ι → ZMod 2) : PauliLabel ι :=
   (eX + DX (Q.HZ *ᵥ eX), eZ + DZ (Q.HX *ᵥ eZ))
 
-/-- A logical failure is a residual that is not a stabilizer. -/
+/-- A logical failure is a residual that is not a stabilizer. `LogicalFailure` includes the
+residuals with nonzero syndrome; for a minimum-weight decoder the syndrome is zero. -/
 theorem logicalFailure_iff (Q : CSSCode ρ ρ' ι) (DX : (ρ' → ZMod 2) → ι → ZMod 2)
     (DZ : (ρ → ZMod 2) → ι → ZMod 2) (eX eZ : ι → ZMod 2) :
     Q.LogicalFailure DX DZ eX eZ ↔
@@ -764,38 +842,35 @@ theorem measurableSet_residual (Q : CSSCode ρ ρ' ι) (DX : (ρ' → ZMod 2) �
     (DZ : (ρ → ZMod 2) → ι → ZMod 2) {eX eZ : Ω → ι → ZMod 2}
     (hX : ∀ v, MeasurableSet (eX ⁻¹' {v})) (hZ : ∀ v, MeasurableSet (eZ ⁻¹' {v}))
     (e : PauliLabel ι) :
-    MeasurableSet ((fun ω => Q.residual DX DZ (eX ω) (eZ ω)) ⁻¹' {e}) := by
-  have key : ∀ {f : Ω → ι → ZMod 2}, (∀ v, MeasurableSet (f ⁻¹' {v})) →
-      ∀ s : Set (ι → ZMod 2), MeasurableSet (f ⁻¹' s) := fun {f} hf s => by
-    rw [← Set.biUnion_preimage_singleton]
-    exact s.toFinite.measurableSet_biUnion fun v _ => hf v
-  have h : (fun ω => Q.residual DX DZ (eX ω) (eZ ω)) ⁻¹' {e}
-      = eX ⁻¹' {v | v + DX (Q.HZ *ᵥ v) = e.1} ∩ eZ ⁻¹' {v | v + DZ (Q.HX *ᵥ v) = e.2} := by
-    ext ω; exact Prod.ext_iff
-  rw [h]
-  exact (key hX _).inter (key hZ _)
+    MeasurableSet ((fun ω => Q.residual DX DZ (eX ω) (eZ ω)) ⁻¹' {e}) :=
+  measurableSet_label hX hZ (fun v => v + DX (Q.HZ *ᵥ v)) (fun v => v + DZ (Q.HX *ᵥ v)) e
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} {V : Matrix (Bits ι) (Fin n) ℂ}
+  (β : Fin (2 ^ Fintype.card ι) ≃ Bits ι)
 
 /-- **The half diamond distance of storage is the probability of a logical failure.** The
-two error parts `eX`, `eZ` may be correlated in any way; their joint law is used. -/
+two error parts `eX`, `eZ` may be correlated in any way; their joint law is used.
+`LogicalFailure` includes the residuals with nonzero syndrome; for a minimum-weight decoder
+the syndrome is zero. -/
 theorem rectDiamondDist_eq_measure_failure (Q : CSSCode ρ ρ' ι)
     (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2)
     {eX eZ : Ω → ι → ZMod 2} (hX : ∀ v, MeasurableSet (eX ⁻¹' {v}))
     (hZ : ∀ v, MeasurableSet (eZ ⁻¹' {v}))
     (hV : IsCodeIsometry (rowSpace Q.HX) (rowSpace Q.HZ) V) :
     rectDiamondDist
-        (storedKraus (residualLaw μ fun ω => Q.residual DX DZ (eX ω) (eZ ω)) V) (idealKraus V)
+        (storedKraus β (residualLaw μ fun ω => Q.residual DX DZ (eX ω) (eZ ω)) V)
+        (idealKraus β V)
       = μ.real {ω | Q.LogicalFailure DX DZ (eX ω) (eZ ω)} := by
-  have hr := Q.measurableSet_residual DX DZ hX hZ
-  rw [rectDiamondDist_storedKraus Q.rowSpace_orthogonal hV (residualLaw_nonneg _ _)
-    (sum_residualLaw hr), failureMass_residualLaw hr]
+  rw [rectDiamondDist_residualLaw β Q.rowSpace_orthogonal hV
+    (Q.measurableSet_residual DX DZ hX hZ)]
   simp only [logicalFailure_iff]
 
 /-- **From a bound on bit strings to a bound on stored states.** `K` is any implementation
-of the noisy storage and recovery. The hypothesis `hK` says that on every input with a
-reference it acts as the classical Pauli mixture given by the law of the residuals. That is
-an assumption about the schedule and is not derived here. -/
+of the noisy storage and recovery. It outputs the data qubits only; ancillas and records are
+traced out. The hypothesis `hK` says that on every input with a reference it acts as the
+classical Pauli mixture given by the law of the residuals. `storedKraus` satisfies `hK`
+trivially; for a circuit it must be proved, including that the correction is applied and the
+record discarded. -/
 theorem stored_state_error_le (Q : CSSCode ρ ρ' ι)
     {DX : (ρ' → ZMod 2) → ι → ZMod 2} {DZ : (ρ → ZMod 2) → ι → ZMod 2}
     {eX eZ : Ω → ι → ZMod 2} (hX : ∀ v, MeasurableSet (eX ⁻¹' {v}))
@@ -804,17 +879,20 @@ theorem stored_state_error_le (Q : CSSCode ρ ρ' ι)
     {m : ℕ} {K : Fin m → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ}
     (hK : ∀ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator τ →
       stabOut K τ
-        = stabOut (storedKraus (residualLaw μ fun ω => Q.residual DX DZ (eX ω) (eZ ω)) V) τ)
+        = stabOut (storedKraus β (residualLaw μ fun ω => Q.residual DX DZ (eX ω) (eZ ω)) V) τ)
     {ε : ℝ≥0∞} (hε : μ {ω | Q.LogicalFailure DX DZ (eX ω) (eZ ω)} ≤ ε) :
-    ENNReal.ofReal (rectDiamondDist K (idealKraus V)) ≤ ε := by
-  rw [rectDiamondDist_congr_left hK, Q.rectDiamondDist_eq_measure_failure DX DZ hX hZ hV, ofReal_measureReal]
+    ENNReal.ofReal (rectDiamondDist K (idealKraus β V)) ≤ ε := by
+  rw [rectDiamondDist_congr_left hK, Q.rectDiamondDist_eq_measure_failure β DX DZ hX hZ hV,
+    ofReal_measureReal]
   exact hε
 
 /-- **Stored states below the threshold.** Checks of weight at most `w`, local stochastic
-noise at rate `p < rowThreshold w`, one perfect syndrome measurement and separate
-minimum-weight decoding: the half diamond distance between the implementation `K` and ideal
-storage obeys the bound of `CSSCode.measure_failure_le_rowWeight`, under the hypothesis `hK`
-that `K` acts as the Pauli mixture of the residuals. -/
+noise at rate `p < p₀ = rowThreshold w = 1/(4(w-1)²)`, one perfect syndrome measurement and
+separate minimum-weight decoding. Under the hypothesis `hK` that `K` acts as the Pauli
+mixture of the residuals, the half diamond distance between `K` and ideal storage is at most
+`(2n/(w-1)) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`, the bound of
+`CSSCode.measure_failure_le_rowWeight`. Here `p` is the rate of "`X` or `Z`" on a qubit: one
+event `fail i` covers both types of error on qubit `i`. -/
 theorem stored_state_error_le_rowWeight [Fintype ρ] [Fintype ρ'] (Q : CSSCode ρ ρ' ι) {d w : ℕ}
     (hd : Q.DistanceAtLeast d) (hw : 2 ≤ w)
     (hrowX : ∀ r, (Finset.univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
@@ -829,8 +907,8 @@ theorem stored_state_error_le_rowWeight [Fintype ρ] [Fintype ρ'] (Q : CSSCode 
     {m : ℕ} {K : Fin m → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ}
     (hK : ∀ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator τ →
       stabOut K τ
-        = stabOut (storedKraus (residualLaw μ fun ω => Q.residual DX DZ (eX ω) (eZ ω)) V) τ) :
-    rectDiamondDist K (idealKraus V) ≤
+        = stabOut (storedKraus β (residualLaw μ fun ω => Q.residual DX DZ (eX ω) (eZ ω)) V) τ) :
+    rectDiamondDist K (idealKraus β V) ≤
       2 * Fintype.card ι / ((w : ℝ) - 1) *
         (((p : ℝ) / rowThreshold w) ^ ((d : ℝ) / 2) / (1 - √(p / rowThreshold w))) := by
   have h1 := sqrt_div_rowThreshold_lt_one hw hp
@@ -838,9 +916,178 @@ theorem stored_state_error_le_rowWeight [Fintype ρ] [Fintype ρ'] (Q : CSSCode 
     have : (2 : ℝ) ≤ w := by exact_mod_cast hw
     linarith
   have h3 := (rowThreshold_pos hw).le
-  refine (ENNReal.ofReal_le_ofReal_iff ?_).1 (Q.stored_state_error_le hX hZ hV hK
+  refine (ENNReal.ofReal_le_ofReal_iff ?_).1 (Q.stored_state_error_le β hX hZ hV hK
     (Q.measure_failure_le_rowWeight hd hw hrowX hrowZ hDX hDZ hloc hp heX heZ))
   exact mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))
+
+/-! ### Repeated faulty measurement
+
+The label is the total qubit error of the history together with the total qubit error of the
+decoded history. Flips of measured bits enter only through the record; they leave no operator
+on the data. -/
+
+section Repeated
+
+variable [Fintype ρ] [DecidableEq ρ] [Fintype ρ'] [DecidableEq ρ'] {T : ℕ}
+
+/-- What is left on the qubits after `T` faulty rounds, a perfect one and the corrections. -/
+def repeatedResidual (Q : CSSCode ρ ρ' ι)
+    (DX : (Fin (T + 1) → ρ' → ZMod 2) → Loc ι ρ' T → ZMod 2)
+    (DZ : (Fin (T + 1) → ρ → ZMod 2) → Loc ι ρ T → ZMod 2)
+    (hX : Loc ι ρ' T → ZMod 2) (hZ : Loc ι ρ T → ZMod 2) : PauliLabel ι :=
+  (total hX + total (DX (record Q.HZ hX)), total hZ + total (DZ (record Q.HX hZ)))
+
+omit [DecidableEq ρ] [DecidableEq ρ'] in
+/-- **Repeated measurement: the half diamond distance is the probability of
+`RepeatedFailure`.** -/
+theorem rectDiamondDist_eq_measure_repeatedFailure (Q : CSSCode ρ ρ' ι)
+    (DX : (Fin (T + 1) → ρ' → ZMod 2) → Loc ι ρ' T → ZMod 2)
+    (DZ : (Fin (T + 1) → ρ → ZMod 2) → Loc ι ρ T → ZMod 2)
+    {hX : Ω → Loc ι ρ' T → ZMod 2} {hZ : Ω → Loc ι ρ T → ZMod 2}
+    (hXm : ∀ v, MeasurableSet (hX ⁻¹' {v})) (hZm : ∀ v, MeasurableSet (hZ ⁻¹' {v}))
+    (hV : IsCodeIsometry (rowSpace Q.HX) (rowSpace Q.HZ) V)
+    {m : ℕ} {K : Fin m → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ}
+    (hK : ∀ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator τ →
+      stabOut K τ = stabOut (storedKraus β
+        (residualLaw μ fun ω => Q.repeatedResidual DX DZ (hX ω) (hZ ω)) V) τ) :
+    rectDiamondDist K (idealKraus β V)
+      = μ.real {ω | Q.RepeatedFailure DX DZ (hX ω) (hZ ω)} := by
+  rw [rectDiamondDist_eq_of_residualLaw β Q.rowSpace_orthogonal hV
+    (measurableSet_label hXm hZm (fun v => total v + total (DX (record Q.HZ v)))
+      fun v => total v + total (DZ (record Q.HX v))) hK]
+  simp only [Submodule.mem_prod, not_and_or]
+  rfl
+
+/-- **Stored states with repeated faulty measurement.** Checks of weight at most `w`; qubit
+errors before each of `T + 1` rounds and flips in the first `T` rounds are local stochastic
+noise at rate `p < p₀ = 1/(4(w+1)²)`; the last round is perfect. Under the hypothesis `hK`
+that `K` acts as the Pauli mixture of the residuals, the half diamond distance between `K` and
+ideal storage is at most
+`((2n(T+1) + (|ρ|+|ρ'|)T) / (w+1)) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`, the bound of
+`CSSCode.measure_repeated_failure_le_rowWeight`. One event per qubit and round covers `X` and
+`Z` errors together. -/
+theorem stored_state_error_repeated_le_rowWeight (Q : CSSCode ρ ρ' ι) {d w : ℕ}
+    (hd : Q.DistanceAtLeast d)
+    (hrowX : ∀ r, (Finset.univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
+    (hrowZ : ∀ r, (Finset.univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
+    {DX : (Fin (T + 1) → ρ' → ZMod 2) → Loc ι ρ' T → ZMod 2}
+    (hDX : IsMinWeightHistoryDecoder Q.HZ DX)
+    {DZ : (Fin (T + 1) → ρ → ZMod 2) → Loc ι ρ T → ZMod 2}
+    (hDZ : IsMinWeightHistoryDecoder Q.HX DZ)
+    {fail : Loc ι (ρ ⊕ ρ') T → Set Ω} {p : ℝ≥0} (hloc : LocalStoch μ fail p)
+    (hp : (p : ℝ) < rowThreshold (w + 2))
+    {hX : Ω → Loc ι ρ' T → ZMod 2} {hZ : Ω → Loc ι ρ T → ZMod 2}
+    (hXq : ∀ ω y, hX ω (.inl y) ≠ 0 → ω ∈ fail (.inl y))
+    (hXf : ∀ ω t r, hX ω (.inr (t, r)) ≠ 0 → ω ∈ fail (.inr (t, .inr r)))
+    (hZq : ∀ ω y, hZ ω (.inl y) ≠ 0 → ω ∈ fail (.inl y))
+    (hZf : ∀ ω t r, hZ ω (.inr (t, r)) ≠ 0 → ω ∈ fail (.inr (t, .inl r)))
+    (hXm : ∀ v, MeasurableSet (hX ⁻¹' {v})) (hZm : ∀ v, MeasurableSet (hZ ⁻¹' {v}))
+    (hV : IsCodeIsometry (rowSpace Q.HX) (rowSpace Q.HZ) V)
+    {m : ℕ} {K : Fin m → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ}
+    (hK : ∀ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator τ →
+      stabOut K τ = stabOut (storedKraus β
+        (residualLaw μ fun ω => Q.repeatedResidual DX DZ (hX ω) (hZ ω)) V) τ) :
+    rectDiamondDist K (idealKraus β V) ≤
+      (2 * Fintype.card ι * (T + 1) + (Fintype.card ρ + Fintype.card ρ') * T) / ((w : ℝ) + 1) *
+        (((p : ℝ) / rowThreshold (w + 2)) ^ ((d : ℝ) / 2) /
+          (1 - √(p / rowThreshold (w + 2)))) := by
+  have h1 := sqrt_div_rowThreshold_lt_one (by omega : 2 ≤ w + 2) hp
+  have h3 := (rowThreshold_pos (by omega : 2 ≤ w + 2)).le
+  rw [Q.rectDiamondDist_eq_measure_repeatedFailure β DX DZ hXm hZm hV hK]
+  refine ENNReal.toReal_le_of_le_ofReal ?_
+    (Q.measure_repeated_failure_le_rowWeight hd hrowX hrowZ hDX hDZ hloc hp hXq hXf hZq hZf)
+  exact mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))
+
+/-! ### Faults inside the measurement circuits
+
+The label is the final qubit error of the fault model of `SyndromeCircuit` together with the
+qubit error of the decoded faults. That a circuit with one ancilla per check, started on an
+encoded state, acts as the mixture of these labels is the hypothesis `hK`. -/
+
+variable {D : ℕ}
+
+/-- What is left on the qubits after `T` rounds with circuit faults, a perfect round and the
+corrections. -/
+def circuitResidual (Q : CSSCode ρ ρ' ι) {τX : ρ → ι → Fin D} {τZ : ρ' → ι → Fin D}
+    (DX : (Fin (T + 1) → ρ' → ZMod 2) → Fin T × (Q.xRound τX τZ).Fault → ZMod 2)
+    (DZ : (Fin (T + 1) → ρ → ZMod 2) → Fin T × (Q.zRound τX τZ).Fault → ZMod 2)
+    (fX : Fin T × (Q.xRound τX τZ).Fault → ZMod 2)
+    (fZ : Fin T × (Q.zRound τX τZ).Fault → ZMod 2) : PauliLabel ι :=
+  ((Q.xRound τX τZ).qubitError fX (Fin.last T) + (Q.xRound τX τZ).qubitError
+      (DX ((Q.xRound τX τZ).measured fX)) (Fin.last T),
+    (Q.zRound τX τZ).qubitError fZ (Fin.last T) + (Q.zRound τX τZ).qubitError
+      (DZ ((Q.zRound τX τZ).measured fZ)) (Fin.last T))
+
+/-- **Circuit faults: the half diamond distance is the probability of `CircuitFailure`.** -/
+theorem rectDiamondDist_eq_measure_circuitFailure (Q : CSSCode ρ ρ' ι)
+    {τX : ρ → ι → Fin D} {τZ : ρ' → ι → Fin D}
+    (DX : (Fin (T + 1) → ρ' → ZMod 2) → Fin T × (Q.xRound τX τZ).Fault → ZMod 2)
+    (DZ : (Fin (T + 1) → ρ → ZMod 2) → Fin T × (Q.zRound τX τZ).Fault → ZMod 2)
+    {fX : Ω → Fin T × (Q.xRound τX τZ).Fault → ZMod 2}
+    {fZ : Ω → Fin T × (Q.zRound τX τZ).Fault → ZMod 2}
+    (hXm : ∀ v, MeasurableSet (fX ⁻¹' {v})) (hZm : ∀ v, MeasurableSet (fZ ⁻¹' {v}))
+    (hV : IsCodeIsometry (rowSpace Q.HX) (rowSpace Q.HZ) V)
+    {m : ℕ} {K : Fin m → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ}
+    (hK : ∀ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator τ →
+      stabOut K τ = stabOut (storedKraus β
+        (residualLaw μ fun ω => Q.circuitResidual DX DZ (fX ω) (fZ ω)) V) τ) :
+    rectDiamondDist K (idealKraus β V)
+      = μ.real {ω | Q.CircuitFailure DX DZ (fX ω) (fZ ω)} := by
+  rw [rectDiamondDist_eq_of_residualLaw β Q.rowSpace_orthogonal hV
+    (measurableSet_label hXm hZm
+      (fun v => (Q.xRound τX τZ).qubitError v (Fin.last T) + (Q.xRound τX τZ).qubitError
+        (DX ((Q.xRound τX τZ).measured v)) (Fin.last T))
+      fun v => (Q.zRound τX τZ).qubitError v (Fin.last T) + (Q.zRound τX τZ).qubitError
+        (DZ ((Q.zRound τX τZ).measured v)) (Fin.last T)) hK]
+  simp only [Submodule.mem_prod, not_and_or]
+  rfl
+
+/-- **Stored states under circuit faults.** Checks of weight at most `w`, qubits in at most `c`
+checks of each type, `T` rounds with one ancilla per check and `D` layers of CNOTs, and a
+perfect last round. For each error type the elementary faults are local stochastic noise at
+rate `p < p₀ = clusterThreshold k`, `k = circuitDegree w c D`. Under the hypothesis `hK` that
+`K` acts as the Pauli mixture of the residuals, the half diamond distance between `K` and ideal
+storage is at most `(2TN/k) (p/p₀)^(⌈d/s⌉/2) / (1 - (p/p₀)^(1/2))`, where `s = max 1 (w/2)` and
+`N = (D+1)(n + |ρ| + |ρ'|) + (|ρ| + |ρ'|) w`: the bound of `CSSCode.measure_circuit_failure_le`.
+As there, the statement describes a circuit when the schedule is `RoundCircuit.Valid`. -/
+theorem stored_state_error_circuit_le (Q : CSSCode ρ ρ' ι) {d w c : ℕ}
+    (hd : Q.DistanceAtLeast d) (hw : 1 ≤ w) (hc : 1 ≤ c)
+    (hrowX : ∀ r, (Finset.univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
+    (hcolX : ∀ i, (Finset.univ.filter fun r => Q.HX r i ≠ 0).card ≤ c)
+    (hrowZ : ∀ r, (Finset.univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
+    (hcolZ : ∀ i, (Finset.univ.filter fun r => Q.HZ r i ≠ 0).card ≤ c)
+    {τX : ρ → ι → Fin D} {τZ : ρ' → ι → Fin D}
+    {DX : (Fin (T + 1) → ρ' → ZMod 2) → Fin T × (Q.xRound τX τZ).Fault → ZMod 2}
+    (hDX : (Q.xRound τX τZ).IsMinFaultDecoder DX)
+    {DZ : (Fin (T + 1) → ρ → ZMod 2) → Fin T × (Q.zRound τX τZ).Fault → ZMod 2}
+    (hDZ : (Q.zRound τX τZ).IsMinFaultDecoder DZ)
+    {p : ℝ≥0} (hp : (p : ℝ) < clusterThreshold (RoundCircuit.circuitDegree w c D))
+    {failX : Fin T × (Q.xRound τX τZ).Fault → Set Ω} (hlocX : LocalStoch μ failX p)
+    {failZ : Fin T × (Q.zRound τX τZ).Fault → Set Ω} (hlocZ : LocalStoch μ failZ p)
+    {fX : Ω → Fin T × (Q.xRound τX τZ).Fault → ZMod 2} (hfX : ∀ ω y, fX ω y ≠ 0 → ω ∈ failX y)
+    {fZ : Ω → Fin T × (Q.zRound τX τZ).Fault → ZMod 2} (hfZ : ∀ ω y, fZ ω y ≠ 0 → ω ∈ failZ y)
+    (hXm : ∀ v, MeasurableSet (fX ⁻¹' {v})) (hZm : ∀ v, MeasurableSet (fZ ⁻¹' {v}))
+    (hV : IsCodeIsometry (rowSpace Q.HX) (rowSpace Q.HZ) V)
+    {m : ℕ} {K : Fin m → Matrix (Fin (2 ^ Fintype.card ι)) (Fin n) ℂ}
+    (hK : ∀ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator τ →
+      stabOut K τ = stabOut (storedKraus β
+        (residualLaw μ fun ω => Q.circuitResidual DX DZ (fX ω) (fZ ω)) V) τ) :
+    rectDiamondDist K (idealKraus β V) ≤
+      2 * T * ((D + 1) * (Fintype.card ι + Fintype.card ρ + Fintype.card ρ') +
+          (Fintype.card ρ + Fintype.card ρ') * w) / RoundCircuit.circuitDegree w c D *
+        (√(p / clusterThreshold (RoundCircuit.circuitDegree w c D)) ^
+            ((d + max 1 (w / 2) - 1) / max 1 (w / 2)) /
+          (1 - √(p / clusterThreshold (RoundCircuit.circuitDegree w c D)))) := by
+  have h1 : √((p : ℝ) / clusterThreshold (RoundCircuit.circuitDegree w c D)) < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow,
+      div_lt_one (clusterThreshold_pos (RoundCircuit.one_le_circuitDegree hw hc D))]
+    exact hp
+  rw [Q.rectDiamondDist_eq_measure_circuitFailure β DX DZ hXm hZm hV hK]
+  refine ENNReal.toReal_le_of_le_ofReal ?_ (Q.measure_circuit_failure_le hd hw hc hrowX hcolX
+    hrowZ hcolZ hDX hDZ hp hlocX hlocZ hfX hfZ)
+  exact mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))
+
+end Repeated
 
 end CSSCode
 
@@ -866,11 +1113,11 @@ noncomputable def coincidentLaw (e : PauliLabel (Fin 1)) : ℝ :=
 
 /-- **Marginals double count simultaneous faults.** The two one-type failure probabilities
 of `coincidentLaw` are `1/10` each, with sum `2/10`; the state error is `1/10`. -/
-theorem coincidentLaw_control :
+theorem coincidentLaw_control (β : Fin (2 ^ Fintype.card (Fin 1)) ≃ Bits (Fin 1)) :
     (∑ e : PauliLabel (Fin 1), if e.1 = 0 then 0 else coincidentLaw e) = 1 / 10 ∧
     (∑ e : PauliLabel (Fin 1), if e.2 = 0 then 0 else coincidentLaw e) = 1 / 10 ∧
     ∃ (n : ℕ) (V : Matrix (Bits (Fin 1)) (Fin n) ℂ), IsCodeIsometry ⊥ ⊥ V ∧
-      rectDiamondDist (storedKraus coincidentLaw V) (idealKraus V) = 1 / 10 := by
+      rectDiamondDist (storedKraus β coincidentLaw V) (idealKraus β V) = 1 / 10 := by
   classical
   have hne : ((1, 1) : PauliLabel (Fin 1)) ≠ 0 := by decide
   have hsplit : ∀ f : PauliLabel (Fin 1) → ℝ, (∀ e, e ≠ 0 → e ≠ (1, 1) → f e = 0) →
@@ -895,7 +1142,7 @@ theorem coincidentLaw_control :
   · rw [hsplit _ fun e h h' => by rw [hz e h h', ite_self]]; simp [h1]
   · obtain ⟨n, V, hV⟩ := exists_isCodeIsometry horth
     refine ⟨n, V, hV, ?_⟩
-    rw [rectDiamondDist_storedKraus horth hV hp hsum, failureMass,
+    rw [rectDiamondDist_storedKraus β horth hV hp hsum, failureMass,
       hsplit _ fun e h h' => by rw [hz e h h', ite_self]]
     simp [h1]
 
@@ -908,12 +1155,12 @@ noncomputable def phaseLaw (e : PauliLabel (Fin 1)) : ℝ := if e = (0, 1) then 
 /-- **The isometry must reach the whole code space.** `zeroVector` is an isometry into the
 code space but not onto it. The phase flip fails with probability one, and yet the stored
 state is unchanged: the distance is `0`, not `failureMass = 1`. -/
-theorem proper_subspace_control :
+theorem proper_subspace_control (β : Fin (2 ^ Fintype.card (Fin 1)) ≃ Bits (Fin 1)) :
     zeroVectorᴴ * zeroVector = 1 ∧
     codeProjector (⊥ : Submodule (ZMod 2) (Bits (Fin 1))) ⊥ * zeroVector = zeroVector ∧
     zeroVector * zeroVectorᴴ ≠ codeProjector (⊥ : Submodule (ZMod 2) (Bits (Fin 1))) ⊥ ∧
     failureMass phaseLaw ⊥ ⊥ = 1 ∧
-    rectDiamondDist (storedKraus phaseLaw zeroVector) (idealKraus zeroVector) = 0 := by
+    rectDiamondDist (storedKraus β phaseLaw zeroVector) (idealKraus β zeroVector) = 0 := by
   classical
   have hp : ∀ e, 0 ≤ phaseLaw e := fun e => by unfold phaseLaw; split_ifs <;> norm_num
   have hfix : pauliXZ ((0, 1) : PauliLabel (Fin 1)) * zeroVector = zeroVector := by
@@ -942,6 +1189,6 @@ theorem proper_subspace_control :
       · simp
     refine le_antisymm (Real.sSup_le ?_ le_rfl) (ancillaDiamondDist_nonneg (α := Fin 1) _ _)
     rintro d ⟨τ, -, rfl⟩
-    rw [traceDist_stabOut_storedKraus hp, h, traceDist_self]
+    rw [traceDist_stabOut_storedKraus β hp, h, traceDist_self]
 
 end SKEFTHawking.FaultTolerance
