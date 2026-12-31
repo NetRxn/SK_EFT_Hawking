@@ -2754,6 +2754,29 @@ def test_freshness_real_cli_admission_and_release_boundary(slot_repo, tmp_path, 
     inv = str(c.inventory.source)
     target = _fresh_commit(writer, "lean/Test.lean", "-- new\n")
     args = ["--inventory", inv]
+    # A write can become uncertain between observation and grant.
+    observe = f.admission_snapshot
+    def unresolved(*a, **kw):
+        snapshot = observe(*a, **kw)
+        c.publication_pending_path().touch()
+        return snapshot
+    with monkeypatch.context() as m:
+        m.setattr(f, "admission_snapshot", unresolved)
+        assert cli.main(args + ["acquire", "--slot", "1", "--client", "codex",
+                                "--base-ref", "main"]) == 2
+        assert "publication unresolved" in capsys.readouterr().err
+        assert c.inventory.lease(1, required=False) is None
+        original = Path.lstat
+        def unavailable(path, *a, **kw):
+            if path == c.publication_pending_path():
+                raise OSError("lookup unavailable")
+            return original(path, *a, **kw)
+        m.setattr(Path, "lstat", unavailable)
+        assert cli.main(args + ["acquire", "--slot", "1", "--client", "codex",
+                                "--base-ref", "main"]) == 2
+        assert "cannot establish upstream publication status" in capsys.readouterr().err
+        assert c.inventory.lease(1, required=False) is None
+    c.publication_pending_path().unlink()
     assert cli.main(args + ["acquire", "--slot", "1", "--client", "codex",
                             "--base-ref", "main"]) == 0
     lease = c.inventory.lease(1)
@@ -2768,7 +2791,7 @@ def test_freshness_real_cli_admission_and_release_boundary(slot_repo, tmp_path, 
     assert c.inventory.lease(1, required=False) is None
 
 
-def test_freshness_explicit_pinned_cli_only_with_exact_clean_local_epoch(slot_repo, tmp_path, monkeypatch):
+def test_freshness_explicit_pinned_cli_only_with_exact_clean_local_epoch(slot_repo, tmp_path, monkeypatch, capsys):
     from scripts.lean_slots import cli
     c, repo, _ = slot_repo
     _fresh_upstream(repo, tmp_path, "public")
@@ -2782,6 +2805,11 @@ def test_freshness_explicit_pinned_cli_only_with_exact_clean_local_epoch(slot_re
     args = ["--inventory", str(c.inventory.source), "acquire",
             "--slot", "1", "--client", "codex", "--base-ref", "main"]
     assert cli.main(args) == 2
+    c.publication_pending_path().symlink_to("missing")
+    assert cli.main(args + ["--allow-pinned"]) == 2
+    assert "publication unresolved" in capsys.readouterr().err
+    assert c.inventory.lease(1, required=False) is None
+    c.publication_pending_path().unlink()
     assert cli.main(args + ["--allow-pinned"]) == 0
     assert c.inventory.lease(1)["base_sha"] == old
     admitted = c.inventory.lease(1)["freshness_admission"]

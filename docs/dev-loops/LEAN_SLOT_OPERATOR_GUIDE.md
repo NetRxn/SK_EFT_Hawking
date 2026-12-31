@@ -905,28 +905,32 @@ Keep all checks, the publication owner and the exact recovery record.
 ### Remote publication and local alignment
 
 Once the exact candidate has passed its gates and independent review,
-coordinate a short landing window with the leads sharing this deployment. Standalone collaborators
-follow their own reviewed publication route. Until the actual window,
-keep replenishing eligible work. Time a source merge near natural returns
-if a long alignment delay would strand capacity.
+the owning lead runs the reviewed publication procedure. Standalone
+collaborators follow their own repository's route. Keep replenishing
+eligible work throughout review and qualification. Time source merges
+near natural returns if a long alignment delay would strand capacity.
 
-1. Coordinate a pause on **new requests and preparations** only for the
-   actual landing. Account for outstanding requests, both roles, all three
-   numbers and current published heads. Resolve pending acquisitions and
-   let preparations finish before landing. A dependency change during
-   peer preparation can quarantine that slot. The remote publisher cannot
-   fence a local grant. If coordination or readiness is lost before writing,
-   preserve the candidate, resume eligible work and requalify.
-2. In ordinary OPEN operation the lead invokes the deployment's guarded
-   merge command for one exact candidate at a time. This serializes the
-   remote write. It does not add a separate approval role.
-   Active workers can keep proving on their original pins.
-   Owners can heartbeat, commit and return rolling proofs in
-   either order. Never move a live pin, transfer a lease or advance a managed
+1. On a shared deployment use the native merge command with the local
+   admission interlock where installed. It defers before claiming a write
+   if a grant is being prepared or a slot is still ACQUIRED. Let the
+   owner finish preparation normally. After a definite pre-claim refusal,
+   recheck the candidate and retry on the next eligible opportunity.
+   On older deployments without this interlock, coordinate directly with
+   other leads for the actual write. Account for outstanding requests
+   and let preparations finish before landing. A dependency change during
+   peer preparation can quarantine that slot.
+2. In ordinary OPEN operation the lead invokes the guarded merge for one
+   exact candidate at a time. No peer release is required with the interlock.
+   Active workers keep proving on their original pins. Owners can heartbeat,
+   commit and return rolling proofs in either order. A handback that finds
+   the integration lock busy can retry under the same owner after checking
+   its state. Never move a live pin, transfer a lease or advance a managed
    primary during proof work. Preserve explicit local integration and
    upgrade restrictions. Requalify any candidate whose head, target base
    or qualified dependency changes. On an uncertain write preserve the
-   intent and reconcile before retrying.
+   intent and reconcile before retrying. Keep new grants deferred until
+   the outcome and current upstream refs are verified. Never clear a
+   pending publication by hand or assume a timeout means failure.
 3. Verify the published tree and ancestry of each retained commit. Run
    `slotctl freshness --force-fetch` after landing on the managed host.
    A cached result can predate the merge. Inspect the disposition.
