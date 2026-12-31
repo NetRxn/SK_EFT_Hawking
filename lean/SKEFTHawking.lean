@@ -1878,6 +1878,7 @@ import SKEFTHawking.ExactSolutions
 import SKEFTHawking.SphericalStationaryHorizon
 import SKEFTHawking.ADMFormalism
 import SKEFTHawking.StationaryRadialMass
+import SKEFTHawking.RadialShiftConstraint
 import SKEFTHawking.KottlerHorizons
 import SKEFTHawking.KottlerGenerator
 import SKEFTHawking.TetradFormalism
