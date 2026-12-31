@@ -1879,6 +1879,7 @@ import SKEFTHawking.SphericalStationaryHorizon
 import SKEFTHawking.ADMFormalism
 import SKEFTHawking.StationaryRadialMass
 import SKEFTHawking.KottlerHorizons
+import SKEFTHawking.KottlerGenerator
 import SKEFTHawking.TetradFormalism
 import SKEFTHawking.CausalStructure
 import SKEFTHawking.PenroseSingularity
