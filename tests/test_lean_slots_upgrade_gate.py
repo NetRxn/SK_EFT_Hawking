@@ -34,12 +34,15 @@ def test_local_missing_and_overlap(tmp_path):
         mode(reg,"DRAIN","owner")
     with pytest.raises(SlotError,match="refuses"):
         gate.check("admission")
+    gate.check("handback")
     with gate.authorize("absorb"):
         with gate.authorize("observe"): pass
     with gate.locked(exclusive=True):
         mode(reg,"FENCED","owner")
     with pytest.raises(SlotError,match="refuses"):
         gate.check("absorb")
+    with pytest.raises(SlotError,match="refuses"):
+        gate.check("handback")
 
 def test_validation_owner_and_standalone(tmp_path,monkeypatch):
     inv,reg=inventory(tmp_path)

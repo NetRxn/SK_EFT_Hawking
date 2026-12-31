@@ -279,3 +279,108 @@ def test_flock_hardlink_fails_closed(slot_repo):
     os.link(scheduler.lock_path, scheduler.lock_path.parent / "alias")
     with pytest.raises(SlotError, match="unsafe admission lock file"):
         scheduler.summary()
+
+
+def test_flexible_skip_preserves_ticket_and_rematches_other_waiters(slot_repo, monkeypatch):
+    c, _, _ = slot_repo
+    scheduler = Admission(c.inventory)
+    (c.inventory.worktree(1) / "keep.txt").write_text("unfinished")
+    original = Admission.selection
+    attempts = []
+
+    def selection(self, q):
+        attempts.append(dict(q))
+        if len(attempts) == 2:
+            # A numbered waiter can only use wt2. The matcher must move the
+            # flexible request to wt3 while keeping both requests eligible.
+            ticket(c, "other", "fixed", (2,))
+        return original(self, q)
+
+    monkeypatch.setattr(Admission, "selection", selection)
+    lease = c.acquire_wait(client="codex", team="blue", base_ref="main",
+                           request_id="flexible", wait_seconds=15)
+    assert lease["slot"] == 3 and lease["admission"]["grant"] == 1
+    assert lease["admission"]["request_id"] == "flexible"
+    assert len(attempts) == 2
+    assert attempts[1] == {**attempts[0], "slots": [2, 3]}
+    assert scheduler.summary()["assignment"] == {2: "fixed"}
+    assert c.inventory.lease(1, required=False) is None
+    assert (c.inventory.worktree(1) / "keep.txt").read_text() == "unfinished"
+    c.release(3)
+
+
+def test_flexible_no_viable_tree_preserves_work_and_fixed_quarantine(slot_repo):
+    c, _, _ = slot_repo
+    for n in (1, 2):
+        (c.inventory.worktree(n) / "keep.txt").write_text("unfinished")
+    with pytest.raises(SlotError, match="dirty"):
+        c.acquire_wait(client="codex", team="red", base_ref="main", slots=(1, 2))
+    queue = Admission(c.inventory).summary()
+    assert queue["requests"] == [] and queue["grant_count"] == 0
+    assert queue["free_slots"] == [1, 2, 3]
+    for n in (1, 2):
+        assert (c.inventory.worktree(n) / "keep.txt").read_text() == "unfinished"
+    with pytest.raises(SlotError, match="quarantined"):
+        c.acquire_wait(client="codex", team="red", base_ref="main", slots=(1,))
+    assert c.inventory.lease(1)["state"] == "QUARANTINED"
+    assert c.inventory.lease(2, required=False) is None
+
+
+def test_flexible_does_not_reinterpret_untyped_errors(slot_repo, monkeypatch):
+    c, _, _ = slot_repo
+    attempts = []
+
+    def unknown(number, *args, **kwargs):
+        attempts.append(number)
+        raise SlotError(f"paired dependency wt{number} is dirty")
+
+    monkeypatch.setattr(c, "_paired_dependency_heads", unknown)
+    with pytest.raises(SlotError, match="wt1 is dirty"):
+        c.acquire_wait(client="codex", team="blue", base_ref="main")
+    assert attempts == [1]
+    assert Admission(c.inventory).summary()["requests"] == []
+
+
+def test_flexible_quarantine_is_terminal(slot_repo):
+    from tests.test_lean_slots import commit, run
+
+    c, _, worktrees = slot_repo
+    sha = commit(worktrees[0], "keep.txt", "unabsorbed")
+    with pytest.raises(SlotError, match="wt1 quarantined"):
+        c.acquire_wait(client="codex", team="blue", base_ref="main")
+    assert run(worktrees[0], "git", "rev-parse", "HEAD") == sha
+    assert c.inventory.lease(1)["state"] == "QUARANTINED"
+    summary = Admission(c.inventory).summary()
+    assert summary["free_slots"] == [2, 3]
+    assert summary["grant_count"] == 0 and not summary["requests"]
+
+
+@pytest.mark.parametrize("fault", ["deadline", "cancel"])
+def test_flexible_reselection_never_revives_expired_or_canceled_ticket(
+        slot_repo, monkeypatch, fault):
+    from scripts.lean_slots.state import atomic_json
+
+    c, _, _ = slot_repo
+    scheduler = Admission(c.inventory)
+    (c.inventory.worktree(1) / "keep.txt").write_text("unfinished")
+    original = c._dirty
+    calls = []
+
+    def dirty(path):
+        calls.append(path)
+        result = original(path)
+        with scheduler.locked() as state:
+            q, = state["requests"]
+        if fault == "deadline":
+            monkeypatch.setattr(time, "monotonic", lambda: q["deadline"] + 1)
+        else:
+            atomic_json(scheduler.cancel_path(q), {"request_id": q["request_id"],
+                                                    "sequence": q["sequence"]})
+        return result
+
+    monkeypatch.setattr(c, "_dirty", dirty)
+    with pytest.raises(SlotError):
+        c.acquire_wait(client="codex", team="blue", base_ref="main")
+    assert calls == [c.inventory.worktree(1)]
+    assert scheduler.summary()["free_slots"] == [1, 2, 3]
+    assert scheduler.summary()["requests"] == []

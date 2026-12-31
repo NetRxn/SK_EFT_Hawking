@@ -32,14 +32,31 @@ worktree. See the operator guide for the dispatch and commissioning contract.
   in the selected primary. Verify the marker and resolved Mathlib, PhysLib and REPL
   revisions as one qualified set. The REPL tag can differ from the Lean release.
   From that primary run `.venv/bin/python scripts/slotctl.py status --json`
-  and `doctor --json`, then acquire and prepare an eligible slot before dispatch. Use the checked `slotctl dispatch`
-  CLI path for deterministic admission; a native `lean_wtN_worker` must run
-  `slotctl dispatch-check` with the assigned packet before its first Lean call.
+  and `doctor --json`. Inspect `slotctl pending` at startup and before publication
+  for retained results outside local `main`. Use `acquire --slot any` for
+  flexible work with the actual client, stable team and real session owner.
+  Prepare the granted number immediately before dispatch. In Desktop assign
+  the native `lean_wtN_worker`. It must run `slotctl dispatch-check` with the
+  assigned packet before its first Lean call or edit. For a separate CLI
+  launch use the checked `slotctl dispatch` path. Stop that launch if its
+  checks fail. Never use raw exec to bypass the checks.
 - A worker edits only its assigned worktree, uses only its matching
   `skeft_wtN` MCP server, commits its assigned paths, and reports the commit.
 - Workers never run `lake build`, `lake clean`, `lean_build`, dependency/cache
-  repair, integration commands, or raw Git plumbing. The orchestrator owns
-  absorption and authoritative builds through `slotctl`.
+  repair, controller mutations, integration commands, or raw Git plumbing.
+- Only the owning lead heartbeats and returns the lease. For a clean linear
+  series adding or editing regular `lean/**/*.lean` proof files (excluding
+  hidden paths and lakefiles), run `slotctl ready --slot N`
+  then `slotctl handback --slot N`. This retains a local Git ref and restores
+  the slot and its cache to the original base. It leaves `main`, remote refs
+  and build epochs unchanged. Release clean no-change work directly.
+- Retry interrupted `HANDING_BACK` with the same owner and command. For a
+  lost owner use the guide's verified stale recovery. Preserve holds and
+  quarantine. Local `absorb` is exceptional and can conflict with peer work.
+- The lead records the full receipt and evidence on the owning issue, preserves
+  the exact result ref and SHA through integration, and owns independent review,
+  guarded integration, authoritative build and publication through verified
+  containment or explicit handoff. Other eligible work can proceed meanwhile.
 - Never reset or reclaim a dirty slot. A controller quarantine is a stop signal,
   not permission to clean the worktree.
 - The operator workflow and activation commands are in
@@ -93,8 +110,7 @@ See [test-suite evaluation](docs/audits/2026-12-11-test-selection.md) for measur
 For ADR-008 infrastructure changes, run at minimum:
 
 ```bash
-uv run python -m pytest tests/test_lean_slots.py -q
-uv run python -m pytest tests/test_codex_lean_slot_policy.py -q
+uv run python scripts/verify_scope.py --profile slots
 git diff --check
 ```
 

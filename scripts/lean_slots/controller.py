@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .upgrade_gate import Gate, controller_authorized, admission_mutation_started
+from .admission import NumberIneligible
 
 from .state import (
     SCHEMA_VERSION,
@@ -157,6 +158,7 @@ class Controller:
         expected_sha: str | None = None,
         *,
         require_primary_match: bool = True,
+        skip_dirty: bool = False,
     ) -> tuple[str | None, str | None]:
         paired = self.inventory.paired_inventory()
         if paired is None:
@@ -175,7 +177,8 @@ class Controller:
         )
         dirty = paired_controller._dirty(worktree)
         if dirty:
-            raise SlotError(
+            error = NumberIneligible if skip_dirty else SlotError
+            raise error(
                 f"paired dependency wt{number} is dirty: {', '.join(dirty[:8])}"
             )
         current_primary_sha = (
@@ -388,7 +391,8 @@ class Controller:
     @controller_authorized("admission", slot=True)
     def acquire(self, number: int, *, client: str, base_ref: str,
                 allow_pinned: bool = False, team: str | None = None,
-                _ticket: dict[str, Any] | None = None) -> dict[str, Any]:
+                _ticket: dict[str, Any] | None = None,
+                _flexible: bool = False) -> dict[str, Any]:
         from .freshness import admission_snapshot, managed, verify_admission
         from .admission import Admission, AdmissionDeferred, label
 
@@ -422,9 +426,25 @@ class Controller:
                 )
             worktree, slot = self._assert_worktree_identity(number)
             base_sha = self._primary_sha(base_ref)
-            public_dependency_sha, peer_head = self._paired_dependency_heads(number)
+            # Only initial, number-specific eligibility failures can rematch.
+            # Never infer eligibility from an exception in peer preparation.
+            flexible = _flexible and _ticket is not None
+            try:
+                public_dependency_sha, peer_head = self._paired_dependency_heads(
+                    number, skip_dirty=flexible)
+            except NumberIneligible:
+                if snapshot is not None:
+                    verify_admission(self, snapshot, base_sha=base_sha,
+                                     public_dependency_sha=self._dependency_primary_sha())
+                raise
             peer_plan = None
             if peer_head != public_dependency_sha:
+                if (flexible and snapshot is not None
+                        and snapshot["disposition"] in {"source-equivalent-pinned", "explicit-pinned"}):
+                    verify_admission(self, snapshot, base_sha=base_sha,
+                                     public_dependency_sha=public_dependency_sha)
+                    raise NumberIneligible(
+                        f"paired dependency wt{number} is not pinned; no qualified peer preparation")
                 peer_plan = self._peer_prepare_plan(number, base_sha, snapshot, remote=True)
             if snapshot is not None:
                 verify_admission(self, snapshot, base_sha=base_sha,
@@ -441,6 +461,9 @@ class Controller:
                                 and peer["state"] == "READY_TO_ABSORB"
                                 for n in (1, 2, 3) if n != number)):
                     raise AdmissionDeferred("exact READY parent handback pending; retry admission after current batch")
+            dirty = self._dirty(worktree)
+            if flexible and dirty:
+                raise NumberIneligible(f"wt{number} worktree is dirty: {', '.join(dirty[:8])}")
             owner = self._owner()
             lease: dict[str, Any] = {
                 "schema_version": SCHEMA_VERSION,
@@ -466,7 +489,6 @@ class Controller:
                 lease["public_dependency_sha"] = public_dependency_sha
             if peer_plan is not None:
                 lease["peer_prepare"] = peer_plan
-            dirty = self._dirty(worktree)
             reason = None
             if dirty:
                 reason = f"worktree is dirty: {', '.join(dirty[:8])}"
@@ -526,15 +548,25 @@ class Controller:
                                    request_id=request_id)
         delay = 0.15
         admitted = False
+        rejected = None
         try:
             while time.monotonic() < ticket["deadline"]:
                 gate.check("admission")
                 try:
+                    if rejected is not None:
+                        ticket = admission.exclude(ticket, rejected)
+                        rejected = None
                     selected = admission.selection(ticket)
                     if selected is not None:
-                        lease = self.acquire(selected, client=client, base_ref=base_ref,
-                                             allow_pinned=allow_pinned, team=team,
-                                             _ticket=ticket)
+                        try:
+                            lease = self.acquire(selected, client=client, base_ref=base_ref,
+                                                 allow_pinned=allow_pinned, team=team,
+                                                 _ticket=ticket, _flexible=len(slots) > 1)
+                        except NumberIneligible:
+                            if len(ticket["slots"]) == 1:
+                                raise
+                            rejected = selected
+                            continue
                         admitted = True
                         return lease
                 except (AdmissionDeferred, DirectoryLockBusy):
@@ -623,6 +655,11 @@ class Controller:
     @controller_authorized("build")
     def build(self) -> dict[str, Any]:
         with self._authoritative_build_lock(), heavy_lock():
+            for number in (1, 2, 3):
+                lease = self.inventory.lease(number, required=False)
+                if (lease and lease.get("repo_role") == self.inventory.repo_role
+                        and lease["state"] in {"ACTIVE", "READY_TO_ABSORB", "HANDING_BACK"}):
+                    raise SlotError(f"build would replace the prepared epoch of wt{number}")
             return self._build_locked()
 
     def _build_locked(self) -> dict[str, Any]:
@@ -765,7 +802,7 @@ class Controller:
                         peer._replace_lake(number)
                         self._peer_prepare_plan(number, current_base, lease["freshness_admission"],
                                                 expected_plan=peer_plan, remote=True)
-                        _git(wt, "merge", "--ff-only", lease["public_dependency_sha"])
+                        _git(wt, "merge", "--ff-only", "--no-overwrite-ignore", lease["public_dependency_sha"])
                         self._peer_prepare_plan(number, current_base, lease["freshness_admission"],
                                                 expected_plan=peer_plan, advanced=True)
 
@@ -792,7 +829,7 @@ class Controller:
 
                     if os.environ.get("LEAN_SLOT_SKIP_SUPERVISOR"):
                         normalize_peer()
-                        _git(worktree, "reset", "--hard", current_base)
+                        _git(worktree, "merge", "--ff-only", "--no-overwrite-ignore", current_base)
                         self._replace_lake(number)
                         publish_active()
                     elif paired_inventory is not None:
@@ -800,11 +837,11 @@ class Controller:
                             number, paired_supervisor, on_healthy=publish_active
                         ):
                             normalize_peer()
-                            _git(worktree, "reset", "--hard", current_base)
+                            _git(worktree, "merge", "--ff-only", "--no-overwrite-ignore", current_base)
                             self._replace_lake(number)
                     else:
                         with supervisor._paused_backend_unlocked(number, on_healthy=publish_active):
-                            _git(worktree, "reset", "--hard", current_base)
+                            _git(worktree, "merge", "--ff-only", "--no-overwrite-ignore", current_base)
                             self._replace_lake(number)
             except DirectoryLockBusy as exc:
                 if not admitted:
@@ -821,7 +858,7 @@ class Controller:
                 raise
             return lease
 
-    def ready(self, number: int) -> dict[str, Any]:
+    def ready(self, number: int, *, local_integration: bool = False) -> dict[str, Any]:
         with self._slot_lock(number):
             lease = self._lease_for_command(number, states={"ACTIVE"})
             worktree, _ = self._assert_worktree_identity(number)
@@ -863,8 +900,23 @@ class Controller:
                 )
             lease["state"] = "READY_TO_ABSORB"
             lease["ready_head"] = _git(worktree, "rev-parse", "HEAD")
+            lease["local_integration"] = local_integration
             self.inventory.save_lease(number, lease)
             return lease
+
+    @controller_authorized("handback", slot=True)
+    def handback(self, number: int) -> dict[str, Any]:
+        from .handback import finish_locked
+
+        with self._integration_lock(), self._slot_lock(number):
+            lease = self._lease_for_command(number, states={"READY_TO_ABSORB", "HANDING_BACK"})
+            return finish_locked(self, number, lease)
+
+    @controller_authorized("observe")
+    def pending(self) -> dict[str, Any]:
+        from .handback import pending
+
+        return pending(self)
 
     def heartbeat(self, number: int) -> dict[str, Any]:
         with self._slot_lock(number):
@@ -1023,10 +1075,19 @@ class Controller:
                     "whose owner is gone."
                 )
             if lease.get("owner_kind") == "process":
-                if process_matches(
-                    int(lease.get("owner_pid", 0)), lease.get("owner_signature")
-                ):
-                    raise SlotError(f"wt{number} owner process is still alive")
+                # Missing ps output can mean sandbox denial. A zero signal
+                # verifies kernel-level absence without interrupting a process.
+                pid = lease.get("owner_pid")
+                if type(pid) is not int or pid <= 0:
+                    raise SlotError("invalid owner process")
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    pass
+                except (OSError, OverflowError) as exc:
+                    raise SlotError("cannot verify owner process absence") from exc
+                else:
+                    raise SlotError(f"wt{number} owner process is still alive or PID reused")
             elif lease.get("owner_kind") == "session" and not confirm_owner_gone:
                 raise SlotError(
                     f"wt{number} has a session owner; rerun with --confirm-owner-gone only after "
@@ -1034,6 +1095,12 @@ class Controller:
                 )
             elif lease.get("owner_kind") not in {"process", "session"}:
                 raise SlotError(f"wt{number} has an invalid owner identity")
+            if lease.get("state") == "HANDING_BACK":
+                from .handback import finish_locked
+
+                with self._integration_lock():
+                    finish_locked(self, number, lease)
+                return
             worktree, _ = self._assert_worktree_identity(number)
             dirty = self._dirty(worktree)
             try:
@@ -1238,12 +1305,12 @@ class Controller:
         # writers cannot race these operations.
         verify_equivalent_upstream(self, snapshot)
         if _git(worktree, "rev-parse", "HEAD") == ready:
-            _git(worktree, "merge", "--ff-only", target)
+            _git(worktree, "merge", "--ff-only", "--no-overwrite-ignore", target)
         if (_git(worktree, "rev-parse", "HEAD") != target or self._dirty(worktree)):
             raise SlotError("READY reconciliation slot did not reach clean recorded target")
         verify_equivalent_upstream(self, snapshot)
         if snapshot["base_sha"] == base:
-            _git(self.repo, "merge", "--ff-only", target)
+            _git(self.repo, "merge", "--ff-only", "--no-overwrite-ignore", target)
         if (_git(self.repo, "rev-parse", "HEAD") != target or self._dirty(self.repo)):
             raise SlotError("READY reconciliation primary did not reach clean recorded target")
         lease["integrated_head"] = target
@@ -1284,6 +1351,19 @@ class Controller:
             if snapshot is not None:
                 stack.enter_context(self._freshness_lock())
             stack.enter_context(self._integration_lock())
+            if is_managed:
+                for n in (1, 2, 3):
+                    peer = self.inventory.lease(n, required=False)
+                    if n == number or not peer:
+                        continue
+                    same = peer.get("repo_role") == self.inventory.repo_role
+                    rolling = (peer.get("state") == "READY_TO_ABSORB"
+                               and (peer.get("local_integration") is not True
+                                    or prior.get("local_integration") is not True))
+                    if ((not same and self.inventory.is_public_primary())
+                            or (same and rolling)
+                            or (same and peer.get("state") in {"ACQUIRED", "ACTIVE", "HANDING_BACK"})):
+                        raise SlotError(f"absorb would invalidate wt{n}, use handback")
             if equivalent:
                 # Common slot state is shared by both roles. Hold all three
                 # exclusions, including the READY owner's lock, before mutation.
@@ -1388,7 +1468,7 @@ class Controller:
                     self._quarantine(number, lease, "exact READY serial handback tree mismatch")
                     raise SlotError("exact READY serial handback tree mismatch; primary unchanged")
                 try:
-                    _git(self.repo, "merge", "--ff-only", slot_head)
+                    _git(self.repo, "merge", "--ff-only", "--no-overwrite-ignore", slot_head)
                 except SlotError as exc:
                     self._quarantine(
                         number, lease, f"fast-forward integration failed: {exc}"

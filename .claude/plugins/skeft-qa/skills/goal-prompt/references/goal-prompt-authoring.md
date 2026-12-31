@@ -176,12 +176,12 @@ skill body.
     a Lean goal, set `"mode": "lean"`, else `"general"`.** (No criteria to evaluate — you are composing
     the goal, so you already know; this single switch gates whether `repo_state_probe.py` and the
     re-injection surface Lean-specific state. **Default `general`** if ever unsure.)
-  - **`slots`** *(optional, worktree-venue goals only)*: the worktree slots this goal will own, e.g.
-    `"slots": [2]` (solo on wt2) or `"slots": [1, 2]` (fan-out). Drives the **slot-aware re-anchor** —
-    the probe + injected anchor surface the LIVE slot's tree (branch/HEAD/ahead/dirty) instead of main,
-    and keep it isolated to this goal. **Omit it** if the goal declares no slot up front — `/reset-slot N`
-    auto-stamps ownership the first time you reset a slot to prep it (exclusive per goal; `--force` to
-    reclaim a slot another goal's marker still owns). Absent/empty ⇒ main-only anchor (unchanged behavior).
+  - **`slots`** is a legacy marker field for unmanaged worktrees. Omit it for
+    managed Lean goals. A number may be assigned to another lead as soon as
+    a slot is returned. At launch and resume, the authorized lead checks the
+    selected controller's status, doctor and pending results. Use the exact
+    result ref and SHA to track submitted work across slot reuse. A marker
+    cannot grant, transfer or reclaim a lease.
   - **`arm_sha`** = `` !`R=$(uv run --no-sync python "${CLAUDE_PLUGIN_ROOT}/scripts/harness_common_cli.py" repo-root 2>/dev/null); test -n "$R" || R=$(git rev-parse --show-toplevel 2>/dev/null); echo "$(git -C "${R:-.}" rev-parse HEAD 2>/dev/null)"` `` — the exact "since-arm" origin for the live
     repo-state probe (rebase-safe). Uses the harness `repo_root()` resolver (the SAME one the hooks/other
     probes use) so it works from the workspace root too, then `git -C "$R"`; the outer `echo` keeps exit 0 so

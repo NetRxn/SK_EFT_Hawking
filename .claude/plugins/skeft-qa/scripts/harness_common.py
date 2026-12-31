@@ -432,10 +432,11 @@ FIRST_ACTION = (
     "FIRST ACTION this turn, before anything else: "
     "(1) ESTABLISH THE LIVE ANCHOR — run `uv run python scripts/repo_state_probe.py` (the computed "
     "repo state: commits since arm, working-tree, and — in a Lean goal — the atlas engine inventory; "
-    "it SUPERSEDES any narrated frontier/summary, and if a `regen_requested.flag` is present and Lean "
-    "slots are idle, run the EXACT single-flighted regen command the probe prints, in the background). "
-    "For a Lean "
-    "goal also run `lean_diagnostic_messages` on the active file for the authoritative live sorry. "
+    "it SUPERSEDES narrated progress). For managed Lean, only the authorized lead checks "
+    "`.venv/bin/python scripts/slotctl.py` status, doctor and pending from the registered primary. "
+    "A marker or Git probe cannot establish ownership or idleness. Match the ACTIVE lease "
+    "and endpoint before `lean_diagnostic_messages`. Run the probe's requested regen "
+    "command only after confirming authorization and idle slots. "
     "(2) READ docs/dev-loops/PRE_DECISIONS.md (standing pre-decisions — not injected; this read loads "
     "them) and docs/dev-loops/SETTLED_FORKS.md BEFORE any 'impossible / needs-a-banned-route' reasoning "
     "(grep the register FIRST; the ATLAS NEGATIVE FRONTIER digest above / `/skeft-qa:frontier` is the "
@@ -508,6 +509,13 @@ def write_coaching_block(root, goal_id, text, watermark=None, now=None):
         return False
 
 
+def controller_workspace(root):
+    """Treat registry or state traces as grounds to withhold legacy slot operations."""
+    return ("LEAN_SLOT_STATE_DIR" in os.environ
+            or any(os.path.lexists(parent / name) for parent in root.resolve().parents
+                   for name in (".lean-coordinators", ".lean-slots")))
+
+
 def _live_slot_pointer(root, marker):
     """Pointer-grade (~1 line) live-slot flag for the payload. Reads the ISOLATION FILTER from
     `marker['slots']` (the slots THIS goal owns — never enumerates all worktrees, which would leak
@@ -519,6 +527,9 @@ def _live_slot_pointer(root, marker):
             or not isinstance(marker.get("slots"), list) or not marker.get("slots")):
         return ""
     try:
+        # Legacy markers survive handback and may now name another owner's slot.
+        if controller_workspace(root):
+            return ""
         def _root_git(args):
             try:
                 o = subprocess.run(["git", "-C", str(root)] + args,

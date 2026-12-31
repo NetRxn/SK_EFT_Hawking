@@ -51,8 +51,8 @@ self-discharging tautologies (`rfl`/`decide`/identity-wrappers/within-own-±2σ 
 
 When the proof DAG branches into **independent sub-chains**, the `lead` fans bricks out to the
 slot-specific `skeft-qa:lean-worker-wtN` subagent, one per persistent worktree slot (`wt1/2/3`), each with its own
-build-isolated `mcp__skeft_wtN__*` endpoint. **Lease a slot with `slotctl acquire --slot N --client
-claude --base-ref main` then `slotctl prepare --slot N`** — the endpoints reject every tool call
-without an ACTIVE lease. (do not use the legacy reset command around a managed lease; never
-`git reset --hard` — that's denied by the auto-mode classifier.) Full flow,
-the no-extra-provider-worktree rule, lead-owned handback, and why the slots are persistent: **see `parallel-worktrees.md`**.
+build-isolated `mcp__skeft_wtN__*` endpoint. Only the authorized lead acquires and
+prepares a slot. Use the granted number for the role and the endpoint. Proof
+calls require an ACTIVE lease. Never reset a managed slot by hand. Follow
+`parallel-worktrees.md` for the lead's `ready` and `handback` sequence, pending
+review and the no-extra-provider-worktree rule.

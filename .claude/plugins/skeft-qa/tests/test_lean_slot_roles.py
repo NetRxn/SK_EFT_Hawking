@@ -38,6 +38,11 @@ def test_retired_generic_role_and_active_dispatch_references():
         ROOT / "scripts/orchestrate.py",
     ):
         assert 'skeft-qa:lean-worker"' not in path.read_text(), path
+    for relative in ("SKILL.md", "references/parallel-worktrees.md"):
+        text = (PLUGIN / "skills/goal-dev" / relative).read_text()
+        assert text.index("slotctl ready --slot N") < text.index("slotctl handback --slot N")
+        assert "slotctl pending" in text and ".venv/bin/python scripts/slotctl.py" in text
+        assert "slotctl absorb --slot N" not in text
 
 
 def test_no_session_trim_and_no_extra_managed_worktree():

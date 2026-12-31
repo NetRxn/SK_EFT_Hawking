@@ -216,7 +216,7 @@ restart is what activates both.
 ## Per-task orchestrator flow
 
 **The lease lifecycle is drivable from inside a live orchestrator session.** Acquire,
-prepare, dispatch, absorb and release require no per-task model-session restart once the front
+prepare, dispatch, handback, absorb and release require no per-task model-session restart once the front
 doors were attached. In a dormant managed workspace `slotctl acquire` first wakes the pair;
 launch the actual MCP worker after acquisition/prepare. An already-running client that failed
 to attach while the endpoint was dormant may need to reconnect or start its worker after wake.
@@ -265,13 +265,21 @@ closed.
 
 # After the worker commits and reports success:
 .venv/bin/python scripts/slotctl.py ready  --slot 2
-.venv/bin/python scripts/slotctl.py absorb --slot 2
+.venv/bin/python scripts/slotctl.py handback --slot 2
+.venv/bin/python scripts/slotctl.py pending
 ```
 
-`prepare` resets the worktree to the base and installs a `.lake` matching the published
+`prepare` fast-forwards a clean ancestral worktree to the base. It refuses
+to overwrite ignored files on incoming paths. Keep lead notebooks and
+research inputs at their original locations. Resolve the exact sources
+before dispatch and pass read-only references to the worker. An absent
+ignored file in a worker checkout does not establish that it is missing
+from the original research checkout. Preparation installs a `.lake` matching the published
 successful-build epoch — a stronger freshness predicate than the HEAD stamp it replaced.
 
-`absorb` is the serialized integration path: ancestry audit, orchestrator-only rebase when
+Reserve `absorb` for explicit local integration. Each member of a same-role
+local batch must use `ready --slot N --local-integration`. Never mix a
+rolling READY result into such a batch. It performs ancestry audit, orchestrator-only rebase when
 required, fast-forward, authoritative build, epoch publication, cache rewarm, and release. It
 never cherry-picks, and it quarantines rather than discards work on any unexpected state.
 
@@ -290,8 +298,8 @@ A fixed number is immediate by default. The example uses a bounded
 `--wait-seconds 60` for ordinary contention. `--slot any` defaults to 300
 seconds and the maximum wait is 900. Waiting requires `--team` or
 `LEAN_SLOT_TEAM`. Use one stable label per authorized team and the real
-session owner for each lease. A flexible request can stop on an unsuitable
-number. Recheck status, doctor, ownership and eligibility before a bounded
+session owner for each lease. A flexible request can rematch another eligible number on a known
+local refusal before mutation. Global holds still stop it. Recheck status, doctor, ownership and eligibility before a bounded
 retry on a verified number. Never retry through a hold or quarantine.
 
 For a policy change, update the SHA-256 of the hook in all three profile
@@ -394,6 +402,10 @@ the checked launcher instead of calling `codex exec` directly:
   --launch-root "$existing_codex_launch_root" > "$SCRATCH/codex_$slug.md"
 ```
 
+The assigned worktree is the child working directory. The launcher must
+verify the assigned worker policy and effective endpoint isolation, including
+any additional endpoint families visible from a composed launch. Refuse
+missing or untrusted policy without editing trust or running raw exec.
 The launch root must already load the matching public MCP registration; it can
 be the existing trusted public checkout even when the assigned controller
 primary is elsewhere. The launcher never changes trust and closes stdin for
@@ -426,7 +438,10 @@ differ. A Codex worker on a slot leased to Claude is refused at dispatch, and vi
 .venv/bin/python scripts/slotctl.py supervisor status
 ```
 
-Heartbeat expiry or a dead owner never authorizes deleting work. Dirty files or unabsorbed
+Heartbeat expiry or a dead owner never authorizes deleting work. Verified
+stale reclaim can complete only an already recorded HANDING_BACK intent
+under the original retention and pin checks. Unavailable process evidence
+requires stopping. Outside that recovery, Dirty files or unabsorbed
 commits move the slot to `QUARANTINED`; resolve them deliberately in the named worktree and
 rerun diagnostics.
 
@@ -447,7 +462,7 @@ or alternate layouts with `LEAN_SLOT_STATE_DIR`.
 
 Participating heavy operations under the same OS user on a host contend on
 `/var/tmp/skeft-lean-heavy-<uid>.lock` independently of checkout or inventory.
-The authoritative build, prepare/cache replacement, absorb, actual freshness
+The authoritative build, prepare/cache replacement, handback, absorb, actual freshness
 refresh, dependency extraction, independent generated graph parity extraction,
 direct validation build and AxiomAudit take admission automatically at their
 heavy subprocess boundaries. The independent cold/warm extraction regression
@@ -470,7 +485,7 @@ exit releases admission only when the original group is gone; direct or
 shell-translated signal exits, timeouts, surviving original groups or uncertain
 group observations retain it. This is a cooperative contract, not enforcement
 against arbitrary scripts. Do not wrap
-`slotctl build`, `slotctl absorb`, `slotctl freshness`, the dependency extractor,
+`slotctl build`, `slotctl handback`, `slotctl absorb`, `slotctl freshness`, the dependency extractor,
 `verify_generated.py --graph`, direct validation build/AxiomAudit, or an entire
 `verify_scope` or pytest command: guarded child operations would reacquire
 and fail. Unwrapped raw Lake/assembly, direct extractor Lean invocations, old
@@ -481,13 +496,13 @@ managed-host idle check.
 
 The configured public build (`lake build SKEFTHawking.ExtractDeps`), cache copy
 (`cp -c -R`), and actual extraction (`lake env lean --run SKEFTHawking/ExtractDeps.lean`)
-are direct foreground argv, not background shell dispatch. The pinned upstream
+are direct foreground argv, not background shell dispatch. The historical upstream
 [Lean v4.36.0 process API](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/System/IO.lean)
 defaults `SpawnArgs.setsid` to false; Lake's
 [env and build handlers](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/CLI/Main.lean)
 wait for the command/build, and its
 [standard process helper](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/Util/Proc.lean)
-uses the blocking output API. These are source-level checks, not proof of the
+uses the blocking output API. These prior checks do not establish the current 4.37.1 pin,
 workstation binary, external compiler, custom package scripts or arbitrary
 scratch assembly. Verify the actual command before admitting it.
 The separate generated graph parity extraction in `verify_generated.py --graph`
@@ -573,7 +588,7 @@ snapshot. The controller never pushes. Even documentation-only upstream
 movement requires reconciliation before local absorption, to avoid creating a
 divergent branch or dropping published documents.
 
-**Exact identical-tree public parent handback.** The same READY owner may retry
+**Legacy local integration with an exact identical-tree public parent.** The same READY owner may retry
 ordinary `slotctl absorb --slot N` when the acquired clean public main is an
 ancestor of freshly fetched upstream main with a byte-identical Git tree.
 This is not the looser documentation-only source equivalence. The controller
@@ -744,3 +759,92 @@ status: the downstream free-slot `peer=preparable` advisory (JSON
 lease or a proof of remote stability. `peer=pinned` means the already-current
 path; `peer=unavailable` is refused. Actual stale preparation checks upstream
 again under the existing admission and lifecycle guards.
+
+## Continuous work and publication
+
+Use the same queue, locks and roles across all leads. A flexible waiting
+request can skip a typed slot-local refusal on a cleanly observed alternate
+before mutation, preserving queue position and deadline. A fixed request
+never substitutes a number. Global uncertainty and partial changes still stop
+the request. After a committed result prefer `ready` then `handback` for
+continuous work. Inspect `pending` at startup and before publication. A
+retained result still needs independent verification and guarded integration.
+See ADR-008, Continuous handback across independent leads.
+
+1. Inspect `pending` from the selected primary. Agree on the issue, owner,
+   scope and base. Keep long review and publication work outside leases.
+2. For rolling proof work use clean linear commits adding or editing regular
+   Lean source files under `lean/`, excluding hidden paths and lakefiles.
+   Keep infrastructure and generated changes separate. After reviewing the
+   assignment, run `ready` then `handback` on the assigned number. Record the
+   returned ref, base, head, epoch, dependency and tests on the owning issue.
+   The command stops the backend, copies the prepared cache from the primary,
+   restores the slot and frees the number. It does not push or build.
+3. Retry interrupted `HANDING_BACK` with the same owner and number. A retained
+   ref alone does not prove the slot is free. Check the lease first. If the
+   owner has ended, verified stale reclaim can finish the same recorded return.
+   A drain permits completion. A fence or mismatch requires preserving the
+   lease and evidence until the documented recovery conditions hold.
+4. The returning lead owns publication or records a named handoff. Fetch
+   the exact returned ref into the clean authorized integration checkout.
+   Verify its head against the receipt. Incorporate current main and preserve
+   result ancestry. Run the applicable authoritative build and scoped merge
+   checks on the exact candidate, obtain independent review and land through
+   the authorized publisher. Repeat verification on head, base or dependency
+   movement. Preserve private material in its owning repository.
+5. After landing, verify upstream containment. Run
+   `freshness --refresh --force-fetch` at the safe boundary and check both
+   primaries and epochs. Other owners can return results against their own
+   pins during a deferral. Normal acquisition also checks freshness.
+   `pending` lists results outside **local main**. It does not certify a
+   remote merge, approval or a successful build. Squashes do not establish
+   ancestry. Preserve and investigate any unresolved receipt.
+
+## Publication of retained results
+
+Review and prepare candidates while other leads work. For an independently
+qualified standalone or hosted **primary**, fetch the exact result from
+its owning repository. A local retained ref must first be shared through
+an authorized branch for remote work. From the clean candidate primary use
+the owning remote and reviewed ref, for example
+
+```bash
+git fetch --no-tags "$result_source" "$result_ref"
+test "$(git rev-parse FETCH_HEAD)" = "$receipt_head" || exit 1
+git merge --ff-only --no-overwrite-ignore "$receipt_head"
+git merge-base --is-ancestor "$receipt_head" HEAD || exit 1
+```
+
+This example assumes a fresh candidate based on the recorded main.
+If main advanced or several results need combining, prepare a separate
+reviewed merge preserving every parent. Recheck each retained delta, exact
+base, paired dependency and tree. Never switch the managed primary, build
+in an ordinary worktree or copy a cache there. Use the repository's native
+build and scoped merge gate with the correct project environment, real
+dependency pins and current main. A local ref, fixture build or worker
+diagnostic is insufficient.
+
+For a managed-only integration, first assemble and review the exact
+candidate outside the slots. At the next agreed idle boundary a lead
+acquires and prepares one ordinary lease against that exact base, verifies
+the pins, and fast-forwards **only that leased worktree** to the reviewed
+candidate with the same ancestry checks. Run `ready --slot N --local-integration`
+then `absorb --slot N` and the required gates from the selected primary.
+This explicit local-first choice holds new admissions until publication.
+Use it only when the qualified independent build route is unavailable.
+Keep all checks, the publication owner and the exact recovery record.
+
+For rolling publication, line up a short integration window after checks
+and independent review. Coordinate the next return boundary with active
+owners. Do not park workers for a pending review. Keep replenishing until
+the exact candidate is ready to land. At the agreed boundary finish current
+work, recheck the three numbers and both published heads, then use the
+authorized publisher. If the window or verification is lost before landing,
+preserve the candidate, reopen ordinary eligible work and requalify.
+Do not take over leases. After a source landing, including external changes,
+run the selected primary's
+`slotctl freshness --refresh --force-fetch --align-published` through
+its project interpreter. This also aligns clean behind-only documentary
+or identical-tree parents. It refuses unsafe states and defers while busy.
+Inspect exact heads, dependency, epochs and containment. A further remote
+change requires fresh qualification. Default documentary bursts still coalesce.

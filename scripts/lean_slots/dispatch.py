@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import select
+import shutil
 import subprocess
+import time
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -134,45 +139,206 @@ def validate_packet(
         raise _mismatch("lease changed during check")
 
 
-def _assert_launch_profile(
-    inventory: Inventory, packet: dict[str, Any], launch_root: Path
-) -> None:
-    """Confirm the existing client registration without writing trust or config."""
-    outcome = subprocess.run(
-        ["codex", "mcp", "list", "--json"],
-        cwd=launch_root,
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=30,
+def _registrations(executable, root, env, options=()):
+    result = subprocess.run(
+        [executable, "mcp", "list", "--json", *options], cwd=root, env=env,
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
     )
-    if outcome.returncode:
-        raise SlotError("cannot read the existing Codex launch-root MCP registrations")
-    try:
-        entries = json.loads(outcome.stdout)
-    except ValueError as exc:
-        raise SlotError("invalid native Codex MCP registrations") from exc
-    if not isinstance(entries, list) or not all(
-        isinstance(entry, dict) for entry in entries
-    ):
+    if result.returncode:
+        raise SlotError("cannot read native Codex MCP registrations")
+    entries = json.loads(result.stdout, object_pairs_hook=_unique_fields)
+    if not isinstance(entries, list):
         raise SlotError("invalid native Codex MCP registrations")
-    name = packet["endpoint"]
-    matches = [entry for entry in entries if entry.get("name") == name]
-    expected_url = f"http://127.0.0.1:{inventory.slot(packet['slot'])['proxy_port']}/mcp?client=codex"
-    if len(matches) != 1 or matches[0].get("enabled") is not True:
-        raise SlotError(
-            "required public Lean endpoint is not enabled in the existing Codex launch root"
+    servers = {}
+    for entry in entries:
+        name = entry.get("name") if isinstance(entry, dict) else None
+        if (not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", name)
+                or name in servers or type(entry.get("enabled")) is not bool):
+            raise SlotError("invalid or ambiguous native Codex MCP registration")
+        servers[name] = entry
+    return servers
+
+
+def _check_endpoint(servers, name, url):
+    entry = servers.get(name, {})
+    transport = entry.get("transport")
+    if (entry.get("enabled") is not True or not isinstance(transport, dict)
+            or transport.get("type") != "streamable_http" or transport.get("url") != url):
+        raise SlotError("Codex launch root lacks the assigned enabled public Lean endpoint")
+
+
+def _worker_policy(packet):
+    """Read both files from the prepared commit and reject local substitutions."""
+    primary = Path(packet["primary"])
+    base = packet["base_sha"]
+    slot = packet["slot"]
+
+    def source(relative):
+        path = primary / relative
+        tracked = subprocess.run(
+            ["git", "--no-replace-objects", "cat-file", "blob", f"{base}:{relative}"],
+            cwd=primary, stdin=subprocess.DEVNULL, capture_output=True, timeout=10,
         )
-    transport = matches[0].get("transport")
-    if (
-        not isinstance(transport, dict)
-        or transport.get("type") != "streamable_http"
-        or transport.get("url") != expected_url
+        if (tracked.returncode or path.resolve(strict=True) != path
+                or path.read_bytes() != tracked.stdout):
+            raise SlotError("worker profile or policy differs from the prepared base")
+        return tracked.stdout
+
+    profile = tomllib.loads(source(f".codex/agents/lean-wt{slot}-worker.toml").decode())
+    digest = hashlib.sha256(source(".codex/hooks/pre_tool_use_policy.py")).hexdigest()
+    try:
+        group, = profile["hooks"]["PreToolUse"]
+        handler, = group["hooks"]
+        command = handler["command"]
+        matcher = group["matcher"]
+        if (profile["name"] != f"lean_wt{slot}_worker" or handler["type"] != "command"
+                or not all(re.fullmatch(matcher, tool) for tool in (
+                    "Bash", "exec_command", f"mcp__{packet['endpoint']}__lean_build"))
+                or f'hashlib.sha256(source).hexdigest() != "{digest}"' not in command):
+            raise SlotError("worker profile does not pin the assigned policy")
+        return matcher, command, profile["developer_instructions"]
+    except (KeyError, TypeError, ValueError, re.error) as exc:
+        raise SlotError("invalid worker profile") from exc
+
+
+def _native_hooks(executable, worktree, env, options):
+    """Inspect hook trust in the actual worker context. Never start a model turn."""
+    requests = [
+        {"id": 1, "method": "initialize", "params": {
+            "clientInfo": {"name": "slotctl", "version": "1"},
+            "capabilities": {"experimentalApi": True}}},
+        {"method": "initialized", "params": {}},
+        {"id": 2, "method": "hooks/list", "params": {"cwds": [str(worktree)]}},
+    ]
+    with subprocess.Popen(
+        [executable, "app-server", "--listen", "stdio://", "--strict-config", *options],
+        cwd=worktree, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    ) as proc:
+        try:
+            deadline = time.monotonic() + 30
+            buffer = b""
+            for request in requests:
+                proc.stdin.write(json.dumps(request).encode() + b"\n")
+                proc.stdin.flush()
+                if "id" not in request:
+                    continue
+                while True:
+                    while b"\n" not in buffer:
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0 or not select.select([proc.stdout], [], [], remaining)[0]:
+                            raise SlotError("timed out checking worker hook trust")
+                        block = os.read(proc.stdout.fileno(), 65536)
+                        if not block or len(buffer) > 4_000_000:
+                            raise SlotError("cannot establish native worker hook trust")
+                        buffer += block
+                    line, buffer = buffer.split(b"\n", 1)
+                    reply = json.loads(line)
+                    if isinstance(reply, dict) and reply.get("id") == request["id"]:
+                        if "error" in reply or "result" not in reply:
+                            raise SlotError("native worker hook inspection failed")
+                        break
+            proc.stdin.close()
+            if proc.wait(timeout=10):
+                raise SlotError("native worker hook inspection failed")
+            record, = reply["result"]["data"]
+            if record["cwd"] != str(worktree) or record["errors"] or record["warnings"]:
+                raise SlotError("unqualified native worker hook context")
+            return record["hooks"]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise SlotError("invalid native worker hook metadata") from exc
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+
+def _qualify_worker(executable, packet, env, options, policy):
+    worktree = Path(packet["worktree"])
+    matcher, command, _ = policy
+    inherited = _native_hooks(executable, worktree, env, [])
+    hooks = _native_hooks(executable, worktree, env, options)
+    for old in inherited:
+        if not old.get("enabled"):
+            continue
+        if (not old.get("key") or not old.get("currentHash")
+                or not any(new.get("enabled") and all(new.get(k) == old.get(k)
+                            for k in ("key", "currentHash", "trustStatus")) for new in hooks)):
+            raise SlotError("worker configuration changes an inherited hook")
+    if not isinstance(hooks, list) or not any(
+        isinstance(h, dict) and h.get("eventName") == "preToolUse"
+        and h.get("handlerType") == "command" and h.get("command") == command
+        and h.get("matcher") == matcher and h.get("enabled") is True
+        and h.get("async") is False and h.get("trustStatus") in {"trusted", "managed"}
+        for h in hooks
     ):
-        raise SlotError(
-            "Codex launch root does not register the assigned public Lean endpoint"
-        )
+        raise SlotError("assigned worker guard is absent, disabled or untrusted")
+    # This is hook input only. No controller command is executed.
+    payload = {"tool_name": "exec_command", "tool_input": {
+        "cmd": f".venv/bin/python scripts/slotctl.py handback --slot {packet['slot']}"}}
+    probe = subprocess.run(["/bin/sh", "-c", command], cwd=worktree, env=env,
+                           input=json.dumps(payload), capture_output=True, text=True, timeout=10)
+    if probe.returncode or not probe.stdout:
+        raise SlotError("worker guard unavailable in assigned worktree")
+    response = json.loads(probe.stdout)
+    decision = response.get("hookSpecificOutput") if isinstance(response, dict) else None
+    if not isinstance(decision, dict) or decision.get("permissionDecision") != "deny":
+        raise SlotError("worker guard failed the controller denial check")
+
+
+def _slot_server(key, entry):
+    # Built-in stdio services have no transport definition in settings.
+    # An override for one of them can invalidate the entire Codex config.
+    # Cover every slot name and local HTTP alias, including other families.
+    from urllib.parse import urlsplit
+    transport = entry.get("transport")
+    if not isinstance(transport, dict):
+        raise SlotError("unknown worker transport")
+    url = transport.get("url", "")
+    return (bool(re.search(r"(?:^|_)wt[123]$", key, re.I))
+            or (transport.get("type") == "streamable_http"
+                and urlsplit(url).hostname in {"127.0.0.1", "::1", "localhost"}))
+
+
+def _worker_options(inventory, packet, launch_root, executable, env, policy):
+    worktree = Path(packet["worktree"])
+    name = packet["endpoint"]
+    url = f"http://127.0.0.1:{inventory.slot(packet['slot'])['proxy_port']}/mcp?client=codex"
+    _check_endpoint(_registrations(executable, launch_root, env), name, url)
+    servers = _registrations(executable, worktree, env)
+    if name in servers:
+        _check_endpoint(servers, name, url)
+    # Keep exactly one Lean endpoint, preserving unrelated client services.
+    matcher, command, _ = policy
+    settings = [
+        f'mcp_servers.{name}.url="{url}"',
+        f'mcp_servers.{name}.enabled=true',
+        f'mcp_servers.{name}.disabled_tools=["lean_build"]',
+        "sandbox_workspace_write.writable_roots=[]",
+        "sandbox_workspace_write.exclude_tmpdir_env_var=true",
+        "sandbox_workspace_write.exclude_slash_tmp=true",
+        "features.multi_agent=false",
+        "hooks.PreToolUse=[{matcher=" + json.dumps(matcher)
+        + ',hooks=[{type="command",timeout=10,command=' + json.dumps(command) + "}]}]",
+    ]
+    settings.extend(f"mcp_servers.{other}.enabled=false" for other in sorted(servers)
+                    if other != name and _slot_server(other, servers[other]))
+    options = [arg for setting in settings for arg in ("-c", setting)]
+    effective = _registrations(executable, worktree, env, options)
+    _check_endpoint(effective, name, url)
+    if any(entry["enabled"] and _slot_server(key, entry)
+           for key, entry in effective.items() if key != name):
+        raise SlotError("unexpected enabled MCP server in assigned worktree")
+    _qualify_worker(executable, packet, env, options, policy)
+    return options
+
+
+def _executable():
+    path = shutil.which("codex")
+    if not path:
+        raise SlotError("native Codex executable not available")
+    binary = Path(path).resolve(strict=True)
+    with binary.open("rb") as stream:
+        return str(binary), hashlib.file_digest(stream, "sha256").digest()
 
 
 def launch(
@@ -194,42 +360,37 @@ def launch(
     task = task_path.read_text(encoding="utf-8").strip()
     if not task:
         raise SlotError("dispatch task is empty")
-    _assert_launch_profile(inventory, packet, launch_root)
+    worker_env = os.environ.copy()
+    for name in ("LEAN_SLOT_OWNER_SESSION", "LEAN_SLOT_OWNER_PID", "CODEX_THREAD_ID",
+                 "CLAUDE_CODE_SESSION_ID"):
+        worker_env.pop(name, None)
+    worktree = Path(packet["worktree"])
+    executable, digest = _executable()
+    help_text = subprocess.run(
+        [executable, "exec", "--help"], cwd=worktree, env=worker_env, stdin=subprocess.DEVNULL,
+        capture_output=True, text=True, timeout=15,
+    )
+    if help_text.returncode or not all(flag in help_text.stdout for flag in (
+        "--strict-config", "--sandbox", "--config",
+    )):
+        raise SlotError("native Codex lacks required worker controls")
+    policy = _worker_policy(packet)
+    options = _worker_options(inventory, packet, launch_root, executable, worker_env, policy)
     if load_packet(packet_path) != packet:
         raise _mismatch("packet changed during check")
-    # The lease/ref/backend can still change after launch; keep the live MCP
-    # lease gate and worker preflight. Never turn the checked packet into authority.
     validate_packet(inventory, packet, require_owner=True)
+    if _worker_policy(packet) != policy or _executable() != (executable, digest):
+        raise SlotError("worker policy or Codex executable changed during qualification")
     scope = "workspace-write" if write_worktree else "read-only"
-    command = ["codex", "exec", "--skip-git-repo-check", "--sandbox", scope]
-    for n in (1, 2, 3):
-        if n != packet["slot"]:
-            sibling = inventory.slot(n)["endpoint_name"]
-            command.extend(["-c", f"mcp_servers.{sibling}.enabled=false"])
     prompt = (
-        "This is a leased ADR-008 proof task. Before any Lean call or edit, "
+        f"{policy[2]}\nThis is a leased ADR-008 proof task. Before any Lean call or edit, "
         f"run the assigned primary's .venv/bin/python -B scripts/slotctl.py dispatch-check "
         f"with --slot {packet['slot']} and --packet pointing to {json.dumps(str(packet_path))}, "
         "from the assigned primary. "
         "Use only the stated endpoint and assigned worktree. Stop on any failure.\n"
         f"Assignment: {json.dumps(packet, sort_keys=True)}\n\n{task}"
     )
-    # The worker must not inherit the lead's slot-controller owner identity.
-    worker_env = os.environ.copy()
-    for name in (
-        "LEAN_SLOT_OWNER_SESSION",
-        "LEAN_SLOT_OWNER_PID",
-        "CODEX_THREAD_ID",
-        "CLAUDE_CODE_SESSION_ID",
-    ):
-        worker_env.pop(name, None)
-    try:
-        return subprocess.run(
-            [*command, "--", prompt],
-            cwd=launch_root,
-            env=worker_env,
-            stdin=subprocess.DEVNULL,
-            check=False,
-        ).returncode
-    except FileNotFoundError as exc:
-        raise SlotError("native Codex executable not available") from exc
+    return subprocess.run(
+        [executable, "exec", "--strict-config", "--sandbox", scope, *options, "--", prompt],
+        cwd=worktree, env=worker_env, stdin=subprocess.DEVNULL, check=False,
+    ).returncode

@@ -521,11 +521,22 @@ def test_the_denied_set_matches_the_codex_policy():
     for cmd in ("lake build", "lake build SKEFTHawking.Foo", "cd lean && lake build",
                 "lake clean", "lake update", "lake exe cache get",
                 "git merge x", "git rebase x", "git cherry-pick x",
-                "rm -rf lean/.lake", "cp -R /tmp/c lean/.lake"):
+                "rm -rf lean/.lake", "cp -R /tmp/c lean/.lake",
+                ".venv/bin/python scripts/slotctl.py ready --slot 2",
+                ".venv/bin/python scripts/slotctl.py handback --slot 2",
+                ".venv/bin/python scripts/slotctl.py --inventory other handback --slot 2",
+                ".venv/bin/python scripts/slotctl.py lifecycle stop"):
+        assert _decided({"tool_input": {"command": cmd}}) == {}
         codex_denies = (cp.decision({"tool_name": "Bash", "tool_input": {"command": cmd}})
                         ["hookSpecificOutput"]["permissionDecision"] == "deny")
         ours_denies = (_decided({"agent_id": "a1", "tool_input": {"command": cmd}})
                        .get("hookSpecificOutput", {}).get("permissionDecision") == "deny")
-        assert codex_denies == ours_denies, (
+        assert codex_denies and ours_denies, (
             f"{cmd!r}: codex denies={codex_denies}, skeft-qa denies={ours_denies} — the two "
             f"clients would enforce different rules against the same slots")
+    for verb in ("status", "doctor", "dispatch-check"):
+        command = f".venv/bin/python scripts/slotctl.py {verb}"
+        assert _decided({"agent_id": "a1", "tool_input": {"command": command}}) == {}
+    for verb in ("ready", "handback"):
+        event = {"agent_id": "a1", "tool_input": {"command": f"slotctl {verb} --slot 2"}}
+        assert _decided(event)["hookSpecificOutput"]["permissionDecision"] == "deny"

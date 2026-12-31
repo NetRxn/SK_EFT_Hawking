@@ -31,6 +31,10 @@ class AdmissionDeferred(SlotError):
     """The requested slot is not available to this request yet."""
 
 
+class NumberIneligible(SlotError):
+    """This number alone failed an initial, read-only admission check."""
+
+
 def label(value: str, kind: str) -> str:
     if not isinstance(value, str) or not LABEL.fullmatch(value):
         raise SlotError(f"invalid admission {kind}")
@@ -284,6 +288,20 @@ class Admission:
                 raise SlotError("admission ticket no longer queued")
             assigned = assignments(state["requests"], self.free(), state["last_served"])
             return next((n for n, rid in assigned.items() if rid == q["request_id"]), None)
+
+    def exclude(self, q: dict[str, Any], number: int) -> dict[str, Any]:
+        """Narrow this generation only. Other applicants must see the same graph."""
+        with self.locked() as state:
+            self.check_ticket_live(q)
+            if (q not in state["requests"] or q["pid"] != os.getpid()
+                    or q["role"] != self.inventory.repo_role
+                    or not process_matches(q["pid"], q["signature"])):
+                raise SlotError("admission ticket identity mismatch or expired")
+            if number not in q["slots"] or len(q["slots"]) < 2:
+                raise SlotError("cannot remove number from admission ticket")
+            narrowed = {**q, "slots": [n for n in q["slots"] if n != number]}
+            state["requests"][state["requests"].index(q)] = narrowed
+            return narrowed
 
     def cancel_path(self, q: dict[str, Any]):
         return self.cancel_root / f"{q['request_id']}.{q['sequence']}.json"

@@ -157,7 +157,8 @@ def test_worker_hook_launches_from_managed_roots(tmp_path, slot):
         denied = run(cwd)
         assert denied.returncode == 0, denied.stderr
         assert json.loads(denied.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
-    for action in ("lifecycle stop", "freshness --refresh", "--inventory other build"):
+    for action in ("lifecycle stop", "freshness --refresh", "--inventory other build",
+                   f"ready --slot {slot}", f"handback --slot {slot}"):
         blocked = run(worktree, f".venv/bin/python scripts/slotctl.py {action}")
         assert json.loads(blocked.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
     allowed = run(worktree, ".venv/bin/python scripts/slotctl.py status --json")
@@ -188,6 +189,9 @@ def test_controller_guidance_uses_managed_environment_and_resolved_pins():
         assert "lean/lean-toolchain" in text and "lean/lake-manifest.json" in text
         assert not re.search(r"(?<!\.venv/bin/)\bpython3?\s+scripts/slotctl\.py", text)
         assert "leanprover/lean4:v" not in text
+        if name in {"AGENTS.md", "CLAUDE.md"}:
+            assert text.index("slotctl ready --slot N") < text.index("slotctl handback --slot N")
+            assert "slotctl pending" in text and "HANDING_BACK" in text
 
 
 def test_unsupported_python_explains_recovery_before_controller_imports():

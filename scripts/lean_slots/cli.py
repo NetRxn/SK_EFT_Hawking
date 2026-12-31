@@ -93,14 +93,18 @@ def parser() -> argparse.ArgumentParser:
     freshness = commands.add_parser("freshness", help="check upstream and optionally refresh clean idle primaries")
     freshness.add_argument("--refresh", action="store_true")
     freshness.add_argument("--force-fetch", action="store_true")
+    freshness.add_argument("--align-published", action="store_true",
+                           help="align even equivalent published heads at a guarded idle refresh")
     freshness.add_argument("--quiet", action="store_true", help="suppress unchanged periodic receipts; local receipt remains complete")
     freshness.add_argument("--launch-agent", action="store_true",
                            help="emit a launchd one-shot periodic refresh plist; do not install")
     freshness.add_argument("--interval-seconds", type=int, default=600)
 
+    commands.add_parser("pending", help="list retained results outside local main")
     for name, help_text in (
+        ("handback", "retain a committed proof and return the slot"),
         ("prepare", "reset and rewarm an acquired slot"),
-        ("ready", "mark a clean committed slot ready for absorption"),
+        ("ready", "freeze a clean committed slot for handback"),
         ("heartbeat", "refresh an active lease heartbeat"),
         ("absorb", "rebase, fast-forward, build, rewarm, and release"),
         ("release", "release a clean no-change slot"),
@@ -108,6 +112,9 @@ def parser() -> argparse.ArgumentParser:
     ):
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--slot", type=int, required=True)
+        if name == "ready":
+            command.add_argument("--local-integration", action="store_true",
+                                 help="explicitly participate in a local absorption batch")
         if name == "reclaim":
             command.add_argument("--confirm-owner-gone", action="store_true")
 
@@ -225,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         controller = Controller(inventory, create_state=args.command not in {
-            "lifecycle", "dispatch", "_runtime", "status",
+            "lifecycle", "dispatch", "_runtime", "status", "pending",
         })
         if args.command == "_proxy":
             serve(inventory, args.slot)
@@ -258,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
             if is_managed and args.base_ref != "main":
                 raise SlotError("managed freshness admission requires canonical --base-ref main")
         controlled = args.command in {
-            "acquire", "prepare", "ready", "heartbeat", "absorb", "release",
+            "acquire", "prepare", "ready", "heartbeat", "handback", "absorb", "release",
             "reclaim", "build", "dispatch", "config", "session", "freshness",
         } or (args.command == "supervisor" and args.action == "probe")
         if args.command == "freshness" and args.launch_agent:
@@ -287,11 +294,12 @@ def _execute(args, inventory: Inventory, controller: Controller) -> int:
         return 0 if value["ok"] else 1
     elif args.command == "freshness":
         if args.launch_agent:
-            if args.refresh or args.force_fetch:
+            if args.refresh or args.force_fetch or args.align_published:
                 raise SlotError("launch-agent generation cannot also refresh")
             print(launch_agent(controller, interval_seconds=args.interval_seconds).decode(), end="")
             return 0
-        value = check_freshness(controller, refresh=args.refresh, force_fetch=args.force_fetch)
+        value = check_freshness(controller, refresh=args.refresh, force_fetch=args.force_fetch,
+                                **({"align_published": True} if args.align_published else {}))
         ok = value["disposition"] in {"current", "source-equivalent-pinned", "refreshed"}
         if not args.quiet:
             _json(value)
@@ -320,9 +328,13 @@ def _execute(args, inventory: Inventory, controller: Controller) -> int:
     elif args.command == "prepare":
         _json(controller.prepare(args.slot))
     elif args.command == "ready":
-        _json(controller.ready(args.slot))
+        _json(controller.ready(args.slot, local_integration=args.local_integration))
     elif args.command == "heartbeat":
         _json(controller.heartbeat(args.slot))
+    elif args.command == "pending":
+        _json(controller.pending())
+    elif args.command == "handback":
+        _json(controller.handback(args.slot))
     elif args.command == "absorb":
         _json(controller.absorb(args.slot))
         _freshness_boundary(controller)

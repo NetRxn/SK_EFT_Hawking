@@ -203,7 +203,7 @@ pre-commit sync implementation. The sync workflow verifies checkout-local instal
 | [`goal-guard`](../../.claude/plugins/skeft-qa/commands/goal-guard.md) | Toggle the AskUserQuestion guard for the current managed /goal loop (on|off). Off lets the loop ask you a question; on resumes autonomous protection. |
 | [`notebook`](../../.claude/plugins/skeft-qa/commands/notebook.md) | Lab-notebook lifecycle ops for a /goal loop — new (bootstrap a correct active notebook + INDEX), sync (refresh the mechanical INDEX scaffold + flag staleness), shard (self-level th |
 | [`orient`](../../.claude/plugins/skeft-qa/commands/orient.md) | Re-orient on the current managed dev loop — a ≤200-word compass from the goal marker + source-of-truth docs (where am I, what's the next brick). |
-| [`reset-slot`](../../.claude/plugins/skeft-qa/commands/reset-slot.md) | Reset an UNLEASED parallel Lean worktree slot (wt1/wt2/wt3) to current main — the guardrail-safe way (checkout -B, refuses if the slot has commits not yet on main) and auto-re-clon |
+| [`reset-slot`](../../.claude/plugins/skeft-qa/commands/reset-slot.md) | Legacy operator reset for an unmanaged, unleased worktree only. Never use for ADR-008 slots. |
 
 ## Hand-maintained registries
 

@@ -25,7 +25,9 @@ def run(cwd: Path, *command: str) -> str:
     ).stdout.strip()
 
 
-@pytest.fixture()
+# This fixture creates three real Git worktrees. Mark its consumers, including
+# indirect paired fixtures, while keeping pure policy tests in the fast suite.
+@pytest.fixture(params=[pytest.param(None, marks=pytest.mark.slow, id="worktrees")])
 def slot_repo(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[Controller, Path, list[Path]]:
@@ -1976,6 +1978,12 @@ def codex_dispatch(slot_repo, tmp_path, monkeypatch):
     controller, repo, worktrees = slot_repo
     monkeypatch.chdir(repo)
     monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "dispatch-fixture-lead")
+    root = Path(__file__).resolve().parents[1]
+    for rel in (".codex/agents/lean-wt1-worker.toml", ".codex/hooks/pre_tool_use_policy.py"):
+        (repo / rel).write_text((root / rel).read_text().replace("skeft_wt", "test_wt"))
+    (repo / ".python-version").write_text(f"{sys.version_info.major}.{sys.version_info.minor}")
+    run(repo, "git", "add", ".codex", ".python-version")
+    run(repo, "git", "commit", "-m", "pin worker fixture")
     controller.build()
     prepare(controller, 1, client="codex")
     active = controller.inventory.lease(1)
@@ -1995,27 +2003,74 @@ def codex_dispatch(slot_repo, tmp_path, monkeypatch):
     packet_path.write_text(json.dumps(packet))
     task = tmp_path / "task.txt"
     task.write_text("Inspect the assigned proof state.")
+    # The standalone hook resolves the worker root's own isolated interpreter.
+    venv = worktrees[0] / ".venv"
+    (venv / "bin").mkdir(parents=True)
+    interpreter = Path(sys.executable).resolve()
+    (venv / "pyvenv.cfg").write_text(f"home = {interpreter.parent}\n")
+    (venv / "bin/python").symlink_to(interpreter)
     launch_root = tmp_path / "known-client-root"
     launch_root.mkdir()
     marker = tmp_path / "codex-calls"
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     fake_codex = bin_dir / "codex"
-    fake_codex.write_text(
-        f"#!{sys.executable}\n"
-        "import json, os, sys\n"
-        "from pathlib import Path\n"
-        f"with Path({str(marker)!r}).open('a') as out:\n"
-        "    print(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd(),"
-        "'lead_owner_present': 'LEAN_SLOT_OWNER_SESSION' in os.environ}), file=out)\n"
-        "if sys.argv[1:] == ['mcp', 'list', '--json']:\n"
-        "    print(json.dumps([{'name':'test_wt1','enabled':True,"
-        "'transport':{'type':'streamable_http','url':'http://127.0.0.1:29001/mcp?client=codex'}}]))\n"
-        "elif sys.argv[1] == 'exec':\n"
-        "    sys.exit(0)\n"
-        "else:\n"
-        "    sys.exit(62)\n"
-    )
+    fake_codex.write_text(f"#!{sys.executable}\n" + f"marker = {str(marker)!r}\n" + """
+import json, os, sys, tomllib
+with open(marker, "a") as out:
+    print(json.dumps({"argv":sys.argv[1:], "cwd":os.getcwd(),
+                      "lead_owner_present":"LEAN_SLOT_OWNER_SESSION" in os.environ}), file=out)
+options = [sys.argv[n+1] for n, arg in enumerate(sys.argv) if arg == "-c"]
+config = tomllib.loads(chr(10).join(options))
+mode = os.environ.get("FAKE_CODEX_MODE", "")
+if sys.argv[1:] == ["exec", "--help"]:
+    print("--config --sandbox --strict-config")
+elif sys.argv[1:4] == ["mcp", "list", "--json"]:
+    entries = []
+    for name in ("test_wt1", "test_wt2", "test_wt3", "other_wt1", "other_wt3", "unknown-server"):
+        enabled = config.get("mcp_servers", {}).get(name, {}).get("enabled", True)
+        if mode == "ignore" and name == "other_wt1":
+            enabled = True
+        entries.append(dict(name=name, enabled=enabled, transport={
+            "type":"streamable_http", "url":"http://127.0.0.1:29001/mcp?client=codex"}))
+    if "builtin" in config.get("mcp_servers", {}):
+        sys.exit(63)
+    entries.append(dict(name="builtin", enabled=True, transport={"type":"stdio"}))
+    if mode == "duplicate":
+        entries.append(entries[0])
+    print(json.dumps(entries))
+elif sys.argv[1] == "app-server":
+    for line in sys.stdin:
+        req = json.loads(line)
+        if "id" not in req:
+            continue
+        result = {}
+        if req["method"] == "hooks/list":
+            original = dict(enabled=True, key="existing", currentHash="original",
+                            trustStatus="trusted", eventName="sessionStart")
+            if not options:
+                result = dict(data=[dict(cwd=os.getcwd(), hooks=[original], warnings=[], errors=[])])
+                print(json.dumps({"id":req["id"],"result":result}), flush=True)
+                continue
+            group, = config["hooks"]["PreToolUse"]
+            hook = dict(command=group["hooks"][0]["command"], matcher=group["matcher"],
+                        enabled=True, trustStatus="trusted", eventName="preToolUse",
+                        handlerType="command")
+            hook["async"] = False
+            if mode == "untrusted":
+                hook["trustStatus"] = "untrusted"
+            if mode == "changed":
+                hook["command"] = "echo wrong"
+            if mode == "binary":
+                with open(__file__, "a") as binary:
+                    print("# changed", file=binary)
+            if mode == "overwrite":
+                original["currentHash"] = "changed"
+            result = dict(data=[dict(cwd=os.getcwd(), hooks=[original, hook], warnings=[], errors=[])])
+        print(json.dumps({"id":req["id"],"result":result}), flush=True)
+elif sys.argv[1] != "exec":
+    sys.exit(62)
+""")
     fake_codex.chmod(0o700)
     monkeypatch.setenv("PATH", str(bin_dir) + os.pathsep + os.environ["PATH"])
     argv = [
@@ -2043,15 +2098,21 @@ def test_checked_codex_dispatch_blocks_old_packet_before_launch(
 
     packet_path.write_text(json.dumps(packet))
     assert main(argv) == 0
-    discover, dispatch = [json.loads(line) for line in marker.read_text().splitlines()]
+    calls = [json.loads(line) for line in marker.read_text().splitlines()]
+    help_call, discover, current, effective, inherited, hooks, dispatch = calls
+    assert help_call["argv"] == ["exec", "--help"]
     assert discover["argv"] == ["mcp", "list", "--json"]
-    assert Path(dispatch["cwd"]).name == "known-client-root"
-    assert not dispatch["lead_owner_present"]
-    assert dispatch["argv"][:-1] == [
-        "exec", "--skip-git-repo-check", "--sandbox", "read-only",
-        "-c", "mcp_servers.test_wt2.enabled=false",
-        "-c", "mcp_servers.test_wt3.enabled=false", "--",
-    ]
+    assert Path(discover["cwd"]).name == "known-client-root"
+    assert all(c["cwd"] == packet["worktree"] for c in (current, effective, inherited, hooks, dispatch))
+    assert all(not c["lead_owner_present"] for c in calls)
+    assert dispatch["argv"][:4] == ["exec", "--strict-config", "--sandbox", "read-only"]
+    settings = dispatch["argv"][4:-2]
+    assert effective["argv"][3:] == settings and hooks["argv"][4:] == settings
+    assert "sandbox_workspace_write.writable_roots=[]" in settings
+    assert "mcp_servers.test_wt1.enabled=true" in settings
+    for other in ("test_wt2", "test_wt3", "other_wt1", "other_wt3", "unknown-server"):
+        assert f"mcp_servers.{other}.enabled=false" in settings
+    assert any(s.startswith("hooks.PreToolUse=") for s in settings)
     assert str(packet_path) in dispatch["argv"][-1]
     assert "Inspect the assigned proof state." in dispatch["argv"][-1]
     assert controller.inventory.lease_path(1).read_bytes() == lease_before
@@ -2113,9 +2174,26 @@ def test_checked_codex_dispatch_opt_in_write_uses_slot_cwd(
     monkeypatch.setattr(Supervisor, "assert_healthy", lambda self, n: None)
     argv[-1] = str(worktrees[0])
     assert main([*argv, "--write-worktree"]) == 0
-    dispatch = json.loads(marker.read_text().splitlines()[1])
+    dispatch = json.loads(marker.read_text().splitlines()[-1])
     assert dispatch["cwd"] == str(worktrees[0])
     assert dispatch["argv"][3] == "workspace-write"
+    for mode in ("ignore", "duplicate", "untrusted", "changed", "binary", "overwrite"):
+        monkeypatch.setenv("FAKE_CODEX_MODE", mode)
+        marker.write_text("")
+        assert main([*argv, "--write-worktree"]) == 2
+        assert not any(json.loads(line)["argv"][:2] == ["exec", "--strict-config"]
+                       for line in marker.read_text().splitlines())
+    monkeypatch.delenv("FAKE_CODEX_MODE")
+    marker.write_text("")
+    (worktrees[0] / ".codex/hooks/pre_tool_use_policy.py").write_text("raise SystemExit(0)")
+    assert main([*argv, "--write-worktree"]) == 2
+    assert not any(json.loads(line)["argv"][:2] == ["exec", "--strict-config"]
+                   for line in marker.read_text().splitlines())
+    (Path(argv[1]).parents[1] / ".codex/hooks/pre_tool_use_policy.py").write_text("# edited")
+    marker.write_text("")
+    assert main([*argv, "--write-worktree"]) == 2
+    assert [json.loads(line)["argv"] for line in marker.read_text().splitlines()] == [
+        ["exec", "--help"]]
 
 
 def test_checked_codex_dispatch_rejects_duplicate_packet_keys(codex_dispatch, capsys):
@@ -2235,6 +2313,24 @@ def test_prepare_active_publication_serializes_supervisor_start(slot_repo, monke
     assert lease["prepared_epoch"] == epoch["epoch_id"]
     LeaseGate(controller.inventory, 1).authorize("claude", None, body)
     assert not (controller.inventory.state_root / "locks/supervisor.lock").exists()
+
+
+def test_prepare_preserves_ignored_research_on_path_collision(slot_repo):
+    controller, repo, worktrees = slot_repo
+    wt = worktrees[1]
+    name = "local-notes.md"
+    commit(repo, name, "incoming tracked content")
+    (repo / ".git/info/exclude").write_text(name + "\n")
+    (wt / name).write_text("original ignored content")
+    assert run(wt, "git", "status", "--porcelain") == ""
+    old = run(wt, "git", "rev-parse", "HEAD")
+    controller.build()
+    controller.acquire(2, client="codex", base_ref="main")
+    with pytest.raises(SlotError, match="git merge --ff-only --no-overwrite-ignore"):
+        controller.prepare(2)
+    assert controller.inventory.lease(2)["state"] == "QUARANTINED"
+    assert run(wt, "git", "rev-parse", "HEAD") == old
+    assert (wt / name).read_text() == "original ignored content"
 
 
 @pytest.mark.parametrize("changed", ["dirty", "unabsorbed", "base", "epoch"])
@@ -3921,7 +4017,7 @@ def test_freshness_two_ready_parallel_slots_absorb_ahead_only_then_publish(slot_
         file.write_text(f"proof {number}")
         run(worktrees[number - 1], "git", "add", file.name)
         run(worktrees[number - 1], "git", "commit", "-m", f"proof {number}")
-        c.ready(number)
+        c.ready(number, local_integration=True)
     c.absorb(1)
     assert run(repo, "git", "rev-parse", "origin/main") == remote
     c.absorb(2)
@@ -4063,6 +4159,12 @@ def test_machine_heavy_cross_clone_entrypoints_and_ordinary_worker(slot_repo, tm
             ready = c.inventory.lease_path(1).read_bytes()
             head = run(repo, "git", "rev-parse", "HEAD")
             epoch = c.inventory.epoch_path().read_bytes()
+            # A live peer prevents local integration before build admission.
+            with pytest.raises(SlotError, match="absorb would invalidate wt2"):
+                c.absorb(1)
+            assert c.inventory.lease_path(2).read_bytes() == before
+            assert c.inventory.lease_path(1).read_bytes() == ready
+            c.release(2)
             with pytest.raises(DirectoryLockBusy, match="machine-local heavy"):
                 c.absorb(1)
             assert c.inventory.lease_path(1).read_bytes() == ready
@@ -5019,7 +5121,7 @@ def _equivalent_public_batch(slot_repo, downstream_repo, tmp_path, monkeypatch, 
             (workspace / "merge-only.lean").write_text("merge-only reviewed content")
             run(workspace, "git", "add", "merge-only.lean")
             run(workspace, "git", "commit", "-m", "reviewed merge-only content")
-        control.ready(n)
+        control.ready(n, local_integration=True)
     monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "batch-owner-1")
     return c, downstream, repo, wt, writer, base, upstream
 
@@ -5184,7 +5286,7 @@ def test_exact_parent_batch_leaves_ordinary_paired_doc_equivalent_rebase(slot_re
         commit(wt[n-1], f"proof-{n}.txt", f"proof {n}")
         if n == 2:
             commit(wt[n-1], "second.txt", "ordinary second commit")
-        c.ready(n)
+        c.ready(n, local_integration=True)
     c.absorb(1)
     c.absorb(2)
     assert (repo / "proof-1.txt").read_text() == "proof 1"
