@@ -1,171 +1,170 @@
 #!/usr/bin/env python3
-"""Add a domain to the web-egress whitelist, and push it to every running install.
-
-WHY A COMMAND. Widening egress is a five-step ritual — edit the plugin SOURCE, verify,
-commit, refresh EVERY install record, restart — and every step has a silent failure mode
-we have already hit:
-
-  * Editing the cache instead of the source: reverted by the next refresh, diverges meanwhile.
-  * Forgetting a step: measured 2026-08-15, six committed domains sat un-refreshed while the
-    session served a cache three commits old. A RESTART DOES NOT REFRESH — the cache is keyed
-    by the committed HEAD SHA and only `claude plugin update` moves it.
-  * Refreshing one install record: this plugin has one record PER LAUNCH POINT (the workspace
-    root, for Lit-Search work, and the repo itself). `claude plugin update` only touches the
-    record for the current cwd, so a one-directory refresh leaves the other launch point stale.
-    This script discovers the records from `installed_plugins.json` rather than assuming two,
-    so it is correct for a single-repo install as well as this workspace layout.
-  * Granting in the wrong file: `permissions.allow` cannot confer egress. Only `_WHITELIST`
-    can. `data-star.dev` sat granted-and-unreachable for months exactly that way.
-
-Usage:
-    uv run python scripts/egress_policy.py add <domain> --for "<what needs it>" [--path /prefix]
-
-⚠️ A whitelist edit does not reach a running session until the plugin cache is refreshed and
-Claude Code restarts. That lifecycle — status, sync, and the mid-flight delta — is owned by
-`scripts/plugin_lifecycle.py`, which asserts the decider over the WHOLE plugin tree rather than
-over this guard alone. Run `plugin_lifecycle.py sync` after committing an `add`.
-
-`add` refuses a domain that is already covered (including by a parent entry, since matching is
-subdomain-aware), refuses anything that is not a bare registrable host, and — for code-hosting
-hosts, which serve arbitrary user content — refuses a bare host entry outright and directs you
-to `--path`. It verifies by IMPORTING the edited guard and asserting the domain resolves, so a
-malformed edit fails here rather than at the next fetch.
-"""
-from __future__ import annotations
-
+"""Check a research request on stdin or propose a scoped grant in the source guard."""
 import argparse
-import importlib.util
-import json
 import os
 import re
-import subprocess
 import sys
+import tempfile
+from datetime import date
 from pathlib import Path
+from types import ModuleType
+from urllib.parse import urlsplit
 
-REPO = Path(__file__).resolve().parent.parent
-GUARD = REPO / ".claude" / "plugins" / "skeft-qa" / "scripts" / "harness_web_egress_guard.py"
-INSTALLED = Path.home() / ".claude" / "plugins" / "installed_plugins.json"
-PLUGIN = "skeft-qa@skeft-local"
-
-#: Hosts that serve arbitrary user-controlled content. A bare entry for one of these is a far
-#: broader grant than any lookup needs, so they are path-scoped or not at all.
-_CODE_HOSTS = {"github.com", "raw.githubusercontent.com", "gitlab.com", "bitbucket.org",
-               "gist.github.com", "codeberg.org", "sourceforge.net", "hub.docker.com"}
-
-_HOST_RE = re.compile(r"^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$")
+REPO = Path(__file__).resolve().parents[1]
+_INFER = {"github.com", "raw.githubusercontent.com"}
+_CODE = _INFER | {"gitlab.com", "bitbucket.org", "gist.github.com", "codeberg.org",
+                  "sourceforge.net", "hub.docker.com"}
+_LABEL = r"(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+_PROJECT = r"/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,99}"
 
 
-def _load_guard(path: Path = GUARD):
-    spec = importlib.util.spec_from_file_location("_egress_guard_probe", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+def _guard_path():
+    path, = REPO.glob(".claude/plugins/*/scripts/harness_web_egress_guard.py")
+    if path.resolve() != path:
+        raise ValueError
+    return path
 
 
-def _covered(host: str, whitelist) -> str | None:
-    """The entry already covering `host`, if any — matching the guard's own subdomain rule."""
-    for entry in whitelist:
-        if host == entry or host.endswith("." + entry):
-            return entry
-    return None
+def _load(path, source):
+    # Probe the exact proposed bytes, never a cached import or a half-written file.
+    guard = ModuleType("_egress_guard")
+    guard.__file__ = str(path)
+    exec(compile(source, str(path), "exec"), vars(guard))
+    return guard
 
 
-def _install_records() -> list[Path]:
-    if not INSTALLED.is_file():
-        return []
-    data = json.loads(INSTALLED.read_text())
-    return [Path(r["projectPath"]) for r in data.get("plugins", {}).get(PLUGIN, [])
-            if Path(r["projectPath"]).is_dir()]
+def _denied(guard, tool, **fields):
+    return guard.evaluate({"tool_name": tool, "tool_input": fields}) is not None
 
 
-def _live_sha() -> dict[str, str]:
-    if not INSTALLED.is_file():
-        return {}
-    data = json.loads(INSTALLED.read_text())
-    return {r["projectPath"]: Path(r["installPath"]).name
-            for r in data.get("plugins", {}).get(PLUGIN, [])}
-
-
-def _run(cmd: list[str], cwd: Path) -> tuple[int, str]:
-    p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
-    return p.returncode, (p.stdout + p.stderr).strip()
-
-
-def cmd_add(args) -> int:
-    host = args.domain.strip().lower().removeprefix("https://").removeprefix("http://").rstrip("/")
-    if not _HOST_RE.match(host):
-        print(f"REFUSING: {host!r} is not a bare registrable host (no scheme, no path, no port).")
-        return 1
-    if host in _CODE_HOSTS and not args.path:
-        print(f"REFUSING: {host} serves arbitrary user-controlled content. A bare host entry is "
-              f"a far broader grant than a lookup needs.\nUse --path /owner/repo to scope it.")
-        return 1
-
-    mod = _load_guard()
-    existing = _covered(host, mod._WHITELIST)
-    if existing and not args.path:
-        print(f"ALREADY COVERED: {host} matches whitelist entry {existing!r} "
-              f"(matching is subdomain-aware). No change needed.")
-        return 0
-
-    text = GUARD.read_text()
-    if args.path:
-        anchor = "_PATH_WHITELIST = ("
-        entry = (f'    ("{host}", "{args.path}"),'
-                 f'  # {args.reason} (added {args.date})\n')
-        idx = text.index(anchor) + len(anchor) + 1
-        text = text[:idx] + entry + text[idx:]
-    else:
-        anchor = "\n)\n\n# Path-scoped destinations:"
-        entry = (f'    # {args.reason} (added {args.date})\n    "{host}",')
-        text = text.replace(anchor, f"\n{entry}{anchor}", 1)
-    GUARD.write_text(text)
-
-    # READ BACK: import the edited guard and assert the grant actually resolves. A regex edit
-    # that lands in a comment or a neighbouring literal would otherwise pass silently.
+def check(kind: str, text: str) -> int:
+    """Return 0 for allow, 1 for deny, 2 for errors. Never echo input or guard diagnostics."""
     try:
-        fresh = _load_guard()
-    except Exception as exc:
-        print(f"EDIT BROKE THE GUARD ({type(exc).__name__}: {exc}). Reverting.")
-        _run(["git", "checkout", "--", str(GUARD.relative_to(REPO))], REPO)
-        return 1
-    ok = (_covered(host, fresh._WHITELIST) if not args.path
-          else any(h == host and p == args.path for h, p in fresh._PATH_WHITELIST))
-    if not ok:
-        print("EDIT DID NOT TAKE — the domain is not resolvable after the write. Reverting.")
-        _run(["git", "checkout", "--", str(GUARD.relative_to(REPO))], REPO)
-        return 1
+        path = _guard_path()
+        guard = _load(path, path.read_bytes())
+        if not text.strip() or re.search(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff]", text):
+            return 1
+        if kind == "search":
+            return int(_denied(guard, "WebSearch", query=text))
+        if kind != "fetch":
+            return 2
+        url, _, prompt = text.partition("\n")
+        return int(_denied(guard, "WebFetch", url=url, prompt=prompt))
+    except Exception:
+        return 2
 
-    rc, out = _run([sys.executable, "-m", "pytest", "-q", "-k", "egress or whitelist"], REPO)
-    print(out.splitlines()[-1] if out else "")
-    if rc != 0:
-        print("EGRESS TESTS FAILED. Reverting.")
-        _run(["git", "checkout", "--", str(GUARD.relative_to(REPO))], REPO)
-        return 1
 
-    print(f"\nAdded {host}{' ' + args.path if args.path else ''} to the "
-          f"{'path ' if args.path else ''}whitelist.")
-    print("Next: commit the guard, then `plugin_lifecycle.py sync`, then restart.")
+def _target(value, prefix):
+    url = value.startswith("https://")
+    if (not value.isascii() or re.search(r"[\s\\%?#\x00-\x1f\x7f]", value)
+            or (not url and "/" in value)):
+        raise ValueError
+    parsed = urlsplit(value if url else "https://" + value)
+    host = parsed.netloc.lower()
+    if (len(host) > 253 or not re.fullmatch(rf"(?:{_LABEL}\.)+[a-z]{{2,63}}", host)
+            or host.endswith((".local", ".internal", ".lan", ".onion", ".localhost", ".arpa"))
+            or re.fullmatch(r"(?:ac|co|com|edu|gov|net|org)\.[a-z]{2}", host)):
+        raise ValueError
+    if host not in _CODE and (
+            host in {"github.io", "githubusercontent.com", "docker.com"}
+            or host.endswith(".githubusercontent.com")
+            or any(host.startswith(h + ".") or host.endswith("." + h) for h in _CODE)):
+        raise ValueError
+    if parsed.path not in ("", "/"):
+        if (prefix is not None or not re.fullmatch(r"(?:/[\w.~+-]+)+/?", parsed.path, re.ASCII)
+                or any(part in {".", ".."} for part in parsed.path.split("/"))):
+            raise ValueError
+        if host in _INFER:
+            prefix = "/".join(parsed.path.split("/")[:3])
+    if prefix is not None:
+        if (not re.fullmatch(_PROJECT, prefix) or ".." in prefix or "--" in prefix.split("/")[1]
+                or prefix.lower().endswith((".git", ".")) or "-/" in prefix):
+            raise ValueError
+    elif host in _CODE:
+        raise ValueError
+    return host, prefix
+
+
+def _replace(path, original, proposed):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        tmp = Path(out.name)
+        try:
+            out.write(proposed)
+            out.flush()
+            tmp.chmod(path.stat().st_mode & 0o777)
+            if path.read_bytes() != original:
+                raise ValueError
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+def propose(domain, reason, date_string, prefix=None) -> tuple[bytes, str]:
+    """Validate without writing. A redundant grant returns the original source bytes."""
+    path = _guard_path()
+    source = path.read_bytes()
+    guard = _load(path, source)
+    host, prefix = _target(domain, prefix)
+    if (not reason.strip() or not reason.isprintable()
+            or re.search(r"\b(private|confidential|secret)\b|@|://|\\|(?:^|\s)~?/", reason, re.I)
+            or date.fromisoformat(date_string).isoformat() != date_string
+            or _denied(guard, "WebSearch", query=reason, url=domain, path=prefix)):
+        raise ValueError
+    if guard._host_allowed(host) or (prefix and guard._path_allowed(host, prefix)):
+        return source, "Already covered. No change."
+    if not prefix and any(h == host or h.endswith("." + host) for h, _ in guard._PATH_WHITELIST):
+        raise ValueError
+    name = "_PATH_WHITELIST" if prefix else "_WHITELIST"
+    target = (host, prefix) if prefix else host
+    anchor = f"\n{name} = (\n".encode()
+    if source.count(anchor) != 1:
+        raise ValueError
+    entry = f"    {target!r},  # {reason} (added {date_string})\n".encode()
+    proposed = source.replace(anchor, anchor + entry)
+    fresh = _load(path, proposed)
+    if (getattr(fresh, name) != (target, *getattr(guard, name))
+            or _denied(fresh, "WebFetch", url=f"https://{host}{prefix or '/'}")):
+        raise ValueError
+    scope = prefix or " and subdomains"
+    return proposed, f"Would grant {host}{scope} (dated {date_string})."
+
+
+def cmd_add(args):
+    path = _guard_path()
+    source = path.read_bytes()
+    proposed, summary = propose(args.domain, args.reason, args.date, args.path)
+    if args.dry_run or proposed == source:
+        print(summary)
+    else:
+        _replace(path, source, proposed)
+        print("Updated source. Review and test before committing, syncing and restarting.")
     return 0
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("add", help="add a domain to the whitelist")
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "Invalid arguments. Use --help. Supply check input on stdin only.\n")
+
+
+def main(argv=None):
+    parser = _Parser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("check", help="read a query or URL on line one followed by optional prompt")
+    c.add_argument("kind", choices=("search", "fetch"))
+    a = sub.add_parser("add", help="add a host or scope a GitHub HTTPS URL to its repository")
     a.add_argument("domain")
-    a.add_argument("--for", dest="reason", required=True,
-                   help="what needs it — name the TARGET, so the grant can be retired later")
-    a.add_argument("--path", help="scope to a path prefix (required for code hosts)")
-    a.add_argument("--date", default=os.environ.get("EGRESS_DATE", ""),
-                   help="authorizing date (YYYY-MM-DD); grants must be datable to be audited")
-    a.set_defaults(func=cmd_add)
-    args = ap.parse_args()
-    if args.cmd == "add" and not args.date:
-        print("REFUSING: --date is required (or set EGRESS_DATE). An undated grant cannot be audited.")
-        return 1
-    return args.func(args)
+    a.add_argument("--for", dest="reason", required=True, help="public rationale for the grant")
+    a.add_argument("--path", help="explicit /owner/repo on a bare host")
+    a.add_argument("--date", default=date.today().isoformat())
+    a.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.cmd == "check":
+            return check(args.kind, sys.stdin.read())
+        return cmd_add(args)
+    except Exception:
+        print("Refused. Check guard, host, repository scope, rationale and date.", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

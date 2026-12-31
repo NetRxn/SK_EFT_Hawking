@@ -14,6 +14,21 @@ Use the existing planner for finding-driven work. Delegate coherent independent 
 
 Run the checks required for the actual change. Broaden or repeat them when the diff, failures or unresolved concerns warrant it. Keep independent review and the scientific correctness requirements for the candidate.
 
+## Research requests
+
+Before any external research search or fetch, including a worker's, remove local
+paths and private identifiers. From this checkout run
+`.venv/bin/python scripts/egress_policy.py check search` with the exact query on
+stdin, or `check fetch` with the HTTPS URL on the first line and any prompt on
+subsequent lines. Check each request separately and recheck changes. Send only
+on exit 0. Exit 1 denies the request. On other errors or an unavailable check,
+keep the request local. The committed baseline cannot know operator identifiers
+without the local denylist described in CLAUDE.md.
+
+This is a trusted agent procedure. It sends nothing and cannot intercept native
+or hosted tools. A grant requires a public rationale and review of the scope
+under [the egress policy in §1.5](docs/architecture/QA_QI_INFRASTRUCTURE_MAP.md).
+
 ## Ordinary isolation and ADR-008 Lean slots
 
 Ordinary research/implementation workers are not Lean slots. The lead explicitly
