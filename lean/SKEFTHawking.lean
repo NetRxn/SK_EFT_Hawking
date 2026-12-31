@@ -5827,6 +5827,7 @@ import SKEFTHawking.LatticeGauge.RevealPrefix
 import SKEFTHawking.LatticeGauge.StarPotential
 import SKEFTHawking.LatticeGauge.CoarseWilsonPacking
 import SKEFTHawking.LatticeGauge.CoarseWilsonReveal
+import SKEFTHawking.LatticeGauge.HaarAgreement
 import SKEFTHawking.LatticeGauge.CoarseWilsonExchange
 import SKEFTHawking.LatticeGauge.StarBoundary
 import SKEFTHawking.LatticeGauge.StarCoupling
