@@ -1,3 +1,4 @@
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import SKEFTHawking.Basic
 import SKEFTHawking.GrapheneHawking
 
@@ -144,10 +145,58 @@ theorem old_prefactor_wrong_dimensions :
 /-! ## FDT Consistency
 
 For unit transmission the thermal two-sided symmetrized PSD has a vacuum
-contribution ℏω σ_Q and a thermal excess 2 ℏω σ_Q n_H. The high-temperature
-limit of the full two-sided PSD is 2 k_B T σ_Q, corresponding to the
-one-sided classical background 4 k_B T σ_Q. That limit is stated for orientation and
-is not proved here. -/
+contribution ℏω σ_Q and a thermal excess 2 ℏω σ_Q n_H. The full two-sided
+PSD has classical term 2 k_B T σ_Q, half the one-sided background. The bounds
+below control its correction factor at x = ℏω/(2 k_B T). The application to
+the canonical equilibrium PSD is in GrapheneSingleModeNoise. -/
+
+/-- The equilibrium correction factor for positive argument. The derivative argument
+follows §3 of the October acoustic phonon bath note (E1_ACOUSTIC_PHONON_BATH.md). -/
+theorem mul_coth_bounds {x : ℝ} (hx : 0 < x) :
+    1 ≤ x * Real.cosh x / Real.sinh x ∧
+      x * Real.cosh x / Real.sinh x ≤ 1 + x ^ 2 / 3 := by
+  let g (y : ℝ) := y * Real.cosh y - Real.sinh y
+  have dg (y : ℝ) : HasDerivAt g (y * Real.sinh y) y := by
+    refine (((hasDerivAt_id y).mul (Real.hasDerivAt_cosh y)).sub
+      (Real.hasDerivAt_sinh y)).congr_deriv ?_
+    simp only [id]
+    ring
+  have mg : StrictMonoOn g (Set.Ici 0) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ici 0)
+      (fun y _ ↦ (dg y).continuousAt.continuousWithinAt) fun y hy ↦ ?_
+    rw [interior_Ici] at hy
+    rw [(dg y).deriv]
+    exact mul_pos hy (Real.sinh_pos_iff.mpr hy)
+  have hg (y : ℝ) (hy : 0 < y) : 0 < g y := by
+    simpa [g] using mg Set.self_mem_Ici hy.le hy
+  let h (y : ℝ) := (1 + y ^ 2 / 3) * Real.sinh y - y * Real.cosh y
+  have dh (y : ℝ) : HasDerivAt h (y * g y / 3) y := by
+    have d := (((hasDerivAt_id y).pow 2).div_const 3).const_add 1
+    refine ((d.mul (Real.hasDerivAt_sinh y)).sub
+      ((hasDerivAt_id y).mul (Real.hasDerivAt_cosh y))).congr_deriv ?_
+    simp only [Pi.pow_apply, id, g]
+    ring
+  have mh : StrictMonoOn h (Set.Ici 0) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ici 0)
+      (fun y _ ↦ (dh y).continuousAt.continuousWithinAt) fun y hy ↦ ?_
+    rw [interior_Ici] at hy
+    rw [(dh y).deriv]
+    exact div_pos (mul_pos hy (hg y hy)) (by norm_num)
+  have hh : 0 < h x := by simpa [h] using mh Set.self_mem_Ici hx.le hx
+  have hs := Real.sinh_pos_iff.mpr hx
+  exact ⟨((one_lt_div hs).mpr (sub_pos.mp (hg x hx))).le,
+    ((div_lt_iff₀ hs).mpr (sub_pos.mp hh)).le⟩
+
+open Filter Topology in
+/-- At zero the raw quotient evaluates to zero by total division. Its right limit is one. -/
+theorem tendsto_mul_coth_zero_right :
+    Tendsto (fun x : ℝ ↦ x * Real.cosh x / Real.sinh x) (𝓝[>] 0) (𝓝 1) := by
+  have hu : Tendsto (fun x : ℝ ↦ 1 + x ^ 2 / 3) (𝓝[>] 0) (𝓝 1) := by
+    have hc : Continuous (fun x : ℝ ↦ 1 + x ^ 2 / 3) := by fun_prop
+    simpa using (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin] with x hx using (mul_coth_bounds hx).1
+  · filter_upwards [self_mem_nhdsWithin] with x hx using (mul_coth_bounds hx).2
 
 /-- At unit transmission the modeled excess retains the full incident occupation. -/
 theorem fdt_consistency (hbar_omega sigma_Q n_H : ℝ) :

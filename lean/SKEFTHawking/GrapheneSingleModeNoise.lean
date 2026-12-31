@@ -1,3 +1,4 @@
+import SKEFTHawking.GrapheneNoiseFormula
 import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
 
 /-!
@@ -15,8 +16,9 @@ single-mode moments are compared. Multichannel current vertices, the geometry th
 the ratio and transmission, and the identification of a graphene detector require further input.
 
 `E` is in joules and `T` in kelvin, because the SI Boltzmann constant is used. The
-identities hold for any real `σ`. A physical conductance needs `σ ≥ 0`, which no
-theorem here assumes.
+equilibrium identities hold for any real `σ`. For `σ ≥ 0` the error from the classical
+two-sided PSD `2 k_B T σ` lies between zero and `E² σ / (6 k_B T)` at positive energy
+and temperature. The ratio bound requires `σ > 0`.
 -/
 
 namespace SKEFTHawking.GrapheneSingleModeNoise
@@ -67,6 +69,64 @@ theorem thermalPSD_eq_planck {E : ℝ} (σ : ℝ) {T : Temperature} (hE : 0 < E)
   rw [thermalPSD, qho_meanEnergy hE hT, coth_half (mul_pos (Temperature.beta_pos kB_SI T hT) hE)]
   unfold planckOccupation boltzmannRatio
   ring
+
+/-- Absolute error of the full two-sided equilibrium PSD relative to its classical
+term. The bound also covers zero conductance. -/
+theorem thermalPSD_error_bounds {E σ : ℝ} {T : Temperature}
+    (hE : 0 < E) (hT : 0 < T.val) (hσ : 0 ≤ σ) :
+    0 ≤ thermalPSD E σ T - 2 * ((kB_SI : ℝ) * T.toReal) * σ ∧
+      thermalPSD E σ T - 2 * ((kB_SI : ℝ) * T.toReal) * σ ≤
+        E ^ 2 * σ / (6 * ((kB_SI : ℝ) * T.toReal)) := by
+  let K := (kB_SI : ℝ) * T.toReal
+  have hK : 0 < K := mul_pos (BoltzmannConstant.val_pos _) (NNReal.coe_pos.mpr hT)
+  let x := E / (2 * K)
+  have hx : 0 < x := by unfold x; positivity
+  have harg : (T.β kB_SI : ℝ) * E / 2 = x := by
+    rw [Temperature.β_toReal]
+    change 1 / K * E / 2 = E / (2 * K)
+    ring
+  have hfactor : thermalPSD E σ T - 2 * K * σ =
+      2 * K * σ * (x * Real.cosh x / Real.sinh x - 1) := by
+    rw [thermalPSD, qho_meanEnergy hE hT, harg,
+      show E / 2 = K * x by unfold x; field_simp]
+    ring
+  rw [hfactor]
+  obtain ⟨hl, hu⟩ := mul_coth_bounds hx
+  have hc : 0 ≤ 2 * K * σ := by positivity
+  refine ⟨mul_nonneg hc (sub_nonneg.mpr hl), ?_⟩
+  calc
+    _ ≤ 2 * K * σ * (x ^ 2 / 3) := mul_le_mul_of_nonneg_left (by linarith only [hu]) hc
+    _ = E ^ 2 * σ / (6 * K) := by unfold x; field_simp; ring
+
+/-- The full two-sided PSD divided by its classical reference, for positive conductance. -/
+theorem thermalPSD_ratio_bounds {E σ : ℝ} {T : Temperature}
+    (hE : 0 < E) (hT : 0 < T.val) (hσ : 0 < σ) :
+    1 ≤ thermalPSD E σ T / (2 * ((kB_SI : ℝ) * T.toReal) * σ) ∧
+      thermalPSD E σ T / (2 * ((kB_SI : ℝ) * T.toReal) * σ) ≤
+        1 + (E / (2 * ((kB_SI : ℝ) * T.toReal))) ^ 2 / 3 := by
+  have hK : 0 < (kB_SI : ℝ) * T.toReal :=
+    mul_pos (BoltzmannConstant.val_pos _) (NNReal.coe_pos.mpr hT)
+  obtain ⟨hl, hu⟩ := thermalPSD_error_bounds hE hT hσ.le
+  generalize (kB_SI : ℝ) * T.toReal = K at hK hl hu ⊢
+  have hc : 0 < 2 * K * σ := by positivity
+  refine ⟨(one_le_div hc).mpr (sub_nonneg.mp hl), (div_le_iff₀ hc).mpr ?_⟩
+  rw [add_mul, one_mul, add_comm]
+  apply sub_le_iff_le_add.mp
+  exact hu.trans_eq (by field_simp; ring)
+
+open Filter Topology in
+/-- At fixed positive energy, the difference from the classical term tends to zero
+as temperature increases without bound. The classical term grows for positive conductance. -/
+theorem tendsto_thermalPSD_error_atTop {E σ : ℝ} (hE : 0 < E) (hσ : 0 ≤ σ) :
+    Tendsto (fun T : Temperature ↦ thermalPSD E σ T - 2 * ((kB_SI : ℝ) * T.toReal) * σ)
+      (comap Temperature.toReal atTop) (𝓝 0) := by
+  have ht : Tendsto Temperature.toReal (comap Temperature.toReal atTop) atTop := tendsto_comap
+  have hK := ht.const_mul_atTop (BoltzmannConstant.val_pos kB_SI)
+  have hu := (hK.const_mul_atTop (by norm_num : (0 : ℝ) < 6)).const_div_atTop (E ^ 2 * σ)
+  have hp := ht.eventually (eventually_gt_atTop 0)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu ?_ ?_
+  · filter_upwards [hp] with T hT using (thermalPSD_error_bounds hE (NNReal.coe_pos.mp hT) hσ).1
+  · filter_upwards [hp] with T hT using (thermalPSD_error_bounds hE (NNReal.coe_pos.mp hT) hσ).2
 
 /-- Coefficients of a linear bosonic mode operator on `n` independent vacuum input modes. -/
 structure LinearMode (n : ℕ) where
