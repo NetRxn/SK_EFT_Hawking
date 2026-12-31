@@ -24,7 +24,7 @@ from typing import Iterator
 from .controller import Controller
 from .freshness import _controllers, _host_idle, check, managed
 from .state import (
-    Inventory, SlotError, atomic_json, canonical_digest, heavy_lock, heavy_lock_path,
+    DirectoryLockBusy, Inventory, SlotError, atomic_json, canonical_digest, heavy_lock, heavy_lock_path,
     process_matches, process_start_signature, read_json, sha256_bytes, tool_list_key,
 )
 from .supervisor import Supervisor, _port_open
@@ -401,8 +401,54 @@ class Runtime:
                 with self._lock("startup.lock"):
                     self._advance_locked()
 
+    @staticmethod
+    def _lease_absent(path: Path) -> bool:
+        # Only ENOENT for the file itself counts. A broken symlink is a reservation.
+        fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            try:
+                os.stat(path.name, dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                return True
+            return False
+        finally:
+            os.close(fd)
+
+    def _retire_released(self, value: dict) -> None:
+        """Retry missed release cleanup under shared activity, without delaying a return."""
+        from .upgrade_gate import Gate
+
+        # Receipts only suggest work. Never stop a process on that evidence alone.
+        if not (self.root.parent / "processes").is_dir():
+            return
+        for c in self.controllers:
+            inv = c.inventory
+            for n in (1, 2, 3):
+                try:
+                    if (not inv.process_path("backend", n).is_file()
+                            or not self._lease_absent(inv.lease_path(n))):
+                        continue
+                    supervisor = Supervisor(inv)
+                    with Gate(inv).authorize("wake"), c._slot_lock(n), supervisor.lifecycle():
+                        if inv.idle_backend_expected() or not self._lease_absent(inv.lease_path(n)):
+                            continue
+                        selected = _controllers(self.controller, create_state=False)
+                        if (self._record() != value or self._fingerprint() != value["fingerprint"]
+                                or [t.inventory for t in selected] != [t.inventory for t in self.controllers]):
+                            raise SlotError("runtime changed before backend retirement")
+                        if supervisor.process_state("backend", n) == "running":
+                            supervisor._stop_backend_unlocked(n)
+                except DirectoryLockBusy:
+                    continue  # The next observation retries this number.
+                except (OSError, SlotError, ValueError) as exc:
+                    print(f"runtime {inv.repo_role} wt{n} retirement deferred: {exc}",
+                          file=sys.stderr, flush=True)
+
     def start(self) -> dict:
         with self.activity(wake=True):
+            value = self._record()
+            if value is not None:
+                self._retire_released(value)
             return self.status()
 
     def status(self) -> dict:
@@ -505,6 +551,15 @@ class Runtime:
                 # fail-closed and report the fault instead of orphaning proxies.
                 idle.since = None
                 print(f"runtime idle check unavailable: {exc}", file=sys.stderr, flush=True)
+
+            if active:
+                # Slot and lifecycle locks are non-blocking. A busy pair will
+                # retry at the next existing observation, even during a long wait.
+                try:
+                    with self._lock("activity.lock", shared=True, nonblocking=True):
+                        self._retire_released(value)
+                except (SlotError, OSError, ValueError) as exc:
+                    print(f"runtime backend retirement deferred: {exc}", file=sys.stderr, flush=True)
 
             if now >= next_refresh:
                 next_refresh = now + REFRESH_SECONDS
