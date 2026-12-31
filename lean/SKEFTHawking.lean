@@ -5819,6 +5819,7 @@ import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
 import SKEFTHawking.LatticeGauge.FiniteRarity
 import SKEFTHawking.LatticeGauge.AnnealedPathBound
 import SKEFTHawking.LatticeGauge.WilsonSlab
+import SKEFTHawking.LatticeGauge.CoarseWilson
 import SKEFTHawking.LatticeGauge.MassGap.AntipodalInfluence
 import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
