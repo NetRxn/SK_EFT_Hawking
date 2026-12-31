@@ -522,7 +522,8 @@ or alternate layouts with `LEAN_SLOT_STATE_DIR`.
 
 Participating heavy operations under the same OS user on a host contend on
 `/var/tmp/skeft-lean-heavy-<uid>.lock` independently of checkout or inventory.
-The authoritative build, prepare/cache replacement, handback, absorb, actual freshness
+The authoritative build, prepare/cache replacement, handback with cache
+restoration, absorb, actual freshness
 refresh, dependency extraction, independent generated graph parity extraction,
 direct validation build and AxiomAudit take admission automatically at their
 heavy subprocess boundaries. The independent cold/warm extraction regression
@@ -838,8 +839,12 @@ See ADR-008, Continuous handback across independent leads.
    Keep infrastructure and generated changes separate. After reviewing the
    assignment, run `ready` then `handback` on the assigned number. Record the
    returned ref, base, head, epoch, dependency and tests on the owning issue.
-   The command stops the backend, copies the prepared cache from the primary,
-   restores the slot and frees the number. It does not push or build.
+   The command stops the backend, restores the base and frees the number.
+   A public return always restores the cache before exposing its pin. For a
+   downstream return with both backend policies set to `leased`, the idle
+   downstream cache is unqualified until the next prepare replaces it. An
+   interrupted return or an idle backend policy requires immediate restoration.
+   No handback pushes or builds.
 3. Retry interrupted `HANDING_BACK` with the same owner and number. A retained
    ref alone does not prove the slot is free. Check the lease first. If the
    owner has ended, verified stale reclaim can finish the same recorded return.

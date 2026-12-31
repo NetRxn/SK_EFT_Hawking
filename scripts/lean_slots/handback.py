@@ -1,5 +1,6 @@
 """Return committed proof work without advancing either build authority."""
 
+from contextlib import nullcontext
 import os
 from pathlib import Path
 import re
@@ -111,8 +112,18 @@ def finish_locked(c, number, lease):
     item = _record(c, number, lease["base_sha"], lease.get("public_dependency_sha"),
                    lease["prepared_epoch"], lease["ready_head"])
     supervisor = Supervisor(inv)
-    with supervisor.lifecycle(), c._authoritative_build_lock(), heavy_lock():
+    # A returned downstream cache has no consumer until the next mandatory
+    # prepare. Public pins, idle services and interrupted copies require repair now.
+    # _record validates that only a paired downstream has a dependency.
+    defer = (lease["state"] == "READY_TO_ABSORB"
+             and item["public_dependency_sha"] is not None
+             and not inv.idle_backend_expected()
+             and not inv.paired_inventory().idle_backend_expected())
+    admission = nullcontext() if defer else heavy_lock()
+    with supervisor.lifecycle(), c._authoritative_build_lock(), admission:
         wt, current = _validate(c, number, lease, item)
+        if defer:
+            c._lake_source()
         base, head = item["base"], item["head"]
         if lease["state"] == "READY_TO_ABSORB":
             if current != head:
@@ -130,8 +141,8 @@ def finish_locked(c, number, lease):
         if not os.environ.get("LEAN_SLOT_SKIP_SUPERVISOR"):
             supervisor._assert_backend_owned_or_stopped(number)
             supervisor._stop_backend_unlocked(number)
-        # Recopy before restoring a pin that downstream prepare could trust.
-        c._replace_lake(number)
+        if not defer:
+            c._replace_lake(number)
         if _validate(c, number, lease, item) != (wt, current):
             raise SlotError("slot changed during cache restore")
         _verify(c.repo, item)
