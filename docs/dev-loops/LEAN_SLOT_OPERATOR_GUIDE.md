@@ -38,10 +38,18 @@ required retries. A run over 60 seconds misses the budget even if tests pass.
 Investigate overruns without skipping required checks. Report explicit extended
 qualification and merge checks separately.
 
-For large test modules, iteration gives partial feedback. The scoped merge
-plan adds every case in each affected module. Changes to
-`test_lean_slot_admission.py` also select the CLI and freshness consumers.
-Changes to shared `test_lean_slots.py` select the whole slots profile.
+For a controller regression, test the decision at its source. Use the
+temporary inventory for configuration and endpoint policy. Reserve linked
+worktrees for behavior that depends on Git. Test role identity at the
+boundary where it is read or persisted. Avoid multiplying independent
+faults by role aliases. Use actual lead sessions for deployment acceptance.
+
+Put ordinary command regressions in `test_lean_slot_admission_cli.py`.
+Keep managed publication and pin checks in `test_lean_slot_admission_freshness.py`.
+Changes to a large test module give partial feedback during iteration and
+require that module at merge. Only changes to `tests/lean_slot_fixtures.py`
+require all controller consumers. Compiler, checkout and provider tests
+remain separately selected and are included in the full slots profile.
 This can take many minutes. Review `--merge-gate --since origin/main --plan`
 and add `--qualify-slot-fixtures` to execute that gate when indicated.
 Without the flag the expanded gate stops before running any command.
@@ -54,7 +62,8 @@ uv run python -m pytest -q -m '' -p scripts.merge_pytest tests/test_lean_slot_ha
 ```
 
 Use `uv run python scripts/verify_scope.py --profile slots` for the complete
-controller matrix, including those waves. On a managed host append
+controller matrix, including those waves. On a managed host, the slots profile,
+edits to `tests/test_public_primary_guard.py` and merge or full gates accept
 `--workspace /absolute/path/to/workspace` to supply read-only context to
 the live MCP classification test. It validates the registration and inventory.
 A standalone run missing the live configuration leaves that check unmeasured

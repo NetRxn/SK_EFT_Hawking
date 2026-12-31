@@ -46,7 +46,9 @@ def test_partial_collection_cannot_supply_a_paper_count(census_project, broken_m
         census.collect_pytest_cases()
 
 
-def test_paper_module_macros_use_the_same_collected_population(tmp_path):
+def test_paper_module_macros_use_the_same_collected_population(tmp_path, monkeypatch):
+    # This synthetic collection has no D11 substrate. Keep real graph parity in --counts.
+    monkeypatch.setattr(census, "_d11_modules_from_closure", lambda: [str(tmp_path / "Absent")])
     cases = {f"tests/{p.name}": 1 for p in census.TESTS_DIR.glob("test_*.py")}
     cases["tests/test_diff_invariance.py"] = 12
     tex = tmp_path / "counts.tex"

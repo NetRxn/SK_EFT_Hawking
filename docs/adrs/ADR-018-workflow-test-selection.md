@@ -27,14 +27,25 @@ On the measured baseline, a template or browser-test edit selected the default P
   recovery scenarios. Local and merge selection use the same required
   controller targets, including a successful CLI handback and reuse for
   admission and return changes. Run changed small test modules in full.
-  For large modules named in `_SLOT_FIXTURES`, iteration uses representative
-  cases. Merge adds complete affected modules including unchanged consumers.
-  Changes to shared `test_lean_slots.py` require the entire slots profile.
-  Review the merge plan and supply `--qualify-slot-fixtures` to execute the
-  expanded gate. The flag cannot reduce the selection.
+  The CLI contract covers acquisition, publication refusal, return and
+  reuse. Keep admission decisions and refusal handling together. Keep
+  setup in `tests/lean_slot_fixtures.py`. A large test module selects
+  representative cases for iteration and its own cases at merge. Changes
+  to shared setup select its controller consumers at merge. Host,
+  compiler and provider policy checks follow their own inputs. Review
+  the merge plan and supply `--qualify-slot-fixtures` to execute an expanded
+  gate. The flag cannot reduce the selection.
   Preserve count parity for test and census inputs and architecture and module
   checks for script edits. Unclassified scope requires review. Keep the
   complete slots profile and full gate available independently.
+
+  Use a temporary inventory without a Git repository for configuration,
+  discovery, cache and host policy checks. Use real linked worktrees for
+  state transitions that read or move Git refs. Exercise both supported
+  downstream identities at registration, admission, preparation and
+  durable state boundaries. Run role-independent fault permutations once
+  against the deployed role when the same production branch handles both.
+  Preserve both return orders and the live operator acceptance exercise.
 
 - The graph check compares a cold candidate extraction with the tracked graph after the controller build. An unchanged graph path means those bytes also match the base. A hash change alone cannot prove parity. Budget minutes for this step. Extractor changes additionally exercise the cold and warm cache regression, which currently makes its own cold traversal.
 - A regenerated graph or atlas selects export, integrity, dashboard and parity tests. Data alone does not launch Chromium. Graph and atlas code changes and extraction changes with new graph data exercise the interactive tabs. Dashboard inputs select the browser directory. The runner requires evidence for each test file even when the directory is selected once. For changes confined to graph extraction function bodies, the separate synthetic database writer test does not run. Changes to the writer, shared state or its tests retain that requirement.
