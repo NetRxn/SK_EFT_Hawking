@@ -64,6 +64,9 @@ def test_malformed_check_input_is_rejected_without_echo(guard, capsys):
 @pytest.mark.parametrize("host", ["github.com", "raw.githubusercontent.com"])
 def test_url_proposal_grants_one_repository_on_one_host(guard, host):
     old = guard.read_bytes()
+    for repo in ("actions/checkout", "github/docs"):
+        _, summary = policy.propose(f"https://{host}/{repo}", "prior work", "2026-08-01")
+        assert repo in summary
     url = f"https://{host}/Test-Org/Result_1/main/file.lean"
     args = ["add", url, "--for", "prior work"]
     candidate, message = policy.propose(url, "prior work", date.today().isoformat())

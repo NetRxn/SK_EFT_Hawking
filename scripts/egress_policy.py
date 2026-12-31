@@ -17,9 +17,9 @@ _CODE = _INFER | {"gitlab.com", "bitbucket.org", "gist.github.com", "codeberg.or
 # Common site routes are not repository owners. Review the actual repository
 # before approving a grant. Offline validation cannot establish that it exists.
 _SITE_ROUTES = set("""
-    about account actions apps assets auth blog business codespaces collections contact
+    about account apps assets auth blog business codespaces collections contact
     copilot customer-stories dashboard discussions education enterprise enterprises events
-    explore features gist github github-copilot github-marketplace github-sponsors issues
+    explore features gist issues
     join login logout marketplace new notifications organizations orgs password_reset
     pricing products projects pulls readme search security sessions settings signup site
     solutions sponsors stars support team teams topics trending users watch
