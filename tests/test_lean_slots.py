@@ -3178,6 +3178,7 @@ def test_private_ready_archive_refuses_unsafe_inputs(downstream_repo, tmp_path, 
     incoming = {"outside": "docs/notice.md", "pin": "lean/lean-toolchain",
                 "controller": "scripts/lean_slots/override.py", "control-file": "experiments/.gitattributes",
                 "prefix-reverse": "experiments/new.txt/inside"}.get(fault, "experiments/new.txt")
+    race_injected = []
     if fault == "rename":
         run(writer, "git", "mv", "experiments/old.txt", "experiments/renamed.txt")
         run(writer, "git", "commit", "-m", "renamed archive")
@@ -3221,11 +3222,19 @@ def test_private_ready_archive_refuses_unsafe_inputs(downstream_repo, tmp_path, 
                 _fresh_commit(writer, "experiments/later.txt", "later archive")
                 if fault == "ref-race":
                     run(repo, "git", "fetch", "origin", "main")
+            race_injected.append(fault)
             return snapshot
         monkeypatch.setattr(f, "absorption_snapshot", raced)
     ctx = heavy_lock() if fault == "heavy" else contextlib.nullcontext()
-    with ctx, pytest.raises(SlotError):
+    race_error = {
+        "remote-race": "actual remote moved",
+        "public-ref-race": "actual remote moved",
+        "ref-race": "primary/upstream moved after observation",
+    }
+    with ctx, pytest.raises(SlotError, match=race_error.get(fault)):
         c.absorb(1)
+    if fault in race_error:
+        assert race_injected == [fault]
     assert run(repo, "git", "rev-parse", "HEAD") == base
     assert run(wt[0], "git", "rev-parse", "HEAD") == ready
     assert c.inventory.lease(1)["state"] == "READY_TO_ABSORB"

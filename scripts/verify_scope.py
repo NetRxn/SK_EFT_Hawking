@@ -264,7 +264,8 @@ def main(argv: list[str] | None = None) -> int:
         for label, args_list in steps:
             command = tuple(args_list)
             if args.merge_gate and "pytest" in command:
-                command += ("-p", "scripts.merge_pytest")
+                # Report expensive setup, call and teardown phases without changing selection.
+                command += ("-p", "scripts.merge_pytest", "--durations=25", "--durations-min=0.1")
                 if _graph_extraction_only(paths, candidate):
                     command += ("--deselect=tests/test_build_graph.py::TestPGWrite::",)
                     print("File-backed extractors changed. The synthetic database writer is unchanged.")
