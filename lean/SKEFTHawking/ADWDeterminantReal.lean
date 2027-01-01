@@ -25,9 +25,9 @@ treats actions that are quadratic in the coframes. This module adds four facts.
   and every phase is in the factor `fullWeight` (`original_fixed_link_det_sq`).
 
 Scope. The term `½ g₀ ∑ T²` of the family is an addition to the original action, and the
-cosmological term of the original action is absent from the family. If `g₀ ≤ 12 |g₂|` the covariance
-is not positive definite for some links. This does not decide the sign of the partition function,
-which is an integral over all links. There is no statement on a phase or on a continuum limit. The
+cosmological term of the original action is absent from the family. If `g₀ ≤ 12 |g₂|` and
+all extents are at least two, the covariance is not positive definite for some links. This does not
+decide the sign of the partition function, which is an integral over all links. There is no statement on a phase or on a continuum limit. The
 facts on quaternionic matrices are standard, and no novelty is claimed.
 -/
 
