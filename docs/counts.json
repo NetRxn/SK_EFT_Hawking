@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-31T18:38:31.180811",
+  "generated": "2026-12-31T20:22:22.524434",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 63590,
-    "theorems_total": 35180,
-    "theorems_substantive": 35154,
+    "total_declarations": 63720,
+    "theorems_total": 35273,
+    "theorems_substantive": 35247,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 35092,
+    "theorems_kernel_substantive": 35185,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2723,
+    "modules": 2724,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -273,6 +273,7 @@
       "SKEFTHawking.DKMBootstrap.SDPStructure",
       "SKEFTHawking.DKMBootstrap.SKEFTSpecialization",
       "SKEFTHawking.DKMBootstrap.SumRuleThermometer",
+      "SKEFTHawking.DKMBootstrap.WallSectorExample",
       "SKEFTHawking.DampedTwoLevel",
       "SKEFTHawking.DarkEnergyObstructionPrinciple",
       "SKEFTHawking.DarkSectorClassificationExtension",
@@ -2741,9 +2742,9 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 18501,
+    "definitions": 18519,
     "structures": 629,
-    "instances": 1116,
+    "instances": 1118,
     "inductives": 147,
     "native_decide_decl_closure": 420,
     "native_decide_clusters": {

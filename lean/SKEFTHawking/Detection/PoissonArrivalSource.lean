@@ -29,15 +29,18 @@ count, the events are independent with law `ν`. For `f : E → ℝ` the output 
 * `moments_photonArrivalLaw`: energy `E_ph` per arrival at rate `P / E_ph` gives the density
   `shotPSD E_ph P`.
 * `exp_neg_le_arrivalSum_eq_zero`, `arrivalSum_threshold_le`,
-  `signedArrivalLaw_threshold_lt_gaussian`: the second moments do not give Gaussian error
-  probabilities.
+  `signedArrivalLaw_threshold_bounds`, `signedArrivalLaw_threshold_lt_gaussian`: the second moments
+  do not give Gaussian error probabilities.
+* `windowArrivalLaw_three_one`: a concrete source.
 
 ## Scope
 
 * The window is finite. This is not a stationary process on the line, and no spectral theorem is
   used or proved. "One-sided density `S₀`" means the constant in `Var = (S₀ / 2) ∫ h²`.
 * Filters are deterministic. The mean formulas assume an integrable filter. The covariance and
-  variance formulas assume a square integrable one, except where stated.
+  variance formulas assume a square integrable one, except where stated. The mean formula holds
+  formally for every filter (`integral_windowArrivalLaw_of_any`): if the filter is not integrable
+  both sides are 0 by Lean's conventions.
 * The predicates `IsShotFilteredMoments` and `IsWhiteFilteredVariance` quantify over every function
   `h : ℝ → ℝ`, including nonmeasurable ones. This file does not prove them for this source. They
   are not expected to hold for this source at every nonmeasurable `h`, so they need at least a
@@ -219,13 +222,13 @@ theorem integral_sum_eval_mul {f g : E → ℝ} (hf : MemLp f 2 ν) (hg : MemLp 
           (Measure.pi fun _ : Fin n => ν) :=
         (iIndepFun_pi (μ := fun _ : Fin n => ν) (X := fun _ x => x)
           fun _ => aemeasurable_id).indepFun hij
-      have hi := measurePreserving_eval (fun _ : Fin n => ν) i
-      have hj := measurePreserving_eval (fun _ : Fin n => ν) j
+      have he : ∀ k : Fin n, MeasurePreserving (fun u : Fin n → E => u k)
+          (Measure.pi fun _ : Fin n => ν) ν := measurePreserving_eval (fun _ : Fin n => ν)
       have hind' : IndepFun (fun u : Fin n → E => f (u i)) (fun u => g (u j))
           (Measure.pi fun _ : Fin n => ν) :=
-        hind.comp₀ (φ := f) (ψ := g) hi.aemeasurable hj.aemeasurable
-          (by erw [hi.map_eq]; exact hf.aestronglyMeasurable.aemeasurable)
-          (by erw [hj.map_eq]; exact hg.aestronglyMeasurable.aemeasurable)
+        hind.comp₀ (φ := f) (ψ := g) (he i).aemeasurable (he j).aemeasurable
+          (by rw [(he i).map_eq]; exact hf.aestronglyMeasurable.aemeasurable)
+          (by rw [(he j).map_eq]; exact hg.aestronglyMeasurable.aemeasurable)
       rw [ite_eq_right hij, add_zero, hind'.integral_fun_mul_eq_mul_integral
         (memLp_eval hf i).aestronglyMeasurable (memLp_eval hg j).aestronglyMeasurable,
         integral_comp_eval (μ := fun _ : Fin n => ν) hf.aestronglyMeasurable,
@@ -301,11 +304,28 @@ theorem variance_arrivalSum {f : E → ℝ} (hf : MemLp f 2 ν) :
     covariance_arrivalSum hf hf]
   simp only [sq]
 
+/-- At mean count zero the output vanishes almost surely. -/
+theorem arrivalSum_ae_eq_zero (hL : L = 0) (f : E → ℝ) :
+    arrivalSum f =ᵐ[poissonArrivalLaw L ν] 0 := by
+  have hc := poissonArrivalLaw_count L ν {0}ᶜ
+  have hz : poissonMeasure L {0}ᶜ = 0 := by
+    rw [prob_compl_eq_zero_iff (measurableSet_singleton 0), ← ENNReal.toReal_eq_one_iff,
+      ← measureReal_def, poissonMeasure_real_singleton]
+    simp [hL]
+  rw [hz] at hc
+  refine ae_iff.2 (measure_mono_null (t := {ω : ArrivalConfig E | ω.1 ∈ ({0}ᶜ : Set ℕ)})
+    (fun ω hω => ?_) hc)
+  intro h0
+  refine hω ?_
+  obtain ⟨n, u⟩ := ω
+  obtain rfl : n = 0 := h0
+  simp [arrivalSum]
+
 omit [IsProbabilityMeasure ν] in
-/-- If the output is square integrable and the mean count is not zero, the filter is square
-integrable. This is read off the records with exactly one arrival. -/
-theorem memLp_of_memLp_arrivalSum (hL : L ≠ 0) {f : E → ℝ}
-    (h : MemLp (arrivalSum f) 2 (poissonArrivalLaw L ν)) : MemLp f 2 ν := by
+/-- If the output is in `L^p` and the mean count is not zero, the filter is in `L^p`. This is read
+off the records with exactly one arrival. -/
+theorem memLp_of_memLp_arrivalSum (hL : L ≠ 0) {f : E → ℝ} {p : ℝ≥0∞}
+    (h : MemLp (arrivalSum f) p (poissonArrivalLaw L ν)) : MemLp f p ν := by
   have hc : poissonMeasure L {1} ≠ 0 := by
     intro h0
     have h1 := poissonMeasure_real_singleton L 1
@@ -314,7 +334,7 @@ theorem memLp_of_memLp_arrivalSum (hL : L ≠ 0) {f : E → ℝ}
     exact hL h1
   have h1 := h.mono_measure (Measure.le_sum (fun n : ℕ =>
     poissonMeasure L {n} • (Measure.pi fun _ : Fin n => ν).map (arrivalMk n)) 1)
-  have h2 : MemLp (arrivalSum f) 2 ((Measure.pi fun _ : Fin 1 => ν).map (arrivalMk 1)) := by
+  have h2 : MemLp (arrivalSum f) p ((Measure.pi fun _ : Fin 1 => ν).map (arrivalMk 1)) := by
     refine h1.of_measure_le_smul (c := (poissonMeasure L {1})⁻¹) (ENNReal.inv_ne_top.2 hc) ?_
     rw [smul_smul, ENNReal.inv_mul_cancel hc (measure_ne_top _ _), one_smul]
   rw [(measurableEmbedding_arrivalMk 1).memLp_map_measure_iff] at h2
@@ -327,30 +347,30 @@ theorem memLp_of_memLp_arrivalSum (hL : L ≠ 0) {f : E → ℝ}
     exact (Fin.sum_univ_one fun i => f (u i)).symm
   rwa [he]
 
+/-- **The mean formula for every filter.** If `f` is not integrable, both sides are 0: the integral
+of a non-integrable function is 0 in Lean, and at mean count zero the output vanishes almost surely.
+The formula then has no physical content. No measurability is
+needed, because an integrable output at a positive mean count forces an integrable filter. -/
+theorem integral_arrivalSum_of_any (f : E → ℝ) :
+    ∫ ω, arrivalSum f ω ∂(poissonArrivalLaw L ν) = L * ∫ x, f x ∂ν := by
+  by_cases hf : Integrable f ν
+  · exact integral_arrivalSum hf
+  rw [integral_undef hf, mul_zero]
+  by_cases hL : L = 0
+  · rw [integral_eq_zero_of_ae (arrivalSum_ae_eq_zero hL f)]
+  · exact integral_undef fun h => hf (memLp_one_iff_integrable.1
+      (memLp_of_memLp_arrivalSum hL (memLp_one_iff_integrable.2 h)))
+
 /-- The variance formula for every almost everywhere strongly measurable filter. If `f` is not
-square integrable, both sides are 0 by Lean's conventions (for a positive rate) for infinite second
-moments and divergent integrals, and the formula has no physical content. -/
+square integrable, both sides are 0 (for a positive rate by Lean's conventions for infinite
+moments), and the formula has no physical content. -/
 theorem variance_arrivalSum_of_aestronglyMeasurable {f : E → ℝ} (hf : AEStronglyMeasurable f ν) :
     Var[arrivalSum f; poissonArrivalLaw L ν] = L * ∫ x, f x ^ 2 ∂ν := by
   by_cases h2 : MemLp f 2 ν
   · exact variance_arrivalSum h2
   rw [integral_undef fun hi => h2 ((memLp_two_iff_integrable_sq hf).2 hi), mul_zero]
   by_cases hL : L = 0
-  · have h0 : arrivalSum f =ᵐ[poissonArrivalLaw L ν] 0 := by
-      have hc := poissonArrivalLaw_count L ν {0}ᶜ
-      have hz : poissonMeasure L {0}ᶜ = 0 := by
-        rw [prob_compl_eq_zero_iff (measurableSet_singleton 0), ← ENNReal.toReal_eq_one_iff,
-          ← measureReal_def, poissonMeasure_real_singleton]
-        simp [hL]
-      rw [hz] at hc
-      refine ae_iff.2 (measure_mono_null (t := {ω : ArrivalConfig E | ω.1 ∈ ({0}ᶜ : Set ℕ)})
-        (fun ω hω => ?_) hc)
-      intro h0
-      refine hω ?_
-      obtain ⟨n, u⟩ := ω
-      obtain rfl : n = 0 := h0
-      simp [arrivalSum]
-    rw [variance_congr h0]
+  · rw [variance_congr (arrivalSum_ae_eq_zero hL f)]
     exact variance_zero _
   · rw [variance, evariance_eq_top (aestronglyMeasurable_arrivalSum hf)
       fun h => h2 (memLp_of_memLp_arrivalSum hL h), ENNReal.toReal_top]
@@ -380,8 +400,9 @@ theorem integrable_windowTimeLaw {T : ℝ} (hT : 0 < T) {h : ℝ → ℝ}
     (hh : IntegrableOn h (Set.Ioc 0 T)) : Integrable h (windowTimeLaw T) :=
   Integrable.smul_measure hh (by simpa using hT)
 
-/-- The filter hypothesis used below, from almost everywhere strong measurability and an
-integrable square on the window. -/
+/-- A filter that is almost everywhere strongly measurable on the window and whose square is
+interval integrable on `[0, T]` is in `L²` of the window. This is the hypothesis `hh` of the
+variance and covariance formulas below. -/
 theorem memLp_window_of_sq {T : ℝ} (hT : 0 ≤ T) {h : ℝ → ℝ}
     (hm : AEStronglyMeasurable h (volume.restrict (Set.Ioc 0 T)))
     (hsq : IntervalIntegrable (fun t => h t ^ 2) volume 0 T) :
@@ -399,14 +420,24 @@ theorem isProbabilityMeasure_windowArrivalLaw {lam T : ℝ} (hT : 0 < T) :
   have := isProbabilityMeasure_windowTimeLaw hT
   exact isProbabilityMeasure_poissonArrivalLaw _ _
 
-/-- **Mean of the filtered output on the window:** `lam ∫₀ᵀ h` for integrable `h`. -/
-theorem integral_windowArrivalLaw {lam T : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T) {h : ℝ → ℝ}
-    (hh : IntegrableOn h (Set.Ioc 0 T)) :
+/-- The mean formula on the window for every filter. If `h` is not integrable on the window, both
+sides are 0, as in `integral_arrivalSum_of_any`, and the formula has no physical content. -/
+theorem integral_windowArrivalLaw_of_any {lam T : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T) (h : ℝ → ℝ) :
     ∫ ω, arrivalSum h ω ∂(windowArrivalLaw lam T) = lam * ∫ t in (0:ℝ)..T, h t := by
   have := isProbabilityMeasure_windowTimeLaw hT
-  rw [windowArrivalLaw, integral_arrivalSum (integrable_windowTimeLaw hT hh),
-    integral_windowTimeLaw hT, Real.coe_toNNReal _ (mul_nonneg hlam hT.le)]
+  rw [windowArrivalLaw, integral_arrivalSum_of_any, integral_windowTimeLaw hT,
+    Real.coe_toNNReal _ (mul_nonneg hlam hT.le)]
   field_simp
+
+/-- **Mean of the filtered output on the window:** the output of an integrable filter `h` is
+integrable and has mean `lam ∫₀ᵀ h`. -/
+theorem integral_windowArrivalLaw {lam T : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T) {h : ℝ → ℝ}
+    (hh : IntegrableOn h (Set.Ioc 0 T)) :
+    Integrable (arrivalSum h) (windowArrivalLaw lam T) ∧
+      ∫ ω, arrivalSum h ω ∂(windowArrivalLaw lam T) = lam * ∫ t in (0:ℝ)..T, h t :=
+  have := isProbabilityMeasure_windowTimeLaw hT
+  ⟨integrable_arrivalSum (integrable_windowTimeLaw hT hh),
+    integral_windowArrivalLaw_of_any hlam hT h⟩
 
 /-- The variance formula on the window for every almost everywhere strongly measurable filter. If
 `h` is not square integrable on the window, both sides are 0 by Lean's conventions (for a positive
@@ -426,12 +457,25 @@ theorem variance_windowArrivalLaw {lam T : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T) 
     Var[arrivalSum h; windowArrivalLaw lam T] = lam * ∫ t in (0:ℝ)..T, h t ^ 2 :=
   variance_windowArrivalLaw_of_aestronglyMeasurable hlam hT hh.aestronglyMeasurable
 
-/-- The same variance written with the one-sided density `S₀ = 2 lam`. -/
-theorem variance_windowArrivalLaw_oneSided {lam T S₀ : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T)
-    (hS : S₀ = 2 * lam) {h : ℝ → ℝ} (hh : MemLp h 2 (volume.restrict (Set.Ioc 0 T))) :
-    Var[arrivalSum h; windowArrivalLaw lam T] = S₀ / 2 * ∫ t in (0:ℝ)..T, h t ^ 2 := by
-  rw [variance_windowArrivalLaw hlam hT hh, hS]
+/-- A restatement that fixes the one-sided convention: the variance is `(S₀ / 2) ∫₀ᵀ h²` with the
+one-sided density `S₀ = 2 lam`. -/
+theorem variance_windowArrivalLaw_oneSided {lam T : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T)
+    {h : ℝ → ℝ} (hh : MemLp h 2 (volume.restrict (Set.Ioc 0 T))) :
+    Var[arrivalSum h; windowArrivalLaw lam T] = (2 * lam) / 2 * ∫ t in (0:ℝ)..T, h t ^ 2 := by
+  rw [variance_windowArrivalLaw hlam hT hh]
   ring
+
+/-- **A concrete source.** Rate `3`, window `(0, 1]` and filter `h = 1`: the output counts the
+arrivals, and its mean and variance are both `3`. -/
+theorem windowArrivalLaw_three_one :
+    ∫ ω, arrivalSum (fun _ => (1 : ℝ)) ω ∂(windowArrivalLaw 3 1) = 3 ∧
+      Var[arrivalSum (fun _ => (1 : ℝ)); windowArrivalLaw 3 1] = 3 := by
+  have hh : MemLp (fun _ : ℝ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc 0 1)) := memLp_const 1
+  constructor
+  · rw [(integral_windowArrivalLaw (by norm_num) one_pos (hh.integrable one_le_two)).2]
+    simp
+  · rw [variance_windowArrivalLaw (by norm_num) one_pos hh]
+    simp
 
 /-! ## Independent marks -/
 
@@ -587,7 +631,7 @@ theorem moments_photonArrivalLaw {E_ph P T : ℝ} (hE : 0 < E_ph) (hP : 0 ≤ P)
   have hlam : 0 ≤ P / E_ph := div_nonneg hP hE.le
   have hh' : MemLp (fun t => E_ph * h t) 2 (volume.restrict (Set.Ioc 0 T)) := hh.const_mul E_ph
   constructor
-  · rw [integral_windowArrivalLaw hlam hT (hh'.integrable one_le_two),
+  · rw [integral_windowArrivalLaw_of_any hlam hT,
       intervalIntegral.integral_const_mul]
     field_simp
   · rw [variance_windowArrivalLaw hlam hT hh']
@@ -639,25 +683,22 @@ theorem arrivalSum_threshold_le (f : E → ℝ) {θ : ℝ} (hθ : 0 < θ) :
 
 end Control
 
-/-- **Equal mean and variance, different error probability.** Take signed pulses with mean count
-`lam T = 1/100` and any filter of positive energy, and let `v` be the output variance. The output
-has mean zero and reaches one standard deviation with probability below `1/100`. A centered
-Gaussian of the same variance exceeds one standard deviation with probability at least `3/25`. So
-the white second moments do not determine the error probability of a threshold test. -/
-theorem signedArrivalLaw_threshold_lt_gaussian {lam T a : ℝ} (hT : 0 < T)
-    (hL : lam * T = 1 / 100) (ha : a ≠ 0) {h : ℝ → ℝ}
-    (hh : MemLp h 2 (volume.restrict (Set.Ioc 0 T)))
+/-- **Probability of one standard deviation, arrivals against a Gaussian.** Take signed pulses with
+mean count `lam T > 0` and any filter of positive energy, and let `v` be the output variance. The
+output has mean zero and reaches one standard deviation with probability below `lam T`. A centered
+Gaussian of the same variance exceeds one standard deviation with probability at least `3/25`,
+whatever `lam T` is. -/
+theorem signedArrivalLaw_threshold_bounds {lam T a : ℝ} (hT : 0 < T) (hlam : 0 < lam)
+    (ha : a ≠ 0) {h : ℝ → ℝ} (hh : MemLp h 2 (volume.restrict (Set.Ioc 0 T)))
     (hpos : 0 < ∫ t in (0:ℝ)..T, h t ^ 2) :
     let μ := markedArrivalLaw lam T (signedMarkLaw a)
     let X := arrivalSum (markedPulse h)
     let v := Var[X; μ]
-    0 < v ∧ ∫ ω, X ω ∂μ = 0 ∧ μ.real {ω | √v ≤ X ω} < 1 / 100 ∧
+    0 < v ∧ ∫ ω, X ω ∂μ = 0 ∧ μ.real {ω | √v ≤ X ω} < lam * T ∧
       3 / 25 ≤ (gaussianReal 0 v.toNNReal).real (Set.Ioi √v) := by
   intro μ X v
   have := isProbabilityMeasure_windowTimeLaw hT
-  have hlam : 0 < lam := by
-    by_contra hneg
-    nlinarith [mul_nonneg (neg_nonneg.2 (not_lt.1 hneg)) hT.le]
+  have hL : 0 < lam * T := mul_pos hlam hT
   have hv : 0 < v := by
     change 0 < Var[arrivalSum (markedPulse h); markedArrivalLaw lam T (signedMarkLaw a)]
     rw [variance_signedArrivalLaw hlam.le hT a hh]
@@ -666,13 +707,47 @@ theorem signedArrivalLaw_threshold_lt_gaussian {lam T a : ℝ} (hT : 0 < T)
   refine ⟨hv, integral_signedArrivalLaw hlam.le hT a (hh.integrable one_le_two), ?_, ?_⟩
   · have h1 := arrivalSum_threshold_le (lam * T).toNNReal
       ((windowTimeLaw T).prod (signedMarkLaw a)) (markedPulse h) hs
-    rw [hL, Real.coe_toNNReal _ (by norm_num)] at h1
-    have h2 := Real.add_one_lt_exp (show (-(1 / 100) : ℝ) ≠ 0 by norm_num)
-    have h3 : μ.real {ω | √v ≤ X ω} ≤ 1 - Real.exp (-(1 / 100)) := by
-      simpa only [μ, X, markedArrivalLaw, hL] using h1
+    rw [Real.coe_toNNReal _ hL.le] at h1
+    have h2 := Real.add_one_lt_exp (neg_ne_zero.2 hL.ne')
+    have h3 : μ.real {ω | √v ≤ X ω} ≤ 1 - Real.exp (-(lam * T)) := h1
     linarith
   · rw [thrErr0_eq_measure hs (by rw [Real.coe_toNNReal _ hv.le, Real.sq_sqrt hv.le]), thrErr0,
       sub_zero, div_self hs.ne']
     exact gaussianQ_one_ge_rational
+
+/-- **Equal mean and variance, different error probability.** For every mean count
+`0 < lam T ≤ 12/100` the signed output reaches one standard deviation with a probability strictly
+below that of a centered Gaussian of the same variance. So the white second moments do not determine
+the error probability of a threshold test. The separation is at least `3/25 - lam T`
+(`signedArrivalLaw_threshold_bounds`). -/
+theorem signedArrivalLaw_threshold_lt_gaussian {lam T a : ℝ} (hT : 0 < T) (hlam : 0 < lam)
+    (hL : lam * T ≤ 12 / 100) (ha : a ≠ 0) {h : ℝ → ℝ}
+    (hh : MemLp h 2 (volume.restrict (Set.Ioc 0 T)))
+    (hpos : 0 < ∫ t in (0:ℝ)..T, h t ^ 2) :
+    let μ := markedArrivalLaw lam T (signedMarkLaw a)
+    let X := arrivalSum (markedPulse h)
+    let v := Var[X; μ]
+    0 < v ∧ ∫ ω, X ω ∂μ = 0 ∧
+      μ.real {ω | √v ≤ X ω} < (gaussianReal 0 v.toNNReal).real (Set.Ioi √v) := by
+  obtain ⟨h1, h2, h3, h4⟩ := signedArrivalLaw_threshold_bounds hT hlam ha hh hpos
+  exact ⟨h1, h2, by linarith⟩
+
+/-- A concrete case: rate `1/100`, window `(0, 1]`, marks `±1` and filter `h = 1`. The output has
+variance `1/100` and reaches `√(1/100)` with probability below `1/100`. -/
+example :
+    Var[arrivalSum (markedPulse fun _ => 1); markedArrivalLaw (1 / 100) 1 (signedMarkLaw 1)]
+        = 1 / 100 ∧
+      (markedArrivalLaw (1 / 100) 1 (signedMarkLaw 1)).real
+        {ω | √(1 / 100) ≤ arrivalSum (markedPulse fun _ => 1) ω} < 1 / 100 ∧
+      3 / 25 ≤ (gaussianReal 0 (1 / 100 : ℝ).toNNReal).real (Set.Ioi √(1 / 100)) := by
+  have hh : MemLp (fun _ : ℝ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc 0 1)) := memLp_const 1
+  have hv : Var[arrivalSum (markedPulse fun _ => 1);
+      markedArrivalLaw (1 / 100) 1 (signedMarkLaw 1)] = 1 / 100 := by
+    rw [variance_signedArrivalLaw (by norm_num) one_pos 1 hh]
+    norm_num
+  obtain ⟨-, -, h3, h4⟩ := signedArrivalLaw_threshold_bounds (lam := 1 / 100) one_pos
+    (by norm_num) (one_ne_zero (α := ℝ)) hh (by norm_num)
+  rw [hv] at h3 h4
+  exact ⟨hv, by simpa using h3, h4⟩
 
 end SKEFTHawking.Detection

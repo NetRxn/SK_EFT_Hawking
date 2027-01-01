@@ -12,7 +12,10 @@ subtracting `i`, and add a perturbation `θ σ_z`:
 It is passive: `M(θ) = σ_x - i diag(0, 2) + θ σ_z` (`epSensor_eq_passive`). Its eigenvalues `λ`
 satisfy `(λ + i)² = (θ + i)² + 1 = θ² + 2iθ` (`epSensor_det`), so they are
 `2 √(|θ| |θ + 2i|)` apart (`norm_sub_eq_epSplitting`), and the splitting divided by `|θ|` is
-unbounded as `θ → 0` (`tendsto_epSplitting_div`).
+unbounded as `θ → 0` (`tendsto_epSplitting_div`). At `θ = 0` the matrix is `ptBlochEP - i`
+(`epSensor_zero_add`); its only eigenvalue is `-i`, with one line of eigenvectors
+(`epSensor_zero_mulVec_eq_smul_iff`), and it is not diagonalizable
+(`epSensor_zero_not_diagonalizable`).
 
 **The bound.** Let `H(θ) = H₀ - iG + θV` with `H₀`, `V` self-adjoint and `G ≥ 0`, and send in
 a unit vector `ψ` for a time `t ≥ 0`. The output `φ = exp(-itH(θ))ψ` is not normalized;
@@ -23,7 +26,9 @@ information about `θ` of the normalized output. Then
 * `‖∂φ/∂θ‖ ≤ t‖V‖` (`norm_deriv_outputState_le`);
 * `P F = 4 (‖∂φ‖² - |⟨φ, ∂φ⟩|² / P)` (`normSq_mul_pureStateQFI`);
 * `P F ≤ 4 t² ‖V‖²` (`normSq_mul_pureStateQFI_le`), and also
-  `P F + (∂P)² / P ≤ 4 t² ‖V‖²` (`normSq_mul_pureStateQFI_add_le`).
+  `P F + (∂P)² / P ≤ 4 t² ‖V‖²` (`normSq_mul_pureStateQFI_add_le`);
+* for an input of any norm the last two hold with the factor `‖ψ‖²` on the right
+  (`normSq_mul_pureStateQFI_le_mul_normSq`, `normSq_mul_pureStateQFI_add_le_mul_normSq`).
 
 **Shifts of `V`.** Replacing `V` by `V - c`, with `c` real, multiplies the output by the phase
 `exp(i t c θ)` (`outputState_sub_smul_one`). This changes neither `P` nor `F`
@@ -43,8 +48,10 @@ the input (`lossless_normSq_mul_pureStateQFI`), and its largest value over the i
 (`isGreatest_precision_zero_one`), a quarter of `4 t² ‖V‖²`.
 
 The bounds do not contain the spectrum of `H(θ)`. They hold at the exceptional point
-(`epSensor_precision_le`: `P F ≤ 4t²`), and `G = 0`, `H₀ = 0`, `V = σ_z` attains this value
-(`precision_attained`).
+(`epSensor_precision_le`: `P F ≤ 4t²`; `epSensor_precision_add_le`: also with `(∂P)² / P`), and
+`G = 0`, `H₀ = 0`, `V = σ_z` attains this value (`precision_attained`).
+`epSensor_splitting_unbounded_and_precision_bounded` states the defective point, the unbounded
+splitting and the bounded information for this one sensor together.
 
 **Scope.**
 
@@ -114,6 +121,56 @@ theorem epSensor_det_eq_zero_iff (θ : ℝ) (lam : ℂ) :
   rw [epSensor_det, sub_eq_zero]
   have : ((θ : ℂ) + I) ^ 2 + 1 = (θ : ℂ) ^ 2 + 2 * I * θ := by linear_combination Complex.I_sq
   rw [this]
+
+/-- At `θ = 0` the sensor is the exceptional point `ptBlochEP`, shifted by `-i`. -/
+theorem epSensor_zero_add :
+    epSensor 0 + I • (1 : Matrix (Fin 2) (Fin 2) ℂ) = ptBlochEP := by
+  simp [epSensor, ptBlochEP]
+
+/-- **The eigenvectors at `θ = 0`.** The only eigenvalue is `-i`, and its eigenvectors are the
+nonzero multiples of `(1, -i)`. -/
+theorem epSensor_zero_mulVec_eq_smul_iff {lam : ℂ} {v : Fin 2 → ℂ} (hv : v ≠ 0) :
+    epSensor 0 *ᵥ v = lam • v ↔ lam = -I ∧ v = v 0 • ![1, -I] := by
+  obtain ⟨hnil, hker, hline, -⟩ := exceptional_point_defective
+  have hM : epSensor 0 *ᵥ v = ptBlochEP *ᵥ v - I • v := by
+    rw [← epSensor_zero_add, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+      add_sub_cancel_right]
+  rw [hM]
+  constructor
+  · intro h
+    have h1 : ptBlochEP *ᵥ v = (lam + I) • v := by rw [add_smul, ← h, sub_add_cancel]
+    have h2 : ((lam + I) * (lam + I)) • v = 0 := by
+      rw [mul_smul, ← h1, ← Matrix.mulVec_smul, ← h1, Matrix.mulVec_mulVec, hnil,
+        Matrix.zero_mulVec]
+    have h3 : lam + I = 0 := mul_self_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right hv)
+    refine ⟨eq_neg_of_add_eq_zero_left h3, ?_⟩
+    rw [h3, zero_smul] at h1
+    ext i
+    fin_cases i
+    · simp
+    · simpa [mul_comm] using hline v h1
+  · rintro ⟨rfl, h⟩
+    have h1 : ptBlochEP *ᵥ v = 0 := by rw [h, Matrix.mulVec_smul, hker, smul_zero]
+    rw [h1, zero_sub, neg_smul]
+
+/-- **The sensor is defective at `θ = 0`:** its matrix is not diagonalizable. -/
+theorem epSensor_zero_not_diagonalizable :
+    ¬ ∃ (P : Matrix (Fin 2) (Fin 2) ℂ) (d : Fin 2 → ℂ),
+      IsUnit P ∧ epSensor 0 * P = P * Matrix.diagonal d := by
+  rintro ⟨P, d, hP, h⟩
+  have hdet : P.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det P).1 hP).ne_zero
+  have hcol : ∀ j, P 1 j = -I * P 0 j := fun j => by
+    have h0 : P.col j ≠ 0 := fun h0 => hdet (Matrix.det_eq_zero_of_column_eq_zero j (congrFun h0))
+    have h1 : epSensor 0 *ᵥ P.col j = d j • P.col j := by
+      ext i
+      have := congrFun (congrFun h i) j
+      rw [Matrix.mul_diagonal, mul_comm] at this
+      exact this
+    have h2 := congrFun ((epSensor_zero_mulVec_eq_smul_iff h0).1 h1).2 1
+    simpa [mul_comm] using h2
+  refine hdet ?_
+  rw [Matrix.det_fin_two, hcol, hcol]
+  ring
 
 /-- The distance between the two eigenvalues, as a function of the perturbation `θ` at the
 exceptional point. The splitting of `ptBloch g` itself, as a function of `g`, is
@@ -302,16 +359,24 @@ theorem differentiableAt_outputState (H₀ G V : E →L[ℂ] E) (ψ : E) (t θ :
     DifferentiableAt.comp θ (NormedSpace.exp_analytic (𝕂 := ℝ) _).differentiableAt h1
   exact ((ContinuousLinearMap.apply ℂ E ψ).restrictScalars ℝ).differentiableAt.comp θ h2
 
-/-- **The output changes with the parameter at rate at most `t‖V‖`.** -/
-theorem norm_deriv_outputState_le {H₀ G V : E →L[ℂ] E} (hH : IsSelfAdjoint H₀)
-    (hG : G.IsPositive) (hV : IsSelfAdjoint V) {ψ : E} (hψ : ‖ψ‖ = 1) {t : ℝ} (ht : 0 ≤ t)
-    (θ : ℝ) : ‖deriv (outputState H₀ G V ψ t) θ‖ ≤ t * ‖V‖ := by
+/-- The output changes with the parameter at rate at most `t‖V‖‖ψ‖`, for any input `ψ`. -/
+theorem norm_deriv_outputState_le_mul_norm {H₀ G V : E →L[ℂ] E} (hH : IsSelfAdjoint H₀)
+    (hG : G.IsPositive) (hV : IsSelfAdjoint V) (ψ : E) {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
+    ‖deriv (outputState H₀ G V ψ t) θ‖ ≤ t * ‖V‖ * ‖ψ‖ := by
   refine (differentiableAt_outputState H₀ G V ψ t θ).hasDerivAt.le_of_lip' (by positivity)
     (Eventually.of_forall fun θ' => ?_)
   have h := ContinuousLinearMap.le_opNorm
     (propagator (lossyHamiltonian H₀ G V θ') t - propagator (lossyHamiltonian H₀ G V θ) t) ψ
-  rw [hψ, mul_one] at h
-  exact h.trans (norm_propagator_sub_le hH hG hV θ θ' ht)
+  refine h.trans ((mul_le_mul_of_nonneg_right (norm_propagator_sub_le hH hG hV θ θ' ht)
+    (norm_nonneg ψ)).trans_eq ?_)
+  rw [Real.norm_eq_abs]
+  ring
+
+/-- **The output changes with the parameter at rate at most `t‖V‖`** for a unit input. -/
+theorem norm_deriv_outputState_le {H₀ G V : E →L[ℂ] E} (hH : IsSelfAdjoint H₀)
+    (hG : G.IsPositive) (hV : IsSelfAdjoint V) {ψ : E} (hψ : ‖ψ‖ = 1) {t : ℝ} (ht : 0 ≤ t)
+    (θ : ℝ) : ‖deriv (outputState H₀ G V ψ t) θ‖ ≤ t * ‖V‖ := by
+  simpa [hψ] using norm_deriv_outputState_le_mul_norm hH hG hV ψ ht θ
 
 /-- The output is never zero: `exp(-itH)` is invertible. -/
 theorem outputState_ne_zero (H₀ G V : E →L[ℂ] E) {ψ : E} (hψ : ψ ≠ 0) (t θ : ℝ) :
@@ -465,6 +530,33 @@ theorem normSq_mul_pureStateQFI_add_le_deriv {φ : ℝ → E} {φ' : E} {θ : �
   rw [normSq_mul_pureStateQFI h h0, hP.deriv, mul_pow, mul_div_assoc]
   linarith
 
+/-- **Inputs of any norm.** `P F + (∂P)² / P ≤ 4t²‖V‖²‖ψ‖²` with `P = ‖φ‖²`. For a unit input this
+is `normSq_mul_pureStateQFI_add_le`. For `ψ = 0` both sides are `0`. -/
+theorem normSq_mul_pureStateQFI_add_le_mul_normSq [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
+    (hH : IsSelfAdjoint H₀) (hG : G.IsPositive) (hV : IsSelfAdjoint V) (ψ : E)
+    {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
+    ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
+        + deriv (fun θ => ‖outputState H₀ G V ψ t θ‖ ^ 2) θ ^ 2 / ‖outputState H₀ G V ψ t θ‖ ^ 2
+      ≤ 4 * t ^ 2 * ‖V‖ ^ 2 * ‖ψ‖ ^ 2 := by
+  rcases eq_or_ne ψ 0 with rfl | h0
+  · simp [outputState]
+  refine (normSq_mul_pureStateQFI_add_le_deriv
+    (differentiableAt_outputState H₀ G V ψ t θ).hasDerivAt
+    (outputState_ne_zero H₀ G V h0 t θ)).trans ?_
+  have h := norm_deriv_outputState_le_mul_norm hH hG hV ψ ht θ
+  calc _ ≤ 4 * (t * ‖V‖ * ‖ψ‖) ^ 2 := by gcongr
+    _ = _ := by ring
+
+/-- **Inputs of any norm.** `P F ≤ 4t²‖V‖²‖ψ‖²` with `P = ‖φ‖²`. For a unit input this is
+`normSq_mul_pureStateQFI_le`. -/
+theorem normSq_mul_pureStateQFI_le_mul_normSq [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
+    (hH : IsSelfAdjoint H₀) (hG : G.IsPositive) (hV : IsSelfAdjoint V) (ψ : E)
+    {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
+    ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
+      ≤ 4 * t ^ 2 * ‖V‖ ^ 2 * ‖ψ‖ ^ 2 :=
+  (le_add_of_nonneg_right (by positivity)).trans
+    (normSq_mul_pureStateQFI_add_le_mul_normSq hH hG hV ψ ht θ)
+
 /-- **The information per input is at most `4t²‖V‖²`** for every system of the form
 `H₀ - iG + θV` with `G ≥ 0`, whatever its spectrum. Here `P = ‖φ‖²` is the probability that the
 input was not lost. The information in whether the input survived (the `θ`-dependence of `P`) is
@@ -476,13 +568,8 @@ theorem normSq_mul_pureStateQFI_le [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
     {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
     ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
       ≤ 4 * t ^ 2 * ‖V‖ ^ 2 := by
-  have h0 : ψ ≠ 0 := fun h => by simp [h] at hψ
-  refine (normSq_mul_pureStateQFI_le_deriv
-    (differentiableAt_outputState H₀ G V ψ t θ).hasDerivAt
-    (outputState_ne_zero H₀ G V h0 t θ)).trans ?_
-  have h := norm_deriv_outputState_le hH hG hV hψ ht θ
-  calc _ ≤ 4 * (t * ‖V‖) ^ 2 := by gcongr
-    _ = _ := by ring
+  have h := normSq_mul_pureStateQFI_le_mul_normSq hH hG hV ψ ht θ
+  rwa [hψ, one_pow, mul_one] at h
 
 /-- The same bound with the term `(∂P)² / P` added to `P F`. The Fisher information of the event
 "the input survived" is `(∂P)² / P + (∂P)² / (1 - P)`; the second term is not covered. -/
@@ -492,13 +579,8 @@ theorem normSq_mul_pureStateQFI_add_le [CompleteSpace E] {H₀ G V : E →L[ℂ]
     ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
         + deriv (fun θ => ‖outputState H₀ G V ψ t θ‖ ^ 2) θ ^ 2 / ‖outputState H₀ G V ψ t θ‖ ^ 2
       ≤ 4 * t ^ 2 * ‖V‖ ^ 2 := by
-  have h0 : ψ ≠ 0 := fun h => by simp [h] at hψ
-  refine (normSq_mul_pureStateQFI_add_le_deriv
-    (differentiableAt_outputState H₀ G V ψ t θ).hasDerivAt
-    (outputState_ne_zero H₀ G V h0 t θ)).trans ?_
-  have h := norm_deriv_outputState_le hH hG hV hψ ht θ
-  calc _ ≤ 4 * (t * ‖V‖) ^ 2 := by gcongr
-    _ = _ := by ring
+  have h := normSq_mul_pureStateQFI_add_le_mul_normSq hH hG hV ψ ht θ
+  rwa [hψ, one_pow, mul_one] at h
 
 /-! ### Shifts of `V`: the bound by the width of the spectrum -/
 
@@ -776,6 +858,28 @@ theorem isPositive_loss : (toOp (Matrix.diagonal ![0, 2])).IsPositive := by
   simp [ContinuousLinearMap.reApplyInnerSelf, toOp, PiLp.inner_apply, Matrix.mulVec_diagonal]
   nlinarith [sq_nonneg (x 1).re, sq_nonneg (x 1).im]
 
+/-- The sensor as an operator has the form `H₀ - iG + θV`, with `H₀ = σ_x`, `G = diag(0, 2)` and
+`V = σ_z`. -/
+theorem toOp_epSensor (θ : ℝ) : toOp (epSensor θ)
+    = lossyHamiltonian (toOp σ_x) (toOp (Matrix.diagonal ![0, 2])) (toOp σ_z) θ := by
+  rw [epSensor_eq_passive]
+  simp only [toOp, lossyHamiltonian, map_add, map_sub, map_smul]
+
+/-- **The sensor with the loss term.** At and near the exceptional point
+`P F + (∂P)² / P ≤ 4t²`, for every `θ` and every unit input. -/
+theorem epSensor_precision_add_le {ψ : EuclideanSpace ℂ (Fin 2)} (hψ : ‖ψ‖ = 1) {t : ℝ}
+    (ht : 0 ≤ t) (θ : ℝ) :
+    ‖propagator (toOp (epSensor θ)) t ψ‖ ^ 2 *
+        pureStateQFI (normalizedState fun θ => propagator (toOp (epSensor θ)) t ψ) θ
+        + deriv (fun θ => ‖propagator (toOp (epSensor θ)) t ψ‖ ^ 2) θ ^ 2
+          / ‖propagator (toOp (epSensor θ)) t ψ‖ ^ 2
+      ≤ 4 * t ^ 2 := by
+  have h := normSq_mul_pureStateQFI_add_le (isSelfAdjoint_toOp σ_x_hermitian) isPositive_loss
+    (isSelfAdjoint_toOp σ_z_hermitian) hψ ht θ
+  rw [norm_toOp_σ_z, one_pow, mul_one] at h
+  simp only [toOp_epSensor]
+  exact h
+
 /-- **At and near the exceptional point the information per input is at most `4t²`**, for every
 `θ`, although the eigenvalue splitting per unit of `θ` is unbounded
 (`tendsto_epSplitting_div`). -/
@@ -783,16 +887,25 @@ theorem epSensor_precision_le {ψ : EuclideanSpace ℂ (Fin 2)} (hψ : ‖ψ‖ 
     (ht : 0 ≤ t) (θ : ℝ) :
     ‖propagator (toOp (epSensor θ)) t ψ‖ ^ 2 *
         pureStateQFI (normalizedState fun θ => propagator (toOp (epSensor θ)) t ψ) θ
-      ≤ 4 * t ^ 2 := by
-  have h : ∀ θ, toOp (epSensor θ)
-      = lossyHamiltonian (toOp σ_x) (toOp (Matrix.diagonal ![0, 2])) (toOp σ_z) θ := fun θ => by
-    rw [epSensor_eq_passive]
-    simp only [toOp, lossyHamiltonian, map_add, map_sub, map_smul]
-  have h2 := normSq_mul_pureStateQFI_le (isSelfAdjoint_toOp σ_x_hermitian) isPositive_loss
-    (isSelfAdjoint_toOp σ_z_hermitian) hψ ht θ
-  rw [norm_toOp_σ_z, one_pow, mul_one] at h2
-  simp only [h]
-  exact h2
+      ≤ 4 * t ^ 2 :=
+  (le_add_of_nonneg_right (by positivity)).trans (epSensor_precision_add_le hψ ht θ)
+
+/-- **Unbounded splitting, bounded information.** For one and the same sensor: the matrix is not
+diagonalizable at `θ = 0`, the eigenvalue splitting divided by `|θ|` tends to infinity as `θ → 0`,
+and `P F + (∂P)² / P` is at most `4t²` for every unit input, every time `t ≥ 0` and every `θ`,
+including `θ = 0`. -/
+theorem epSensor_splitting_unbounded_and_precision_bounded :
+    (¬ ∃ (P : Matrix (Fin 2) (Fin 2) ℂ) (d : Fin 2 → ℂ),
+      IsUnit P ∧ epSensor 0 * P = P * Matrix.diagonal d) ∧
+    Tendsto (fun θ : ℝ => epSplitting θ / |θ|) (𝓝[≠] 0) atTop ∧
+    ∀ ψ : EuclideanSpace ℂ (Fin 2), ‖ψ‖ = 1 → ∀ t : ℝ, 0 ≤ t → ∀ θ : ℝ,
+      ‖propagator (toOp (epSensor θ)) t ψ‖ ^ 2 *
+          pureStateQFI (normalizedState fun θ => propagator (toOp (epSensor θ)) t ψ) θ
+          + deriv (fun θ => ‖propagator (toOp (epSensor θ)) t ψ‖ ^ 2) θ ^ 2
+            / ‖propagator (toOp (epSensor θ)) t ψ‖ ^ 2
+        ≤ 4 * t ^ 2 :=
+  ⟨epSensor_zero_not_diagonalizable, tendsto_epSplitting_div,
+    fun _ hψ _ ht θ => epSensor_precision_add_le hψ ht θ⟩
 
 /-- The input `(1, 1)/√2`. -/
 noncomputable def plusState : EuclideanSpace ℂ (Fin 2) := WithLp.toLp 2 fun _ => ((√2 : ℝ) : ℂ)⁻¹

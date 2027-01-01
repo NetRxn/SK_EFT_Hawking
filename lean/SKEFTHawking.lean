@@ -5860,6 +5860,7 @@ import SKEFTHawking.SpinZ4Resolution
 import SKEFTHawking.SpinZ4Ext
 import SKEFTHawking.ConicalSurfaceCoefficient
 import SKEFTHawking.DKMBootstrap.SumRuleThermometer
+import SKEFTHawking.DKMBootstrap.WallSectorExample
 import SKEFTHawking.Detection.PoissonArrivalSource
 import SKEFTHawking.Detection.RelativeEntropyTest
 import SKEFTHawking.EvenUnimodularTheta
