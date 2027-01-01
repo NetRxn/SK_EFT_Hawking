@@ -81,6 +81,12 @@ theorem centerPhase_norm_one (Z : CenterZN) :
           Complex.ofReal_re, Complex.ofReal_im, Complex.normSq]
   rw [h_re, Real.exp_zero]
 
+/-- ζ_N is not one for `N ≥ 2`, because it is a primitive N-th root of unity.
+    So the center action moves every nonzero Polyakov loop. -/
+theorem centerPhase_ne_one (Z : CenterZN) : centerPhase Z ≠ 1 := by
+  have h2 := Z.N_ge_two
+  exact (Complex.isPrimitiveRoot_exp Z.N (by omega)).ne_one (by omega)
+
 /-- Concrete computation: the Z_2 center phase is exactly −1.
 
     Substantive: ζ_2 = exp(2πi/2) = exp(πi) = −1. This is the SU(2) center
@@ -104,9 +110,9 @@ theorem centerPhase_Z2_eq_neg_one : centerPhase Z2 = -1 := by
     the confining/deconfining phase.
 
     `P` is not the average of the loop in a finite periodic volume. That average
-    is zero at every coupling, in both phases; for the SU(2) Wilson law see
-    `LatticeGauge.PolyakovMean.integral_polyakov_eq_zero`. Three standard readings
-    of `P` can separate the phases:
+    is zero at every coupling; for the SU(2) Wilson law see
+    `LatticeGauge.PolyakovMean.integral_polyakov_eq_zero`. Away from phase
+    coexistence, three standard readings of `P` can separate the phases:
     (i) through the correlator of two loops at growing distance, with the volume
     sent to infinity first, whose limit is `|P|²`;
     (ii) the average in a small field that breaks the center symmetry, with the
@@ -142,13 +148,12 @@ theorem confining_invariant_under_center_action (Z : CenterZN) (P : PolyakovLoop
   rw [h]
   ring
 
-/-- Non-zero Polyakov loops are NOT center-invariant (when ζ_N ≠ 1).
+/-- Non-zero Polyakov loops are not center-invariant, for every `N ≥ 2`.
 
-    Substantive: shows that the converse of the above is conditional on
-    ζ_N ≠ 1. The proof is conditional on a hypothesis `h_phase_ne` —
-    we expose it explicitly rather than burying it in an axiom. -/
+    The proof uses `centerPhase_ne_one`: a nonzero number is fixed by
+    multiplication with ζ_N only if ζ_N = 1. -/
 theorem nonzero_breaks_center_invariance (Z : CenterZN) (P : PolyakovLoop)
-    (h_phase_ne : centerPhase Z ≠ 1) (h_nonzero : P ≠ 0) :
+    (h_nonzero : P ≠ 0) :
     centerAction Z P ≠ P := by
   unfold centerAction
   intro h_eq
@@ -157,26 +162,25 @@ theorem nonzero_breaks_center_invariance (Z : CenterZN) (P : PolyakovLoop)
     have : centerPhase Z * P - P = 0 := by rw [h_eq]; ring
     linear_combination this
   rcases mul_eq_zero.mp h_factor with h | h
-  · exact h_phase_ne (sub_eq_zero.mp h)
+  · exact centerPhase_ne_one Z (sub_eq_zero.mp h)
   · exact h_nonzero h
 
-/-- The biconditional: confining ⟺ center-invariant (when ζ_N ≠ 1).
+/-- The biconditional: `P = 0` ⟺ `P` is center-invariant, for every `N ≥ 2`.
 
-    Substantive: this is the *load-bearing* physics statement that the
-    Polyakov-loop value characterizes the confining/deconfining phase
-    via center-symmetry invariance. Consolidates `confining_invariant_…`
-    (forward) and `nonzero_breaks_center_invariance` (contrapositive of
-    backward) into a single biconditional, so downstream proofs invoke
-    the unified statement rather than reconstruct it from two halves. -/
-theorem confining_iff_center_invariant (Z : CenterZN) (P : PolyakovLoop)
-    (h_phase_ne : centerPhase Z ≠ 1) :
+    This is an algebraic statement about the value `P`: zero is the only
+    complex number fixed by multiplication with ζ_N ≠ 1. It reads as a
+    criterion for the confining phase only for the infinite-volume
+    quantities listed at `PolyakovLoop`. It combines
+    `confining_invariant_under_center_action` (forward) and
+    `nonzero_breaks_center_invariance` (backward, by contraposition). -/
+theorem confining_iff_center_invariant (Z : CenterZN) (P : PolyakovLoop) :
     Confining P ↔ centerAction Z P = P := by
   constructor
   · exact confining_invariant_under_center_action Z P
   · intro h_inv
     by_contra h_nonconf
     unfold Confining at h_nonconf
-    exact nonzero_breaks_center_invariance Z P h_phase_ne h_nonconf h_inv
+    exact nonzero_breaks_center_invariance Z P h_nonconf h_inv
 
 /-! ## §3. Order-parameter formulation -/
 

@@ -514,6 +514,28 @@ theorem finiteLead_partitionNoise_paired_lower_of_left {n : ℕ} {WR : Matrix D 
   exact partitionNoise_lower_of_paired_nonzero hp
     (fun x hx ↦ card_eigenvalues_gram_comm S.toBlocks₁₂ hx) ht
 
+/-- With at most two channels in the left lead the paired floor is attained, for any number `n` of
+right channels: at most two transmissions are nonzero, and they are equal. -/
+theorem finiteLead_partitionNoise_eq_of_left_card_le_two {n : ℕ} {WR : Matrix D (Fin n) ℂ}
+    (h : LeftLeadTimeReversal H WL WR VD VL) (hH : H.IsHermitian) (E : ℝ)
+    (hinv : IsUnit (leadRetardedArg H (fromCols WL WR) E 0).det) (hL : Fintype.card L ≤ 2) :
+    let W := fromCols WL WR
+    let S := leadScattering H W E 0
+    let g := transmissionReal (WL * WLᴴ) (WR * WRᴴ) (leadRetardedGreen H W E 0)
+    partitionNoise (isHermitian_conjTranspose_mul_self S.toBlocks₁₂).eigenvalues =
+      2 * partitionFloor (g / 2) := by
+  intro W S g
+  refine (finiteLead_partitionNoise_paired_lower_of_left h hH E hinv).2.mpr ?_
+  have h1 := sum_eq_of_fibers (fun x hx ↦ card_eigenvalues_gram_comm S.toBlocks₁₂ (x := x) hx)
+    (fun x ↦ if x ∈ Set.Ioo (0 : ℝ) 1 then 1 else 0) (by simp)
+  rw [sum_boole, sum_boole] at h1
+  rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]
+  have h2 : #{i | (isHermitian_conjTranspose_mul_self S.toBlocks₁₂).eigenvalues i ∈
+      Set.Ioo (0 : ℝ) 1} =
+      #{i | (isHermitian_conjTranspose_mul_self S.toBlocks₁₂ᴴ).eigenvalues i ∈
+      Set.Ioo (0 : ℝ) 1} := by exact_mod_cast h1
+  exact h2.trans_le ((card_le_univ _).trans hL)
+
 end LeftLead
 
 /-! ### Concrete instances -/
@@ -567,17 +589,39 @@ theorem leftLeadTimeReversal_odd_right :
     fun hp ↦ h3 ((h.transmissionPaired_rightToLeft_iff isHermitian_one 0 hinv).mp hp)⟩
   exact even_card_of_mul_conj_eq_neg VR one_pos (by simpa using hVR.right_sq)
 
-/-- The paired floor holds for the three right channels of `leftLeadTimeReversal_odd_right`, where
-the right-to-left transmissions are not paired. -/
-example :
+/-- **The paired floor is attained with three right channels.** In the example of
+`leftLeadTimeReversal_odd_right` the right-to-left transmissions are not paired, the total
+transmission is one, and the paired floor is exactly `1/2`. The partition sum equals it, while the
+floor without pairing is zero. -/
+theorem partitionNoise_odd_right_eq_half :
     let I₂ : Matrix (Fin 2) (Fin 2) ℂ := 1
     let WR : Matrix (Fin 2) (Fin 3) ℂ := !![1, 0, 0; 0, 1, 0]
     let W := fromCols I₂ WR
     let T := (isHermitian_conjTranspose_mul_self
       (leadScattering I₂ W 0 0).toBlocks₁₂).eigenvalues
-    2 * partitionFloor (transmissionReal (I₂ * I₂ᴴ) (WR * WRᴴ) (leadRetardedGreen I₂ W 0 0) / 2) ≤
-      partitionNoise T :=
-  (finiteLead_partitionNoise_paired_lower_of_left leftLeadTimeReversal_odd_right.1
-    isHermitian_one 0 leftLeadTimeReversal_odd_right.2.2.1).1
+    let g := transmissionReal (I₂ * I₂ᴴ) (WR * WRᴴ) (leadRetardedGreen I₂ W 0 0)
+    g = 1 ∧ 2 * partitionFloor (g / 2) = 1 / 2 ∧ partitionNoise T = 1 / 2 ∧
+      partitionFloor g = 0 := by
+  intro I₂ WR W T g
+  have hWR : WR * WRᴴ = I₂ * I₂ᴴ := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [WR, I₂, Matrix.mul_apply, Fin.sum_univ_three]
+  have hG : leadRetardedGreen I₂ W 0 0 = leadRetardedGreen I₂ (fromCols I₂ I₂) 0 0 := by
+    simp only [W, leadRetardedGreen, leadRetardedArg,
+      conjTranspose_fromCols_eq_fromRows_conjTranspose, fromCols_mul_fromRows, hWR]
+  have hg : g = 1 := by
+    simp only [g, hWR, hG]
+    exact finiteLead_kramers_witness.2.2.2.1
+  have hf : 2 * partitionFloor (g / 2) = 1 / 2 := by
+    rw [hg]
+    have h := two_mul_partitionFloor_half_sub 1
+    have h0 : partitionFloor 1 = 0 := by simp [partitionFloor]
+    rw [h0, sub_zero, Int.fract_eq_self.mpr (by norm_num)] at h
+    rw [h]
+    norm_num
+  refine ⟨hg, hf, ?_, by simp [hg, partitionFloor]⟩
+  rw [← hf]
+  exact finiteLead_partitionNoise_eq_of_left_card_le_two leftLeadTimeReversal_odd_right.1
+    isHermitian_one 0 leftLeadTimeReversal_odd_right.2.2.1 (by simp)
 
 end SKEFTHawking.NEGF

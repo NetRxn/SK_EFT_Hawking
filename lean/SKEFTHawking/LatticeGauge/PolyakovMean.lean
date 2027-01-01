@@ -34,7 +34,7 @@ noncomputable section
 namespace SKEFTHawking.LatticeGauge.PolyakovMean
 
 open GaussianField (FinLatticeSites)
-open CenterSymmetryConfinement (CenterZN Z2 centerPhase Confining)
+open CenterSymmetryConfinement (CenterZN Z2 Z3 centerPhase centerPhase_ne_one Confining)
 
 /-! ## The general statement -/
 
@@ -56,7 +56,8 @@ theorem integral_eq_zero_of_twist (hT : MeasurePreserving T μ μ) (hζ : ζ ≠
   · exact integral_undef hi
 
 /-- The same for the normalized law with weight `exp S`, when the map preserves the reference
-measure and the log-weight `S`. -/
+measure and the log-weight `S`. If `exp S` is not integrable, `μ.tilted S` is the zero measure and
+the statement has no content. -/
 theorem integral_tilted_eq_zero_of_twist (hT : MeasurePreserving T μ μ) {S : α → ℝ}
     (hS : ∀ x, S (T x) = S x) (hζ : ζ ≠ 1) (hO : ∀ x, O (T x) = ζ * O x) :
     ∫ x, O x ∂μ.tilted S = 0 := by
@@ -140,7 +141,8 @@ variable [MeasurableSpace G] [MeasurableMul G] [Fintype (LatticeLink d N)] {ν :
 /-- **The average of a winding loop is zero for every weight built from plaquettes.** The links are
 independent with a left-invariant law `ν`, and the log-weight is any function `A` of the plaquette
 holonomies, with any couplings. The observable `χ` of the loop picks up the phase `z ≠ 1` under
-multiplication by the central element `ζ`. -/
+multiplication by the central element `ζ`. If `exp A` is not integrable, the tilted measure is zero
+and the statement has no content. -/
 theorem integral_windingLoop_eq_zero [NeZero N] (A : (LatticePlaquette d N → G) → ℝ) {ζ : G}
     (hζ : ζ ∈ Subgroup.center G) {χ : G → ℂ} {z : ℂ} (hz : z ≠ 1) (hχ : ∀ g, χ (ζ * g) = z * χ g)
     (τ : Fin d) (x : FinLatticeSites d N) :
@@ -154,12 +156,6 @@ theorem integral_windingLoop_eq_zero [NeZero N] (A : (LatticePlaquette d N → G
 end Lattice
 
 /-! ## SU(N) -/
-
-/-- The phase `exp (2 π i / N)` is not one for `N ≥ 2`. This discharges the hypothesis of
-`CenterSymmetryConfinement.confining_iff_center_invariant`. -/
-theorem centerPhase_ne_one (Z : CenterZN) : centerPhase Z ≠ 1 := by
-  have h2 := Z.N_ge_two
-  exact (Complex.isPrimitiveRoot_exp Z.N (by omega)).ne_one (by omega)
 
 /-- The scalar matrix `exp (2 π i / N)` as an element of SU(N). -/
 def centerElement (Z : CenterZN) : Matrix.specialUnitaryGroup (Fin Z.N) ℂ :=
@@ -182,7 +178,8 @@ theorem centerElement_mem_center (Z : CenterZN) :
 
 /-- **SU(N), every `N ≥ 2`.** The average of the normalized trace of the loop that winds once around
 a periodic direction is zero, in any dimension and for any log-weight `A` that is a function of the
-plaquette holonomies. -/
+plaquette holonomies. If `exp A` is not integrable, the tilted measure is zero and the statement has
+no content. -/
 theorem integral_trace_windingLoop_eq_zero (Z : CenterZN)
     [MeasurableSpace (Matrix.specialUnitaryGroup (Fin Z.N) ℂ)]
     [MeasurableMul (Matrix.specialUnitaryGroup (Fin Z.N) ℂ)]
@@ -253,7 +250,8 @@ theorem integral_norm_polyakov_pow_pos (βh βv : ℝ) (o : FinLatticeSites 3 L)
 /-- **A test on the finite-volume average cannot separate phases.** For all couplings, small and
 large, the average of the loop satisfies `Confining`, and the average of its absolute value does
 not. So `Confining` applied to this average is true at every coupling and carries no information on
-the phase. -/
+the phase. The single-loop modulus is also positive at every coupling, so it does not separate
+phases either; the usual observable is the modulus of the spatial average. -/
 theorem confining_mean_every_coupling (o : FinLatticeSites 3 L) (βh βv : ℝ) :
     Confining (∫ H, polyakov o H ∂gaugeLaw L βh βv) ∧
       ¬ Confining ((∫ H, ‖polyakov o H‖ ∂gaugeLaw L βh βv : ℝ) : ℂ) := by
@@ -269,5 +267,74 @@ for example to `L = 3`. -/
 example (L : ℕ) [NeZero L] : Nonempty (Fintype (LatticeLink 3 L)) :=
   ⟨Fintype.ofInjective (fun l : LatticeLink 3 L ↦ (l.site, l.dir)) fun a b h ↦ by
     cases a; cases b; simp_all⟩
+
+/-! ## The Wilson weight for SU(N), and SU(3) -/
+
+section WilsonWeight
+
+variable {n : ℕ}
+
+private theorem su_continuousInv : ContinuousInv (Matrix.specialUnitaryGroup (Fin n) ℂ) where
+  continuous_inv := continuous_induced_rng.mpr continuous_subtypeVal.star
+
+private theorem su_topologicalGroup :
+    IsTopologicalGroup (Matrix.specialUnitaryGroup (Fin n) ℂ) :=
+  { su_continuousInv with }
+
+private theorem su_secondCountable :
+    SecondCountableTopology (Matrix.specialUnitaryGroup (Fin n) ℂ) := by
+  have : SecondCountableTopology (Matrix (Fin n) (Fin n) ℂ) :=
+    inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℂ))
+  exact (Topology.IsInducing.subtypeVal
+    (t := (Matrix.specialUnitaryGroup (Fin n) ℂ : Set (Matrix (Fin n) (Fin n) ℂ))))
+      |>.secondCountableTopology
+
+/-- **The Wilson weight of SU(N), every `N ≥ 2`.** Put normalized Haar measure on every link of a
+finite periodic box and take the weight `exp (β Σ_p Re tr U_p)`. The weight is integrable, so the
+normalized law is a probability measure, and the average of the winding loop is zero at every `β`.
+This is an instance of `integral_trace_windingLoop_eq_zero` in which the law is not zero. -/
+theorem wilson_windingLoop_mean_eq_zero (Z : CenterZN)
+    [MeasurableSpace (Matrix.specialUnitaryGroup (Fin Z.N) ℂ)]
+    [BorelSpace (Matrix.specialUnitaryGroup (Fin Z.N) ℂ)]
+    {d N : ℕ} [NeZero N] [Fintype (LatticeLink d N)] [Fintype (LatticePlaquette d N)]
+    (β : ℝ) (τ : Fin d) (x : FinLatticeSites d N) :
+    let _ : IsTopologicalGroup (Matrix.specialUnitaryGroup (Fin Z.N) ℂ) := su_topologicalGroup
+    let P : Measure (LatticeLink d N → Matrix.specialUnitaryGroup (Fin Z.N) ℂ) :=
+      (Measure.pi fun _ ↦ Measure.haarMeasure ⊤).tilted fun U ↦ β * ∑ p, (plaquetteHolonomy
+        (G := Matrix.specialUnitaryGroup (Fin Z.N) ℂ) U p).val.trace.re
+    IsProbabilityMeasure P ∧ ∫ U, (windingLoop τ x U).val.trace / Z.N ∂P = 0 := by
+  intro _ P
+  have := su_secondCountable (n := Z.N)
+  let ν : Measure (Matrix.specialUnitaryGroup (Fin Z.N) ℂ) := Measure.haarMeasure ⊤
+  have hν : IsProbabilityMeasure ν := ⟨by
+    simpa only [ν, TopologicalSpace.PositiveCompacts.coe_top] using
+      (Measure.haarMeasure_self (K₀ := (⊤ : TopologicalSpace.PositiveCompacts
+        (Matrix.specialUnitaryGroup (Fin Z.N) ℂ))))⟩
+  have hc : Continuous fun U : LatticeLink d N → Matrix.specialUnitaryGroup (Fin Z.N) ℂ ↦
+      β * ∑ p, (plaquetteHolonomy
+        (G := Matrix.specialUnitaryGroup (Fin Z.N) ℂ) U p).val.trace.re := by
+    refine continuous_const.mul (continuous_finsetSum _ fun p _ ↦ ?_)
+    have h : Continuous fun U : LatticeLink d N → Matrix.specialUnitaryGroup (Fin Z.N) ℂ ↦
+        plaquetteHolonomy (G := Matrix.specialUnitaryGroup (Fin Z.N) ℂ) U p := by
+      simp only [plaquetteHolonomy]
+      fun_prop
+    exact Complex.continuous_re.comp (continuous_subtypeVal.comp h).matrix_trace
+  constructor
+  · exact isProbabilityMeasure_tilted
+      ((Real.continuous_exp.comp hc).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+  · exact integral_trace_windingLoop_eq_zero Z (ν := ν)
+      (fun W ↦ β * ∑ p, (W p).val.trace.re) τ x
+
+/-- **SU(3).** The averaged winding loop, normalized by the trace of the unit matrix, is zero for
+the Wilson weight at every coupling in a four-dimensional periodic box with three sites per
+direction. -/
+example [MeasurableSpace (Matrix.specialUnitaryGroup (Fin Z3.N) ℂ)]
+    [BorelSpace (Matrix.specialUnitaryGroup (Fin Z3.N) ℂ)]
+    [Fintype (LatticeLink 4 3)] [Fintype (LatticePlaquette 4 3)]
+    (β : ℝ) (τ : Fin 4) (x : FinLatticeSites 4 3) :=
+  wilson_windingLoop_mean_eq_zero Z3 β τ x
+
+end WilsonWeight
 
 end SKEFTHawking.LatticeGauge.PolyakovMean
