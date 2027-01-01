@@ -28,7 +28,7 @@ count, the events are independent with law `ν`. For `f : E → ℝ` the output 
   `±a` with equal odds give mean zero and `S₀ = 2 lam a²`, so every `S₀ > 0` occurs.
 * `moments_photonArrivalLaw`: energy `E_ph` per arrival at rate `P / E_ph` gives the density
   `shotPSD E_ph P`.
-* `exp_neg_le_arrivalSum_eq_zero`, `arrivalSum_threshold_le`,
+* `exp_neg_le_arrivalSum_eq_zero`, `arrivalSum_threshold_le`, `arrivalSum_threshold_le_half`,
   `signedArrivalLaw_threshold_bounds`, `signedArrivalLaw_threshold_lt_gaussian`: the second moments
   do not give Gaussian error probabilities.
 * `windowArrivalLaw_three_one`: a concrete source.
@@ -681,20 +681,91 @@ theorem arrivalSum_threshold_le (f : E → ℝ) {θ : ℝ} (hθ : 0 < θ) :
   rw [arrivalSum_eq_zero_of_noArrivals f h0] at h1
   exact absurd h1 (not_le.2 hθ)
 
+/-- A map that preserves the law of one event, applied to every event, preserves the law of the
+source. -/
+theorem measurePreserving_arrivalMap {τ : E → E} (hτ : MeasurePreserving τ ν ν) :
+    MeasurePreserving (fun ω : ArrivalConfig E => arrivalMk ω.1 fun i => τ (ω.2 i))
+      (poissonArrivalLaw L ν) (poissonArrivalLaw L ν) := by
+  have hp : ∀ n : ℕ, MeasurePreserving (fun (u : Fin n → E) i => τ (u i))
+      (Measure.pi fun _ => ν) (Measure.pi fun _ => ν) := fun n =>
+    measurePreserving_pi _ _ fun _ => hτ
+  have hm : Measurable fun ω : ArrivalConfig E => arrivalMk ω.1 fun i => τ (ω.2 i) := by
+    intro s hs
+    refine MeasurableSpace.measurableSet_iInf.2 fun n => ?_
+    exact ((measurableEmbedding_arrivalMk n).measurable.comp (hp n).measurable) hs
+  refine ⟨hm, ?_⟩
+  rw [poissonArrivalLaw, Measure.map_sum hm.aemeasurable]
+  congr 1
+  funext n
+  rw [Measure.map_smul, Measure.map_map hm (measurableEmbedding_arrivalMk n).measurable]
+  congr 1
+  conv_rhs => rw [← (hp n).map_eq,
+    Measure.map_map (measurableEmbedding_arrivalMk n).measurable (hp n).measurable]
+  · rfl
+  · exact hm.aemeasurable
+
+/-- **Symmetric events halve the bound of `arrivalSum_threshold_le`.** If a map `τ` preserves the
+law of one event and changes the sign of `f`, then a positive threshold is reached with probability
+at most `(1 - exp (-L)) / 2`. -/
+theorem arrivalSum_threshold_le_half {τ : E → E} (hτ : MeasurePreserving τ ν ν) {f : E → ℝ}
+    (hf : AEStronglyMeasurable f ν) (hodd : ∀ e, f (τ e) = -f e) {θ : ℝ} (hθ : 0 < θ) :
+    (poissonArrivalLaw L ν).real {ω | θ ≤ arrivalSum f ω} ≤ (1 - Real.exp (-L)) / 2 := by
+  have hT := measurePreserving_arrivalMap L ν hτ
+  have hX : ∀ ω : ArrivalConfig E,
+      arrivalSum f (arrivalMk ω.1 fun i => τ (ω.2 i)) = -arrivalSum f ω := fun ω => by
+    change ∑ i, f (τ (ω.2 i)) = -∑ i, f (ω.2 i)
+    simp only [hodd, Finset.sum_neg_distrib]
+  have hle : (poissonArrivalLaw L ν).real {ω | θ ≤ arrivalSum f ω} ≤
+      (poissonArrivalLaw L ν).real {ω | arrivalSum f ω ≤ -θ} := by
+    have h := Measure.le_map_apply (μ := poissonArrivalLaw L ν) hT.measurable.aemeasurable
+      {ω | arrivalSum f ω ≤ -θ}
+    rw [hT.map_eq] at h
+    refine ENNReal.toReal_mono (measure_ne_top _ _) (le_trans (le_of_eq ?_) h)
+    congr 1
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, hX, neg_le_neg_iff]
+  have hn : NullMeasurableSet {ω | arrivalSum f ω ≤ -θ} (poissonArrivalLaw L ν) :=
+    nullMeasurableSet_le (aestronglyMeasurable_arrivalSum hf).aemeasurable aemeasurable_const
+  have hd : Disjoint {ω | θ ≤ arrivalSum f ω} {ω | arrivalSum f ω ≤ -θ} :=
+    Set.disjoint_left.2 fun ω h1 h2 => by
+      simp only [Set.mem_ofPred_eq] at h1 h2
+      linarith
+  have hm : MeasurableSet {ω : ArrivalConfig E | ω.1 = 0} :=
+    measurable_arrivalCount (measurableSet_singleton 0)
+  have hu : (poissonArrivalLaw L ν).real
+      ({ω | θ ≤ arrivalSum f ω} ∪ {ω | arrivalSum f ω ≤ -θ}) ≤ 1 - Real.exp (-L) := by
+    rw [← poissonArrivalLaw_real_noArrivals L ν, ← probReal_compl_eq_one_sub hm]
+    refine measureReal_mono fun ω hω h0 => ?_
+    simp only [Set.mem_union, Set.mem_ofPred_eq,arrivalSum_eq_zero_of_noArrivals f h0] at hω
+    rcases hω with h | h <;> linarith
+  rw [measureReal_union₀ hn hd.aedisjoint] at hu
+  linarith
+
 end Control
+
+/-- Changing the sign of every mark preserves the law of one event with signed marks. -/
+theorem measurePreserving_signedMark_neg {T : ℝ} (hT : 0 < T) (a : ℝ) :
+    MeasurePreserving (Prod.map id Neg.neg) ((windowTimeLaw T).prod (signedMarkLaw a))
+      ((windowTimeLaw T).prod (signedMarkLaw a)) := by
+  have := isProbabilityMeasure_windowTimeLaw hT
+  refine (MeasurePreserving.id _).prod ⟨measurable_neg, ?_⟩
+  rw [signedMarkLaw, Measure.map_add _ _ measurable_neg, Measure.map_smul, Measure.map_smul,
+    Measure.map_dirac' measurable_neg, Measure.map_dirac' measurable_neg, neg_neg, add_comm]
+  all_goals exact measurable_neg.aemeasurable
 
 /-- **Probability of one standard deviation, arrivals against a Gaussian.** Take signed pulses with
 mean count `lam T > 0` and any filter of positive energy, and let `v` be the output variance. The
-output has mean zero and reaches one standard deviation with probability below `lam T`. A centered
-Gaussian of the same variance exceeds one standard deviation with probability at least `3/25`,
-whatever `lam T` is. -/
+output has mean zero and reaches one standard deviation with probability at most
+`(1 - exp (-lam T)) / 2`, which is below `lam T / 2`. The factor one half comes from the symmetry of
+the marks. A centered Gaussian of the same variance exceeds one standard deviation with probability
+at least `3/25`, whatever `lam T` is. -/
 theorem signedArrivalLaw_threshold_bounds {lam T a : ℝ} (hT : 0 < T) (hlam : 0 < lam)
     (ha : a ≠ 0) {h : ℝ → ℝ} (hh : MemLp h 2 (volume.restrict (Set.Ioc 0 T)))
     (hpos : 0 < ∫ t in (0:ℝ)..T, h t ^ 2) :
     let μ := markedArrivalLaw lam T (signedMarkLaw a)
     let X := arrivalSum (markedPulse h)
     let v := Var[X; μ]
-    0 < v ∧ ∫ ω, X ω ∂μ = 0 ∧ μ.real {ω | √v ≤ X ω} < lam * T ∧
+    0 < v ∧ ∫ ω, X ω ∂μ = 0 ∧ μ.real {ω | √v ≤ X ω} ≤ (1 - Real.exp (-(lam * T))) / 2 ∧
       3 / 25 ≤ (gaussianReal 0 v.toNNReal).real (Set.Ioi √v) := by
   intro μ X v
   have := isProbabilityMeasure_windowTimeLaw hT
@@ -705,23 +776,22 @@ theorem signedArrivalLaw_threshold_bounds {lam T a : ℝ} (hT : 0 < T) (hlam : 0
     positivity
   have hs : 0 < √v := Real.sqrt_pos.2 hv
   refine ⟨hv, integral_signedArrivalLaw hlam.le hT a (hh.integrable one_le_two), ?_, ?_⟩
-  · have h1 := arrivalSum_threshold_le (lam * T).toNNReal
-      ((windowTimeLaw T).prod (signedMarkLaw a)) (markedPulse h) hs
-    rw [Real.coe_toNNReal _ hL.le] at h1
-    have h2 := Real.add_one_lt_exp (neg_ne_zero.2 hL.ne')
-    have h3 : μ.real {ω | √v ≤ X ω} ≤ 1 - Real.exp (-(lam * T)) := h1
-    linarith
+  · have h1 := arrivalSum_threshold_le_half (lam * T).toNNReal
+      ((windowTimeLaw T).prod (signedMarkLaw a)) (measurePreserving_signedMark_neg hT a)
+      (memLp_markedPulse hT (memLp_signedMarkLaw a) hh).aestronglyMeasurable
+      (fun e => by simp [markedPulse]) hs
+    rwa [Real.coe_toNNReal _ hL.le] at h1
   · rw [thrErr0_eq_measure hs (by rw [Real.coe_toNNReal _ hv.le, Real.sq_sqrt hv.le]), thrErr0,
       sub_zero, div_self hs.ne']
     exact gaussianQ_one_ge_rational
 
 /-- **Equal mean and variance, different error probability.** For every mean count
-`0 < lam T ≤ 12/100` the signed output reaches one standard deviation with a probability strictly
+`0 < lam T ≤ 24/100` the signed output reaches one standard deviation with a probability strictly
 below that of a centered Gaussian of the same variance. So the white second moments do not determine
-the error probability of a threshold test. The separation is at least `3/25 - lam T`
+the error probability of a threshold test. The separation is more than `3/25 - lam T / 2`
 (`signedArrivalLaw_threshold_bounds`). -/
 theorem signedArrivalLaw_threshold_lt_gaussian {lam T a : ℝ} (hT : 0 < T) (hlam : 0 < lam)
-    (hL : lam * T ≤ 12 / 100) (ha : a ≠ 0) {h : ℝ → ℝ}
+    (hL : lam * T ≤ 24 / 100) (ha : a ≠ 0) {h : ℝ → ℝ}
     (hh : MemLp h 2 (volume.restrict (Set.Ioc 0 T)))
     (hpos : 0 < ∫ t in (0:ℝ)..T, h t ^ 2) :
     let μ := markedArrivalLaw lam T (signedMarkLaw a)
@@ -730,15 +800,16 @@ theorem signedArrivalLaw_threshold_lt_gaussian {lam T a : ℝ} (hT : 0 < T) (hla
     0 < v ∧ ∫ ω, X ω ∂μ = 0 ∧
       μ.real {ω | √v ≤ X ω} < (gaussianReal 0 v.toNNReal).real (Set.Ioi √v) := by
   obtain ⟨h1, h2, h3, h4⟩ := signedArrivalLaw_threshold_bounds hT hlam ha hh hpos
+  have h5 := Real.add_one_lt_exp (neg_ne_zero.2 (mul_pos hlam hT).ne')
   exact ⟨h1, h2, by linarith⟩
 
 /-- A concrete case: rate `1/100`, window `(0, 1]`, marks `±1` and filter `h = 1`. The output has
-variance `1/100` and reaches `√(1/100)` with probability below `1/100`. -/
+variance `1/100` and reaches `√(1/100)` with probability below `1/200`. -/
 example :
     Var[arrivalSum (markedPulse fun _ => 1); markedArrivalLaw (1 / 100) 1 (signedMarkLaw 1)]
         = 1 / 100 ∧
       (markedArrivalLaw (1 / 100) 1 (signedMarkLaw 1)).real
-        {ω | √(1 / 100) ≤ arrivalSum (markedPulse fun _ => 1) ω} < 1 / 100 ∧
+        {ω | √(1 / 100) ≤ arrivalSum (markedPulse fun _ => 1) ω} < 1 / 200 ∧
       3 / 25 ≤ (gaussianReal 0 (1 / 100 : ℝ).toNNReal).real (Set.Ioi √(1 / 100)) := by
   have hh : MemLp (fun _ : ℝ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc 0 1)) := memLp_const 1
   have hv : Var[arrivalSum (markedPulse fun _ => 1);
@@ -748,6 +819,7 @@ example :
   obtain ⟨-, -, h3, h4⟩ := signedArrivalLaw_threshold_bounds (lam := 1 / 100) one_pos
     (by norm_num) (one_ne_zero (α := ℝ)) hh (by norm_num)
   rw [hv] at h3 h4
-  exact ⟨hv, by simpa using h3, h4⟩
+  have h5 := Real.add_one_lt_exp (x := -(1 / 100 * 1)) (by norm_num)
+  exact ⟨hv, h3.trans_lt (by linarith), h4⟩
 
 end SKEFTHawking.Detection
