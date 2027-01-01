@@ -25,9 +25,8 @@ copies of `E₈` (`e8Sum 3`), and `χ = Θ_A / η²⁴` is its character (`latti
 The bound is an upper bound on the growth, and nothing else. A lower bound, an asymptotic formula
 and the logarithmic correction with coefficient `-3/2` to the logarithm of `b(n)` are not proved in
 this file; see `SKEFTHawking.CharacterAsymptotics`. Nothing is said about a horizon or an entropy.
-The results are classical and no
-novelty is claimed. The method of the bound is standard (Hartman, Keller and Stoica,
-arXiv:1405.5137, section 2.4 and appendix A).
+The results are classical and no novelty is claimed. The method of the bound is standard (Hartman,
+Keller and Stoica, arXiv:1405.5137, section 2.4 and appendix A).
 
 Not new in Lean either: Tau Ceti
 (`TauCeti/NumberTheory/ModularForms/ThetaSeries/RankTwentyFour.lean` and

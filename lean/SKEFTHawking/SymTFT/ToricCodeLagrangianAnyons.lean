@@ -125,8 +125,8 @@ theorem lagrangianElectricSet_ne_magneticSet :
 
 /-! ## §6. Falsifier: fermion set fails braiding triviality -/
 
-/-- The set `{vacuum, fermion}`. It contains the vacuum, is closed under fusion and has two elements,
-and it violates the braiding condition of `IsLagrangianAnyonSet`. -/
+/-- The set `{vacuum, fermion}`. It contains the vacuum, is closed under fusion and has two
+elements, and it violates the braiding condition of `IsLagrangianAnyonSet`. -/
 def brokenFermionSet : Finset ToricAnyon :=
   {ToricAnyon.vacuum, ToricAnyon.fermion}
 

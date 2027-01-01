@@ -6,11 +6,13 @@ import SKEFTHawking.QuantumNetwork.TraceNormCongruence
 
 A two-mode squeezed vacuum with `t = tanh r` loses the fraction `δ` of the quanta of mode 1 to an
 environment in its vacuum, after the pair is made. In Fock space the loss acts by the Kraus
-operators `A_k |n⟩ = √(C(n,k) (1 - δ)^(n-k) δ^k) |n - k⟩`. This file computes the trace norm of
-the partial transpose of the output and shows that it is `1 / ν₋`, with `ν₋` the smaller
+operators `A_k |n⟩ = √(C(n,k) (1 - δ)^(n-k) δ^k) |n - k⟩`. For the state
+truncated to `n < N` and normalised, this file bounds the trace norm of the partial transpose from
+both sides for every `N` and shows that it converges to `1 / ν₋` as `N → ∞`, with `ν₋` the smaller
 symplectic eigenvalue `LossyPairEntanglement.nuMinus r δ 0` of the partially transposed covariance
-matrix. So the covariance matrix formula for the logarithmic negativity is a theorem about the
-Hilbert space quantity `QuantumNetwork.logNegB`.
+matrix. So the covariance matrix formula for the logarithmic negativity is the limit of the values
+of `QuantumNetwork.logNegB`. The operator on the infinite dimensional Fock space is not defined
+here.
 
 The route is the standard one. The partial transpose conserves the sum `s` of the two occupation
 numbers, and its block at `s` is the `s`-th symmetric power, in the normalised occupation basis, of
@@ -19,7 +21,8 @@ the matrix `!![0, q; q, p]` with `q = t √(1 - δ)` and `p = t² δ`.
 * `symPow_mul`, `symPow_transpose`, `symPow_diagonal`: symmetric powers of `2 × 2` matrices.
 * `traceNorm_symPow`: their trace norm for symmetric matrices, from trace and determinant.
 * `lossyBlock_eq_symPow`, `traceNorm_lossyBlock`: every block of the partial transpose, exactly.
-* `hasSum_traceNorm_lossyBlock`: the blocks of the untruncated state sum to `1 / ν₋`.
+* `hasSum_traceNorm_lossyBlock`: the complete blocks, with the normalisation `1 - t²`, sum to
+  `1 / ν₋`.
 * `ptB_lossyPair_apply`: the matrix elements of these blocks, derived from the loss channel.
 * `le_traceNorm_ptB_lossyPair`, `traceNorm_ptB_lossyPair_le`: bounds for every Fock cutoff `N`.
 * `tendsto_logNegB_lossyPair`: the logarithmic negativity converges to `lossyLogNeg r δ 0`.
@@ -401,7 +404,6 @@ theorem lossyBlock_eq_symPow (t δ : ℝ) (s : ℕ) :
       have h1 := Real.mul_self_sqrt (Nat.cast_nonneg (α := ℝ) (s.choose a))
       linear_combination
         -((s - a : ℕ).choose b : ℝ) ^ 2 * h1 - ((s - a : ℕ).choose b : ℝ) * hR
-
     have ht : t ^ (s - (a : ℕ)) * t ^ (s - (b : ℕ)) =
         t ^ ((a : ℕ) + b) * (t ^ 2) ^ (s - ((a : ℕ) + b)) := by
       rw [← pow_mul, ← pow_add, ← pow_add]; congr 1; omega
@@ -520,8 +522,8 @@ private theorem hasSum_blocks {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hx1 : x
   rw [ht]
   exact hs.hasSum
 
-/-- **The untruncated state.** The trace norms of the blocks of the partial transpose, with the
-normalisation `1 - tanh² r` of the squeezed vacuum, sum to `1 / ν₋`. The statement is about the
+/-- **Sum over all complete blocks.** The trace norms of the blocks of the partial transpose, with
+the normalisation `1 - tanh² r` of the squeezed vacuum, sum to `1 / ν₋`. The statement is about the
 family of finite blocks; the operator on the infinite dimensional Fock space is not defined here.
 `ptB_lossyPair_apply` derives the matrix elements of the blocks from the loss channel. -/
 theorem hasSum_traceNorm_lossyBlock (r : ℝ) {δ : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) :
@@ -824,7 +826,7 @@ private theorem nuMinus_vacuum_le_one (r : ℝ) {δ : ℝ} (h0 : 0 ≤ δ) (h1 :
         zero_add, one_mul, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero, h3]
       linarith
 
-/-- **The covariance matrix formula is a statement about Hilbert space.** The logarithmic
+/-- **The covariance matrix formula is the limit of Hilbert space values.** The logarithmic
 negativity `log₂ ‖ρ^Γ‖₁` of the truncated squeezed vacuum after loss converges, when the cutoff is
 removed, to the value `lossyLogNeg r δ 0` computed from the covariance matrix. -/
 theorem tendsto_logNegB_lossyPair (r : ℝ) {δ : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) :

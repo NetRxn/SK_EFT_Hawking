@@ -1122,7 +1122,8 @@ theorem exists_lt_totalVariation (ι : Type*) [Fintype ι] [DecidableEq ι] [Non
 
 /-- **Above the critical value every local dynamics needs a time proportional to the side.** Let
 `d ≥ 2` and let `β` be above the critical value, so that the spontaneous magnetisation `m` is
-positive. For every cube of side `L = 2 n + 1` with `n` large, every spin-flip dynamics in the cube
+positive. There is `n₀`, which depends on `d` and `β` only, such that for every cube of side
+`L = 2 n + 1` with `n ≥ n₀`, every spin-flip dynamics in the cube
 with rates at most one that depend on the spin and its neighbours, every product law as the start
 and every time `0 ≤ t < (m⁴ / 64) ^ (1 / d) L / (16 e d)`, the law at time `t` has total variation
 distance more than `m² / 4` from the law of the symmetric Ising state in the cube, and also from the

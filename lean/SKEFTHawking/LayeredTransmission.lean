@@ -847,8 +847,8 @@ private theorem growth {P P' m : ℝ → ℝ} {q : ℝ} (hab : a ≤ b)
 
 /-- Lower bound on the transmission through a smooth profile at any frequency. For a solution
 with no wave coming in at `b`, the transmitted flux fraction `|A b|² / |A a|²` is at least
-`sech² (½ ∫ |(log Z)'|)`. By `wave_flux` this is the ratio of the wave fluxes
-`Im (conj f · J)` carried by the two right movers. -/
+`sech² (½ ∫ |(log Z)'|)`. For `ω ≠ 0` this is, by `wave_flux`, the ratio of the
+wave fluxes `Im (conj f · J)` carried by the right mover at `b` and at `a`. -/
 theorem sech_sq_le_movers (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x)
     (hc : ContinuousOn Z' (Icc a b)) (h : IsMovers Z Z' ω a b A B) (hB : B b = 0)
@@ -1222,7 +1222,8 @@ theorem exists_movers (ω : ℝ) (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z 
   nlinarith [sq_nonneg ‖(y a).2‖]
 
 /-- At every frequency the wave equation itself has a solution `f` with current `J = Z f'` that
-is nonzero and purely outgoing at `b`, where `J = i ω Z f`. -/
+is nonzero and purely outgoing at `b`, where `J = i ω Z f`. For `ω = 0` the condition is `J b = 0`
+and the solution is constant. -/
 theorem exists_wave (ω : ℝ) (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x)
     (hc : ContinuousOn Z' (Icc a b)) :

@@ -26,10 +26,11 @@ that of the occupied band, as in `wilsonDiracAnalyticChern`.
 ## Scope
 
 Two bands. The value at `m = 1` is the integral in `WilsonDiracPositive`, and everything else
-follows from homotopies. The sign of the Chern number depends on the orientation of the momenta and
-on the choice of the occupied band, and other texts have the opposite sign. The results are
-standard: X.-L. Qi, Y.-S. Wu and S.-C. Zhang, Phys. Rev. B 74, 085308 (2006) for the model, H. B.
-Nielsen and M. Ninomiya, Nucl. Phys. B 185, 20 (1981) for the pairs of nodes. No novelty is claimed.
+follows from homotopies and the reversal `d ↦ -d`. The sign of the Chern number depends on the
+orientation of the momenta and on the choice of the occupied band, and other texts have the opposite
+sign. The results are standard: X.-L. Qi, Y.-S. Wu and S.-C. Zhang, Phys. Rev. B 74, 085308 (2006)
+for the model, H. B. Nielsen and M. Ninomiya, Nucl. Phys. B 185, 20 (1981) for the pairs of nodes.
+No novelty is claimed.
 -/
 
 namespace SKEFTHawking.TopologicalBand
@@ -138,7 +139,8 @@ theorem wilsonMassFamily_second_edge (z r : ℝ) :
   simp [wilsonMassFamily, wilsonDiracD]
 
 /-- **The gap closes exactly at `m = -2, 0, 2`.** The zeros are at the momentum `(0, 0)` for
-`m = -2`, at `(0, π)` and `(π, 0)` for `m = 0` and at `(π, π)` for `m = 2`, up to periods. -/
+`m = -2`, at `(0, π)` and `(π, 0)` for `m = 0` and at `(π, π)` for `m = 2`, up to periods (a
+remark). -/
 theorem wilsonDiracD_gapped_iff (m : ℝ) :
     (∀ p, wilsonDiracD m p ≠ 0) ↔ m ≠ -2 ∧ m ≠ 0 ∧ m ≠ 2 := by
   constructor
@@ -243,20 +245,21 @@ theorem wilsonDiracChern_phase_diagram {m : ℝ} (hg : ∀ p, wilsonDiracD m p �
 private theorem wilson_charge (a b : ℝ) : gapClosingCharge wilsonMassFamily a b =
     continuumPauliChern (wilsonDiracD b) - continuumPauliChern (wilsonDiracD a) := rfl
 
-/-- **Charge minus one at `m = -2`**, where the field has one zero. -/
+/-- **Charge minus one at `m = -2`**, where the field has one zero (a remark). -/
 theorem wilsonMassFamily_gapClosingCharge_neg_two {a b : ℝ} (ha : a < -2) (hb : -2 < b)
     (hb0 : b < 0) : gapClosingCharge wilsonMassFamily a b = -1 := by
   rw [wilson_charge, wilsonDiracChern_of_neg_two_lt_of_neg hb hb0,
     wilsonDiracChern_of_two_lt_abs (lt_abs.mpr (.inr (by linarith))), sub_zero]
 
-/-- **Charge two at `m = 0`**, where the field has two zeros, `(0, π)` and `(π, 0)`. -/
+/-- **Charge two at `m = 0`**, where the field has two zeros, `(0, π)` and `(π, 0)`
+(a remark). -/
 theorem wilsonMassFamily_gapClosingCharge_zero {a b : ℝ} (ha : -2 < a) (ha0 : a < 0) (hb0 : 0 < b)
     (hb : b < 2) : gapClosingCharge wilsonMassFamily a b = 2 := by
   rw [wilson_charge, wilsonDiracChern_of_pos_of_lt_two hb0 hb,
     wilsonDiracChern_of_neg_two_lt_of_neg ha ha0]
   norm_num
 
-/-- **Charge minus one at `m = 2`**, where the field has one zero. -/
+/-- **Charge minus one at `m = 2`**, where the field has one zero (a remark). -/
 theorem wilsonMassFamily_gapClosingCharge_two {a b : ℝ} (ha0 : 0 < a) (ha : a < 2) (hb : 2 < b) :
     gapClosingCharge wilsonMassFamily a b = -1 := by
   rw [wilson_charge, wilsonDiracChern_of_pos_of_lt_two ha0 ha,
@@ -269,7 +272,7 @@ section Circle
 variable {d : ℝ × ℝ × ℝ → Fin 3 → ℝ} {T : ℝ}
 
 /-- **The charges of two complementary arcs add up to zero** if the family has the period `T` in the
-parameter. -/
+parameter. By the definition of the charge the sum telescopes. -/
 theorem gapClosingCharge_add_complement (hT : ∀ z p, d (z + T, p) = d (z, p)) (a b : ℝ) :
     gapClosingCharge d a b + gapClosingCharge d b (a + T) = 0 := by
   simp only [gapClosingCharge, sliceChern, hT]

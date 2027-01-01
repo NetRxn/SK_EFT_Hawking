@@ -35,8 +35,9 @@ plus and with minus spins outside is not treated at high temperature. Free and p
 conditions are not treated. Nothing is claimed for `β` between the window and the critical value.
 
 The contraction is that of Dobrushin's uniqueness theorem (R. L. Dobrushin, Theory Probab. Appl. 13
-(1968) 197). For rapid mixing at high temperature see R. L. Dobrushin and S. B. Shlosman, in
-*Statistical Physics and Dynamical Systems* (1985) 347, and M. Aizenman and R. Holley, in
+(1968) 197). For criteria of uniqueness see also R. L. Dobrushin and S. B. Shlosman, in
+*Statistical Physics and Dynamical Systems* (1985). For rapid convergence of the dynamics see
+M. Aizenman and R. Holley, in
 *Percolation Theory and Ergodic Theory of Infinite Particle Systems* (1987) 1. For phases of mixed
 states defined by local channels see M. B. Hastings, Phys. Rev. Lett. 107 (2011) 210501, and
 A. Coser and D. Pérez-García, Quantum 3 (2019) 174. No novelty is claimed.
@@ -217,16 +218,6 @@ theorem kernelLayer_action (block : V → Fin B) {q : V → (V → Bool) → Boo
   · rw [ite_eq_right hab]
     exact Finset.sum_eq_zero fun x _ ↦ Finset.sum_eq_zero fun y _ ↦
       ite_eq_right fun h ↦ hab (h.1.symm.trans h.2)
-
-/-- The law after one step is a probability law. -/
-theorem isLaw_stepLaw {q : V → (V → Bool) → Bool → ℝ} (h0 : ∀ v x b, 0 ≤ q v x b)
-    (h1 : ∀ v x, q v x true + q v x false = 1) {p : (V → Bool) → ℝ} (hp : IsLaw p) :
-    IsLaw (stepLaw q p) := by
-  refine ⟨fun y ↦ Finset.sum_nonneg fun x _ ↦
-    mul_nonneg (hp.nonneg x) (Finset.prod_nonneg fun v _ ↦ h0 _ _ _), ?_⟩
-  simp only [stepLaw]
-  rw [Finset.sum_comm]
-  simp only [← Finset.mul_sum, sum_prod_eq_one fun v ↦ h1 v _, mul_one, hp.sum_eq_one]
 
 end Kernel
 
@@ -1093,7 +1084,8 @@ symmetric infinite-volume state, the target of `IsingCircuitDepth.side_le_depth_
 `0 < ε ≤ 1` there is a circuit on the sites of a larger cube, with layers local of range `2` and
 blocks of at most `2 d + 1` wires, whose output in the smaller cube is within `ε` of the target for
 every input. Its depth is at most `(2 d + 1) (log (2 (2 n + 1)ᵈ / ε) / log (1 / c) + 1)`. The bound
-on the depth does not involve the larger cube, whose side is not estimated here. -/
+on the depth does not involve the larger cube, whose side is not estimated here. For `c = 0` the
+quotient is zero by convention. -/
 theorem exists_circuit_symState {β : ℝ} (hβ : 0 ≤ β) (hc : Fintype.card ι * Real.tanh (2 * β) < 1)
     (n : ℕ) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ (N : ℕ) (e : cube ι n ↪ cube ι N) (Ls : List (WireLayer (cube ι N) Bool)),
@@ -1133,11 +1125,14 @@ symmetric state of the Ising model on `ℤᵈ`, `d ≥ 2`, and the layers are lo
   circuit with a product input that prepares it up to `m² / 4` has depth at least
   `(L (m⁴ / 32) ^ (1 / d) - 1) / 8`.
 
-Between the two windows nothing is claimed. -/
+Between the two windows nothing is claimed. The second part is a lower bound only: no circuit of
+range `2` that reaches the target for large `β` is exhibited. For `c = 0` the quotient in the first
+part is zero by convention. -/
 theorem ising_depth_high_low {d : ℕ} (hd : 2 ≤ d) :
     (∀ β : ℝ, 0 ≤ β → d * Real.tanh (2 * β) < 1 → ∀ (n : ℕ) (ε : ℝ), 0 < ε → ε ≤ 1 →
       ∃ (N : ℕ) (e : cube (Fin d) n ↪ cube (Fin d) N) (Ls : List (WireLayer (cube (Fin d) N) Bool)),
-        (∀ x, (e x).1 = x.1) ∧ (∀ L ∈ Ls, IsLocalLayer (fun x ↦ x.1) 2 L) ∧
+        (∀ x, (e x).1 = x.1) ∧
+        (∀ L ∈ Ls, IsLocalLayer (fun x ↦ x.1) 2 L ∧ L.BlockSizeLE (2 * d + 1)) ∧
         (Ls.length : ℝ) ≤ (2 * d + 1) * (Real.log (2 * (2 * n + 1 : ℝ) ^ d / ε) /
           Real.log (1 / (d * Real.tanh (2 * β))) + 1) ∧
         ∀ ρ : cube (Fin d) N → Matrix Bool Bool ℂ, (∀ v, IsDensityOperator (ρ v)) →
@@ -1156,8 +1151,8 @@ theorem ising_depth_high_low {d : ℕ} (hd : 2 ≤ d) :
   refine ⟨fun β hβ hc n ε h0 h1 ↦ ?_, fun β h ↦ ?_⟩
   · obtain ⟨N, e, Ls, he, hL, hD, hX⟩ := exists_circuit_symState (ι := Fin d) hβ
       (by rwa [Fintype.card_fin]) n h0 h1
-    rw [Fintype.card_fin] at hD
-    exact ⟨N, e, Ls, he, fun L h ↦ (hL L h).1, hD, fun ρ hρ ↦ hX _ (tensor_density ρ hρ)⟩
+    rw [Fintype.card_fin] at hD hL
+    exact ⟨N, e, Ls, he, hL, hD, fun ρ hρ ↦ hX _ (tensor_density ρ hρ)⟩
   · obtain ⟨hm, h1⟩ := ising_depth_of_criticalBeta_lt hd h
     refine ⟨hm, fun n N e Ls he hL ρ hρ hδ ↦ ?_⟩
     have h2 := (h1 n _ ρ hρ Ls e hδ).2 (fun x ↦ x.1) 2 hL he

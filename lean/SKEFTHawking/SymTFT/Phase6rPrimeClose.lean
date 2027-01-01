@@ -19,7 +19,7 @@ definition or say only that an object exists.
    among the conjuncts. It holds for every monoidal category `B`
    (`isDMNOBiconditional_holds`) and is not the theorem of arXiv:1009.2117.
 6. **M1 FPdim infrastructure**: `FrobeniusPerronDim` typeclass +
-   `IsLagrangianAlgebraFPdimRefined`.
+   `IsLagrangianAlgebraFPdimRefined`, not among the conjuncts.
 7. **M2 Layer A Drinfeld-center biproducts**: `biprodBraidingIso` via
    `Functor.mapBiprod` on tensorLeft/tensorRight.
 8. **M3 Layer A topological RP⁴**: `RP4` via antipodal Setoid quotient +
@@ -102,13 +102,13 @@ open scoped Manifold ContDiff
 conjuncts differ in strength. In particular 5 is about sets of anyons, and 41 and 42 hold for the
 tensor unit because `IsLagrangianAlgebra` omits the dimension condition; see the file header. -/
 theorem phase_6r_prime_substantive_closure :
-    -- 1. W1.2 substantive Pin⁺ bordism Quotient iso
+    -- 1. integers modulo 16, see the header
     Nonempty (Omega4PinPlusBordism ≃+ ZMod 16) ∧
     -- 2. Post-A1 substantive Anderson-dual Pin⁺ iso via Pontryagin chain
     IsAndersonDualPinPlus ∧
     -- 3. Post-A1 substantive Anderson-dual relation iso composition
     IsAndersonDualPinPlusRelation ∧
-    -- 4. KEEP tracked Prop #1 (KT 1990) substantively discharged
+    -- 4. the integers modulo 16 again, see the header; not the theorem of Kirby and Taylor
     IsKirbyTaylorPinPlusBordism ∧
     -- 5. Toric code: exactly two sets of anyons satisfy `IsLagrangianAnyonSet` (C1.1-1.3)
     IsToricCodeTwoLagrangianAlgebraStructure ∧

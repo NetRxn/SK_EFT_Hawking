@@ -23,7 +23,8 @@ No novelty is claimed.
 What is data here: a finite `ℤ`-basis of `H²(M; ℤ)` (so this group has no torsion), a class `c`
 reducing to the Wu class, and unimodularity of the intersection matrix in that basis. The
 last one is a hypothesis because the orientations of the library need not be primitive, see
-`IntOrientationScaling`. For `S² × S²` all three are supplied by proofs. The identification of
+`IntOrientationScaling`; `eight_dvd_square_sub_sig_of_intPD` assumes integral Poincaré duality
+instead. For `S² × S²` all three are supplied by proofs. The identification of
 `N` with an analytic index is not used and not proved, so `N` is called an integer throughout.
 -/
 
@@ -207,7 +208,7 @@ def IsCharInteger {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (N : ℤ) : Prop :=
   ∃ c, IsCharacteristic M c ∧ selfPairing M c - latticeSig M = 8 * N
 
 /-- Every characteristic vector of a symmetric unimodular form has such an integer. -/
-theorem exists_isCharInteger {n : ℕ} {M : Matrix (Fin n) (Fin n) ℤ} (hs : Mᵀ = M)
+theorem exists_eq_eight_mul_of_isCharacteristic {n : ℕ} {M : Matrix (Fin n) (Fin n) ℤ} (hs : Mᵀ = M)
     (hu : IsUnimodular M) {c : Fin n → ℤ} (hc : IsCharacteristic M c) :
     ∃ N, selfPairing M c - latticeSig M = 8 * N :=
   Int.ModEq.dvd (characteristicSquareModEight_latticeSig M hs hu c hc).symm

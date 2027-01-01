@@ -38,8 +38,9 @@ what is proved about gapped boundaries see
 
 `IsWittenYonekuraConsistent s` says that `etaInvariant s / 16` is an integer. It
 holds for all three substrates because `etaInvariant` is defined to be 0 on each
-of them. This value is not computed from a Dirac operator, and for ³He-A it is a
-placeholder for a value that is expected to be nonzero. About a nonzero value
+of them. This value is not computed from a Dirac operator. For ³He-A, `He3A.lean`
+argues in words that it is the value for the static wall. The value for the moving
+wall is not computed. About a nonzero value
 nothing is proved: the condition would be a restriction on it, which could fail.
 
 The three constant maps fix types only. They do not link the η-invariant of a

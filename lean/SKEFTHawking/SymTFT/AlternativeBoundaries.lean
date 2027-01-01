@@ -198,10 +198,11 @@ theorem sm_plus_paper17_hidden_substrate_eta_invariant_vanishes :
     sm_plus_paper17_hidden_substrate
     sm_plus_paper17_hidden_substrate_anomaly_cancels
 
-/-- `sm_plus_paper17_hidden_substrate` satisfies the predicate `IsDarkSectorTopologicalBoundary`, and
-`substrateEtaInvariant` vanishes on it. Both follow from `-3 + 3 = 0` in `ZMod 16`. The predicate is
-a condition on this residue and does not assert that a boundary exists. The corresponding statement
-for `sm_boundary_data N_f` is `sm_boundary_data_topological_AND_eta_trivial`. -/
+/-- `sm_plus_paper17_hidden_substrate` satisfies the predicate
+`IsDarkSectorTopologicalBoundary`, and `substrateEtaInvariant` vanishes on it. Both follow from
+`-3 + 3 = 0` in `ZMod 16`. The predicate is a condition on this residue and does not assert that a
+boundary exists. The corresponding statement for `sm_boundary_data N_f` is
+`sm_boundary_data_topological_AND_eta_trivial`. -/
 theorem sm_plus_paper17_hidden_substrate_dark_topological_AND_eta_trivial :
     IsDarkSectorTopologicalBoundary sm_plus_paper17_hidden_substrate ∧
     substrateEtaInvariant sm_plus_paper17_hidden_substrate = 0 :=

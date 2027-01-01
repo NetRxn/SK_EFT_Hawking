@@ -12,7 +12,7 @@ covariance matrix value `LossyPairEntanglement.lossyLogNeg r 0 m`.
 
 The trace norm of the partial transpose of a pure state with Schmidt coefficients `cᵢ ≥ 0` is
 `(∑ cᵢ)²` (Vidal and Werner 2002). No novelty is claimed. Only the lossless pair is treated: the
-state after loss is mixed, and its Hilbert space negativity is not computed here.
+state after loss is mixed, and its Hilbert space negativity is computed in `LossyPairHilbert`.
 -/
 
 namespace SKEFTHawking.LossyPairFock
@@ -119,7 +119,7 @@ theorem truncatedPair_isDensityOperator (r : ℝ) (hN : N ≠ 0) :
       (Real.tanh r ^ 2) ^ (n : ℕ) / ∑ k ∈ Finset.range N, (Real.tanh r ^ 2) ^ k := fun n => by
     rw [pairCoeff, div_pow, Real.sq_sqrt hS.le, pow_right_comm]
   rw [Finset.sum_congr rfl fun n _ => h n, ← Finset.sum_div,
-Fin.sum_univ_eq_sum_range (fun k => (Real.tanh r ^ 2) ^ k),
+    Fin.sum_univ_eq_sum_range (fun k => (Real.tanh r ^ 2) ^ k),
     div_self hS.ne']
 
 private theorem tanh_nonneg {r : ℝ} (hr : 0 ≤ r) : 0 ≤ Real.tanh r := by
@@ -127,7 +127,7 @@ private theorem tanh_nonneg {r : ℝ} (hr : 0 ≤ r) : 0 ≤ Real.tanh r := by
   exact div_nonneg (Real.sinh_nonneg_iff.mpr hr) (Real.cosh_pos r).le
 
 /-- **Every truncation, exactly**: `‖ρ^Γ‖₁ = (∑ tⁿ)² / ∑ t²ⁿ` with `t = tanh r`, so the
-negativity `(‖ρ^Γ‖₁ - 1) / 2` is `((∑ tⁿ)² / ∑ t²ⁿ - 1) / 2`. -/
+negativity `(‖ρ^Γ‖₁ - 1) / 2` is `((∑ tⁿ)² / ∑ t²ⁿ - 1) / 2`. For `N = 0` both sides are 0. -/
 theorem traceNorm_ptB_truncatedPair {r : ℝ} (hr : 0 ≤ r) (N : ℕ) :
     traceNorm (ptB (truncatedPair r N)) =
       (∑ n ∈ Finset.range N, Real.tanh r ^ n) ^ 2 /
@@ -161,8 +161,8 @@ theorem tendsto_traceNorm_ptB_truncatedPair {r : ℝ} (hr : 0 ≤ r) :
   rw [hval] at h
   exact h.congr fun N => (traceNorm_ptB_truncatedPair hr N).symm
 
-/-- **The two notions of negativity agree for the lossless pair**: the Hilbert space logarithmic
-negativity of the truncated states converges to the covariance matrix value. The environment
+/-- **The truncated Hilbert space values converge to the covariance matrix value** for the lossless
+pair. The negativity of the infinite dimensional state is not treated. The environment
 occupation `m` is irrelevant at `δ = 0`. -/
 theorem tendsto_logNegB_truncatedPair {r : ℝ} (hr : 0 ≤ r) (m : ℝ) :
     Tendsto (fun N => logNegB (truncatedPair r N)) atTop (𝓝 (lossyLogNeg r 0 m)) := by

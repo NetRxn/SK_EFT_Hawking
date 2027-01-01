@@ -19,10 +19,12 @@ central elements of `G`, each with exactly one half-braiding
 `toricCodeBulk` is the case of the multiplicative monoid of `ZMod 2`, which is
 not a group. It has two objects (`ToricCodeBulk.toricCodeBulk_card`) and is not
 equivalent to the center of `ℤ/2`-graded modules over a nontrivial commutative
-ring (`ToricCodeBulk.toricCodeBulk_not_equivalent`). That center is the one of
-the toric code. It is `Center (VecG_Cat k G2)` in `CenterFunctorZ2Equiv.lean`,
-and `SymTFT/ToricCodeBulk.lean` relates its four anyons to the modular data of
-`GappedWalls.toricModular`.
+ring (`ToricCodeBulk.toricCodeBulk_not_equivalent`). For `k = ℂ` that
+center (its finite-dimensional objects) is the category of anyons of the toric
+code. In characteristic 2 it is not: there `e` is isomorphic to the vacuum
+(`ToricCodeBulk.centerAnyon_electric_iso_vacuum`). It is `Center (VecG_Cat k G2)` in
+`CenterFunctorZ2Equiv.lean`, and `SymTFT/ToricCodeBulk.lean` relates its four anyons to the modular
+data of `GappedWalls.toricModular`.
 
 The theorems of this file say that these centers have a braiding, which every
 Drinfeld center has.
@@ -67,7 +69,7 @@ theorem dijkgraafWittenBulk_is3DTQFT (G : Type u) [Monoid G] :
 monoid of `ZMod 2`, which is not a group. It has two objects and only identity morphisms.
 
 It is not the category of anyons of the toric code. That category is the center of `ℤ/2`-graded
-vector spaces, which has four simple objects. See `SymTFT/ToricCodeBulk.lean`, where
+complex vector spaces, which has four simple objects. See `SymTFT/ToricCodeBulk.lean`, where
 `ToricCodeBulk.toricCodeBulk_not_equivalent` states that the two are not equivalent. -/
 abbrev toricCodeBulk : Type :=
   dijkgraafWittenBulk (ZMod 2)

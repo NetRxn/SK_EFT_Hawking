@@ -13,7 +13,8 @@ The file computes the spectrum of `i Ω σ̃` for the partially transposed covar
 and from it the logarithmic negativity, exactly:
 
 * `charpoly_ptCov`: the eigenvalues of `i Ω σ̃` are `±ν₋, ±ν₊`.
-* `lossyLogNeg_pos_iff`: the pair is entangled exactly when `δ (1 + m) < 1`, whatever `r ≠ 0`.
+* `lossyLogNeg_pos_iff`: the logarithmic negativity is positive exactly when
+  `δ (1 + m) < 1`, whatever `r ≠ 0`.
 * `lossyLogNeg_strictAntiOn`: strict decrease in `δ` up to that threshold.
 * `lossyLogNeg_lt_ceiling`, `tendsto_lossyLogNeg_ceiling`: a ceiling for every squeezing, sharp
   for strong squeezing.
@@ -23,6 +24,10 @@ and from it the logarithmic negativity, exactly:
 These are standard facts of Gaussian quantum information (Simon 2000; Vidal and Werner 2002;
 Weedbrook et al. 2012) and no novelty is claimed. Assumptions of the model: loss acts after the
 pair is made and on one mode only; there is no dispersion and no mixing with other modes.
+
+Positive negativity implies entanglement (Peres), and for two-mode Gaussian states zero negativity
+implies separability (Simon 2000). Neither implication is proved here. That `lossyCov` is the
+covariance matrix of a state is not proved either.
 -/
 
 namespace SKEFTHawking.LossyPairEntanglement
@@ -211,7 +216,8 @@ theorem nuMinus_le_nuPlus (r δ m : ℝ) : nuMinus r δ m ≤ nuPlus r δ m := b
 private theorem one_lt_cosh_two {r : ℝ} (hr : r ≠ 0) : 1 < Real.cosh (2 * r) :=
   Real.one_lt_cosh.mpr (by simpa using hr)
 
-private theorem one_le_nuPlus {r δ m : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) (hm : 0 ≤ m) :
+/-- The larger symplectic eigenvalue is at least one, so only `ν₋` enters the negativity. -/
+theorem one_le_nuPlus {r δ m : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) (hm : 0 ≤ m) :
     1 ≤ nuPlus r δ m := by
   have hc := Real.one_le_cosh (2 * r)
   have := nuMinus_le_nuPlus r δ m
@@ -294,7 +300,8 @@ theorem lossyLogNeg_pos_iff {r δ m : ℝ} (hr : r ≠ 0) (h0 : 0 ≤ δ) (h1 : 
   exact Real.logb_neg_iff (by norm_num) (nuMinus_pos h0 h1 hm)
 
 /-- **Sudden death in a warm environment.** The logarithmic negativity vanishes exactly when the
-lost fraction reaches `1 / (1 + m)`. -/
+lost fraction reaches `1 / (1 + m)`. That the state is then separable is Simon's criterion and is
+not proved here. -/
 theorem lossyLogNeg_eq_zero_iff {r δ m : ℝ} (hr : r ≠ 0) (h0 : 0 ≤ δ) (h1 : δ ≤ 1)
     (hm : 0 ≤ m) : lossyLogNeg r δ m = 0 ↔ 1 / (1 + m) ≤ δ := by
   have h := lossyLogNeg_pos_iff hr h0 h1 hm

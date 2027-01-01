@@ -72,7 +72,7 @@ private theorem pow_le_exp_sixteenth {p : ℝ} (hp : 0 ≤ p) (k : ℕ) :
   linarith
 
 /-- The inverse of `1 - iu` and two bounds on its absolute value. -/
-theorem inv_facts(u : ℝ) : ∃ w : ℂ, w * (1 - u * I) = 1 ∧ ‖w‖ ≤ 1 ∧
+theorem inv_facts (u : ℝ) : ∃ w : ℂ, w * (1 - u * I) = 1 ∧ ‖w‖ ≤ 1 ∧
     (|u| ≤ 1 → |u| * ‖w‖ ≤ 3 / 4) := by
   have hsq : ‖(1 - u * I : ℂ)‖ ^ 2 = 1 + u ^ 2 := by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
@@ -218,7 +218,7 @@ theorem norm_saddle_sub_le {S u : ℝ} (hS : 0 < S) (hu : |u| ≤ 1) :
       nlinarith [Real.exp_pos (-(p / 16))]
 
 /-- The mass of a Gaussian outside `[-1, 1]`. -/
-theorem gaussian_tail{S : ℝ} (hS : 0 < S) :
+theorem gaussian_tail {S : ℝ} (hS : 0 < S) :
     |(∫ u in (-1 : ℝ)..1, rexp (-(S / 2) * u ^ 2)) - √(2 * π / S)| ≤
       32 / S ^ 2 * √(π / (S / 4)) := by
   have hi := integrable_exp_neg_mul_sq (half_pos hS)
@@ -312,7 +312,7 @@ private theorem integral_expansion {S : ℝ} (hS : 0 < S) :
 
 /-- Two integrals over `[-1, 1]` differ by at most a Gaussian integral that dominates the difference
 of the integrands. -/
-theorem norm_integral_sub_le{f g : ℝ → ℂ} (hf : Continuous f) (hg : Continuous g)
+theorem norm_integral_sub_le {f g : ℝ → ℂ} (hf : Continuous f) (hg : Continuous g)
     {K c : ℝ} (hK : 0 ≤ K) (hc : 0 < c)
     (h : ∀ u : ℝ, |u| ≤ 1 → ‖f u - g u‖ ≤ K * rexp (-c * u ^ 2)) :
     ‖(∫ u in (-1 : ℝ)..1, f u) - ∫ u in (-1 : ℝ)..1, g u‖ ≤ K * √(π / c) := by
@@ -326,7 +326,7 @@ theorem norm_integral_sub_le{f g : ℝ → ℂ} (hf : Continuous f) (hg : Contin
   rw [integral_const_mul, integral_gaussian]
 
 /-- The saddle integrand is continuous. -/
-theorem continuous_saddle(S : ℝ) :
+theorem continuous_saddle (S : ℝ) :
     Continuous fun u : ℝ => cexp (-(S / 2) * u ^ 2 / (1 - u * I)) := by
   have hden : ∀ u : ℝ, (1 - u * I : ℂ) ≠ 0 := fun u => by
     obtain ⟨w, hw, -⟩ := inv_facts u

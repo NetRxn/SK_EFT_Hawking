@@ -13,11 +13,11 @@ equivalence:
 
 - **`lagrangian_electric`** = `𝟙 ⊕ e` — the "electric" Lagrangian
   algebra, condensing the `e` anyon. Its corresponding gapped boundary
-  is the rough/smooth electric boundary of the toric code.
+  is the rough boundary of the toric code in the usual convention.
 
 - **`lagrangian_magnetic`** = `𝟙 ⊕ m` — the "magnetic" Lagrangian
   algebra, condensing the `m` anyon. Its corresponding gapped boundary
-  is the dual magnetic boundary.
+  is the smooth boundary.
 
 In the literature these correspond to the two gapped boundary conditions of
 the toric code (Kitaev-Kong arXiv:1104.5047; for the general theorem

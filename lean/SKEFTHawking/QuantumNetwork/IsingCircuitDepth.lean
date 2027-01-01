@@ -32,8 +32,9 @@ compared with the output of a circuit of block channels on a product state, in t
 
 ## Scope
 
-The bounds are lower bounds. No upper bound on the depth is proved at a range `r` that stays fixed
-while the cube grows, or with two-wire blocks, neither above nor below the critical value. Nothing
+The bounds are lower bounds. This file proves no upper bound on the depth at a range `r` that stays
+fixed while the cube grows, or with two-wire blocks. For `d tanh (2 β) < 1` there is one at range 2,
+`HeatBathCircuit.exists_circuit_symState`. Nothing
 is proved about `m` at the critical value, so no nontrivial bound is claimed there. The input is a
 product state and no randomness is shared between blocks. One shared random bit defeats the
 argument, because the symmetric state is a mixture of two states and the bit can select one of
@@ -719,8 +720,8 @@ theorem depth_boxSymState {β : ℝ} (hβ : 0 ≤ β) (hρ : ∀ v, IsDensityOpe
 
 /-- **Below the critical value.** For `d ≥ 2` and `0 ≤ β` below the critical value, the mean
 square magnetization of the symmetric Ising state in a cube tends to zero. So for each fixed `q >
-0` the hypothesis `SymmetricOrder` fails for large cubes. No upper bound on the depth is claimed.
--/
+0` the hypothesis `SymmetricOrder` fails for large cubes. No upper bound on the depth is claimed
+here; for `d tanh (2 β) < 1` see `HeatBathCircuit.exists_circuit_symState`. -/
 theorem tendsto_mean_sq_cubeLaw_zero [Nontrivial ι] {β : ℝ} (hβ : 0 ≤ β)
     (h : β < criticalBeta ι) :
     Filter.Tendsto (fun n ↦ mean (cubeLaw (symState ι β) n) fun ξ ↦ magnetization ξ ^ 2)

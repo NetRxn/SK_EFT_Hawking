@@ -8,8 +8,8 @@ import SKEFTHawking.GappedWalls
 # The toric code: center, modular data and boundary vectors
 
 The anyons of the toric code (Kitaev, Ann. Phys. 303 (2003) 2) are the simple objects of the center
-of the category of `ℤ/2`-graded vector spaces. This file relates the descriptions of the toric code
-in the library: `toricCodeBulk` of `SymTFT/BulkInstances.lean`, the objects of
+of the category of `ℤ/2`-graded complex vector spaces. This file relates the descriptions of the
+toric code in the library: `toricCodeBulk` of `SymTFT/BulkInstances.lean`, the objects of
 `Center (VecG_Cat k G2)` in `CenterFunctorZ2Equiv.lean`, the labels `ToricAnyon` of
 `ToricCodeCenter.lean`, and the modular data `GappedWalls.toricModular`. Everything here is
 standard.
@@ -25,7 +25,8 @@ standard.
   of `ℤ/2 × ℤ/2` (`centerAnyon_fusion`), and their braidings are multiples of the identity by the
   phases of `ToricCodeCenter.lean` (`centerAnyon_monodromy`, `centerAnyon_selfBraiding`).
 * The fusion coefficients, the `S`-matrix and the twists of `toricModular` are those of the center:
-  `toricModular_fusion_iff_center`, `toricModular_S_iff_center`, `toricModular_twist_iff_center`.
+  `toricModular_fusion_iff_center` if `1 ≠ -1` in `k`, and `toricModular_S_iff_center` and
+  `toricModular_twist_iff_center` in characteristic zero.
 
 ## Comparisons of data
 
@@ -43,8 +44,12 @@ standard.
 It is not proved that the objects `centerAnyon k a` are simple objects in the sense of `Simple`,
 that every simple object of the center is isomorphic to one of them, that the center is semisimple,
 or that it is equivalent to the modules over the quantum double of `ℤ/2`. What is proved in this
-direction, over a field with `2 ≠ 0`, is that there are no nonzero morphisms between different
-anyons (`centerAnyon_hom_eq_zero`) and that endomorphisms are scalars (`centerAnyon_end`).
+direction is that there are no nonzero morphisms between different anyons over a field with `2 ≠ 0`
+(`centerAnyon_hom_eq_zero`) and that endomorphisms are scalars (`centerAnyon_end`).
+
+There is no pivotal or ribbon structure and no trace here. So `S` and the twists are compared with
+scalars of braidings and not with their categorical definitions. Objects are not required to be
+finite-dimensional.
 -/
 
 open CategoryTheory MonoidalCategory
@@ -224,7 +229,7 @@ theorem toric_integral_isBoundaryVector_iff (z : Fin 4 → ℕ) (h0 : z 0 = 1) :
 
 /-- The multiplicity vector of a set of anyons: 1 for the anyons in the set and 0 for the others, in
 the order `1, e, m, ψ`. -/
-def multiplicity (S : Finset ToricAnyon) (i : Fin 4) : ℕ :=
+def anyonMultiplicity (S : Finset ToricAnyon) (i : Fin 4) : ℕ :=
   if anyonIndex.symm i ∈ S then 1 else 0
 
 /-- **The two classifications agree.** A vector of natural numbers with vacuum entry 1 solves the
@@ -235,9 +240,9 @@ a Lagrangian algebra or a boundary. Instance: `z = (1, 1, 0, 0)`, see
 `GappedWalls.toric_boundary`. -/
 theorem isBoundaryVector_iff_lagrangianAnyonSet (z : Fin 4 → ℕ) (h0 : z 0 = 1) :
     GappedWalls.IsBoundaryVector GappedWalls.toricModular (fun i : Fin 4 => (z i : ℂ)) ↔
-      ∃ S : Finset ToricAnyon, IsLagrangianAnyonSet S ∧ z = multiplicity S := by
-  have he : multiplicity lagrangianElectricSet = ![1, 1, 0, 0] := by decide
-  have hm : multiplicity lagrangianMagneticSet = ![1, 0, 1, 0] := by decide
+      ∃ S : Finset ToricAnyon, IsLagrangianAnyonSet S ∧ z = anyonMultiplicity S := by
+  have he : anyonMultiplicity lagrangianElectricSet = ![1, 1, 0, 0] := by decide
+  have hm : anyonMultiplicity lagrangianMagneticSet = ![1, 0, 1, 0] := by decide
   rw [toric_integral_isBoundaryVector_iff z h0]
   constructor
   · rintro (h | h)
@@ -257,10 +262,10 @@ not the multiplicity vector of a set of anyons:
 theorem toric_boundaryVector_controls :
     ∀ v ∈ ({![1, 1 / 2, 1 / 2, 0], ![2, 1, 1, 0], ![1, 2, -1, 0]} : Set (Fin 4 → ℂ)),
       GappedWalls.IsBoundaryVector GappedWalls.toricModular v ∧
-        ∀ S : Finset ToricAnyon, v ≠ fun i => (multiplicity S i : ℂ) := by
-  have h01 : ∀ S i, (multiplicity S i : ℂ) = 0 ∨ (multiplicity S i : ℂ) = 1 := by
+        ∀ S : Finset ToricAnyon, v ≠ fun i => (anyonMultiplicity S i : ℂ) := by
+  have h01 : ∀ S i, (anyonMultiplicity S i : ℂ) = 0 ∨ (anyonMultiplicity S i : ℂ) = 1 := by
     intro S i
-    unfold multiplicity
+    unfold anyonMultiplicity
     split_ifs <;> simp
   rintro v (rfl | rfl | rfl) <;>
     refine ⟨(toric_isBoundaryVector_iff _).mpr (by norm_num), fun S h => ?_⟩

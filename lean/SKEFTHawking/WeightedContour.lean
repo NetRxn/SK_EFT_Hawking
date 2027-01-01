@@ -32,17 +32,18 @@ The condition `4 ≤ n` says that the contour height `1/√n` is at most `1/2`.
 
 The rule is proved for one scalar function with integral powers of `q`, trivial multiplier, a pole
 of order one at the cusp and even weight `w ≤ 0`. Odd weights are left out because there are no
-examples: applying the inversion twice gives `J = -J`. The hypotheses are satisfied by few
-functions. `J Δ` is then a modular form of level one and weight `12 - 2j` with constant term 1, so
-`J` is the modular invariant plus a constant for `j = 0`, one of `E₁₀/Δ`, `E₈/Δ`, `E₆/Δ`, `E₄/Δ`
-for `j = 1, 2, 3, 4`, or `1/Δ` for `j = 6`, and for `j = 5` and `j ≥ 7` there is none.
-This remark is not proved here. The instance proved below is `j = 6`. For `j = 0` the hypotheses are those of `PolarContour`, with
-instances in `SKEFTHawking.CharacterAsymptotics`. The theorem is not a statement about arbitrary
-characters: for a vector of characters, several polar terms or a multiplier the contributions have
-to be added, and positive weight is not treated. The function `1/Δ` counts the oscillator states of
-24 free bosons. It is not a full partition function, which would contain the momenta or the integral
-over them, and that changes the weight. So the exponent depends on the function that is counted, and
-nothing is said here about the entropy of a black hole.
+examples: applying the inversion twice gives `J = -J`. No instance with odd `j` is proved here. The
+hypotheses are satisfied by few functions. `J Δ` is then a modular form of level one and weight
+`12 - 2j` with constant term 1, so `J` is the modular invariant plus a constant for `j = 0`, one of
+`E₁₀/Δ`, `E₈/Δ`, `E₆/Δ`, `E₄/Δ` for `j = 1, 2, 3, 4`, or `1/Δ` for `j = 6`, and for `j = 5` and
+`j ≥ 7` there is none. This remark is not proved here. The instance proved below is `j = 6`. For
+`j = 0` the hypotheses are those of `PolarContour`, with instances in
+`SKEFTHawking.CharacterAsymptotics`. The theorem is not a statement about arbitrary characters: for
+a vector of characters, several polar terms or a multiplier the contributions have to be added, and
+positive weight is not treated. The function `1/Δ` counts the oscillator states of 24 free bosons.
+It is not a full partition function, which would contain the momenta or the integral over them, and
+that changes the weight. So the exponent depends on the function that is counted, and nothing is
+said here about the entropy of a black hole.
 
 The results are classical (Rademacher and Zuckerman for forms of negative weight; the attribution is
 from memory and not checked against the source), and no novelty is claimed.
@@ -64,7 +65,7 @@ def weightedIntegrand (k : ℕ) (S : ℝ) (z : ℂ) : ℂ :=
   (1 - z * I) ^ k * cexp (-(S / 2) * z ^ 2 / (1 - z * I))
 
 /-- The integral over the major arc with the factor `(1 - iu)^k`, after removal of `exp S`. Up to
-`O(exp (-S/4))` this is a modified Bessel function of order `k + 1`. -/
+`O(exp (-S/4))` this is `2π exp(-S) I_{k+1}(S)`, with a modified Bessel function. -/
 def weightedSaddle (k : ℕ) (S : ℝ) : ℂ := ∫ u in (-1 : ℝ)..1, weightedIntegrand k S u
 
 /-- The coefficient of `-1/S` in the expansion of the saddle integral, `(4 (k + 1)² - 1) / 8`. -/

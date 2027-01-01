@@ -27,9 +27,10 @@ It is not proved that for every `β` below the critical value there is a set `S`
 That is the other half of the theorem of sharpness. Nothing is proved about the magnetisation at the
 critical value.
 
-The criterion is due to Duminil-Copin and Tassion (Commun. Math. Phys. 343 (2016) 725). It rests on
-the inequality of Simon (Commun. Math. Phys. 77 (1980) 111) in the form of Lieb (Commun. Math. Phys.
-77 (1980) 127). The full sharpness of the phase transition of the Ising model is due to Aizenman,
+The quantity `phi` and the criterion in this form are from Duminil-Copin and Tassion (Commun. Math.
+Phys. 343 (2016) 725). Finite-volume criteria of this kind go back to Simon (Commun. Math. Phys. 77
+(1980) 111) and Lieb (Commun. Math. Phys. 77 (1980) 127). The proof here uses the inequality in
+Lieb's form. The full sharpness of the phase transition of the Ising model is due to Aizenman,
 Barsky and Fernández (J. Stat. Phys. 47 (1987) 343). No novelty is claimed.
 -/
 
@@ -524,7 +525,7 @@ theorem existsUnique_of_phi_lt_one {β : ℝ} (hβ : 0 ≤ β) {S : Finset (ι �
       MarkovSemigroups.IsGibbsMeasure (isingSpec ι β) (μ : Measure (Config ι)) :=
   (existsUnique_iff_spontMag_eq_zero hβ).2 (spontMag_eq_zero_of_phi_lt_one hβ h0 h)
 
-private theorem tendsto_mean_plus{β : ℝ} (hβ : 0 ≤ β) (x y : ι → ℤ) :
+private theorem tendsto_mean_plus {β : ℝ} (hβ : 0 ≤ β) (x y : ι → ℤ) :
     Filter.Tendsto (fun n => mean β (cube ι n) (fun τ => spin (τ x) * spin (τ y)) fun _ => true)
       Filter.atTop (𝓝 (∫ τ, spin (τ x) * spin (τ y) ∂(plusState ι β : Measure (Config ι)))) :=
   (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 (tendsto_plusState hβ)
@@ -588,8 +589,8 @@ theorem freeCorr_le_phi_pow {β : ℝ} (hβ : 0 ≤ β) {S : Finset (ι → ℤ)
   (freeCorr_le_plusState hβ hx hy).trans (plusState_two_point_le_phi_pow hβ h0 hS x y)
 
 /-- The two-point function of the infinite system with free boundary, between the origin and `x`:
-the supremum over the cubes that contain `x`. By `freeCorr_mono` the correlations increase with the
-cube. -/
+the supremum over the cubes that contain `x`. For `β ≥ 0` the correlations increase with
+the cube by `freeCorr_mono`, so this is the limit of large cubes. -/
 def freeTwoPoint (β : ℝ) (x : ι → ℤ) : ℝ := ⨆ n, freeCorr β (cube ι (n + supNorm x)) 0 x
 
 private theorem zero_mem_cube (n : ℕ) : (0 : ι → ℤ) ∈ cube ι n :=
@@ -643,7 +644,7 @@ private theorem exists_root {r : ℝ} (h0 : 0 < r) (h1 : r < 1) {N : ℕ} (hN : 
     Real.rpow_lt_one h0.le h1 (inv_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hN))),
     Real.rpow_inv_natCast_pow h0.le hN⟩
 
-/-- With `ρ ^ M = r`, the power `r ^ ⌊n / M⌋` is at most `ρ ^ m / r` for `m ≤ n`. -/
+/-- With `r = ρ ^ (M D)`, the power `r ^ ⌊n / M⌋` is at most `ρ ^ m / r` for `m ≤ D n`. -/
 private theorem pow_div_le {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1) {M : ℕ} (hM : 0 < M) {D m n : ℕ}
     (hm : m ≤ D * n) : (ρ ^ (M * D)) ^ (n / M) ≤ (ρ ^ (M * D))⁻¹ * ρ ^ m := by
   have hp : 0 < ρ ^ (M * D) := pow_pos h0 _
@@ -764,8 +765,9 @@ private theorem not_summable_of_one_le_phi {β : ℝ} (hβ : 0 ≤ β)
       ∑ x ∈ (cube ι (m + 1)).filter (supNorm · = m + 1), G x ≤ 0)
   linarith
 
-/-- **Finite susceptibility.** For `β ≥ 0` the two-point function of the plus state is summable over
-the lattice if and only if `phi β S < 1` for some finite set `S` that contains the origin. -/
+/-- **Summability of the two-point function.** For `β ≥ 0` the two-point function of the plus state,
+without subtraction of the squared magnetisation, is summable over the lattice if and only if
+`phi β S < 1` for some finite set `S` that contains the origin. -/
 theorem summable_plusState_iff {β : ℝ} (hβ : 0 ≤ β) :
     (Summable fun x => ∫ τ, spin (τ 0) * spin (τ x) ∂(plusState ι β : Measure (Config ι))) ↔
       ∃ S : Finset (ι → ℤ), 0 ∈ S ∧ phi β S < 1 := by
@@ -801,7 +803,8 @@ theorem continuous_phi (S : Finset (ι → ℤ)) : Continuous fun β => phi β S
   exact (sum_pos (fun _ _ => Real.exp_pos _) univ_nonempty).ne'
 
 /-- **The criterion is an open condition.** The set of `β` with `phi β S < 1` for some finite set
-`S` that contains the origin is open. -/
+`S` that contains the origin is open. All real `β` are allowed; the negative ones are of no
+interest. -/
 theorem isOpen_phi_lt_one :
     IsOpen {β : ℝ | ∃ S : Finset (ι → ℤ), 0 ∈ S ∧ phi β S < 1} := by
   simp only [Set.ofPred_exists, Set.ofPred_and]
@@ -832,13 +835,22 @@ theorem one_le_phi_criticalBeta [Nontrivial ι] {S : Finset (ι → ℤ)} (h0 : 
     (le_trans (by positivity) criticalBeta_mem_Icc.1) h0 h)
 
 /-- **The susceptibility is infinite at the critical value.** For `d ≥ 2` and every `β` at or above
-the critical value, the two-point function with free boundary is not summable over the lattice. By
-`freeTwoPoint_le_plusState` the same holds for the plus state. -/
+the critical value, the two-point function with free boundary is not summable over the lattice. -/
 theorem not_summable_freeTwoPoint [Nontrivial ι] {β : ℝ} (h : criticalBeta ι ≤ β) :
     ¬Summable (freeTwoPoint (ι := ι) β) := fun hs => by
   have hβ : 0 ≤ β := (le_trans (by positivity) criticalBeta_mem_Icc.1).trans h
   obtain ⟨S, h0, h1⟩ := (summable_freeTwoPoint_iff hβ).1 hs
   exact h.not_gt (lt_criticalBeta_of_phi_lt_one hβ h0 h1)
+
+/-- For `d ≥ 2` and every `β` at or above the critical value, the two-point function of the plus
+state is not summable. The squared magnetisation is not subtracted, so above the critical value this
+is not a statement about the susceptibility. -/
+theorem not_summable_plusState [Nontrivial ι] {β : ℝ} (h : criticalBeta ι ≤ β) :
+    ¬Summable fun x => ∫ τ, spin (τ 0) * spin (τ x) ∂(plusState ι β : Measure (Config ι)) :=
+  fun hs => by
+    have hβ : 0 ≤ β := (le_trans (by positivity) criticalBeta_mem_Icc.1).trans h
+    obtain ⟨S, h0, h1⟩ := (summable_plusState_iff hβ).1 hs
+    exact h.not_gt (lt_criticalBeta_of_phi_lt_one hβ h0 h1)
 
 /-! ### Two small sets -/
 
@@ -873,13 +885,13 @@ def starSet (ι : Type*) [Fintype ι] [DecidableEq ι] : Finset (ι → ℤ) :=
   insert 0 (univ.image (leaf (ι := ι)))
 
 omit [Fintype ι] in
-private theorem shift_eq_zero{x : ι → ℤ} {i : ι} (h : shift x i 1 = 0) :
+private theorem shift_eq_zero {x : ι → ℤ} {i : ι} (h : shift x i 1 = 0) :
     x = Pi.single i (-1) := by
   have h1 : shift (shift x i 1) i (-1) = x := by rw [shift_shift, add_neg_cancel, shift_zero]
   rw [← h1, h, shift, zero_add]
 
 omit [Fintype ι] in
-private theorem leafBond_ends(p : ι × Bool) :
+private theorem leafBond_ends (p : ι × Bool) :
     (leafBond p).1 = 0 ∧ shift (leafBond p).1 (leafBond p).2 1 = leaf p ∨
       (leafBond p).1 = leaf p ∧ shift (leafBond p).1 (leafBond p).2 1 = 0 := by
   obtain ⟨i, s⟩ := p
@@ -898,7 +910,7 @@ private theorem exists_leafBond {b : Bond ι} (h : b.1 = 0 ∨ shift b.1 b.2 1 =
   · exact ⟨(b.2, false), Prod.ext (shift_eq_zero h) rfl⟩
 
 omit [Fintype ι] in
-private theorem leaf_injective: Function.Injective (leaf (ι := ι)) := fun p q h => by
+private theorem leaf_injective : Function.Injective (leaf (ι := ι)) := fun p q h => by
   obtain ⟨i, s⟩ := p
   obtain ⟨j, t⟩ := q
   have h1 := congrFun h i
@@ -911,7 +923,7 @@ private theorem leaf_injective: Function.Injective (leaf (ι := ι)) := fun p q 
     cases s <;> simp_all
 
 omit [Fintype ι] in
-private theorem leaf_ne_zero(p : ι × Bool) : leaf p ≠ 0 := fun h => by
+private theorem leaf_ne_zero (p : ι × Bool) : leaf p ≠ 0 := fun h => by
   have h1 := congrFun h p.1
   rw [leaf, Pi.single_eq_same] at h1
   obtain ⟨i, s⟩ := p
@@ -986,7 +998,7 @@ private theorem freeCorr_le_tanh {β : ℝ} (hβ : 0 ≤ β) {S : Finset (ι →
     _ = _ := sum_singleton _ _
 
 /-- **The origin and its neighbours.** For `d ≥ 2` and `β ≥ 0` the finite-size quantity of this set
-is at most `2 d (2 d - 1) (tanh β)²`. -/
+is at most `2 d (2 d - 1) (tanh β)²`. Equality holds, which is not proved. -/
 theorem phi_star_le [Nontrivial ι] {β : ℝ} (hβ : 0 ≤ β) :
     phi β (starSet ι) ≤ 2 * Fintype.card ι * (2 * Fintype.card ι - 1) * Real.tanh β ^ 2 := by
   have ht := tanh_nonneg hβ

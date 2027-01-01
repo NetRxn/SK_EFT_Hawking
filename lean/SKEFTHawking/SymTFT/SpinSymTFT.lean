@@ -8,8 +8,8 @@ the substantive Wave 2a.3 instance theorem.
 
 ## Wave 2a.2 deliverables
 
-- **`IsSpinSymTFT B C`** — typeclass-extension predicate combining
-  `IsBulkBoundary B C` with spin-structure compatibility.
+- **`IsSpinSymTFT B C`**: predicate on a bulk and a boundary category for
+  spin-structure compatibility.
 - **`boundaryAnomaly`** — boundary anomaly map (Witten-Yonekura inflow
   convention).
 - **`IsAnomalyFree`** — vanishing-anomaly predicate on a substrate.

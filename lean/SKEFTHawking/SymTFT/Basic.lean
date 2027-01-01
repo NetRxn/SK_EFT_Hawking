@@ -1,10 +1,10 @@
 /-
 # Phase 6r Wave 1a.3 — SymTFT predicate-substrate (KOZ + FMT wrapper)
 
-Bosonic-SymTFT predicate scaffolding implementing the Kaidi–Ohmori–Zheng
+Bosonic-SymTFT predicates, motivated by the Kaidi–Ohmori–Zheng
 "Drinfeld center + Lagrangian-algebra boundary" working framework
-(arXiv:2209.11062, Commun. Math. Phys. 404 (2023) 1021) wrapped in the
-Freed–Moore–Teleman axiomatic functorial predicate layer
+(arXiv:2209.11062, Commun. Math. Phys. 404 (2023) 1021) and the
+functorial framework of Freed, Moore and Teleman
 (arXiv:2209.07471, Quantum Topology 15 (2024) 779).
 
 This module contains the predicates `Is3DTQFT` and `IsSymTFTSlab`, which

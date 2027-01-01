@@ -45,7 +45,7 @@ namespace SKEFTHawking.SymTFTAudit
 It is not the Witt group of non-degenerate braided fusion categories
 (Davydov, Müger, Nikshych and Ostrik), nor a quotient of it that has been constructed. The modular
 relation `(S T)³ = exp(2πi c/8) S²` determines `c` modulo 8 (`GappedWalls.phase_eq_iff`) and nothing
-finer: for every integer `m` there are data with one anyon and `c = 8 m`
+finer: for every integer `m` there are data with one label (the vacuum) and `c = 8 m`
 (`GappedWalls.rankOne_boundary`). So the residue modulo 24 is additional information about a chiral
 theory. -/
 def WittInvariant : Type := ZMod 24
@@ -62,7 +62,7 @@ def WittInvariant.fromChiralCentralCharge : ℤ →+ WittInvariant :=
 
 /-- **`WittTrivial c`**: the residue of `c` modulo 24 is zero, that is `24 ∣ c`
 (`WittTrivial_iff_dvd`). It does not say that a braided fusion category is trivial in the Witt
-group: `8` is not `WittTrivial`, and the `E₈` level 1 state has `c = 8` and no anyons. -/
+group: `8` is not `WittTrivial`, and the `E₈` level 1 state has `c = 8` and no nontrivial anyons. -/
 def WittTrivial (c : ℤ) : Prop :=
   WittInvariant.fromChiralCentralCharge c = 0
 
@@ -186,7 +186,7 @@ theorem wittInvariant_homomorphism_witness :
           WittInvariant.fromChiralCentralCharge c' :=
   fun c c' => map_add WittInvariant.fromChiralCentralCharge c c'
 
-/-- The statements of this section on residues modulo 24 together: the reduction is additive,
+/-- The statements of the sections above on residues modulo 24 together: the reduction is additive,
 `24 ∣ 8·N_f ↔ 3 ∣ N_f`, and the cases `N_f = 3`, `1` and `2`. -/
 theorem stage5_closure_summary :
     (∀ c c' : ℤ,
