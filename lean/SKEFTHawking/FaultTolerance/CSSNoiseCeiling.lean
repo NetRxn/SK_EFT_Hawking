@@ -20,8 +20,9 @@ Results.
 * `CSSCode.mul_log_two_le_failure`: under the same condition the failure probabilities `fX`, `fZ`
   of two syndrome decoders, one per type, whose corrections have the measured syndrome satisfy
   `k log 2 ≤ h(fX) + h(fZ) + (fX + fZ) log (2^k - 1)`.
-* `CSSCode.eleven_div_lt_max_failure`: for `k ≥ 1` and any two syndrome decoders the larger
-  failure probability exceeds `11/100`. Their sum is at least `1 - 2/k`
+* `CSSCode.eleven_div_lt_failure_add_failure`: for `k ≥ 1` and any two syndrome decoders the
+  failure probabilities add up to more than `11/50`, so the larger one exceeds `11/100`
+  (`CSSCode.eleven_div_lt_max_failure`). Their sum is also at least `1 - 2/k`
   (`CSSCode.one_sub_le_failure_add_failure`), which is empty for `k ≤ 2`.
 * `CSSCode.eleven_div_lt_measureReal`: the same bound for the probability of `LogicalFailure`.
 
@@ -30,7 +31,8 @@ about `0.1464`.
 
 Scope. Errors on different qubits are independent. If `X` and `Z` errors on one qubit are
 correlated, as for pure `Y` noise, the statements still bound decoders that each see one
-syndrome, but not a joint decoder. Syndromes are perfect. Nothing is said about a device. The
+syndrome. No statement here covers a joint decoder, which can do better for correlated errors.
+Syndromes are perfect. Nothing is said about a device. The
 ingredients are known: Fano's inequality, the cleaning lemma (Bravyi and Terhal; Yoshida and
 Chuang) and the comparison of flips with erasures (Ahlswede and Gács; Evans, Kenyon, Peres and
 Schulman 2000). No novelty is claimed.
@@ -1020,7 +1022,7 @@ theorem equivocation_errorClassLaw_le [Fintype ρ'] [DecidableEq ρ'] (Q : CSSCo
   have h := Q.numLogical_sub_infoX_le hp hD
   rwa [infoX_eq_syndrome, sub_sub_cancel] at h
 
-/-- **No CSS code protects both kinds of logical information above the ceiling.** Let
+/-- **Above the ceiling two separate decoders cannot both succeed, for any CSS code.** Let
 `(1 - 2 pX i)² + (1 - 2 pZ i)² ≤ 1` for every qubit, let `fX` be the failure probability of a
 decoder of the `X` errors from the `Z` syndrome, and `fZ` that of a decoder of the `Z` errors
 from the `X` syndrome; failure means leaving an operator that is not a stabilizer. Then
@@ -1048,8 +1050,9 @@ theorem mul_log_two_le_failure (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
   have h3 := Q.infoX_add_infoZ_le h
   linarith
 
-/-- The ceiling for arbitrary decoders: some pair of decoders with the right syndromes fails at
-most as often and obeys `mul_log_two_le_failure`. -/
+/-- The ceiling for arbitrary decoders: there are numbers `a ≤ fX` and `b ≤ fZ` that obey the
+inequality of `mul_log_two_le_failure`. They are the failure probabilities of two decoders with
+the right syndromes. -/
 theorem exists_mul_log_two_le (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
     (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
     (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
@@ -1066,6 +1069,33 @@ theorem exists_mul_log_two_le (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
   exact ⟨_, _, ⟨failureProb_nonneg hX _ _, h2⟩, ⟨failureProb_nonneg hZ _ _, h4⟩,
     Q.mul_log_two_le_failure h h1 h3⟩
 
+/-- **A bound on the sum of the failure probabilities,** for all pairs of syndrome decoders: if
+`t ≤ 1/2` and `2 (h(t) + t log (2^k - 1)) < k log 2`, the sum exceeds `2 t`. -/
+theorem two_mul_lt_failure_add_failure (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
+    (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1) {t : ℝ} (ht : t ≤ 1 / 2)
+    (hkt : 2 * (binEntropy t + t * log (2 ^ Q.numLogical - 1)) < Q.numLogical * log 2)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    2 * t < failureProb (rowSpace Q.HX) Q.HZ DX pX + failureProb (rowSpace Q.HZ) Q.HX DZ pZ := by
+  by_contra hcon
+  obtain ⟨a, b, ha, hb, hab⟩ := Q.exists_mul_log_two_le h DX DZ
+  have h0 : a + b ≤ 2 * t := (add_le_add ha.2 hb.2).trans (not_lt.1 hcon)
+  have ha0 := ha.1
+  have hb0 := hb.1
+  have hL := (log_two_pow_sub_one_mem Q.numLogical).1
+  have hc : binEntropy a + binEntropy b ≤ 2 * binEntropy ((a + b) / 2) := by
+    have h1 := (StrictConcaveOn.concaveOn strictConcave_binEntropy).2
+      (show a ∈ Set.Icc (0 : ℝ) 1 from ⟨ha0, by linarith⟩)
+      (show b ∈ Set.Icc (0 : ℝ) 1 from ⟨hb0, by linarith⟩)
+      (show (0 : ℝ) ≤ 1 / 2 by norm_num) (show (0 : ℝ) ≤ 1 / 2 by norm_num) (by norm_num)
+    simp only [smul_eq_mul] at h1
+    rw [show 1 / 2 * a + 1 / 2 * b = (a + b) / 2 by ring] at h1
+    linarith
+  have hm : binEntropy ((a + b) / 2) ≤ binEntropy t :=
+    binEntropy_strictMonoOn.monotoneOn ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩
+      (by linarith)
+  have hl := mul_le_mul_of_nonneg_right h0 hL
+  linarith
+
 /-- **A bound on the larger failure probability,** for all pairs of syndrome decoders: every
 `t ≤ 1/2` with `2 (h(t) + t log (2^k - 1)) < k log 2` is exceeded. -/
 theorem lt_max_failure (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
@@ -1074,38 +1104,48 @@ theorem lt_max_failure (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
     (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
     t < max (failureProb (rowSpace Q.HX) Q.HZ DX pX)
       (failureProb (rowSpace Q.HZ) Q.HX DZ pZ) := by
-  by_contra hcon
-  obtain ⟨h1, h2⟩ := max_le_iff.1 (not_lt.1 hcon)
-  obtain ⟨a, b, ha, hb, hab⟩ := Q.exists_mul_log_two_le h DX DZ
-  have hL := (log_two_pow_sub_one_mem Q.numLogical).1
-  have hmono : ∀ x, 0 ≤ x → x ≤ t → binEntropy x + x * log (2 ^ Q.numLogical - 1) ≤
-      binEntropy t + t * log (2 ^ Q.numLogical - 1) := fun x h0 hx =>
-    add_le_add (binEntropy_strictMonoOn.monotoneOn ⟨h0, by linarith⟩
-      ⟨h0.trans hx, by linarith⟩ hx) (mul_le_mul_of_nonneg_right hx hL)
-  have h3 := hmono a ha.1 (ha.2.trans h1)
-  have h4 := hmono b hb.1 (hb.2.trans h2)
+  have h1 := Q.two_mul_lt_failure_add_failure h ht hkt DX DZ
+  have h2 := add_le_add (le_max_left (failureProb (rowSpace Q.HX) Q.HZ DX pX)
+    (failureProb (rowSpace Q.HZ) Q.HX DZ pZ)) (le_max_right (failureProb (rowSpace Q.HX) Q.HZ DX pX)
+    (failureProb (rowSpace Q.HZ) Q.HX DZ pZ))
   linarith
 
 /-- **One bound for every code.** Let `(1 - 2 pX i)² + (1 - 2 pZ i)² ≤ 1` for every qubit. For
-every CSS code with at least one logical qubit and every pair of syndrome decoders, one of the
-two failure probabilities is larger than `11/100`. So they do not both tend to zero along any
+every CSS code with at least one logical qubit and every pair of syndrome decoders, the two
+failure probabilities add up to more than `11/50`. So they do not both tend to zero along any
 family of such codes. -/
+theorem eleven_div_lt_failure_add_failure (Q : CSSCode ρ ρ' ι) (hk : 0 < Q.numLogical)
+    {pX pZ : ι → ℝ} (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    11 / 50 < failureProb (rowSpace Q.HX) Q.HZ DX pX +
+      failureProb (rowSpace Q.HZ) Q.HX DZ pZ := by
+  have hkt : 2 * (binEntropy (11 / 100) + 11 / 100 * log (2 ^ Q.numLogical - 1)) <
+      Q.numLogical * log 2 := by
+    have h1 := binEntropy_eleven_div_lt
+    have hl : 0 < log 2 := log_pos one_lt_two
+    rcases Nat.lt_or_ge 1 Q.numLogical with h2 | h2
+    · have h3 := (log_two_pow_sub_one_mem Q.numLogical).2
+      have h4 : (2 : ℝ) ≤ Q.numLogical := by exact_mod_cast h2
+      nlinarith
+    · have h3 : Q.numLogical = 1 := by omega
+      rw [h3]
+      norm_num
+      linarith
+  have h5 := Q.two_mul_lt_failure_add_failure h (by norm_num) hkt DX DZ
+  linarith
+
+/-- One of the two failure probabilities is larger than `11/100`, for every CSS code with a
+logical qubit and every pair of syndrome decoders, at the rates of
+`eleven_div_lt_failure_add_failure`. -/
 theorem eleven_div_lt_max_failure (Q : CSSCode ρ ρ' ι) (hk : 0 < Q.numLogical)
     {pX pZ : ι → ℝ} (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
     (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
     11 / 100 < max (failureProb (rowSpace Q.HX) Q.HZ DX pX)
       (failureProb (rowSpace Q.HZ) Q.HX DZ pZ) := by
-  refine Q.lt_max_failure h (by norm_num) ?_ DX DZ
-  have h1 := binEntropy_eleven_div_lt
-  have hl : 0 < log 2 := log_pos one_lt_two
-  rcases Nat.lt_or_ge 1 Q.numLogical with h2 | h2
-  · have h3 := (log_two_pow_sub_one_mem Q.numLogical).2
-    have h4 : (2 : ℝ) ≤ Q.numLogical := by exact_mod_cast h2
-    nlinarith
-  · have h3 : Q.numLogical = 1 := by omega
-    rw [h3]
-    norm_num
-    linarith
+  have h1 := Q.eleven_div_lt_failure_add_failure hk h DX DZ
+  by_contra hcon
+  obtain ⟨h2, h3⟩ := max_le_iff.1 (not_lt.1 hcon)
+  linarith
 
 /-- **Many logical qubits.** Under the condition of `mul_log_two_le_failure` the failure
 probabilities of any two syndrome decoders, one per type, add up to at least `1 - 2/k`. This is
@@ -1159,7 +1199,8 @@ theorem max_failure_le_measureReal (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
   rw [← h2]
   exact max_le (measureReal_mono fun _ h => Or.inl h) (measureReal_mono fun _ h => Or.inr h)
 
-/-- **Above the ceiling every CSS code fails.** Let `X` and `Z` errors hit the qubits at rates
+/-- **Above the ceiling separate decoders fail for every CSS code.** Let `X` and `Z` errors hit
+the qubits at rates
 with `(1 - 2 pX i)² + (1 - 2 pZ i)² ≤ 1`, independently between qubits. For every code with a
 logical qubit and every pair of decoders that each see one syndrome, `LogicalFailure` has
 probability larger than `11/100`, also if the `X` and `Z` errors depend on each other. -/
@@ -1229,7 +1270,8 @@ theorem exists_pureY_fourOneTwo :
 
 /-- **The syndrome condition in `mul_log_two_le_failure` is needed.** For the `[[4,2,2]]` code
 with completely random `X` errors and no `Z` errors, a decoder that always returns a correction
-with the wrong syndrome has `fX = 1`, and `fZ = 0`. The right side is then `log 3 < 2 log 2`. -/
+with the wrong syndrome has `fX = 1`, and `fZ = 0`. The rates satisfy the
+condition `(1 - 2 pX)² + (1 - 2 pZ)² ≤ 1`. The right side is then `log 3 < 2 log 2`. -/
 theorem exists_lt_mul_log_two : ∃ DX DZ : (Fin 1 → ZMod 2) → Fin 4 → ZMod 2,
     binEntropy (failureProb (rowSpace fourTwoTwo.HX) fourTwoTwo.HZ DX fun _ => 1 / 2) +
       binEntropy (failureProb (rowSpace fourTwoTwo.HZ) fourTwoTwo.HX DZ fun _ => 0) +
