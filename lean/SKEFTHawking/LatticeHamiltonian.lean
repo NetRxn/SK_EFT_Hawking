@@ -303,22 +303,21 @@ private theorem mem_cube_of_ne_zero {d n R : ℕ} {h : (Fin d → ℤ) → Matri
   rw [Finset.mem_Icc]
   omega
 
-/-- **For a kernel of finite range the Bloch Hamiltonian is a finite sum**, a trigonometric
-polynomial with one cube of sites for all momenta. -/
-theorem finite_range_bloch_is_finite_sum {d n : ℕ} {H : Kernel d n}
-    (hfr : FiniteRange d n (reducedKernel H)) :
-    ∃ R : ℕ, ∀ k : BrillouinZone d, blochHamiltonian H k =
+/-- **For a kernel of range `R` the Bloch Hamiltonian is a finite sum**, a trigonometric
+polynomial over the cube of half width `R`, the same for all momenta. -/
+theorem finite_range_bloch_is_finite_sum {d n R : ℕ} {H : Kernel d n}
+    (hR : ∀ x : Fin d → ℤ, (∃ i : Fin d, R < (x i).natAbs) → reducedKernel H x = 0)
+    (k : BrillouinZone d) : blochHamiltonian H k =
       ∑ x ∈ Fintype.piFinset fun _ : Fin d => Finset.Icc (-(R : ℤ)) R,
         latticeWave k (-x) • reducedKernel H x := by
-  obtain ⟨R, hR⟩ := hfr
-  refine ⟨R, fun k => finsum_eq_sum_of_support_subset _ fun x hx => ?_⟩
+  refine finsum_eq_sum_of_support_subset _ fun x hx => ?_
   exact mem_cube_of_ne_zero hR fun h => hx (by simp [h])
 
 /-- The Bloch Hamiltonian of a kernel of finite range is continuous on the Brillouin zone. -/
 theorem continuous_blochHamiltonian {d n : ℕ} {H : Kernel d n}
     (hfr : FiniteRange d n (reducedKernel H)) : Continuous (blochHamiltonian H) := by
-  obtain ⟨R, hR⟩ := finite_range_bloch_is_finite_sum hfr
-  rw [funext hR]
+  obtain ⟨R, hR⟩ := hfr
+  rw [funext (finite_range_bloch_is_finite_sum hR)]
   refine continuous_finsetSum _ fun x _ => ?_
   have h : Continuous fun k : BrillouinZone d => latticeWave k (-x) :=
     continuous_finsetProd _ fun i _ =>
@@ -330,7 +329,8 @@ This is the condition C1 of Golterman and Shamir, who ask for one continuous der
 theorem contDiff_blochHamiltonian {d n : ℕ} {H : Kernel d n}
     (hfr : FiniteRange d n (reducedKernel H)) (r : ℕ) (a b : Fin n) :
     ContDiff ℝ r fun κ : Fin d → ℝ => blochHamiltonian H (momentum κ) a b := by
-  obtain ⟨R, hR⟩ := finite_range_bloch_is_finite_sum hfr
+  obtain ⟨R, hR₀⟩ := hfr
+  have hR := finite_range_bloch_is_finite_sum hR₀
   simp only [hR, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, latticeWave_momentum]
   refine ContDiff.sum fun x _ => ContDiff.mul (ContDiff.cexp ?_) contDiff_const
   refine contDiff_const.mul (ContDiff.sum fun i _ => contDiff_const.mul ?_)
@@ -341,7 +341,8 @@ Hermitian. -/
 theorem isHermitian_blochHamiltonian {d n : ℕ} {H : Kernel d n}
     (hti : TranslationInvariant d n H) (hfr : FiniteRange d n (reducedKernel H))
     (hH : ∀ x y, (H x y)ᴴ = H y x) (k : BrillouinZone d) : (blochHamiltonian H k).IsHermitian := by
-  obtain ⟨R, hR⟩ := finite_range_bloch_is_finite_sum hfr
+  obtain ⟨R, hR₀⟩ := hfr
+  have hR := finite_range_bloch_is_finite_sum hR₀
   rw [Matrix.IsHermitian, hR, Matrix.conjTranspose_sum]
   refine Finset.sum_nbij' (fun x => -x) (fun x => -x) ?_ ?_ ?_ ?_ ?_
   · intro x hx

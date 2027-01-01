@@ -785,4 +785,9 @@ theorem tpf_bosonic_exceeds_fock (tpf : TPFConstruction) (c : C2_fermion_only) :
     IsEmpty (tpf.LocalSpace ≃ₗ[ℂ] FermionicFockSpace c.n_modes) :=
   ⟨tpf.bosonic_fields_present, c.local_dim_eq, tpf_violates_C2 tpf c⟩
 
+/-- The count seven plus two used in paper 7 and its review record. It is arithmetic only and does
+not say that seven conditions restrict a model. By `gsConditionsBundle_nonempty_iff` the
+restrictions come from C1 and C3. -/
+theorem substantive_condition_count : 7 + 2 = 9 := by norm_num
+
 end SKEFTHawking.GoltermanShamir
