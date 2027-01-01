@@ -1,199 +1,154 @@
 import SKEFTHawking.Basic
 import SKEFTHawking.FermionBag4D
-import Mathlib
+import SKEFTHawking.ADW.SO4LinkMoments
 
 /-!
-# SO(4) Weingarten Calculus for ADW Lattice Gravity
+# SO(4) link integrals and the surrogate bond weight
 
-Formalizes the exact SO(4) Haar integration (Weingarten calculus) that produces
-the effective multi-fermion nearest-neighbor action for the ADW tetrad
-condensation model.
+**Link integrals.** The first section states the second and fourth moments of an SO(4) link matrix
+as integrals over the normalized Haar measure. They follow from `ADW.SO4LinkMoments`, which has the
+moments of `O · M` for a real matrix `M`.
 
-## Key Results
+* `weingarten_second_moment`: `⟨O_ab O_cd⟩ = δ_ac δ_bd / 4`.
+* `weingarten_fourth_weights`: the weight of two equal pairings is `5/72`, the weight of two
+  different pairings is `-1/72`, and the weight of the two `ε` tensors is `1/24`.
+* `weingarten_fourth_contraction`: these weights, counted with their three, six and twenty-four
+  terms, give `⟨(O·M)⁴⟩`.
+* `rankOne_quartic_opposes`: for a source of rank one the quadratic term of `log ⟨exp(O·M)⟩` is
+  positive and the quartic term is negative.
 
-1. Second-moment integral: factor = 1/N, positive for N > 0
-2. Fourth-moment: pair partition factor = 1/72 for N=4, ε-tensor = 1/24
-3. Fundamental channel coupling is non-negative
-4. Adjoint channel is suppressed relative to fundamental
-5. Planck occupation is non-negative and monotone decreasing
+**Surrogate bond weight.** The second section is about the expression
+`(1/4) f_x f_y + (1/24) f_x² f_y²` in occupation fractions `f`. It is a model with chosen
+coefficients. It is not the result of the link integral: there the first term is quadratic in the
+source, and the quartic term of a rank-one source has the opposite sign. The lemmas are statements
+about this expression only.
+
+**Scope.** `M` is a real matrix. The source of the lattice model is a bilinear in Grassmann
+variables and is not treated here.
 
 ## References
 
-- Collins & Śniady, Commun. Math. Phys. 264 (2006)
-- Kawamoto & Smit, NPB 192 (1981)
+- B. Collins and P. Śniady, Commun. Math. Phys. 264 (2006), for the weights
+- N. Kawamoto and J. Smit, Nucl. Phys. B 192 (1981)
 -/
 
 noncomputable section
 
 open Real
 
-/-
-PROBLEM
-═══════════════════════════════════════════════════════════════════
-SO(4) Weingarten second moment: concrete values
-═══════════════════════════════════════════════════════════════════
+/-! ## Link integrals -/
 
-The SO(4) second-moment factor 1/4 is positive
+section LinkIntegrals
 
-PROVIDED SOLUTION
-norm_num
--/
-theorem weingarten_2nd_factor : (0 : ℝ) < 1 / 4 := by
-  norm_num
+open MeasureTheory Matrix SKEFTHawking.ADW.SO4LinkMoments
+open SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
 
-/-
-PROBLEM
-1/4 = 0.25
+/-- **Second moments of an SO(4) link**: `⟨O_ab O_cd⟩ = δ_ac δ_bd / 4`. -/
+theorem weingarten_second_moment (a b c d : Fin 4) :
+    ∫ U, so4OfPair U a b * so4OfPair U c d ∂spin4Haar = if a = c ∧ b = d then 1 / 4 else 0 := by
+  have h := linkSource_mul (Matrix.single a b 1) (Matrix.single c d 1)
+  simp only [linkSource, Matrix.single_apply, mul_ite, mul_one, mul_zero, ite_and,
+    Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at h
+  rw [h]
+  rcases eq_or_ne a c with rfl | h1
+  · rcases eq_or_ne b d with rfl | h2
+    · simp
+    · simp [h2]
+  · simp [h1]
 
-PROVIDED SOLUTION
-rfl or norm_num
--/
-/-- The second-moment factor 1/4 equals 1/(dim SO(4) fundamental) -/
-theorem weingarten_2nd_so4 : (1 : ℝ) / ((2 : ℝ) * 2) = 1 / 4 := by
-  norm_num
+/-- **The weights of the fourth moments.** The row indices and the column indices of four entries
+each have three pairings. Two equal pairings have the weight `5/72`, two different ones `-1/72`,
+and the product of the two `ε` tensors `1/24`. Each integral below isolates one weight. -/
+theorem weingarten_fourth_weights :
+    ∫ U, so4OfPair U 0 0 ^ 2 * so4OfPair U 1 1 ^ 2 ∂spin4Haar = 5 / 72 ∧
+      ∫ U, so4OfPair U 0 0 * so4OfPair U 0 1 * so4OfPair U 1 0 * so4OfPair U 1 1 ∂spin4Haar =
+        -1 / 72 ∧
+      ∫ U, so4OfPair U 0 0 * so4OfPair U 1 1 * so4OfPair U 2 2 * so4OfPair U 3 3 ∂spin4Haar =
+        1 / 24 :=
+  ⟨pairWeight_diagonal, pairWeight_offDiagonal, epsilonWeight⟩
 
-/-
-PROBLEM
-═══════════════════════════════════════════════════════════════════
-SO(4) Weingarten fourth moment: concrete values for N=4
-═══════════════════════════════════════════════════════════════════
+/-- **The fourth moment from the weights**: three equal pairs of pairings give `(tr MᵀM)²`, six
+different ones give `tr (MᵀM)²`, and the contraction of the two `ε` tensors gives `24 det M`. -/
+theorem weingarten_fourth_contraction (M : Matrix (Fin 4) (Fin 4) ℝ) :
+    ∫ U, linkSource M U ^ 4 ∂spin4Haar =
+      3 * (∫ U, so4OfPair U 0 0 ^ 2 * so4OfPair U 1 1 ^ 2 ∂spin4Haar) * (Mᵀ * M).trace ^ 2 +
+        6 * (∫ U, so4OfPair U 0 0 * so4OfPair U 0 1 * so4OfPair U 1 0 * so4OfPair U 1 1
+          ∂spin4Haar) * ((Mᵀ * M) * (Mᵀ * M)).trace +
+        24 * (∫ U, so4OfPair U 0 0 * so4OfPair U 1 1 * so4OfPair U 2 2 * so4OfPair U 3 3
+          ∂spin4Haar) * M.det := by
+  rw [linkSource_fourth, pairWeight_diagonal, pairWeight_offDiagonal, epsilonWeight]
+  ring
 
-Pair partition factor for SO(4): 1/(4 × 6 × 3) = 1/72
+/-- **The quartic term opposes the quadratic term for a rank-one source.** For `M = z u vᵀ` with
+unit vectors and `z ≠ 0` the second derivative of `t ↦ log ⟨exp(t O·M)⟩` at zero is positive and the
+fourth derivative is negative. For other sources the quartic term can be positive, see
+`log_linkSource_one`. -/
+theorem rankOne_quartic_opposes {z : ℝ} (hz : z ≠ 0) {u v : Fin 4 → ℝ}
+    (hu : ∑ i, u i ^ 2 = 1) (hv : ∑ i, v i ^ 2 = 1) :
+    0 < iteratedDeriv 2 (fun t ↦ Real.log
+        (∫ U, Real.exp (t * linkSource (z • vecMulVec u v) U) ∂spin4Haar)) 0 ∧
+      iteratedDeriv 4 (fun t ↦ Real.log
+        (∫ U, Real.exp (t * linkSource (z • vecMulVec u v) U) ∂spin4Haar)) 0 < 0 := by
+  obtain ⟨h2, h4⟩ := log_linkSource_rankOne z hu hv
+  have h : 0 < z ^ 2 := by positivity
+  have h' : 0 < z ^ 4 := by positivity
+  constructor <;> linarith
 
-PROVIDED SOLUTION
-norm_num
--/
-theorem weingarten_4th_so4_pair : (1 : ℝ) / 72 > 0 := by
-  finiteness
+end LinkIntegrals
 
-/-
-PROBLEM
-ε-tensor factor: 1/24 > 0
+/-! ## The surrogate bond weight in occupation fractions -/
 
-PROVIDED SOLUTION
-norm_num
--/
-theorem weingarten_epsilon_so4 : (1 : ℝ) / 24 > 0 := by
-  norm_num
-
-/-
-PROBLEM
-The pair partition factor is smaller than the second-moment factor:
-    1/72 < 1/4 (adjoint suppressed relative to fundamental)
-
-PROVIDED SOLUTION
-norm_num
--/
-theorem adjoint_channel_suppressed : (1 : ℝ) / 72 < 1 / 4 := by
-  norm_num
-
-/-
-PROBLEM
-═══════════════════════════════════════════════════════════════════
-Bond weight properties
-═══════════════════════════════════════════════════════════════════
-
-Fundamental channel bond weight is non-negative for non-negative inputs
-
-PROVIDED SOLUTION
-Apply mul_nonneg repeatedly. 1/4 ≥ 0 by norm_num. n_x/N ≥ 0 and n_y/N ≥ 0 by div_nonneg from hypotheses and le_of_lt hN.
--/
+/-- The first term of the surrogate bond weight is not negative for non-negative occupations. The
+coefficient `1/4` is a choice of the model. -/
 theorem fundamental_channel_nonneg (n_x n_y N : ℝ) (hx : 0 ≤ n_x) (hy : 0 ≤ n_y) (hN : 0 < N) :
     0 ≤ (1 / 4) * (n_x / N) * (n_y / N) := by
   positivity
 
-/-
-PROBLEM
-Adjoint channel bond weight is non-negative for non-negative inputs
-
-PROVIDED SOLUTION
-Apply mul_nonneg repeatedly. 1/24 ≥ 0 by norm_num. The squares are nonneg by sq_nonneg. Use mul_nonneg and sq_nonneg.
--/
+/-- The second term of the surrogate bond weight is not negative. The coefficient `1/24` is a choice
+of the model; the link integral gives a quartic term of the opposite sign for a rank-one source, see
+`rankOne_quartic_opposes`. -/
 theorem adjoint_channel_nonneg (n_x n_y N : ℝ) :
     0 ≤ (1 / 24) * (n_x / N) ^ 2 * (n_y / N) ^ 2 := by
   positivity
 
-/-
-PROBLEM
-Total bond weight (fundamental + adjoint) is non-negative
-
-PROVIDED SOLUTION
-Use add_nonneg with fundamental_channel_nonneg and adjoint_channel_nonneg.
--/
+/-- The surrogate bond weight is not negative for non-negative occupations. -/
 theorem total_bond_nonneg (n_x n_y N : ℝ) (hx : 0 ≤ n_x) (hy : 0 ≤ n_y) (hN : 0 < N) :
     0 ≤ (1 / 4) * (n_x / N) * (n_y / N) + (1 / 24) * (n_x / N) ^ 2 * (n_y / N) ^ 2 := by
   positivity
 
-/-
-PROBLEM
-For attractive coupling (g ≤ 0), the bond action ≤ 0
-    (lowers energy, favors condensation)
-
-PROVIDED SOLUTION
-Use mul_nonpos_of_nonpos_of_nonneg with hg and total_bond_nonneg.
--/
+/-- For `g ≤ 0` the surrogate bond action, which is linear in `g`, is not positive. After the exact
+link integral the quadratic term does not depend on the sign of the source, see
+`SKEFTHawking.ADW.SO4LinkMoments.log_linkSource_second`. -/
 theorem attractive_bond_action_nonpos (g n_x n_y N : ℝ)
     (hg : g ≤ 0) (hx : 0 ≤ n_x) (hy : 0 ≤ n_y) (hN : 0 < N) :
     g * ((1 / 4) * (n_x / N) * (n_y / N) + (1 / 24) * (n_x / N) ^ 2 * (n_y / N) ^ 2) ≤ 0 := by
   exact mul_nonpos_of_nonpos_of_nonneg hg ( by positivity )
 
-/-
-PROBLEM
-═══════════════════════════════════════════════════════════════════
-SO(4) representation theory
-═══════════════════════════════════════════════════════════════════
+/-! ## Arithmetic of dimensions -/
 
-SO(4) fundamental has dimension 4 = 2 × 2 (from SU(2)_L × SU(2)_R)
-
-PROVIDED SOLUTION
-decide or norm_num
--/
+/-- `2 · 2 = 4`, the dimension of the vector of SO(4) as a product of two doublets. Arithmetic only;
+no representation is constructed here. -/
 theorem so4_fundamental_dim : (2 : ℕ) * 2 = 4 := by
   grind +splitImp
 
-/-
-PROBLEM
-Tensor product decomposition: 4 × 4 = 1 + 3 + 3 + 9 = 16
-
-PROVIDED SOLUTION
-decide or norm_num
--/
+/-- `1 + 3 + 3 + 9 = 16`, the dimensions in the product of two SO(4) vectors. Arithmetic only; the
+decomposition is not proved here. -/
 theorem so4_tensor_product_decomp : 1 + 3 + 3 + 9 = (16 : ℕ) := by
   norm_num
 
-/-
-PROBLEM
-═══════════════════════════════════════════════════════════════════
-Planck/Bose-Einstein occupation
-═══════════════════════════════════════════════════════════════════
+/-! ## Planck occupation -/
 
-Planck occupation is non-negative: for x > 0, 1/(exp(x) - 1) > 0
-
-PROVIDED SOLUTION
-For x > 0, exp(x) > 1 (by exp_gt_one_of_pos or Real.one_lt_exp hx.ne' hx.le), so exp(x) - 1 > 0, so 1/(exp(x)-1) > 0. Use div_pos one_pos (sub_pos.mpr ...).
--/
+/-- The Planck occupation `1/(exp x - 1)` is positive for `x > 0`. -/
 theorem planck_nonneg (x : ℝ) (hx : 0 < x) :
     0 < 1 / (Real.exp x - 1) := by
   exact one_div_pos.mpr ( by linarith [ Real.add_one_le_exp x ] )
 
-/-
-PROBLEM
-exp(x) > 1 for x > 0 (used in Planck formula denominator)
-
-PROVIDED SOLUTION
-Use Real.one_lt_exp (or exp_lt_exp, or the fact that exp is strictly monotone and exp 0 = 1).
--/
+/-- `exp x > 1` for `x > 0`, for the denominator of the Planck occupation. -/
 theorem exp_gt_one_of_pos (x : ℝ) (hx : 0 < x) :
     1 < Real.exp x := by
   aesop
 
-/-
-PROBLEM
-Planck occupation is monotone decreasing: larger x → smaller occupation
-
-PROVIDED SOLUTION
-Since x₁ < x₂ and exp is strictly monotone, exp x₁ < exp x₂, so exp x₁ - 1 < exp x₂ - 1. Both denominators are positive (since x₁ > 0 implies exp x₁ > 1). Then use div_lt_div_of_pos_left (or one_div_lt_one_div_of_lt) to flip the inequality.
--/
+/-- The Planck occupation decreases strictly in `x > 0`. -/
 theorem planck_monotone (x₁ x₂ : ℝ) (hx₁ : 0 < x₁) (hx₂ : x₁ < x₂) :
     1 / (Real.exp x₂ - 1) < 1 / (Real.exp x₁ - 1) := by
   gcongr ; aesop
