@@ -12,21 +12,28 @@ import SKEFTHawking.EvenUnimodularRanks
   constant coefficient is `1`.
 * Rank 8: `Θ_A = E₄`, so there are `240 σ₃(n)` vectors of norm `2n`, and 240 of norm 2
   (`theta_rank_eight`, `vectorCount_rank_eight`, `vectorCount_two_rank_eight`).
-* Rank 16: `Θ_A = E₄²`, so 480 vectors of norm 2, and any two forms have the same theta function
-  (`theta_rank_sixteen`, `vectorCount_two_rank_sixteen`, `theta_rank_sixteen_unique`).
+* Rank 16: `Θ_A = E₄² = E₈`, so there are `480 σ₇(n)` vectors of norm `2n`, and 480 of norm 2. Any
+  two forms have the same theta function (`theta_rank_sixteen`, `E₄sq_eq_E_eight`,
+  `vectorCount_rank_sixteen`, `vectorCount_two_rank_sixteen`, `theta_rank_sixteen_unique`).
 * Rank 24: `Θ_A = E₄³ + (N₂ - 720) Δ`, where `N₂` is the number of vectors of norm 2
-  (`theta_rank_twentyfour`). The character `Θ_A / η²⁴` minus `q⁻¹` tends to `N₂ + 24` at the cusp
-  (`latticeCharacter_rank_twentyfour_tendsto`).
-* `E₈^N` has theta function `E₄^N` (`theta_e8Sum`). For three copies the character is `E₄³ / Δ`, with
-  constant term `744` (`latticeCharacter_e8Sum_three`, `latticeCharacter_e8Sum_three_tendsto`).
+  (`theta_rank_twentyfour`), so two forms have the same theta function exactly when they have the
+  same `N₂` (`theta_rank_twentyfour_eq_iff`). The character `Θ_A / η²⁴` minus `q⁻¹` tends to
+  `N₂ + 24` at the cusp (`latticeCharacter_rank_twentyfour_tendsto`).
+* `N` copies of the `E₈` lattice have theta function `E₄^N` (`theta_e8Sum`). For three copies the
+  character is `E₄³ / Δ`, with constant term `744` (`latticeCharacter_e8Sum_three`,
+  `latticeCharacter_e8Sum_three_tendsto`).
 
-All of this is classical (Hecke, Witt; see Serre, *A Course in Arithmetic*, Ch. VII, §6). No novelty is
-claimed. Not new in Lean either: Tau Ceti (`TauCeti/NumberTheory/ModularForms/ThetaSeries/`) has the
-level-one form, the rank 8, 16 and 24 identities and the vector counts on `ZLattice`. Tau Ceti is not a
-dependency; this is an independent proof on this project's matrix carrier.
+In `Θ_A = E₄² = E₈` the symbol `E₈` is the Eisenstein series of weight 8, not the lattice.
+
+All of this is classical (Hecke, Witt; see Serre, *A Course in Arithmetic*, Ch. VII, §6). No
+novelty is claimed. Not new in Lean either: Tau Ceti
+(`TauCeti/NumberTheory/ModularForms/ThetaSeries/`) has the level-one form, the rank 8, 16 and 24
+identities and the vector counts on `ZLattice`. Tau Ceti is not a dependency; this is an independent
+proof on this project's matrix carrier.
 
 The statements concern theta functions of lattices, not Standard Model fermions. Equality of
-the theta functions of two forms of rank 16 says nothing here about whether the forms are isometric.
+the theta functions of two forms of rank 16 does not make the forms isometric: `D₁₆⁺` and `E₈ ⊕ E₈`
+are a counterexample (`EvenUnimodularD16.lean`).
 -/
 
 namespace SKEFTHawking.EvenUnimodularTheta
@@ -40,8 +47,8 @@ variable {d : ℕ}
 
 /-! ## Counting vectors -/
 
-/-- The number of integer vectors with `vᵀAv = m`. For a positive-definite even unimodular form the set
-is finite (`finite_norm_eq`); for an infinite set `Nat.card` is 0. -/
+/-- The number of integer vectors with `vᵀAv = m`. For a positive-definite even unimodular form the
+set is finite (`finite_norm_eq`); for an infinite set `Nat.card` is 0. -/
 noncomputable def vectorCount (A : Matrix (Fin d) (Fin d) ℤ) (m : ℤ) : ℕ :=
   Nat.card {v : Fin d → ℤ // v ⬝ᵥ A *ᵥ v = m}
 
@@ -162,8 +169,14 @@ theorem differentiableOn_latticeTheta {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.P
   rw [Complex.norm_exp, Complex.norm_exp, Real.exp_le_exp]
   have hw' : z.im / 2 < w.im := hw
   have := mul_le_mul_of_nonneg_left hw'.le (mul_nonneg Real.pi_pos.le hQ)
-  simp
-  nlinarith
+  have hl : ((π : ℂ) * I * w * Q).re = -(π * w.im * Q) := by
+    simp only [mul_re, mul_im, ofReal_re, ofReal_im, Complex.I_re, Complex.I_im]
+    ring
+  have hr : ((π : ℂ) * I * (I * ((z.im / 2 : ℝ) : ℂ)) * Q).re = -(π * (z.im / 2) * Q) := by
+    simp only [mul_re, mul_im, ofReal_re, ofReal_im, Complex.I_re, Complex.I_im]
+    ring
+  rw [hl, hr]
+  linarith
 
 /-- The theta function is invariant under the weight `w = d / 2` action of `S`. -/
 theorem theta_slash_S {A : Matrix (Fin d) (Fin d) ℤ} (hA : IsEvenUnimodular A)
@@ -273,23 +286,23 @@ theorem qExpansion_E₄cube : qExpansion 1 E₄cube = qExpansion 1 E₄ ^ 3 :=
   ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL E₄ 3
 
 /-- The constant `q`-coefficient of `E₄²` is `1`. -/
-theorem E₄sq_coeff_zero: (qExpansion 1 E₄sq).coeff 0 = 1 := by
+theorem E₄sq_coeff_zero : (qExpansion 1 E₄sq).coeff 0 = 1 := by
   rw [qExpansion_E₄sq]
   simp [pow_two, PowerSeries.coeff_mul, E₄_coeff_zero, -PowerSeries.coeff_zero_eq_constantCoeff]
 
 /-- The first `q`-coefficient of `E₄²` is `480`. -/
-theorem E₄sq_coeff_one: (qExpansion 1 E₄sq).coeff 1 = 480 := by
+theorem E₄sq_coeff_one : (qExpansion 1 E₄sq).coeff 1 = 480 := by
   rw [qExpansion_E₄sq]
   norm_num [pow_two, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, E₄_coeff_zero,
     E₄_qExpansion_coeff_one, -PowerSeries.coeff_zero_eq_constantCoeff]
 
 /-- The constant `q`-coefficient of `E₄³` is `1`. -/
-theorem E₄cube_coeff_zero: (qExpansion 1 E₄cube).coeff 0 = 1 := by
+theorem E₄cube_coeff_zero : (qExpansion 1 E₄cube).coeff 0 = 1 := by
   rw [qExpansion_E₄cube]
   simp [pow_succ, PowerSeries.coeff_mul, E₄_coeff_zero, -PowerSeries.coeff_zero_eq_constantCoeff]
 
 /-- The first `q`-coefficient of `E₄³` is `720`. -/
-theorem E₄cube_coeff_one: (qExpansion 1 E₄cube).coeff 1 = 720 := by
+theorem E₄cube_coeff_one : (qExpansion 1 E₄cube).coeff 1 = 720 := by
   rw [qExpansion_E₄cube]
   norm_num [pow_succ, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, E₄_coeff_zero,
     E₄_qExpansion_coeff_one, -PowerSeries.coeff_zero_eq_constantCoeff]
@@ -339,15 +352,30 @@ theorem theta_rank_sixteen {A : Matrix (Fin 16) (Fin 16) ℤ} (hA : IsEvenUnimod
     latticeTheta (A.map (Int.cast : ℤ → ℝ)) τ = E₄ τ ^ 2 := by
   rw [← E₄sq_apply, ← thetaForm_rank_sixteen hA hpd, thetaForm_apply]
 
+/-- `E₄² = E₈`, where `E₈` is the normalized Eisenstein series of weight 8. -/
+theorem E₄sq_eq_E_eight : E₄sq = ModularForm.E (k := 8) (by norm_num) :=
+  eq_of_coeff_eq fun n hn => by
+    obtain rfl : n = 0 := by simpa using hn
+    rw [E₄sq_coeff_zero, EisensteinSeries.E_qExpansion_coeff_zero _ ⟨4, rfl⟩]
+
+/-- **Rank 16**: there are `480 σ₇(n)` vectors of norm `2n`, for every `n ≥ 1`. -/
+theorem vectorCount_rank_sixteen {A : Matrix (Fin 16) (Fin 16) ℤ} (hA : IsEvenUnimodular A)
+    (hpd : (A.map (Int.cast : ℤ → ℝ)).PosDef) {n : ℕ} (hn : n ≠ 0) :
+    vectorCount A (2 * n) = 480 * σ 7 n := by
+  have h := thetaForm_qExpansion_coeff hA hpd (w := 8) (by norm_num) n
+  rw [thetaForm_rank_sixteen hA hpd, E₄sq_eq_E_eight,
+    EisensteinSeries.E_qExpansion_coeff _ ⟨4, rfl⟩, ite_eq_right hn,
+    show bernoulli 8 = -1 / 30 by decide +kernel] at h
+  norm_num at h
+  exact_mod_cast h.symm
+
 /-- **Rank 16**: every positive-definite even unimodular form has exactly 480 vectors of norm 2. -/
 theorem vectorCount_two_rank_sixteen {A : Matrix (Fin 16) (Fin 16) ℤ} (hA : IsEvenUnimodular A)
     (hpd : (A.map (Int.cast : ℤ → ℝ)).PosDef) : vectorCount A 2 = 480 := by
-  have h := thetaForm_qExpansion_coeff hA hpd (w := 8) (by norm_num) 1
-  rw [thetaForm_rank_sixteen hA hpd, E₄sq_coeff_one] at h
-  exact_mod_cast h.symm
+  simpa using vectorCount_rank_sixteen hA hpd one_ne_zero
 
-/-- **Rank 16**: any two positive-definite even unimodular forms have the same theta function. Nothing
-is said about whether they are isometric. -/
+/-- **Rank 16**: any two positive-definite even unimodular forms have the same theta function.
+They need not be isometric: see `EvenUnimodularD16.lean`. -/
 theorem theta_rank_sixteen_unique {A B : Matrix (Fin 16) (Fin 16) ℤ} (hA : IsEvenUnimodular A)
     (hpdA : (A.map (Int.cast : ℤ → ℝ)).PosDef) (hB : IsEvenUnimodular B)
     (hpdB : (B.map (Int.cast : ℤ → ℝ)).PosDef) (τ : ℍ) :
@@ -380,6 +408,17 @@ theorem theta_rank_twentyfour {A : Matrix (Fin 24) (Fin 24) ℤ} (hA : IsEvenUni
   rw [h, ← E₄cube_apply]
   rfl
 
+/-- **Rank 24: the number of vectors of norm 2 determines the theta function.** Two forms have the
+same value of the theta function at a point `τ`, whichever it is, exactly when they have the same
+number of vectors of norm 2. Nothing is said about whether the forms are isometric. -/
+theorem theta_rank_twentyfour_eq_iff {A B : Matrix (Fin 24) (Fin 24) ℤ} (hA : IsEvenUnimodular A)
+    (hpdA : (A.map (Int.cast : ℤ → ℝ)).PosDef) (hB : IsEvenUnimodular B)
+    (hpdB : (B.map (Int.cast : ℤ → ℝ)).PosDef) (τ : ℍ) :
+    latticeTheta (A.map (Int.cast : ℤ → ℝ)) τ = latticeTheta (B.map (Int.cast : ℤ → ℝ)) τ ↔
+      vectorCount A 2 = vectorCount B 2 := by
+  rw [theta_rank_twentyfour hA hpdA, theta_rank_twentyfour hB hpdB, add_right_inj,
+    mul_left_inj' (discriminant_ne_zero τ), sub_left_inj, Nat.cast_inj]
+
 /-- The second `q`-coefficient of `Δ` is `-24`. -/
 theorem discriminant_coeff_two : (qExpansion 1 discriminant).coeff 2 = -24 := by
   have hb4 : bernoulli 4 = -1 / 30 := by decide +kernel
@@ -405,8 +444,8 @@ theorem discriminant_coeff_two : (qExpansion 1 discriminant).coeff 2 = -24 := by
     ring
   rw [hf, ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL, FunLike.coe_sub,
     ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL, hq6, qExpansion_E₄cube]
-  norm_num [pow_succ, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, E₄_coeff_zero, h60, h4, h6,
-    E₄_qExpansion_coeff_one, E₆_qExpansion_coeff_one, -PowerSeries.coeff_zero_eq_constantCoeff]
+  norm_num [pow_succ, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, E₄_coeff_zero, h60, h4,
+    h6, E₄_qExpansion_coeff_one, E₆_qExpansion_coeff_one, -PowerSeries.coeff_zero_eq_constantCoeff]
 
 /-- Dividing a power series without constant term by `q`. -/
 theorem hasSum_div_of_coeff_zero {c : ℕ → ℂ} {q S : ℂ} (hq : q ≠ 0) (h0 : c 0 = 0)
@@ -417,7 +456,8 @@ theorem hasSum_div_of_coeff_zero {c : ℕ → ℂ} {q S : ℂ} (hq : q ≠ 0) (h
   simp only [smul_eq_mul, pow_succ]
   field_simp
 
-/-- **Rank 24, constant term of the character**: `Θ_A / η²⁴ - q⁻¹` tends to `N₂ + 24` at the cusp. -/
+/-- **Rank 24, constant term of the character**: `Θ_A / η²⁴ - q⁻¹` tends to `N₂ + 24` at the
+cusp. -/
 theorem latticeCharacter_rank_twentyfour_tendsto {A : Matrix (Fin 24) (Fin 24) ℤ}
     (hA : IsEvenUnimodular A) (hpd : (A.map (Int.cast : ℤ → ℝ)).PosDef) :
     Tendsto (fun τ : ℍ => latticeCharacter A τ - (𝕢 1 τ)⁻¹) atImInfty
@@ -458,7 +498,8 @@ theorem latticeCharacter_rank_twentyfour_tendsto {A : Matrix (Fin 24) (Fin 24) �
 
 /-- For an absolutely summable `F`, the product of `N` copies of `F` is absolutely summable over
 `Fin N → β`, and its sum is `(∑ F)^N`. For `β = ℤ` see `summable_normprod_pi` and
-`tsum_pi_eq_prod_tsum` in `LatticeTheta.lean`, which allow a different function in each coordinate. -/
+`tsum_pi_eq_prod_tsum` in `LatticeTheta.lean`, which allow a different function in each
+coordinate. -/
 theorem summable_and_tsum_prod_pi {β : Type*} {F : β → ℂ} (hF : Summable fun b => ‖F b‖) (N : ℕ) :
     Summable (fun w : Fin N → β => ‖∏ i, F (w i)‖) ∧
       ∑' w : Fin N → β, ∏ i, F (w i) = (∑' b, F b) ^ N := by
@@ -487,7 +528,7 @@ def blockEquiv (N : ℕ) : (Fin (8 * N) → ℤ) ≃ (Fin N → Fin 8 → ℤ) w
   right_inv w := by ext k i; simp
 
 /-- The form of `N` copies of `E₈` is the sum of the forms of the blocks. -/
-theorem e8Sum_quad(N : ℕ) (v : Fin (8 * N) → ℤ) :
+theorem e8Sum_quad (N : ℕ) (v : Fin (8 * N) → ℤ) :
     v ⬝ᵥ e8Sum N *ᵥ v = ∑ k, blockEquiv N v k ⬝ᵥ E8lit *ᵥ blockEquiv N v k := by
   simp only [dotProduct, mulVec, blockEquiv, Equiv.coe_fn_mk]
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
@@ -500,7 +541,8 @@ theorem e8Sum_quad(N : ℕ) (v : Fin (8 * N) → ℤ) :
 /-- **The theta function of `N` copies of `E₈` is `E₄^N`.** -/
 theorem theta_e8Sum (N : ℕ) (τ : ℍ) :
     latticeTheta ((e8Sum N).map (Int.cast : ℤ → ℝ)) τ = E₄ τ ^ N := by
-  have hs := (summable_gram_gaussian (E8lit.map (Int.cast : ℤ → ℝ)) e8r_posDef (τ : ℂ) τ.im_pos).norm
+  have hs :=
+    (summable_gram_gaussian (E8lit.map (Int.cast : ℤ → ℝ)) e8r_posDef (τ : ℂ) τ.im_pos).norm
   rw [← theta_rank_eight e8lit_even_unimodular e8r_posDef τ, latticeTheta, latticeTheta,
     ← (summable_and_tsum_prod_pi hs N).2, ← (blockEquiv N).tsum_eq]
   refine tsum_congr fun v => ?_
@@ -508,6 +550,13 @@ theorem theta_e8Sum (N : ℕ) (τ : ℍ) :
   simp only [quad_cast]
   push_cast
   rw [Finset.mul_sum]
+
+/-- Two copies of `E₈` have `480 σ₇(2) = 61920` vectors of norm 4. -/
+theorem vectorCount_four_e8Sum_two : vectorCount (d := 16) (e8Sum 2) 4 = 61920 := by
+  have h := vectorCount_rank_sixteen (A := e8Sum 2) (e8Sum_evenUnimodular 2) (e8Sum_posDef 2)
+    two_ne_zero
+  rw [show σ 7 2 = 129 by decide +kernel] at h
+  exact h
 
 /-- **The character of three copies of `E₈` is `E₄³ / Δ`.** -/
 theorem latticeCharacter_e8Sum_three (τ : ℍ) :

@@ -57,8 +57,9 @@ structure FermiPointData where
     carries no Hamiltonian, π₂(S²) ≅ ℤ is not proved, and `charge` is not shown to be a degree.
 
     A charge computed from a field is in `TopologicalBand.GapClosingCharge`. There the charge of a
-    gap closing in a `C²` two-band family is the difference of the Chern numbers of two slices. It is
-    an integer (`TopologicalBand.exists_int_eq_gapClosingCharge`), does not depend on the slices
+    gap closing in a `C²` two-band family is the difference of the Chern numbers of two slices. It
+    is an integer (`TopologicalBand.exists_int_eq_gapClosingCharge`), does not depend on the slices
+    as long as the gap closes only at one parameter value between them
     (`TopologicalBand.gapClosingCharge_eq_of_slices`), and takes the values 1 and -1 in the Haldane
     family. Its relation to the degree on a small sphere about one node is not proved there. -/
 theorem fermi_point_classification_pi2 :
@@ -470,9 +471,9 @@ computed. The statement only reads the status label. -/
 theorem adw_requires_nonperturbative :
     current_emergence_status.step5_adw_condensation ≠ .theorem := by decide
 
-/-- This statement is `2 = 2`. The point it records is not proved here: an emergent SU(2) that couples
-to both chiralities does not give the chiral SU(2)_L of the Standard Model, whatever the size of the
-tetrad coupling. -/
+/-- This statement is `2 = 2`. The point it records is not proved here: an emergent SU(2) that
+couples to both chiralities does not give the chiral SU(2)_L of the Standard Model, whatever the
+size of the tetrad coupling. -/
 theorem chirality_is_independent_obstruction :
     (2 : ℕ) = 2 := rfl
 
@@ -503,7 +504,7 @@ theorem coupling_deficit_downgrades_step5 :
 FermiPointTopology module: Volovik-Zubkov Fermi-point gauge emergence.
 
 Wave 1 (complete):
-  - FermiPointData: topological charge N classified by π₂(S²) = ℤ
+  - FermiPointData: topological charge N, an integer field of the record (no degree is computed)
   - VZ Theorem 2.1: |N|=1 → U(1) + vierbein, no spin connection (PROVED)
   - Mechanism A vs B distinction
   - Selch-Zubkov 2025: mixed spin connection

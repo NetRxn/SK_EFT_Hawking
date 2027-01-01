@@ -109,7 +109,7 @@ def test_confining_invariant_under_center_action() -> None:
 
 
 def test_nonzero_breaks_center_invariance() -> None:
-    """Non-zero P is NOT fixed under center action when ζ_N ≠ 1.
+    """Non-zero P is NOT fixed under center action for N ≥ 2.
 
     Mirrors Lean `nonzero_breaks_center_invariance`.
     """
@@ -130,7 +130,7 @@ def test_center_action_z2_unit_eq_neg_one() -> None:
 
 
 def test_confining_iff_center_invariant() -> None:
-    """Confining ⟺ centerAction = identity (when ζ_N ≠ 1).
+    """Confining ⟺ centerAction = identity (for N ≥ 2).
 
     Mirrors Lean strengthening theorem `confining_iff_center_invariant`.
     Biconditional consolidating forward (confining ⟹ invariant) and

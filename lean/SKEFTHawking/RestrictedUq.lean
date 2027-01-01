@@ -7,9 +7,11 @@ relations of U_q(sl_2) and E^ell = 0, F^ell = 0, K^ell = 1.
 It is not the small quantum group u_q(sl_2). The parameter is an indeterminate here, and
 K^ell = 1 with K E = q^2 E K forces (q^(2 ell) - 1) E = 0, and the same for F and
 K - K^{-1}. So in every module over a field where q acts by a number with q^(2 ell) ≠ 1 the
-generators E and F act as zero (`suq_collapse`). The small quantum group is the
-specialisation at a number q with q^2 a primitive ell-th root of unity. That algebra over the
-field is defined in SmallQuantumGroup.lean, and its dimension ell^3 is proved there.
+generators E and F act as zero (`suq_collapse`). The small quantum group, at a
+number q with q^2 a primitive ell-th root of unity, is defined in SmallQuantumGroup.lean, and its
+dimension ell^3 is proved there. `SmallUq k ell` maps to it, generators to generators and the
+parameter to q (`smallUqSpecialise`). That it is the quotient by the parameter minus q is not
+proved.
 
 Nothing is proved here about a Hopf structure or about simple modules.
 
@@ -82,8 +84,8 @@ E^ell = F^ell = 0 and K^ell = 1.
 
 This algebra is not the small quantum group: E, F and K - K^{-1} are torsion in it, see
 `suq_torsion_E`, `suq_torsion_F`, `suq_torsion_K` and `suq_collapse`. The
-small quantum group is its specialisation at a number q with q^2 a primitive ell-th root of
-unity, see SmallQuantumGroup.lean.
+small quantum group is defined at a number q with q^2 a primitive ell-th root of unity, see
+SmallQuantumGroup.lean.
 -/
 abbrev SmallUq := RingQuot (RestrictedRel k ell)
 
@@ -98,33 +100,33 @@ noncomputable def suqF : SmallUq k ell := smallUqMk k ell (rg k .F)
 noncomputable def suqK : SmallUq k ell := smallUqMk k ell (rg k .K)
 noncomputable def suqKinv : SmallUq k ell := smallUqMk k ell (rg k .Kinv)
 
-/-! ## 3. Relations hold in u_q(sl_2) -/
+/-! ## 3. Relations in `SmallUq k ell` -/
 
-/-- E^ell = 0 in u_q(sl_2). -/
+/-- E^ell = 0 in `SmallUq k ell`. -/
 theorem suq_E_nilpotent : suqE k ell ^ ell = 0 := by
   show smallUqMk k ell (rg k .E) ^ ell = 0
   rw [← map_pow, ← map_zero (smallUqMk k ell)]
   exact RingQuot.mkAlgHom_rel _ RestrictedRel.Enil
 
-/-- F^ell = 0 in u_q(sl_2). -/
+/-- F^ell = 0 in `SmallUq k ell`. -/
 theorem suq_F_nilpotent : suqF k ell ^ ell = 0 := by
   show smallUqMk k ell (rg k .F) ^ ell = 0
   rw [← map_pow, ← map_zero (smallUqMk k ell)]
   exact RingQuot.mkAlgHom_rel _ RestrictedRel.Fnil
 
-/-- K^ell = 1 in u_q(sl_2). -/
+/-- K^ell = 1 in `SmallUq k ell`. -/
 theorem suq_K_torsion : suqK k ell ^ ell = 1 := by
   show smallUqMk k ell (rg k .K) ^ ell = 1
   rw [← map_pow, ← map_one (smallUqMk k ell)]
   exact RingQuot.mkAlgHom_rel _ RestrictedRel.Ktors
 
-/-- (K^{-1})^ell = 1 in u_q(sl_2). -/
+/-- (K^{-1})^ell = 1 in `SmallUq k ell`. -/
 theorem suq_Kinv_torsion : suqKinv k ell ^ ell = 1 := by
   show smallUqMk k ell (rg k .Kinv) ^ ell = 1
   rw [← map_pow, ← map_one (smallUqMk k ell)]
   exact RingQuot.mkAlgHom_rel _ RestrictedRel.Kinvtors
 
-/-- KK^{-1} = 1 in u_q(sl_2). -/
+/-- KK^{-1} = 1 in `SmallUq k ell`. -/
 theorem suq_K_mul_Kinv : suqK k ell * suqKinv k ell = 1 := by
   show smallUqMk k ell (rg k .K) * smallUqMk k ell (rg k .Kinv) = 1
   rw [← map_mul, ← map_one (smallUqMk k ell)]
@@ -134,7 +136,7 @@ theorem suq_K_mul_Kinv : suqK k ell * suqKinv k ell = 1 := by
 
 /--
 The Chevalley relations of U_q(sl_2) are a subset of the RestrictedRel.
-Therefore there is a canonical surjection U_q(sl_2) ->> u_q(sl_2).
+So there is a homomorphism from U_q(sl_2) to `SmallUq k ell`.
 
 PROVIDED SOLUTION
 Define the map on FreeAlgebra by composition: freeAlg -> SmallUq.
@@ -152,14 +154,14 @@ theorem chevalley_implies_restricted :
   | KF => exact RestrictedRel.KF
   | Serre => exact RestrictedRel.Serre
 
-/-- The canonical surjection U_q(sl_2) ->> u_q(sl_2). -/
+/-- The homomorphism from U_q(sl_2) to `SmallUq k ell` that sends generators to generators. -/
 noncomputable def uqToSmallUq :
     Uqsl2 k →ₐ[LaurentPolynomial k] SmallUq k ell :=
   RingQuot.liftAlgHom (LaurentPolynomial k)
     ⟨smallUqMk k ell, fun {_ _} h => RingQuot.mkAlgHom_rel _ (chevalley_implies_restricted k ell h)⟩
 
 /-
-The surjection sends E to E.
+The homomorphism sends E to E.
 -/
 theorem uqToSmallUq_E :
     uqToSmallUq k ell (uqE k) = suqE k ell := by
@@ -274,8 +276,8 @@ theorem suq_torsion_K :
 /-- **Collapse at a generic parameter.** Let L be a field and ρ a ring homomorphism from
 `SmallUq k ell` to an L-algebra A (for example A = End_L(V) for a module V) in which the
 parameter acts by a number q with q^(2 ell) ≠ 1. Then E and F act as zero and K^2 = 1. So
-`SmallUq k ell` is not the small quantum group. The small quantum group is its specialisation
-at a number q with q^2 a primitive ell-th root of unity. -/
+`SmallUq k ell` is not the small quantum group. For the small quantum group see
+SmallQuantumGroup.lean. -/
 theorem suq_collapse {L A : Type*} [Field L] [Ring A] [Algebra L A] (ρ : SmallUq k ell →+* A)
     (q : L) (hρ : ρ (algebraMap (LaurentPolynomial k) (SmallUq k ell) (T 1)) = algebraMap L A q)
     (hq : q ^ (2 * ell) ≠ 1) :
@@ -300,9 +302,16 @@ theorem suq_collapse {L A : Type*} [Field L] [Ring A] [Algebra L A] (ρ : SmallU
 The dimension theorem is proved for the algebra over a field with q^2 a primitive ell-th root
 of unity, in `SKEFTHawking/SmallQuantumGroup.lean`: see `smallQuantumGroup_basis`
 (PBW basis F^a K^b E^c) and `finrank_smallQuantumGroup_primitive`.
-The two declarations below are placeholders whose statement is `True`. They prove nothing
-about simple modules or fusion.
+The three declarations below are placeholders whose statement is `True`. They prove nothing
+about the dimension, simple modules or fusion.
 -/
+
+/--
+Placeholder, statement `True`, superseded by `finrank_smallQuantumGroup_self`, which proves that
+the small quantum group has dimension ell^3. The name is kept while the placeholder registry
+lists it.
+-/
+theorem small_uq_dim_statement : True := trivial
 
 /--
 Placeholder, statement `True`. Intended claim, not proved here: for ell odd and q of order

@@ -30,7 +30,8 @@ energy above the ground state.
 The response `χ` is defined by its spectral sum. That it is the derivative of
 `⟨ρ⟩` with respect to a conjugate field is not proved here. The wall-sector
 result assumes the interacting eigenbasis and the form premises of
-`BECResponseTail`; they are not proved here.
+`BECResponseTail`; they are not proved here. `WallSectorExample` constructs them
+for one free particle between Dirichlet walls, and for no interacting case.
 
 The results hold in equilibrium only. The ceiling is not a dispersion relation
 or a lifetime, and nothing here concerns a Hawking temperature. The
@@ -562,9 +563,26 @@ private theorem gibbs_quotient_nonneg (E : ι → ℝ) {β : ℝ} (hβ : 0 ≤ �
   · exact div_nonneg_of_nonpos (sub_nonpos.2 (gibbs_probability_antitone E hβ h))
       (sub_nonpos.2 h)
 
+private theorem gibbs_strict {E : ι → ℝ} {β : ℝ} (hβ : 0 < β) (hZ : Summable (boltzmann E β))
+    {j k : ι} (h : E j < E k) : gibbsProbability E β k < gibbsProbability E β j := by
+  have hpos (i : ι) : 0 < boltzmann E β i := Real.exp_pos _
+  refine div_lt_div_of_pos_right (Real.exp_lt_exp.2 ?_)
+    (hZ.tsum_pos (fun i ↦ (hpos i).le) j (hpos j))
+  nlinarith [mul_pos hβ (sub_pos.2 h)]
+
+private theorem cross_nonneg (E : ι → ℝ) {β : ℝ} (hβ : 0 ≤ β) {I : ι → ι → ℝ}
+    (hI : ∀ j k, 0 ≤ I j k) (i : ι × ι) :
+    0 ≤ if E i.1 = E i.2 then 0 else
+      (gibbsProbability E β i.1 - gibbsProbability E β i.2) * I i.1 i.2 / (E i.2 - E i.1) := by
+  split_ifs
+  · exact le_rfl
+  · rw [mul_div_right_comm]
+    exact mul_nonneg (gibbs_quotient_nonneg E hβ _ _) (hI _ _)
+
 /-- The transition weights of a Gibbs state satisfy every hypothesis of the
 abstract noise bounds. The diagonal elements enter through their deviation from
-the mean, which keeps the equal-energy weights nonnegative. -/
+the mean, which keeps the equal-energy weights nonnegative. The last conclusion
+is that the equal-energy part of the noise is nonnegative. -/
 theorem gibbs_weights [Nonempty ι] {E : ι → ℝ} {β : ℝ} {I : ι → ι → ℝ} {d : ι → ℝ} {m₁ : ℝ}
     (hβ : 0 < β) (hZ : Summable (boltzmann E β)) (hI : ∀ j k, 0 ≤ I j k)
     (hsymm : ∀ j k, I j k = I k j) (hdiag : ∀ j, I j j = d j ^ 2)
@@ -575,7 +593,7 @@ theorem gibbs_weights [Nonempty ι] {E : ι → ℝ} {β : ℝ} {I : ι → ι �
       HasSum (fun i ↦ w i * noiseKernel β (E i.2 - E i.1)) (thermalNoise E β I d) ∧
       HasSum (fun i : ι × ι ↦ if E i.1 = E i.2 then 0 else
         (gibbsProbability E β i.1 - gibbsProbability E β i.2) * I i.1 i.2 / (E i.2 - E i.1))
-        (crossResponse E β I) := by
+        (crossResponse E β I) ∧ 0 ≤ equalEnergyNoise E β I d := by
   classical
   let p := gibbsProbability E β
   let μ := thermalMean E β d
@@ -686,7 +704,11 @@ theorem gibbs_weights [Nonempty ι] {E : ι → ℝ} {β : ℝ} {I : ι → ι �
     · simp only [ite_eq_left hE, hpJ]
     · have : i.1 ≠ i.2 := fun h ↦ hE (congrArg E h)
       simp only [ite_eq_right hE, c, ite_eq_right this, add_zero]
-  refine ⟨w, hw0, ?_, ?_, hwk, hcross⟩
+  have heq0 : 0 ≤ equalEnergyNoise E β I d := heq.nonneg fun i ↦ by
+    split_ifs
+    · exact mul_nonneg (hp0 _) (hJ0 _)
+    · exact le_rfl
+  refine ⟨w, hw0, ?_, ?_, hwk, hcross, heq0⟩
   · have h := (hcross.div_const 2).add (heq.mul_left (β / 2))
     rw [show crossResponse E β I / 2 + β / 2 * equalEnergyNoise E β I d =
       staticResponse E β I d / 2 by unfold staticResponse; ring] at h
@@ -729,14 +751,7 @@ theorem gibbs_exists_transition [Nonempty ι] {E : ι → ℝ} {β : ℝ} {I : �
     (hsum : Summable (fun i : ι × ι ↦ gibbsProbability E β i.1 * I i.1 i.2))
     (hm : HasSum (pairedMoment E β I) (2 * m₁)) (hpos : 0 < crossResponse E β I) :
     ∃ j k, E j < E k ∧ 0 < I j k ∧ E k - E j ≤ √(2 * m₁ / crossResponse E β I) := by
-  obtain ⟨-, -, -, -, -, hc⟩ := gibbs_weights hβ hZ hI hsymm hdiag hsum hm
-  have hnn (i : ι × ι) : 0 ≤ (if E i.1 = E i.2 then 0 else
-      (gibbsProbability E β i.1 - gibbsProbability E β i.2) * I i.1 i.2 /
-        (E i.2 - E i.1) : ℝ) := by
-    split_ifs
-    · exact le_rfl
-    · rw [mul_div_right_comm]
-      exact mul_nonneg (gibbs_quotient_nonneg E hβ.le _ _) (hI _ _)
+  obtain ⟨-, -, -, -, -, hc, -⟩ := gibbs_weights hβ hZ hI hsymm hdiag hsum hm
   have hmom : HasSum (fun i : ι × ι ↦ (if E i.1 = E i.2 then 0 else
       (gibbsProbability E β i.1 - gibbsProbability E β i.2) * I i.1 i.2 /
         (E i.2 - E i.1)) * (E i.2 - E i.1) ^ 2) (2 * m₁) := by
@@ -746,13 +761,41 @@ theorem gibbs_exists_transition [Nonempty ι] {E : ι → ℝ} {β : ℝ} {I : �
     · have hne : E i.2 - E i.1 ≠ 0 := sub_ne_zero.2 (Ne.symm hE)
       simp only [ite_eq_right hE, pairedMoment]
       field_simp
-  obtain ⟨⟨j, k⟩, hw, hle⟩ := exists_gap_le hnn hpos hc hmom
+  obtain ⟨⟨j, k⟩, hw, hle⟩ := exists_gap_le (cross_nonneg E hβ.le hI) hpos hc hmom
   have hE : E j ≠ E k := fun h ↦ by simp [h] at hw
   have hIpos : 0 < I j k := (hI j k).lt_of_ne' fun h ↦ by simp [h] at hw
   rcases hE.lt_or_gt with h | h
   · exact ⟨j, k, h, hIpos, (le_abs_self _).trans hle⟩
   · refine ⟨k, j, h, hsymm j k ▸ hIpos, (le_abs_self _).trans ?_⟩
     rwa [abs_sub_comm]
+
+/-- The response of the unequal-energy pairs is positive exactly when the
+observable connects two levels of different energy. -/
+theorem crossResponse_pos_iff [Nonempty ι] {E : ι → ℝ} {β : ℝ} {I : ι → ι → ℝ} {d : ι → ℝ}
+    {m₁ : ℝ} (hβ : 0 < β) (hZ : Summable (boltzmann E β)) (hI : ∀ j k, 0 ≤ I j k)
+    (hsymm : ∀ j k, I j k = I k j) (hdiag : ∀ j, I j j = d j ^ 2)
+    (hsum : Summable (fun i : ι × ι ↦ gibbsProbability E β i.1 * I i.1 i.2))
+    (hm : HasSum (pairedMoment E β I) (2 * m₁)) :
+    0 < crossResponse E β I ↔ ∃ j k, E j < E k ∧ 0 < I j k := by
+  constructor
+  · intro h
+    obtain ⟨j, k, h1, h2, -⟩ := gibbs_exists_transition hβ hZ hI hsymm hdiag hsum hm h
+    exact ⟨j, k, h1, h2⟩
+  · rintro ⟨j, k, h1, h2⟩
+    obtain ⟨-, -, -, -, -, hc, -⟩ := gibbs_weights hβ hZ hI hsymm hdiag hsum hm
+    refine hc.summable.tsum_pos (cross_nonneg E hβ.le hI) (j, k) ?_
+    simp only [ite_eq_right h1.ne]
+    exact div_pos (mul_pos (sub_pos.2 (gibbs_strict hβ hZ h1)) h2) (sub_pos.2 h1)
+
+/-- The equal-energy term only adds to the static response. -/
+theorem crossResponse_le_staticResponse [Nonempty ι] {E : ι → ℝ} {β : ℝ} {I : ι → ι → ℝ}
+    {d : ι → ℝ} {m₁ : ℝ} (hβ : 0 < β) (hZ : Summable (boltzmann E β)) (hI : ∀ j k, 0 ≤ I j k)
+    (hsymm : ∀ j k, I j k = I k j) (hdiag : ∀ j, I j j = d j ^ 2)
+    (hsum : Summable (fun i : ι × ι ↦ gibbsProbability E β i.1 * I i.1 i.2))
+    (hm : HasSum (pairedMoment E β I) (2 * m₁)) :
+    crossResponse E β I ≤ staticResponse E β I d := by
+  obtain ⟨-, -, -, -, -, -, h⟩ := gibbs_weights hβ hZ hI hsymm hdiag hsum hm
+  exact le_add_of_nonneg_right (mul_nonneg hβ.le h)
 
 /-- The upward-pair moment used for the density response has the same total as
 the sum over ordered pairs. -/
@@ -983,7 +1026,79 @@ theorem finite_gibbs_noise_bounds [Nonempty n] {H ρ : Matrix n n ℂ} (hH : H.I
   rw [← gibbsVariance_eq hH hρ] at h
   exact h
 
-/-- Inverse-temperature window for the same finite Gibbs state. -/
+private theorem commutator_element {H : Matrix n n ℂ} (hH : H.IsHermitian) (ρ : Matrix n n ℂ)
+    (j k : n) : eigenElements hH (H * ρ - ρ * H) j k =
+      ((hH.eigenvalues j - hH.eigenvalues k : ℝ) : ℂ) * eigenElements hH ρ j k := by
+  rw [eigenElements_sub, eigenElements_mul, eigenElements_mul, eigenElements_self,
+    Matrix.sub_apply, Matrix.diagonal_mul, Matrix.mul_diagonal]
+  push_cast
+  ring
+
+private theorem eigenElements_eq_zero {H X : Matrix n n ℂ} (hH : H.IsHermitian)
+    (h : eigenElements hH X = 0) : X = 0 := by
+  have hU := unitary_mul_star hH
+  calc
+    X = ((hH.eigenvectorUnitary : Matrix n n ℂ) * star (hH.eigenvectorUnitary : Matrix n n ℂ)) *
+        X * ((hH.eigenvectorUnitary : Matrix n n ℂ) *
+          star (hH.eigenvectorUnitary : Matrix n n ℂ)) := by rw [hU, one_mul, mul_one]
+    _ = (hH.eigenvectorUnitary : Matrix n n ℂ) * eigenElements hH X *
+        star (hH.eigenvectorUnitary : Matrix n n ℂ) := by
+      simp only [eigenElements, mul_assoc]
+    _ = 0 := by rw [h, mul_zero, zero_mul]
+
+/-- The unequal-energy response of a finite Gibbs state is positive exactly when
+the observable does not commute with the Hamiltonian. -/
+theorem finite_crossResponse_pos_iff [Nonempty n] {H ρ : Matrix n n ℂ} (hH : H.IsHermitian)
+    (hρ : ρ.IsHermitian) {β : ℝ} (hβ : 0 < β) :
+    0 < crossResponse hH.eigenvalues β (levelIntensity hH ρ) ↔ H * ρ ≠ ρ * H := by
+  rw [crossResponse_pos_iff (I := levelIntensity hH ρ) hβ Summable.of_finite (fun _ _ ↦ sq_nonneg _)
+    (levelIntensity_symm hH hρ) (levelIntensity_diag hH hρ) Summable.of_finite
+    (gibbsEnergyMoment_hasSum hH hρ β)]
+  constructor
+  · rintro ⟨j, k, h1, h2⟩ h
+    have h3 := commutator_element hH ρ j k
+    rw [h, sub_self, eigenElements, mul_zero, zero_mul, Matrix.zero_apply, eq_comm,
+      mul_eq_zero, Complex.ofReal_eq_zero, sub_eq_zero] at h3
+    rcases h3 with h3 | h3
+    · exact h1.ne h3
+    · simp [levelIntensity, h3] at h2
+  · intro h
+    by_contra! hcon
+    refine h (sub_eq_zero.1 (eigenElements_eq_zero hH ?_))
+    have hz {j k : n} (hlt : hH.eigenvalues j < hH.eigenvalues k) : levelIntensity hH ρ j k = 0 :=
+      (hcon j k hlt).antisymm (sq_nonneg _)
+    ext j k
+    rw [commutator_element, Matrix.zero_apply, mul_eq_zero, Complex.ofReal_eq_zero, sub_eq_zero]
+    rcases lt_trichotomy (hH.eigenvalues j) (hH.eigenvalues k) with hlt | heq | hgt
+    · exact Or.inr (norm_eq_zero.1 (sq_eq_zero_iff.1 (hz hlt)))
+    · exact Or.inl heq
+    · exact Or.inr (norm_eq_zero.1 (sq_eq_zero_iff.1
+        ((levelIntensity_symm hH hρ j k).trans (hz hgt))))
+
+/-- The static response of a finite Gibbs state is positive exactly when the
+noise is. -/
+theorem finite_gibbs_response_pos_iff [Nonempty n] {H ρ : Matrix n n ℂ} (hH : H.IsHermitian)
+    (hρ : ρ.IsHermitian) {β : ℝ} (hβ : 0 < β) :
+    0 < gibbsStaticResponse hH β ρ ↔ 0 < gibbsVariance H β ρ := by
+  obtain ⟨h0, hlow, hup⟩ := finite_gibbs_noise_bounds hH hρ hβ
+  refine ⟨fun h ↦ (div_pos h hβ).trans_le hlow, fun h ↦ h0.lt_of_ne fun hz ↦ ?_⟩
+  rw [← hz, zero_div, zero_mul] at hup
+  exact absurd h hup.not_gt
+
+/-- An observable that does not commute with the Hamiltonian has a positive
+static response. -/
+theorem finite_gibbs_response_pos [Nonempty n] {H ρ : Matrix n n ℂ} (hH : H.IsHermitian)
+    (hρ : ρ.IsHermitian) {β : ℝ} (hβ : 0 < β) (hne : H * ρ ≠ ρ * H) :
+    0 < gibbsStaticResponse hH β ρ :=
+  ((finite_crossResponse_pos_iff hH hρ hβ).2 hne).trans_le
+    (crossResponse_le_staticResponse hβ Summable.of_finite (fun _ _ ↦ sq_nonneg _)
+      (levelIntensity_symm hH hρ) (levelIntensity_diag hH hρ) Summable.of_finite
+      (gibbsEnergyMoment_hasSum hH hρ β))
+
+/-- Inverse-temperature window for the same finite Gibbs state. The response is
+positive exactly when the noise is (`finite_gibbs_response_pos_iff`), and in
+particular when the observable does not commute with `H`
+(`finite_gibbs_response_pos`). -/
 theorem finite_gibbs_beta_window [Nonempty n] {H ρ : Matrix n n ℂ} (hH : H.IsHermitian)
     (hρ : ρ.IsHermitian) {β : ℝ} (hβ : 0 < β) (hχ : 0 < gibbsStaticResponse hH β ρ) :
     let χ := gibbsStaticResponse hH β ρ
@@ -993,19 +1108,20 @@ theorem finite_gibbs_beta_window [Nonempty n] {H ρ : Matrix n n ℂ} (hH : H.Is
   beta_window hβ hχ (finite_gibbs_noise_bounds hH hρ hβ).2.1
     (finite_gibbs_noise_bounds hH hρ hβ).2.2
 
-/-- Some transition of the finite Gibbs state driven by the observable has a
-positive energy at most `√(2m₁/χ')`, with `χ'` the response of the pairs with
-different energy. -/
+/-- If the observable does not commute with the Hamiltonian, some transition of
+the finite Gibbs state driven by it has a positive energy at most `√(2m₁/χ')`,
+with `χ'` the response of the pairs with different energy, which is then
+positive (`finite_crossResponse_pos_iff`). -/
 theorem finite_gibbs_exists_transition [Nonempty n] {H ρ : Matrix n n ℂ} (hH : H.IsHermitian)
-    (hρ : ρ.IsHermitian) {β : ℝ} (hβ : 0 < β)
-    (hpos : 0 < crossResponse hH.eigenvalues β (levelIntensity hH ρ)) :
+    (hρ : ρ.IsHermitian) {β : ℝ} (hβ : 0 < β) (hne : H * ρ ≠ ρ * H) :
     ∃ j k, hH.eigenvalues j < hH.eigenvalues k ∧ eigenElements hH ρ j k ≠ 0 ∧
       hH.eigenvalues k - hH.eigenvalues j ≤ √(2 * gibbsEnergyMoment H β ρ /
         crossResponse hH.eigenvalues β (levelIntensity hH ρ)) := by
   obtain ⟨j, k, h1, h2, h3⟩ := gibbs_exists_transition
     (I := levelIntensity hH ρ) hβ Summable.of_finite
     (fun _ _ ↦ sq_nonneg _) (levelIntensity_symm hH hρ) (levelIntensity_diag hH hρ)
-    Summable.of_finite (gibbsEnergyMoment_hasSum hH hρ β) hpos
+    Summable.of_finite (gibbsEnergyMoment_hasSum hH hρ β)
+    ((finite_crossResponse_pos_iff hH hρ hβ).2 hne)
   exact ⟨j, k, h1, fun h ↦ by simp [levelIntensity, h] at h2, h3⟩
 
 /-- Ground-state sum rules for a finite Hermitian matrix with a nondegenerate
@@ -1041,6 +1157,129 @@ theorem finite_ground_state_ceiling {H ρ : Matrix n n ℂ} (hH : H.IsHermitian)
       exact hasSum_fintype _)
   obtain ⟨⟨i, hi, hle⟩, h2⟩ := h
   exact ⟨⟨i, i.2, fun h0 ↦ by simp [levelIntensity, h0] at hi, hle⟩, h2⟩
+
+/-- A concrete case of `finite_gibbs_beta_window`, `finite_gibbs_exists_transition` and
+`finite_ground_state_ceiling`: levels `0` and
+`Δ > 0` with the observable `σ_x`, at any positive `β`. The observable does not
+commute with `H`, the response `χ` is positive, the noise is one, the root mean
+square gap `√(2m₁/χ)` equals `Δ`, and `χΔ/2` lies below the noise, so both sides
+of `finite_gibbs_beta_window` apply. The lowest level is nondegenerate and its
+noise is positive, as `finite_ground_state_ceiling` asks. -/
+theorem twoLevel_example {Δ β : ℝ} (hΔ : 0 < Δ) (hβ : 0 < β) :
+    let H := FiniteGibbsClock.twoLevel Δ
+    let hH := FiniteGibbsClock.twoLevel_hermitian Δ
+    let χ := gibbsStaticResponse hH β pauliX
+    H * pauliX ≠ pauliX * H ∧ 0 < χ ∧ gibbsVariance H β pauliX = 1 ∧
+      √(2 * gibbsEnergyMoment H β pauliX / χ) = Δ ∧ χ * Δ / 2 < gibbsVariance H β pauliX ∧
+      ∃ g, (∀ i, i ≠ g → hH.eigenvalues g < hH.eigenvalues i) ∧
+        0 < (eigenElements hH (pauliX * pauliX) g g).re - levelDiagonal hH pauliX g ^ 2 := by
+  intro H hH χ
+  have hX : pauliX.IsHermitian := pauliX_conjTranspose
+  have hne : H * pauliX ≠ pauliX * H := by
+    intro h
+    have h01 := congrFun (congrFun h 0) 1
+    simp [H, FiniteGibbsClock.twoLevel, pauliX, Matrix.mul_apply, Fin.sum_univ_two] at h01
+    exact hΔ.ne (by exact_mod_cast h01)
+  have hχ : 0 < χ := finite_gibbs_response_pos hH hX hβ hne
+  let E := hH.eigenvalues
+  have hsum : E 0 + E 1 = Δ := by
+    have h := hH.trace_eq_sum_eigenvalues
+    simp only [FiniteGibbsClock.twoLevel, Matrix.trace_diagonal, Fin.sum_univ_two] at h
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, zero_add] at h
+    refine Complex.ofReal_injective ?_
+    rw [Complex.ofReal_add]
+    exact h.symm
+  have hprod : E 0 * E 1 = 0 := by
+    have h := hH.det_eq_prod_eigenvalues
+    simp only [FiniteGibbsClock.twoLevel, Matrix.det_diagonal, Fin.prod_univ_two] at h
+    simp only [Matrix.cons_val_zero, zero_mul] at h
+    refine Complex.ofReal_injective ?_
+    rw [Complex.ofReal_mul, Complex.ofReal_zero]
+    exact h.symm
+  have hδ : (E 1 - E 0) ^ 2 = Δ ^ 2 := by rw [← hsum]; linear_combination (-4) * hprod
+  have hE : E 0 ≠ E 1 := fun h ↦ by
+    rw [h, sub_self] at hδ
+    nlinarith
+  have hanti : H * pauliX + pauliX * H = (Δ : ℂ) • pauliX := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [H, FiniteGibbsClock.twoLevel, pauliX, Matrix.vecMul_diagonal]
+  have hx (j : Fin 2) : eigenElements hH pauliX j j = 0 := by
+    have h1 : eigenElements hH (H * pauliX + pauliX * H) =
+        eigenElements hH (H * pauliX) + eigenElements hH (pauliX * H) := by
+      simp only [eigenElements, mul_add, add_mul]
+    have h2 : eigenElements hH ((Δ : ℂ) • pauliX) = (Δ : ℂ) • eigenElements hH pauliX := by
+      simp only [eigenElements, mul_smul_comm, smul_mul_assoc]
+    rw [hanti, h2, eigenElements_mul, eigenElements_mul, eigenElements_self] at h1
+    have h3 := congrFun (congrFun h1 j) j
+    rw [Matrix.smul_apply, Matrix.add_apply, Matrix.diagonal_mul, Matrix.mul_diagonal,
+      smul_eq_mul] at h3
+    have h4 : ((Δ - 2 * E j : ℝ) : ℂ) * eigenElements hH pauliX j j = 0 := by
+      push_cast
+      linear_combination h3
+    refine (mul_eq_zero.1 h4).resolve_left ?_
+    rw [Complex.ofReal_eq_zero, ← hsum]
+    fin_cases j <;> intro h5 <;> simp only [Fin.zero_eta, Fin.mk_one] at h5 <;>
+      exact hE (by linarith)
+  have hone (j : Fin 2) : (eigenElements hH (pauliX * pauliX) j j).re = 1 := by
+    have h : eigenElements hH (pauliX * pauliX) = 1 := by
+      rw [pauliX_mul_self, eigenElements, mul_one, Unitary.coe_star_mul_self]
+    rw [h, Matrix.one_apply_eq, Complex.one_re]
+  have hd (j : Fin 2) : levelDiagonal hH pauliX j = 0 := by rw [levelDiagonal, hx, Complex.zero_re]
+  have hI0 (j : Fin 2) : levelIntensity hH pauliX j j = 0 := by
+    rw [levelIntensity_diag hH hX, hd]
+    norm_num
+  have hI01 : levelIntensity hH pauliX 0 1 = 1 := by
+    have h := eigenElements_sq_diag hH hX 0
+    rw [hone, Fin.sum_univ_two, hI0, zero_add] at h
+    exact h.symm
+  have hI10 : levelIntensity hH pauliX 1 0 = 1 := (levelIntensity_symm hH hX 1 0).trans hI01
+  let p := gibbsProbability E β
+  have hp : p 0 + p 1 = 1 := by
+    have := (gibbs_probability_sum E β Summable.of_finite).2
+    rwa [tsum_fintype, Fin.sum_univ_two] at this
+  have hp0 (j : Fin 2) : 0 < p j := by
+    refine div_pos (Real.exp_pos _) ?_
+    rw [tsum_fintype]
+    exact Finset.sum_pos (fun j _ ↦ Real.exp_pos (-β * E j)) Finset.univ_nonempty
+  have hS : gibbsVariance H β pauliX = 1 := by
+    rw [gibbsVariance_eq hH hX, thermalNoise, thermalMean, tsum_fintype, tsum_fintype,
+      Fintype.sum_prod_type]
+    simp only [Fin.sum_univ_two, hI0, hI01, hI10, hd]
+    linear_combination hp
+  have hδ0 : E 1 - E 0 ≠ 0 := sub_ne_zero.2 hE.symm
+  have hχeq : χ = 2 * (p 0 - p 1) / (E 1 - E 0) := by
+    simp only [χ, gibbsStaticResponse, staticResponse, crossResponse, equalEnergyNoise,
+      thermalMean, tsum_fintype, Fintype.sum_prod_type, Fin.sum_univ_two, hI0, hI01, hI10, hd]
+    have hE1 : ¬ hH.eigenvalues 0 = hH.eigenvalues 1 := hE
+    have hE2 : ¬ hH.eigenvalues 1 = hH.eigenvalues 0 := hE.symm
+    simp only [hE1, hE2, ite_true, ite_false]
+    change _ + (p 0 - p 1) * 1 / (E 1 - E 0) + ((p 1 - p 0) * 1 / (E 0 - E 1) + _) + _ = _
+    have : E 0 - E 1 ≠ 0 := sub_ne_zero.2 hE
+    field_simp
+    ring
+  have hm : 2 * gibbsEnergyMoment H β pauliX = 2 * (p 0 - p 1) * (E 1 - E 0) := by
+    have h := (gibbsEnergyMoment_hasSum hH hX β).tsum_eq
+    rw [← h, tsum_fintype, Fintype.sum_prod_type]
+    simp only [Fin.sum_univ_two, pairedMoment, hI0, hI01, hI10]
+    change _ + (p 0 - p 1) * ((E 1 - E 0) * 1) + ((p 1 - p 0) * ((E 0 - E 1) * 1) + _) = _
+    ring
+  have hchi2 : χ * (E 1 - E 0) = 2 * (p 0 - p 1) := by
+    rw [hχeq, div_mul_cancel₀ _ hδ0]
+  refine ⟨hne, hχ, hS, ?_, ?_, ?_⟩
+  · rw [hm, ← hchi2, show χ * (E 1 - E 0) * (E 1 - E 0) / χ = Δ ^ 2 by
+      rw [← hδ]; field_simp, Real.sqrt_sq hΔ.le]
+  · rw [hS]
+    have h1 := hp0 0
+    have h2 := hp0 1
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 hδ with h | h <;> rw [h] at hchi2 <;> linarith
+  · rcases hE.lt_or_gt with h | h
+    · refine ⟨0, fun i hi ↦ ?_, by rw [hone, hd]; norm_num⟩
+      obtain rfl : i = 1 := by omega
+      exact h
+    · refine ⟨1, fun i hi ↦ ?_, by rw [hone, hd]; norm_num⟩
+      obtain rfl : i = 0 := by omega
+      exact h
 
 end Matrices
 
@@ -1082,7 +1321,7 @@ theorem equal_energy_term_needed {β : ℝ} (hβ : 0 < β) :
   have hm : m₁ = t := by
     simp only [m₁, pairedMoment, Fintype.sum_prod_type, Fin.sum_univ_two]
     simp [E, I, ρ, t]
-  have hS: thermalNoise E β I (fun j ↦ ρ j j) = 2 - t ^ 2 := by
+  have hS : thermalNoise E β I (fun j ↦ ρ j j) = 2 - t ^ 2 := by
     simp only [thermalNoise, thermalMean, tsum_fintype, Fintype.sum_prod_type, Fin.sum_univ_two]
     simp [I, ρ, t]
     linear_combination 2 * hsum
@@ -1160,42 +1399,39 @@ def wallDiagonal (basis : HilbertBasis ι ℂ (BosonicHilbert 0 (T / 2) N)) (f :
 variable [Fact (0 < T)] {a : ℝ} {odd : Bool} {V U : ℝ → ℝ}
     {hV : ContDiff ℝ ∞ V} {hU : ContDiff ℝ ∞ U} {hEven : Function.Even U}
 
-/-- The wall-sector density noise and static response obey the two-sided bound
-in the canonical state at fixed particle number `N` in one wall sector. The
-noise is `∑ p_j ‖ρ e_j‖² - (∑ p_j ⟨ρ⟩_j)²` in the interacting eigenbasis, and the
-response includes the equal-energy term.
+omit [Fact (0 < T)] in
+private theorem exists_bound {g : ℝ → ℝ} (hg : Continuous g) :
+    ∃ A, ∀ t ∈ Set.Icc 0 (T / 2), |g t| ≤ A :=
+  isCompact_Icc.exists_bound_of_continuousOn hg.continuousOn
 
-The assumed inputs are those of `wall_paired_first_moment`. `WallSpectrum` gives
-a complete eigenbasis of the interacting Hamiltonian. `WallFormPremises` gives
-the energy shift, the heat trace, the summable first energy, the form expansion
-and the kinetic product rule. They are not proved here. Under these hypotheses
-all the sums in the statement converge.
-
-The first moment is at most `a N C²`, which replaces the thermal average of
-`f'²` by the bound `C²`. `χ` still depends on the state. Here `M` is twice the
-first moment. If the pairs of different energy respond, some density transition
-has a positive energy at most `√(M/χ')`, itself at most `√(2 a N C²/χ')`. -/
-theorem wall_noise_bounds [Nonempty ι]
+/-- The paired first moment of the wall density is twice `a` times the thermal
+average of the summed `f'²`. The bound on `f'` that
+`BECResponseTail.wall_paired_first_moment` takes as a hypothesis holds for every
+smooth `f` on the closed interval. -/
+theorem wall_first_moment_eq [Nonempty ι]
     (spec : WallSpectrum T N a odd V U hV hU hEven ι)
     {β : ℝ} (hβ : 0 < β) (ha : 0 ≤ a) {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f}
-    (form : WallFormPremises spec β f hf) {A C : ℝ}
-    (hA : ∀ t ∈ Set.Icc 0 (T / 2), |f t| ≤ A)
-    (hC : ∀ t ∈ Set.Icc 0 (T / 2), |deriv f t| ≤ C) :
+    (form : WallFormPremises spec β f hf) :
+    HasSum (fun i ↦ firstMoment (upwardGap spec.energy i)
+      (upwardWeight spec.energy (gibbsProbability spec.energy β)
+        (intensity spec.basis (wallDensity T N f hf)) i))
+      (2 * a * ∑' j, gibbsProbability spec.energy β j *
+        gradientExpectation T N f hf (spec.basis j)) := by
+  obtain ⟨C, hC⟩ := exists_bound (T := T) (hf.continuous_deriv (by simp))
+  have h := wall_paired_first_moment spec hβ ha form hC
+  exact h.2.1 ▸ h.1.hasSum
+
+private theorem wall_inputs [Nonempty ι]
+    (spec : WallSpectrum T N a odd V U hV hU hEven ι)
+    {β : ℝ} (hZ : Summable (boltzmann spec.energy β)) {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) :
     let I := intensity spec.basis (wallDensity T N f hf)
-    let d := wallDiagonal spec.basis f hf
-    let p := gibbsProbability spec.energy β
-    let S := (∑' j, p j * ‖wallDensity T N f hf (spec.basis j)‖ ^ 2) - (∑' j, p j * d j) ^ 2
-    let χ := staticResponse spec.energy β I d
-    let χ' := crossResponse spec.energy β I
-    let M := ∑' i, firstMoment (upwardGap spec.energy i) (upwardWeight spec.energy p I i)
-    χ / β ≤ S ∧ S ≤ χ / 2 * noiseKernel β √(M / χ) ∧
-      S ≤ χ / 2 * noiseKernel β √(2 * a * N * C ^ 2 / χ) ∧
-      (0 < χ' → (∃ j k, spec.energy j < spec.energy k ∧ 0 < I j k ∧
-        spec.energy k - spec.energy j ≤ √(M / χ')) ∧
-          √(M / χ') ≤ √(2 * a * N * C ^ 2 / χ')) := by
-  intro I d p S χ χ' M
+    (∀ j k, I j k = I k j) ∧ (∀ j, I j j = wallDiagonal spec.basis f hf j ^ 2) ∧
+      (∀ j, HasSum (I j) (‖wallDensity T N f hf (spec.basis j)‖ ^ 2)) ∧
+      Summable (fun i : ι × ι ↦ gibbsProbability spec.energy β i.1 * I i.1 i.2) := by
+  intro I
   let F := wallDensity T N f hf
-  have hp := gibbs_probability_sum spec.energy β form.heatTrace
+  let p := gibbsProbability spec.energy β
+  have hp := gibbs_probability_sum spec.energy β hZ
   have hp0 : ∀ j, 0 ≤ p j := gibbs_nonneg _ _
   have hI (j k : ι) : 0 ≤ I j k := sq_nonneg _
   have hconj (j k : ι) : inner ℂ (spec.basis k) (F (spec.basis j)) =
@@ -1206,7 +1442,7 @@ theorem wall_noise_bounds [Nonempty ι]
     change ‖inner ℂ (spec.basis k) (F (spec.basis j))‖ ^ 2 =
       ‖inner ℂ (spec.basis j) (F (spec.basis k))‖ ^ 2
     rw [hconj, norm_star]
-  have hdiag (j : ι) : I j j = d j ^ 2 := by
+  have hdiag (j : ι) : I j j = wallDiagonal spec.basis f hf j ^ 2 := by
     have him : (inner ℂ (spec.basis j) (F (spec.basis j))).im = 0 := by
       have := congrArg Complex.im (hconj j j)
       simp only [Complex.star_def, Complex.conj_im] at this
@@ -1220,33 +1456,99 @@ theorem wall_noise_bounds [Nonempty ι]
     have h := lp.hasSum_norm (p := 2) (by norm_num) (spec.basis.repr (F (spec.basis j)))
     simpa only [ENNReal.toReal_ofNat, Real.rpow_two,
       spec.basis.repr.norm_map, spec.basis.repr_apply_apply] using h
+  obtain ⟨A, hA⟩ := exists_bound (T := T) hf.continuous
   have hbound (j : ι) : ‖F (spec.basis j)‖ ^ 2 ≤ ((N : ℝ) * A) ^ 2 := by
     have h := sectorDensity_norm_le 0 (T / 2) N (realProfile f) (realProfile_smooth f hf) A
       (fun s hs ↦ by simpa only [realProfile, Complex.norm_real, Real.norm_eq_abs] using hA s hs)
       (spec.basis j)
     rw [spec.basis.orthonormal.norm_eq_one, mul_one] at h
     exact (sq_le_sq₀ (norm_nonneg _) ((norm_nonneg _).trans h)).mpr h
-  have hsum : Summable (fun i : ι × ι ↦ p i.1 * I i.1 i.2) := by
-    refine (summable_prod_of_nonneg fun i ↦ mul_nonneg (hp0 _) (hI _ _)).2
-      ⟨fun j ↦ ((hrow j).summable.mul_left (p j)), ?_⟩
-    refine Summable.of_nonneg_of_le (fun j ↦ tsum_nonneg fun k ↦ mul_nonneg (hp0 _) (hI _ _))
-      (fun j ↦ ?_) (hp.1.mul_right (((N : ℝ) * A) ^ 2))
-    rw [((hrow j).mul_left (p j)).tsum_eq]
-    exact mul_le_mul_of_nonneg_left (hbound j) (hp0 j)
+  refine ⟨hsymm, hdiag, hrow, (summable_prod_of_nonneg fun i ↦ mul_nonneg (hp0 _) (hI _ _)).2
+    ⟨fun j ↦ ((hrow j).summable.mul_left (p j)), ?_⟩⟩
+  refine Summable.of_nonneg_of_le (fun j ↦ tsum_nonneg fun k ↦ mul_nonneg (hp0 _) (hI _ _))
+    (fun j ↦ ?_) (hp.1.mul_right (((N : ℝ) * A) ^ 2))
+  rw [((hrow j).mul_left (p j)).tsum_eq]
+  exact mul_le_mul_of_nonneg_left (hbound j) (hp0 j)
+
+private theorem wall_moment_half [Nonempty ι]
+    (spec : WallSpectrum T N a odd V U hV hU hEven ι)
+    {β : ℝ} (hβ : 0 < β) (ha : 0 ≤ a) {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f}
+    (form : WallFormPremises spec β f hf) :
+    HasSum (pairedMoment spec.energy β (intensity spec.basis (wallDensity T N f hf)))
+      (2 * ((∑' i, firstMoment (upwardGap spec.energy i) (upwardWeight spec.energy
+        (gibbsProbability spec.energy β) (intensity spec.basis (wallDensity T N f hf)) i)) /
+          2)) := by
+  rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)]
+  exact pairedMoment_hasSum (wall_inputs spec form.heatTrace hf).1
+    (wall_first_moment_eq spec hβ ha form).summable.hasSum
+
+/-- The wall density has a positive unequal-energy response exactly when it
+connects two levels of different energy, and the full response is then positive
+as well. -/
+theorem wall_crossResponse_pos_iff [Nonempty ι]
+    (spec : WallSpectrum T N a odd V U hV hU hEven ι)
+    {β : ℝ} (hβ : 0 < β) (ha : 0 ≤ a) {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f}
+    (form : WallFormPremises spec β f hf) :
+    let I := intensity spec.basis (wallDensity T N f hf)
+    (0 < crossResponse spec.energy β I ↔
+      ∃ j k, spec.energy j < spec.energy k ∧ 0 < I j k) ∧
+      crossResponse spec.energy β I ≤
+        staticResponse spec.energy β I (wallDiagonal spec.basis f hf) := by
+  intro I
+  obtain ⟨hsymm, hdiag, -, hsum⟩ := wall_inputs spec form.heatTrace hf
+  have hM := wall_moment_half spec hβ ha form
+  exact ⟨crossResponse_pos_iff hβ form.heatTrace (fun _ _ ↦ sq_nonneg _) hsymm hdiag hsum hM,
+    crossResponse_le_staticResponse hβ form.heatTrace (fun _ _ ↦ sq_nonneg _) hsymm hdiag hsum hM⟩
+
+/-- The wall-sector density noise and static response obey the two-sided bound
+in the canonical state at fixed particle number `N` in one wall sector. The
+noise is `∑ p_j ‖ρ e_j‖² - (∑ p_j ⟨ρ⟩_j)²` in the interacting eigenbasis, and the
+response includes the equal-energy term.
+
+The assumed inputs are those of `wall_paired_first_moment`. `WallSpectrum` gives
+a complete eigenbasis of the interacting Hamiltonian. `WallFormPremises` gives
+the energy shift, the heat trace, the summable first energy, the form expansion
+and the kinetic product rule. They are not proved here for an interacting gas.
+`WallSectorExample` constructs them for one free particle between Dirichlet
+walls. Under these hypotheses all the sums in the statement converge.
+
+Here `M` is twice the first moment. It equals `2a` times the thermal average of
+`∑ f'²` over the particles, which is at most `2 a N C²`. `χ` still depends on the
+state. If the pairs of different energy respond, some density transition has a
+positive energy at most `√(M/χ')`, itself at most `√(2 a N C²/χ')`. -/
+theorem wall_noise_bounds [Nonempty ι]
+    (spec : WallSpectrum T N a odd V U hV hU hEven ι)
+    {β : ℝ} (hβ : 0 < β) (ha : 0 ≤ a) {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f}
+    (form : WallFormPremises spec β f hf) {C : ℝ}
+    (hC : ∀ t ∈ Set.Icc 0 (T / 2), |deriv f t| ≤ C) :
+    let I := intensity spec.basis (wallDensity T N f hf)
+    let d := wallDiagonal spec.basis f hf
+    let p := gibbsProbability spec.energy β
+    let S := (∑' j, p j * ‖wallDensity T N f hf (spec.basis j)‖ ^ 2) - (∑' j, p j * d j) ^ 2
+    let χ := staticResponse spec.energy β I d
+    let χ' := crossResponse spec.energy β I
+    let M := ∑' i, firstMoment (upwardGap spec.energy i) (upwardWeight spec.energy p I i)
+    M = 2 * a * ∑' j, p j * gradientExpectation T N f hf (spec.basis j) ∧
+      χ / β ≤ S ∧ S ≤ χ / 2 * noiseKernel β √(M / χ) ∧
+      S ≤ χ / 2 * noiseKernel β √(2 * a * N * C ^ 2 / χ) ∧
+      (0 < χ' → (∃ j k, spec.energy j < spec.energy k ∧ 0 < I j k ∧
+        spec.energy k - spec.energy j ≤ √(M / χ')) ∧
+          √(M / χ') ≤ √(2 * a * N * C ^ 2 / χ')) := by
+  intro I d p S χ χ' M
+  have hI (j k : ι) : 0 ≤ I j k := sq_nonneg _
+  obtain ⟨hsymm, hdiag, hrow, hsum⟩ := wall_inputs spec form.heatTrace hf
   have hSeq : thermalNoise spec.energy β I d = S := by
     simp only [thermalNoise, S, thermalMean]
     rw [hsum.tsum_prod]
     congr 1
     exact tsum_congr fun j ↦ ((hrow j).mul_left (p j)).tsum_eq
-  have hmoment := wall_paired_first_moment spec hβ ha form hA hC
-  have hMle : M ≤ 2 * a * N * C ^ 2 := hmoment.2.2
-  have hM : HasSum (pairedMoment spec.energy β I) (2 * (M / 2)) := by
-    rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)]
-    exact pairedMoment_hasSum hsymm hmoment.1.hasSum
+  have hMle : M ≤ 2 * a * N * C ^ 2 := (wall_paired_first_moment spec hβ ha form hC).2.2
+  have hM : HasSum (pairedMoment spec.energy β I) (2 * (M / 2)) :=
+    wall_moment_half spec hβ ha form
   obtain ⟨hχ, hlow, hup⟩ := gibbs_noise_bounds hβ form.heatTrace hI hsymm hdiag hsum hM
   rw [hSeq] at hlow hup
   rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)] at hup
-  refine ⟨hlow, hup, hup.trans ?_, fun hpos ↦ ?_⟩
+  refine ⟨(wall_first_moment_eq spec hβ ha form).tsum_eq, hlow, hup, hup.trans ?_, fun hpos ↦ ?_⟩
   · refine mul_le_mul_of_nonneg_left (noiseKernel_mono hβ (Real.sqrt_nonneg _)
       (Real.sqrt_le_sqrt ?_)) (div_nonneg hχ zero_le_two)
     exact div_le_div_of_nonneg_right hMle hχ
@@ -1254,6 +1556,29 @@ theorem wall_noise_bounds [Nonempty ι]
       gibbs_exists_transition hβ form.heatTrace hI hsymm hdiag hsum hM hpos
     rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)] at h3
     exact ⟨⟨j, k, h1, h2, h3⟩, Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hMle hpos.le)⟩
+
+/-- Inverse-temperature window for the wall sector, under the assumptions of
+`wall_noise_bounds` and a positive static response. The gap `ε` uses the exact
+first moment, so no bound on `f'` enters. A density that connects two levels of
+different energy has a positive response (`wall_crossResponse_pos_iff`). -/
+theorem wall_beta_window [Nonempty ι]
+    (spec : WallSpectrum T N a odd V U hV hU hEven ι)
+    {β : ℝ} (hβ : 0 < β) (ha : 0 ≤ a) {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f}
+    (form : WallFormPremises spec β f hf)
+    (hχ : 0 < staticResponse spec.energy β (intensity spec.basis (wallDensity T N f hf))
+      (wallDiagonal spec.basis f hf)) :
+    let p := gibbsProbability spec.energy β
+    let S := (∑' j, p j * ‖wallDensity T N f hf (spec.basis j)‖ ^ 2) -
+      (∑' j, p j * wallDiagonal spec.basis f hf j) ^ 2
+    let χ := staticResponse spec.energy β (intensity spec.basis (wallDensity T N f hf))
+      (wallDiagonal spec.basis f hf)
+    let ε := √(2 * a * (∑' j, p j * gradientExpectation T N f hf (spec.basis j)) / χ)
+    χ / S ≤ β ∧ (0 < ε → χ * ε / 2 < S → β ≤ 2 / ε * Real.artanh (χ * ε / (2 * S))) := by
+  intro p S χ ε
+  obtain ⟨C, hC⟩ := exists_bound (T := T) (hf.continuous_deriv (by simp))
+  obtain ⟨hM, hlow, hup, -⟩ := wall_noise_bounds spec hβ ha form hC
+  rw [hM] at hup
+  exact beta_window hβ hχ hlow hup
 
 end WallSector
 

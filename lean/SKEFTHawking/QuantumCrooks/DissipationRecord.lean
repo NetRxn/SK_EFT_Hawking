@@ -20,9 +20,15 @@ well any test tells a forward run from a reversed one.
 * `quench_dissipation`, `quench_klDiv`, `quench_dissipation_gt`, `quench_control`: a sudden change
   of a two-level splitting from `0` to `Δ` has `β (⟨W⟩ - ΔF) = log cosh (β Δ / 2)`.
 * `Noisy.noisy_dissipation_eq_klDiv`, `Noisy.noisy_reverse_binary_le`,
-  `Noisy.noisy_reverse_miss_ge`: the same for a trace-preserving channel for which the diagonal of
-  `Φ(1)` is one. `Noisy.depolarizing_quench_klDiv_pos` and `Noisy.depolarizing_quench_control` are
-  instances with noise.
+  `Noisy.noisy_reverse_miss_ge`: the same relations for a trace-preserving channel for which the
+  diagonal of `Φ(1)` is one. There `W` includes heat, and the reversed run is the protocol with the
+  adjoint family. `Noisy.depolarizing_quench_klDiv_pos` and `Noisy.depolarizing_quench_control` are
+  instances with noise. `Noisy.depolarizing_quench_klDiv_pos_iff` says exactly when the relative
+  entropy of that quench is positive.
+* `klDiv_eq_dissipation_add_mass`, `Noisy.klDiv_eq_dissipation_add_efficacy`: for any
+  trace-preserving channel the reversed weights have total mass `g`, which need not be one. Then
+  `klDiv P_F P_R = β (⟨W⟩ - ΔF) + g - 1`; Mathlib's `klDiv` of finite measures includes this mass
+  term. `Noisy.ampDamp_klDiv` is full amplitude damping, with `g ≠ 1`.
 
 These are standard consequences of the Crooks relation and of data processing. No novelty is
 claimed.
@@ -88,7 +94,8 @@ theorem reverse_binary_le (hW : Measurable W) (hint : Integrable W P_F)
 
 /-- **Dissipation limits every test of the direction.** A test that calls a forward run reversed
 with probability `α < 1` calls a reversed run forward with probability at least
-`exp (-(β (⟨W⟩ - ΔF) + h(α)) / (1 - α))`, with `h` the binary entropy in nats. -/
+`exp (-(β (⟨W⟩ - ΔF) + h(α)) / (1 - α))`, with `h` the binary entropy in nats. The bound on the
+other error in terms of this one needs the dissipated work of the reverse protocol. -/
 theorem reverse_miss_ge (hW : Measurable W) (hint : Integrable W P_F)
     (h : P_F = P_R.withDensity fun ω => ENNReal.ofReal (Real.exp (β * (W ω - ΔF))))
     (δ : Kernel Ω Bool) [IsMarkovKernel δ] (hα : (δ ∘ₘ P_F).real {true} < 1) :
@@ -388,7 +395,10 @@ theorem quench_control : (∃ (g : ℝ → Bool) (hg : Measurable g),
 
 /-! ## Channels for which the diagonal of `Φ(1)` is one
 
-`W` is now the total change of the measured energy, heat included (see `NoisyWork`). -/
+`W` is now the total change of the measured energy, heat included (see `NoisyWork`), so
+`β (⟨W⟩ - ΔF)` is not the dissipated work alone. "Reversed run" means the two-measurement protocol
+with the adjoint family `Kₖᴴ`, started from the Gibbs state at the final energies. It is a formal
+reversal and need not be the time reversal of the physical noise. -/
 
 namespace Noisy
 
@@ -548,7 +558,7 @@ theorem average_depolarizing_quench {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (a b
   norm_num
   ring
 
-/-- **Dissipation with depolarizing noise.** When a splitting `a` becomes `b` and the noise then
+/-- **Energy balance with depolarizing noise.** When a splitting `a` becomes `b` and the noise then
 acts, `β (⟨W⟩ - ΔF)` is at least the contribution `(2 p / 3) β b tanh (β a / 2)` of the heat, at
 every real `β`, `a`, `b`. -/
 theorem depolarizing_quench_dissipation_ge {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (a b : ℝ) :

@@ -15,6 +15,8 @@ average of an observable that picks up a phase different from one is zero.
 * `integral_windingLoop_eq_zero`: any group and any log-weight that is a function of the plaquette
   holonomies.
 * `integral_trace_windingLoop_eq_zero`: SU(N) for every `N ≥ 2`, with the phase `exp (2 π i / N)`.
+* `wilson_windingLoop_mean_eq_zero`: the normalized Wilson law of SU(N), with weight
+  `exp (β Σ_p Re tr U_p)`, at every `β`. Here `β` multiplies `Re tr` directly, without `1 / N`.
 * `integral_polyakov_eq_zero`: the SU(2) law `gaugeLaw` of `CoarseWilson`.
 * `confining_mean_every_coupling`: the average satisfies `Confining` at every coupling, while every
   absolute moment is strictly positive.

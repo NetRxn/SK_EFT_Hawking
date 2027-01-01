@@ -273,7 +273,7 @@ theorem klDiv_poisson (Nb : ℝ≥0) {Na : ℝ≥0} (ha : 0 < Na) :
 /-- **The opposite order is infinite without background.** For a signal mean `Na > 0` and zero
 background the divergence with the signal law first is `∞`, because counts that the background never
 gives have positive probability under the signal. With the null law first it is `Na`
-(`klDiv_poisson`), which is why the null law comes first in this file. -/
+(`klDiv_poisson`), so the order matters. -/
 theorem klDiv_poisson_zero_right {Na : ℝ≥0} (ha : 0 < Na) :
     klDiv (poissonMeasure Na) (poissonMeasure 0) = ∞ := by
   refine klDiv_of_not_ac fun h => ?_
@@ -808,7 +808,8 @@ theorem sum_lintegral_klDiv_rare (n : ℕ) :
 
 /-- **An instance of `adaptive_miss_ge_average` where the average is smaller than the largest
 conditional divergence.** In `n + 1` rounds of the rare experiment the bound holds with
-`n (1/8) log 3`, while `adaptive_miss_ge` would need `(n + 1) (1/2) log 3`. -/
+`n (1/8) log 3`. For `n ≥ 1` a bound for every history needs at least `(1/2) log 3` in each round,
+so `adaptive_miss_ge` gives only `(n + 1) (1/2) log 3`. -/
 theorem rare_adaptive_miss_ge (n : ℕ) (δ : Kernel (Record (fun _ => Bool) (n + 1)) Bool)
     [IsMarkovKernel δ]
     (hα : (δ ∘ₘ recordLaw (historyKernel quarter quarter) (n + 1)).real {true} < 1) :

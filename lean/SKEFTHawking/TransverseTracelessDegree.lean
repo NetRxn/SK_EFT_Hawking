@@ -3,8 +3,8 @@ import Mathlib
 /-!
 # Transverse traceless polynomial tensors in three variables start at degree three
 
-Let `h` be a symmetric `3 × 3` array of polynomials in `k₁, k₂, k₃` over a field of characteristic
-zero. In the code `k₁, k₂, k₃` are `X 0, X 1, X 2`. Call `h` transverse if `Σ_i k_i h_ij = 0` for
+Let `h` be a symmetric `3 × 3` array of polynomials in `k₁, k₂, k₃` over a field in which `2 ≠ 0`.
+In the code `k₁, k₂, k₃` are `X 0, X 1, X 2`. Call `h` transverse if `Σ_i k_i h_ij = 0` for
 every `j`, and traceless if `Σ_i h_ii = 0`.
 
 ## Main results
@@ -15,10 +15,15 @@ every `j`, and traceless if `Σ_i h_ii = 0`.
 * `eq_zero_of_isHomogeneous_le_one`, `eq_zero_of_isHomogeneous_le_two`: the homogeneous forms.
 * `transverseQuadratic`: `|k|² δ_ij - k_i k_j` is symmetric, transverse and not zero, so the trace
   condition is needed at degree `2`.
+* The hypothesis `2 ≠ 0` is needed at degree `1` and at degree `2`. If `2 = 0`, the tensor
+  `transverseLinear` with zero diagonal and `h₁₂ = k₃`, `h₁₃ = k₂`, `h₂₃ = k₁` is symmetric,
+  transverse, traceless and not zero (`exists_isHomogeneous_one_of_two_eq_zero`), and
+  `transverseQuadratic` is traceless as well (`transverseQuadratic_trace_eq_zero_of_two_eq_zero`).
 * `ttCubic`: a nonzero symmetric, transverse and traceless example of degree `3`, odd under
   `k ↦ -k`. So degree `3` is optimal.
 * `exists_abs_eval_le_cube`: over `ℝ`, every entry of a symmetric transverse traceless polynomial
-  tensor is `O(|k|³)` near `k = 0`.
+  tensor is `O(|k|³)` near `k = 0`. The exponent `3` is optimal: the entries of `ttCubic` are not
+  `O(|k|⁴)` (`not_exists_abs_eval_ttCubic_le_pow_four`).
 * `coeff_zero_eq_zero_of_transverse_vector`, `crossVector`: a transverse polynomial vector field has
   no constant term, and `a × k` is an example of degree `1`.
 
@@ -102,11 +107,12 @@ end Coefficients
 
 section Vanishing
 
-variable {K : Type*} [Field K] [CharZero K] {h : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) K)}
+variable {K : Type*} [Field K] {h : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) K)}
 
 /-- Degree one: the coefficients are symmetric in two indices and antisymmetric in two. -/
-theorem coeff_expo_eq_zero_of_one (hs : h.IsSymm) (ht : ∀ j, ∑ i, X i * h i j = 0)
-    {a b c : ℕ} (hd : a + b + c = 1) (i j : Fin 3) : (h i j).coeff (expo a b c) = 0 := by
+theorem coeff_expo_eq_zero_of_one (h2 : (2 : K) ≠ 0) (hs : h.IsSymm)
+    (ht : ∀ j, ∑ i, X i * h i j = 0) {a b c : ℕ} (hd : a + b + c = 1) (i j : Fin 3) :
+    (h i j).coeff (expo a b c) = 0 := by
   have t := fun j => transverse_coeff (ht j)
   have s1 : h 1 0 = h 0 1 := hs.apply 0 1
   have s2 : h 2 0 = h 0 2 := hs.apply 0 2
@@ -117,16 +123,21 @@ theorem coeff_expo_eq_zero_of_one (hs : h.IsSymm) (ht : ∀ j, ∑ i, X i * h i 
   have a4 := fun j => t j 1 1 0
   have a5 := fun j => t j 1 0 1
   have a6 := fun j => t j 0 1 1
-  simp [Fin.forall_fin_succ, s1, s2, s3] at a1 a2 a3 a4 a5 a6
+  clear t
+  simp only [OfNat.ofNat_ne_zero, ↓reduceIte, Fin.isValue, Nat.add_one_sub_one, add_zero,
+    Fin.forall_fin_succ, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, IsEmpty.forall_iff, and_true,
+    zero_add, s1, s2, s3, one_ne_zero, tsub_self] at a1 a2 a3 a4 a5 a6
   have : (a = 1 ∧ b = 0 ∧ c = 0) ∨ (a = 0 ∧ b = 1 ∧ c = 0) ∨ (a = 0 ∧ b = 0 ∧ c = 1) := by omega
-  rcases this with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-    fin_cases i <;> fin_cases j <;> simp [s1, s2, s3] <;> grind
+  revert i j
+  simp only [Fin.isValue, Fin.forall_fin_succ, Fin.succ_zero_eq_one, Fin.succ_one_eq_two,
+    IsEmpty.forall_iff, and_true, s1, s2, s3]
+  rcases this with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> grind
 
 /-- Degree two: exact linear algebra on the 36 coefficients, using the 30 transversality equations
 and the 6 trace equations. -/
-theorem coeff_expo_eq_zero_of_two (hs : h.IsSymm) (ht : ∀ j, ∑ i, X i * h i j = 0)
-    (htr : h.trace = 0) {a b c : ℕ} (hd : a + b + c = 2) (i j : Fin 3) :
-    (h i j).coeff (expo a b c) = 0 := by
+theorem coeff_expo_eq_zero_of_two (h2 : (2 : K) ≠ 0) (hs : h.IsSymm)
+    (ht : ∀ j, ∑ i, X i * h i j = 0) (htr : h.trace = 0) {a b c : ℕ} (hd : a + b + c = 2)
+    (i j : Fin 3) : (h i j).coeff (expo a b c) = 0 := by
   have t := fun j => transverse_coeff (ht j)
   have s1 : h 1 0 = h 0 1 := hs.apply 0 1
   have s2 : h 2 0 = h 0 2 := hs.apply 0 2
@@ -151,17 +162,22 @@ theorem coeff_expo_eq_zero_of_two (hs : h.IsSymm) (ht : ∀ j, ∑ i, X i * h i 
   have a9 := fun j => t j 0 1 2
   have a10 := fun j => t j 1 1 1
   clear t r
-  simp [Fin.forall_fin_succ, s1, s2, s3] at a1 a2 a3 a4 a5 a6 a7 a8 a9 a10
+  simp only [OfNat.ofNat_ne_zero, ↓reduceIte, Fin.isValue, Nat.add_one_sub_one, add_zero,
+    Fin.forall_fin_succ, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, IsEmpty.forall_iff, and_true,
+    zero_add, s1, s2, s3, one_ne_zero, tsub_self] at a1 a2 a3 a4 a5 a6 a7 a8 a9 a10
   have : (a = 2 ∧ b = 0 ∧ c = 0) ∨ (a = 0 ∧ b = 2 ∧ c = 0) ∨ (a = 0 ∧ b = 0 ∧ c = 2) ∨
       (a = 1 ∧ b = 1 ∧ c = 0) ∨ (a = 1 ∧ b = 0 ∧ c = 1) ∨ (a = 0 ∧ b = 1 ∧ c = 1) := by omega
+  revert i j
+  simp only [Fin.isValue, Fin.forall_fin_succ, Fin.succ_zero_eq_one, Fin.succ_one_eq_two,
+    IsEmpty.forall_iff, and_true, s1, s2, s3]
   rcases this with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-    fin_cases i <;> fin_cases j <;> simp [s1, s2, s3] <;> grind
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> grind
 
 /-- **A symmetric transverse polynomial tensor has no terms of degree below two.** The trace is not
 restricted. -/
-theorem coeff_eq_zero_of_degree_lt_two (hs : h.IsSymm) (ht : ∀ j, ∑ i, X i * h i j = 0)
-    {m : Fin 3 →₀ ℕ} (hm : m.degree < 2) (i j : Fin 3) : (h i j).coeff m = 0 := by
+theorem coeff_eq_zero_of_degree_lt_two (h2 : (2 : K) ≠ 0) (hs : h.IsSymm)
+    (ht : ∀ j, ∑ i, X i * h i j = 0) {m : Fin 3 →₀ ℕ} (hm : m.degree < 2) (i j : Fin 3) :
+    (h i j).coeff m = 0 := by
   rw [Finsupp.degree_eq_sum, Fin.sum_univ_three] at hm
   obtain h0 | h1 : m 0 + m 1 + m 2 = 0 ∨ m 0 + m 1 + m 2 = 1 := by omega
   · have : m = 0 := by
@@ -169,36 +185,36 @@ theorem coeff_eq_zero_of_degree_lt_two (hs : h.IsSymm) (ht : ∀ j, ∑ i, X i *
     rw [this]
     exact coeff_zero_eq_zero_of_transverse_vector (ht j) i
   · rw [eq_expo m]
-    exact coeff_expo_eq_zero_of_one hs ht h1 i j
+    exact coeff_expo_eq_zero_of_one h2 hs ht h1 i j
 
 /-- **A symmetric transverse traceless polynomial tensor has no terms of degree below three.** -/
-theorem coeff_eq_zero_of_degree_lt_three (hs : h.IsSymm) (ht : ∀ j, ∑ i, X i * h i j = 0)
-    (htr : h.trace = 0) {m : Fin 3 →₀ ℕ} (hm : m.degree < 3) (i j : Fin 3) :
-    (h i j).coeff m = 0 := by
-  by_cases h2 : m.degree < 2
-  · exact coeff_eq_zero_of_degree_lt_two hs ht h2 i j
+theorem coeff_eq_zero_of_degree_lt_three (h2 : (2 : K) ≠ 0) (hs : h.IsSymm)
+    (ht : ∀ j, ∑ i, X i * h i j = 0) (htr : h.trace = 0) {m : Fin 3 →₀ ℕ} (hm : m.degree < 3)
+    (i j : Fin 3) : (h i j).coeff m = 0 := by
+  by_cases hlt : m.degree < 2
+  · exact coeff_eq_zero_of_degree_lt_two h2 hs ht hlt i j
   · have h3 : m.degree = 2 := by omega
     rw [Finsupp.degree_eq_sum, Fin.sum_univ_three] at h3
     rw [eq_expo m]
-    exact coeff_expo_eq_zero_of_two hs ht htr h3 i j
+    exact coeff_expo_eq_zero_of_two h2 hs ht htr h3 i j
 
 /-- **Degrees zero and one:** a symmetric transverse homogeneous tensor vanishes, whatever its
 trace. -/
-theorem eq_zero_of_isHomogeneous_le_one {d : ℕ} (hd : d ≤ 1)
+theorem eq_zero_of_isHomogeneous_le_one (h2 : (2 : K) ≠ 0) {d : ℕ} (hd : d ≤ 1)
     (hhom : ∀ i j, (h i j).IsHomogeneous d) (hs : h.IsSymm)
     (ht : ∀ j, ∑ i, X i * h i j = 0) : h = 0 := by
   ext i j m
   by_cases hm : m.degree = d
-  · simpa using coeff_eq_zero_of_degree_lt_two hs ht (by omega) i j
+  · simpa using coeff_eq_zero_of_degree_lt_two h2 hs ht (by omega) i j
   · simpa using (hhom i j).coeff_eq_zero hm
 
 /-- **Degrees zero, one and two:** a symmetric transverse traceless homogeneous tensor vanishes. -/
-theorem eq_zero_of_isHomogeneous_le_two {d : ℕ} (hd : d ≤ 2)
+theorem eq_zero_of_isHomogeneous_le_two (h2 : (2 : K) ≠ 0) {d : ℕ} (hd : d ≤ 2)
     (hhom : ∀ i j, (h i j).IsHomogeneous d) (hs : h.IsSymm)
     (ht : ∀ j, ∑ i, X i * h i j = 0) (htr : h.trace = 0) : h = 0 := by
   ext i j m
   by_cases hm : m.degree = d
-  · simpa using coeff_eq_zero_of_degree_lt_three hs ht htr (by omega) i j
+  · simpa using coeff_eq_zero_of_degree_lt_three h2 hs ht htr (by omega) i j
   · simpa using (hhom i j).coeff_eq_zero hm
 
 end Vanishing
@@ -232,11 +248,81 @@ theorem transverseQuadratic_trace : (transverseQuadratic R).trace = 2 * ∑ l, X
   simp only [Matrix.trace_fin_three, transverseQuadratic, Fin.sum_univ_three, ite_true]
   ring
 
+/-- **The hypothesis `2 ≠ 0` is needed at degree two.** If `2 = 0` in `R`, then
+`transverseQuadratic` is also traceless, and it is not zero (`transverseQuadratic_ne_zero`). At
+degree one the hypothesis is needed as well, see `transverseLinear`. -/
+theorem transverseQuadratic_trace_eq_zero_of_two_eq_zero (h2 : (2 : R) = 0) :
+    (transverseQuadratic R).trace = 0 := by
+  have h : (2 : MvPolynomial (Fin 3) R) = 0 := by
+    rw [← map_ofNat (C : R →+* MvPolynomial (Fin 3) R) 2, h2, map_zero]
+  rw [transverseQuadratic_trace, h, zero_mul]
+
 /-- **The trace condition is needed at degree two.** -/
 theorem transverseQuadratic_ne_zero [Nontrivial R] : transverseQuadratic R ≠ 0 := by
   intro h
   have h1 := congrArg (eval ![0, 1, 0]) (congrFun (congrFun h 0) 0)
   simp [transverseQuadratic, Fin.sum_univ_three] at h1
+
+/-- The tensor of degree one with zero diagonal and `h₁₂ = k₃`, `h₁₃ = k₂`, `h₂₃ = k₁`. It is
+transverse exactly when `2 = 0` (`transverseLinear_transverse_iff`). -/
+noncomputable def transverseLinear : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) R) :=
+  !![0, X 2, X 1; X 2, 0, X 0; X 1, X 0, 0]
+
+/-- The entries of `transverseLinear` have degree one. -/
+theorem transverseLinear_isHomogeneous (i j : Fin 3) :
+    (transverseLinear R i j).IsHomogeneous 1 := by
+  have hX : ∀ l : Fin 3, (X l : MvPolynomial (Fin 3) R).IsHomogeneous 1 := isHomogeneous_X R
+  have h0 : (0 : MvPolynomial (Fin 3) R).IsHomogeneous 1 := isHomogeneous_zero _ _ _
+  fin_cases i <;> fin_cases j <;> first | exact h0 | exact hX _
+
+/-- `transverseLinear` is symmetric. -/
+theorem transverseLinear_isSymm : (transverseLinear R).IsSymm := by
+  refine Matrix.IsSymm.ext fun i j => ?_
+  fin_cases i <;> fin_cases j <;> rfl
+
+/-- The diagonal of `transverseLinear` is zero, so its trace is zero. -/
+theorem transverseLinear_trace : (transverseLinear R).trace = 0 := by
+  simp [Matrix.trace_fin_three, transverseLinear]
+
+/-- `transverseLinear` is not zero. -/
+theorem transverseLinear_ne_zero [Nontrivial R] : transverseLinear R ≠ 0 := by
+  intro h
+  have h1 := congrArg (eval ![0, 0, 1]) (congrFun (congrFun h 0) 1)
+  simp [transverseLinear] at h1
+
+/-- The divergence of `transverseLinear` is `2 k₂ k₃`, `2 k₁ k₃`, `2 k₁ k₂`, so it vanishes exactly
+when `2 = 0` in `R`. -/
+theorem transverseLinear_transverse_iff :
+    (∀ j, ∑ i, X i * transverseLinear R i j = 0) ↔ (2 : R) = 0 := by
+  constructor
+  · intro h
+    have h1 := congrArg (eval ![0, 1, 1]) (h 0)
+    simp [transverseLinear, Fin.sum_univ_three] at h1
+    linear_combination h1
+  · intro h2 j
+    have h : (2 : MvPolynomial (Fin 3) R) = 0 := by
+      rw [← map_ofNat (C : R →+* MvPolynomial (Fin 3) R) 2, h2, map_zero]
+    fin_cases j <;> simp [transverseLinear, Fin.sum_univ_three]
+    · linear_combination (X 1 * X 2) * h
+    · linear_combination (X 0 * X 2) * h
+    · linear_combination (X 0 * X 1) * h
+
+/-- **The hypothesis `2 ≠ 0` is needed at degree one.** Over a field with `2 = 0` there is a nonzero
+homogeneous tensor of degree one that is symmetric, transverse and traceless. So the hypothesis
+cannot be dropped from `coeff_eq_zero_of_degree_lt_two` or `eq_zero_of_isHomogeneous_le_one`. -/
+theorem exists_isHomogeneous_one_of_two_eq_zero {K : Type*} [Field K] (h2 : (2 : K) = 0) :
+    ∃ h : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) K),
+      (∀ i j, (h i j).IsHomogeneous 1) ∧ h.IsSymm ∧ (∀ j, ∑ i, X i * h i j = 0) ∧
+        h.trace = 0 ∧ h ≠ 0 :=
+  ⟨transverseLinear K, transverseLinear_isHomogeneous K, transverseLinear_isSymm K,
+    (transverseLinear_transverse_iff K).2 h2, transverseLinear_trace K, transverseLinear_ne_zero K⟩
+
+/-- The field with two elements is a concrete case of
+`exists_isHomogeneous_one_of_two_eq_zero`. -/
+example : ∃ h : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) (ZMod 2)),
+    (∀ i j, (h i j).IsHomogeneous 1) ∧ h.IsSymm ∧ (∀ j, ∑ i, X i * h i j = 0) ∧
+      h.trace = 0 ∧ h ≠ 0 :=
+  exists_isHomogeneous_one_of_two_eq_zero rfl
 
 /-- The vector `u = e₃ × k`. -/
 noncomputable def axialVector : Fin 3 → MvPolynomial (Fin 3) R := ![-X 1, X 0, 0]
@@ -353,13 +439,44 @@ theorem exists_abs_eval_le_cube {h : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3
   refine ⟨∑ i, ∑ j, ∑ m ∈ (h i j).support, |(h i j).coeff m|, by positivity,
     fun k hk i j => ?_⟩
   refine (abs_eval_le_of_coeff_eq_zero
-    (fun m hm => coeff_eq_zero_of_degree_lt_three hs ht htr hm i j) hk).trans ?_
+    (fun m hm => coeff_eq_zero_of_degree_lt_three two_ne_zero hs ht htr hm i j) hk).trans ?_
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
   refine (Finset.single_le_sum (f := fun j => ∑ m ∈ (h i j).support, |(h i j).coeff m|)
     (fun j _ => by positivity) (Finset.mem_univ j)).trans ?_
   exact Finset.single_le_sum
     (f := fun i => ∑ j, ∑ m ∈ (h i j).support, |(h i j).coeff m|)
     (fun i _ => by positivity) (Finset.mem_univ i)
+
+/-- On the second axis the `(1, 3)` entry of `ttCubic` has absolute value exactly `‖k‖³`. -/
+theorem abs_eval_ttCubic_axis (s : ℝ) :
+    |eval ![0, s, 0] (ttCubic ℝ 0 2)| = ‖![0, s, 0]‖ ^ 3 := by
+  have hn : ‖![0, s, 0]‖ = |s| := by
+    refine le_antisymm ((pi_norm_le_iff_of_nonneg (abs_nonneg s)).2 fun i => ?_) ?_
+    · fin_cases i <;> simp
+    · simpa using norm_le_pi_norm ![0, s, 0] 1
+  have he : eval ![0, s, 0] (ttCubic ℝ 0 2) = -s ^ 3 := by
+    simp [ttCubic, axialVector, polarVector]
+    ring
+  rw [hn, he, abs_neg, abs_pow]
+
+/-- **The exponent `3` in `exists_abs_eval_le_cube` is optimal.** The entries of `ttCubic`, which is
+symmetric, transverse and traceless, are not `O(‖k‖⁴)` on any ball around `k = 0`. -/
+theorem not_exists_abs_eval_ttCubic_le_pow_four {r : ℝ} (hr : 0 < r) :
+    ¬ ∃ B : ℝ, ∀ k : Fin 3 → ℝ, ‖k‖ ≤ r → ∀ i j, |eval k (ttCubic ℝ i j)| ≤ B * ‖k‖ ^ 4 := by
+  rintro ⟨B, hB⟩
+  have hn : ∀ s : ℝ, 0 < s → ‖![0, s, 0]‖ = s := fun s hs => by
+    refine le_antisymm ((pi_norm_le_iff_of_nonneg hs.le).2 fun i => ?_) ?_
+    · fin_cases i <;> simp [abs_of_pos hs, hs.le]
+    · simpa [abs_of_pos hs] using norm_le_pi_norm ![0, s, 0] 1
+  set s := min r (1 / (|B| + 1)) with hs
+  have hs0 : 0 < s := lt_min hr (by positivity)
+  have h := hB ![0, s, 0] ((hn s hs0).trans_le (min_le_left _ _)) 0 2
+  rw [abs_eval_ttCubic_axis, hn s hs0] at h
+  have h1 : 1 ≤ B * s := by
+    refine le_of_mul_le_mul_right ?_ (pow_pos hs0 3)
+    linarith
+  have h2 : s * (|B| + 1) ≤ 1 := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
+  nlinarith [le_abs_self B]
 
 /-- **Linear bound for vectors.** A transverse real polynomial vector field satisfies
 `|v_i(k)| ≤ C ‖k‖` on the unit ball. -/

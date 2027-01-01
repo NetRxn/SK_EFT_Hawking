@@ -11,27 +11,36 @@ input wires that can influence it. This file proves three steps.
 
 * `trace_mul_run_of_disjoint_cones`: observables with disjoint backward cones are uncorrelated in
   the output state.
-* `variance_average_le`: if every wire has at most `N` partners with an overlapping cone, the
-  average of `n` single-wire observables with values in `[-1, 1]` has variance at most `N / n`. With
-  blocks of at most `b` wires and depth `D`, `N ≤ b ^ (2 D - 1)` (`card_overlap_le`).
+* `variance_average_le`: if every output wire has at most `N` partners with an overlapping cone,
+  itself included, the average of `n` single-wire observables with values in `[-1, 1]` has
+  variance at most `N / n`. With blocks of at most `b` wires and depth `D`, `N ≤ (b ^ (2 D) + b) /
+  (b + 1)` (`card_overlap_le`).
 * `circuit_traceDist_ge`: a state in which the average `M` has a symmetric law and `E[M²] ≥ q` is at
   trace distance at least `(q - s²) / (2 (1 - s²)) - N / (N + n s²)` from the circuit output, for
   every `0 < s < 1`. So the depth grows at least like `log n` (`logb_le_depth`).
 
 The mixture of the two fully polarized states is an instance with `q = 1`. For two-wire blocks and
-depth at most three, its distance from every circuit output is at least `2 / 5` on `289` wires
-(`catLaw_traceDist_ge`).
+depth at most three, its distance from every circuit output is at least `2 / 5` on `199` wires
+(`catLaw_traceDist_ge`). A circuit of depth `D` prepares this mixture on `2 ^ D` wires
+(`exists_circuit_catLaw`), so the logarithm is the right order for this target.
 
 ## Scope
 
 The input is a product state. A block channel is an arbitrary Kraus channel on the wires of the
 block. This includes gates with fresh ancillas that are discarded inside the same block and layer.
+Ancillas that are kept between the layers are covered as well: the output wires `W` are embedded in
+the set `V` of all wires, the average and the target refer to `W` only, and the output is the
+reduced state on `W` (`reducedState`). The kept ancillas start in the product input, and their
+number does not enter the bounds. If all wires are outputs, the embedding can be taken to be the
+identity, and the reduced state is then the full state (`reducedState_refl`).
+
 There is no randomness shared between blocks. This matters: if all wires read one shared random bit,
 they prepare the mixture of the two polarized states without any gate between wires. The averaged
-observables are diagonal in the computational basis. The ordered state of the Ising model is not
-treated here: that it has the two properties of the target remains to be proved. Light-cone bounds
-of this kind are due to S. Bravyi, M. B. Hastings and F. Verstraete, Phys. Rev. Lett. 97 (2006)
-050401, and no novelty is claimed.
+observables are diagonal in the computational basis. The ordered state of the Ising model is treated
+in `IsingCircuitDepth`. Light-cone bounds of this kind are due to S. Bravyi, M. B. Hastings and
+F. Verstraete, Phys. Rev. Lett. 97 (2006) 050401. For phases of mixed states defined by local
+channels see M. B. Hastings, Phys. Rev. Lett. 107 (2011) 210501, and A. Coser and D. Pérez-García,
+Quantum 3 (2019) 174. No novelty is claimed.
 -/
 
 noncomputable section
@@ -368,12 +377,12 @@ theorem heisenberg_tensor (A : V → Matrix Q Q ℂ) :
   rw [L.tensor_eq_pull A, L.heisenberg_pull_tensor]
 
 /-- A layer keeps the identity in the Heisenberg picture. -/
-theorem heisenberg_one :L.heisenberg 1 = 1 := by
+theorem heisenberg_one : L.heisenberg 1 = 1 := by
   rw [← tensor_one (α := fun _ : V ↦ Q), L.heisenberg_tensor]
   simp only [tensor_one, blockHeisenberg_one, pull_one]
 
 /-- The global Kraus family of a layer preserves the trace. -/
-theorem kraus_normalized :IsKrausChannel L.kraus := by
+theorem kraus_normalized : IsKrausChannel L.kraus := by
   refine ((Fintype.equivFin L.Selector).symm.sum_comp
     (fun a ↦ (L.physicalKraus a)ᴴ * L.physicalKraus a)).trans ?_
   have h := L.heisenberg_one
@@ -583,6 +592,11 @@ theorem run_density (Ls : List (WireLayer V Q)) {X : Matrix (V → Q) (V → Q) 
   | nil => exact hX
   | cons L Ls ih => exact ih (L.action_density hX)
 
+/-- On four Boolean wires the output agrees with that of the circuits of
+`FiniteLocalChannelLayer`. -/
+theorem run_ofLayer (Ls : List Layer) (X : PhysicalMatrix) :
+    run (Ls.map WireLayer.ofLayer) X = FiniteLocalChannelLayer.run Ls X := List.foldl_map
+
 /-- The backward light cone of `S`: the input wires that can influence the output wires `S`. -/
 def cone : List (WireLayer V Q) → Finset V → Finset V
   | [], S => S
@@ -640,9 +654,13 @@ theorem trace_mul_run_of_disjoint_cones {ρ : V → Matrix Q Q ℂ} (hρ : ∀ w
 
 /-! ## Counting overlapping cones -/
 
-/-- The wires whose backward light cone meets that of `v`. -/
-def overlap (Ls : List (WireLayer V Q)) (v : V) : Finset V :=
-  Finset.univ.filter fun u ↦ (cone Ls {v} ∩ cone Ls {u}).Nonempty
+variable {W : Type*} [Fintype W]
+
+/-- The output wires whose backward light cone meets that of the output wire `w`. The embedding `e`
+selects the output wires `W` among all wires `V`; the other wires are ancillas. If every wire is an
+output, `e` can be taken to be the identity. -/
+def overlap (Ls : List (WireLayer V Q)) (e : W ↪ V) (w : W) : Finset W :=
+  Finset.univ.filter fun u ↦ (cone Ls {e w} ∩ cone Ls {e u}).Nonempty
 
 private theorem card_blockmates {L : WireLayer V Q} {b : ℕ} (hL : L.BlockSizeLE b) (v : V) :
     (Finset.univ.filter fun w ↦ L.blockOf w = L.blockOf v).card ≤ b := by
@@ -684,37 +702,68 @@ theorem card_forward_le {b : ℕ} (Ls : List (WireLayer V Q)) (hb : ∀ L ∈ Ls
       _ ≤ b * b ^ Ls.length := Nat.mul_le_mul_right _ (card_blockmates (hb L (by simp)) x)
       _ = b ^ (L :: Ls).length := by rw [List.length_cons]; ring
 
+/-- One more layer at the start of a circuit of depth `D` adds at most `(b - 1) b ^ (2 D)` overlaps:
+if two cones meet only after the new layer, they enter one of its blocks at different wires. -/
+private theorem card_overlap_cons_le {b : ℕ} {L : WireLayer V Q} {Ls : List (WireLayer V Q)}
+    (hL : L.BlockSizeLE b) (hb : ∀ L ∈ Ls, L.BlockSizeLE b) (e : W ↪ V) (w : W) :
+    (overlap (L :: Ls) e w).card ≤
+      (overlap Ls e w).card + b ^ Ls.length * ((b - 1) * b ^ Ls.length) := by
+  classical
+  let F (x : V) : Finset W := Finset.univ.filter fun u ↦ x ∈ cone Ls {e u}
+  let B (z : V) : Finset V := (Finset.univ.filter fun x ↦ L.blockOf x = L.blockOf z).erase z
+  have hF (x : V) : (F x).card ≤ b ^ Ls.length :=
+    (Finset.card_le_card_of_injOn e (fun u hu ↦ by simpa [F] using hu) e.injective.injOn).trans
+      (card_forward_le Ls hb x)
+  have hB (z : V) : (B z).card ≤ b - 1 := by
+    rw [Finset.card_erase_of_mem (by simp)]
+    exact Nat.sub_le_sub_right (card_blockmates hL z) 1
+  have h : overlap (L :: Ls) e w ⊆ overlap Ls e w ∪
+      (cone Ls {e w}).biUnion fun z ↦ (B z).biUnion F := fun u hu ↦ by
+    obtain ⟨y, hy⟩ := (Finset.mem_filter.mp hu).2
+    obtain ⟨z, hz, hzy⟩ := L.mem_spread.mp (Finset.mem_inter.mp hy).1
+    obtain ⟨x, hx, hxy⟩ := L.mem_spread.mp (Finset.mem_inter.mp hy).2
+    by_cases hxz : x = z
+    · subst hxz
+      exact Finset.mem_union_left _ (Finset.mem_filter.mpr
+        ⟨Finset.mem_univ u, x, Finset.mem_inter.mpr ⟨hz, hx⟩⟩)
+    · refine Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨z, hz,
+        Finset.mem_biUnion.mpr ⟨x, ?_, by simp [F, hx]⟩⟩)
+      simp [B, hxz, hxy.trans hzy.symm]
+  refine (Finset.card_le_card h).trans ((Finset.card_union_le _ _).trans
+    (Nat.add_le_add_left ?_ _))
+  refine (Finset.card_biUnion_le_card_mul _ _ ((b - 1) * b ^ Ls.length) fun z _ ↦
+    (Finset.card_biUnion_le_card_mul _ _ _ fun x _ ↦ hF x).trans
+      (Nat.mul_le_mul_right _ (hB z))).trans (Nat.mul_le_mul_right _ ?_)
+  simpa using card_cone_le Ls hb {e w}
+
 /-- **Number of overlapping cones.** In a circuit of depth `D` with blocks of at most `b` wires, the
-backward cone of a wire meets the cones of at most `b ^ (2 D - 1)` wires, itself included. The
-exponent is `2 D - 1` and not `2 D` because the two cones share the blocks of the first layer. For
-`D = 0` the bound is one. -/
+backward cone of an output wire meets the cones of at most `(b ^ (2 D) + b) / (b + 1)` output wires,
+itself included. The division is exact. For `b = 2` the values at `D = 0, 1, 2, 3` are
+`1, 2, 6, 22`. -/
 theorem card_overlap_le {b : ℕ} (Ls : List (WireLayer V Q)) (hb : ∀ L ∈ Ls, L.BlockSizeLE b)
-    (v : V) : (overlap Ls v).card ≤ b ^ (2 * Ls.length - 1) := by
-  cases Ls with
+    (e : W ↪ V) (w : W) :
+    (overlap Ls e w).card ≤ (b ^ (2 * Ls.length) + b) / (b + 1) := by
+  rw [Nat.le_div_iff_mul_le (Nat.succ_pos b)]
+  induction Ls with
   | nil =>
-    have h : overlap ([] : List (WireLayer V Q)) v ⊆ {v} := fun u hu ↦ by
+    have h : overlap ([] : List (WireLayer V Q)) e w ⊆ {w} := fun u hu ↦ by
       obtain ⟨x, hx⟩ := (Finset.mem_filter.mp hu).2
       simp only [cone, Finset.mem_inter, Finset.mem_singleton] at hx
-      exact Finset.mem_singleton.mpr (hx.2.symm.trans hx.1)
-    simpa using Finset.card_le_card h
-  | cons L Ls =>
-    have h : overlap (L :: Ls) v ⊆ (cone (L :: Ls) {v}).biUnion fun x ↦
-        Finset.univ.filter fun u ↦ x ∈ cone Ls {u} := fun u hu ↦ by
-      obtain ⟨y, hy⟩ := (Finset.mem_filter.mp hu).2
-      obtain ⟨z, hz, hzy⟩ := L.mem_spread.mp (Finset.mem_inter.mp hy).1
-      obtain ⟨x, hx, hxy⟩ := L.mem_spread.mp (Finset.mem_inter.mp hy).2
-      exact Finset.mem_biUnion.mpr
-        ⟨x, L.mem_spread.mpr ⟨z, hz, hzy.trans hxy.symm⟩, by simp [hx]⟩
-    calc _ ≤ _ := Finset.card_le_card h
-      _ ≤ (cone (L :: Ls) {v}).card * b ^ Ls.length :=
-          Finset.card_biUnion_le_card_mul _ _ _ fun x _ ↦
-            card_forward_le Ls (fun L' hL' ↦ hb L' (by simp [hL'])) x
-      _ ≤ b ^ (L :: Ls).length * b ^ Ls.length :=
-          Nat.mul_le_mul_right _ (by simpa using card_cone_le (L :: Ls) hb {v})
-      _ = b ^ (2 * (L :: Ls).length - 1) := by
-          rw [← pow_add, List.length_cons]
-          congr 1
-          omega
+      exact Finset.mem_singleton.mpr (e.injective (hx.2.symm.trans hx.1))
+    have h1 := Nat.mul_le_mul_right (b + 1) (Finset.card_le_card h)
+    simp only [Finset.card_singleton] at h1
+    simpa [add_comm] using h1
+  | cons L Ls ih =>
+    have hL := hb L (by simp)
+    have hLs : ∀ L' ∈ Ls, L'.BlockSizeLE b := fun L' hL' ↦ hb L' (by simp [hL'])
+    have h1 : 1 ≤ b := (Finset.card_pos.mpr ⟨e w, by simp⟩).trans_le (card_blockmates hL (e w))
+    obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le' h1
+    have h2 := Nat.mul_le_mul_right (c + 1 + 1) (card_overlap_cons_le hL hLs e w)
+    refine h2.trans ?_
+    rw [Nat.add_sub_cancel, add_mul]
+    refine (Nat.add_le_add_right (ih hLs) _).trans_eq ?_
+    rw [List.length_cons]
+    ring
 
 /-! ## Measurement in the computational basis -/
 
@@ -780,24 +829,91 @@ private theorem diagonal_mem (v : V) (g : Q → ℝ) :
     simp only [Matrix.diagonal_apply, h1]
   · exact Matrix.diagonal_apply_ne _ fun he ↦ h fun w _ ↦ by rw [he]
 
+/-! ## The output on a part of the wires -/
+
+section Reduced
+
+variable {W : Type*} [Fintype W] [DecidableEq W]
+
+open Classical in
+/-- A basis state of all wires as a basis state of the output wires and one of the ancillas. -/
+def splitWires (e : W ↪ V) : (V → Q) ≃ (W → Q) × ({v // v ∉ Set.range e} → Q) :=
+  (Equiv.piEquivPiSubtypeProd (· ∈ Set.range e) fun _ ↦ Q).trans
+    (((Equiv.ofInjective e e.injective).symm.arrowCongr (Equiv.refl Q)).prodCongr (Equiv.refl _))
+
+open Classical in
+/-- The reduced state of the output wires: the partial trace over all wires outside the range of
+`e`. -/
+def reducedState (e : W ↪ V) (X : Matrix (V → Q) (V → Q) ℂ) : Matrix (W → Q) (W → Q) ℂ :=
+  ∑ z, X.submatrix (fun a ↦ (splitWires e).symm (a, z)) fun a ↦ (splitWires e).symm (a, z)
+
+omit [Fintype V] [Fintype Q] [DecidableEq Q] [DecidableEq W] in
+private theorem splitWires_symm_apply (e : W ↪ V)
+    (r : (W → Q) × ({v // v ∉ Set.range e} → Q)) (w : W) : (splitWires e).symm r (e w) = r.1 w :=
+  congrFun (congrArg Prod.fst ((splitWires e).apply_symm_apply r)) w
+
+omit [DecidableEq Q] in
+/-- A mean in the reduced state is the mean of the same function of the output wires in the full
+state. -/
+theorem mean_law_reducedState (e : W ↪ V) (X : Matrix (V → Q) (V → Q) ℂ) (g : (W → Q) → ℝ) :
+    mean (law (reducedState e X)) g = mean (law X) fun x ↦ g fun w ↦ x (e w) := by
+  classical
+  simp only [mean]
+  rw [← (splitWires e).symm.sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  simp only [splitWires_symm_apply, ← Finset.sum_mul]
+  congr 1
+  simp only [law, reducedState, Matrix.sum_apply, Matrix.submatrix_apply, Complex.re_sum]
+
+omit [DecidableEq Q] in
+/-- The reduced state of a state is a state. -/
+theorem reducedState_density (e : W ↪ V) {X : Matrix (V → Q) (V → Q) ℂ}
+    (hX : IsDensityOperator X) : IsDensityOperator (reducedState e X) := by
+  classical
+  refine ⟨Matrix.posSemidef_sum _ fun z _ ↦ hX.1.submatrix _, ?_⟩
+  rw [← hX.2, Matrix.trace, Matrix.trace, ← (splitWires e).symm.sum_comp, Fintype.sum_prod_type]
+  simp only [Matrix.diag_apply, reducedState, Matrix.sum_apply, Matrix.submatrix_apply]
+
+omit [DecidableEq Q] in
+/-- Without ancillas the reduced state is the full state. -/
+theorem reducedState_refl (X : Matrix (V → Q) (V → Q) ℂ) :
+    reducedState (Function.Embedding.refl V) X = X := by
+  classical
+  have : IsEmpty {v // v ∉ Set.range (Function.Embedding.refl V)} :=
+    ⟨fun v ↦ v.2 ⟨v.1, rfl⟩⟩
+  ext a b
+  have h (a : V → Q) (z) : (splitWires (Function.Embedding.refl V)).symm (a, z) = a :=
+    funext fun w ↦ splitWires_symm_apply (Function.Embedding.refl V) (a, z) w
+  simp only [reducedState, Matrix.sum_apply, Matrix.submatrix_apply, h]
+  rw [Fintype.sum_unique]
+
+end Reduced
+
+variable {W : Type*} [Fintype W]
+
 /-- The average over the wires of the single-wire observables `f w`, as a function of the
 measured basis state. -/
-def wireAverage (f : V → Q → ℝ) : (V → Q) → ℝ := average fun v x ↦ f v (x v)
+def wireAverage (f : W → Q → ℝ) : (W → Q) → ℝ := average fun w x ↦ f w (x w)
 
-/-- **The average concentrates in a circuit output.** If the backward cone of every wire meets the
-cones of at most `N` wires, the average of `n` single-wire observables with values in `[-1, 1]` has
+variable [DecidableEq W]
+
+/-- **The average concentrates in a circuit output.** Let `W` be the output wires among the wires
+`V` of a circuit, selected by `e`. If the backward cone of every output wire meets the cones of at
+most `N` output wires, the average of `n = |W|` single-wire observables with values in `[-1, 1]` has
 variance at most `N / n`. -/
 theorem variance_run_le {ρ : V → Matrix Q Q ℂ} (hρ : ∀ w, IsDensityOperator (ρ w))
-    (Ls : List (WireLayer V Q)) {f : V → Q → ℝ} (hf : ∀ v a, |f v a| ≤ 1) {N : ℕ}
-    (hN : ∀ v, (overlap Ls v).card ≤ N) :
-    variance (law (run Ls (tensor ρ))) (wireAverage f) ≤ N / Fintype.card V := by
+    (Ls : List (WireLayer V Q)) (e : W ↪ V) {f : W → Q → ℝ} (hf : ∀ w a, |f w a| ≤ 1) {N : ℕ}
+    (hN : ∀ w, (overlap Ls e w).card ≤ N) :
+    variance (law (reducedState e (run Ls (tensor ρ)))) (wireAverage f) ≤ N / Fintype.card W := by
   have hd := run_density Ls (tensor_density ρ hρ)
-  refine variance_average_le (isLaw_law hd) (fun v x ↦ hf v (x v)) (overlap Ls) hN fun v u hu ↦ ?_
-  have hdis : Disjoint (cone Ls {v}) (cone Ls {u}) := by
+  rw [variance, mean_law_reducedState, mean_law_reducedState]
+  refine variance_average_le (f := fun w x ↦ f w (x (e w))) (isLaw_law hd)
+    (fun w x ↦ hf w (x (e w))) (overlap Ls e) hN fun w u hu ↦ ?_
+  have hdis : Disjoint (cone Ls {e w}) (cone Ls {e u}) := by
     rw [Finset.disjoint_iff_inter_eq_empty, ← Finset.not_nonempty_iff_eq_empty]
     exact fun h ↦ hu (Finset.mem_filter.mpr ⟨Finset.mem_univ u, h⟩)
-  have h := trace_mul_run_of_disjoint_cones (fun w ↦ (hρ w).2) Ls hdis (diagonal_mem v (f v))
-    (diagonal_mem u (f u))
+  have h := trace_mul_run_of_disjoint_cones (fun w ↦ (hρ w).2) Ls hdis (diagonal_mem (e w) (f w))
+    (diagonal_mem (e u) (f u))
   rw [Matrix.diagonal_mul_diagonal] at h
   simp only [← Complex.ofReal_mul] at h
   rw [trace_diagonal_mul hd.1.isHermitian, trace_diagonal_mul hd.1.isHermitian,
@@ -806,24 +922,25 @@ theorem variance_run_le {ρ : V → Matrix Q Q ℂ} (hρ : ∀ w, IsDensityOpera
 
 /-! ## Distance from a symmetric ordered state -/
 
-/-- **A symmetric ordered state is far from every shallow circuit output.** Let `M` be the average
-of `n` single-wire observables with values in `[-1, 1]`. Let `σ` be a state in which the two tails
-`M ≥ s` and `M ≤ -s` have the same probability and `E[M²] ≥ q`. If in the circuit the backward cone
-of every wire meets the cones of at most `N` wires, the output of the circuit on any product state
-has trace distance at least `(q - s²) / (2 (1 - s²)) - N / (N + n s²)` from `σ`. -/
+/-- **A symmetric ordered state is far from every shallow circuit output.** Let `W` be the output
+wires among the wires `V` of a circuit, selected by `e`, and let `M` be the average of `n = |W|`
+single-wire observables with values in `[-1, 1]`. Let `σ` be a state of the output wires in which
+the two tails `M ≥ s` and `M ≤ -s` have the same probability and `E[M²] ≥ q`. If the backward cone
+of every output wire meets the cones of at most `N` output wires, the output of the circuit on any
+product state has trace distance at least `(q - s²) / (2 (1 - s²)) - N / (N + n s²)` from `σ`. -/
 theorem circuit_traceDist_ge {ρ : V → Matrix Q Q ℂ} (hρ : ∀ w, IsDensityOperator (ρ w))
-    (Ls : List (WireLayer V Q)) {f : V → Q → ℝ} (hf : ∀ v a, |f v a| ≤ 1) {N : ℕ}
-    (hN : ∀ v, (overlap Ls v).card ≤ N) {σ : Matrix (V → Q) (V → Q) ℂ} (hσ : IsDensityOperator σ)
-    {s q : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
+    (Ls : List (WireLayer V Q)) (e : W ↪ V) {f : W → Q → ℝ} (hf : ∀ w a, |f w a| ≤ 1) {N : ℕ}
+    (hN : ∀ w, (overlap Ls e w).card ≤ N) {σ : Matrix (W → Q) (W → Q) ℂ}
+    (hσ : IsDensityOperator σ) {s q : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
     (hsymm : prob (law σ) {x | s ≤ wireAverage f x} = prob (law σ) {x | wireAverage f x ≤ -s})
     (hq : q ≤ mean (law σ) (fun x ↦ wireAverage f x ^ 2)) :
-    (q - s ^ 2) / (2 * (1 - s ^ 2)) - N / (N + Fintype.card V * s ^ 2) ≤
-      traceDist (run Ls (tensor ρ)) σ := by
-  have hd := run_density Ls (tensor_density ρ hρ)
+    (q - s ^ 2) / (2 * (1 - s ^ 2)) - N / (N + Fintype.card W * s ^ 2) ≤
+      traceDist (reducedState e (run Ls (tensor ρ))) σ := by
+  have hd := reducedState_density e (run_density Ls (tensor_density ρ hρ))
   obtain ⟨A, hA⟩ := exists_event_gap (isLaw_law hd) (isLaw_law hσ)
-    (abs_average_le fun v x ↦ hf v (x v)) hs0 hs1 hsymm hq (variance_run_le hρ Ls hf hN)
+    (abs_average_le fun v x ↦ hf v (x v)) hs0 hs1 hsymm hq (variance_run_le hρ Ls e hf hN)
   refine le_trans (sub_le_sub_left ?_ _) (hA.trans (prob_sub_prob_le_traceDist hd hσ A))
-  rcases (Nat.cast_nonneg (α := ℝ) (Fintype.card V)).eq_or_lt with hn | hn
+  rcases (Nat.cast_nonneg (α := ℝ) (Fintype.card W)).eq_or_lt with hn | hn
   · rw [← hn, div_zero, zero_div]
     positivity
   · refine le_of_eq ?_
@@ -831,17 +948,18 @@ theorem circuit_traceDist_ge {ρ : V → Matrix Q Q ℂ} (hρ : ∀ w, IsDensity
     have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
     field_simp
 
-/-- **Size against depth.** Let `σ` be a state in which `M` has a symmetric law and `E[M²] ≥ q`. If
-a circuit of depth `D` with blocks of at most `b` wires prepares `σ` up to a trace distance `δ` with
-`2 δ < q`, then `n (q - 2 δ)² ≤ 8 b ^ (2 D - 1)`. -/
-theorem card_mul_sq_le_of_traceDist_le {ρ : V → Matrix Q Q ℂ}
-    (hρ : ∀ w, IsDensityOperator (ρ w)) (Ls : List (WireLayer V Q)) {b : ℕ}
-    (hb : ∀ L ∈ Ls, L.BlockSizeLE b) {f : V → Q → ℝ} (hf : ∀ v a, |f v a| ≤ 1)
-    {σ : Matrix (V → Q) (V → Q) ℂ} (hσ : IsDensityOperator σ)
+/-- **Size against overlap.** Let `σ` be a state of the `n` output wires in which `M` has a
+symmetric law and `E[M²] ≥ q`. If a circuit in which the cone of every output wire meets at most `N`
+cones of output wires prepares `σ` up to a trace distance `δ` with `2 δ < q`, then
+`n (q - 2 δ)² ≤ 8 N`. -/
+theorem card_mul_sq_le_of_overlap {ρ : V → Matrix Q Q ℂ} (hρ : ∀ w, IsDensityOperator (ρ w))
+    (Ls : List (WireLayer V Q)) (e : W ↪ V) {N : ℕ} (hN : ∀ w, (overlap Ls e w).card ≤ N)
+    {f : W → Q → ℝ} (hf : ∀ w a, |f w a| ≤ 1)
+    {σ : Matrix (W → Q) (W → Q) ℂ} (hσ : IsDensityOperator σ)
     (hsymm : ∀ s, prob (law σ) {x | s ≤ wireAverage f x} = prob (law σ) {x | wireAverage f x ≤ -s})
     {q δ : ℝ} (hq : q ≤ mean (law σ) (fun x ↦ wireAverage f x ^ 2)) (hqδ : 2 * δ < q)
-    (hδ : traceDist (run Ls (tensor ρ)) σ ≤ δ) :
-    Fintype.card V * (q - 2 * δ) ^ 2 ≤ 8 * (b : ℝ) ^ (2 * Ls.length - 1) := by
+    (hδ : traceDist (reducedState e (run Ls (tensor ρ))) σ ≤ δ) :
+    Fintype.card W * (q - 2 * δ) ^ 2 ≤ 8 * N := by
   have hδ0 := (traceDist_nonneg _ _).trans hδ
   have hq1 : q ≤ 1 :=
     hq.trans (mean_sq_le_one (isLaw_law hσ) (abs_average_le fun v x ↦ hf v (x v)))
@@ -850,14 +968,13 @@ theorem card_mul_sq_le_of_traceDist_le {ρ : V → Matrix Q Q ℂ}
   have ht1 : t ≤ 1 / 2 := by linarith
   have hst : √t ^ 2 = t := Real.sq_sqrt ht0.le
   have hs1 : √t < 1 := by rw [Real.sqrt_lt' one_pos]; linarith
-  have h := (circuit_traceDist_ge hρ Ls hf (card_overlap_le Ls hb) hσ (Real.sqrt_pos.mpr ht0) hs1
+  have h := (circuit_traceDist_ge hρ Ls e hf hN hσ (Real.sqrt_pos.mpr ht0) hs1
     (hsymm _) hq).trans hδ
   rw [hst] at h
-  push_cast at h
-  have hN : 0 ≤ (b : ℝ) ^ (2 * Ls.length - 1) := by positivity
-  have hn : (0 : ℝ) ≤ Fintype.card V := Nat.cast_nonneg _
-  generalize (b : ℝ) ^ (2 * Ls.length - 1) = N at h hN ⊢
-  generalize (Fintype.card V : ℝ) = n at h hn ⊢
+  have hN : 0 ≤ (N : ℝ) := Nat.cast_nonneg N
+  have hn : (0 : ℝ) ≤ Fintype.card W := Nat.cast_nonneg _
+  generalize (N : ℝ) = N at h hN ⊢
+  generalize (Fintype.card W : ℝ) = n at h hn ⊢
   have h1 : (q - t) / 2 ≤ (q - t) / (2 * (1 - t)) :=
     div_le_div_of_nonneg_left (by linarith) (by linarith) (by linarith)
   have h2 : t / 2 ≤ N / (N + n * t) := by linarith
@@ -871,27 +988,67 @@ theorem card_mul_sq_le_of_traceDist_le {ρ : V → Matrix Q Q ℂ}
   rw [h4]
   nlinarith [mul_nonneg ht0.le hN]
 
-/-- **The depth grows at least like `log n`.** A circuit with blocks of at most two wires that
-prepares a state with a symmetric law of `M` and `E[M²] ≥ q` up to a trace distance `δ < q / 2` has
-depth at least `log₄ (n (q - 2 δ)² / 8)`. -/
-theorem logb_le_depth {ρ : V → Matrix Q Q ℂ} (hρ : ∀ w, IsDensityOperator (ρ w))
-    (Ls : List (WireLayer V Q)) (hb : ∀ L ∈ Ls, L.BlockSizeLE 2) {f : V → Q → ℝ}
-    (hf : ∀ v a, |f v a| ≤ 1) {σ : Matrix (V → Q) (V → Q) ℂ} (hσ : IsDensityOperator σ)
+/-- **A distance bound for every circuit.** If in the target `σ` the average `M` over the `n ≥ 1`
+output wires has a symmetric law and `E[M²] ≥ q`, every circuit in which the cone of an output wire
+meets at most `N` cones of output wires stays at trace distance at least `(q - √(8 N / n)) / 2` from
+`σ`. -/
+theorem half_sub_sqrt_le_traceDist [Nonempty W] {ρ : V → Matrix Q Q ℂ}
+    (hρ : ∀ w, IsDensityOperator (ρ w)) (Ls : List (WireLayer V Q)) (e : W ↪ V) {N : ℕ}
+    (hN : ∀ w, (overlap Ls e w).card ≤ N) {f : W → Q → ℝ} (hf : ∀ w a, |f w a| ≤ 1)
+    {σ : Matrix (W → Q) (W → Q) ℂ} (hσ : IsDensityOperator σ)
+    (hsymm : ∀ s, prob (law σ) {x | s ≤ wireAverage f x} = prob (law σ) {x | wireAverage f x ≤ -s})
+    {q : ℝ} (hq : q ≤ mean (law σ) (fun x ↦ wireAverage f x ^ 2)) :
+    (q - √(8 * N / Fintype.card W)) / 2 ≤
+      traceDist (reducedState e (run Ls (tensor ρ))) σ := by
+  have hn : (0 : ℝ) < Fintype.card W := Nat.cast_pos.mpr Fintype.card_pos
+  by_contra! hlt
+  have h0 := Real.sqrt_nonneg (8 * N / Fintype.card W : ℝ)
+  have h := card_mul_sq_le_of_overlap hρ Ls e hN hf hσ hsymm hq (by linarith) le_rfl
+  rw [mul_comm, ← le_div_iff₀ hn] at h
+  have h1 := Real.le_sqrt_of_sq_le h
+  linarith
+
+/-- **Size against depth.** Let `σ` be a state of the `n` output wires in which `M` has a symmetric
+law and `E[M²] ≥ q`. If a circuit of depth `D` with blocks of at most `b` wires prepares `σ` up to a
+trace distance `δ` with `2 δ < q`, then `(b + 1) n (q - 2 δ)² ≤ 8 (b ^ (2 D) + b)`. -/
+theorem card_mul_sq_le_of_traceDist_le {ρ : V → Matrix Q Q ℂ}
+    (hρ : ∀ w, IsDensityOperator (ρ w)) (Ls : List (WireLayer V Q)) {b : ℕ}
+    (hb : ∀ L ∈ Ls, L.BlockSizeLE b) (e : W ↪ V) {f : W → Q → ℝ} (hf : ∀ w a, |f w a| ≤ 1)
+    {σ : Matrix (W → Q) (W → Q) ℂ} (hσ : IsDensityOperator σ)
     (hsymm : ∀ s, prob (law σ) {x | s ≤ wireAverage f x} = prob (law σ) {x | wireAverage f x ≤ -s})
     {q δ : ℝ} (hq : q ≤ mean (law σ) (fun x ↦ wireAverage f x ^ 2)) (hqδ : 2 * δ < q)
-    (hδ : traceDist (run Ls (tensor ρ)) σ ≤ δ) :
-    Real.logb 4 (Fintype.card V * (q - 2 * δ) ^ 2 / 8) ≤ Ls.length := by
-  have h := card_mul_sq_le_of_traceDist_le hρ Ls hb hf hσ hsymm hq hqδ hδ
-  have h4 : ((2 : ℕ) : ℝ) ^ (2 * Ls.length - 1) ≤ 4 ^ Ls.length := by
-    calc ((2 : ℕ) : ℝ) ^ (2 * Ls.length - 1) ≤ 2 ^ (2 * Ls.length) := by
-          push_cast
-          exact pow_le_pow_right₀ one_le_two (Nat.sub_le _ _)
-      _ = 4 ^ Ls.length := by rw [pow_mul]; norm_num
-  rcases (Nat.cast_nonneg (α := ℝ) (Fintype.card V)).eq_or_lt with hn | hn
+    (hδ : traceDist (reducedState e (run Ls (tensor ρ))) σ ≤ δ) :
+    (b + 1) * (Fintype.card W * (q - 2 * δ) ^ 2) ≤ 8 * ((b : ℝ) ^ (2 * Ls.length) + b) := by
+  have h := card_mul_sq_le_of_overlap hρ Ls e (card_overlap_le Ls hb e) hf hσ hsymm hq hqδ hδ
+  have h1 := Nat.cast_div_le (α := ℝ) (m := b ^ (2 * Ls.length) + b) (n := b + 1)
+  have hb0 : (0 : ℝ) < ((b + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos b)
+  rw [le_div_iff₀ hb0] at h1
+  have h2 := mul_le_mul_of_nonneg_left h hb0.le
+  push_cast at h1 h2 ⊢
+  linarith
+
+/-- **The depth grows at least like `log n`.** A circuit with blocks of at most `b ≥ 2` wires that
+prepares a state of the `n` output wires with a symmetric law of `M` and `E[M²] ≥ q` up to a trace
+distance `δ < q / 2` has depth at least `log (n (q - 2 δ)² / 8)` in base `b²`. -/
+theorem logb_le_depth {ρ : V → Matrix Q Q ℂ} (hρ : ∀ w, IsDensityOperator (ρ w))
+    (Ls : List (WireLayer V Q)) {b : ℕ} (hb2 : 2 ≤ b) (hb : ∀ L ∈ Ls, L.BlockSizeLE b)
+    (e : W ↪ V) {f : W → Q → ℝ}
+    (hf : ∀ w a, |f w a| ≤ 1) {σ : Matrix (W → Q) (W → Q) ℂ} (hσ : IsDensityOperator σ)
+    (hsymm : ∀ s, prob (law σ) {x | s ≤ wireAverage f x} = prob (law σ) {x | wireAverage f x ≤ -s})
+    {q δ : ℝ} (hq : q ≤ mean (law σ) (fun x ↦ wireAverage f x ^ 2)) (hqδ : 2 * δ < q)
+    (hδ : traceDist (reducedState e (run Ls (tensor ρ))) σ ≤ δ) :
+    Real.logb ((b : ℝ) ^ 2) (Fintype.card W * (q - 2 * δ) ^ 2 / 8) ≤ Ls.length := by
+  have h := card_mul_sq_le_of_traceDist_le hρ Ls hb e hf hσ hsymm hq hqδ hδ
+  have hb1 : (1 : ℝ) < b := by exact_mod_cast hb2
+  rcases (Nat.cast_nonneg (α := ℝ) (Fintype.card W)).eq_or_lt with hn | hn
   · simp [← hn]
   · have hpos : 0 < (q - 2 * δ) ^ 2 := pow_pos (by linarith) 2
-    rw [Real.logb_le_iff_le_rpow (by norm_num) (by positivity), Real.rpow_natCast]
-    linarith
+    rw [Real.logb_le_iff_le_rpow (one_lt_pow₀ hb1 two_ne_zero) (by positivity),
+      Real.rpow_natCast, ← pow_mul]
+    have h1 : (1 : ℝ) ≤ (b : ℝ) ^ (2 * Ls.length) := one_le_pow₀ hb1.le
+    have h2 : (b + 1 : ℝ) * (Fintype.card W * (q - 2 * δ) ^ 2) ≤
+        (b + 1) * (8 * (b : ℝ) ^ (2 * Ls.length)) := h.trans (by nlinarith)
+    linarith [le_of_mul_le_mul_left h2 (by linarith)]
 
 end Circuit
 
@@ -919,7 +1076,8 @@ def orderedLaw (c : ℝ) (r : (V → Bool) → ℝ) (x : V → Bool) : ℝ := c 
 def magnetization : (V → Bool) → ℝ := wireAverage (spin (V := V))
 
 omit [Fintype V] [DecidableEq V] in
-private theorem abs_spin_le (v : V) (a : Bool) : |spin v a| ≤ 1 := by
+/-- The value of a spin lies in `[-1, 1]`. -/
+theorem abs_spin_le (v : V) (a : Bool) : |spin v a| ≤ 1 := by
   cases a <;> simp [spin]
 
 omit [DecidableEq V] in
@@ -936,7 +1094,8 @@ theorem diagonalState_density {p : (V → Bool) → ℝ} (hp : IsLaw p) :
   exact_mod_cast hp.sum_eq_one
 
 omit [DecidableEq V] in
-private theorem law_diagonalState (p : (V → Bool) → ℝ) : law (diagonalState p) = p := by
+/-- The measured law of a diagonal state is the law on its diagonal. -/
+theorem law_diagonalState (p : (V → Bool) → ℝ) : law (diagonalState p) = p := by
   funext x
   simp [law, diagonalState]
 
@@ -998,17 +1157,20 @@ theorem le_mean_orderedLaw [Nonempty V] {c : ℝ} (hc1 : c ≤ 1) {r : (V → Bo
   rw [h4, h3]
   nlinarith [mul_nonneg (sub_nonneg.mpr hc1) h5]
 
+variable {W : Type*} [Fintype W] [DecidableEq W]
+
 private theorem depth_three_bound {ρ : V → Matrix Bool Bool ℂ}
     (hρ : ∀ w, IsDensityOperator (ρ w)) {Ls : List (WireLayer V Bool)}
-    (hb : ∀ L ∈ Ls, L.BlockSizeLE 2) (hD : Ls.length ≤ 3) {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
-    {r : (V → Bool) → ℝ} (hr : IsLaw r) (hflip : ∀ x, r (fun w ↦ !x w) = r x) {m : ℕ} (hm : 0 < m)
-    (hn : m ≤ Fintype.card V) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
-    (c - s ^ 2) / (2 * (1 - s ^ 2)) - 32 / (32 + m * s ^ 2) ≤
-      traceDist (run Ls (tensor ρ)) (diagonalState (orderedLaw c r)) := by
-  have : Nonempty V := Fintype.card_pos_iff.mp (hm.trans_le hn)
-  have hN (v : V) : (overlap Ls v).card ≤ 32 :=
-    (card_overlap_le Ls hb v).trans (Nat.pow_le_pow_right two_pos (by omega) : _ ≤ 2 ^ 5)
-  have h := circuit_traceDist_ge hρ Ls abs_spin_le hN
+    (hb : ∀ L ∈ Ls, L.BlockSizeLE 2) (hD : Ls.length ≤ 3) (e : W ↪ V) {c : ℝ} (hc0 : 0 ≤ c)
+    (hc1 : c ≤ 1) {r : (W → Bool) → ℝ} (hr : IsLaw r) (hflip : ∀ x, r (fun w ↦ !x w) = r x)
+    {m : ℕ} (hm : 0 < m) (hn : m ≤ Fintype.card W) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
+    (c - s ^ 2) / (2 * (1 - s ^ 2)) - 22 / (22 + m * s ^ 2) ≤
+      traceDist (reducedState e (run Ls (tensor ρ))) (diagonalState (orderedLaw c r)) := by
+  have : Nonempty W := Fintype.card_pos_iff.mp (hm.trans_le hn)
+  have hN (w : W) : (overlap Ls e w).card ≤ 22 :=
+    (card_overlap_le Ls hb e w).trans (Nat.div_le_div_right (c := 3) (Nat.add_le_add_right
+      (Nat.pow_le_pow_right two_pos (by omega) : _ ≤ 2 ^ 6) 2))
+  have h := circuit_traceDist_ge hρ Ls e abs_spin_le hN
     (diagonalState_density (isLaw_orderedLaw hc0 hc1 hr)) hs0 hs1 (q := c)
     (by
       rw [law_diagonalState]
@@ -1017,45 +1179,55 @@ private theorem depth_three_bound {ρ : V → Matrix Bool Bool ℂ}
       rw [law_diagonalState]
       exact le_mean_orderedLaw hc1 hr)
   refine le_trans (sub_le_sub_left ?_ _) h
-  have hmn : (m : ℝ) ≤ Fintype.card V := Nat.cast_le.mpr hn
+  have hmn : (m : ℝ) ≤ Fintype.card W := Nat.cast_le.mpr hn
   push_cast
   gcongr
 
-/-- **Explicit numbers for the polarized mixture.** On at least `289` spins, every circuit of depth
-at most three with blocks of at most two spins and a product input stays at trace distance at least
-`2 / 5` from the mixture of the two fully polarized states. The bound of `circuit_traceDist_ge` with
-`q = 1` and `N = 32` tends to `1 / 2 - 32 / (32 + n)` for `s → 1`, so it reaches `2 / 5` for
-`n > 288`. -/
+/-- **Explicit numbers for the polarized mixture.** On at least `199` output spins, every circuit of
+depth at most three with blocks of at most two spins and a product input stays at trace distance at
+least `2 / 5` from the mixture of the two fully polarized states, with any number of ancillas. The
+bound of `circuit_traceDist_ge` with `q = 1` and `N = 22` tends to `1 / 2 - 22 / (22 + n)` for
+`s → 1`, so it exceeds `2 / 5` for some `s` if and only if `n > 198`. -/
 theorem catLaw_traceDist_ge {ρ : V → Matrix Bool Bool ℂ} (hρ : ∀ w, IsDensityOperator (ρ w))
     {Ls : List (WireLayer V Bool)} (hb : ∀ L ∈ Ls, L.BlockSizeLE 2) (hD : Ls.length ≤ 3)
-    (hn : 289 ≤ Fintype.card V) :
-    2 / 5 ≤ traceDist (run Ls (tensor ρ)) (diagonalState catLaw) := by
-  have h := depth_three_bound hρ hb hD zero_le_one le_rfl isLaw_catLaw catLaw_flip (by norm_num) hn
-    (s := 999 / 1000) (by norm_num) (by norm_num)
-  have he : orderedLaw 1 catLaw = catLaw (V := V) := funext fun x ↦ by simp [orderedLaw]
+    (e : W ↪ V) (hn : 199 ≤ Fintype.card W) :
+    2 / 5 ≤ traceDist (reducedState e (run Ls (tensor ρ))) (diagonalState catLaw) := by
+  have h := depth_three_bound hρ hb hD e zero_le_one le_rfl isLaw_catLaw catLaw_flip (by norm_num)
+    hn (s := 999 / 1000) (by norm_num) (by norm_num)
+  have he : orderedLaw 1 catLaw = catLaw (V := W) := funext fun x ↦ by simp [orderedLaw]
   rw [he] at h
   exact le_trans (by norm_num) h
 
 /-- **Explicit numbers for a partially ordered mixture.** Let the target be the polarized mixture
 with weight one half and any background that does not change when all spins are flipped, for
-instance the uniform one. On at least `1669` spins, every circuit of depth at most three with blocks
-of at most two spins and a product input stays at trace distance at least `1 / 10` from it. With
-`q = 1 / 2` the bound of `circuit_traceDist_ge` stays below `1 / 4` for every `n`. -/
+instance the uniform one. On at least `1148` output spins, every circuit of depth at most three with
+blocks of at most two spins and a product input stays at trace distance at least `1 / 10` from it,
+with any number of ancillas. With `q = 1 / 2` the bound of `circuit_traceDist_ge` stays below
+`1 / 4` for every `n`. -/
 theorem orderedLaw_half_traceDist_ge {ρ : V → Matrix Bool Bool ℂ}
     (hρ : ∀ w, IsDensityOperator (ρ w)) {Ls : List (WireLayer V Bool)}
-    (hb : ∀ L ∈ Ls, L.BlockSizeLE 2) (hD : Ls.length ≤ 3) {r : (V → Bool) → ℝ} (hr : IsLaw r)
-    (hflip : ∀ x, r (fun w ↦ !x w) = r x) (hn : 1669 ≤ Fintype.card V) :
-    1 / 10 ≤ traceDist (run Ls (tensor ρ)) (diagonalState (orderedLaw (1 / 2) r)) := by
-  have h := depth_three_bound hρ hb hD (c := 1 / 2) (by norm_num) (by norm_num) hr hflip
+    (hb : ∀ L ∈ Ls, L.BlockSizeLE 2) (hD : Ls.length ≤ 3) (e : W ↪ V) {r : (W → Bool) → ℝ}
+    (hr : IsLaw r) (hflip : ∀ x, r (fun w ↦ !x w) = r x) (hn : 1148 ≤ Fintype.card W) :
+    1 / 10 ≤
+      traceDist (reducedState e (run Ls (tensor ρ))) (diagonalState (orderedLaw (1 / 2) r)) := by
+  have h := depth_three_bound hρ hb hD e (c := 1 / 2) (by norm_num) (by norm_num) hr hflip
     (by norm_num) hn (s := 9 / 20) (by norm_num) (by norm_num)
   exact le_trans (by norm_num) h
 
-/-- The uniform background satisfies the hypotheses of `orderedLaw_half_traceDist_ge`. -/
-example : IsLaw (fun _ : V → Bool ↦ ((2 : ℝ) ^ Fintype.card V)⁻¹) := by
+/-- The uniform law is a probability law. -/
+theorem isLaw_uniform : IsLaw (fun _ : V → Bool ↦ ((2 : ℝ) ^ Fintype.card V)⁻¹) := by
   refine ⟨fun _ ↦ by positivity, ?_⟩
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool, nsmul_eq_mul]
   push_cast
   exact mul_inv_cancel₀ (by positivity)
+
+/-- The uniform background satisfies both hypotheses of `orderedLaw_half_traceDist_ge`. -/
+example {ρ : V → Matrix Bool Bool ℂ} (hρ : ∀ w, IsDensityOperator (ρ w))
+    {Ls : List (WireLayer V Bool)} (hb : ∀ L ∈ Ls, L.BlockSizeLE 2) (hD : Ls.length ≤ 3)
+    (e : W ↪ V) (hn : 1148 ≤ Fintype.card W) :
+    1 / 10 ≤ traceDist (reducedState e (run Ls (tensor ρ)))
+      (diagonalState (orderedLaw (1 / 2) fun _ ↦ ((2 : ℝ) ^ Fintype.card W)⁻¹)) :=
+  orderedLaw_half_traceDist_ge hρ hb hD e isLaw_uniform (fun _ ↦ rfl) hn
 
 /-- The blocks `{0, 1}`, `{2, 3}`, ... on `n` spins satisfy the hypothesis on the block size. The
 channel is the identity here, and any other normalized channels on the blocks can take its place. -/
@@ -1071,5 +1243,209 @@ example (n : ℕ) : ∃ L : WireLayer (Fin n) Bool, L.BlockSizeLE 2 ∧
   exact Subtype.ext (Fin.ext (show v.val = w.val by omega))
 
 end Polarized
+
+/-! ## A circuit that attains the logarithm -/
+
+section Copy
+
+/-- A tensor product of matrix units is a matrix unit. -/
+theorem tensor_single {I : Type*} [Fintype I] [DecidableEq I] {α : I → Type*}
+    [∀ i, DecidableEq (α i)] [DecidableEq (∀ i, α i)] (f g : ∀ i, α i) (c : I → ℂ) :
+    tensor (fun i ↦ Matrix.single (f i) (g i) (c i)) = Matrix.single f g (∏ i, c i) := by
+  ext x y
+  simp only [tensor, Matrix.single_apply]
+  split_ifs with h
+  · obtain ⟨rfl, rfl⟩ := h
+    simp
+  · by_contra hne
+    have hf := fun i ↦ Finset.prod_ne_zero_iff.mp hne i (Finset.mem_univ i)
+    refine h ⟨funext fun i ↦ ?_, funext fun i ↦ ?_⟩
+    · by_contra hi
+      exact hf i (ite_eq_right fun h' ↦ hi h'.1)
+    · by_contra hi
+      exact hf i (ite_eq_right fun h' ↦ hi h'.2)
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- The layer in which every wire `v` takes the value of the wire `src v` of its own block. Every
+block is measured in the computational basis, and the new basis state is prepared. -/
+def copyLayer {B : ℕ} (block : V → Fin B) (src : V → V) (h : ∀ v, block (src v) = block v) :
+    WireLayer V Bool where
+  blocks := B
+  blockOf := block
+  count j := Fintype.card ({w // block w = j} → Bool)
+  operator j a := Matrix.single
+    (fun w ↦ (Fintype.equivFin _).symm a ⟨src w.1, (h w.1).trans w.2⟩)
+    ((Fintype.equivFin _).symm a) 1
+  normalized j := by
+    refine ((Fintype.equivFin ({w // block w = j} → Bool)).symm.sum_comp fun s ↦
+      (Matrix.single (fun w : {w // block w = j} ↦ s ⟨src w.1, (h w.1).trans w.2⟩) s (1 : ℂ))ᴴ *
+        Matrix.single (fun w : {w // block w = j} ↦ s ⟨src w.1, (h w.1).trans w.2⟩) s 1).trans ?_
+    ext x y
+    simp [Matrix.sum_apply, Matrix.single_apply, Matrix.one_apply, ite_and]
+
+/-- The law of `x ∘ g` if `x` has the law `p`. -/
+def pushLaw (g : V → V) (p : (V → Bool) → ℝ) (z : V → Bool) : ℝ :=
+  ∑ y, if y ∘ g = z then p y else 0
+
+/-- A copy layer acts on a diagonal state by `pushLaw`. -/
+theorem copyLayer_action {B : ℕ} (block : V → Fin B) (src : V → V)
+    (h : ∀ v, block (src v) = block v) (p : (V → Bool) → ℝ) :
+    (copyLayer block src h).action (diagonalState p) = diagonalState (pushLaw src p) := by
+  let L := copyLayer block src h
+  let E : (V → Bool) ≃ L.Selector :=
+    (Equiv.piCongrFiberwise (f := block) fun _ ↦ Equiv.refl _).trans
+      (Equiv.piCongrRight fun j : Fin B ↦ Fintype.equivFin ({w // block w = j} → Bool))
+  have hK (y : V → Bool) : L.physicalKraus (E y) = Matrix.single (y ∘ src) y 1 := by
+    have h1 : (fun j ↦ L.operator j (E y j)) =
+        fun j ↦ Matrix.single (L.split (y ∘ src) j) (L.split y j) 1 := by
+      funext (j : Fin B)
+      let s : {w // block w = j} → Bool := fun w ↦ y w.1
+      have hs : (Fintype.equivFin ({w // block w = j} → Bool)).symm (Fintype.equivFin _ s) = s :=
+        Equiv.symm_apply_apply _ s
+      change Matrix.single (fun w : {w // block w = j} ↦
+        (Fintype.equivFin ({w // block w = j} → Bool)).symm (Fintype.equivFin _ s)
+          ⟨src w.1, (h w.1).trans w.2⟩)
+        ((Fintype.equivFin ({w // block w = j} → Bool)).symm (Fintype.equivFin _ s)) 1 = _
+      rw [hs]
+      rfl
+    rw [WireLayer.physicalKraus, h1, tensor_single]
+    ext x z
+    simp [pull, Matrix.single_apply]
+  have h2 : L.action (diagonalState p) =
+      ∑ a, L.physicalKraus a * diagonalState p * (L.physicalKraus a)ᴴ :=
+    (Fintype.equivFin L.Selector).symm.sum_comp
+      (fun a ↦ L.physicalKraus a * diagonalState p * (L.physicalKraus a)ᴴ)
+  rw [h2, ← E.sum_comp]
+  ext x z
+  simp only [hK, diagonalState, Matrix.sum_apply, Matrix.conjTranspose_single, star_one,
+    Matrix.single_mul_mul_single, Matrix.diagonal_apply_eq, one_mul, mul_one, Matrix.single_apply,
+    Matrix.diagonal_apply, pushLaw]
+  by_cases hxz : x = z
+  · subst hxz
+    simp only [and_self, ite_true]
+    push_cast
+    exact Finset.sum_congr rfl fun y _ ↦ by split_ifs <;> simp
+  · rw [ite_eq_right hxz]
+    exact Finset.sum_eq_zero fun y _ ↦ ite_eq_right fun hy ↦ hxz (hy.1.symm.trans hy.2)
+
+private theorem pushLaw_pushLaw (g g' : V → V) (p : (V → Bool) → ℝ) :
+    pushLaw g' (pushLaw g p) = pushLaw (g ∘ g') p := by
+  funext z
+  simp only [pushLaw, ← Finset.sum_filter]
+  simp only [Finset.sum_filter]
+  rw [show (∑ u : V → Bool, if u ∘ g' = z then ∑ y, (if y ∘ g = u then p y else 0) else 0) =
+    ∑ u : V → Bool, ∑ y, if y ∘ g = u then (if u ∘ g' = z then p y else 0) else 0 from
+      Finset.sum_congr rfl fun u _ ↦ by
+        split_ifs with hu
+        · rfl
+        · simp, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  rw [Finset.sum_ite_eq]
+  simp [Function.comp_assoc]
+
+private theorem pushLaw_id (p : (V → Bool) → ℝ) : pushLaw id p = p := by
+  funext z
+  simp [pushLaw]
+
+/-- If every wire takes the value of the same wire, a flip invariant law becomes the polarized
+mixture. -/
+private theorem pushLaw_const (v₀ : V) {p : (V → Bool) → ℝ} (hp : IsLaw p)
+    (hflip : ∀ x, p (fun w ↦ !x w) = p x) : pushLaw (fun _ ↦ v₀) p = catLaw := by
+  have hinv : Function.Involutive fun (x : V → Bool) w ↦ !x w := fun x ↦ by simp
+  have hconst (b : Bool) : pushLaw (fun _ ↦ v₀) p (fun _ ↦ b) = ∑ y, if y v₀ = b then p y else 0 :=
+    Finset.sum_congr rfl fun y _ ↦ by
+      have h : (y ∘ fun _ : V ↦ v₀) = (fun _ ↦ b) ↔ y v₀ = b :=
+        ⟨fun h ↦ congrFun h v₀, fun h ↦ funext fun _ ↦ h⟩
+      simp only [h]
+  have h1 : ∑ y, (if y v₀ = true then p y else 0) = ∑ y, if y v₀ = false then p y else 0 := by
+    rw [← Equiv.sum_comp hinv.toPerm]
+    refine Finset.sum_congr rfl fun y _ ↦ ?_
+    change (if (!y v₀) = true then p (fun w ↦ !y w) else 0) = _
+    simp only [hflip, Bool.not_eq_true']
+  have h2 : ∑ y, (if y v₀ = true then p y else 0) + ∑ y, (if y v₀ = false then p y else 0) = 1 := by
+    rw [← Finset.sum_add_distrib, ← hp.sum_eq_one]
+    refine Finset.sum_congr rfl fun y _ ↦ ?_
+    cases y v₀ <;> simp
+  funext z
+  by_cases hz : ∃ b, z = fun _ ↦ b
+  · obtain ⟨b, rfl⟩ := hz
+    have hne (a b : Bool) : ((fun _ : V ↦ a) = fun _ ↦ b) ↔ a = b :=
+      ⟨fun h ↦ congrFun h v₀, fun h ↦ by rw [h]⟩
+    rw [hconst]
+    cases b <;> simp only [catLaw, hne] <;> norm_num <;> linarith
+  · have h3 (b : Bool) : z ≠ fun _ ↦ b := fun h ↦ hz ⟨b, h⟩
+    rw [catLaw, ite_eq_right (h3 true), ite_eq_right (h3 false), add_zero]
+    exact Finset.sum_eq_zero fun y _ ↦ ite_eq_right fun h ↦ hz ⟨y v₀, h.symm⟩
+
+omit [DecidableEq V] in
+/-- The maximally mixed product state is the diagonal state of the uniform law. -/
+theorem tensor_half : tensor (fun _ : V ↦ (1 / 2 : ℂ) • (1 : Matrix Bool Bool ℂ)) =
+    diagonalState fun _ ↦ ((2 : ℝ) ^ Fintype.card V)⁻¹ := by
+  ext x y
+  simp only [tensor, diagonalState, Matrix.smul_apply, Matrix.one_apply, Matrix.diagonal_apply]
+  split_ifs with h
+  · subst h
+    simp
+  · obtain ⟨w, hw⟩ := Function.ne_iff.mp h
+    exact Finset.prod_eq_zero (Finset.mem_univ w) (by simp [hw])
+
+/-- The maximally mixed state of one spin is a density operator. -/
+theorem half_density : IsDensityOperator ((1 / 2 : ℂ) • (1 : Matrix Bool Bool ℂ)) := by
+  refine ⟨Matrix.PosSemidef.one.smul (by norm_num [Complex.le_def]), ?_⟩
+  simp [Matrix.trace_smul]
+
+/-- On the `2 ^ D` wires `Fin D → Bool`, the layer that copies the wires with coordinate `k` equal
+to zero to their neighbors in the direction `k`. -/
+private def cubeLayer {D : ℕ} (k : Fin D) : WireLayer (Fin D → Bool) Bool :=
+  copyLayer (fun w ↦ Fintype.equivFin (Fin D → Bool) (Function.update w k false))
+    (fun w ↦ Function.update w k false) fun w ↦ by rw [Function.update_idem]
+
+private theorem cubeLayer_blockSizeLE {D : ℕ} (k : Fin D) : (cubeLayer k).BlockSizeLE 2 := by
+  intro j
+  refine (Fintype.card_le_of_injective (fun w ↦ w.1 k) ?_).trans_eq Fintype.card_bool
+  rintro ⟨v, hv⟩ ⟨w, hw⟩ hvw
+  have h : Function.update v k false = Function.update w k false :=
+    (Fintype.equivFin (Fin D → Bool)).injective (hv.trans hw.symm)
+  refine Subtype.ext (funext fun i ↦ ?_)
+  by_cases hi : i = k
+  · exact hi ▸ hvw
+  · simpa [hi] using congrFun h i
+
+private theorem run_cubeLayers {D : ℕ} (ks : List (Fin D)) (p : ((Fin D → Bool) → Bool) → ℝ) :
+    run (ks.map cubeLayer) (diagonalState p) =
+      diagonalState (pushLaw (fun w i ↦ if i ∈ ks then false else w i) p) := by
+  induction ks generalizing p with
+  | nil =>
+    simp only [List.not_mem_nil, ite_false]
+    exact (congrArg diagonalState (pushLaw_id p)).symm
+  | cons k ks ih =>
+    change run (ks.map cubeLayer) ((cubeLayer k).action (diagonalState p)) = _
+    rw [cubeLayer, copyLayer_action, ih, pushLaw_pushLaw]
+    congr 2
+    funext w i
+    by_cases hi : i = k
+    · simp [hi]
+    · simp [hi]
+
+/-- **The logarithm is attained.** On `2 ^ D` spins a circuit of depth `D` with blocks of at most
+two spins prepares the mixture of the two fully polarized states from a product state. One uniform
+bit is copied along the `D` directions of the cube `Fin D → Bool`. For this target the lower bound
+`logb_le_depth` with `q = 1` and `δ = 0` is `log₄ (2 ^ D / 8) = (D - 3) / 2`, so the logarithm is
+sharp up to a factor of two and a constant. -/
+theorem exists_circuit_catLaw (D : ℕ) :
+    ∃ (ρ : (Fin D → Bool) → Matrix Bool Bool ℂ) (Ls : List (WireLayer (Fin D → Bool) Bool)),
+      (∀ w, IsDensityOperator (ρ w)) ∧ (∀ L ∈ Ls, L.BlockSizeLE 2) ∧ Ls.length = D ∧
+        run Ls (tensor ρ) = diagonalState catLaw := by
+  refine ⟨fun _ ↦ (1 / 2 : ℂ) • 1, (List.finRange D).map cubeLayer, fun _ ↦ half_density, ?_,
+    by simp, ?_⟩
+  · intro L hL
+    obtain ⟨k, -, rfl⟩ := List.mem_map.mp hL
+    exact cubeLayer_blockSizeLE k
+  · rw [tensor_half, run_cubeLayers]
+    simp only [List.mem_finRange, ite_true]
+    rw [pushLaw_const (fun _ ↦ false) isLaw_uniform fun _ ↦ rfl]
+
+end Copy
 
 end SKEFTHawking.QuantumNetwork.ShallowCircuitOrder
