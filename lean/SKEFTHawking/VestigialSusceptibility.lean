@@ -95,7 +95,10 @@ theorem u_g_positive_adw :
 -- Bubble integral properties
 -- ═══════════════════════════════════════════════════════════════
 
-/-- The bubble integral Π₀(r_e) = (1/16π²)(ln(Λ²/r_e) − 1) -/
+/-- The logarithmic form Π₀(r_e) = (1/16π²)(ln(Λ²/r_e) − 1) of the scalar bubble integral with the
+sharp cutoff Λ. It is the leading form for r_e much smaller than Λ², not the integral itself, and it
+is positive only for r_e < Λ²/e. The exact integral is `regulatedBubble_eq` in
+`RegulatedBubble.lean`, and `regulatedBubble_remainder` there bounds the difference. -/
 def bubble_integral (r_e : ℝ) (Λ : ℝ) : ℝ :=
   (1 / (16 * π ^ 2)) * (Real.log (Λ ^ 2 / r_e) - 1)
 
@@ -131,11 +134,10 @@ theorem bubble_integral_diverges (Λ : ℝ) (hΛ : 0 < Λ) :
     exact (Real.tendsto_log_atTop.comp ht).atTop_add tendsto_const_nhds
 
 /-
-Π₀(r_e) → 0 as r_e → ∞ (eventually negative, then → −∞ technically,
-but the relevant regime is r_e < Λ² where Π₀ > 0)
+Π₀(r_e) → −∞ as r_e → ∞, because Π₀ is the logarithmic form and not the
+integral. The exact integral is positive for every r_e > 0.
 
-For r_e = Λ²·e (i.e., ln(Λ²/r_e) = -1 + ln(1/e) which makes no sense,
-let's be precise): Π₀ > 0 iff ln(Λ²/r_e) > 1 iff r_e < Λ²/e.
+Π₀ > 0 iff ln(Λ²/r_e) > 1 iff r_e < Λ²/e.
 
 Π₀ is positive when r_e < Λ²/e
 -/
@@ -158,11 +160,11 @@ Existence of vestigial transition
 ═══════════════════════════════════════════════════════════════════
 
 The function f(r_e) = c_D · u_g · Π₀(r_e) satisfies:
-  f → 0 as r_e → ∞
+  f → −∞ as r_e → ∞
   f → +∞ as r_e → 0⁺
-Since f is continuous and strictly increasing (in 1/r_e),
-by IVT there exists a unique r_e* where f(r_e*) = 1,
-equivalently χ_g⁻¹(r_e*) = 0.
+Since f is continuous and strictly decreasing in r_e, there is exactly one
+r_e* where f(r_e*) = 1, equivalently χ_g⁻¹(r_e*) = 0. The theorem below states
+the existence only.
 
 There exists r_e* > 0 where the metric susceptibility diverges
 -/

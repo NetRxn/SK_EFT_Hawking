@@ -22,7 +22,8 @@ ground state. `CoulombHohenbergKohn` proves both inputs for `N ≥ 1` electrons 
 finitely many nuclei, without assuming non-degeneracy
 (`ElectronState.coulombGroundEnergy_lt_of_chargeMeasure_ne`), and concludes that the density fixes
 the nuclear charges and their positions (`hohenberg_kohn_coulomb`). There the existence of the
-ground states stays a hypothesis.
+ground states stays a hypothesis, except for one electron and one nucleus of positive charge, where
+it is proved (`exists_isCoulombGroundState_one_electron`).
 
 Invariants (Phase 6BB): kernel-pure `{propext, Classical.choice, Quot.sound}`; zero `sorry`; no new
 project-local axiom; no `maxHeartbeats`; no `native_decide`.

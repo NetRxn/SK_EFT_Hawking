@@ -760,7 +760,9 @@ the weight `π c` at `ω₀` and the weight zero elsewhere. -/
 def HasLineWeight (g : ℝ → ℂ) (ω : ℝ) (w : ℂ) : Prop :=
   Tendsto (fun η : ℝ => (Real.pi * η : ℂ) * halfLineTransform g (ω + η * Complex.I)) (𝓝[>] 0) (𝓝 w)
 
-private theorem transform_line {x : ℝ} {z : ℂ} (hz : 0 < z.im) :
+/-- The integrand of the half-line transform of one line `e^{-i x t}` is integrable, and the
+transform is `i / (z - x)`, for `z` in the upper half plane. -/
+theorem transform_line {x : ℝ} {z : ℂ} (hz : 0 < z.im) :
     IntegrableOn (fun t : ℝ => Complex.exp (-(Complex.I * (x * t))) *
       Complex.exp (Complex.I * z * t)) (Set.Ioi 0) ∧
     ∫ t in Set.Ioi (0 : ℝ), Complex.exp (-(Complex.I * (x * t))) *
@@ -891,7 +893,8 @@ theorem hasLineWeight_sin (c : ℝ) {Ω : ℝ} (hΩ : 0 < Ω) (ω : ℝ) :
         ite_eq_right fun h3 => h2 (by linarith)]
       simp
 
-private theorem HasLineWeight.unique {g : ℝ → ℂ} {ω : ℝ} {w w' : ℂ} (h : HasLineWeight g ω w)
+/-- The weight of the line of a function at a frequency is unique. -/
+theorem HasLineWeight.unique {g : ℝ → ℂ} {ω : ℝ} {w w' : ℂ} (h : HasLineWeight g ω w)
     (h' : HasLineWeight g ω w') : w = w' := tendsto_nhds_unique h h'
 
 private theorem one_add_eq_coth {ℏ Ω β : ℝ} (hℏ : 0 < ℏ) (hΩ : 0 < Ω) (hβ : 0 < β) :

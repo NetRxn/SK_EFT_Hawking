@@ -48,6 +48,10 @@ inductive ToricAnyon : Type where
 
 /--
 The toric code has exactly 4 anyons.
+
+This counts the labels of the definition above. The fourfold ground space of the lattice code on a
+torus is `FaultTolerance.ToricCode.finrank_stabilizedSpace_code` in
+`FaultTolerance/ToricLogicalQubits.lean`.
 -/
 theorem toric_anyon_count : Fintype.card ToricAnyon = 4 := by decide
 
@@ -184,8 +188,11 @@ def braidingPhase (a b : ToricAnyon) : ℤ :=
 
 /--
 **THE TORIC CODE SIGNATURE**: R(e,m) = -1.
-Electric charge picks up a -1 phase when braided around magnetic flux.
-This is the defining property of ℤ/2 gauge theory.
+This is the phase of one exchange in the convention of this file. The sign -1 of an electric charge
+carried once around a magnetic flux is the product in `mutual_statistics_em`.
+
+The value follows from the definition of `braidingPhase`, which puts the whole sign into R(e,m) and
+none into R(m,e). The product that does not depend on this choice is `mutual_statistics_em`.
 -/
 theorem braiding_em_is_minus_one :
     braidingPhase .electric .magnetic = -1 := by
@@ -203,6 +210,12 @@ theorem braiding_me_is_plus_one :
 The braiding asymmetry: R(e,m) · R(m,e) = -1.
 This is the mutual statistics of e and m.
 The product R(a,b)·R(b,a) is gauge-invariant and measures mutual statistics.
+
+The value follows from the definition of `braidingPhase`. On the lattice, the `Z` operator of a
+loop and the `X` operator of a dual loop that crosses it once anticommute, with the same sign:
+`FaultTolerance.ToricCode.pauliXZ_primalLoop_mul_dualLoop` in
+`FaultTolerance/ToricLogicalQubits.lean`. `FaultTolerance/ToricMutualSign.lean` compares the two
+values. No braiding is derived on the lattice.
 -/
 theorem mutual_statistics_em :
     braidingPhase .electric .magnetic * braidingPhase .magnetic .electric = -1 := by
@@ -242,6 +255,8 @@ theorem fusion_group_is_klein_four :
 
 /--
 The global dimension: D² = 1² + 1² + 1² + 1² = 4 (all anyons have d=1).
+Placeholder: the statement below is `1 + 1 + 1 + 1 = 4`, not a statement about the quantum
+dimensions of a category.
 -/
 theorem toric_global_dim_sq : 1 + 1 + 1 + 1 = (4 : ℕ) := by norm_num
 
