@@ -183,7 +183,10 @@ noncomputable def deSitterHubbleRadius (H : ℝ) : ℝ := 1 / H
 
 /-- **de Sitter surface gravity**: `κ_dS(H) = H`. The dS Hubble
     parameter doubles as the surface gravity at the cosmological
-    horizon. -/
+    horizon. This is a definition. The value is derived from the connection of
+    the flow metric with `v = H r` in `SphericalStationaryHorizon.deSitter`,
+    and `FlowMetricGravity.deSitter_horizon_iff` shows that no other value and
+    no other radius is possible there. -/
 noncomputable def deSitterKappa (H : ℝ) : ℝ := H
 
 /-- **de Sitter Hawking temperature**: `T_H_dS(H) = H / (2π)`.
@@ -254,7 +257,11 @@ noncomputable def schwarzschildHorizonRadius (M : ℝ) : ℝ := 2 * M
 /-- **Schwarzschild surface gravity**: `κ(M) = 1 / (4M)`.
     Bardeen-Carter-Hawking 1973. Geometrically tractable
     horizon-quantity that determines the Hawking temperature via
-    the universal Hawking-Unruh formula T_H = κ/(2π). -/
+    the universal Hawking-Unruh formula T_H = κ/(2π).
+    This is a definition. The value is derived from the connection of the flow
+    metric with `v = -√(2M/r)` in `SphericalStationaryHorizon.schwarzschild`,
+    and `FlowMetricGravity.schwarzschild_horizon_iff` shows that no other value
+    and no other radius is possible there. -/
 noncomputable def schwarzschildKappa (M : ℝ) : ℝ := 1 / (4 * M)
 
 /-- **Schwarzschild Hawking temperature**: `T_H(M) = 1 / (8πM)`.

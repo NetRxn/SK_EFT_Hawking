@@ -2,15 +2,16 @@ import SKEFTHawking.VerifiedJackknife
 import Mathlib
 
 /-!
-# Verified Statistics Extension: Bootstrap CI, Gamma-Method, MC Connection
+# Sample variance, autocovariance bound and effective sample size
 
 ## Overview
 
 Extends VerifiedJackknife with:
-1. Bootstrap variance estimator (non-negative, bounded)
-2. Cauchy-Schwarz bound |C(t)| ≤ C(0) for autocovariance
+1. Bessel-corrected sample variance s², non-negative for n ≥ 2
+2. Cauchy-Schwarz bound C(t)² ≤ C(0)² for the autocovariance
 3. Jackknife mean-case reduction: σ²_JK = s²/n when f = x̄
-4. Connection to RHMC observables (tetrad magnetization, h-field)
+4. Normalised autocorrelation ρ(t) = C(t)/C(0), with ρ(t) ≤ 1 when C(t) ≥ 0
+5. Effective sample size N_eff ≤ N when C(t) ≥ 0 at the lags 1 to W
 
 All results are pure finite arithmetic — no probability theory.
 
@@ -85,8 +86,15 @@ theorem autocovariance_bounded (n : ℕ) (x : Fin n → ℝ) (t : ℕ)
 
 /-! ## 3. Jackknife mean-case reduction -/
 
-/-
+/--
 **When f = sample mean, jackknife variance = s²/n.**
+
+This is an algebraic identity, valid for any data. It says nothing about the error of the mean by
+itself: s²/n has the variance of the mean as its expectation for uncorrelated samples of a common
+mean and variance, but not for correlated samples in general. The bias for arbitrary covariances is
+`CorrelatedMean.integral_jackknifeOfMean_sub_variance`. For covariances depending on the separation
+only, `CorrelatedMean.StationarySequence.integral_jackknifeOfMean_eq_variance_iff` says when it
+vanishes.
 
 The delete-one mean x̄_{-i} = (n·x̄ - x_i)/(n-1).
 So x̄_{-i} - x̄_JK = (x̄ - x_i)/(n-1).
@@ -108,7 +116,7 @@ theorem jackknife_mean_case (n : ℕ) (x : Fin n → ℝ) (hn : n ≥ 2) :
   rw [ ← Finset.sum_div _ _ _, ← Finset.sum_div _ _ _ ];
   rw [ mul_div, mul_div_mul_left _ _ ( by positivity ) ] ; congr ; ext ; ring
 
-/-! ## 4. Gamma-method windowing -/
+/-! ## 4. Normalised autocorrelation -/
 
 /-- Normalized autocorrelation ρ(t) = C(t)/C(0).
     Defined only when C(0) > 0 (non-constant data). -/
@@ -116,9 +124,7 @@ noncomputable def normalizedAutocorr (n : ℕ) (x : Fin n → ℝ)
     (t : ℕ) (ht : t < n) : ℝ :=
   autocovariance n x t ht / autocovariance n x 0 (by omega)
 
-/-
-For non-negatively correlated data, ρ(t) ∈ [0, 1].
--/
+/-- If C(0) > 0 and C(t) ≥ 0 at the lag t, then ρ(t) ≤ 1. -/
 theorem normalizedAutocorr_le_one (n : ℕ) (x : Fin n → ℝ) (t : ℕ) (ht : t < n)
     (hC0 : autocovariance n x 0 (by omega) > 0)
     (hCt : autocovariance n x t ht ≥ 0) :
@@ -127,11 +133,14 @@ theorem normalizedAutocorr_le_one (n : ℕ) (x : Fin n → ℝ) (t : ℕ) (ht : 
 
 /-! ## 5. Effective sample size bounds -/
 
-/-
+/--
 **Effective sample size N_eff ≤ N.**
 
 Since τ_int ≥ 1/2 (for non-negatively correlated data),
 N_eff = N/(2τ_int) ≤ N/(2·1/2) = N.
+
+The sign hypothesis is on the lags 1, ..., W only. For non-constant data it fails at some lag up to
+n - 1 (`AutocorrelationWindow.exists_autocovariance_neg`), so it restricts the window.
 -/
 theorem effectiveSampleSize_le_n (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n)
@@ -147,10 +156,10 @@ theorem effectiveSampleSize_le_n (n : ℕ) (x : Fin n → ℝ)
 
 VerifiedStatistics module: extending jackknife and autocorrelation.
   - sampleVariance: Bessel-corrected, NON-NEGATIVITY PROVED
-  - autocovariance_bounded: |C(t)| ≤ C(0) (Cauchy-Schwarz, sorry for Aristotle)
-  - jackknife_mean_case: σ²_JK = s²/n (sorry — key algebraic identity)
-  - normalizedAutocorr: ρ(t) = C(t)/C(0), ρ ≤ 1 (sorry)
-  - effectiveSampleSize_le_n: N_eff ≤ N (sorry)
-  - Zero axioms. Pure finite arithmetic.
+  - autocovariance_bounded: |C(t)| ≤ C(0) (Cauchy-Schwarz), PROVED
+  - jackknife_mean_case: σ²_JK = s²/n (algebraic identity), PROVED
+  - normalizedAutocorr: ρ(t) = C(t)/C(0), ρ ≤ 1 PROVED
+  - effectiveSampleSize_le_n: N_eff ≤ N for non-negative lag sums in the window, PROVED
+  - Zero project axioms. Pure finite arithmetic.
 -/
 end SKEFTHawking.VerifiedStatistics

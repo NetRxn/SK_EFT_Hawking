@@ -15,7 +15,8 @@ Formalizes the physics formulas from the four fracton Python modules:
 - `information_retention.py`: information retention ratio, Hilbert space fragmentation
   count, exponential UV retention bound
 - `gravity_connection.py`: DOF gap count, bootstrap divergence condition
-- `non_abelian.py`: 4 Yang-Mills incompatibility conditions
+- `non_abelian.py`: 4 recorded differences from Yang-Mills theory (labels, not
+  derivations; the theorem on closure is in `GaugeClosure.lean`)
 
 This module provides sorry-stub theorems for every physics formula in the fracton
 codebase, ready for Aristotle automated proving.
@@ -592,20 +593,29 @@ theorem spin1_instability_at_cubic :
 -- ════════════════════════════════════════════════════════════════════════════
 
 /-!
-## Yang-Mills Incompatibility Conditions
+## Recorded Differences from Yang-Mills Theory
 
-Four structural obstructions prevent non-Abelian fracton gauge theories
-from producing emergent SU(N) Yang-Mills gauge structure:
+The statements of this section compare declared numbers and repeat the labels of
+`FractonNonAbelian.ym_compatibility`, which are `false` by definition. They are
+records and not derivations of an incompatibility:
 
 1. Derivative order: fracton ∂∂ (2) vs YM ∂ (1)
 2. Tensor rank: fracton A_ij rank 2 vs YM A_μ rank 1
-3. Gauge parameter: fracton 1 scalar vs YM N^2-1 Lie algebra components
+3. Gauge parameter: 1 scalar (abelian fracton theory) vs N^2-1 components. With a
+   colour index the fracton theory has N^2-1 parameter functions too
 4. Mobility: fracton charges immobile vs YM charges mobile
+
+The theorem is `GaugeClosure.closes_iff_derivation`: for a Lie algebra with a nonzero
+double bracket, `δ_α A = D α + ⁅A, α⁆` closes if and only if `D` is a derivation, so
+`∂ᵢ∂ⱼ` does not close. The theorem covers only this transformation, with parameters that
+do not depend on A and no other fields. Theories with further fields, field-dependent
+parameters or another transformation law are outside it. Whether a given published theory
+is of this form is not examined here. The mobility of charges is a separate matter.
 -/
 
-/-- **Commutator order mismatch.**
-    Fracton gauge commutator involves 4th-order derivatives (from composing
-    two 2nd-order transformations). YM commutator involves 2nd-order.
+/-- Recorded number: twice the declared derivative order of the fracton transformation.
+    It is not the order of the commutator of two transformations `D α + ⁅A, α⁆`, in which
+    the derivatives act on one parameter at a time (`GaugeClosure.gaugeCommutator_eq`).
     Source: non_abelian.py, derivative_structure_comparison (line 391-419) -/
 def fracton_commutator_order : Nat := 2 * gauge_derivative_order_fracton
 def ym_commutator_order : Nat := 2 * gauge_derivative_order_ym
@@ -616,8 +626,8 @@ theorem commutator_order_mismatch :
   simp [fracton_commutator_order, ym_commutator_order, gauge_derivative_order_fracton, gauge_derivative_order_ym]
 
 /-
-**Commutator order ratio is exactly 2.**
-    The fracton commutator has twice the derivative order of YM.
+**The ratio of the two recorded numbers is 2.**
+    It is the ratio of the declared derivative orders.
     Source: non_abelian.py, obstruction chain item 4 (docstring line 43-48)
 -/
 theorem commutator_order_ratio :
@@ -646,9 +656,8 @@ theorem param_mismatch_general (N : Nat) (hN : N ≥ 2) :
   exact lt_tsub_iff_left.mpr ( by nlinarith )
 
 /-
-**All 4 YM incompatibility conditions are independent.**
-    Each arises from a different mathematical structure and is individually
-    sufficient to prevent fracton-YM compatibility.
+**The recorded list has 4 entries, and three pairs of declared numbers differ.**
+    Independence and sufficiency for incompatibility are not stated or proved.
     Source: non_abelian.py, analyze_non_abelian_compatibility (line 422-539)
     and obstructions list (line 99-101)
 -/
@@ -660,9 +669,9 @@ theorem ym_four_independent_obstructions :
   exact ⟨ rfl, by decide, by decide, by decide ⟩
 
 /-
-**No non-Abelian fracton construction achieves YM compatibility.**
-    Neither Wang-Xu-Yau (non-Abelian gauge) nor Bulmash-Barkeshli (non-Abelian
-    fusion) produces a Yang-Mills-compatible algebra.
+**The three labels of `ym_compatibility` are `false`.**
+    This holds by definition and derives nothing about the constructions of
+    Wang-Xu-Yau or Bulmash-Barkeshli.
     Source: non_abelian.py, analyze_non_abelian_compatibility conclusion
 -/
 theorem no_fracton_ym_compatibility :
@@ -672,9 +681,11 @@ theorem no_fracton_ym_compatibility :
   aesop
 
 /-
-**Wang-Xu-Yau theory: non-Abelian in color but two-derivative structure persists.**
-    The WXY construction has dim(G) scalar gauge parameters (not D * dim(G)
-    vector parameters). For SU(2): 3 scalar vs 12 vector parameters.
+**Recorded numbers for a two-derivative theory with a colour index.**
+    Both Yang-Mills theory and a fracton theory with a colour index have dim(G)
+    gauge parameter functions, 3 for SU(2). The theorem compares the declared
+    Yang-Mills number for N = 2 with the declared number 1 of the abelian fracton
+    theory, and repeats the declared derivative order 2.
     Source: non_abelian.py, wang_xu_yau_theory (line 253-307)
 -/
 theorem wxy_scalar_not_vector :

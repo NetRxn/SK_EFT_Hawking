@@ -178,9 +178,11 @@ generating sets:
   - Trapped-ion lift/shift (`α = Fin 3`): production-aligned per-ion
     1Q compilation (Phase 6x Track T-A1). -/
 
-/-- **Example at Clifford+T (α = Fin 2)**: the canonical single-qubit
-Solovay-Kitaev compilation. The closed-form length bound at fixed
-`skLengthBaseCase` lifts directly. -/
+/-- **Example at `α = Fin 2`**: two generators, with the closed-form length
+bound at the fixed constant `skLengthBaseCase = 100`. For the Clifford+T
+gates `h_bf_length` excludes every base finder of accuracy `2 ε₀`, which
+needs at least 117 letters (`FKLW/CliffordTBaseLength.lean`). Use
+`skApprox_length_le_skLength_at_baseCase` with a suitable `N₀` there. -/
 example
     (ρ_hom : FreeGroup (Fin 2) →* ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
     (gens : Finset (FreeGroup (Fin 2)))

@@ -20,14 +20,25 @@ via the general identity `avgGateFidelity_eq : F_avg = (d·F_e + 1)/(d+1)` (Phas
 antitone in `t`, so `F_avg(Φ_t)` decreases monotonically from `1` at `t = 0` to the floor `½` as
 `t → ∞`.
 
-**Scope (what is and is not proven).** Every theorem here is an *exact equality (or its consequence)
-for the specific model channel* `Φ_t = 𝒜_γ ∘ 𝒟_p` with the stated `γ(t,T₁)`, `p(t,T₂)`. Reading
-`F_avg(Φ_t)` as an *upper bound on a physical gate's* average fidelity is a separate modelling
-assumption — namely that the realised noise is at least as strong as the coherence-limited model
-(`𝒜_γ ∘ 𝒟_p` is the best case) — and is **not** part of any theorem below. The Lean-verified asset is
-the closed form and its monotonicity for the model channel; the "physical-gate ceiling" reading is a
-stated assumption layered on top. (Convention: dephasing `𝒟_p` is applied first, then amplitude
-damping `𝒜_γ`; `γ = 1 − e^{−t/T₁}`, `p = (1 − e^{−t/T₂})/2`.)
+**Scope (what is and is not proven).** Every theorem in this file is an *exact equality (or its
+consequence) for the specific model channel* `Φ_t = 𝒜_γ ∘ 𝒟_p` with the stated `γ(t,T₁)`, `p(t,T₂)`.
+The ceiling reading has a proved part and a modelled part.
+
+* *Proved*, in the later module `QuantumNetwork/CoherenceCeiling.lean`: if the realised gate is
+  `B ∘ Φ_t ∘ A` with any trace preserving channels `A` and `B`, then its average gate fidelity to
+  any target unitary is at most `F_avg(Φ_t)`. So errors that act before or after the decoherence
+  cannot raise the fidelity above the closed form. The same holds for any number of independently
+  decohering qubits and joint channels on all of them. The fidelity there is that of the whole
+  register. A smaller logical system encoded in the register, or an extra system that does not
+  decohere, is not covered, and error correction can raise a logical fidelity above the
+  single-qubit value. For controls inserted between two periods only the ceiling of each period
+  holds, not that of the total time.
+* *Model*: that a physical gate has the form `B ∘ Φ_t ∘ A`. Decoherence during a driven gate does
+  not have it unless the evolution can be moved past the noise. Post-selected data are also outside
+  the theorem, because post-selection is not trace preserving.
+
+Convention: dephasing `𝒟_p` is applied first, then amplitude damping `𝒜_γ`;
+`γ = 1 − e^{−t/T₁}`, `p = (1 − e^{−t/T₂})/2`.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
@@ -186,8 +197,9 @@ theorem avgGateFidelity_noDephasing {t T1 : ℝ} (ht : 0 ≤ t) (hT1 : 0 < T1) :
 /-! ## Monotone decay and endpoints of the model channel's average gate fidelity -/
 
 /-- **The model channel's average gate fidelity is monotone decreasing in gate duration `t`** (each
-exponential term is antitone). Interpreting this as an upper bound on a physical gate's fidelity is the
-modelling assumption noted in the module header — it is not part of this theorem. -/
+exponential term is antitone). This theorem compares the model channel at two durations. For the
+upper bound on gates with errors before or after the decoherence, and for what remains a modelling
+assumption, see the module header. -/
 theorem avgGateFidelity_coherenceChannel_antitone {T1 T2 : ℝ} (hT1 : 0 < T1) (hT2 : 0 < T2)
     {t t' : ℝ} (ht : 0 ≤ t) (htt : t ≤ t') :
     avgGateFidelity (coherenceChannel t' T1 T2) ≤ avgGateFidelity (coherenceChannel t T1 T2) := by

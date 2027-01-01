@@ -21,10 +21,12 @@ The lower bound `E_v[n] ≥ E₀` is then exactly that an infimum is a lower bou
 conditionally-complete-order theory over `ℝ`). The equality characterisation uses non-degeneracy: the
 infimum is attained only at the true ground-state density.
 
-The `BddBelow` field (the energy functional is semibounded) is a **disclosed structural hypothesis** —
-expected to follow from the Wave-1 self-adjoint, semibounded Hamiltonian in a future bridging wave, but
-not yet formally connected to `molecularHamiltonian_essSelfAdjoint` here (this module does not import
-Wave 1). Same disclosure discipline as the Wave-1 tracked-Props.
+All fields of `DensityVariational` are hypotheses, and the structure is not constructed here for a
+physical system. For `N` electrons in the field of finitely many nuclei, `LevyLiebElectrons` proves
+that the ground-state energy is the infimum of `F_LL[n] + ∫ n v` over the densities of states in the
+operator domain, and `bddBelow_coulombEnergy` in `CoulombHohenbergKohn` proves the lower bound for
+the energies of these states. Attainment of the infimum and its uniqueness are not proved in
+general.
 
 Invariants (Phase 6BB): kernel-pure `{propext, Classical.choice, Quot.sound}`; zero `sorry`; no new
 project-local axiom; no `maxHeartbeats`; no `native_decide`.
@@ -43,7 +45,7 @@ structure DensityVariational (X : Type*) where
   Ev : (X → ℝ) → ℝ
   /-- The true ground-state density. -/
   n₀ : X → ℝ
-  /-- `E_v[·]` is bounded below (disclosed hypothesis; expected from Wave-1 semiboundedness). -/
+  /-- `E_v[·]` is bounded below (a hypothesis). -/
   bddBelow : BddBelow (Set.range Ev)
   /-- The ground state attains the infimum: `E_v[n₀] = E₀`. -/
   ground : Ev n₀ = ⨅ n, Ev n

@@ -8,32 +8,42 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 ## Overview
 
 Phase 6b Wave 3 (de-escalated per Gate B.3, 2026-04-29). Stage 3a preliminary
-numerics scan over `(f_0, M_φ, τ_*)` produced **0 viable points / 2574** for
-the Planck/BICEP admissibility region (n_s 2σ × r < 0.036 × 50 < N_e < 65),
-exposing **two structural failures** of vestigial natural-branch inflation:
+numerics scan over `(f_0, M_φ, τ_*)` produced 0 viable points out of 2574 for
+the Planck/BICEP admissibility region (n_s 2σ × r < 0.036 × 50 < N_e < 65). The
+module proves statement 1 below. Statement 2 is not a theorem of this module:
 
 1. **η-problem.** At the natural hilltop `τ = √(3/5)` of the
    `VestigialEOS.rho_vest` potential, the slow-roll parameter η admits a
    closed form `η_hilltop = -30 · (M̄_P / M_φ)²`. Slow-roll `|η| < 1` therefore
    demands `M_φ > √30 · M̄_P ≈ 5.48 M̄_P` — strictly super-Planckian, outside
    the EFT validity window. Planck-2σ compatibility on `n_s` (which at the
-   hilltop reduces to `n_s = 1 + 2η`) tightens this to `M_φ > 36 · M̄_P`.
-2. **e-fold overshoot.** At any super-Planckian `M_φ` where `(n_s, r)` becomes
-   formally admissible, the canonical 50–65 e-fold window is overshot
-   (numerical scan: every `(n_s, r)`-passing point has `N_e ≥ 71.8`).
+   hilltop reduces to `n_s = 1 + 2η`) tightens this to `M_φ > 36 · M̄_P`. The
+   hilltop is not the optimum of the branch `1/5 < τ² < 1`. For bounds at every
+   point of the branch see `SlowRollBranch`.
+2. **No general e-fold obstruction.** An overshoot of the 50 to 65 e-fold window does
+   not hold in general: another numerical scan finds parameters with admissible
+   `(n_s, r)` inside the window. Neither this module nor `SlowRollBranch`
+   proves anything about the number of e-folds.
 
-This module formalizes failure (1) end-to-end as a structural No-Go: the
+The potential is `rho_vest = f + τ f'`, which is not the energy density `f − τ f'`
+of the Helmholtz free energy `f` (see `CondensateThermodynamics`). The theorems
+are about the potential as defined. The energy density of the condensate is negative for
+`0 ≤ τ < 1` (`CondensateThermodynamics.energyDensity_f_vest_neg`), so it has no branch of
+positive energy and no hilltop of positive height.
+
+This module formalizes statement (1) at the hilltop: the
 load-bearing theorem `nSAtHilltop_planck_compatible_implies_super_Planckian`
 proves that any choice of `M_φ` consistent with sub-Planckian EFT validity
 falsifies Planck-2σ `n_s` at the natural vestigial hilltop. The companion
 `vestigial_natural_branch_inflation_falsified` is the contrapositive.
 
-This wave joins Phase 5y (vestigial-DE NO-GO) and Phase 5z W4 (substrate-bridge
-NO-GO) in the project's structural-falsification ledger.
+The project's structural-falsification ledger lists this wave with Phase 5y (vestigial
+dark energy) and Phase 5z W4 (substrate bridge). The Phase 5y entry rests on the same
+function `rho_vest`.
 
 ## Substrate
 
-Vestigial-phase potential as inflaton energy density (from `VestigialEOS.lean`):
+Inflaton potential, taken to be the function `rho_vest` of `VestigialEOS.lean`:
 ```
 V_vest(τ) = ρ_vest(τ) = f_0 · (1 - τ²) · (5τ² - 1)
 ```
@@ -102,7 +112,9 @@ theorem tauHilltopSq_lt_one : tauHilltopSq < 1 := by
   unfold tauHilltopSq; norm_num
 
 /-- **Hilltop value of V**: `V(τ_max) = 4 f_0 / 5` when `τ² = 3/5`.
-The hilltop is the unique slow-roll-friendly position (`V > 0`, `V'_τ = 0`). -/
+The hilltop is the point of the branch `1/5 < τ² < 1` where `V'_τ = 0`. It is not the point
+where `|η|` is smallest (`SlowRollBranch.abs_etaAt`) or `n_s` is largest
+(`SlowRollBranch.nSAtHilltop_lt_nSAt`). -/
 theorem potential_at_hilltop (P : InflationParams) (τ : ℝ) (hτ : τ^2 = tauHilltopSq) :
     potential P τ = 4 * P.f0 / 5 := by
   unfold potential rho_vest toVestigialParams tauHilltopSq at *
@@ -261,9 +273,8 @@ Joint structural No-Go: any choice of inflation parameters with `M_φ ≤ M̄_P`
 below the Planck 2σ lower bound `0.9565`. Equivalently, the contrapositive
 of `nSAtHilltop_planck_compatible_implies_super_Planckian`.
 
-This is the load-bearing structural punchline of the wave: vestigial
-natural-branch inflation cannot reproduce the observed CMB scalar tilt
-within the EFT validity window. -/
+The statement is about the hilltop only. At every point of the branch `1/5 < τ² < 1`,
+`SlowRollBranch.Mphi_sq_gt_of_nSAt_ge` gives the corresponding lower bound on `M_φ`. -/
 theorem vestigial_natural_branch_inflation_falsified
     (P : InflationParams) (h_subPlanck : P.Mphi ≤ P.MPlRed) :
     nSAtHilltop P < 0.9565 := by

@@ -1,7 +1,7 @@
 /-
 Phase 6 (early): Verified Jackknife and Autocorrelation Estimators
 
-First formally verified statistical estimators for lattice Monte Carlo.
+Finite-sum definitions and elementary properties of jackknife and autocorrelation estimators.
 Pure finite arithmetic — no probability theory or measure theory required.
 
 References:
@@ -92,19 +92,35 @@ theorem autocovariance_zero_nonneg (n : ℕ) (x : Fin n → ℝ) (hn : n ≥ 1) 
   tau_int(W) = 1/2 + Sum_{t=1}^{W} C(t)/C(0)
 
 Assumes C(0) > 0 (non-constant data).
+
+The value depends on the window. Summed over every lag up to n - 1 the same expression is zero for
+any non-constant data (`AutocorrelationWindow.normalizedAutocorr_full_sum`), and at the last
+admissible window W = n - 2 it is at most 1/2 in absolute value
+(`AutocorrelationWindow.abs_intAutocorrTime_last_window_le`). It can be negative
+(`AutocorrelationWindow.intAutocorrTime_three_point`). The triangular window of
+`AutocorrelationWindow.bartlettAutocorrTime` is always positive for non-constant data.
 -/
 noncomputable def intAutocorrTime (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n) : ℝ :=
   let C0 := autocovariance n x 0 (by omega)
   1 / 2 + ∑ t : Fin W, autocovariance n x (t.val + 1) (by omega) / C0
 
-/-- **Effective sample size.** N_eff = N / (2 * tau_int). -/
+/-- **Effective sample size.** N_eff = N / (2 * tau_int).
+
+This is a definition in terms of the estimate `intAutocorrTime`, not a statement about the error of
+a mean. It is negative when that estimate is
+(`AutocorrelationWindow.effectiveSampleSize_three_point`). The theorem relating the variance of a
+mean to the correlations of the underlying random variables is
+`CorrelatedMean.StationarySequence.variance_sampleMean`. -/
 noncomputable def effectiveSampleSize (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n) : ℝ :=
   n / (2 * intAutocorrTime n x W hW)
 
-/-
-**For uncorrelated data (C(t) = 0 for t > 0), tau_int = 1/2.**
+/--
+**If C(t) = 0 for the lags t = 1, ..., W, then tau_int(W) = 1/2.**
+
+The hypothesis covers the lags 1 to W only. For nonconstant data C(t) = 0 cannot hold at all lags
+up to n - 1 (`AutocorrelationWindow.exists_autocovariance_neg`).
 -/
 theorem intAutocorrTime_uncorrelated (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n)
@@ -113,8 +129,12 @@ theorem intAutocorrTime_uncorrelated (n : ℕ) (x : Fin n → ℝ)
   -- By definition of intAutocorrTime, we have:
   simp [intAutocorrTime, huncorr]
 
-/-
+/--
 **For non-negatively correlated data, tau_int >= 1/2.**
+
+The hypothesis concerns the lags 1, ..., W only. It cannot hold at all lags up to n - 1
+(`AutocorrelationWindow.exists_autocovariance_neg`). At W = n - 2 it forces C(t) = 0 for every
+1 <= t <= W (`AutocorrelationWindow.autocovariance_eq_zero_of_nonneg_last_window`).
 -/
 theorem intAutocorrTime_ge_half (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n)
@@ -127,15 +147,16 @@ theorem intAutocorrTime_ge_half (n : ℕ) (x : Fin n → ℝ)
 
 /-! ## Module summary
 
-VerifiedJackknife module: first formally verified statistical estimators.
+VerifiedJackknife module: finite-sum definitions and elementary properties of jackknife and
+autocorrelation estimators.
   - sampleMean: defined
   - jackknifeVariance: defined, NON-NEGATIVITY PROVED
   - autocovariance C(t): defined, C(0) >= 0 PROVED
   - intAutocorrTime tau_int: defined
-  - tau_int = 1/2 for uncorrelated data PROVED
+  - tau_int(W) = 1/2 when C(t) = 0 at the lags 1 to W PROVED
   - tau_int >= 1/2 for non-negatively correlated data PROVED
   - effectiveSampleSize: defined
-  - Zero axioms, 1 sorry (jackknife zero iff constant)
+  - Zero project axioms, no unfinished proofs
   - Pure finite arithmetic — no measure theory or probability
 -/
 end SKEFTHawking

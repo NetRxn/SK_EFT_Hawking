@@ -18,10 +18,13 @@ documents the alphabet-independence.
 ## Per-alphabet constant calibration
 
 The existing constants:
-  - `skLengthBaseCase := 100` — upper bound on the max word length in
-    the alphabet's ε₀-net findNearest output. Conservative for Fibonacci
-    (8M-cell net); ample margin for Clifford+T (Ross-Selinger
-    base-case ~30-50 per ε₀-cell).
+  - `skLengthBaseCase := 100`: the value at which the recurrence for
+    `skLength` starts. It is a parameter of the recurrence and not a
+    proved bound on the words of a base finder. For Clifford+T at the
+    accuracy `2 ε₀` at least 117 letters are needed
+    (`CliffordTBaseLength.cliffordT_base_length_ge`), so 100 is too small
+    there. Use the recurrence started at a general `N₀`
+    (`skLength_at_baseCase`) for that alphabet.
   - `skBalancedDecompCost := 100` — per-level balanced commutator
     composition cost. Conservative for any alphabet (the SK recursion's
     `V_n · A_F · A_G · A_F⁻¹ · A_G⁻¹` requires 5 sub-word appends; 100
@@ -33,11 +36,11 @@ The existing constants:
     Dawson-Nielsen exponent, alphabet-independent (depends only on the
     super-quadratic recursion rate 3/2 and the 5-fold branching).
 
-If a per-alphabet calibration needs tighter constants (e.g., a
-specialized base-case net or a sharper per-level decomposition),
-the parametric Wave 5b refinement can be shipped; for now the
-conservative defaults discharge all known alphabets (Fibonacci,
-Clifford+T) cleanly.
+The theorem below bounds the value of this recurrence. To turn it into a
+bound on words, an alphabet needs a base finder whose words have at most
+the starting value of letters. For Clifford+T that hypothesis is false at
+100 and true at `N₀ = cliffordTFiniteCover_maxLength`
+(`RossSelingerLightweight.lean`).
 
 ## Pipeline invariants
 
@@ -61,10 +64,12 @@ open SKEFTHawking.FKLW.SolovayKitaevRecursion
 /-! ## 1. Documentation: the existing length bound IS the generic length bound
 
 The Phase 6t `skLength_at_skLevel_polylog_le` is already alphabet-agnostic
-— `skLength` counts the words produced by the SK recursion regardless of
-the underlying alphabet (it depends only on the 5-fold branching + level-0
-base cost + per-level decomp cost, which are universally bounded by
-`skLengthBaseCase` and `skBalancedDecompCost`). No re-export is needed;
+because `skLength` is defined by a recurrence that does not refer to an
+alphabet: 5-fold branching, the starting value `skLengthBaseCase = 100` and
+the cost `skBalancedDecompCost` per level. It bounds the words of a compiled
+circuit only if the base finder of the alphabet has words of at most 100
+letters. For Clifford+T at accuracy `2 ε₀` this is refuted in
+`CliffordTBaseLength.lean`. No re-export is needed;
 downstream consumers (Wave 6 generic headline, Track instantiations)
 call `skLength_at_skLevel_polylog_le` directly.
 

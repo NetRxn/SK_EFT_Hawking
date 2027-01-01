@@ -31,8 +31,9 @@ of the four, which is the structural obstruction Phase 5y harvests.
 
 2. **Positive late-time `c_s²`:** The sound speed squared of the dark-energy
    fluid must be non-negative at late times, else gradient instability
-   produces unphysical clustering. The H4 vestigial EOS fails this with
-   `c_s² = −1/3` at late times (EQ.120).
+   produces unphysical clustering. The function `cs_sq_vest` of the H4
+   source has the value `−1/3` at late times (EQ.120), but it rests on a sign error and
+   is not the slope `dp/dρ` of the condensate (see `CondensateThermodynamics`).
 
 3. **Natural `T_c` dynamical attractor:** If the dark-energy framework
    requires a critical temperature `T_c` that coincidentally equals `H(t)`
@@ -122,8 +123,9 @@ def qTheoryModel : EmergentDarkEnergyModel where
   microscopeCompatible := true  -- single-scalar couples universally
 
 /-- A "naive vestigial gravity" model: Gibbs-Duhem evaded (multiple OPs),
-    but fails `c_s² ≥ 0` (vestigial sound speed is negative at late times)
-    and fails MICROSCOPE (fermion-boson differential coupling). -/
+    but fails MICROSCOPE (fermion-boson differential coupling) and has no `T_c` attractor.
+    The flag `positiveCs2LateTime := false` records the H4 source, whose value of `c_s²` rests
+    on a sign error (see `CondensateThermodynamics`). The model is not viable either way. -/
 def vestigialGravityModel : EmergentDarkEnergyModel where
   gibbsDuhemEvaded := true
   positiveCs2LateTime := false
@@ -148,8 +150,8 @@ theorem qtheory_not_viable : IsViable qTheoryModel = false := by
 
 /-- **DEOP4 — Vestigial-gravity model is not viable.**
 
-    Vestigial gravity evades Gibbs-Duhem (factor 1 OK) but fails factors 2
-    (`c_s² < 0`) and 4 (MICROSCOPE), so it is not viable. -/
+    Vestigial gravity evades Gibbs-Duhem (factor 1 OK) but fails factors 3 (attractor)
+    and 4 (MICROSCOPE), so it is not viable. Factor 2 is not needed for this. -/
 theorem vestigial_not_viable : IsViable vestigialGravityModel = false := by
   unfold IsViable vestigialGravityModel
   decide
