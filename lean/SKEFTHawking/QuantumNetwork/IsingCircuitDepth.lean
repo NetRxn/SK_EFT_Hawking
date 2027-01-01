@@ -14,8 +14,8 @@ compared with the output of a circuit of block channels on a product state, in t
   positions, a circuit that prepares the target up to a trace distance `δ < m² / 2` has depth at
   least `log₄ (Lᵈ (m² - 2 δ)² / 8)`.
 * `cube_mul_sq_le_of_local_symState`, `side_le_depth_symState`: if every block has diameter at most
-  `r` in the sup distance of `ℤᵈ`, then `Lᵈ (m² - 2 δ)² ≤ 8 (4 r D + 1)ᵈ`, so the depth `D` is at
-  least proportional to the side `L`.
+  `r` in the sup distance of `ℤᵈ`, then `Lᵈ (m² - 2 δ)² ≤ 8 (4 r D + 1)ᵈ`. So for fixed `r`, `d`
+  and `m² - 2 δ > 0` the depth `D` is at least proportional to the side `L`.
 * `ising_depth_of_criticalBeta_lt`: for `d ≥ 2` and every `β` above the critical value `m > 0`, and
   both bounds hold at the distance `δ = m² / 4`.
 * `depth_boxSymState`: the same two bounds for the mean of the finite-volume laws in the cube with
@@ -25,20 +25,23 @@ compared with the output of a circuit of block channels on a product state, in t
 * `exists_local_layer`: one layer with a single block of range `2 n` prepares every law of the spins
   in the cube, so the depth need not grow if the range grows with the side.
 * `tendsto_mean_sq_cubeLaw_zero`, `tendsto_mean_sq_cubeLaw_dim_one`: for `d ≥ 2` below the critical
-  value, and for `d = 1` at every `β ≥ 0`, the mean square of the average spin tends to zero, so
-  this obstruction disappears.
+  value, and for `d = 1` at every `β ≥ 0`, the mean square of the average spin tends to zero. So
+  for each fixed `q > 0` the hypothesis `SymmetricOrder` fails for large cubes, and the bounds with
+  `m²` are empty because `m = 0`. That the bound with the mean square itself in place of `q` becomes
+  trivial is not proved.
 
 ## Scope
 
 The bounds are lower bounds. No upper bound on the depth is proved at a range `r` that stays fixed
 while the cube grows, or with two-wire blocks, neither above nor below the critical value. Nothing
-is said at the critical value. The input is a product state and no randomness is shared between
-blocks. One shared random bit defeats the argument, because the symmetric state is a mixture of two
-states and the bit can select one of them. The target is classical: it is diagonal in the
-computational basis. The bounds `half_sub_sqrt_le_traceDist_symState` and
-`half_sub_sqrt_le_traceDist_local_symState` apply to every circuit, without the hypothesis that it
-prepares the target. That hypothesis can be met: one layer of range `2 n` prepares the target
-(`exists_local_layer`).
+is proved about `m` at the critical value, so no nontrivial bound is claimed there. The input is a
+product state and no randomness is shared between blocks. One shared random bit defeats the
+argument, because the symmetric state is a mixture of two states and the bit can select one of
+them. The target is classical: it is diagonal in the computational basis. The bounds
+`half_sub_sqrt_le_traceDist_symState` and `half_sub_sqrt_le_traceDist_local_symState` apply to
+every circuit, without the hypothesis that it prepares the target. For local layers that
+hypothesis can be met: one layer of range `2 n` prepares the target (`exists_local_layer`). For
+two-wire blocks it is shown here only for the cube with one site.
 
 Light-cone bounds are due to S. Bravyi, M. B. Hastings and F. Verstraete, Phys. Rev. Lett. 97 (2006)
 050401. For phases of mixed states defined by local channels see M. B. Hastings, Phys. Rev. Lett.
@@ -263,7 +266,8 @@ theorem SymmetricOrder.cube_mul_sq_le_of_local (h : SymmetricOrder μ n q)
 
 /-- **Depth proportional to the side.** Under the hypotheses of
 `SymmetricOrder.cube_mul_sq_le_of_local`, in dimension `d ≥ 1`, the depth is at least
-`((2 n + 1) ((q - 2 δ)² / 8) ^ (1 / d) - 1) / (4 r)`. -/
+`((2 n + 1) ((q - 2 δ)² / 8) ^ (1 / d) - 1) / (4 r)`. For `r = 0` this is zero by convention, and
+`SymmetricOrder.cube_mul_sq_le_of_local` says more. -/
 theorem SymmetricOrder.side_le_depth [Nonempty ι] (h : SymmetricOrder μ n q)
     (hρ : ∀ v, IsDensityOperator (ρ v)) {Ls : List (WireLayer V Bool)} {pos : V → ι → ℤ} {r : ℕ}
     (hL : ∀ L ∈ Ls, IsLocalLayer pos r L) {e : cube ι n ↪ V} (he : ∀ x, pos (e x) = x) {δ : ℝ}
@@ -449,7 +453,8 @@ theorem cube_mul_sq_le_of_local_symState {β : ℝ} (hβ : 0 ≤ β)
 
 /-- **The symmetric Ising state needs a depth proportional to the side.** Under the hypotheses of
 `cube_mul_sq_le_of_local_symState`, in dimension `d ≥ 1`, the depth of the local circuit is at least
-`((2 n + 1) ((m² - 2 δ)² / 8) ^ (1 / d) - 1) / (4 r)`. -/
+`((2 n + 1) ((m² - 2 δ)² / 8) ^ (1 / d) - 1) / (4 r)`. For `r = 0` this is zero by convention, and
+`cube_mul_sq_le_of_local_symState` says more. -/
 theorem side_le_depth_symState [Nonempty ι] {β : ℝ} (hβ : 0 ≤ β)
     (hρ : ∀ v, IsDensityOperator (ρ v)) {Ls : List (WireLayer V Bool)} {pos : V → ι → ℤ} {r : ℕ}
     (hL : ∀ L ∈ Ls, IsLocalLayer pos r L) {e : cube ι n ↪ V} (he : ∀ x, pos (e x) = x) {δ : ℝ}
@@ -564,7 +569,8 @@ theorem ising_traceDist_ge_of_one_le [Nontrivial ι] {β : ℝ} (hβ : 1 ≤ β)
     nlinarith
   nlinarith
 
-/-- **Above the critical value the symmetric Ising state cannot be prepared by shallow circuits.**
+/-- **Above the critical value the symmetric Ising state cannot be prepared by shallow circuits
+with two-wire blocks or with layers of fixed range.**
 Let `d ≥ 2` and let `β` be above the critical value. Then the spontaneous magnetisation `m` is
 positive. Any circuit with a product input and any number of ancillas that prepares the law of the
 symmetric Ising state in the cube of side `2 n + 1` up to the trace distance `m² / 4` has depth at
@@ -609,7 +615,8 @@ def boxSymState (ι : Type*) [Fintype ι] [DecidableEq ι] (β : ℝ) (n : ℕ) 
 private theorem half_add_half : (2⁻¹ : NNReal) + 2⁻¹ = 1 := by
   rw [← two_mul, mul_inv_cancel₀ two_ne_zero]
 
-instance (β : ℝ) (n : ℕ) : IsProbabilityMeasure (boxSymState ι β n) := by
+instance isProbabilityMeasure_boxSymState (β : ℝ) (n : ℕ) :
+    IsProbabilityMeasure (boxSymState ι β n) := by
   constructor
   rw [boxSymState, _root_.add_apply, _root_.smul_apply, _root_.smul_apply, measure_univ,
     measure_univ, ← add_smul, half_add_half, one_smul]
@@ -710,9 +717,10 @@ theorem depth_boxSymState {β : ℝ} (hβ : 0 ≤ β) (hρ : ∀ v, IsDensityOpe
 
 /-! ## Where the obstruction disappears -/
 
-/-- **Below the critical value.** For `d ≥ 2` and `0 ≤ β` below the critical value, the mean square
-magnetization of the symmetric Ising state in a cube tends to zero. So for large cubes the lower
-bounds above do not apply. No upper bound on the depth is claimed. -/
+/-- **Below the critical value.** For `d ≥ 2` and `0 ≤ β` below the critical value, the mean
+square magnetization of the symmetric Ising state in a cube tends to zero. So for each fixed `q >
+0` the hypothesis `SymmetricOrder` fails for large cubes. No upper bound on the depth is claimed.
+-/
 theorem tendsto_mean_sq_cubeLaw_zero [Nontrivial ι] {β : ℝ} (hβ : 0 ≤ β)
     (h : β < criticalBeta ι) :
     Filter.Tendsto (fun n ↦ mean (cubeLaw (symState ι β) n) fun ξ ↦ magnetization ξ ^ 2)

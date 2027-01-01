@@ -124,9 +124,7 @@ TemperleyLieb module: TL_n(δ) algebra.
   - n generators e_0, ..., e_{n-1} with loop parameter δ
   - 3 relation types: idempotent, Jones, far-commute
   - All relations PROVED via RingQuot.mkAlgHom_rel
-  - Normalized idempotent theorem for invertible δ
   - Foundation for Jones-Wenzl idempotents (Phase 5k W2)
   - Foundation for WRT TQFT surgery formula (Phase 5k W3)
-  - First Temperley-Lieb algebra in any proof assistant
 -/
 end SKEFTHawking

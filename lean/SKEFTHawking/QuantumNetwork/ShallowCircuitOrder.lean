@@ -11,9 +11,10 @@ input wires that can influence it. This file proves three steps.
 
 * `trace_mul_run_of_disjoint_cones`: observables with disjoint backward cones are uncorrelated in
   the output state.
-* `variance_average_le`: if every output wire has at most `N` partners with an overlapping cone, the
-  average of `n` single-wire observables with values in `[-1, 1]` has variance at most `N / n`. With
-  blocks of at most `b` wires and depth `D`, `N ≤ (b ^ (2 D) + b) / (b + 1)` (`card_overlap_le`).
+* `variance_average_le`: if every output wire has at most `N` partners with an overlapping cone,
+  itself included, the average of `n` single-wire observables with values in `[-1, 1]` has
+  variance at most `N / n`. With blocks of at most `b` wires and depth `D`, `N ≤ (b ^ (2 D) + b) /
+  (b + 1)` (`card_overlap_le`).
 * `circuit_traceDist_ge`: a state in which the average `M` has a symmetric law and `E[M²] ≥ q` is at
   trace distance at least `(q - s²) / (2 (1 - s²)) - N / (N + n s²)` from the circuit output, for
   every `0 < s < 1`. So the depth grows at least like `log n` (`logb_le_depth`).
@@ -30,8 +31,8 @@ block. This includes gates with fresh ancillas that are discarded inside the sam
 Ancillas that are kept between the layers are covered as well: the output wires `W` are embedded in
 the set `V` of all wires, the average and the target refer to `W` only, and the output is the
 reduced state on `W` (`reducedState`). The kept ancillas start in the product input, and their
-number does not enter the bounds. If all wires are outputs, the embedding is the identity and the
-reduced state is the full state (`reducedState_refl`).
+number does not enter the bounds. If all wires are outputs, the embedding can be taken to be the
+identity, and the reduced state is then the full state (`reducedState_refl`).
 
 There is no randomness shared between blocks. This matters: if all wires read one shared random bit,
 they prepare the mixture of the two polarized states without any gate between wires. The averaged
@@ -657,7 +658,7 @@ variable {W : Type*} [Fintype W]
 
 /-- The output wires whose backward light cone meets that of the output wire `w`. The embedding `e`
 selects the output wires `W` among all wires `V`; the other wires are ancillas. If every wire is an
-output, `e` is the identity. -/
+output, `e` can be taken to be the identity. -/
 def overlap (Ls : List (WireLayer V Q)) (e : W ↪ V) (w : W) : Finset W :=
   Finset.univ.filter fun u ↦ (cone Ls {e w} ∩ cone Ls {e u}).Nonempty
 

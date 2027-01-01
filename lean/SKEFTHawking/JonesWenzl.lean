@@ -365,7 +365,8 @@ def tlCupRep (k : Type u) [CommRing k] (n : ℕ) (δ : k) :
       simp only [map_mul, FreeAlgebra.lift_ι_apply]
       rw [tlCupMatrix_mul, tlCupMatrix_mul, h1, h2, zero_smul, zero_smul]⟩
 
-private theorem tlCupRep_tlE (i : Fin n) : tlCupRep k n δ (tlE k n δ i) = tlCupMatrix δ i := by
+/-- The value of the one-cup representation on a generator. -/
+theorem tlCupRep_tlE (i : Fin n) : tlCupRep k n δ (tlE k n δ i) = tlCupMatrix δ i := by
   unfold tlCupRep tlE tlMk
   erw [RingQuot.liftAlgHom_mkAlgHom_apply]
   exact FreeAlgebra.lift_ι_apply _ _
@@ -386,7 +387,8 @@ def tlCounit (k : Type u) [CommRing k] (n : ℕ) (δ : k) : TLAlgebra k n δ →
     intro x y h
     cases h <;> simp only [map_mul, FreeAlgebra.lift_ι_apply, mul_zero]⟩
 
-private theorem tlCounit_tlE (i : Fin n) : tlCounit k n δ (tlE k n δ i) = 0 := by
+/-- The character `tlCounit` sends every generator to 0. -/
+theorem tlCounit_tlE (i : Fin n) : tlCounit k n δ (tlE k n δ i) = 0 := by
   unfold tlCounit tlE tlMk
   erw [RingQuot.liftAlgHom_mkAlgHom_apply]
   exact FreeAlgebra.lift_ι_apply _ _
@@ -521,7 +523,8 @@ theorem isWenzlCoeff_levelTwo {K : Type u} [Field K] [NeZero (2 : K)] {δ : K}
   rw [div_mul_eq_mul_div, hδ, div_self h2]
 
 /-- Level 2, δ² = 2: no choice of coefficients satisfies the condition up to M = 3, because
-δ − c(1) = 0. The last Jones-Wenzl idempotent is f^(2). -/
+δ − c(1) = 0. So the recurrence produces f^(0), f^(1), f^(2) and cannot be continued. This does
+not say that no Jones-Wenzl element exists for larger m. -/
 theorem not_isWenzlCoeff_levelTwo [Nontrivial k] (hδ : δ * δ = 2) (c : ℕ → k) :
     ¬ IsWenzlCoeff δ c 3 := by
   intro h
@@ -553,7 +556,8 @@ theorem isWenzlCoeff_levelThree_iff (hδ : δ * δ = δ + 1) (c : ℕ → k) :
     · norm_num [h1, h2]; linear_combination hδ
 
 /-- Level 3, δ² = δ + 1: no choice of coefficients satisfies the condition up to M = 4,
-because δ − c(2) = 0. The last Jones-Wenzl idempotent is f^(3). -/
+because δ − c(2) = 0. So the recurrence produces f^(0), ..., f^(3) and cannot be continued. This
+does not say that no Jones-Wenzl element exists for larger m. -/
 theorem not_isWenzlCoeff_levelThree [Nontrivial k] (hδ : δ * δ = δ + 1) (c : ℕ → k) :
     ¬ IsWenzlCoeff δ c 4 := by
   intro h

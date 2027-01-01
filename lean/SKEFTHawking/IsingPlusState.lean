@@ -801,7 +801,7 @@ def symState (ι : Type*) [Fintype ι] [DecidableEq ι] (β : ℝ) : Measure (Co
 private theorem half_add_half : (2⁻¹ : NNReal) + 2⁻¹ = 1 := by
   rw [← two_mul, mul_inv_cancel₀ two_ne_zero]
 
-instance (β : ℝ) : IsProbabilityMeasure (symState ι β) := by
+instance isProbabilityMeasure_symState (β : ℝ) : IsProbabilityMeasure (symState ι β) := by
   constructor
   rw [symState, _root_.add_apply, _root_.smul_apply, _root_.smul_apply, measure_univ,
     measure_univ, ← add_smul, half_add_half, one_smul]

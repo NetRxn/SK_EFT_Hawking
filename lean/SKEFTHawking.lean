@@ -5904,6 +5904,7 @@ import SKEFTHawking.QuantumCrooks.NoisyWork
 import SKEFTHawking.QuantumNetwork.CompiledRotationDistance
 import SKEFTHawking.QuantumNetwork.CorrelationRankWitness
 import SKEFTHawking.QuantumNetwork.ShallowCircuitOrder
+import SKEFTHawking.QuantumNetwork.IsingCircuitDepth
 import SKEFTHawking.SU3k2ModularData
 import SKEFTHawking.SphereHeatTrace
 import SKEFTHawking.ShearedChannelCutoff
