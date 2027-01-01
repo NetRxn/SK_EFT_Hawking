@@ -1,11 +1,16 @@
 import SKEFTHawking.ETH.Predicates
 
 /-!
-# When every state in an energy window relaxes to the same value
+# When all states in an energy window have the same time average
 
 A finite system with Hermitian Hamiltonian `H`, energy basis `V` with energies `E`, and an
 observable `O` with matrix elements `O_ij`. The state at time `t` is `exp(-i H t) ψ` with `ħ = 1`.
 The time average of `f` is the limit of `T⁻¹ ∫₀ᵀ f` for `T → ∞` (`HasTimeAverage`).
+
+**Convention.** In this directory "`⟨O⟩` relaxes to `a`" means that the infinite-time average of
+`⟨O⟩(t)` is `a`. It does not mean that `⟨O⟩(t)` converges for `t → ∞`: in a finite system it
+oscillates for ever, unless it is constant. How far it stays from the average is a separate
+statement, the bound on the variance in time.
 
 * `hasTimeAverage_expVal`: for every spectrum the average of `⟨O⟩` exists and keeps exactly the
   terms with equal energies, `∑_{E_i = E_j} c̄_i c_j O_ij`. For a simple spectrum it is
@@ -19,9 +24,9 @@ The time average of `f` is the limit of `T⁻¹ ∫₀ᵀ f` for `T → ∞` (`H
   constant expectation values, and if two of its diagonal elements in the window differ there is no
   value to which all states in the window relax.
 
-So the diagonal elements decide the value and the off-diagonal elements bound the fluctuations. The
-results hold for any finite system, chaotic or not, and say nothing about the time that relaxation
-takes. The time average of a state is bounded here, not its value at a fixed late time.
+So the diagonal elements decide the average and the off-diagonal elements bound the fluctuations.
+The results hold for any finite system, chaotic or not, and say nothing about the time after which
+the average is reached. Nothing is said about the value at a fixed late time.
 
 The argument is standard: J. M. Deutsch, Phys. Rev. A 43, 2046 (1991); M. Srednicki, Phys. Rev. E
 50, 888 (1994); P. Reimann, Phys. Rev. Lett. 101, 190403 (2008). References are from memory. No

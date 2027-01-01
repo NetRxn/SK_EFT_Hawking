@@ -73,7 +73,8 @@ What this covers: a measurement with labelled outcomes, followed by any postproc
 random one, that assigns to each label one of finitely many work values and does not depend on the
 state. The effects, weighted with the probability of each work value, add up to a `WorkPOVM` with
 the same law. This reduction is a remark and not a theorem here. Outside are postprocessing that
-depends on the state, measurements on several copies, and quasiprobabilities, whose effects are not positive.
+depends on the state, measurements on several copies, and quasiprobabilities, whose effects are not
+positive.
 
 For degenerate levels the two-point law it is compared with (`workLaw`) has readings of rank one in
 the chosen basis of `H₀`, not projections on the whole energy level. -/

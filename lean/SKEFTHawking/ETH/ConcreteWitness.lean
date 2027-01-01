@@ -2,13 +2,14 @@ import Mathlib
 import SKEFTHawking.ETH.WindowThermalization
 
 /-!
-# An explicit system in which every state relaxes
+# An explicit system in which every state has the same time average
 
 Three levels with energies `0, 1, 3` and the observable with diagonal elements `1/2` and
 off-diagonal elements `1/10`. All energy gaps are distinct, all off-diagonal elements are nonzero,
-and every state relaxes to `1/2` with time variance at most `1/100`
-(`threeLevel_relaxation`). The fluctuations do not vanish: the state `(3/5, 4/5, 0)` has time
-variance `72/15625` (`threeLevel_variance`). This shows that the hypotheses of
+and for every state the time average is `1/2` and the time variance is at most `1/100`
+(`threeLevel_relaxation`). In the convention of `WindowThermalization.lean` every state relaxes to
+`1/2`. The expectation value does not converge: for the state `(3/5, 4/5, 0)` it oscillates for
+ever, with time variance `72/15625` (`threeLevel_variance`). This shows that the hypotheses of
 `WindowThermalization.lean` can be satisfied together. It is not a model of a chaotic system.
 -/
 
@@ -57,8 +58,8 @@ theorem threeLevel_elements :
   · simp [threeLevelObservable, hij]
   · simp [threeLevelObservable, hij]
 
-/-- **Every state of the three-level system relaxes to `1/2`,** and the time variance is at most
-`1/100`. -/
+/-- **Every state of the three-level system has the time average `1/2`,** and the time variance is
+at most `1/100`. -/
 theorem threeLevel_relaxation {ψ : Fin 3 → ℂ} (hψ : star ψ ⬝ᵥ ψ = 1) :
     HasTimeAverage (fun t => expVal threeLevelObservable (evolve threeLevelHamiltonian ψ t))
       (1 / 2) ∧

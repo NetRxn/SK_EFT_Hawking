@@ -17,10 +17,13 @@ import SKEFTHawking.WaveEquation1D
 * `SolvesWaveCauchy.eq_of_eqOn`: the value at `(t, x)` depends only on the data on
   `[x - |c t|, x + |c t|]`.
 * `SolvesWaveCauchy.abs_le`, `SolvesWaveCauchy.abs_sub_le`: `|u(t, x)| ≤ M + |t| N` if `|φ| ≤ M` and
-  `|ψ| ≤ N` on that interval, and the same bound for the difference of two solutions.
+  `|ψ| ≤ N` on that interval, and the same bound for the difference of two solutions. These hold
+  for every `c`; that the data are of class `C²` and `C¹` follows from the existence of a solution
+  (`SolvesWaveCauchy.contDiff_data`).
 * `WaveProblemWellPosed c` states existence, uniqueness and continuous dependence together, in the
-  sense of Hadamard. `waveProblemWellPosed_iff`: it holds if and only if `c ≠ 0`. For `c = 0`
-  existence fails: the solution would be `φ + t ψ`, which is not `C²` for every `ψ` of class `C¹`.
+  sense of Hadamard. The dependence is on the values of the data in the supremum norm; derivatives
+  of the solutions are not controlled. `waveProblemWellPosed_iff`: it holds if and only if
+  `c ≠ 0`. For `c = 0` existence fails: the solution would be `φ + t ψ`, which is not `C²` for every `ψ` of class `C¹`.
 
 The formula and the argument along the characteristics `x ± c t` are due to d'Alembert (1747, from
 memory). The result concerns this linear equation with constant speed on a flat line. It says
@@ -333,6 +336,43 @@ theorem solvesWaveCauchy_iff {c : ℝ} (hc : c ≠ 0) {φ ψ : ℝ → ℝ} (hφ
   ⟨fun h => h.unique (solvesWaveCauchy_dAlembert hc hφ hψ),
     fun h => h ▸ solvesWaveCauchy_dAlembert hc hφ hψ⟩
 
+/-- **The regularity of the data follows from that of the solution:** if the problem has a regular
+solution, then `φ` is of class `C²` and `ψ` of class `C¹`. -/
+theorem SolvesWaveCauchy.contDiff_data {c : ℝ} {φ ψ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
+    (hu : SolvesWaveCauchy c φ ψ u) : ContDiff ℝ 2 φ ∧ ContDiff ℝ 1 ψ := by
+  have hU : ContDiff ℝ 2 fun p : ℝ × ℝ => u p.1 p.2 := hu.contDiff
+  have hline : ContDiff ℝ 2 fun x : ℝ => ((0 : ℝ), x) := by fun_prop
+  constructor
+  · rw [show φ = fun x => u 0 x from funext fun x => (hu.initial x).symm]
+    exact hU.comp hline
+  · rw [show ψ = fun x => fderiv ℝ (fun p : ℝ × ℝ => u p.1 p.2) (0, x) (1, 0) from
+      funext fun x => (hu.velocity x).symm.trans
+        (partial_eq (hU.differentiable (by norm_num)) 0 x).1]
+    exact ((hU.fderiv_right (m := 1) (by norm_num)).comp
+      (hline.of_le (by norm_num))).clm_apply contDiff_const
+
+/-- **Speed zero:** the only candidate for a solution is `φ + t ψ`. -/
+theorem SolvesWaveCauchy.eq_add_mul {φ ψ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
+    (hu : SolvesWaveCauchy 0 φ ψ u) (t x : ℝ) : u t x = φ x + t * ψ x := by
+  have hU : ContDiff ℝ 2 fun p : ℝ × ℝ => u p.1 p.2 := hu.contDiff
+  have hline : ContDiff ℝ 2 fun t => u t x := hU.comp (f := fun t : ℝ => (t, x)) (by fun_prop)
+  have hv : ∀ s, partialDeriv_t u s x = ψ x := by
+    intro s
+    rw [← hu.velocity x]
+    refine is_const_of_deriv_eq_zero (f := fun t => partialDeriv_t u t x) ?_ (fun r => ?_) s 0
+    · exact ((contDiff_succ_iff_deriv (n := 1)).1 hline).2.2.differentiable (by norm_num)
+    · have h := hu.wave r x
+      rwa [zero_pow two_ne_zero, zero_mul] at h
+  have hd : ∀ s, HasDerivAt (fun t => u t x - t * ψ x) 0 s := fun s => by
+    have h4 : HasDerivAt (fun t => u t x) (ψ x) s := by
+      rw [← hv s]
+      exact (hline.differentiable (by norm_num) s).hasDerivAt
+    exact (h4.sub ((hasDerivAt_id s).mul_const (ψ x))).congr_deriv (by ring)
+  have h5 := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt)
+    (fun s => (hd s).deriv) t 0
+  simp only [hu.initial, zero_mul, sub_zero] at h5
+  linarith
+
 /-! ## Domain of dependence and bounds -/
 
 private theorem uIcc_eq (a x : ℝ) : uIcc (x - a) (x + a) = Icc (x - |a|) (x + |a|) := by
@@ -343,13 +383,22 @@ private theorem uIcc_eq (a x : ℝ) : uIcc (x - a) (x + a) = Icc (x - |a|) (x + 
 
 /-- **Continuous dependence with a local bound.** If the data of two solutions differ by at most `M`
 and `N` on `[x - |c t|, x + |c t|]`, then the solutions differ at `(t, x)` by at most
-`M + |t| N`. -/
-theorem SolvesWaveCauchy.abs_sub_le {c : ℝ} (hc : c ≠ 0) {φ ψ φ' ψ' : ℝ → ℝ}
-    {u v : ℝ → ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) (hψ : ContDiff ℝ 1 ψ) (hφ' : ContDiff ℝ 2 φ')
-    (hψ' : ContDiff ℝ 1 ψ') (hu : SolvesWaveCauchy c φ ψ u) (hv : SolvesWaveCauchy c φ' ψ' v)
+`M + |t| N`. This holds for every speed `c`. -/
+theorem SolvesWaveCauchy.abs_sub_le {c : ℝ} {φ ψ φ' ψ' : ℝ → ℝ} {u v : ℝ → ℝ → ℝ}
+    (hu : SolvesWaveCauchy c φ ψ u) (hv : SolvesWaveCauchy c φ' ψ' v)
     {t x M N : ℝ} (hM : ∀ y ∈ Icc (x - |c * t|) (x + |c * t|), |φ y - φ' y| ≤ M)
     (hN : ∀ y ∈ Icc (x - |c * t|) (x + |c * t|), |ψ y - ψ' y| ≤ N) :
     |u t x - v t x| ≤ M + |t| * N := by
+  obtain ⟨hφ, hψ⟩ := hu.contDiff_data
+  obtain ⟨hφ', hψ'⟩ := hv.contDiff_data
+  rcases eq_or_ne c 0 with rfl | hc
+  · have h1 := hM x (by simp)
+    have h2 := hN x (by simp)
+    rw [hu.eq_add_mul, hv.eq_add_mul,
+      show φ x + t * ψ x - (φ' x + t * ψ' x) = (φ x - φ' x) + t * (ψ x - ψ' x) by ring]
+    refine (abs_add_le _ _).trans (add_le_add h1 ?_)
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left h2 (abs_nonneg t)
   rw [(solvesWaveCauchy_iff hc hφ hψ u).1 hu, (solvesWaveCauchy_iff hc hφ' hψ' v).1 hv]
   rw [← uIcc_eq] at hM hN
   have h1 := hM _ left_mem_uIcc
@@ -376,12 +425,11 @@ theorem SolvesWaveCauchy.abs_sub_le {c : ℝ} (hc : c ≠ 0) {φ ψ φ' ψ' : �
 
 /-- **Finite propagation speed:** if the data of two solutions agree on `[x - |c t|, x + |c t|]`,
 the solutions agree at `(t, x)`. -/
-theorem SolvesWaveCauchy.eq_of_eqOn {c : ℝ} (hc : c ≠ 0) {φ ψ φ' ψ' : ℝ → ℝ}
-    {u v : ℝ → ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) (hψ : ContDiff ℝ 1 ψ) (hφ' : ContDiff ℝ 2 φ')
-    (hψ' : ContDiff ℝ 1 ψ') (hu : SolvesWaveCauchy c φ ψ u) (hv : SolvesWaveCauchy c φ' ψ' v)
+theorem SolvesWaveCauchy.eq_of_eqOn {c : ℝ} {φ ψ φ' ψ' : ℝ → ℝ} {u v : ℝ → ℝ → ℝ}
+    (hu : SolvesWaveCauchy c φ ψ u) (hv : SolvesWaveCauchy c φ' ψ' v)
     {t x : ℝ} (h1 : EqOn φ φ' (Icc (x - |c * t|) (x + |c * t|)))
     (h2 : EqOn ψ ψ' (Icc (x - |c * t|) (x + |c * t|))) : u t x = v t x := by
-  have h := hu.abs_sub_le hc hφ hψ hφ' hψ' hv (t := t) (x := x) (M := 0) (N := 0)
+  have h := hu.abs_sub_le hv (t := t) (x := x) (M := 0) (N := 0)
     (fun y hy => by rw [h1 hy, sub_self, abs_zero]) fun y hy => by rw [h2 hy, sub_self, abs_zero]
   rw [mul_zero, add_zero] at h
   exact sub_eq_zero.1 (abs_nonpos_iff.1 h)
@@ -393,11 +441,11 @@ theorem solvesWaveCauchy_zero (c : ℝ) :
 
 /-- **Bound by the data:** `|u(t, x)| ≤ M + |t| N` if `|φ| ≤ M` and `|ψ| ≤ N` on
 `[x - |c t|, x + |c t|]`. -/
-theorem SolvesWaveCauchy.abs_le {c : ℝ} (hc : c ≠ 0) {φ ψ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
-    (hφ : ContDiff ℝ 2 φ) (hψ : ContDiff ℝ 1 ψ) (hu : SolvesWaveCauchy c φ ψ u) {t x M N : ℝ}
+theorem SolvesWaveCauchy.abs_le {c : ℝ} {φ ψ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
+    (hu : SolvesWaveCauchy c φ ψ u) {t x M N : ℝ}
     (hM : ∀ y ∈ Icc (x - |c * t|) (x + |c * t|), |φ y| ≤ M)
     (hN : ∀ y ∈ Icc (x - |c * t|) (x + |c * t|), |ψ y| ≤ N) : |u t x| ≤ M + |t| * N := by
-  simpa using hu.abs_sub_le hc hφ hψ contDiff_const contDiff_const (solvesWaveCauchy_zero c)
+  simpa using hu.abs_sub_le (solvesWaveCauchy_zero c)
     (t := t) (x := x) (M := M) (N := N) (by simpa using hM) (by simpa using hN)
 
 /-- A nontrivial instance: the standing wave `sin x cos (c t)` has the data `sin` and `0`. -/
@@ -412,14 +460,16 @@ theorem solvesWaveCauchy_standing {c : ℝ} (hc : c ≠ 0) :
 
 /-- **Well-posedness of the Cauchy problem for the wave equation with speed `c`,** in the sense of
 Hadamard: for all data of class `C²` and `C¹` there is exactly one regular solution, and on a
-bounded time interval solutions are uniformly close if their data are uniformly close. The predicate
-has content: it fails for `c = 0` (`waveProblemWellPosed_iff`). -/
+bounded time interval solutions are uniformly close if their data are uniformly close. Closeness is
+that of the values of `u`, `φ` and `ψ`. Derivatives of `φ`, `ψ` or `u` are not compared, so this is
+continuous dependence in the supremum norm and not in `C²`. The data of the second field are of
+class `C²` and `C¹` by `SolvesWaveCauchy.contDiff_data`. The predicate has content: it fails for
+`c = 0` (`waveProblemWellPosed_iff`). -/
 structure WaveProblemWellPosed (c : ℝ) : Prop where
   /-- Existence and uniqueness. -/
   existsUnique : ∀ φ ψ : ℝ → ℝ, ContDiff ℝ 2 φ → ContDiff ℝ 1 ψ → ∃! u, SolvesWaveCauchy c φ ψ u
   /-- Continuous dependence on the data, uniformly for `|t| ≤ T`. -/
   continuousDependence : ∀ T ε : ℝ, 0 < ε → ∃ δ > 0, ∀ (φ ψ φ' ψ' : ℝ → ℝ) (u v : ℝ → ℝ → ℝ),
-    ContDiff ℝ 2 φ → ContDiff ℝ 1 ψ → ContDiff ℝ 2 φ' → ContDiff ℝ 1 ψ' →
     SolvesWaveCauchy c φ ψ u → SolvesWaveCauchy c φ' ψ' v →
     (∀ y, |φ y - φ' y| ≤ δ) → (∀ y, |ψ y - ψ' y| ≤ δ) → ∀ t x, |t| ≤ T → |u t x - v t x| ≤ ε
 
@@ -436,26 +486,9 @@ theorem exists_data_without_solution : ∃ ψ : ℝ → ℝ, ContDiff ℝ 1 ψ �
   · rw [h2]
     exact continuous_abs
   · have hU : ContDiff ℝ 2 fun p : ℝ × ℝ => u p.1 p.2 := hu.contDiff
-    have hline : ∀ x, ContDiff ℝ 2 fun t => u t x := fun x =>
-      hU.comp (f := fun t : ℝ => (t, x)) (by fun_prop)
-    have hv : ∀ t x, partialDeriv_t u t x = ψ x := by
-      intro t x
-      rw [← hu.velocity x]
-      refine is_const_of_deriv_eq_zero (f := fun t => partialDeriv_t u t x) ?_ (fun s => ?_) t 0
-      · exact ((contDiff_succ_iff_deriv (n := 1)).1 (hline x)).2.2.differentiable (by norm_num)
-      · have h := hu.wave s x
-        rwa [zero_pow two_ne_zero, zero_mul] at h
     have h3 : (fun x => u 1 x) = ψ := by
       funext x
-      have hd : ∀ s, HasDerivAt (fun t => u t x - t * ψ x) 0 s := fun s => by
-        have h4 : HasDerivAt (fun t => u t x) (ψ x) s := by
-          rw [← hv s x]
-          exact ((hline x).differentiable (by norm_num) s).hasDerivAt
-        exact (h4.sub ((hasDerivAt_id s).mul_const (ψ x))).congr_deriv (by ring)
-      have h5 := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt)
-        (fun s => (hd s).deriv) 1 0
-      simp only [hu.initial, one_mul, zero_mul, sub_zero] at h5
-      linarith
+      rw [hu.eq_add_mul, zero_add, one_mul]
     have h6 : ContDiff ℝ 2 ψ := by
       rw [← h3]
       exact hU.comp (f := fun x : ℝ => ((1 : ℝ), x)) (by fun_prop)
@@ -475,9 +508,9 @@ theorem waveProblemWellPosed_iff (c : ℝ) : WaveProblemWellPosed c ↔ c ≠ 0 
       (solvesWaveCauchy_iff hc hφ hψ v).1 hv⟩, fun T ε hε => ?_⟩
     have hT : 0 < 1 + |T| := by positivity
     refine ⟨ε / (1 + |T|), div_pos hε hT, ?_⟩
-    intro φ ψ φ' ψ' u v hφ hψ hφ' hψ' hu hv h1 h2 t x ht
+    intro φ ψ φ' ψ' u v hu hv h1 h2 t x ht
     have hδ : 0 < ε / (1 + |T|) := div_pos hε hT
-    have h3 := hu.abs_sub_le hc hφ hψ hφ' hψ' hv (t := t) (x := x) (fun y _ => h1 y)
+    have h3 := hu.abs_sub_le hv (t := t) (x := x) (fun y _ => h1 y)
       fun y _ => h2 y
     have h4 : |t| * (ε / (1 + |T|)) ≤ |T| * (ε / (1 + |T|)) :=
       mul_le_mul_of_nonneg_right (ht.trans (le_abs_self T)) hδ.le

@@ -116,7 +116,8 @@ theorem abs_add_abs_le_of_ptB_posSemidef {ρ : Matrix (Fin 2 × Fin 2) (Fin 2 ×
       (ρ (0, 1) (1, 0)).re + (ρ (1, 0) (0, 1)).re)) / 2)) with h' | h' <;>
   rw [h.1, h'.1] <;> linarith
 
-/-- The partial transpose of a separable state is positive (A. Peres, 1996, from memory). -/
+/-- The partial transpose of a separable state is positive (A. Peres, 1996, from memory).
+`LossyPairWarm.lean` has a private copy of this statement. -/
 theorem IsSeparableState.ptB_posSemidef {d : ℕ} {ρ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (h : IsSeparableState ρ) : (ptB ρ).PosSemidef := by
   obtain ⟨n, p, α, β, hp, -, hα, hβ, rfl⟩ := h
@@ -157,20 +158,22 @@ theorem not_posSemidef_ptB_of_bb84Error_lt {ρ : Matrix (Fin 2 × Fin 2) (Fin 2 
     linarith
   exact ⟨h1, fun hs => h1 hs.ptB_posSemidef⟩
 
-/-- For Bell-diagonal states the negativity is at least `1/2 - e_Z - e_X`. The eigenvalue that turns
-negative is `1/2 - p_{Φ⁺}`. -/
-theorem half_sub_le_negativityBellDiag {p : Fin 4 → ℝ} (h0 : ∀ i, 0 ≤ p i) (h1 : ∑ i, p i = 1) :
-    bellPTeig p 2 = 1 / 2 - p 0 ∧
-      1 / 2 - bb84Error pauliZ (bellDiagState p) - bb84Error pauliX (bellDiagState p) ≤
-        negativityBellDiag p := by
-  have h2 := two_mul_le_traceNorm_ptB (isDensityOperator_bellDiagState h0 h1)
+/-- The eigenvalue of the partial transpose of a Bell-diagonal state that turns negative for a large
+weight of `Φ⁺` is `1/2 - p_{Φ⁺}`. -/
+theorem bellPTeig_two_eq_half_sub {p : Fin 4 → ℝ} (h1 : ∑ i, p i = 1) :
+    bellPTeig p 2 = 1 / 2 - p 0 := by
   rw [Fin.sum_univ_four] at h1
-  refine ⟨?_, ?_⟩
-  · simp [bellPTeig, bellY, Fin.sum_univ_four]
-    linarith
-  · rw [traceNorm_ptB_bellDiagState] at h2
-    rw [negativityBellDiag_eq]
-    linarith
+  simp [bellPTeig, bellY, Fin.sum_univ_four]
+  linarith
+
+/-- For Bell-diagonal states the negativity is at least `1/2 - e_Z - e_X`. -/
+theorem half_sub_le_negativityBellDiag {p : Fin 4 → ℝ} (h0 : ∀ i, 0 ≤ p i) (h1 : ∑ i, p i = 1) :
+    1 / 2 - bb84Error pauliZ (bellDiagState p) - bb84Error pauliX (bellDiagState p) ≤
+      negativityBellDiag p := by
+  have h2 := two_mul_le_traceNorm_ptB (isDensityOperator_bellDiagState h0 h1)
+  rw [traceNorm_ptB_bellDiagState] at h2
+  rw [negativityBellDiag_eq]
+  linarith
 
 /-! ## Sufficiency: an explicit mixture of products -/
 

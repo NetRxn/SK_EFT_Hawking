@@ -38,8 +38,9 @@ The thermal function does not occur in any hypothesis.
   `κ > 0`.
 * `exists_ray`, `exists_ray_left`: the rays from the neighbourhood of the horizon to the detector
   exist for every arrival time, since `1 / w` is not integrable at the horizon.
-  `GradientHorizon.exists_start_tendsto` is the limit without a hypothesis on rays, for a state with
-  the short-distance form on the side of the detector only (`ShortDistanceOn`).
+  `GradientHorizon.exists_start_tendsto` is the limit without a hypothesis on rays. Both theorems
+  on `GradientHorizon` ask for the short-distance form on the side of the detector only
+  (`ShortDistanceOn`).
 * `mover_solves_outside`, `mover_ray`, `mover_detector`: the waves `PhononWaveEquation.mover` that
   run against the flow solve the wave equation outside the horizon, are constant along the rays, and
   give `detectorCorrelator` its form.
@@ -1569,7 +1570,8 @@ up to the horizon, and let `X u` be the point from which the sound that runs aga
 reaches `D` at time `u` started at time `0`. Let `W` be the initial correlator of the space
 derivative of this part of the field, without its constant factor (`-1 / 4π` for one mover of a
 massless field; the whole field has twice that). If `W` has the short-distance form of the ground
-state at the horizon, the correlator of this part at the detector at fixed separation `s ≠ 0` tends
+state at the horizon, for points between the detector and the horizon (`ShortDistanceOn`), the
+correlator of this part at the detector at fixed separation `s ≠ 0` tends
 at late time to the thermal correlator of `κ`, whose temperature is `hawkingTemp κ` by
 `isKMS_thermalCorrelator_iff`. Nothing is said about the waves that run with the flow, which reach
 the detector too.
@@ -1583,15 +1585,19 @@ theorem GradientHorizon.correlator_tendsto {bg : FluidBackground} (H : GradientH
     (hsub : ∀ x ∈ Ico D H.x_H, bg.velocity x < bg.soundSpeed x) {X : ℝ → ℝ}
     (hray : ∀ u, 0 ≤ u → ∃ x, IsRay (fun y ↦ bg.velocity y - bg.soundSpeed y) (Ico D H.x_H) u x ∧
       x u = D ∧ x 0 = X u)
-    {W : ℝ → ℝ → ℝ} (hW : ShortDistance W H.x_H) :
+    {W : ℝ → ℝ → ℝ} (hW : ShortDistanceOn W (Ico D H.x_H) H.x_H) :
     Tendsto (fun u ↦ detectorCorrelator X W u (u - s)) atTop
       (𝓝 (thermalCorrelator H.surfaceGravity s)) := by
   obtain ⟨h₁, h₂, h₃⟩ := start_of_rays_left hD hc (fun x hx ↦ sub_neg.mpr (hsub x hx)) hray
-  refine correlator_tendsto_thermal_of_flow H.surfaceGravity_pos.ne' hs
+  obtain ⟨W', hW', e⟩ := hW.exists_extension
+  have key := correlator_tendsto_thermal_of_flow (X := X) H.surfaceGravity_pos.ne' hs
     (H.gradient.hasDerivWithinAt (s := Ico D H.x_H)) (sub_eq_zero.mpr H.horizon_condition)
-    ?_ ?_ h₃ hW
-  · filter_upwards [eventually_gt_atTop 0] with u hu using h₁ u hu
-  · filter_upwards [eventually_ge_atTop 0] with u hu using ⟨h₂ u hu, (h₂ u hu).2.ne⟩
+    (by filter_upwards [eventually_gt_atTop 0] with u hu using h₁ u hu)
+    (by filter_upwards [eventually_ge_atTop 0] with u hu using ⟨h₂ u hu, (h₂ u hu).2.ne⟩) h₃ hW'
+  refine key.congr' ?_
+  filter_upwards [eventually_ge_atTop (max 0 s)] with u hu
+  rw [detectorCorrelator, detectorCorrelator, e _ (h₂ u ((le_max_left _ _).trans hu)) _
+    (h₂ (u - s) (sub_nonneg.mpr ((le_max_right _ _).trans hu)))]
 
 /-- **The thermal limit without a hypothesis on rays.** For a horizon with gradient `κ` and a flow
 that is continuous and subsonic from the detector `D` up to the horizon, the rays that run against
@@ -1613,14 +1619,7 @@ theorem GradientHorizon.exists_start_tendsto {bg : FluidBackground} (H : Gradien
     H.gradient.hasDerivWithinAt
   have hray : ∀ u, 0 ≤ u → ∃ y, IsRay (fun y ↦ bg.velocity y - bg.soundSpeed y) (Ico D H.x_H) u y ∧
       y u = D ∧ y 0 = x u 0 := fun u _ ↦ ⟨x u, hx u, hxD u, rfl⟩
-  refine ⟨fun u ↦ x u 0, hray, fun W s hW hs ↦ ?_⟩
-  obtain ⟨W', hW', e⟩ := hW.exists_extension
-  have hmem := (start_of_rays_left hD hc hneg hray).2.1
-  refine (H.correlator_tendsto hD hs hc hsub hray hW').congr' ?_
-  filter_upwards [eventually_ge_atTop (max 0 s)] with u hu
-  have h₁ := hmem u ((le_max_left _ _).trans hu)
-  have h₂ := hmem (u - s) (sub_nonneg.mpr ((le_max_right _ _).trans hu))
-  rw [detectorCorrelator, detectorCorrelator, e _ h₁ _ h₂]
+  exact ⟨fun u ↦ x u 0, hray, fun W s hW hs ↦ H.correlator_tendsto hD hs hc hsub hray hW⟩
 
 variable {v c : ℝ → ℝ} {xH : ℝ}
 
@@ -1800,7 +1799,7 @@ theorem expFlow_thermal {κ s : ℝ} (hκ : 0 < κ) (hs : s ≠ 0) {W : ℝ → 
     Tendsto (fun u ↦ detectorCorrelator (expStart κ) W u (u - s)) atTop
       (𝓝 (thermalCorrelator κ s)) := by
   refine (expHorizon hκ).correlator_tendsto (D := 0) one_pos hs ?_ (fun x hx ↦ ?_)
-    (fun u _ ↦ expFlow_rays hκ u) hW
+    (fun u _ ↦ expFlow_rays hκ u) (hW.on _)
   · simp only [expFlow]
     fun_prop
   · exact Real.exp_lt_one_iff.mpr (mul_neg_of_pos_of_neg hκ (sub_neg.mpr hx.2))

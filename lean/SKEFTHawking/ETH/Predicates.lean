@@ -15,9 +15,12 @@ energy eigenstates.
 * `CanonicalETH V E O S β ε`: the diagonal elements in `S` lie within `ε` of the Gibbs value at
   inverse temperature `β`.
 
-What these conditions do for the dynamics is proved in `WindowThermalization.lean`: the diagonal
-condition is equivalent to relaxation of all states in the window to the value `a`, and the
-off-diagonal condition bounds the fluctuations in time.
+What these conditions do for the dynamics is proved in `WindowThermalization.lean`. For a simple
+spectrum the diagonal condition holds if and only if the infinite-time average of every state in the
+window lies within `ε` of `a` (`window_iff_diagonalETH`). For distinct energy gaps the off-diagonal
+condition bounds the variance in time (`offDiagonalVariance_le`). The first statement needs the
+simple spectrum: for `E = (0, 0)` and `O = σ_x` the diagonal elements vanish, yet the state
+`(1, 1)/√2` has the constant expectation value `1`.
 
 **Limits.** The ansatz of M. Srednicki, Phys. Rev. E 50, 888 (1994) and J. Phys. A 32, 1163 (1999)
 also says that the diagonal elements are a smooth function of the energy and that the off-diagonal
@@ -98,7 +101,11 @@ def canonicalValue (V : Matrix ι ι ℂ) (E : ι → ℝ) (O : Matrix ι ι ℂ
   (∑ i, (Real.exp (-β * E i) : ℂ) * matrixElement V O i i) / ∑ i, (Real.exp (-β * E i) : ℂ)
 
 /-- The diagonal elements in the window lie within `ε` of the canonical value at inverse
-temperature `β`. The condition belongs to a window, since the value depends on the energy. -/
+temperature `β`. The condition belongs to a window, since the value depends on the energy.
+
+The number `β` is free: it is not required that the mean energy at `β` lies in the window. The
+energies `E` are an argument of their own. Only `IsEnergyBasis H V E` ties them to the basis `V`,
+and that is not part of this definition. -/
 def CanonicalETH (V : Matrix ι ι ℂ) (E : ι → ℝ) (O : Matrix ι ι ℂ) (S : Set ι) (β ε : ℝ) : Prop :=
   DiagonalETH V O S (canonicalValue V E O β) ε
 
