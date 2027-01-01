@@ -16,6 +16,8 @@ from src.second_order.coefficients import (
     hawking_correction_first_order,
     hawking_correction_second_order,
 )
+from src.second_order import effective_temperature, spectral_distortion
+from src.core.formulas import planck_occupation
 from src.second_order.wkb_analysis import (
     TransonicProfile,
     WKBParameters,
@@ -78,7 +80,7 @@ class TestCoefficients:
         assert delta > 0.0
 
     def test_second_order_frequency_dependent(self):
-        """Second-order correction should vary with ω."""
+        """With unconstrained coefficients (not strict positivity), δ₂ varies with ω."""
         coeffs = FullCoeffs(
             first=FirstOrderCoeffs(0.01, 0.01),
             second=SecondOrderCoeffs(0.001, 0.001),
@@ -90,6 +92,56 @@ class TestCoefficients:
         d_high = hawking_correction_second_order(
             omega_high, coeffs, kappa=1.0, c_s=1.0, v_gradient=1.0)
         assert abs(d_high) > abs(d_low), "Second-order correction should grow with ω"
+
+
+class TestLegacySecondOrderSpectrum:
+    """Public consumer behavior of the legacy formula, not a physical KMS claim."""
+
+    @staticmethod
+    def coeffs(g21, g22):
+        return FullCoeffs(FirstOrderCoeffs(0.0, 0.0), SecondOrderCoeffs(g21, g22))
+
+    def test_effective_temperature_and_spectral_distortion_use_same_branch(self):
+        cs, kappa, xi, gamma = 0.73, 1.7, 0.29, 0.002
+        k = np.array([0.4, 0.8, 1.2])
+        omega = cs * k * np.sqrt(1 + xi**2 * k**2)
+        coeffs = self.coeffs(gamma, -gamma)
+        T_H = kappa / (2 * np.pi)
+        expected_T = T_H * (1 - gamma * xi**2 * k**5 / kappa)
+        np.testing.assert_array_equal(
+            effective_temperature(omega, coeffs, kappa, cs, 1.0),
+            np.full_like(omega, T_H),
+        )
+        np.testing.assert_allclose(
+            effective_temperature(omega, coeffs, kappa, cs, k=k), expected_T,
+        )
+        expected_n = 1.0 / np.expm1(omega / expected_T)
+        n_H = 1.0 / np.expm1(omega / T_H)
+        np.testing.assert_allclose(
+            spectral_distortion(omega, coeffs, kappa, cs, k=k),
+            (expected_n - n_H) / n_H, rtol=1e-8, atol=1e-14,
+        )
+        np.testing.assert_array_equal(
+            spectral_distortion(omega, coeffs, kappa, cs, 1.0), np.zeros_like(omega),
+        )
+
+    def test_canonical_planck_accepts_broadcast_temperatures(self):
+        omega = np.array([0.4, 0.8, 1.2, 2.0])
+        temperature = np.array([1.0, 0.0, -1.0, 2.0])
+        expected = np.array([1.0 / np.expm1(0.4), 0.0, 0.0, 1.0 / np.expm1(1.0)])
+        np.testing.assert_allclose(planck_occupation(omega, temperature), expected)
+
+    def test_canonical_planck_preserves_scalar_dtype_and_tiny_frequency(self):
+        omega = np.array([1e-16, 1e-12])
+        expected = 1.0 / np.expm1(omega)
+        np.testing.assert_allclose(planck_occupation(omega, 1.0), expected, rtol=1e-14)
+        np.testing.assert_allclose(
+            planck_occupation(omega, np.ones_like(omega)), expected, rtol=1e-14,
+        )
+        assert planck_occupation(np.array([0.3, 0.6], dtype=np.float32), 1.0).dtype == np.float32
+        with np.errstate(divide="ignore"):
+            assert np.isposinf(planck_occupation(0.0, 1.0))
+        assert planck_occupation(501.0, 1.0) == 0.0
 
 
 class TestWKB:
