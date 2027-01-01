@@ -31,6 +31,16 @@ trapped-ion. This file ships the **headline statements taking
 substrate-vs-headline gap at the headline level: the third conjunct is
 now present in ALL bundled-strict per-alphabet headlines.
 
+**For Clifford+T the two hypotheses are inconsistent at length 100.** No base finder approximates
+all of `SU(2)` to within `2 ε₀` with Clifford+T words of at most `skLengthBaseCase = 100` letters;
+at least 117 letters are needed. This is proved in `CliffordTBaseLength.lean`, as
+`cliffordT_strict_concrete_hypotheses_inconsistent` and `cliffordT_base_length_ge`. The usable
+statements for Clifford+T are the parametric bound with `BaseFinder_length_bounded_by N₀`
+(`skApproxC_generic_freeGroup_length_le_skLength_at_baseCase`) and the unconditional headline
+`solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_constructive_unconditional` in
+`RossSelingerLightweight.lean`. For the other three alphabets the value 100 is an assumption that is
+neither proved nor refuted here.
+
 ## Headlines (per-alphabet 3-conjunct strict, conditional on `h_bf_length`)
 
   * `solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete`
@@ -40,7 +50,8 @@ now present in ALL bundled-strict per-alphabet headlines.
 
 Each headline conjoins:
   - **Error**: `‖ρ_<alphabet> (compile U ε) - U‖ ≤ ε`.
-  - **Abstract length**: `skLength (skLevel_polylog ε) ≤ skLengthConst · …`.
+  - **Abstract length**: `skLength (skLevel_polylog ε) ≤ skLengthConst · …`. This bounds the value of
+    the recurrence started at 100. It is not by itself a word length of a compiled circuit.
   - **Concrete length**: `((compile U ε).toWord.length : ℝ) ≤ skLength (skLevel_polylog ε)`.
 
 at the SAME algorithmic compile level `skLevel_polylog ε`.
@@ -155,19 +166,28 @@ Each headline conjoins the existing 2-conjunct unconditional headline
 output with the concrete-length-bound third conjunct, taking
 `h_bf_length` as an explicit hypothesis. -/
 
-/-- **Phase 6x Track M.4 — Clifford+T 3-conjunct headline**.
+/-- **Phase 6x Track M.4, Clifford+T 3-conjunct headline (the hypotheses are inconsistent)**.
+
+**Warning.** `h_bf_approx` and `h_bf_length` cannot hold together: a Clifford+T base finder that is
+accurate to `2 ε₀` needs words of at least 117 letters, and `h_bf_length` allows 100. So this theorem
+holds vacuously. See `cliffordT_strict_concrete_hypotheses_inconsistent` in
+`CliffordTBaseLength.lean`. Use instead the parametric bound
+`skApproxC_generic_freeGroup_length_le_skLength_at_baseCase` with `BaseFinder_length_bounded_by N₀`,
+or the unconditional headline
+`solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_constructive_unconditional`.
 
 For any length-bounded Clifford+T base finder `bf`, target `U ∈ SU(2)`,
 and precision `ε ∈ (0, ε₀]`, the constructive Dawson-Nielsen
 Solovay-Kitaev compiler returns a `FreeGroup (Fin 2)` word with:
 
   - **Error**: `‖ρ_CliffT (compile U ε) - U‖ ≤ ε`.
-  - **Abstract length**: `skLength (skLevel_polylog ε) ≤ skLengthConst · …`.
+  - **Abstract length**: `skLength (skLevel_polylog ε) ≤ skLengthConst · …`. This is a bound on the
+    recurrence started at 100, not on the word length of a Clifford+T circuit.
   - **Concrete length**: `((compile U ε).toWord.length : ℝ) ≤ skLength (skLevel_polylog ε)`.
 
-All three bounds at the SAME algorithmic compile level
-`skLevel_polylog ε`. Closes the substrate-vs-headline gap (Phase 6x
-retrospective addendum anti-pattern #4) for Clifford+T. -/
+All three bounds are at the same algorithmic compile level `skLevel_polylog ε`. The third is the
+statement that would tie the recurrence to a word length, and it is the one that needs the
+impossible hypothesis `h_bf_length`. -/
 theorem solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete
     (baseFinder : ↥(specialUnitaryGroup (Fin 2) ℂ) → FreeGroup (Fin 2))
     (h_bf_approx : BaseFinder_approximates_within cliffordTGeneratingSet baseFinder (2 * ε₀))
@@ -195,8 +215,15 @@ theorem solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete
     baseFinder h_bf_length (skLevel_polylog ε) U
   exact ⟨h12.1, h12.2, h3⟩
 
-/-- **Clifford+T 3-conjunct headline AT THE ACTUAL Dawson–Nielsen compiler** (the honest
-output-word-length form).
+/-- **Clifford+T 3-conjunct headline at the finder `cliffordTBaseFinder` (the length hypothesis is
+false)**.
+
+**Warning.** `h_bf_length` is refutable: `cliffordTBaseFinder` is accurate to `2 ε₀`, and such a
+finder needs words of at least 117 letters, more than the 100 allowed here. See
+`not_length_bounded_cliffordTBaseFinder` in `CliffordTBaseLength.lean`. So this theorem holds
+vacuously. The usable statements are the parametric bound
+`skApproxC_generic_freeGroup_length_le_skLength_at_baseCase` and the unconditional headline
+`solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_constructive_unconditional`.
 
 Instantiates the generic 3-conjunct headline at the project's actual unconditional Clifford+T base
 finder `cliffordTBaseFinder cliffordT_v4_witness_discharged`. The **error** and **abstract-length**
@@ -205,15 +232,15 @@ conjuncts are UNCONDITIONAL (the base-finder approximation is discharged via
 `((compile U ε).toWord.length : ℝ) ≤ skLength (skLevel_polylog ε)` is conditional on the SINGLE
 explicit hypothesis `h_bf_length : BaseFinder_length_bounded (cliffordTBaseFinder …)`.
 
-This makes the output-word-length coupling explicit and honest. The shipped `cliffordTBaseFinder` is
-the existential ε₀-net finder (`epsilonNet_findNearest_of_witness`, a `Classical.choose` extraction),
-which carries NO length control, so `h_bf_length` is genuinely undischarged here (and unprovable for
-that finder). Discharging it requires a length-bounded base finder — a constructive finite ε₀-net or
-the Ross-Selinger grid-synth finder (Phase 6x Item I / Track T-S′) with ∀-`U` coverage — the same
-documented grid-completeness residual that gates Item I's ∀-target completeness. By contrast the
-`*_strict_constructive_tight*` headlines bound only `skLength (skLevel_polylog ε)` (the SK
-recursion-LEVEL count, which grows polylog), NOT the returned word's length; this theorem supplies the
-genuine output-word-length coupling with that single residual hypothesis named. -/
+The finder `cliffordTBaseFinder` is the existential ε₀-net finder
+(`epsilonNet_findNearest_of_witness`, a `Classical.choose` extraction), which carries no length
+control. No other finder can take its place at length 100: the counting argument excludes every
+Clifford+T finder of this accuracy, including one from grid synthesis. A length-bounded finder exists
+with a larger bound `N₀`, for instance the finite cover of `RossSelingerLightweight.lean`.
+
+The conjunct `skLength (skLevel_polylog ε) ≤ …`, here and in the `*_strict_constructive_tight*`
+headlines, bounds the value of the recurrence started at 100. It is not a bound on the length of a
+Clifford+T word. -/
 theorem solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_at_basefinder
     (h_bf_length : BaseFinder_length_bounded
       (cliffordTBaseFinder cliffordT_v4_witness_discharged))

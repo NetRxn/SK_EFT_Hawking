@@ -111,7 +111,11 @@ to `FreeGroup (Fin k)` for the alphabet's specific `k`. -/
 The polymorphic predicate `∀ U, ((bf U).toWord.length : ℝ) ≤ skLengthBaseCase`
 on a FreeGroup-α-typed base finder. Per-alphabet, this is the
 load-bearing hypothesis that lets the per-step length recurrence
-iterate to a closed-form `≤ skLength n` bound. -/
+iterate to a closed-form `≤ skLength n` bound.
+
+For Clifford+T this predicate is inconsistent with accuracy `2 ε₀`
+(`cliffordT_strict_concrete_hypotheses_inconsistent` in
+`CliffordTBaseLength.lean`); use `BaseFinder_length_bounded_by N₀`. -/
 def BaseFinder_length_bounded {α : Type} [DecidableEq α]
     (bf : ↥(specialUnitaryGroup (Fin 2) ℂ) → FreeGroup α) : Prop :=
   ∀ U : ↥(specialUnitaryGroup (Fin 2) ℂ),
@@ -125,9 +129,12 @@ length bound `N₀` as a parameter rather than fixing it at
 `skLengthBaseCase`. This lets per-alphabet base finders ship with
 their actual length bound (e.g., the Clifford+T constructive base
 finder via `cliffordTFiniteCover_maxLength`) without requiring the
-bound to be ≤ `skLengthBaseCase = 100` (the Ross-Selinger-optimal
-calibration constant). The polylog-asymptotic structure is preserved
-— only the leading constant differs. -/
+bound to be ≤ `skLengthBaseCase = 100`. The value 100 is a parameter of
+the recurrence and not a proved or optimal base length. For Clifford+T at
+accuracy `2 ε₀` it is impossible: at least 117 letters are needed
+(`cliffordT_base_length_ge` in `CliffordTBaseLength.lean`). The
+polylogarithmic form of the bound is the same for every `N₀`; the leading
+constant depends on `N₀`. -/
 def BaseFinder_length_bounded_by {α : Type} [DecidableEq α]
     (N₀ : ℝ) (bf : ↥(specialUnitaryGroup (Fin 2) ℂ) → FreeGroup α) : Prop :=
   ∀ U : ↥(specialUnitaryGroup (Fin 2) ℂ),
