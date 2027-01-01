@@ -12,8 +12,8 @@ obligations for the central extension:
 
 This module discharges the documented C2 residual: it packages that proven cocycle into Mathlib's
 `LieAlgebra.Extension` framework, producing the **Virasoro algebra as an `Extension` object**
-`0 → ℝ → Vir → Witt → 0`. Per the C0 verdict the central charge is a genuine cohomology class, not
-a numerical value baked in.
+`0 → ℝ → Vir → Witt → 0`. That the class of the cocycle is not zero, so that this extension does not
+split, is not proved here but in `VirasoroCocycle.lean` (`virasoroExtension_not_split`).
 
 The coefficient module is the trivial 1-dimensional module `ℝ` (`TrivialLieModule`, which supplies
 `LieRingModule`/`LieModule`/`IsTrivial`). The two `Submodule`-membership obligations are exactly the
@@ -62,8 +62,8 @@ def wittTwoCocycle : ↥(LieModule.Cohomology.twoCocycle ℝ WittAlgebra VirCoef
 
 /-- **The Virasoro algebra** — the central extension `ℝ ⊕ Witt` of `Vect(S¹)` carrying the twisted
 bracket built from the proven Virasoro 2-cocycle (`LieAlgebra.ofTwoCocycle` supplies its
-`LieRing`/`LieAlgebra ℝ` instances). This is the honest Virasoro Lie algebra assembled from the C2
-cocycle layer. -/
+`LieRing`/`LieAlgebra ℝ` instances). The extension is not split (`virasoroExtension_not_split` in
+`VirasoroCocycle.lean`). -/
 def virasoroAlgebra : Type := LieAlgebra.ofTwoCocycle wittTwoCocycle
 
 noncomputable instance : LieRing virasoroAlgebra :=
