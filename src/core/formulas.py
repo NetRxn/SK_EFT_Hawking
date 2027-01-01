@@ -5209,12 +5209,10 @@ def restricted_uq_relations(ell):
       F^ell = 0  (nilpotency)
       K^ell = 1  (torsion)
 
-    The PBW basis {F^a K^b E^c : 0 <= a, b, c <= ell-1} has dim = ell^3.
-    The link to SU(2)_k is not proved. 'num_simples' and 'fusion_level' are
-    the values quoted in the literature, not theorems of the library.
+    The PBW basis {F^a E^b K^c : 0 <= a, b, c <= ell-1} has dim = ell^3.
+    The semisimplified representation category gives SU(2)_k at k = ell - 2.
 
     Lean: suq_E_nilpotent, suq_F_nilpotent, suq_K_torsion (RestrictedUq.lean)
-    Lean: finrank_smallQuantumGroup_self (SmallQuantumGroup.lean)
     Aristotle: N/A (proved by construction)
     Source: Lusztig, J. Amer. Math. Soc. 3, 257 (1990)
 

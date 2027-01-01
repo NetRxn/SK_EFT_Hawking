@@ -302,9 +302,16 @@ theorem suq_collapse {L A : Type*} [Field L] [Ring A] [Algebra L A] (ρ : SmallU
 The dimension theorem is proved for the algebra over a field with q^2 a primitive ell-th root
 of unity, in `SKEFTHawking/SmallQuantumGroup.lean`: see `smallQuantumGroup_basis`
 (PBW basis F^a K^b E^c) and `finrank_smallQuantumGroup_primitive`.
-The two declarations below are placeholders whose statement is `True`. They prove nothing
-about simple modules or fusion.
+The three declarations below are placeholders whose statement is `True`. They prove nothing
+about the dimension, simple modules or fusion.
 -/
+
+/--
+Placeholder, statement `True`, superseded by `finrank_smallQuantumGroup_self`, which proves that
+the small quantum group has dimension ell^3. The name is kept while the placeholder registry
+lists it.
+-/
+theorem small_uq_dim_statement : True := trivial
 
 /--
 Placeholder, statement `True`. Intended claim, not proved here: for ell odd and q of order

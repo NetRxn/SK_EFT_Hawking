@@ -78,11 +78,8 @@ def test_placeholder_registry_total_matches_constant():
     against `acousticMetric`, and `eomOperator = ρ · dAlembertian` — so it left
     the population by being proved, not by being reclassified. A decrement is
     admissible only that way.
-
-    ⬇️ 38 → 37: `small_uq_dim_statement : True` is replaced by the proved
-    dimension `finrank_smallQuantumGroup_self` (`SmallQuantumGroup.lean`).
     """
-    assert PLACEHOLDER_TOTAL_COUNT == len(PLACEHOLDER_THEOREMS) == 37
+    assert PLACEHOLDER_TOTAL_COUNT == len(PLACEHOLDER_THEOREMS) == 38
 
 
 def test_every_placeholder_has_lean_name_and_category():
