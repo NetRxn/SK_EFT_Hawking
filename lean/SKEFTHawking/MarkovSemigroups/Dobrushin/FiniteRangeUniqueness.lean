@@ -57,7 +57,7 @@ section FiniteRange
 variable {I : Type*} [DecidableEq I] {S : Type*} [MeasurableSpace S]
 
 /-- A specification has finite range if the conditional law of the spin at each site depends only on
-the spins in some finite set of sites. -/
+the spins in some finite set of sites. No uniform bound on these sets is required. -/
 def FiniteRange (γ : GibbsSpec I S) : Prop :=
   ∀ x, ∃ F : Finset I, ∀ B : Set S, MeasurableSet B → ∀ σ τ : SpinConfig I S,
     (∀ y ∈ F, σ y = τ y) →

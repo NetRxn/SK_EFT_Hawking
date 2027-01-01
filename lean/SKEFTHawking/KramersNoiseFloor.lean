@@ -9,13 +9,14 @@ This module sharpens `SKEFTHawking.FiniteLeadKramers` in three ways.
   `2 * min (fract (g / 2)) (1 - fract (g / 2)) ^ 2`, so strictly unless `g` is an even integer.
 * The paired floor is attained for every admissible total, so it is the least partition sum of a
   paired list.
-* Pairing needs the square-minus-one symmetry on one lead only. With that symmetry on the left
+* Pairing needs the square-minus-one symmetry on one lead only, if the device antiunitary also
+  commutes with the width matrix `WR * WRᴴ` of the other lead. With that symmetry on the left
   lead, left-to-right transmission is paired, and right-to-left transmission is paired exactly
   when the right lead has an even number of channels.
 
 The physical reading has the same limits as in `SKEFTHawking.FiniteLeadKramers`: independent
 electrons, elastic scattering, zero temperature, transmission independent of energy, and two
-terminals.
+terminals. The degeneracy of the transmission values is known and no novelty is claimed.
 -/
 
 noncomputable section
@@ -421,7 +422,9 @@ theorem LeftLeadTimeReversal.transmissionPaired_rightToLeft_iff
 
 /-- The paired noise floor under time reversal on the left lead and an even number `n` of right
 channels. This has the conclusion of `finiteLead_partitionNoise_paired_lower` without an
-antiunitary on the right lead. The physical reading has the same assumptions. -/
+antiunitary on the right lead. Evenness of `n` is used by this proof; an odd right lead only adds a
+zero transmission, which should not change the floor. The physical reading has the same
+assumptions. -/
 theorem finiteLead_partitionNoise_paired_lower_of_left {n : ℕ} {WR : Matrix D (Fin n) ℂ}
     (h : LeftLeadTimeReversal H WL WR VD VL) (hn : Even n) (hH : H.IsHermitian) (E : ℝ)
     (hinv : IsUnit (leadRetardedArg H (fromCols WL WR) E 0).det) :

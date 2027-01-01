@@ -10,7 +10,8 @@ difference. A phase arrangement is a set `S` of cells with volume fraction `f`. 
 
 * `isLeast_effective`: the minimum is attained, for every nonnegative coefficient.
 * `effectiveMatrix`, `effectiveMatrix_isSymm`, `effective_eq_effectiveMatrix`: the form is that of
-  an explicit symmetric matrix, and this matrix is the only symmetric one (`eq_effectiveMatrix`).
+  the symmetric matrix obtained from it by polarization, and this matrix is the only symmetric one
+  (`eq_effectiveMatrix`).
 * `isGreatest_dual`: for every arrangement, the maximum over `ψ` of
   `Σ_a (2⟨χ ∂_a ψ_a⟩ - ⟨|∇ψ_a|²⟩)` is `f (1 - f)`, where `χ` is the indicator of `S`.
 * `grid_hashinShtrikman`: the average of `e_a·ε*e_a` over the `d` coordinate directions lies between

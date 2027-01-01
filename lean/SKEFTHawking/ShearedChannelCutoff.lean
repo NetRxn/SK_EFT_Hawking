@@ -8,13 +8,14 @@ This module completes four statements about the scalar models of
 
 * The criterion `(c² - v²) q² ≤ ω²` for a real axial wavenumber holds for every `v² ≠ c²`, so a
   supersonic strip has no cutoff. At `v² = c²` the criterion fails, and the correct one is given.
-* The frequencies that propagate in the moving strip and not in the static one are exactly those
-  with `(c² - v²) q² ≤ ω² < c² q²`.
+* For `|v| < c`, the frequencies with a real axial wavenumber in the moving strip and none in the
+  static one are exactly those with `(c² - v²) q² ≤ ω² < c² q²`.
 * In the averaged model the least solution is zero exactly at the mean flow `c / √β`.
 * A nonzero mode between Dirichlet walls exists exactly when `q = n π / W` with `n` a nonzero
   integer.
 
-Everything here is about the chosen scalar models. No device value follows.
+Everything here is about the chosen scalar models. No device value follows. The estimates are
+elementary and no novelty is claimed.
 -/
 
 namespace SKEFTHawking.ShearedChannelReduction

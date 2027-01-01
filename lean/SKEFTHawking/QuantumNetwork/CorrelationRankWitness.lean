@@ -372,7 +372,8 @@ theorem rank_corr_bell : (corr (pureState bell) pauli pauli).rank = bell.rank ^ 
 open scoped Matrix.Norms.L2Operator in
 /-- **Control for the norm bound.** The Pauli correlation matrix of the maximally entangled pair is
 at distance exactly one, in operator norm, from that of every normalized pure state of Schmidt rank
-at most one. So the lower bound `le_norm_corr_sub_corr` is attained here, with `σ = 1`. -/
+at most one. So the lower bound `le_norm_corr_sub_corr` is attained here, with `σ = 1`. The
+matrix of `φ` is zero, so the distance is the norm of the matrix of the maximally entangled pair. -/
 theorem norm_corr_bell_sub {φ : Matrix (Fin 2) (Fin 2) ℂ} (ht : (pureState φ).trace = 1)
     (hφ : φ.rank ≤ 1) :
     ‖corr (pureState bell) pauli pauli - corr (pureState φ) pauli pauli‖ = 1 := by
