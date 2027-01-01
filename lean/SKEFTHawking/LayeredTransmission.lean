@@ -9,13 +9,15 @@ flux-normalised amplitudes `(a, b)` of the right and left movers, every interfac
 free propagation acts by a matrix of `SU(1,1)`, and the transmitted fraction is `1 / |α|²`
 with `α` the upper left entry. Writing `|α| = cosh θ`, the rapidities `θ` add at most, which
 gives a lower bound on the transmission that does not depend on the frequency.
-This is the kind of bound discussed by M. Visser, "Some general bounds for 1-D scattering",
+The argument and the monotone case follow M. Visser, "Some general bounds for 1-D scattering",
 quant-ph/9901030. No novelty is claimed.
 
 Scope: one longitudinal channel with a real positive impedance. Dispersion, damping and
 transverse channels are not included. The coordinate is a travel time, in which a horizon lies
-at infinity. Profiles here are cut at a finite distance from it. The bounds depend only on the
-variation of `log Z` and not on the position of the cut, and the limit itself is not taken.
+at infinity. Profiles here are cut at a finite distance from it. The rapidity is bounded
+uniformly in the cut by the total variation of `log Z`, and the limit itself is not taken.
+The time `t` is the shifted time of the moving fluid. The change of coordinates that leads
+from the moving fluid to the wave equation used here is not formalised.
 -/
 
 noncomputable section
@@ -198,7 +200,7 @@ def halfLogStep (Z Z' : ℝ) : ℝ := (Real.log Z' - Real.log Z) / 2
 
 private theorem exp_halfLogStep_sq {Z Z' : ℝ} (hZ : 0 < Z) (hZ' : 0 < Z') :
     Z' = Real.exp (halfLogStep Z Z') ^ 2 * Z := by
-  rw [← Real.exp_natCast_mul,halfLogStep, Nat.cast_ofNat, mul_div_cancel₀ _ two_ne_zero,
+  rw [← Real.exp_natCast_mul, halfLogStep, Nat.cast_ofNat, mul_div_cancel₀ _ two_ne_zero,
     Real.exp_sub, Real.exp_log hZ, Real.exp_log hZ']
   field_simp
 
@@ -314,7 +316,7 @@ theorem rapidity_interface {Z Z' : ℝ} (hZ : 0 < Z) (hZ' : 0 < Z') :
   rw [rapidity, interface_eq hZ hZ']
   simp only [of_apply, cons_val', cons_val_zero, cons_val_fin_one, Complex.norm_real,
     Real.norm_eq_abs]
-  rw [abs_of_pos (Real.cosh_pos _), ← Real.cosh_abs,Real.arcosh_cosh (abs_nonneg _)]
+  rw [abs_of_pos (Real.cosh_pos _), ← Real.cosh_abs, Real.arcosh_cosh (abs_nonneg _)]
 
 /-- Propagation matrices conserve the flux. -/
 theorem propagation_isSU11 (φ : ℝ) : IsSU11 (propagation φ) := by
@@ -525,7 +527,8 @@ theorem graded_control :
 
 /-- Occupation of the outgoing mode: `Γ` of the occupation `n` emitted at the horizon plus
 `1 - Γ` of the occupation `m` arriving from the lead. The weights are those of
-`outgoing_amplitude`, for uncorrelated incoming modes. -/
+`outgoing_amplitude`, for uncorrelated incoming modes. This is a definition; no quantum
+expectation value is computed. -/
 def occupationOut (Γ n m : ℝ) : ℝ := Γ * n + (1 - Γ) * m
 
 /-- With vacuum arriving from the lead, a monotone profile lets through at every frequency
@@ -605,9 +608,23 @@ theorem condensate_transmission_ge (φ : ℕ → ℝ) {M : ℝ} (hM₁ : M ≤ 1
   exact (condensate_step_ge (hZ n le_rfl) hM₁).imp (fun g hM ↦ (g hM).trans h)
     fun g hM ↦ (g hM).trans h
 
+/-- The numbers of `condensate_transmission_ge` from the data of the condensate: fixed width,
+`c² = g ρ`, conserved current, and impedance monotone between the sonic point and the lead. -/
+theorem condensate_transmission_of_current (φ : ℕ → ℝ) {W g ρH ρR cH cR M : ℝ} (hW : 0 < W)
+    (hg : 0 < g) (hH : 0 < cH) (hR : 0 < cR) (eH : cH ^ 2 = g * ρH) (eR : cR ^ 2 = g * ρR)
+    (hJ : ρH * cH = ρR * (M * cR)) (hM₁ : M ≤ 1) (hZ : ∀ i ≤ n, 0 < Z i)
+    (hm : MonotoneOn Z (Set.Iic n)) (h₀ : Z 0 = impedance W ρH cH)
+    (hn : Z n = impedance W ρR cR) :
+    (3 / 4 ≤ M → 0.9977 ≤ transmitted (stack Z φ n)) ∧
+      (1 / 10 ≤ M → 0.866 ≤ transmitted (stack Z φ n)) :=
+  condensate_transmission_ge φ hM₁ hZ hm
+    (by rw [h₀, hn]; exact condensate_impedance_ratio hW hg hH hR eH eR hJ)
+
 /-! ## Smooth impedance profiles
 
 The wave equation is `-Z ∂_t² π + ∂_ξ (Z ∂_ξ π) = 0` with the travel time `ξ` as coordinate.
+Here `t` is the shifted time, and the change of coordinates from the moving fluid is not
+formalised.
 -/
 
 section Smooth
@@ -687,6 +704,50 @@ theorem isMovers_of_wave (hω : ω ≠ 0) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
     rw [e]
     field_simp
     linear_combination (-(√(Z x) : ℂ) ^ 4 * ω ^ 2 * f x * 2) * Complex.I_sq
+
+/-- Converse of `isMovers_of_wave`: movers `A, B` give the solution `f = (A + B) / √Z` of the
+wave equation, with current `J = Z f' = i ω √Z (A - B)`. -/
+theorem wave_of_isMovers (hZ : ∀ x ∈ Icc a b, 0 < Z x)
+    (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x) (h : IsMovers Z Z' ω a b A B)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    HasDerivWithinAt (fun y ↦ (A y + B y) / (√(Z y) : ℂ))
+        (Complex.I * ω * ((√(Z x) : ℂ) * (A x - B x)) / Z x) (Icc a b) x ∧
+      HasDerivWithinAt (fun y ↦ Complex.I * ω * ((√(Z y) : ℂ) * (A y - B y)))
+        (-(ω : ℂ) ^ 2 * Z x * ((A x + B x) / (√(Z x) : ℂ))) (Icc a b) x := by
+  have hz := hZ x hx
+  have hq₀ : (√(Z x) : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr hz).ne'
+  have e : (Z x : ℂ) = (√(Z x) : ℂ) ^ 2 := by exact_mod_cast (Real.sq_sqrt hz.le).symm
+  have hq : HasDerivWithinAt (fun y ↦ (√(Z y) : ℂ)) ((Z' x / (2 * √(Z x)) : ℝ) : ℂ)
+      (Icc a b) x := ((hd x hx).sqrt hz.ne').ofReal_comp
+  constructor
+  · convert ((h x hx).1.add (h x hx).2).div hq hq₀ using 1
+    push_cast
+    rw [e]
+    field_simp
+    simp only [Pi.add_apply]
+    ring
+  · convert (hq.mul ((h x hx).1.sub (h x hx).2)).const_mul (Complex.I * (ω : ℂ)) using 1
+    push_cast
+    rw [e]
+    field_simp
+    simp only [Pi.sub_apply]
+    linear_combination (-(2 * (√(Z x) : ℂ) ^ 2 * ω ^ 2 * (A x + B x))) * Complex.I_sq
+
+/-- The flux of the wave is the flux of the movers: `Im (conj f · J) = ω (|A|² - |B|²)` for
+`f = (A + B) / √Z` and `J = i ω √Z (A - B)`. -/
+theorem wave_flux {z : ℝ} (hz : 0 < z) (ω : ℝ) (A B : ℂ) :
+    (conj ((A + B) / (√z : ℂ)) * (Complex.I * ω * ((√z : ℂ) * (A - B)))).im =
+      ω * (‖A‖ ^ 2 - ‖B‖ ^ 2) := by
+  have hq₀ : (√z : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr hz).ne'
+  have e : conj ((A + B) / (√z : ℂ)) * (Complex.I * ω * ((√z : ℂ) * (A - B))) =
+      Complex.I * ω * (conj (A + B) * (A - B)) := by
+    rw [map_div₀, Complex.conj_ofReal]
+    field_simp
+  rw [e, Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
+  simp only [map_add, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
+    Complex.sub_re, Complex.sub_im, Complex.conj_re, Complex.conj_im, Complex.I_re,
+    Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
+  ring
 
 private theorem eq_end_of_deriv_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {g : ℝ → E} (h : ∀ x ∈ Icc a b, HasDerivWithinAt g 0 (Icc a b) x) :
@@ -786,7 +847,8 @@ private theorem growth {P P' m : ℝ → ℝ} {q : ℝ} (hab : a ≤ b)
 
 /-- Lower bound on the transmission through a smooth profile at any frequency. For a solution
 with no wave coming in at `b`, the transmitted flux fraction `|A b|² / |A a|²` is at least
-`sech² (½ ∫ |(log Z)'|)`. -/
+`sech² (½ ∫ |(log Z)'|)`. By `wave_flux` this is the ratio of the wave fluxes
+`Im (conj f · J)` carried by the two right movers. -/
 theorem sech_sq_le_movers (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x)
     (hc : ContinuousOn Z' (Icc a b)) (h : IsMovers Z Z' ω a b A B) (hB : B b = 0)
@@ -862,7 +924,9 @@ theorem sech_sq_le_movers (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
   exact pow_le_pow_left₀ hAa.le (by linarith) 2
 
 /-- At zero frequency a smooth profile transmits the single-step value of its end impedances,
-whatever lies in between. -/
+whatever lies in between. At `ω = 0` the mover equations are taken as the definition of the
+problem: the relation to the wave equation in `isMovers_of_wave` needs `ω ≠ 0`, and the mover
+equations are its formal limit. That the transmission converges to this value is not proved. -/
 theorem movers_zero (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x)
     (h : IsMovers Z Z' 0 a b A B) (hB : B b = 0) (hA : A a ≠ 0) :
@@ -909,7 +973,8 @@ theorem movers_zero (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
   rw [div_eq_div_iff (by positivity) (by positivity)]
   linarith
 
-/-- An explicit solution at zero frequency with no wave coming in at `b`. -/
+/-- An explicit solution of the mover equations at zero frequency with no wave coming in at
+`b`. As in `movers_zero`, the mover equations are the definition of the problem at `ω = 0`. -/
 theorem exists_movers_zero (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x) :
     ∃ A B : ℝ → ℂ, IsMovers Z Z' 0 a b A B ∧ B b = 0 ∧ A a ≠ 0 := by
@@ -977,7 +1042,8 @@ private theorem integral_abs_log_deriv (hab : a < b) (hZ : ∀ x ∈ Icc a b, 0 
 
 /-- For a smooth monotone impedance profile the single-step value of the end impedances is the
 smallest transmitted flux fraction over all frequencies and all solutions with no wave coming
-in at `b`. It is attained at zero frequency, and by `movers_zero` by every such solution. -/
+in at `b`. It is attained at zero frequency, and by `movers_zero` by every such solution. The
+frequency `ω = 0` is included through the mover equations, which are the definition there. -/
 theorem isLeast_transmission_movers (hab : a < b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x)
     (hc : ContinuousOn Z' (Icc a b))
@@ -1154,6 +1220,32 @@ theorem exists_movers (ω : ℝ) (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z 
   have h := movers_flux hm (right_mem_Icc.mpr hab)
   simp only [hyb, h₀, norm_one, norm_zero] at h
   nlinarith [sq_nonneg ‖(y a).2‖]
+
+/-- At every frequency the wave equation itself has a solution `f` with current `J = Z f'` that
+is nonzero and purely outgoing at `b`, where `J = i ω Z f`. -/
+theorem exists_wave (ω : ℝ) (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
+    (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x)
+    (hc : ContinuousOn Z' (Icc a b)) :
+    ∃ f J : ℝ → ℂ, (∀ x ∈ Icc a b, HasDerivWithinAt f (J x / Z x) (Icc a b) x) ∧
+      (∀ x ∈ Icc a b, HasDerivWithinAt J (-(ω : ℂ) ^ 2 * Z x * f x) (Icc a b) x) ∧
+      J b = Complex.I * ω * Z b * f b ∧ f b ≠ 0 := by
+  obtain ⟨A, B, h, hB, hA⟩ := exists_movers ω hab hZ hd hc
+  have hb : b ∈ Icc a b := right_mem_Icc.mpr hab
+  have hq₀ : (√(Z b) : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr (hZ b hb)).ne'
+  have e : (Z b : ℂ) = (√(Z b) : ℂ) ^ 2 := by exact_mod_cast (Real.sq_sqrt (hZ b hb).le).symm
+  have hAb : A b ≠ 0 := by
+    intro h₀
+    have h₁ := sech_sq_le_movers hab hZ hd hc h hB hA
+    rw [h₀, norm_zero, zero_pow two_ne_zero, zero_div] at h₁
+    have h₂ := Real.cosh_pos ((∫ x in a..b, |Z' x / Z x|) / 2)
+    exact absurd h₁ (not_le.mpr (by positivity))
+  refine ⟨_, _, fun x hx ↦ (wave_of_isMovers hZ hd h hx).1,
+    fun x hx ↦ (wave_of_isMovers hZ hd h hx).2, ?_, ?_⟩
+  · rw [hB, e]
+    field_simp
+    ring
+  · rw [hB, add_zero]
+    exact div_ne_zero hAb hq₀
 
 end Smooth
 

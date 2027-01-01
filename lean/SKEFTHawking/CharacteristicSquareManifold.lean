@@ -16,7 +16,8 @@ coordinate vector, so `c · c ≡ σ (mod 8)` by the van der Blij congruence
 `characteristicSquareModEight_latticeSig`. The integer `N = (c · c - σ) / 8` takes the value
 `1`, on lattices and already on the manifold `S² × S²`, and `exp (i θ N)` therefore has period
 exactly `2 π` in `θ`.
-References: F. van der Blij, Math. Z. 74 (1960) 18, and E. Witten, arXiv:1508.04715.
+References: F. van der Blij, "An invariant of quadratic forms mod 8", Indag. Math. 21
+(Proc. KNAW A 62) (1959) 291-293, and E. Witten, arXiv:1508.04715.
 No novelty is claimed.
 
 What is data here: a finite `ℤ`-basis of `H²(M; ℤ)` (so this group has no torsion), a class `c`
@@ -72,7 +73,8 @@ theorem interFormInt_wu_lift (fc : IntFundamentalClass X) (P : PoincareDual4Mid 
   exact_mod_cast (ZMod.intCast_eq_intCast_iff _ _ 2).mp h
 
 /-- The coordinate vector of an integral lift of the Wu class is characteristic for the
-intersection matrix. The evenness theorem for spin manifolds is the case `c = 0`. -/
+intersection matrix. The evenness theorem for spin manifolds,
+`SpinWuDatumClosed.interMatrix_even_of_closed`, is the case `c = 0`. -/
 theorem isCharacteristic_of_wu_lift (fc : IntFundamentalClass X) (P : PoincareDual4Mid X)
     (hcompat : ∀ ω : Cohomology X 4, ((fc.eval ω : ℤ) : ZMod 2) = P.mu (redH X 4 ω))
     (B : IntH2Basis X) {c : Cohomology X 2} (hc : redH X 2 c = wuClass2 P) :
@@ -117,6 +119,17 @@ theorem eight_dvd_square_sub_sig_of_closed (o : IntOrientation M)
       latticeSig (interMatrix (intFundamentalClassOfIntOrientation o) B) :=
   eight_dvd_square_sub_sig _ (poincareDual4Mid_of_closed (M := M))
     (fun ω ↦ eval_redCompat_of_intOrientation o ω) B huni hc
+
+/-- The congruence of `eight_dvd_square_sub_sig_of_closed` with integral Poincaré duality in
+place of unimodularity: duality makes the intersection matrix unimodular in every basis. -/
+theorem eight_dvd_square_sub_sig_of_intPD (o : IntOrientation M)
+    (B : IntH2Basis (TopCat.of M))
+    (PD : IntPoincareDuality (intFundamentalClassOfIntOrientation o))
+    {c : Cohomology (TopCat.of M) 2}
+    (hc : redH (TopCat.of M) 2 c = wuClass2 (poincareDual4Mid_of_closed (M := M))) :
+    8 ∣ interFormInt (intFundamentalClassOfIntOrientation o) c c -
+      latticeSig (interMatrix (intFundamentalClassOfIntOrientation o) B) :=
+  eight_dvd_square_sub_sig_of_closed o B (interMatrix_isUnimodular_of_intPD _ B PD) hc
 
 /-- The integers `N = (c · c - σ) / 8` of the integral lifts `c` of the Wu class of `M`. -/
 def wuIntegers (o : IntOrientation M) (B : IntH2Basis (TopCat.of M)) : Set ℤ :=
@@ -196,10 +209,8 @@ def IsCharInteger {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (N : ℤ) : Prop :=
 /-- Every characteristic vector of a symmetric unimodular form has such an integer. -/
 theorem exists_isCharInteger {n : ℕ} {M : Matrix (Fin n) (Fin n) ℤ} (hs : Mᵀ = M)
     (hu : IsUnimodular M) {c : Fin n → ℤ} (hc : IsCharacteristic M c) :
-    ∃ N, IsCharInteger M N ∧ selfPairing M c - latticeSig M = 8 * N := by
-  obtain ⟨N, hN⟩ := Int.ModEq.dvd
-    (characteristicSquareModEight_latticeSig M hs hu c hc).symm
-  exact ⟨N, ⟨c, hc, hN⟩, hN⟩
+    ∃ N, selfPairing M c - latticeSig M = 8 * N :=
+  Int.ModEq.dvd (characteristicSquareModEight_latticeSig M hs hu c hc).symm
 
 /-- On the form `(1)` of the complex projective plane the characteristic vectors are the odd
 integers `2 k + 1`, with `N = k (k + 1) / 2`. -/
@@ -235,25 +246,26 @@ theorem projectivePlane_values :
   · simp [selfPairing]
 
 /-- On the hyperbolic plane, the form of `S² × S²`, the characteristic vectors are the
-`(2 a, 2 b)`, with `N = a b`. -/
-theorem hyperbolic_charInteger (c : Fin 2 → ℤ) :
-    IsCharacteristic Hyp c ↔ ∃ a b : ℤ, c = ![2 * a, 2 * b] ∧
-      selfPairing Hyp c - latticeSig Hyp = 8 * (a * b) := by
-  rw [hyp_latticeSig]
+`(2 a, 2 b)`. -/
+theorem hyperbolic_isCharacteristic_iff (c : Fin 2 → ℤ) :
+    IsCharacteristic Hyp c ↔ ∃ a b : ℤ, c = ![2 * a, 2 * b] := by
   constructor
   · intro hc
     have h₀ := hc 0
     have h₁ := hc 1
     simp [Hyp, Fin.sum_univ_two] at h₀ h₁
-    refine ⟨c 0 / 2, c 1 / 2, ?_, ?_⟩
-    · ext i
-      fin_cases i <;> simp <;> omega
-    · obtain ⟨a, ha⟩ : ∃ a, c 0 = 2 * a := ⟨c 0 / 2, by omega⟩
-      obtain ⟨b, hb⟩ : ∃ b, c 1 = 2 * b := ⟨c 1 / 2, by omega⟩
-      simp [selfPairing, Hyp, Fin.sum_univ_two, ha, hb]
-      ring
-  · rintro ⟨a, b, rfl, -⟩ i
+    refine ⟨c 0 / 2, c 1 / 2, ?_⟩
+    ext i
+    fin_cases i <;> simp <;> omega
+  · rintro ⟨a, b, rfl⟩ i
     fin_cases i <;> simp [Hyp, Fin.sum_univ_two]
+
+/-- The characteristic vector `(2 a, 2 b)` of the hyperbolic plane has `N = a b`. -/
+theorem hyperbolic_charInteger (a b : ℤ) :
+    selfPairing Hyp ![2 * a, 2 * b] - latticeSig Hyp = 8 * (a * b) := by
+  rw [hyp_latticeSig]
+  simp [selfPairing, Hyp, Fin.sum_univ_two]
+  ring
 
 /-! ## The period of `θ` -/
 
@@ -264,10 +276,14 @@ noncomputable def thetaPhase (θ : ℝ) (N : ℤ) : ℂ := Complex.exp (θ * N *
 def charIntegers : Set ℤ :=
   {N | ∃ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℤ), Mᵀ = M ∧ IsUnimodular M ∧ IsCharInteger M N}
 
-/-- The value `1` occurs, on the form of the complex projective plane with `c = 3`. -/
-theorem one_mem_charIntegers : (1 : ℤ) ∈ charIntegers :=
-  ⟨1, !![1], by ext i j; fin_cases i; fin_cases j; rfl, .inl (by simp),
-    (projectivePlane_charInteger 1).mpr ⟨1, by norm_num⟩⟩
+/-- Every integer occurs, already on the hyperbolic plane with `c = (2 N, 2)`. -/
+theorem charIntegers_eq_univ : charIntegers = Set.univ := by
+  refine Set.eq_univ_of_forall fun N ↦ ⟨2, Hyp, ?_, ?_, ![2 * N, 2 * 1],
+    (hyperbolic_isCharacteristic_iff _).mpr ⟨N, 1, rfl⟩, ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  · exact .inr (by simp [Hyp, Matrix.det_fin_two])
+  · rw [hyperbolic_charInteger, mul_one]
 
 /-- For any set of integers containing `1`, two angles give the same phases if and only if they
 differ by an integer multiple of `2 π`. -/
@@ -306,9 +322,9 @@ invariant under `θ → -θ` exactly at the integer multiples of `π`. -/
 theorem thetaPhase_lattices (θ θ' : ℝ) :
     ((∀ N ∈ charIntegers, thetaPhase θ N = thetaPhase θ' N) ↔
       ∃ k : ℤ, θ' = θ + k * (2 * Real.pi)) ∧
-    ((∀ N ∈ charIntegers, thetaPhase θ N = thetaPhase (-θ) N) ↔ ∃ k : ℤ, θ = k * Real.pi) :=
-  ⟨thetaPhase_eq_iff_of_one_mem one_mem_charIntegers θ θ',
-    thetaPhase_neg_iff_of_one_mem one_mem_charIntegers θ⟩
+    ((∀ N ∈ charIntegers, thetaPhase θ N = thetaPhase (-θ) N) ↔ ∃ k : ℤ, θ = k * Real.pi) := by
+  have h : (1 : ℤ) ∈ charIntegers := charIntegers_eq_univ ▸ Set.mem_univ _
+  exact ⟨thetaPhase_eq_iff_of_one_mem h θ θ', thetaPhase_neg_iff_of_one_mem h θ⟩
 
 attribute [local instance] SKEFTHawking.SpinSigmaRoute.chartR4 in
 /-- The single closed manifold `S² × S²` already fixes the period `2 π` and the two invariant
@@ -318,7 +334,9 @@ theorem thetaPhase_sphereProd (θ θ' : ℝ) :
         thetaPhase θ N = thetaPhase θ' N) ↔ ∃ k : ℤ, θ' = θ + k * (2 * Real.pi)) ∧
     ((∀ N ∈ wuIntegers sphereProdOrientation SphereWitnessTowerInt.sphereProdIntH2Basis,
         thetaPhase θ N = thetaPhase (-θ) N) ↔ ∃ k : ℤ, θ = k * Real.pi) := by
-  have h := sphereProd_wuIntegers.2 ▸ Set.mem_univ (1 : ℤ)
+  have h : (1 : ℤ) ∈
+      wuIntegers sphereProdOrientation SphereWitnessTowerInt.sphereProdIntH2Basis :=
+    sphereProd_wuIntegers.2 ▸ Set.mem_univ (1 : ℤ)
   exact ⟨thetaPhase_eq_iff_of_one_mem h θ θ', thetaPhase_neg_iff_of_one_mem h θ⟩
 
 end SKEFTHawking.CharacteristicSquareManifold

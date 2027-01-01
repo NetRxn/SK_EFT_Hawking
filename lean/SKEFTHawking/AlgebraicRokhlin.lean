@@ -21,7 +21,8 @@ requires only even unimodularity.
 References:
   Serre, "A Course in Arithmetic" (Springer, 1973), Ch. V
   Milnor-Husemoller, "Symmetric Bilinear Forms" (Springer, 1973), Ch. II
-  Van der Blij, Math. Zeitschrift 74, 18 (1960)
+  F. van der Blij, "An invariant of quadratic forms mod 8", Indag. Math. 21
+    (Proc. KNAW A 62) (1959) 291-293
   Lit-Search/Phase-5c/Rokhlin/Rokhlin's theorem, even unimodular lattices...
 -/
 
