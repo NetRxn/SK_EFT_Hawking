@@ -35,8 +35,8 @@ about the metric and are not affected.
 
 This is the Unruh-Visser acoustic metric (Unruh PRL 1981, Visser CQG 1998).
 In the superfluid EFT language of Son (hep-ph/0204199), the action L = P(X)
-with X = g^{μν} ∂_μψ ∂_νψ gives rise to phonon propagation on the acoustic
-metric:
+with X = g^{μν} ∂_μψ ∂_νψ gives rise, in 3+1 dimensions, to phonon propagation
+on the acoustic metric:
 
   g^{μν}_acoustic ∝ P'(μ²) η^{μν} + 2P''(μ²) ∂^μψ̄ ∂^νψ̄
 
@@ -410,9 +410,13 @@ theorem gtt_vanishes_at_horizon (bg : FluidBackground) (h : SonicHorizon bg) :
     cs ^ 2 - v ^ 2 = 0 := by
   simp only; rw [h.horizon_condition]; ring
 
-/-- The Hawking temperature from the surface gravity:
-    T_H = κ/(2π)
-    in natural units (ℏ = k_B = 1). -/
+/-- The definition of `hawkingTemp`, κ/(2π) in natural units (ℏ = k_B = 1), at the surface gravity
+    of a `SonicHorizon`. It is true by `rfl`, and `surfaceGravity` is there a free positive number.
+
+    That κ/(2π) is the temperature of the sound that leaves a horizon is proved in
+    `HawkingThermalLimit`: `GradientHorizon.correlator_tendsto`, with κ the derivative of v - c_s
+    at the horizon, and `isKMS_thermalCorrelator_iff`. The mode version is
+    `HawkingModeRatio.planck_of_mode_ratio`. -/
 theorem hawking_temp_from_surface_gravity (bg : FluidBackground) (h : SonicHorizon bg) :
     hawkingTemp h.surfaceGravity = h.surfaceGravity / (2 * Real.pi) := rfl
 

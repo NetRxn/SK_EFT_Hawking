@@ -44,21 +44,21 @@ knowing the UV completion (beyond matching conditions).
 
 ## Formalization Approach
 
-The proof uses WKB matching across the horizon:
-1. Define the WKB mode functions in the asymptotic regions (far from horizon)
-2. The connection formula across the horizon determines the Bogoliubov
-   coefficients α, β
-3. The occupation number n = |β/α|² gives the effective temperature
-4. The WKB matching is algebraic manipulation of asymptotic series
+The file contains definitions (modified dispersion, Bogoliubov coefficients,
+the dressed temperature `universalEffectiveTemp`) and algebraic consequences of
+them. It has no `sorry`, and no mode equation is solved in it.
 
-The WKB validity (complex turning point analysis) is left as `sorry`.
+Without dispersion, the temperature κ/(2π) is derived in `HawkingThermalLimit`:
+for every initial state with the short-distance form of the ground state at the
+horizon, the late-time correlator tends to the thermal one, and only κ remains.
+The mode ratio |β/α|² = exp(-2πω/κ) and the Planck occupation are in
+`HawkingModeRatio`.
 
-## sorry Gaps
+## Not covered
 
-- Asymptotic validity of WKB in the complex plane
-- Properties of the confluent Heun equation (connection formulas)
-- Uniformity of the adiabatic expansion near the turning point
-- The Stokes phenomenon for the modified dispersion relation
+- The mode equation with modified dispersion
+- Asymptotic validity of WKB in the complex plane, with the connection formulas
+  at the turning point and the Stokes phenomenon
 
 ## References
 
@@ -226,14 +226,14 @@ This is the main result: the Hawking temperature is universal at leading
 order, with the adopted dispersive correction of order (T_H/Λ)².
 -/
 
-/-- **Standard Hawking Result (Unruh 1981).**
+/-- **The definition of `hawkingTemp`**, κ/(2π). It is true by `rfl` and says nothing about a
+    horizon, a mode or a spectrum.
 
-    For the unmodified dispersion relation (F ≡ 1, i.e., ω = c_s|k|),
-    the Bogoliubov coefficients for modes of frequency ω are:
-
-      |β/α|² = exp(-2πω/κ)
-
-    giving a perfect Planckian spectrum at temperature T_H = κ/(2π).
+    The result of Hawking (1974) and Unruh (1981) for the unmodified dispersion relation is
+    proved elsewhere: `HawkingThermalLimit.correlator_tendsto_thermal` and
+    `HawkingThermalLimit.isKMS_thermalCorrelator_iff` for the correlator,
+    `HawkingModeRatio.tendsto_mode_ratio` for |β/α|² = exp(-2πω/κ), and
+    `HawkingModeRatio.planck_of_mode_ratio` for the Planck occupation.
 
     **Audit note:** Original hypotheses `_hkappa : 0 < kappa` and `_homega : 0 < omega`
     were removed — the conclusion is a definitional identity for all reals. -/
