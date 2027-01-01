@@ -28,10 +28,13 @@ What the functions bound. Neither of the following two statements is proved in t
 * No code and no protocol with free classical communication in both directions exceeds `ceiling p`
   for `p ≤ 1/2`: the bound by the relative entropy of entanglement, V. Vedral and M. Plenio,
   Phys. Rev. A 57, 1619 (1998); S. Pirandola, R. Laurenza, C. Ottaviani and L. Banchi, Nat. Commun.
-  8, 15043 (2017). `PhyslibConsequences.lean` defines the relative entropy of entanglement, and no
-  bound on the rate of codes is derived from it there. The bounds of
-  `FaultTolerance/CSSNoiseCeiling.lean` are proved, but they hold for CSS codes whose two error
-  types are decoded separately, and they are weaker.
+  8, 15043 (2017). `EntanglementEntropyCeiling.lean` proves this for the generation of entanglement:
+  an adaptive protocol whose fidelity tends to one has a rate of at most `ceiling p`
+  (`depolarizing_rate_le_ceiling`). For codes one more step is needed: a family of codes with
+  entanglement fidelity tending to one, used on halves of maximally entangled states, generates
+  entanglement at the rate of the family, so the ceiling covers it. This step is not formalized.
+  The bounds of `FaultTolerance/CSSNoiseCeiling.lean` are proved, but they hold for CSS codes whose
+  two error types are decoded separately, and they are weaker.
 
 The references are cited from memory.
 -/
@@ -173,7 +176,25 @@ theorem exists_crossing {f : ℝ → ℝ} {l u a b R : ℝ} (hc : Continuous f)
   rw [← hc2]
   exact hf.le_iff_ge hcm hp
 
-/-! ### Rational enclosures -/
+/-! ### Rational enclosures
+
+How the numbers in the `norm_num` comparisons below arise. For `p = a/b`,
+`b H(p) = b ln b - a ln a - (b - a) ln (b - a)` with the natural entropy `H` (`mul_binEntropy_div`).
+
+* Sign of the hashing rate. Multiplying `ln 2 - H(p) - p ln 3 > 0` by `b` and exponentiating gives
+  `b^b 3^a < 2^b a^a (b - a)^(b - a)`. This is used for `189/1000`, and with the opposite sign for
+  `19/100`.
+* Comparison with the rate `145/288`. Here `ceiling p > 145/288` means `H(p) < (143/288) ln 2`.
+  Multiplying by `m b` with a whole number `m` gives `b^(m b) < 2^e a^(m a) (b - a)^(m (b - a))`
+  with `e = 143 m b/288`, rounded to a whole number in the direction that makes the claim stronger.
+  The values are `m = 8`, `e = 2482` for `68/625 = 0.1088` and `m = 2`, `e = 9931` for `0.1089`. For
+  the hashing rate there is the further factor `3^(m a)` next to `b^(m b)`, and `m = 1` with
+  `e = 4965` for `0.0737` and `e = 4966` for `0.0738`.
+
+The multiplier `m` is chosen large enough that the rounding of `e` does not spoil the comparison.
+Powers with large exponents are written as products and iterated powers, for example
+`811^811 = (811^200)^4 * 811^11`, because `norm_num` does not evaluate a power whose exponent is
+above a fixed limit. -/
 
 private theorem mul_binEntropy_div {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     b * binEntropy (a / b) = b * log b - a * log a - (b - a) * log (b - a) := by

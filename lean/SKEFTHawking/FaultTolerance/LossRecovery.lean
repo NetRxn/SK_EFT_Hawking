@@ -803,8 +803,11 @@ theorem card_binSupp_primalLoop {L : ℕ} [NeZero L] (b : Bool) (t : ZMod L) :
   cases b <;> simpa using hxy
 
 /-- **The loss of a straight closed loop of `L` edges is not corrected by any channel.** There are
-two orthonormal encoded states that the loss of the loop sends to the same state. Every channel `W`
-applied afterwards returns them with fidelities that add up to at most one. With
+two orthonormal encoded states that the loss of the loop sends to the same state: `lossReset`, which
+discards the qubits of the loop and replaces them, gives the same matrix for both. Every channel `W`
+applied afterwards returns them with fidelities that add up to at most one. This last part follows
+from the equality of the two states after the loss (`CSSCode.add_fidelity_le_one`) and is stated for
+convenience. With
 `toric_recovery_of_loss` this shows that `L` is the exact size of the smallest loss that cannot be
 undone. -/
 theorem exists_indistinguishable_states_of_loop {L : ℕ} [NeZero L] (b : Bool) (t : ZMod L) {n : ℕ}
@@ -812,6 +815,8 @@ theorem exists_indistinguishable_states_of_loop {L : ℕ} [NeZero L] (b : Bool) 
     (hV : IsCodeIsometry (CSSCode.rowSpace (code L).HX) (CSSCode.rowSpace (code L).HZ) V) :
     (binSupp (primalLoop b t)).card = L ∧
     ∃ ψ ψ' : Fin n → ℂ, star ψ ⬝ᵥ ψ = 1 ∧ star ψ' ⬝ᵥ ψ' = 1 ∧ star ψ ⬝ᵥ ψ' = 0 ∧
+      lossReset (binSupp (primalLoop b t)) (vecMulVec (V *ᵥ ψ) (star (V *ᵥ ψ))) =
+        lossReset (binSupp (primalLoop b t)) (vecMulVec (V *ᵥ ψ') (star (V *ᵥ ψ'))) ∧
       ∀ (m : ℕ) (W : Fin m → Matrix (Bits (Edge L)) (Bits (Edge L)) ℂ), ∑ k, (W k)ᴴ * W k = 1 →
         (star (V *ᵥ ψ) ⬝ᵥ ((∑ k, W k * lossReset (binSupp (primalLoop b t))
           (vecMulVec (V *ᵥ ψ) (star (V *ᵥ ψ))) * (W k)ᴴ) *ᵥ (V *ᵥ ψ))).re +
@@ -826,13 +831,12 @@ theorem exists_indistinguishable_states_of_loop {L : ℕ} [NeZero L] (b : Bool) 
   obtain ⟨ψ, ψ', -, hψ, hψ', h0, heq⟩ := (code L).exists_indistinguishable_states hV
     (R := binSupp (primalLoop b t)) (e := (0, primalLoop b t)) (zero_mem _)
     (fun i hi => by simpa using hi) (Prod.ext (mulVec_zero _) hc) fun h => hW h.2
-  exact ⟨ψ, ψ', hψ, hψ', h0, fun m W hW' =>
+  exact ⟨ψ, ψ', hψ, hψ', h0, heq, fun m W hW' =>
     CSSCode.add_fidelity_le_one hV.isometry hψ hψ' h0 heq hW'⟩
 
-/-- **A correctable loss that is not below the distance.** On the `2 × 2` torus, whose distance is
-two, the two horizontal edges at `(0, 0)` and `(1, 1)` carry no nontrivial logical operator, so
-their loss is corrected by `CSSCode.recovery_of_logicalOn_eq_zero`. -/
-theorem recovery_two_edges :
+/-- On the `2 × 2` torus the two horizontal edges at `(0, 0)` and `(1, 1)` carry no nontrivial
+logical operator of either type. -/
+theorem logicalOn_two_edges_eq_zero :
     (code 2).logicalXOn {((0, 0), false), ((1, 1), false)} = 0 ∧
       (code 2).logicalZOn {((0, 0), false), ((1, 1), false)} = 0 := by
   rw [CSSCode.logicalXOn_eq_zero_iff, CSSCode.logicalZOn_eq_zero_iff]
@@ -878,6 +882,23 @@ theorem recovery_two_edges :
       hz c hc ((1, 1 - 1), true) (by decide) (by decide), add_zero, add_zero, add_zero] at h2
     rw [key c hc h1 h2]
     exact zero_mem _
+
+/-- **A correctable loss that is not below the distance.** On the `2 × 2` torus, whose distance is
+two, let the two horizontal edges at `(0, 0)` and `(1, 1)` be discarded and replaced by qubits in
+the state `0`. Measuring all checks and applying the corrections of `lossDecoder` returns every
+encoded state exactly, also when it is entangled with a reference system.
+`toric_recovery_of_loss` does not apply, because the number of lost qubits is not below two. -/
+theorem recovery_two_edges {n : ℕ} {V : Matrix (Bits (Edge 2)) (Fin n) ℂ}
+    (hV : IsCodeIsometry (CSSCode.rowSpace (code 2).HX) (CSSCode.rowSpace (code 2).HZ) V)
+    {α : Type*} [Fintype α] [DecidableEq α] (τ : Matrix (Fin n × α) (Fin n × α) ℂ) :
+    ∑ r, ∑ σ, applyLeft ((code 2).recoveryOperator
+      (lossDecoder (code 2).HZ ({((0, 0), false), ((1, 1), false)} : Finset (Edge 2)))
+      (lossDecoder (code 2).HX ({((0, 0), false), ((1, 1), false)} : Finset (Edge 2))) σ *
+        (lossResetKraus ({((0, 0), false), ((1, 1), false)} : Finset (Edge 2)) r * V)) τ =
+      applyLeft V τ :=
+  (code 2).recovery_of_logicalOn_eq_zero logicalOn_two_edges_eq_zero
+    (isLossDecoder_lossDecoder _ _) (isLossDecoder_lossDecoder _ _) hV (actsOn_lossResetKraus _)
+    (sum_lossResetKraus_conjTranspose_mul _) τ
 
 end ToricCode
 

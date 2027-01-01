@@ -38,7 +38,8 @@ applicability conditions.
 
 ## Key Theorems
 
-- `gs_nogo_contrapositive_bundle`: chiral spectrum + all conditions → False
+- `gs_nogo_contrapositive_bundle`: if the conditions make the spectrum of each
+  model vector-like, a model with a chiral spectrum does not carry them
 - `tpf_violates_C2`, `tpf_violates_I3`: TPF escapes GS
 - `tpf_escapes_by_bosonic_and_infinite`: synthesis using both violations
 - `c1_implies_i2`: condition interaction (C1 ⊃ I2)
@@ -446,12 +447,22 @@ Previously: axiom gs_nogo_axiom (M : LatticeModel) [NeZero M.n] ... -/
 ## Core Theorems
 -/
 
-/-- **Contrapositive: if the GS-conditioned Nielsen-Ninomiya conclusion
-(every spectrum vector-like) holds, then chiral spectrum + all conditions → False.** -/
-theorem gs_nogo_contrapositive_bundle (M : LatticeModel) [NeZero M.n]
-    (s : WeylSpectrum) (hs : s.isChiral) (h : GSConditionsBundle M)
-    (gs_nogo : ∀ s : WeylSpectrum, s.n_left = s.n_right) : False := by
-  exact hs (gs_nogo s)
+/-- **Contrapositive of the conditioned Nielsen-Ninomiya theorem.** `spectrum` assigns to each lattice
+model its own spectrum of massless Weyl fermions. If for every model the GS conditions make the
+spectrum of that model vector-like, then a model with a chiral spectrum does not carry the
+conditions.
+
+The no-go `gs_nogo` and the map `spectrum` are hypotheses; neither is derived from the kernel of the
+model. The no-go has to be about `spectrum M`: the statement that every `WeylSpectrum` is
+vector-like is false by itself, since `WeylSpectrum.mk 45 0` is chiral (`sm_is_chiral`), and from it
+anything follows, with or without the conditions. For the free case on a finite momentum grid the
+pairing of charges is proved in `TopologicalBand/TorusMonopole.lean`. -/
+theorem gs_nogo_contrapositive_bundle (spectrum : LatticeModel → WeylSpectrum)
+    (gs_nogo : ∀ (M : LatticeModel) [NeZero M.n], GSConditionsBundle M →
+      (spectrum M).isVectorLike)
+    (M : LatticeModel) [NeZero M.n] (hs : (spectrum M).isChiral) :
+    IsEmpty (GSConditionsBundle M) :=
+  ⟨fun h => hs (gs_nogo M h)⟩
 
 /-- **C2 implies fermionic Fock dimension is a power of 2.** -/
 theorem c2_fock_dim_power_of_two (c : C2_fermion_only) :

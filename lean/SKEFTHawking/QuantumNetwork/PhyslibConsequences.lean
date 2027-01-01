@@ -19,7 +19,10 @@ through the Wave-2 bridge (`PhyslibBridge.lean`):
   the concrete separable witness `MState.uniform`.
 * `relEntEntanglement_MES_le_log_four` — a **concrete numeric bound** on the maximally entangled
   two-qubit state: `E_R(|Φ⁺⟩) ≤ log 4`. This is the falsifiable, operational REE the 6AK.2 PLOB
-  surrogate / negativity ladder could only surrogate.
+  surrogate / negativity ladder could only surrogate. The exact value is `log 2`
+  (`relEntEntanglement_bellPair` in `EntanglementEntropyCeiling.lean`). That file also proves that
+  `E_R` is monotone under maps with product Kraus operators and subadditive, and derives rate bounds
+  for the erasure channel and for Pauli channels.
 
 The DPI half of Wave 3 (`krausMap_sandwichedRenyi_DPI`) already shipped in `PhyslibBridge.lean`.
 
@@ -32,7 +35,8 @@ here is the textbook relative entropy of entanglement (inf over separable states
 concretely; the upper bound needs only one separable witness (`iInf₂_le`), no closedness/convexity.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`, zero project-local axioms,
-no `maxHeartbeats`. No dependence on PhysLib `Relative.lean`'s single sorry — `#print axioms` clean.
+no `maxHeartbeats`. At the pinned PhysLib revision `QuantumInfo/Entropy/Relative.lean` has no
+`sorry`.
 -/
 
 namespace SKEFTHawking.QuantumNetwork

@@ -21,7 +21,7 @@ stability `B² < A² + η²`:
 * `response_eq`: the retarded response to `+V X` is `χ(ω) = 2 N (A - B)/D(ω)`.
 * `spectrum_sub_neg`: `S(ω) - S(-ω) = -2 ℏ Im χ(ω)`, independent of `n`.
 * `symSpectrum_eq`: `(S(ω) + S(-ω))/2 = ℏ² γ N (2 n + 1) (x² + η² + E²)/|D(ω)|²`.
-* `not_thermal_noise`: for `E > 0` no temperature gives the relation
+* `not_thermal_noise`: no temperature gives the relation
   `S_sym = -ℏ coth (β ℏ ω/2) Im χ` of `OscillatorFDT` at all frequencies.
 
 How the operators are treated. `d` and `d†` are two elements of a complex algebra with
@@ -728,18 +728,52 @@ private lemma coth_le {y : ℝ} (hy : 0 < y) : Real.cosh y / Real.sinh y ≤ 1 +
   rw [div_le_iff₀ hs, add_mul, one_mul, one_div_mul_eq_div]
   linarith
 
-/-- **The noise is not thermal.** For `E = A - B > 0` there is no inverse temperature `β` for which
-the noise and the response satisfy the fluctuation-dissipation relation
+/-- For `E = A - B ≤ 0` the response has the wrong sign or vanishes: at `ω > 0` the right side of
+the fluctuation-dissipation relation is at most zero, and the noise is positive. -/
+private lemma not_thermal_of_le (hcc : d * d' - d' * d = 1) (hφ : P.IsStationaryMean d d' φ)
+    (h : P.Stable) (hE : P.A ≤ P.B) {β : ℝ} (hβ : 0 < β) {ω : ℝ} (hω : 0 < ω) :
+    P.symSpectrum d d' φ ω ≠
+      ((P.ℏ * (Real.cosh (β * P.ℏ * ω / 2) / Real.sinh (β * P.ℏ * ω / 2)) *
+        -(P.response d d' φ ω).im : ℝ) : ℂ) := by
+  intro h1
+  have hℏ := P.ℏ_pos
+  have hγ := P.γ_pos
+  have hN := P.N_pos
+  have hnb := P.nb_nonneg
+  rw [P.symSpectrum_eq hcc hφ h, P.response_im hcc hφ.map_one h] at h1
+  have h2 := Complex.ofReal_injective h1
+  have hD : 0 < Complex.normSq (P.denom ω) :=
+    Complex.normSq_pos.2 (P.halfLineTransform_sinPart h _).1
+  have hs : 0 < Real.sinh (β * P.ℏ * ω / 2) := Real.sinh_pos_iff.2 (by positivity)
+  have hc : 0 ≤ Real.cosh (β * P.ℏ * ω / 2) / Real.sinh (β * P.ℏ * ω / 2) :=
+    div_nonneg (Real.cosh_pos _).le hs.le
+  have hl : 0 < P.ℏ ^ 2 * P.γ * P.N * (2 * P.nb + 1) *
+      ((P.ℏ * ω) ^ 2 + (P.ℏ * P.γ / 2) ^ 2 + (P.A - P.B) ^ 2) /
+        Complex.normSq (P.denom ω) := by positivity
+  have hi : -(-(2 * P.N * (P.A - P.B) * (2 * (P.ℏ * ω) * (P.ℏ * P.γ / 2))) /
+      Complex.normSq (P.denom ω)) ≤ 0 := by
+    rw [neg_div, neg_neg]
+    refine div_nonpos_of_nonpos_of_nonneg ?_ hD.le
+    exact mul_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.2 hE)) (by positivity)
+  have hr := mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hℏ.le hc) hi
+  linarith
+
+/-- **The noise is not thermal.** There is no inverse temperature `β` for which the noise and the
+response satisfy the fluctuation-dissipation relation
 `S_sym(ω) = ℏ coth (β ℏ ω/2) (-Im χ(ω))` at all frequencies `ω > 0`, whatever the occupation of the
 bath is. For the closed oscillator in equilibrium the relation holds
-(`OscillatorFDT.full_fluctuation_dissipation`). The reason is the white bath: the ratio of noise and
-response grows with the frequency. The argument uses high frequencies, where a white bath is an
-idealization. -/
+(`OscillatorFDT.full_fluctuation_dissipation`). For `E = A - B > 0` the reason is the white bath:
+the ratio of noise and response grows with the frequency, and the argument uses high frequencies,
+where a white bath is an idealization. For `E < 0` the response has the wrong sign at every
+frequency, and for `E = 0` it vanishes while the noise does not. -/
 theorem not_thermal_noise (hcc : d * d' - d' * d = 1) (hφ : P.IsStationaryMean d d' φ)
-    (h : P.Stable) (hE : P.B < P.A) : ¬ ∃ β > 0, ∀ ω > 0, P.symSpectrum d d' φ ω =
+    (h : P.Stable) : ¬ ∃ β > 0, ∀ ω > 0, P.symSpectrum d d' φ ω =
       ((P.ℏ * (Real.cosh (β * P.ℏ * ω / 2) / Real.sinh (β * P.ℏ * ω / 2)) *
         -(P.response d d' φ ω).im : ℝ) : ℂ) := by
   rintro ⟨β, hβ, hall⟩
+  rcases le_or_gt P.A P.B with hE | hE
+  · exact P.not_thermal_of_le hcc hφ h hE hβ one_pos (hall 1 one_pos)
   have hℏ := P.ℏ_pos
   have hγ := P.γ_pos
   have hN := P.N_pos
