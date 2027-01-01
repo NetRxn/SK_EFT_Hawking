@@ -30,7 +30,17 @@ end-to-end QBER `2(1 − F_e2e)/3`. For `k` Werner links the asymptotic formula 
 positive precisely when `F_e2e > 1 − 3e*/2`.
 
 This is the key-rate *formula* and its analysis, not a from-scratch security
-proof. Invariants (Phase 6AC): kernel-pure, zero sorry, no project-local axioms,
+proof.
+
+**The crossover is a property of this one formula, not a limit on BB84.** The rate
+`1 − 2·h₂(e)` is for one-way processing without added noise. Above its zero near 11%
+other protocols still give a key: two-way processing (Gottesman and Lo,
+quant-ph/0105121) and noise added before one-way processing (Kraus, Gisin and Renner,
+quant-ph/0410215). The data stop proving entanglement at `e_Z + e_X = 1/2`, that is 25%
+for equal rates; see `BB84ErrorLimit.lean`, where `bb84_crossover_lt_quarter` shows that
+the two numbers differ.
+
+Invariants (Phase 6AC): kernel-pure, zero sorry, no project-local axioms,
 no `maxHeartbeats`.
 -/
 
@@ -57,7 +67,7 @@ noncomputable def bb84KeyRate (e : ℝ) : ℝ := 1 - 2 * binEntropyBit e
 @[simp] theorem bb84KeyRate_zero : bb84KeyRate 0 = 1 := by
   simp [bb84KeyRate, binEntropyBit]
 
-/-- At the fully-symmetric error rate the rate is `1 − 2 = −1` (no key). -/
+/-- At the error rate `1/2` the formula gives `1 − 2 = −1`. -/
 @[simp] theorem bb84KeyRate_two_inv : bb84KeyRate 2⁻¹ = -1 := by
   rw [bb84KeyRate, binEntropyBit_two_inv]; norm_num
 
@@ -110,7 +120,10 @@ theorem bb84_crossover_exists :
 the rate in `[0, 1/2]`), the rate is positive exactly for error rates below it.
 This is the threshold characterization with the crossover's decimal value left
 implicit; combined with `bb84_crossover_exists` (existence) and
-`bb84KeyRate_strictAntiOn` (uniqueness on `[0,1/2]`) it pins the crossover. -/
+`bb84KeyRate_strictAntiOn` (uniqueness on `[0,1/2]`) it pins the crossover. The
+statement is about the formula `1 − 2·h₂(e)`. It does not say that BB84 gives no key for
+`e ≥ e*`: other protocols do, and the data prove entanglement up to 25% for equal rates
+(`BB84ErrorLimit.lean`). -/
 theorem bb84KeyRate_pos_iff_lt_crossover {e eStar : ℝ}
     (he : e ∈ Set.Icc (0 : ℝ) 2⁻¹) (hes : eStar ∈ Set.Icc (0 : ℝ) 2⁻¹)
     (hStar : bb84KeyRate eStar = 0) : 0 < bb84KeyRate e ↔ e < eStar := by
