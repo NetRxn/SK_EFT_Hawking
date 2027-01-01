@@ -126,7 +126,7 @@ theorem linearResponseEmissionScheme_WFormGC
     WFormGallavottiCohen D.β (linearResponseEmissionScheme D).I :=
   D.gcCompatible_W_form
 
-/-! ## §6. The rate function for entropy production -/
+/-! ## §5.1. The rate function for entropy production -/
 
 /-- **The linear-response rate function in the entropy production `s = β·W`.** It is the function
 `linearResponseRateFunction` of the work at `W = s/β`, without a change of sign. -/

@@ -347,8 +347,8 @@ theorem isSolution_planeWave {c γ₁ γ₂ k : ℝ} {s : ℂ} (β : ℝ) (A : �
 /-- **The damping rate to first order.** Let the damping coefficients be `ε γ₁` and `ε γ₂`. There is
 a branch `s ε` of complex rates with `s 0 = i c k`, such that for small `ε` the plane waves with the
 rate `s ε` are solutions for every amplitude `A` and every `β`, and the derivative of `s` at `ε = 0`
-is `-(γ₁ + γ₂) k²`. So to first
-order the wave is damped with the rate `(γ₁ + γ₂) k²` and its frequency does not change. -/
+is `-(γ₁ + γ₂) k²`. So to first order the wave is damped with the rate `(γ₁ + γ₂) k²` and its
+frequency does not change. -/
 theorem exists_damped_planeWave {c γ₁ γ₂ k : ℝ} (hc : c ≠ 0) (hk : k ≠ 0)
     (hγ : γ₁ + γ₂ ≠ 0) : ∃ s : ℝ → ℂ, s 0 = Complex.I * c * k ∧
       HasDerivAt s (-((γ₁ + γ₂) * k ^ 2 : ℝ) : ℂ) 0 ∧

@@ -27,12 +27,11 @@ replaces the classical `fun W => β * W`. Substantive theorems:
   - `HorizonDetailedBalance_zero` — well-posedness witness via the
     trivial zero distributions.
 
-Stage 2-3 substantive content (deferred): derive the inequality on the
-analog-Hawking spectrum by composing HorizonDetailedBalance with
-Glorioso-Liu monotonicity (Wave 2a substrate). Specialize to
-Steinhauer / Weinfurtner / Carusotto device parameters. The inequality
-is the load-bearing falsifiability content (third Sakharov-style
-biconditional candidate per the program's framing).
+A fluctuation relation fixes the sign of the typical entropy production:
+`SKEFTHawking.LDP.HasLDP.nonneg_of_rate_eq_zero` in
+`EntropyProductionSign.lean`. It is an implication and not an equivalence;
+the converse fails (`SKEFTHawking.LDP.second_law_not_imp_symmetry`).
+Nothing is proved here about the spectrum of an analog horizon.
 
 **Substrate options (per Phase 6n roadmap Wave 2c):**
 - (a) Glorioso-Crossley-Liu SK-EFT effective action as the path measure
@@ -78,10 +77,9 @@ classical case is recovered when `σ(W) = β · W`. The general form
 allows for nonlinear entropy-production functionals that arise on
 analog-horizon backgrounds with corrections beyond linear response.
 
-The substantive content of Wave 2c is to derive a *constraint* on the
-form of σ for analog-Hawking emission via the Glorioso-Liu monotonicity
-substrate; that constraint is the third Sakharov-style biconditional
-candidate. -/
+What a relation of this kind implies for the sign of the entropy
+production is `SKEFTHawking.LDP.HasLDP.nonneg_of_rate_eq_zero`, for laws
+with a large-deviation principle. -/
 def HorizonDetailedBalance (P_F P_R : WorkDistribution) (σ : ℝ → ℝ) : Prop :=
   ∀ W : ℝ, P_F.P W = Real.exp (σ W) * P_R.P (-W)
 

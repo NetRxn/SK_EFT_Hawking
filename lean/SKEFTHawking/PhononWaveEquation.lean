@@ -21,16 +21,18 @@ matrix `M = -(1/c) (1, v; v, v² - c²)`, `GalileanPressure.metric`. The two are
 * `same_solutions_iff`: the two equations have the same solutions exactly when `Z` is constant.
   `transonic_control` is a counterexample with a sonic point and nonzero current.
 * `plane_weight`, `plane_wave`: with the plane-symmetric 3+1 acoustic metric the covariant equation
-  is the fluid equation.
-* `tendsto_transmission`: the transmitted flux fraction of a smooth profile tends to
-  `4 Z_H Z_R / (Z_H + Z_R)²` as the frequency tends to zero. `tendsto_transmission_density` is the
-  case of equal density and width, and `transmission_eq_one_of_const` the case of constant `Z`.
+  is the fluid equation at constant width.
+* `tendsto_transmission`: the transmitted flux fraction of a smooth profile on a finite interval
+  `[a, b]` tends to `4 Z_a Z_b / (Z_a + Z_b)²` as the frequency tends to zero.
+  `tendsto_transmission_density` is the case of equal density and width, and
+  `transmission_eq_one_of_const` the case of constant `Z`. Neither end is a horizon.
 
 ## Scope
 
 The background is static and the fluid ideal: no dispersion, no damping, one longitudinal channel.
-The scattering statements use the travel time as coordinate, where a horizon lies at infinity, so
-the profile is cut at a finite distance from it. The change of coordinates from the moving fluid is
+The scattering statements use the travel time as coordinate, where a regular horizon lies at
+infinity, so the profile is cut at a finite distance from it and the limit in which the cut tends to
+the horizon is not taken. The change of coordinates from the moving fluid is
 not formalised. `horizon_conformal` records that the place where `g_tt` vanishes does not depend on
 the conformal factor.
 
@@ -39,8 +41,9 @@ the conformal factor.
 * W. G. Unruh, Phys. Rev. Lett. 46, 1351 (1981).
 * C. Barceló, S. Liberati and M. Visser, Living Rev. Relativity 8, 12 (2005), gr-qc/0505065,
   section 2.11.2, on one space dimension.
-* P. R. Anderson, A. Fabbri, R. Balbinot and coauthors, arXiv:1404.3224, eq. (36), for the
-  transmission at constant density and velocity.
+* P. R. Anderson, A. Fabbri, R. Balbinot and coauthors, arXiv:1404.3224, eq. (36), for the form of
+  the transmission at constant density and velocity, with the horizon at infinite travel time.
+* P. R. Anderson, A. Fabbri and R. Balbinot, arXiv:1501.01953.
 
 These are cited from the project issue and from memory; the proofs do not rely on them. The
 matrices, the second variation at a point and the matching formula are in `GalileanPressure`.
@@ -133,6 +136,8 @@ theorem quadLagrangian_eq {x : ℝ} (hd : ∀ᶠ u in 𝓝 (μ x), Differentiabl
 `P'' = ρ / c²` at the background chemical potential. A twice continuously differentiable phase `f`
 is a stationary point of the second variation of `∫ W P`, for all smooth variations of compact
 support, exactly when `∂_μ (F^{μν} ∂_ν f) = 0` everywhere, with `F = W (ρ/c²) (1, v; v, v² - c²)`.
+The term of first order in the phase is not treated here. In a steady flow with constant current it
+is a total derivative and vanishes for variations of compact support.
 
 `GalileanPressure.control_jet` provides a pressure and a background with nonconstant `ρ / c` that
 satisfy the hypotheses. -/
@@ -291,9 +296,9 @@ theorem covariantOperator_acoustic (bg : FluidBackground) (π : Spacetime1D → 
   simp only [covariantOperator, densitized_acousticMetric (bg.density_pos _) (bg.soundSpeed_pos _)]
   simp [dAlembertian, eomOperator, metric, h]
 
-/-- **No 1+1 metric carries the impedance.** Some Lorentzian `2 × 2` metric has
-`K √|g| g⁻¹ = -F`, with a positive number `K`, exactly when `K = Z = W ρ / c`. So one constant `K`
-serves all points of a flow only if `Z` is constant. -/
+/-- **The factor in front of a 1+1 metric is the impedance.** At one point, some Lorentzian `2 × 2`
+metric has `K √|g| g⁻¹ = -F`, with a positive number `K`, exactly when `K = Z = W ρ / c`. So one
+constant `K` serves all points of a flow only if `Z` is constant. -/
 theorem exists_metric_iff {W ρ c K : ℝ} (hW : 0 < W) (hρ : 0 < ρ) (hc : 0 < c) (hK : 0 < K)
     (v : ℝ) :
     (∃ g : Coeff, g.det < 0 ∧ (K * √|g.det|) • g⁻¹ = -fluid W ρ c v) ↔ K = impedance W ρ c := by
@@ -426,46 +431,52 @@ private theorem eomOperator_smul (A : ℝ → Coeff) (k : ℝ) (π : Spacetime1D
   unfold partialT partialX
   rw [deriv_const_mul_field, deriv_const_mul_field, mul_add]
 
-/-- **When the two equations agree.** On a background with `v + σ c ≠ 0` for one sign `σ`, and with
-differentiable impedance `Z = W ρ / c`, the covariant wave equation of the 1+1 acoustic metric and
-the fluid equation have the same solutions exactly when `Z` is constant. Here "solution" means that
-the operator vanishes at every point, and no regularity of `π` is assumed. The line is connected, so
-constant and locally constant are the same. `transonic_control` satisfies the hypotheses with
-nonconstant `Z`. -/
-theorem same_solutions_iff (bg : FluidBackground) (hW : ∀ x, 0 < W x)
-    (hv : Continuous bg.velocity) (hc : Continuous bg.soundSpeed) (hσ : σ = 1 ∨ σ = -1)
-    (hn : ∀ x, bg.velocity x + σ * bg.soundSpeed x ≠ 0)
-    (hZ : Differentiable ℝ fun x ↦ impedance (W x) (bg.density x) (bg.soundSpeed x)) :
-    (∀ π : Spacetime1D → ℝ,
-      (∀ p, dAlembertian bg.velocity bg.soundSpeed bg.density π p = 0) ↔
-      ∀ p, eomOperator (fun x ↦ fluid (W x) (bg.density x) (bg.soundSpeed x) (bg.velocity x)) π p
-        = 0) ↔
-    ∃ K, ∀ x, impedance (W x) (bg.density x) (bg.soundSpeed x) = K := by
+/-- **When the two equations agree.** In a steady flow through a channel of width `W`, with constant
+current `J = W ρ v`, continuous `v` and `c`, and differentiable impedance `Z = W ρ / c`, the
+covariant wave equation of the 1+1 acoustic metric and the fluid equation have the same solutions
+exactly when `Z` is constant. Here "solution" means that the operator vanishes at every point, and
+no regularity of `π` is assumed. The constant current gives `v` one sign on the whole line, so one of
+`v + c` and `v - c` has no zero, and the one-way wave with that velocity decides the question. A
+`FluidBackground` is the case `W = 1`, and `transonic_control` is one with nonconstant `Z`. -/
+theorem same_solutions_iff {J : ℝ} (hW : ∀ x, 0 < W x) (hρ : ∀ x, 0 < ρ x) (hc₀ : ∀ x, 0 < c x)
+    (hJ : ∀ x, W x * ρ x * v x = J) (hv : Continuous v) (hc : Continuous c)
+    (hZ : Differentiable ℝ fun x ↦ impedance (W x) (ρ x) (c x)) :
+    (∀ π : Spacetime1D → ℝ, (∀ p, dAlembertian v c ρ π p = 0) ↔
+      ∀ p, eomOperator (fun x ↦ fluid (W x) (ρ x) (c x) (v x)) π p = 0) ↔
+    ∃ K, ∀ x, impedance (W x) (ρ x) (c x) = K := by
   have hbox (π : Spacetime1D → ℝ) (p : Spacetime1D) :
-      dAlembertian bg.velocity bg.soundSpeed bg.density π p = 0 ↔
-        eomOperator (fun x ↦ metric (bg.soundSpeed x) (bg.velocity x)) π p = 0 := by
-    simp [dAlembertian, eomOperator, metric, (bg.density_pos p.x).ne']
+      dAlembertian v c ρ π p = 0 ↔ eomOperator (fun x ↦ metric (c x) (v x)) π p = 0 := by
+    simp [dAlembertian, eomOperator, metric, (hρ p.x).ne']
+  -- a direction in which the sound is never stopped
+  obtain ⟨σ, hσ, hn⟩ : ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ∀ x, v x + σ * c x ≠ 0 := by
+    rcases le_total 0 J with h | h
+    · refine ⟨1, Or.inl rfl, fun x ↦ ?_⟩
+      have h₁ : 0 ≤ v x := nonneg_of_mul_nonneg_right ((hJ x).symm ▸ h) (mul_pos (hW x) (hρ x))
+      have := hc₀ x
+      linarith
+    · refine ⟨-1, Or.inr rfl, fun x ↦ ?_⟩
+      have h₁ : v x ≤ 0 := nonpos_of_mul_nonpos_right ((hJ x).symm ▸ h) (mul_pos (hW x) (hρ x))
+      have := hc₀ x
+      linarith
   constructor
   · intro h
     have hd : Differentiable ℝ (deriv fun y : ℝ ↦ y) := by
       simp only [deriv_id'']
       fun_prop
-    have h₁ := (h (mover bg.velocity bg.soundSpeed σ fun y ↦ y)).mp fun p ↦
-      (hbox _ p).mpr (mover_solves hv hc bg.soundSpeed_pos hσ hn differentiable_fun_id hd p)
-    have h₂ (x : ℝ) :
-        deriv (fun x ↦ impedance (W x) (bg.density x) (bg.soundSpeed x)) x = 0 := by
+    have h₁ := (h (mover v c σ fun y ↦ y)).mp fun p ↦
+      (hbox _ p).mpr (mover_solves hv hc hc₀ hσ hn differentiable_fun_id hd p)
+    have h₂ (x : ℝ) : deriv (fun x ↦ impedance (W x) (ρ x) (c x)) x = 0 := by
       have h₃ := h₁ ⟨0, x⟩
-      rw [mover_fluid hv hc bg.soundSpeed_pos hσ hn differentiable_fun_id hd
-        (hZ x).hasDerivAt] at h₃
+      rw [mover_fluid hv hc hc₀ hσ hn differentiable_fun_id hd (hZ x).hasDerivAt] at h₃
       have hσ₀ : σ ≠ 0 := by rcases hσ with rfl | rfl <;> norm_num
       simpa [mover, hσ₀] using h₃
     exact ⟨_, fun x ↦ is_const_of_deriv_eq_zero hZ h₂ x 0⟩
   · rintro ⟨K, hK⟩ π
     have hK₀ : K ≠ 0 := by
       rw [← hK 0]
-      exact (div_pos (mul_pos (hW 0) (bg.density_pos 0)) (bg.soundSpeed_pos 0)).ne'
+      exact (div_pos (mul_pos (hW 0) (hρ 0)) (hc₀ 0)).ne'
     refine forall_congr' fun p ↦ ?_
-    simp only [fluid_eq_weighted (bg.soundSpeed_pos _), hK]
+    simp only [fluid_eq_weighted (hc₀ _), hK]
     rw [hbox, eomOperator_smul, mul_eq_zero, or_iff_right (neg_ne_zero.mpr hK₀)]
 
 /-- A flow with a sonic point: `c = 1`, `v = exp x`, `ρ = exp (-x)`, mass current `1`. -/
@@ -560,8 +571,9 @@ def planeOperator (v c ρ : ℝ → ℝ) (φ : (Axis → ℝ) → ℝ) (q : Axis
         coordPartial φ r j) q i
 
 /-- **The positive statement.** On a field that depends only on `(t, x)`, the covariant wave
-operator of the plane-symmetric 3+1 acoustic metric is minus the fluid operator, for every density
-and sound speed profile. So the phonon equation of the fluid is the 3+1 covariant wave equation. -/
+operator of the plane-symmetric 3+1 acoustic metric is minus the fluid operator at constant width,
+for every density and sound speed profile. So the phonon equation of a plane-symmetric fluid is the
+3+1 covariant wave equation. A channel of varying width is not covered. -/
 theorem plane_wave {ρ c : ℝ → ℝ} (hρ : ∀ x, 0 < ρ x) (hc : ∀ x, 0 < c x) (v : ℝ → ℝ)
     (π : Spacetime1D → ℝ) (q : Axis → ℝ) :
     planeOperator v c ρ (fun r ↦ π ⟨r timeAxis, r axialAxis⟩) q =
@@ -817,9 +829,11 @@ theorem tendsto_transmission (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
   field_simp
 
 /-- **Constant density.** For a channel of fixed width `W` and uniform density `d` in which only the
-sound speed changes, from the value `u` at `a` (the flow speed, at a sonic point) to `c_R` at `b`,
-the zero-frequency limit of the transmission is `4 c_R u / (c_R + u)²`. This is the setting of
-Anderson et al., arXiv:1404.3224. A nozzle satisfies neither assumption. -/
+sound speed changes, from the value `u` at `a` to `c_R` at `b`, the zero-frequency limit of the
+transmission is `4 c_R u / (c_R + u)²`. The limit has the form of eq. (36) of Anderson et al.,
+arXiv:1404.3224, where `u` is the constant flow speed and the horizon is at infinite travel time.
+Here the interval is finite, so `a` is not a horizon, and the limit in which `a` tends to the
+horizon is not taken. A nozzle has neither fixed width nor uniform density. -/
 theorem tendsto_transmission_density {W d u cR : ℝ} {c c' : ℝ → ℝ} (hab : a ≤ b) (hW : 0 < W)
     (hd₀ : 0 < d) (hc₀ : ∀ x ∈ Icc a b, 0 < c x)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt c (c' x) (Icc a b) x)
