@@ -24,11 +24,11 @@ condition `(μ ⊗ 𝟙) ∘ (𝟙 ⊗ Δ) = Δ ∘ μ = (𝟙 ⊗ μ) ∘ (Δ �
 
 ## Tracked-Prop discipline
 
-Per Wave 1a.1 §1.4 + Wave 3a.1 §Caveats, the substantive content
-(DMNO 2010, Kapustin-Saulina 2011) is supplied externally. The Lean-side
-predicate `IsFrobeniusAlgebra` ships the *interface* (compatibility
-equations) — without claiming to prove the DMNO characterization
-internally.
+The predicates of this file are equations on the structure maps of an algebra
+and a coalgebra, and the condition that a unit map is mono. None of them
+contains the Frobenius-Perron-dimension condition of a Lagrangian algebra, and
+no statement about gapped boundaries or about the characterization of Drinfeld
+centers by Lagrangian algebras (DMNO 2010) is stated or proved here.
 
 **Mathlib upstream-PR candidate.** The Frobenius-algebra-in-monoidal-C
 predicate is a clean ~250 LoC addition fitting cleanly with Mon_/Comon_;
@@ -81,9 +81,9 @@ bimodule map for the multiplication.
 `f ▷ X` for `f ⊗ 𝟙_X`. The compatibility equations live in
 `(X ⊗ X ⟶ X ⊗ X)`.
 
-This is the *predicate-substrate-level* interface; the substantive
-content (DMNO 2010 characterization of Drinfeld centers via Lagrangian
-algebras) is shipped externally. -/
+The two equations are all that the predicate says. The characterization of
+Drinfeld centers by Lagrangian algebras (DMNO 2010) is not stated or proved
+here. -/
 def IsFrobeniusAlgebra (X : C) [MonObj X] [ComonObj X] : Prop :=
   -- Left Frobenius compatibility:
   --   (μ ⊗ 𝟙) ∘ α⁻¹ ∘ (𝟙 ⊗ Δ) = Δ ∘ μ : X ⊗ X ⟶ X ⊗ X
@@ -98,13 +98,11 @@ def IsFrobeniusAlgebra (X : C) [MonObj X] [ComonObj X] : Prop :=
 
 A *commutative* Frobenius algebra `A` in a braided monoidal category
 satisfies the additional `μ ∘ β_{A,A} = μ` condition (commutativity).
-Per DMNO 2010, Lagrangian algebras in non-degenerate braided fusion
-categories are commutative Frobenius algebras with extra Étale (=
-connected + separable) conditions; this section ships the commutative
-predicate.
-
-The Étale conditions are layered on at the Lagrangian-algebra level
-(Wave 1c.2 `LagrangianAlgebra.lean`). -/
+In DMNO 2010 a Lagrangian algebra of a non-degenerate braided fusion category
+`C` is a connected étale (commutative and separable) algebra `L` with
+`FPdim(L)² = FPdim(C)`. This section has the commutative predicate. The
+predicate `IsLagrangianAlgebra` of `LagrangianAlgebra.lean` adds the unit and
+separability conditions and omits the dimension condition. -/
 
 /-- **`IsCommFrobeniusAlgebra X`** — Frobenius algebra `X` whose
 multiplication is commutative under the braiding. Requires a
@@ -117,9 +115,10 @@ def IsCommFrobeniusAlgebra
 
 /-! ## §3. Connected and separable algebras
 
-Per DMNO 2010, Lagrangian algebras are *connected commutative étale*
-algebras. We ship the connectedness + separability predicates as
-predicate-substrate-level interfaces. -/
+The unit condition and the separability condition of this section are two of the
+conditions on a Lagrangian algebra in DMNO 2010. The dimension condition
+`FPdim(L)² = FPdim(C)` is not among the predicates of this file, and the tensor
+unit satisfies all of them. -/
 
 /-- **`IsConnectedAlgebra X`** — predicate on a `MonObj X` stating that
 the algebra is *connected*: the unit map `η : 𝟙_C ⟶ X` is a
@@ -164,9 +163,8 @@ characterize Lagrangian algebras (DMNO 2010 arXiv:1009.2117). -/
 def IsSeparableAlgebra (X : C) [MonObj X] [ComonObj X] : Prop :=
   ComonObj.comul (X := X) ≫ MonObj.mul (X := X) = 𝟙 X
 
-/-- **`IsEtaleAlgebra X`** — étale algebra: commutative + separable.
-Combined with connectedness, this is the substrate for Lagrangian
-algebras per DMNO 2010. -/
+/-- **`IsEtaleAlgebra X`**: commutative Frobenius and separable. A connected étale algebra is
+Lagrangian in the sense of DMNO 2010 only with the dimension condition, which is not included. -/
 def IsEtaleAlgebra
     [BraidedCategory C] (X : C) [MonObj X] [ComonObj X] : Prop :=
   IsCommFrobeniusAlgebra X ∧ IsSeparableAlgebra X

@@ -1,10 +1,12 @@
 /-
 # Phase 6r Wave 3b.1b — Alternative SymTFT boundaries (paper-17-conditional)
 
-The Wave 3b.1b cross-bridge: SM-vs-dark-sector alternative Lagrangian
-algebras on the same SymTFT bulk. Per Wave 3a.1 §Q3, the dark-sector
-content of paper 17 is most plausibly a Z₁₆-trivial-class but distinct
-Lagrangian-algebra boundary of the same SymTFT bulk as the SM.
+What is proved here is arithmetic in `ZMod 16`: the residues `-3` (three
+generations without right-handed neutrinos) and `+3` (hidden sector) add to
+zero, and `-3 + 2` does not. No Lagrangian algebra, gapped boundary or bulk
+theory is constructed, and no statement compares two boundaries of one bulk.
+That the dark sector is a second Lagrangian-algebra boundary of the bulk of the
+Standard Model is a conjecture of the program and is not formalized.
 
 ## Paper 17 status — HELD on substantive content
 
@@ -19,9 +21,9 @@ predicate-substrate level. The substantive paper-17-specific content
 is HELD; this module provides the Lean infrastructure for the future
 substantive ship.
 
-## §Q3(b) signature shipped here
+## §Q3(b) signature, not proved here
 
-Per Wave 3a.1 §Q3(b):
+The target of Wave 3a.1 §Q3(b) is the following. It does not appear in this file:
 ```
 theorem sm_dark_alternative_boundaries
     (X : Z3TQFT) (hWitt : WittInvariant X = 0) :
@@ -34,16 +36,8 @@ theorem sm_dark_alternative_boundaries
       (HasLagrangianAlgebra B_dark).label = MagneticLagrangianAlgebra
 ```
 
-We ship the predicate-substrate version below. The full substantive
-theorem requires paper-17 verification.
-
-## D-class hedging
-
-> "On the SymTFT bulk identified in §Q1, the SM matter content and the
-> dark sector of paper 17 correspond to distinct Lagrangian-algebra
-> choices in the Drinfeld center, in the bulk-boundary-classification
-> sense of Bhardwaj-Copetti-Pajer-Schäfer-Nameki (arXiv:2409.02166)
-> and Davydov-Müger-Nikshych-Ostrik (arXiv:1009.2117)."
+The theorems below are about residues in `ZMod 16` and about two names. They do
+not approximate this statement.
 
 ## Publication-strategy impact (publication-strategy visibility)
 
@@ -83,44 +77,16 @@ open SKEFTHawking SKEFTHawking.Z16AnomalyForcesThetaBar SKEFTHawking.APSEta
 
 /-! ## §1. The dark-sector substrate predicate (paper-17-conditional)
 
-Per Wave 3a.1 §Q3(a), the most plausible content of paper 17 is a
-dark-sector substrate that sits in a Z₁₆-trivial class but distinct
-Lagrangian-algebra boundary from the SM. We ship the predicate-
-substrate level here. -/
+A condition on the residue `z16_class`. Lagrangian algebras do not enter. -/
 
-/-- **`IsDarkSectorTopologicalBoundary s`** — predicate stating that a
-substrate `s : SubstrateConfig` carries a dark-sector topological
-boundary structure (an *alternative* Lagrangian-algebra boundary to
-the SM-matter one).
+/-- **`IsDarkSectorTopologicalBoundary s`**: `IsSpinSymTFTConsistent s`, and `s.z16_class` is `-3`
+plus a nonzero element of `ZMod 16`.
 
-**Phase 6r-prime A3 audit-remediation (2026-05-25, substantive lift)**:
-the prior body was `:= IsSpinSymTFTConsistent s` — a P5 alias of
-`IsSMMatterTopologicalBoundary` per audit (same definition; the
-"distinction" claim lived only in the docstring). Post-A3, the body
-includes a SUBSTANTIVE hidden-sector witness conjunct that references
-the parameter `s` and distinguishes dark-sector from SM substrates:
-
-```
-IsSpinSymTFTConsistent s ∧
-∃ hidden_charge : ZMod 16, hidden_charge ≠ 0 ∧
-  s.z16_class = sm_three_gen_no_nuR_anomaly + hidden_charge
-```
-
-The hidden-sector witness asserts that the substrate's z16 class
-decomposes as the SM 3-gen-no-νR anomaly (-3 mod 16) PLUS a non-zero
-hidden-sector charge. This decomposition is what makes the substrate
-substantively dark-sector — vs the SM `sm_substrate_data N_f` substrate
-where `z16_class = 16·N_f ≡ 0` with NO hidden-sector decomposition.
-
-Per paper-17 §2 (Wave 3a.1 §Q3(b)), the dark sector corresponds to a
-*magnetic* Lagrangian-algebra label on the same SymTFT bulk where SM
-corresponds to *electric*. The hidden-sector charge witness here is
-the substrate-level reflection of that Lagrangian-algebra distinction.
-
-**Substantive consumers retained (no break)**: the C2-honest-1 ship
-`sm_plus_paper17_hidden_substrate_is_dark_sector_topological_boundary`
-(§4 below) discharges this with `hidden_charge := paper17_hidden_sector_charge = 3`,
-witnessing the substantive paper-17 +3 mod 16 cancellation. -/
+The first conjunct contains `s.z16_class = 0`, and then the second holds with the charge `3`. So the
+predicate says that `s.z16_class` is zero, and it does not distinguish a dark sector from the
+configurations `sm_boundary_data N_f`, whose `z16_class` is zero as well. It does not assert that a
+topological boundary or a Lagrangian algebra exists. Instance:
+`sm_plus_paper17_hidden_substrate_is_dark_sector_topological_boundary`. -/
 def IsDarkSectorTopologicalBoundary
     (s : Z16AnomalyForcesThetaBar.SubstrateConfig) : Prop :=
   IsSpinSymTFTConsistent s ∧
@@ -131,34 +97,15 @@ def IsDarkSectorTopologicalBoundary
 
 /-! ## §3. Wave 3b.1b structural closure (paper-17-conditional)
 
-**Strengthening 2026-05-25**: prior version shipped a 3-conjunct bundle
-with conjunct 1 (`∀ N_f, IsSMMatterTopologicalBoundary → Z16Anomaly...`)
-and conjunct 2 (`∀ s, IsDarkSectorTopologicalBoundary → Z16Anomaly...`)
-algebraically equivalent (since both predicates definitionally equal
-`IsSpinSymTFTConsistent`). Conjunct 1 is now a specialization of the
-generic conjunct 2 (instantiated at `s := sm_boundary_data N_f`).
-P2-redundancy strengthening per `feature-dev:code-reviewer`
-strengthening-pass 2026-05-25. Also: prior shipped a P5 alias
-`sm_dark_alternative_boundary_labels := toricCode_labels_distinct`
-which is now inlined here. -/
+A statement about residues in `ZMod 16` and a statement about two names. -/
 
-/-- **`wave_3b_1b_alternative_boundary_structural_closure`** — the
-predicate-substrate-level structural closure for the alternative-
-boundary framework.
+/-- Two facts:
+1. `IsDarkSectorTopologicalBoundary s` implies `Z16AnomalyCancels s`, that is `s.z16_class = 0`,
+   which is part of the definition.
+2. The two constructors `electric` and `magnetic` of `ToricCodeLagrangianLabel` are different.
 
-Per Wave 3a.1 §Q3(b), this is the *structural* version of the full
-substantive theorem; the substantive paper-17-specific content is
-HELD pending paper-17 direct verification (per
-§Recommendations 5).
-
-Two structural facts:
-1. The generic boundary-predicate-implies-anomaly-cancellation
-   correspondence (covers SM matter side via specialization and dark
-   sector side directly, since both `IsSMMatterTopologicalBoundary`
-   and `IsDarkSectorTopologicalBoundary` are definitionally
-   `IsSpinSymTFTConsistent`).
-2. The two boundary types correspond to distinct Lagrangian-algebra
-   labels (electric vs magnetic). -/
+The labels are names. No Lagrangian algebra and no boundary is assigned to them here, and nothing
+relates them to the predicate in the first fact. -/
 theorem wave_3b_1b_alternative_boundary_structural_closure :
     -- Generic substrate-side: any topological-boundary substrate has
     -- anomaly cancellation (covers SM side via sm_boundary_data and
@@ -220,11 +167,8 @@ theorem sm_plus_paper17_hidden_substrate_anomaly_cancels :
   show sm_three_gen_no_nuR_anomaly + paper17_hidden_sector_charge = 0
   decide
 
-/-- **C2 substantive sub-wave headline**: the combined SM + paper-17
-hidden-sector substrate is dark-sector-topological-boundary. The proof
-substantively uses the paper-17 +3 mod 16 cancellation arithmetic AND
-the hidden-sector witness conjunct (post-A3 audit-remediation): the
-substrate's z16_class decomposes as `(-3) + 3` per the construction. -/
+/-- The configuration with `z16_class = -3 + 3` satisfies `IsDarkSectorTopologicalBoundary`. This is
+arithmetic in `ZMod 16` and constructs no boundary. -/
 theorem sm_plus_paper17_hidden_substrate_is_dark_sector_topological_boundary :
     IsDarkSectorTopologicalBoundary sm_plus_paper17_hidden_substrate := by
   refine ⟨?_, ?_⟩
@@ -298,12 +242,9 @@ the substantive `+3` from paper 17 §2. The mismatch breaks anomaly
 cancellation (`-3 + 2 = -1 ≠ 0 mod 16`) and per W4-η-2 yields a
 non-zero η-invariant in `ℝ/ℤ`.
 
-**Substantive content**: demonstrates the substrate framework
-DISTINGUISHES valid paper-17 hidden-sector charges (which yield
-topological-boundary configurations with vanishing η) from invalid
-ones (which yield non-topological-boundary configurations with
-non-vanishing η). This is the substantive falsifier counterpart to
-the C2-honest-1+2 positive substrate ships. -/
+**Content**: the residue `-3 + 3` is zero and `-3 + 2` is not, and
+`substrateEtaInvariant` vanishes in the first case only. This does not decide
+which configurations have a topological boundary. -/
 
 /-- **W4-η-4 / C2-honest-3 broken hidden-sector charge**: `+2 mod 16`,
 which differs from paper 17 §2's substantive `+3`. The mismatch is
