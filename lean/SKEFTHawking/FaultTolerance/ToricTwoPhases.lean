@@ -1,11 +1,11 @@
 /-
 Two phases of the spin model of the toric code: the Ising model on the torus.
 
-The spin model of the toric code (`CSSTwoPhases`) has one spin on every vertex of the
-`L × L` torus and one term for every edge, the product of the spins at its two ends. So it is
-the two-dimensional nearest-neighbour Ising model with coupling `β` (`isingTorus_eq_spinSum`).
-The class of `twist` reverses the sign of the `L` bonds that cross one horizontal line:
-antiperiodic instead of periodic boundary conditions in one direction.
+The spin model of the toric code (`CSSTwoPhases`) has one spin on every vertex of the `L × L`
+torus and one term for every edge, the product of the spins at its two ends. So it is the
+two-dimensional nearest-neighbour Ising model with inverse temperature `β`
+(`isingTorus_eq_spinSum`). The class of `twist` reverses the sign of the `L` bonds that cross one
+horizontal line: antiperiodic instead of periodic boundary conditions in one direction.
 
 * `toric_classRatio_le`: for `3 exp (-2β) < 1` and
   `ε = (2/3) L (3 exp (-2β))^L / (1 - 3 exp (-2β)) < 1`, every nontrivial twist has
@@ -16,14 +16,16 @@ antiperiodic instead of periodic boundary conditions in one direction.
   `0` for `β > (1/2) log 3 ≈ 0.5493` and to `1` for `0 ≤ β < (1/2) log 2 ≈ 0.3466`.
 * `ising_example`: values of the bounds on the `10 × 10` torus.
 
-Limits. Only ratios of finite sums and their limits. Nothing is proved for
-`(1/2) log 2 ≤ β ≤ (1/2) log 3`, about a single transition or its location, or about the free
-energy. For `L = 1` the two ends of an edge coincide and for `L = 2` two edges join the same
-pair of vertices; the identities hold as stated also there.
+Limits. Only ratios of finite sums and their limits. Nothing is proved for `(1/2) log 2 ≤ β ≤
+(1/2) log 3`, about a single transition or its location, or about the free energy. The exact
+critical value `(1/2) log (1 + √2) ≈ 0.4407` (Kramers and Wannier 1941; Onsager 1944) lies in this
+interval and is not proved here. For `L = 1` the two ends of an edge coincide and for `L = 2` two
+edges join the same pair of vertices; the identities hold as stated also there.
 
 Prior work. F. Wegner, J. Math. Phys. 12, 2259 (1971); G. 't Hooft, Nucl. Phys. B 153, 141
 (1979); E. Dennis, A. Kitaev, A. Landahl and J. Preskill, J. Math. Phys. 43, 4452 (2002);
-Y. Jiang, I. Dumer, A. A. Kovalev and L. P. Pryadko, arXiv:1805.00644. No novelty is claimed.
+Y. Jiang, I. Dumer, A. A. Kovalev and L. P. Pryadko, arXiv:1805.00644. The contour argument is
+due to R. Peierls (1936) and R. Griffiths (1964). No novelty is claimed.
 -/
 
 import SKEFTHawking.FaultTolerance.CSSTwoPhases
@@ -218,7 +220,8 @@ theorem ising_two_phases :
     fun β h0 h => hB β h0 ((three_mul_tanh_lt_one_iff β).2 h)⟩
 
 /-- **The bounds on the `10 × 10` torus.** At `β = 1` the antiperiodic partition function is at
-most `1/500` of the periodic one. At `β = 1/10` it is at least `999/1000` of it. -/
+most `1/500` of the periodic one. At `β = 1/10` it is at least `999/1000` of it. These
+bounds are far from sharp. -/
 theorem ising_example :
     isingTorus 10 1 (-1) / isingTorus 10 1 1 ≤ 1 / 500 ∧
       999 / 1000 ≤ isingTorus 10 (1 / 10) (-1) / isingTorus 10 (1 / 10) 1 := by

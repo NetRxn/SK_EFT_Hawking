@@ -9,9 +9,13 @@ rows through `i`, and a vector `c` with `HZ c = 0` reverses the sign of the term
 `Z_c = cosetSum (rowSpace HX) x c = ∑ x^|v|`, `x = exp (-2β)`, over the vectors `v` in the
 class of `c` modulo the rows of `HX` (`spinSum_eq`).
 
+The quantity that separates the phases is `Z_c / Z_0 = exp (-F)`, with `F` the free energy cost
+of the reversed signs. In the limit it is infinite in one window and zero in the other. Large `β`
+is called low temperature, small `β` high temperature.
+
 Results, with `shareBound n w d x = (n / (d (w - 1))) y^d / (1 - y)`, `y = (w - 1) x`.
 
-* `outsideSum_le`: weak side. If the rows of `HZ` have weight at most `w` and every
+* `outsideSum_le`: low temperature. If the rows of `HZ` have weight at most `w` and every
   nontrivial `v` has weight at least `d`, the nontrivial classes together have at most
   the share `shareBound n w d x` of the sum over all classes.
 * `macWilliams`: `Z_c` is, up to a positive factor independent of `c`, the signed sum
@@ -26,20 +30,25 @@ Results, with `shareBound n w d x = (n / (d (w - 1))) y^d / (1 - y)`, `y = (w - 
   `w`, `w'` and both distances growing faster than `log n`, the ratio tends to `0` for
   `(w - 1) exp (-2β) < 1` and to `1` for `0 ≤ β`, `(w' - 1) tanh β < 1`.
   `CSSCode.window_lt`: every `β` of the second window is below every `β` of the first.
+  `CSSCode.two_le_sub_two_mul_sub_two`: so such a family has `2 ≤ (w - 2) (w' - 2)`.
 
 Method. A nontrivial `v` contains a nontrivial minimal undetected set `K`, and removing it
 divides the weight by `x^|K|`. At most `(w - 1)^(m - 1)` such sets of size `m` contain a
 given position (`card_minUndetected_le`).
 
-Limits. All statements concern finite sums and limits of their ratios. The two windows do
-not meet. Nothing is said about the values of `β` between them, about one transition or
-its location, or about the free energy and its analyticity. Only `ZMod 2` is treated.
+Limits. All statements concern finite sums and limits of their ratios. For a family as in
+`CSSCode.two_phases` the two windows do not meet. Nothing is said about the values of `β` between
+them, about one transition or its location, or about the free energy and its analyticity. Only
+`ZMod 2` is treated.
 
 Prior work. F. Wegner, J. Math. Phys. 12, 2259 (1971), for the models and the duality;
 G. 't Hooft, Nucl. Phys. B 153, 141 (1979), for the ratios as a criterion; E. Dennis,
 A. Kitaev, A. Landahl and J. Preskill, J. Math. Phys. 43, 4452 (2002), for the relation to
 codes; Y. Jiang, I. Dumer, A. A. Kovalev and L. P. Pryadko, arXiv:1805.00644, for such
-bounds in families of codes. No novelty is claimed.
+bounds in families of codes. The count of minimal sets is a contour argument as in R. Peierls
+(1936) and R. Griffiths (1964), `macWilliams` is the identity of F. J. MacWilliams (1963), and
+the exchange of `exp (-2β)` and `tanh β` goes back to H. A. Kramers and G. H. Wannier (1941).
+No novelty is claimed.
 -/
 
 import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
@@ -118,7 +127,7 @@ theorem cosetSum_le_outsideSum {H : Matrix ρ ι (ZMod 2)} {W : Submodule (ZMod 
   · have := W.add_mem h h1
     rwa [← add_assoc, add_self_vec, zero_add] at this
 
-/-! ### Weak side: removing a minimal undetected set -/
+/-! ### Low temperature: removing a minimal undetected set -/
 
 /-- Adding the indicator of a part `K` of the support removes `K` from the support. -/
 theorem card_binSupp_add_restr {v : ι → ZMod 2} {K : Finset ι} (h : K ⊆ binSupp v) :
@@ -241,7 +250,7 @@ theorem shareBound_nonneg (n d : ℕ) {w : ℕ} (hw : 2 ≤ w) {x : ℝ} (hx : 0
     linarith
   exact mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))
 
-/-- **Weak side: the share of the nontrivial vectors.** If the rows of `H` have weight at
+/-- **Low temperature: the share of the nontrivial vectors.** If the rows of `H` have weight at
 most `w ≥ 2`, every zero-syndrome vector outside `W` has weight at least `d ≥ 1`, and
 `y = (w - 1) x < 1`, then the zero-syndrome vectors outside `W` have at most the share
 `(n / (d (w - 1))) y^d / (1 - y)` of the sum of `x^|v|` over all zero-syndrome vectors. -/
@@ -519,7 +528,7 @@ theorem spinSum_div_eq_classRatio [Fintype ρ] [DecidableEq ρ] (Q : CSSCode ρ 
     spinSum Q.HX β c / spinSum Q.HX β 0 = Q.classRatio β c :=
   spinSum_div _ _ _
 
-/-- **Weak side, one code.** Let the rows of `HZ` have weight at most `w ≥ 2`, let every
+/-- **Low temperature, one code.** Let the rows of `HZ` have weight at most `w ≥ 2`, let every
 nontrivial vector with zero `HZ` syndrome have weight at least `d ≥ 1`, and let
 `y = (w - 1) exp (-2β) < 1`. If `ε = (n / (d (w - 1))) y^d / (1 - y) < 1`, then all nontrivial
 classes together have at most `ε / (1 - ε)` times the sum of the trivial class. -/
@@ -537,7 +546,7 @@ theorem outsideSum_div_le (Q : CSSCode ρ ρ' ι) {w d : ℕ} (hw : 2 ≤ w) (hd
   rw [div_le_div_iff₀ (cosetSum_pos _ (Real.exp_pos _) _) (by linarith)]
   linarith
 
-/-- **Weak side, one class.** Under the hypotheses of `CSSCode.outsideSum_div_le`,
+/-- **Low temperature, one class.** Under the hypotheses of `CSSCode.outsideSum_div_le`,
 `Z_c / Z_0 ≤ ε / (1 - ε)` for every nontrivial class `c`. -/
 theorem classRatio_le (Q : CSSCode ρ ρ' ι) {w d : ℕ} (hw : 2 ≤ w) (hd1 : 1 ≤ d)
     (hrow : ∀ r, (univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
@@ -582,7 +591,7 @@ theorem classRatio_le_one (Q : CSSCode ρ ρ' ι) {β : ℝ} (hβ : 0 ≤ β) (c
   exact (signedSum_bounds Q.HX (W := ⊥) (fun g hg => by
     rw [(Submodule.mem_bot _).1 hg, zero_dotProduct]) ht).2
 
-/-- **Strong side, one code.** Let the rows of `HX` have weight at most `w ≥ 2`, let every
+/-- **High temperature, one code.** Let the rows of `HX` have weight at most `w ≥ 2`, let every
 nontrivial vector with zero `HX` syndrome have weight at least `d ≥ 1`, and let `β ≥ 0` with
 `y = (w - 1) tanh β < 1`. Then `1 - 2 (n / (d (w - 1))) y^d / (1 - y) ≤ Z_c / Z_0` for every `c`
 with `HZ c = 0`. -/
@@ -669,8 +678,8 @@ section Family
 variable {J : Type*} {l : Filter J} {ι ρ ρ' : J → Type*} [∀ j, Fintype (ι j)]
   [∀ j, DecidableEq (ι j)]
 
-/-- **Weak side, families.** At a fixed `β` with `y = (w - 1) exp (-2β) < 1`, the ratio tends to
-`0` along every family of codes with `n y^d → 0` and every choice of nontrivial classes. Only the
+/-- **Low temperature, families.** At a fixed `β` with `y = (w - 1) exp (-2β) < 1`, the ratio tends
+to `0` along every family of codes with `n y^d → 0` and every choice of nontrivial classes. Only the
 rows of the `HZ` and the distance `d` enter. -/
 theorem tendsto_classRatio_zero (Q : ∀ j, CSSCode (ρ j) (ρ' j) (ι j)) {w : ℕ} (hw : 2 ≤ w)
     (hrowZ : ∀ j r, (univ.filter fun i => (Q j).HZ r i ≠ 0).card ≤ w) {d : J → ℕ}
@@ -690,9 +699,9 @@ theorem tendsto_classRatio_zero (Q : ∀ j, CSSCode (ρ j) (ρ' j) (ι j)) {w : 
   exact (Q j).classRatio_le hw (le_max_right _ _) (hrowZ j)
     (fun v hv hvW => max_le (hd j v hv hvW) (one_le_card_of_notMem hvW)) hy h2 (hc j) (hcW j)
 
-/-- **Strong side, families.** At a fixed `β ≥ 0` with `y = (w - 1) tanh β < 1`, the ratio tends
-to `1` along every family of codes with `n y^d → 0` and every choice of classes. Only the rows of
-the `HX` and the distance `d` of the dual model enter. -/
+/-- **High temperature, families.** At a fixed `β ≥ 0` with `y = (w - 1) tanh β < 1`, the ratio
+tends to `1` along every family of codes with `n y^d → 0` and every choice of classes. Only the
+rows of the `HX` and the distance `d` of the dual model enter. -/
 theorem tendsto_classRatio_one (Q : ∀ j, CSSCode (ρ j) (ρ' j) (ι j)) {w : ℕ} (hw : 2 ≤ w)
     (hrowX : ∀ j r, (univ.filter fun i => (Q j).HX r i ≠ 0).card ≤ w) {d : J → ℕ}
     (hd : ∀ j (v : ι j → ZMod 2), (Q j).HX *ᵥ v = 0 → v ∉ rowSpace (Q j).HZ →
@@ -713,7 +722,8 @@ theorem tendsto_classRatio_one (Q : ∀ j, CSSCode (ρ j) (ρ' j) (ι j)) {w : �
 those of the `HX` at most `w'`, and let the two distances `d` and `d'` grow faster than the
 logarithm of the number of positions. Let `c j` be a nontrivial class of every code. Then
 `Z_c / Z_0` tends to `0` for `(w - 1) exp (-2β) < 1`, and to `1` for `β ≥ 0` with
-`(w' - 1) tanh β < 1`. -/
+`(w' - 1) tanh β < 1`. For distances of the order of the logarithm the limits at a fixed `β`
+in `tendsto_classRatio_zero` and `tendsto_classRatio_one` still apply where `n y^d → 0`. -/
 theorem two_phases (Q : ∀ j, CSSCode (ρ j) (ρ' j) (ι j)) {w w' : ℕ} (hw : 2 ≤ w) (hw' : 2 ≤ w')
     (hrowZ : ∀ j r, (univ.filter fun i => (Q j).HZ r i ≠ 0).card ≤ w)
     (hrowX : ∀ j r, (univ.filter fun i => (Q j).HX r i ≠ 0).card ≤ w') {d d' : J → ℕ}
@@ -760,7 +770,9 @@ theorem two_phases_spin [∀ j, Fintype (ρ j)] [∀ j, DecidableEq (ρ j)]
 
 /-- **The two windows are disjoint and ordered.** For a family as in `CSSCode.two_phases`, every
 `β₁` with `(w' - 1) tanh β₁ < 1` is below every `β₀` with `(w - 1) exp (-2β₀) < 1`. Otherwise
-`β₁` would lie in both windows and the ratio would have both limits. -/
+`β₁` would lie in both windows and the ratio would have both limits. So no family satisfies these
+hypotheses if the windows overlap, for example for `w = w' = 3`
+(`two_le_sub_two_mul_sub_two`). -/
 theorem window_lt [l.NeBot] (Q : ∀ j, CSSCode (ρ j) (ρ' j) (ι j)) {w w' : ℕ} (hw : 2 ≤ w)
     (hw' : 2 ≤ w')
     (hrowZ : ∀ j r, (univ.filter fun i => (Q j).HZ r i ≠ 0).card ≤ w)
@@ -789,6 +801,47 @@ theorem window_lt [l.NeBot] (Q : ∀ j, CSSCode (ρ j) (ρ' j) (ι j)) {w w' : �
     nlinarith
   obtain ⟨hA, hB⟩ := two_phases Q hw hw' hrowZ hrowX hd hd' hgrow hgrow' hc hcW
   exact zero_ne_one (tendsto_nhds_unique (hA β₁ h2) (hB β₁ h3 h₁))
+
+/-- **A constraint on the row weights.** A family as in `CSSCode.two_phases` has
+`2 ≤ (w - 2) (w' - 2)`. In particular both weights are at least three, and not both are three.
+Otherwise the two windows of `β` would overlap. -/
+theorem two_le_sub_two_mul_sub_two [l.NeBot] (Q : ∀ j, CSSCode (ρ j) (ρ' j) (ι j)) {w w' : ℕ}
+    (hw : 2 ≤ w) (hw' : 2 ≤ w')
+    (hrowZ : ∀ j r, (univ.filter fun i => (Q j).HZ r i ≠ 0).card ≤ w)
+    (hrowX : ∀ j r, (univ.filter fun i => (Q j).HX r i ≠ 0).card ≤ w') {d d' : J → ℕ}
+    (hd : ∀ j (v : ι j → ZMod 2), (Q j).HZ *ᵥ v = 0 → v ∉ rowSpace (Q j).HX →
+      d j ≤ (binSupp v).card)
+    (hd' : ∀ j (v : ι j → ZMod 2), (Q j).HX *ᵥ v = 0 → v ∉ rowSpace (Q j).HZ →
+      d' j ≤ (binSupp v).card)
+    (hgrow : Tendsto (fun j => (d j : ℝ) / Real.log (Fintype.card (ι j))) l atTop)
+    (hgrow' : Tendsto (fun j => (d' j : ℝ) / Real.log (Fintype.card (ι j))) l atTop)
+    {c : ∀ j, ι j → ZMod 2} (hc : ∀ j, (Q j).HZ *ᵥ c j = 0)
+    (hcW : ∀ j, c j ∉ rowSpace (Q j).HX) :
+    2 ≤ (w - 2) * (w' - 2) := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le hw
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le hw'
+  rw [Nat.add_sub_cancel_left, Nat.add_sub_cancel_left]
+  by_contra hcon
+  have hab : (a : ℝ) * b ≤ 1 := by exact_mod_cast (by omega : a * b ≤ 1)
+  have ha : (0 : ℝ) ≤ a := a.cast_nonneg
+  have hb : (0 : ℝ) ≤ b := b.cast_nonneg
+  have hlt : (b : ℝ) / (b + 2) < 1 / (a + 1) := by
+    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  obtain ⟨x, hx1, hx2⟩ := exists_between hlt
+  have hx0 : 0 < x := lt_of_le_of_lt (by positivity) hx1
+  rw [div_lt_iff₀ (by positivity)] at hx1
+  rw [lt_div_iff₀ (by positivity)] at hx2
+  have hexp : Real.exp (-2 * (-Real.log x / 2)) = x := by
+    rw [show -2 * (-Real.log x / 2) = Real.log x by ring, Real.exp_log hx0]
+  refine lt_irrefl _ (window_lt Q hw hw' hrowZ hrowX hd hd' hgrow hgrow' hc hcW
+    (β₀ := -Real.log x / 2) (β₁ := -Real.log x / 2) ?_ ?_)
+  · rw [hexp]
+    push_cast
+    linarith
+  · rw [← one_sub_div_one_add_exp, hexp, ← mul_div_assoc, div_lt_one (by linarith)]
+    push_cast
+    linarith
 
 end Family
 

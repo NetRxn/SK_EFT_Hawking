@@ -23,7 +23,12 @@ well any test tells a forward run from a reversed one.
   `Noisy.noisy_reverse_miss_ge`: the same relations for a trace-preserving channel for which the
   diagonal of `Φ(1)` is one. There `W` includes heat, and the reversed run is the protocol with the
   adjoint family. `Noisy.depolarizing_quench_klDiv_pos` and `Noisy.depolarizing_quench_control` are
-  instances with noise.
+  instances with noise. `Noisy.depolarizing_quench_klDiv_pos_iff` says exactly when the relative
+  entropy of that quench is positive.
+* `klDiv_eq_dissipation_add_mass`, `Noisy.klDiv_eq_dissipation_add_efficacy`: for any
+  trace-preserving channel the reversed weights have total mass `g`, which need not be one. Then
+  `klDiv P_F P_R = β (⟨W⟩ - ΔF) + g - 1`; Mathlib's `klDiv` of finite measures includes this mass
+  term. `Noisy.ampDamp_klDiv` is full amplitude damping, with `g ≠ 1`.
 
 These are standard consequences of the Crooks relation and of data processing. No novelty is
 claimed.

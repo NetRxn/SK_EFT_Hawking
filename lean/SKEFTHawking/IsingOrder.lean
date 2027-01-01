@@ -429,7 +429,8 @@ private theorem mean_mono (β : ℝ) {Λ : Finset (ι → ℤ)} {f g : Config ι
     (sum_le_sum fun ξ _ => mul_le_mul_of_nonneg_left (h ξ) (weight_pos _ _ _).le)
     (partition_pos _ _ _).le
 
-private theorem mean_sum {α : Type*} (β : ℝ) (Λ : Finset (ι → ℤ)) (s : Finset α)
+/-- The mean of a finite sum is the sum of the means. -/
+theorem mean_sum {α : Type*} (β : ℝ) (Λ : Finset (ι → ℤ)) (s : Finset α)
     (f : α → Config ι → ℝ) (η : Config ι) :
     mean β Λ (fun τ => ∑ a ∈ s, f a τ) η = ∑ a ∈ s, mean β Λ (f a) η := by
   unfold mean

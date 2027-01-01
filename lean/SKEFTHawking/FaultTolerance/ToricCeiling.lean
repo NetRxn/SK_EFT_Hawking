@@ -14,11 +14,11 @@ Results.
 * `toric_flips_failure_le`: for `p < 1/36` minimum-weight decoding of each type fails with
   probability at most `(4/3) L (6 √p)^L / (1 - 6 √p)`.
 * `toric_flips_lt_failure`: if `(1 - 2 pX)² + (1 - 2 pZ)² ≤ 1` on every edge, every pair of
-  decoders fails with probability larger than `11/100`, for every `L`.
+  decoders fails with probability larger than `9/50`, for every `L`.
 * `toric_floor_and_ceiling`: both sides for one family and one error model. For `p < 1/36` the
   failure probability of minimum-weight decoding tends to zero as `L` grows. For
-  `1/2 - 1/(2√2) ≤ p ≤ 1/2 + 1/(2√2)` no family of decoders has this property. The ceiling
-  starts at about `0.1464` (`ceiling_rate_bounds`).
+  `1/2 - 1/(2√2) ≤ p ≤ 1/2 + 1/(2√2)` no family of pairs of decoders that each see one
+  syndrome has this property. The ceiling starts at about `0.1464` (`ceiling_rate_bounds`).
 
 The floor is the rate `rowThreshold 4 = 1/36` of `RowWeightThreshold`, which exceeds the rate
 `clusterThreshold 5` of `ToricCodeThreshold` by a factor of more than 20
@@ -243,14 +243,19 @@ theorem toric_flips_failure_le [NeZero L] {p : ℝ} (hp0 : 0 ≤ p) (hp : p < 1 
   congr 1; ring
 
 /-- **The ceiling.** If `(1 - 2 pX)² + (1 - 2 pZ)² ≤ 1` on every edge, every pair of decoders
-that each see one syndrome fails with probability larger than `11/100`, for every `L`. -/
+that each see one syndrome fails with probability larger than `9/50`, for every `L`. -/
 theorem toric_flips_lt_failure [NeZero L] {pX pZ : Edge L → ℝ}
     (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
     (hX : ∀ v, μ.real {ω | eX ω = v} = flipProb pX 0 v)
     (hZ : ∀ v, μ.real {ω | eZ ω = v} = flipProb pZ 0 v)
     (DX DZ : (Site L → ZMod 2) → Edge L → ZMod 2) :
-    11 / 100 < μ.real {ω | (code L).LogicalFailure DX DZ (eX ω) (eZ ω)} :=
-  (code L).eleven_div_lt_measureReal (by rw [numLogical_code]; exact two_pos) h hX hZ DX DZ
+    9 / 50 < μ.real {ω | (code L).LogicalFailure DX DZ (eX ω) (eZ ω)} := by
+  refine ((code L).lt_max_failure h (by norm_num) ?_ DX DZ).trans_le
+    ((code L).max_failure_le_measureReal hX hZ DX DZ)
+  rw [numLogical_code, show ((2 : ℝ) ^ 2 - 1) = 3 by norm_num]
+  have := binEntropy_nine_div_add_lt
+  push_cast
+  linarith
 
 end Noise
 
@@ -259,7 +264,7 @@ end Noise
 and the syndromes are perfect.
 
 For `p < 1/36` the failure probability of minimum-weight decoding of each type is arbitrarily
-small for large `L`. For `1/2 - 1/(2√2) ≤ p ≤ 1/2 + 1/(2√2)` it is larger than `11/100` for every
+small for large `L`. For `1/2 - 1/(2√2) ≤ p ≤ 1/2 + 1/(2√2)` it is larger than `9/50` for every
 `L` and every pair of decoders that each see one syndrome, so no family of such decoders
 succeeds as `L` grows. The ceiling starts at about `0.1464` (`ceiling_rate_bounds`). Between the two
 rates nothing is claimed. -/
@@ -276,7 +281,7 @@ theorem toric_floor_and_ceiling (p : ℝ) :
         {eX eZ : Ω → Edge L → ZMod 2},
         (∀ v, μ.real {ω | eX ω = v} = flipProb (fun _ => p) 0 v) →
         (∀ v, μ.real {ω | eZ ω = v} = flipProb (fun _ => p) 0 v) →
-        ∀ DX DZ, 11 / 100 < μ.real {ω | (code L).LogicalFailure DX DZ (eX ω) (eZ ω)}) := by
+        ∀ DX DZ, 9 / 50 < μ.real {ω | (code L).LogicalFailure DX DZ (eX ω) (eZ ω)}) := by
   refine ⟨fun hp0 hp ε hε => ?_, fun h1 h2 L _ Ω _ μ _ eX eZ hX hZ DX DZ =>
     toric_flips_lt_failure (fun _ => sq_add_sq_le_one_of_rate h1 h2) hX hZ DX DZ⟩
   have hs : √p < 1 / 6 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num; linarith)
@@ -295,33 +300,34 @@ theorem toric_floor_and_ceiling (p : ℝ) :
       hDX hDZ).trans (hL₀ L hL)⟩
 
 /-- A concrete case of both sides, with independent `X` and `Z` flips. At rate `1/100` on the
-`20 × 20` torus some pair of decoders fails with probability less than `1/100`. At rate `1/5`
-every pair of decoders fails with probability larger than `11/100`. -/
+`20 × 20` torus every pair of minimum-weight decoders fails with probability less than `1/100`, and
+such decoders exist (`exists_isMinWeightDecoder`). At rate `1/5` every pair of decoders that each
+see one syndrome fails with probability larger than `9/50`. -/
 theorem exists_independent_flips_twenty :
     (∃ (_ : MeasurableSpace ((Edge 20 → ZMod 2) × (Edge 20 → ZMod 2)))
       (μ : Measure ((Edge 20 → ZMod 2) × (Edge 20 → ZMod 2))),
-      (∀ v w, μ.real {ω | ω.1 = v ∧ ω.2 = w} =
+      IsProbabilityMeasure μ ∧ (∀ v w, μ.real {ω | ω.1 = v ∧ ω.2 = w} =
         flipProb (fun _ => 1 / 100) 0 v * flipProb (fun _ => 1 / 100) 0 w) ∧
-      ∃ DX DZ, μ.real {ω | (code 20).LogicalFailure DX DZ ω.1 ω.2} < 1 / 100) ∧
+      ∀ DX DZ, IsMinWeightDecoder (code 20).HZ DX → IsMinWeightDecoder (code 20).HX DZ →
+        μ.real {ω | (code 20).LogicalFailure DX DZ ω.1 ω.2} < 1 / 100) ∧
     ∃ (_ : MeasurableSpace ((Edge 20 → ZMod 2) × (Edge 20 → ZMod 2)))
       (μ : Measure ((Edge 20 → ZMod 2) × (Edge 20 → ZMod 2))),
-      (∀ v w, μ.real {ω | ω.1 = v ∧ ω.2 = w} =
+      IsProbabilityMeasure μ ∧ (∀ v w, μ.real {ω | ω.1 = v ∧ ω.2 = w} =
         flipProb (fun _ => 1 / 5) 0 v * flipProb (fun _ => 1 / 5) 0 w) ∧
-      ∀ DX DZ, 11 / 100 < μ.real {ω | (code 20).LogicalFailure DX DZ ω.1 ω.2} := by
+      ∀ DX DZ, 9 / 50 < μ.real {ω | (code 20).LogicalFailure DX DZ ω.1 ω.2} := by
   constructor
-  · obtain ⟨m, μ, _, h1, h2, h3⟩ := exists_independent_flips
+  · obtain ⟨m, μ, hμ, h1, h2, h3⟩ := exists_independent_flips
       (pX := fun _ : Edge 20 => (1 / 100 : ℝ)) (pZ := fun _ => 1 / 100)
       (fun _ => by norm_num) fun _ => by norm_num
-    obtain ⟨DX, hDX⟩ := exists_isMinWeightDecoder (code 20).HZ
-    obtain ⟨DZ, hDZ⟩ := exists_isMinWeightDecoder (code 20).HX
-    refine ⟨m, μ, h3, DX, DZ, (toric_flips_failure_le (p := 1 / 100) (by norm_num) (by norm_num)
-      (fun _ => by norm_num) (fun _ => by norm_num) h1 h2 hDX hDZ).trans_lt ?_⟩
+    refine ⟨m, μ, hμ, h3, fun DX DZ hDX hDZ =>
+      (toric_flips_failure_le (p := 1 / 100) (by norm_num) (by norm_num) (fun _ => by norm_num)
+        (fun _ => by norm_num) h1 h2 hDX hDZ).trans_lt ?_⟩
     rw [show (1 / 100 : ℝ) = (1 / 10) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
     norm_num
-  · obtain ⟨m, μ, _, h1, h2, h3⟩ := exists_independent_flips
+  · obtain ⟨m, μ, hμ, h1, h2, h3⟩ := exists_independent_flips
       (pX := fun _ : Edge 20 => (1 / 5 : ℝ)) (pZ := fun _ => 1 / 5)
       (fun _ => by norm_num) fun _ => by norm_num
-    exact ⟨m, μ, h3, toric_flips_lt_failure (fun _ => by norm_num) h1 h2⟩
+    exact ⟨m, μ, hμ, h3, toric_flips_lt_failure (fun _ => by norm_num) h1 h2⟩
 
 end ToricCode
 

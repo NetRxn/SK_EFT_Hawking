@@ -21,7 +21,7 @@ of `E₈`.
 * `exists_same_theta_not_intCongr`: so for positive-definite even unimodular forms of rank 16 the
   theta function does not determine the form.
 
-All of this is classical (Witt; see Serre, *A Course in Arithmetic*, Ch. V, §1.4 and Ch. VII, §6.6).
+All of this is classical (Witt; see Serre, *A Course in Arithmetic*, Ch. V and Ch. VII).
 No novelty is claimed. Not proved here: that the 16 basis vectors generate all of the lattice
 described above (the theorems are about the matrix `D16plus`), and that there are no other forms of
 rank 16.

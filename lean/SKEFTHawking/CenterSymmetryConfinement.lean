@@ -396,7 +396,7 @@ theorem su3k1_fusion_card_matches_z3_order :
     using the load-bearing `centerPhase_Z2_eq_neg_one`. Replaces a
     prior identity-function-wrapper theorem
     `center_action_nontrivial_on_unit_polyakov` whose proof body was
-    literally `exact h_phase_ne` after unfolding (and which was
+    literally its own hypothesis after unfolding (and which was
     itself a special case of `nonzero_breaks_center_invariance`). -/
 theorem centerAction_Z2_unit_eq_neg_one :
     centerAction Z2 (1 : PolyakovLoop) = -1 := by
@@ -411,10 +411,10 @@ theorem centerAction_Z2_unit_eq_neg_one :
 CenterSymmetryConfinement module summary (post-ruthless-review):
   §1 Center Z_N: structure with N ≥ 2; concrete Z_2, Z_3; ζ_N = exp(2πi/N);
      centerPhase_pow_N (root of unity), centerPhase_norm_one (modulus),
-     centerPhase_Z2_eq_neg_one (concrete SU(2) center)
+     centerPhase_ne_one (ζ_N ≠ 1); centerPhase_Z2_eq_neg_one (concrete SU(2) center)
   §2 Polyakov loop: confining ⟺ P = 0; center action by ζ_N;
      confining_invariant_under_center_action; nonzero_breaks_center_invariance;
-     confining_iff_center_invariant (load-bearing biconditional)
+     confining_iff_center_invariant (algebraic biconditional, for N ≥ 2)
   §3 Order parameter: confining_iff_magnitude_zero (qualitative ↔ quantitative);
      deconfining_implies_magnitude_positive
   §4 Svetitsky-Yaffe: SU(2) → Ising, SU(3) → 3-state Potts;
@@ -435,7 +435,7 @@ Ruthless review pass produced 6 strengthenings (first pass: 3, second pass: 3):
   (c) added ising_nu_gt_potts_nu (direct comparison; deletes the
       somewhat-arbitrary 0.6 threshold from being load-bearing)
   (d) replaced center_action_nontrivial_on_unit_polyakov (identity-function
-      wrapper whose body was `exact h_phase_ne` after unfolding, AND a
+      wrapper whose body was its own hypothesis after unfolding, AND a
       redundant special case of nonzero_breaks_center_invariance) with
       centerAction_Z2_unit_eq_neg_one (concrete equality computation
       using centerPhase_Z2_eq_neg_one). Caught by SECOND ruthless review
