@@ -507,7 +507,7 @@ namespace CSSCode
 
 omit [DecidableEq ι] in
 /-- The rows of `HX` have zero `HZ` syndrome. -/
-theorem HZ_mulVec_eq_zero (Q : CSSCode ρ ρ' ι) {v : ι → ZMod 2} (hv : v ∈ rowSpace Q.HX) :
+private theorem HZ_mulVec_eq_zero (Q : CSSCode ρ ρ' ι) {v : ι → ZMod 2} (hv : v ∈ rowSpace Q.HX) :
     Q.HZ *ᵥ v = 0 := by
   funext r
   exact dotProduct_eq_zero_of_mem_rowSpace
