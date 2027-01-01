@@ -34,7 +34,9 @@ all quantum dimensions are 1. No algebra object `𝟙 ⊕ e` or `𝟙 ⊕ m` and
 gapped boundary is constructed. The category `toricCodeBulk` enters only
 through the statement that it has a braiding. It is the center of the discrete
 category on the multiplicative monoid `ZMod 2`, which has identity morphisms
-only, and is not the linear category `Z(Vec_{Z_2})`.
+only, and is not the linear category `Z(Vec_{Z_2})`. The relation of the two
+sets to the modular data of the toric code, and of the labels to objects of the
+center of `ℤ/2`-graded modules, is in `SymTFT/ToricCodeBulk.lean`.
 
 ## References
 
@@ -66,31 +68,27 @@ open CategoryTheory
 
 universe v u
 
-/-! ## §1. Toric-code labels for electric vs magnetic Lagrangian algebras
+/-! ## §1. Two names
 
-**Phase 6r-prime C1 substantive ship (2026-05-25)**: moved before
-`IsToricCodeTwoLagrangianAlgebraStructure` so the strengthened
-3-conjunct body can reference `ToricCodeLagrangianLabel`. -/
+`IsToricCodeTwoLagrangianAlgebraStructure` has two conjuncts, and neither of them
+uses the type of this section. -/
 
-/-- Label tagging Lagrangian algebras of the toric code as electric or
-magnetic. Per Bhardwaj-Copetti-Pajer-Schäfer-Nameki §Q3(b), these
-labels are the load-bearing data for the SM-vs-dark-sector alternative
-boundary classification in Wave 3b.1. -/
+/-- A type with the two elements `electric` and `magnetic`, names for the two Lagrangian algebras of
+the toric code. No algebra, set of anyons or boundary is assigned to the names. -/
 inductive ToricCodeLagrangianLabel
-  /-- `𝟙 ⊕ e` — the electric Lagrangian algebra (condenses `e`). -/
+  /-- The name for `𝟙 ⊕ e`. -/
   | electric : ToricCodeLagrangianLabel
-  /-- `𝟙 ⊕ m` — the magnetic Lagrangian algebra (condenses `m`). -/
+  /-- The name for `𝟙 ⊕ m`. -/
   | magnetic : ToricCodeLagrangianLabel
   deriving DecidableEq, Repr
 
-/-- The two labels are distinct (no electric algebra is magnetic and
-vice versa). This is a statement about two names, the constructors of an inductive
-type. -/
+/-- The two names are different. This is a statement about the constructors of an inductive type and
+not about algebras. -/
 theorem toricCode_labels_distinct :
     ToricCodeLagrangianLabel.electric ≠ ToricCodeLagrangianLabel.magnetic := by
   decide
 
-/-! ## §2. The toric-code two-Lagrangian-algebra tracked Prop -/
+/-! ## §2. The two Lagrangian sets of labels -/
 
 /-- **`IsToricCodeTwoLagrangianAlgebraStructure`**: `toricCodeBulk` has a braiding, and exactly two
 sets of toric-code labels satisfy `IsLagrangianAnyonSet`, that is, contain the vacuum, are closed
@@ -108,13 +106,9 @@ def IsToricCodeTwoLagrangianAlgebraStructure : Prop :=
     IsLagrangianAnyonSet L₁ ∧ IsLagrangianAnyonSet L₂ ∧ L₁ ≠ L₂ ∧
     (∀ S : Finset ToricAnyon, IsLagrangianAnyonSet S → S = L₁ ∨ S = L₂)
 
-/-! ## §3. The toric-code bulk is a 3D TQFT
+/-! ## §3. The two conjuncts hold -/
 
-**Phase 6r-prime A2 audit-remediation (2026-05-25)**: replaced
-`IsBoundarySymTFTCorrespondence toricCodeBulk` (P5 alias for `Is3DTQFT`
-per audit) with `Is3DTQFT toricCodeBulk` directly. -/
-
-/-- The toric-code bulk satisfies `Is3DTQFT` by construction. -/
+/-- `toricCodeBulk` has a braiding, because it is a Drinfeld center. -/
 theorem toricCodeBulk_is3DTQFT_anchor :
     Is3DTQFT toricCodeBulk :=
   toricCodeBulk_is3DTQFT

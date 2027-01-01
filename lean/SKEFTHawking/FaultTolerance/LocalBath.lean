@@ -1214,9 +1214,9 @@ jump operators resolve only the checks that see its flips. The rates `g k a` dep
 pattern `a`, lie between `0` and `r` and satisfy the KMS condition. Encode a state that is
 entangled with any finite reference. Start with thermal Pauli errors conditioned on clusters of
 fewer than `ℓ` violated checks and on the trivial class. Let the Lindblad equation with the code
-Hamiltonian act for the time `t`, measure all checks once and correct. For `x = exp (-2βJ)`, `7x <
-1`, `1 ≤ ℓ < L` and `ε = clusterBound L ℓ x < 1` the trace distance to the ideal encoded state is
-at most `768 r t L⁴ ε / (1 - ε)`. -/
+Hamiltonian act for the time `t`, measure all checks once and correct.
+For `x = exp (-2βJ)`, `7x < 1`, `1 ≤ ℓ < L` and `ε = clusterBound L ℓ x < 1` the trace distance
+to the ideal encoded state is at most `768 r t L⁴ ε / (1 - ε)`. -/
 theorem traceDist_localBath_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β * J)) < 1) {ℓ : ℕ}
     (hℓ : 1 ≤ ℓ) (hℓL : ℓ < L) (hε : clusterBound L ℓ (Real.exp (-(2 * β * J))) < 1)
     {r : ℝ} {g : ∀ k, (code L).LocalPattern k → ℝ} (hg : ∀ k a, 0 ≤ g k a) (hr : ∀ k a, g k a ≤ r)
