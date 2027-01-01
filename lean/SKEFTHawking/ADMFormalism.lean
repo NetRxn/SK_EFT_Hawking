@@ -376,36 +376,29 @@ theorem deSitter_flat_slicing_hamiltonian_iff
     ring
 
 /--
-**Schwarzschild ADM mass extraction at moment-of-time-symmetry.**
-At constant-t slicing of Schwarzschild (where K = 0), the ADM
-mass formula reduces to a boundary integral over the spatial
-asymptotic 2-sphere. The integrated result equals the
-Schwarzschild parameter M (Wald 1984 §11.2 Eq. 11.2.14).
+**Label for the Schwarzschild mass parameter.** This is a definition,
+`schwarzschildADMMass M := M`. It does not evaluate the ADM boundary
+integral. On the constant-t slice (where K = 0) that integral gives `M`
+(Wald 1984 §11.2 Eq. 11.2.14); this library does not prove it.
 
-Substantive: this is the **substantive cross-bridge to 6f.4
-ExactSolutions** — the M parameter in the Schwarzschild metric
-equals the ADM mass extracted from its asymptotic falloff.
-
-We encode this as the algebraic identity that the ADM mass
-function evaluated on Schwarzschild data returns M, where the
-"ADM mass" is defined as the parameter M itself in this
-algebraic-level encoding (full boundary-integral form is
-deferred until ∂_μ machinery lands).
+A mass is derived from the Hamiltonian constraint in
+`StationaryRadialMass`: for the flow metric with unit lapse and flat
+slices, `m(r) = r v² / 2` satisfies `m' = 4π r² ρ`
+(`StationaryRadialMass.constraint_iff`) and equals `M` for
+`v = -√(2M/r)` (`StationaryRadialMass.schwarzschild`). That is a
+quasi-local mass. The ADM integral over the spatial metric vanishes on
+those slices, because the metric is exactly flat and `K` falls off only as
+`r^(-3/2)`.
 -/
 def schwarzschildADMMass (M : ℝ) : ℝ := M
 
 /--
-**ADM mass equals half the horizon radius (substantive cross-
-bridge to 6f.4).** For Schwarzschild, `M_ADM = M = r_H / 2`
-where `r_H = schwarzschildHorizonRadius M = 2M` is the named
-horizon-radius from 6f.4.
-
-This is the **load-bearing cross-bridge to 6f.4 ExactSolutions**:
-the ADM mass extracted at infinity equals half the horizon
-radius. Algebraic content: makes the M_ADM ↔ r_H connection
-explicit in named-API form, consumed by Phase 6a Wave 6
-positive-mass theorem (and downstream 6g singularity theorems
-that link ADM mass to horizon area).
+**The mass label equals half the horizon radius.** An identity between
+the definitions `schwarzschildADMMass M := M` and
+`schwarzschildHorizonRadius M := 2M`. It says nothing about a mass
+measured at infinity. The relation `r = 2 m` between a horizon radius and
+the mass read from the vacuum constraint is
+`FlowMetricGravity.vacuum_horizon`.
 -/
 theorem schwarzschild_adm_mass_eq_half_horizon_radius (M : ℝ) :
     schwarzschildADMMass M
