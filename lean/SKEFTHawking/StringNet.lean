@@ -5,7 +5,6 @@ Defines string-net data structures connecting fusion category data to
 topological quantum error-correcting codes. The toric code is identified
 as the Vec_{Z/2} string-net, connecting to our ToricCodeCenter.lean.
 
-FIRST string-net formalization in any proof assistant.
 
 Key results:
   - StringNetData: Hilbert space + operators from fusion category

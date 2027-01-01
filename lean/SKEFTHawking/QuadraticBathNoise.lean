@@ -37,7 +37,10 @@ driven dynamics; for a closed system that is `OscillatorFDT.hasDerivAt_driven_ex
 
 Limits. Time averages and a detector are not modelled: `S` is a two-sided spectrum in the angular
 frequency with the unit of time. Marginal stability, `γ = 0`, the convergence of other states to
-the stationary one and the validity of the white bath at high frequency are not treated.
+the stationary one and the validity of the white bath at high frequency are not treated. The
+quadratic model is assumed, not derived from a nonlinear condensate or a reservoir. Spatial modes, a
+horizon, the equivalent Langevin equation with its input correlations, the sum rule for the variance
+and the ratio of noise to response for the repulsive case are not covered.
 
 The derivation follows `E1_QUADRATIC_QUANTUM_NOISE.md` in
 `docs/audits/2026-10-17-publication-substance-construction/`. The model is standard: C. Gardiner and
@@ -238,9 +241,9 @@ lemma hasDerivAt_sinPart (t : ℝ) : HasDerivAt P.sinPart
     field_simp
     ring
 
-@[simp] private lemma cosPart_zero : P.cosPart 0 = 1 := by simp [cosPart]
+@[local simp] private lemma cosPart_zero : P.cosPart 0 = 1 := by simp [cosPart]
 
-@[simp] private lemma sinPart_zero : P.sinPart 0 = 0 := by simp [sinPart]
+@[local simp] private lemma sinPart_zero : P.sinPart 0 = 0 := by simp [sinPart]
 
 /-- The coefficient of `d` in the evolved quadrature `d + d†`. -/
 def coeffAnn (t : ℝ) : ℂ := P.cosPart t - I * ((P.A - P.B) / P.ℏ : ℝ) * P.sinPart t

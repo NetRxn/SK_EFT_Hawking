@@ -4126,13 +4126,13 @@ import SKEFTHawking.FaultTolerance.GaugingQEC
 -- verified end-to-end ECC-256 Shor T-gate-count bound in any proof
 -- assistant. Lifts into D6 §5.
 import SKEFTHawking.FaultTolerance.ShorTGateCount
--- Phase 6v Wave 6v.5 (2026-05-26): APM-LDPC code substrate + Shannon-
--- capacity hashing-bound predicate (Komoto-Kasai 2025 npj QI 11, 154).
+-- Phase 6v Wave 6v.5 (2026-05-26): APM-LDPC code parameters and the two
+-- rate functions for depolarizing noise (Komoto-Kasai 2025 npj QI 11, 154).
 -- QuEra/Harvard/MIT [[1152, 580, ≤12]] reference code: rate 580/1152 ≈
 -- 0.5035 > 1/2 (`IsRateAboveHalf` substantive ship); the rate-exactly-1/2
 -- `[[2k, k]]` code is the substantive falsifier-class instance.
--- `IsHashingBoundAchievable` predicate with substrate-level witness at
--- the representative Komoto-Kasai threshold 53/100. Lifts into D6 §4.
+-- `RateLeCeiling` compares a rate with `1 - H₂(p)`, a necessary condition only;
+-- the hashing rate is in `QuantumNetwork.HashingRates`. Lifts into D6 §4.
 import SKEFTHawking.FaultTolerance.APMLdpcHashingBound
 -- Phase 6v Wave 6v.6 (2026-05-26): W-state QFT decomposition in Q(ζ_N)
 -- substrate. Substrate-level encoding of the cyclic-shift QFT
@@ -5974,6 +5974,16 @@ import SKEFTHawking.DrivenKerrTail
 import SKEFTHawking.OscillatorFDT
 import SKEFTHawking.CoulombPotentialRigidity
 import SKEFTHawking.CoulombHohenbergKohn
+import SKEFTHawking.DarkReservoir
+import SKEFTHawking.FaultTolerance.LossRecovery
+import SKEFTHawking.FaultTolerance.ToricLogicalQubits
+import SKEFTHawking.FaultTolerance.ToricMutualSign
+import SKEFTHawking.LossyDensityMode
+import SKEFTHawking.OscillatorBath
+import SKEFTHawking.PhononBath
+import SKEFTHawking.QuadraticBathNoise
+import SKEFTHawking.QuantumNetwork.HashingRates
+import SKEFTHawking.RegulatedBubble
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

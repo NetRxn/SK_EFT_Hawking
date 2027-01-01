@@ -25,7 +25,8 @@ Limits. A rate is the only property of the code that enters. Nothing here says t
 any decoder for it, works at any noise level. The distance of the code is not used. It is printed as
 `≤ 12`, which is an upper bound on the distance and guarantees no corrected errors. The parameters
 `[[1152, 580, ≤ 12]]` come from a strategy text of this project whose source has not been
-identified. They are not in the parameter table of Komoto and Kasai.
+identified. They are not in the parameter table of Komoto and Kasai. The rate of separate decoding
+of the two error types and bounds on the fidelity of a finite code are not treated.
 
 Reference for the hashing bound with this meaning of `p`: D. Komoto and K. Kasai, npj Quantum
 Information 11, 154 (2025), arXiv:2412.21171, equation (32).
@@ -206,7 +207,10 @@ theorem quEraHarvard_rate_comparisons :
 
 /-! ## Former names
 
-Texts cite these names. The word "achievable" in them was wrong: the condition is necessary only. -/
+Texts cite these names. `IsHashingBoundAchievableAt` and the two names about noise levels speak of
+"achievable", but the condition is necessary only. `wave_6v_5_substantive_closure` is not a rename:
+its statement has changed. It no longer contains the `[[2k, k]]` example, which is
+`exactlyHalfRateCode_not_above_half`, or the comparison with `53/100`. -/
 
 @[deprecated (since := "2027-01-01")] alias IsHashingBoundAchievableAt := RateLeCeiling
 

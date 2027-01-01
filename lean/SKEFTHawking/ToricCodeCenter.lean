@@ -188,8 +188,8 @@ def braidingPhase (a b : ToricAnyon) : ℤ :=
 
 /--
 **THE TORIC CODE SIGNATURE**: R(e,m) = -1.
-Electric charge picks up a -1 phase when braided around magnetic flux.
-This is the defining property of ℤ/2 gauge theory.
+This is the phase of one exchange in the convention of this file. The sign -1 of an electric charge
+carried once around a magnetic flux is the product in `mutual_statistics_em`.
 
 The value follows from the definition of `braidingPhase`, which puts the whole sign into R(e,m) and
 none into R(m,e). The product that does not depend on this choice is `mutual_statistics_em`.
