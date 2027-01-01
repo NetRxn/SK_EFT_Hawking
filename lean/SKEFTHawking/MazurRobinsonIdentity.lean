@@ -1155,8 +1155,9 @@ theorem exterior_maximum_principle {S Su Sv : ℝ × ℝ → ℝ} {B : ℝ}
 /-- **Uniqueness on the exterior from a bound near the axis and the horizon and decay at infinity.**
 Two solutions on the whole exterior coincide if the function `S` of the pair is bounded there and
 tends to zero as `x → ∞`, uniformly in `c`. Both conditions are hypotheses. That regular
-asymptotically flat solutions satisfy them is not proved here. The condition at infinity cannot be
-dropped, see `schwarzschild_pair_decay_needed`. -/
+asymptotically flat solutions satisfy them is not proved here. Neither condition can be dropped: see
+`schwarzschild_pair_decay_needed` for the condition at infinity and
+`schwarzschild_pair_bound_needed` for the bound. -/
 theorem exteriorSolution_unique {X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ X₂ Xu₂ Xv₂ Y₂ Yu₂ Yv₂ : ℝ × ℝ → ℝ}
     (h₁ : IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2)
       X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ kerrExterior)
@@ -1291,6 +1292,8 @@ theorem schwarzschild_pair_bound_needed :
         (fun z => kerrYc 1 0 (1 + 1 * z.1) z.2) kerrExterior ∧
       IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2) X₂ Xu₂ Xv₂
         (fun _ => 0) (fun _ => 0) (fun _ => 0) kerrExterior ∧
+      ContinuousOn (fun z : ℝ × ℝ => kerrX 1 0 (1 + 1 * z.1) z.2) kerrExterior ∧
+      ContinuousOn (fun z : ℝ × ℝ => kerrY 1 0 (1 + 1 * z.1) z.2) kerrExterior ∧
       ContinuousOn X₂ kerrExterior ∧
       (∀ z ∈ kerrExterior,
         sigmaDist (kerrX 1 0 (1 + 1 * z.1) z.2) (kerrY 1 0 (1 + 1 * z.1) z.2) (X₂ z) 0 =
@@ -1320,7 +1323,8 @@ theorem schwarzschild_pair_bound_needed :
     field_simp
     ring
   refine ⟨_, _, _, fun z hz => ?_, kerr_isAxialSolution (by norm_num) (by norm_num) (by norm_num)
-    subset_rfl, singular_isAxialSolution, ?_, hS, fun ε hε => ⟨1 + 2 / ε, fun z hz hR => ?_⟩,
+    subset_rfl, singular_isAxialSolution, (continuousOn_kerr one_pos one_pos).1,
+    (continuousOn_kerr one_pos one_pos).2, ?_, hS, fun ε hε => ⟨1 + 2 / ε, fun z hz hR => ?_⟩,
     fun B => ?_, fun z hz h => ?_⟩
   · rw [(e z).1]
     ring

@@ -412,12 +412,15 @@ load-bearing strengthening: it rules out framework-specific artifacts
 as the source of gappability and supports the conjecture's
 dimension-agnostic character.
 
-This is the **first machine-checked Fidkowski-Kitaev interacting SPT
-ladder in any proof assistant** (per FKGappedInterface.lean §7
-summary). It does NOT discharge the 3+1D axiom — that remains beyond
+It does NOT discharge the 3+1D axiom — that remains beyond
 reach (4+1D Hilbert spaces are too large for any computer) — but it
 upgrades the axiom's evidence base from "1D only" (TPF's original) to
 "1D + 2D in distinct frameworks" (this work).
+
+The second conjunct as stated is only the inequality of numerals
+`0 - (-14) > 0`; it does not mention the Hamiltonian. The gap of the
+matrix `FK.W` itself, with its least eigenvalue `-14`, the next one `0`
+and the ground line, is `MajoranaMonomialGap.realW_gap`.
 -/
 theorem gapped_interface_dimensional_ladder :
     -- 1+1D witness: K-matrix gappability for the 3450 model
@@ -428,7 +431,7 @@ theorem gapped_interface_dimensional_ladder :
            (VillainHamiltonian.k3450.mulVec VillainHamiltonian.nullVec2) i) = 0
       ∧ (∑ i : Fin 4, VillainHamiltonian.nullVec1 i *
            (VillainHamiltonian.k3450.mulVec VillainHamiltonian.nullVec2) i) = 0)
-    -- 2+1D witness: positive spectral gap for the FK 16×16 Hamiltonian
+    -- 2+1D: an inequality of numerals; for the gap of `FK.W` see `MajoranaMonomialGap.realW_gap`
     ∧ ((0 : ℤ) - (-14) > 0) :=
   ⟨VillainHamiltonian.k3450_gappable,
    by rw [FK.spectral_gap]; exact FK.spectral_gap_pos⟩

@@ -29,10 +29,14 @@ applicability conditions.
 
 ## Formalization Status
 
-- **Conditions on the kernel of the model:** C1, C3, C4, I2. The Bloch Hamiltonian in
-  them is the Fourier transform of the kernel.
-- **Conditions with their own data:** C2, C5, I1, I3
-- **No restriction as encoded:** C6 (physics conjecture)
+- **Conditions that restrict the kernel of the model:** C1 and C3. The Bloch Hamiltonian
+  in C3 is the Fourier transform of the kernel.
+- **Implied by C1:** I2, also a condition on the kernel.
+- **Refers to the kernel and can be supplied for every model:** C4, by the inverse of the
+  Bloch Hamiltonian.
+- **Can be supplied for every model:** C2, C5, C6, I1, I3. They do not refer to the kernel.
+- So the bundle exists exactly for the models with C1, a Hermitian Bloch Hamiltonian and
+  finitely many gapless points (`gsConditionsBundle_nonempty_iff`).
 - **Axiom:** none — the former `gs_nogo_axiom` was REMOVED 2026-04-04; the
   conditioned Nielsen-Ninomiya conclusion now enters as an explicit hypothesis
   (see `gs_nogo_contrapositive_bundle`; full proof requires unbounded spectral
@@ -46,6 +50,7 @@ applicability conditions.
 - `tpf_escapes_by_bosonic_and_infinite`: synthesis using both violations
 - `c1_implies_i2`: condition interaction (C1 ⊃ I2)
 - `c1_contDiff_bloch`: C1 gives a smooth Bloch Hamiltonian
+- `gsConditionsBundle_nonempty_iff`: the models for which the conditions hold together
 - `hoppingModel_bundle`: the conditions hold together for a nonzero kernel
 - `fock_space_finite_dim`: ExteriorAlgebra over finite-dim V is finite-dim [proved]
 - `spectral_gap_nonneg`: spectral gap is non-negative
@@ -340,7 +345,9 @@ structure C3_relativistic (M : LatticeModel) [NeZero M.n] where
 ## Condition C4: Complete Set of Interpolating Fields
 
 The correlator R(k) is the inverse of the Bloch Hamiltonian H(k) wherever H(k) is
-invertible. It has its poles at the gapless points and no zeros elsewhere
+invertible. This fixes the sign: with the convention `(iω - H)⁻¹` the value at zero
+frequency is `-H⁻¹`, so R is minus that propagator. Poles and zeros do not depend on the
+sign. R has its poles at the gapless points and no zeros elsewhere
 (`c4_propagator_isUnit`). Invertibility of H(k) at every k would be a different
 condition: it excludes massless fermions (`not_gaplessPoint_of_isUnit`).
 Physics content (bound-state completeness) is a field without a proof.
@@ -350,9 +357,11 @@ Ref: `Formalizing matrix resolvents and Golterman-Shamir conditions in Lean 4.md
 /-- **C4: Complete interpolating fields.**
     Mathematical kernel: the propagator is the inverse of the Bloch Hamiltonian of the
     model at every momentum where this inverse exists.
-    Physics content: the field basis includes all asymptotic states. -/
+    Physics content: the field basis includes all asymptotic states.
+    This puts no restriction on the model: `k ↦ (M.bloch k)⁻¹` and the proposition `True`
+    supply it for every `M` (`c4_nonempty`). -/
 structure C4_complete (M : LatticeModel) where
-  /-- The propagator at zero frequency -/
+  /-- The propagator at zero frequency, with the sign of `H⁻¹` -/
   propagator : BrillouinZone M.d → Matrix (Fin M.n) (Fin M.n) ℂ
   /-- Away from the gapless points the propagator inverts the Bloch Hamiltonian -/
   propagator_mul_bloch : ∀ k, IsUnit (M.bloch k) → propagator k * M.bloch k = 1
@@ -360,6 +369,11 @@ structure C4_complete (M : LatticeModel) where
       composite fields create all fermionic asymptotic states). It is given, and no proof of
       it is asked for. -/
   fields_complete : Prop
+
+/-- Every model has the data of C4. -/
+theorem c4_nonempty (M : LatticeModel) : Nonempty (C4_complete M) :=
+  ⟨⟨fun k => (M.bloch k)⁻¹,
+    fun _ h => Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).1 h), True⟩⟩
 
 /-- Under C4 the propagator has no zeros: it is invertible at every momentum where the Bloch
 Hamiltonian is. -/
@@ -463,13 +477,15 @@ def I3_finite_dim_local (V : Type*) [AddCommGroup V] [Module ℂ V] : Prop :=
 
 /-- The full set of GS conditions for a lattice model.
 
-    C1, C3, C4 and I2 are conditions on the kernel `M.kernel`: the Bloch Hamiltonian in C3 and C4
-    is the Fourier transform `M.bloch` of this kernel. C2, C5, C6, I1 and `local_dim` contain
-    their own data and do not refer to the kernel. C6 holds for every model, and the physics
-    propositions in C4 and C5 are given without proof.
+    C1 and C3 restrict the kernel `M.kernel`; the Bloch Hamiltonian in C3 and C4 is the Fourier
+    transform `M.bloch` of this kernel. I2 follows from C1 (`c1_implies_i2`). C4 refers to the
+    kernel and can be supplied for every model (`c4_nonempty`). C2, C5, C6, I1 and `local_dim`
+    contain their own data, do not refer to the kernel, and can be supplied for every model. The
+    physics propositions in C4 and C5 are given without proof.
 
-    The bundle exists for a model with a nonzero kernel and massless points,
-    `hoppingModel_bundle`. -/
+    So the bundle exists exactly when C1 holds and the Bloch Hamiltonian is Hermitian with finitely
+    many gapless points, `gsConditionsBundle_nonempty_iff`. An example with a nonzero kernel and
+    massless points is `hoppingModel_bundle`. -/
 structure GSConditionsBundle (M : LatticeModel) [NeZero M.n] where
   c1 : C1_smooth_bloch M
   c2 : C2_fermion_only
@@ -526,6 +542,33 @@ theorem c2_modes_pos (c : C2_fermion_only) : c.n_modes ≥ 1 := c.n_modes_pos
 the kernel. -/
 theorem c1_implies_i2 (M : LatticeModel) (h : C1_smooth_bloch M) :
     I2_local M := (finiteRangeKernel_iff h.1).2 h.2
+
+/-- **What the bundle asks of a model.** The nine conditions as encoded hold together for `M`
+exactly when the kernel is translation invariant with finite range and the Bloch Hamiltonian is
+Hermitian with finitely many gapless points. These are C1 and the mathematical part of C3. The other
+conditions put no further restriction on the model. -/
+theorem gsConditionsBundle_nonempty_iff (M : LatticeModel) [NeZero M.n] :
+    Nonempty (GSConditionsBundle M) ↔ C1_smooth_bloch M ∧
+      ∃ h : ∀ k, (M.bloch k).IsHermitian,
+        {k : BrillouinZone M.d | GaplessPoint (M.bloch k) (h k)}.Finite := by
+  constructor
+  · rintro ⟨b⟩
+    exact ⟨b.c1, b.c3.hermitian, b.c3.gapless_finite⟩
+  · rintro ⟨h1, h, hf⟩
+    obtain ⟨c4⟩ := c4_nonempty M
+    have h0 : (0 : Matrix (Fin M.n) (Fin M.n) ℂ).IsHermitian := isHermitian_zero
+    obtain ⟨i, hi⟩ := Finite.exists_min h0.eigenvalues
+    exact ⟨{
+      c1 := h1
+      c2 := ⟨1, one_pos, 2, rfl⟩
+      c3 := ⟨h, hf, 1, one_pos⟩
+      c4 := c4
+      c5 := ⟨PUnit, inferInstance, 0, h0, i, hi, True⟩
+      c6 := ⟨fun _ => 1, fun _ hu => absurd isUnit_one hu⟩
+      i1 := ⟨0, h0⟩
+      i2 := c1_implies_i2 M h1
+      local_dim := 2
+      local_dim_pos := two_pos }⟩
 
 /-!
 ## A model that satisfies the conditions
@@ -629,31 +672,19 @@ theorem hoppingModel_gapless_iff (κ : Fin 1 → ℝ) :
 /-- **The GS conditions hold together for a model with a nonzero kernel and massless points.** So
 `GSConditionsBundle` is not empty, and its conditions do not exclude gapless fermions. -/
 theorem hoppingModel_bundle : Nonempty (GSConditionsBundle hoppingModel) := by
-  refine ⟨{
-    c1 := hoppingModel_C1
-    c2 := ⟨1, one_pos, 2, rfl⟩
-    c3 := ⟨hoppingModel_isHermitian, ?_, 2, two_pos⟩
-    c4 := ⟨fun k => (hoppingModel.bloch k)⁻¹, fun k h => ?_, True⟩
-    c5 := ⟨Unit, inferInstance, 0, isHermitian_zero, 0,
-      fun i => (congrArg _ (Subsingleton.elim (α := Fin 1) 0 i)).le, True⟩
-    c6 := ⟨fun _ => 1, fun _ h => absurd isUnit_one h⟩
-    i1 := ⟨0, isHermitian_zero⟩
-    i2 := c1_implies_i2 _ hoppingModel_C1
-    local_dim := 2
-    local_dim_pos := two_pos }⟩
-  · refine (Set.toFinite ({momentum fun _ => Real.pi / 2, momentum fun _ => -Real.pi / 2} :
-      Set (BrillouinZone hoppingModel.d))).subset fun k hk => ?_
-    obtain ⟨κ, hκ⟩ : ∃ κ : ℝ, k = momentum fun _ => κ := by
-      obtain ⟨κ, h⟩ := QuotientAddGroup.mk_surjective (k (0 : Fin 1))
-      refine ⟨κ, funext fun i => ?_⟩
-      rw [Subsingleton.elim (α := Fin 1) i 0]
-      exact h.symm
-    subst hκ
-    have h0 := (hoppingModel_gapless_iff fun _ => κ).1 hk
-    have h1 : (κ : Real.Angle) = (Real.pi / 2 : ℝ) ∨ (κ : Real.Angle) = (-Real.pi / 2 : ℝ) :=
-      Real.Angle.cos_eq_zero_iff.1 (by rw [Real.Angle.cos_coe]; exact h0)
-    exact h1.imp (fun h => funext fun _ => h) fun h => funext fun _ => h
-  · exact Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).1 h)
+  refine (gsConditionsBundle_nonempty_iff _).2 ⟨hoppingModel_C1, hoppingModel_isHermitian, ?_⟩
+  refine (Set.toFinite ({momentum fun _ => Real.pi / 2, momentum fun _ => -Real.pi / 2} :
+    Set (BrillouinZone hoppingModel.d))).subset fun k hk => ?_
+  obtain ⟨κ, hκ⟩ : ∃ κ : ℝ, k = momentum fun _ => κ := by
+    obtain ⟨κ, h⟩ := QuotientAddGroup.mk_surjective (k (0 : Fin 1))
+    refine ⟨κ, funext fun i => ?_⟩
+    rw [Subsingleton.elim (α := Fin 1) i 0]
+    exact h.symm
+  subst hκ
+  have h0 := (hoppingModel_gapless_iff fun _ => κ).1 hk
+  have h1 : (κ : Real.Angle) = (Real.pi / 2 : ℝ) ∨ (κ : Real.Angle) = (-Real.pi / 2 : ℝ) :=
+    Real.Angle.cos_eq_zero_iff.1 (by rw [Real.Angle.cos_coe]; exact h0)
+  exact h1.imp (fun h => funext fun _ => h) fun h => funext fun _ => h
 
 /-!
 ## TPF Construction and Evasion
@@ -753,16 +784,5 @@ theorem tpf_bosonic_exceeds_fock (tpf : TPFConstruction) (c : C2_fermion_only) :
     c.local_dim = 2 ^ c.n_modes ∧
     IsEmpty (tpf.LocalSpace ≃ₗ[ℂ] FermionicFockSpace c.n_modes) :=
   ⟨tpf.bosonic_fields_present, c.local_dim_eq, tpf_violates_C2 tpf c⟩
-
-/-!
-## Condition Interaction and Transparency
--/
-
-/-- A sum of numerals. It says nothing about the conditions; what each of them contains is
-    described at `GSConditionsBundle`. -/
-theorem substantive_condition_count : 7 + 2 = 9 := by norm_num
-
-/-- An inequality of numerals. It says nothing about the conditions. -/
-theorem physics_axiom_count : 2 ≤ 9 := by norm_num
 
 end SKEFTHawking.GoltermanShamir

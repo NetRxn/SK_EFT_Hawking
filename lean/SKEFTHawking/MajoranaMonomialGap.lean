@@ -26,8 +26,8 @@ Hermitian form is invariant under time reversal exactly when `4 ∣ |v|`
 **Scope.** Hamiltonians that are sums of commuting monomials only. That no symmetric interaction at
 all gives a unique gapped ground state unless `8 ∣ n` is the stronger statement of Fidkowski and
 Kitaev and is not proved here. The modulus 8 belongs to one spatial dimension; it is not the 16 of
-the other classifications in this library. That `FK.W` is, up to the identity and the parity, the
-sum of the monomials of one Hamming code is not proved here either.
+the other classifications in this library. That `FK.W` is, up to signs, the identity and the parity,
+the sum of the monomials of one Hamming code is not proved here either.
 
 Credit: L. Fidkowski and A. Kitaev, Phys. Rev. B 81, 134509 (2010), for the interaction and the
 reduction to `ℤ₈`. The relation of Majorana codes to doubly even codes is known in the coding
@@ -233,8 +233,17 @@ end Spectrum
 
 section Codes
 
-/-- The number of modes in the support of `v`. -/
+/-- The number of modes in the support of `v`. It is Mathlib's `hammingNorm`
+(`weight_eq_hammingNorm`), written as a sum. -/
 def weight {n : ℕ} (v : Fin n → ZMod 2) : ℕ := ∑ i, (v i).val
+
+/-- The weight is the Hamming norm. -/
+theorem weight_eq_hammingNorm {n : ℕ} (v : Fin n → ZMod 2) : weight v = hammingNorm v := by
+  rw [weight, hammingNorm, Finset.card_filter]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  generalize v i = b
+  revert b
+  decide
 
 /-- The number of modes in the common support of `v` and `w`. -/
 def overlap {n : ℕ} (v w : Fin n → ZMod 2) : ℕ := ∑ i, (v i).val * (w i).val
@@ -627,7 +636,7 @@ private theorem weight_dvd_iff {v : Fin n → ZMod 2} :
 private theorem add_self_vec (w : Fin n → ZMod 2) : w + w = 0 :=
   funext fun i => CharTwo.add_self_eq_zero (w i)
 
-private theorem even_of_dvd{v : Fin n → ZMod 2} (h : 4 ∣ weight v) : Even (weight v) :=
+private theorem even_of_dvd {v : Fin n → ZMod 2} (h : 4 ∣ weight v) : Even (weight v) :=
   even_iff_two_dvd.2 (dvd_trans (by norm_num) h)
 
 private theorem monomial_sq_of_dvd (hγ : IsMajorana γ) {v : Fin n → ZMod 2}
@@ -847,7 +856,7 @@ private def stdB (n : ℕ) : LinearMap.BilinForm (ZMod 2) (Fin n → ZMod 2) :=
       change ∑ i, x i * (c * y i) = c * ∑ i, x i * y i
       simp only [Finset.mul_sum, mul_left_comm])
 
-private theorem finrank_add_finrank_orthogonal (L : Submodule (ZMod 2) (Fin n → ZMod 2)) :
+private theorem finrank_orthogonal_eq_sub (L : Submodule (ZMod 2) (Fin n → ZMod 2)) :
     finrank (ZMod 2) ((stdB n).orthogonal L) = n - finrank (ZMod 2) L := by
   have hs : (stdB n).Nondegenerate := by
     refine ⟨fun x h => (stdQuadratic n).nondeg x h, fun x h => (stdQuadratic n).nondeg x ?_⟩
@@ -866,7 +875,7 @@ private theorem mem_of_orthogonal {m : ℕ} {L : Submodule (ZMod 2) (Fin (2 * m)
     (hv : ∀ w ∈ L, (stdQuadratic (2 * m)).B v w = 0) : v ∈ L := by
   have h : L = (stdB (2 * m)).orthogonal L :=
     Submodule.eq_of_le_of_finrank_eq (le_orthogonal hL)
-      (by rw [finrank_add_finrank_orthogonal, hd]; omega)
+      (by rw [finrank_orthogonal_eq_sub, hd]; omega)
   rw [h]
   exact fun w hw => ((stdQuadratic (2 * m)).B_symm w v).trans (hv w hw)
 
@@ -1003,7 +1012,7 @@ theorem exists_unique_ground_state {m : ℕ} {γ : Fin (2 * m) → Matrix ι ι 
   have hdim : finrank (ZMod 2) L = m := by
     have h : L = (stdB (2 * m)).orthogonal L := le_antisymm (le_orthogonal hL) fun v hv =>
       hmax v fun w hw => ((stdQuadratic (2 * m)).B_symm v w).trans (hv w hw)
-    have h1 := finrank_add_finrank_orthogonal L
+    have h1 := finrank_orthogonal_eq_sub L
     rw [← h] at h1
     have h2 := Submodule.finrank_le L
     rw [finrank_fin_fun] at h2
@@ -1064,7 +1073,9 @@ theorem exists_unique_ground_state {m : ℕ} {γ : Fin (2 * m) → Matrix ι ι 
 
 /-- **`n` Majorana modes have a unique gapped ground state under some Hamiltonian from commuting
 symmetric monomials exactly when `8 ∣ n`.** The `n = 2 m` operators act on a space of dimension
-`2^m`. -/
+`2^m`. The last clause says that the simple level `E₀` is the lowest one. The space has finite
+dimension, so the spectrum is finite and a unique lowest level always has a gap: the gap is not a
+further condition, and no bound on it that is uniform in `n` is stated. -/
 theorem exists_unique_gapped_iff {m : ℕ} {γ : Fin (2 * m) → Matrix ι ι ℂ}
     (hγ : IsMajorana γ) (hcard : Fintype.card ι = 2 ^ m) :
     (∃ c : (Fin (2 * m) → ZMod 2) → ℝ, IsSymmetricCommuting γ c ∧

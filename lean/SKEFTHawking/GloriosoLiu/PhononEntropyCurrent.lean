@@ -10,6 +10,11 @@ dynamical KMS symmetry ties to the noise is
 `L = ψ (-∂_t² + c² ∂_x²) φ + 2 ψ [γ₁ ∂_t ∂_x² + (γ₂/c²) ∂_t³] φ
       + (2 i / β) [γ₁ (∂_x ψ)² + (γ₂/c²) (∂_t ψ)²]`.
 
+The form of the damping and noise terms follows the dynamical KMS symmetry of P. Glorioso and
+H. Liu. The action replaces the damping terms of the library's `SKDoubling.FirstOrderKMS`, which
+have an even number of derivatives, `-γ₁ ψ ∂_x² φ + (γ₁ + γ₂) ψ ∂_t² φ`, and do not damp
+(issue #763).
+
 In the library it is `fullSecondOrderAction (phononCoeffs c γ₁ γ₂ β)`. The equation of motion is
 derived from it: it says that the first variation in `ψ` at `ψ = 0` vanishes (`IsSolution`,
 `isSolution_iff`). With
@@ -33,8 +38,9 @@ negative for `γ₁, γ₂ ≥ 0` and `β > 0` (`phonon_local_second_law`).
 **Scope.** Flat space, a uniform medium at rest, quadratic action, classical solutions. The action
 is an input: its damping terms have an odd number of derivatives, as the dynamical KMS symmetry
 asks, and that it has this symmetry up to total derivatives is not proved here. It does not satisfy
-the condition `FullSecondOrderKMS` of this library, which sets the two damping terms to zero
-(`not_fullSecondOrderKMS`).
+the condition `FullSecondOrderKMS` of this library for any `c ≠ 0`, with or without damping
+(`not_fullSecondOrderKMS`): that condition ties the term `c² ψ ∂_x² φ` of the undamped wave equation
+to a noise term `ψ²`, which is absent here. It also sets the two damping terms to zero.
 
 Credit: the general construction of an entropy current from the dynamical KMS symmetry is by
 P. Glorioso and H. Liu, arXiv:1612.07705. This file is an explicit case for a quadratic action and
@@ -145,11 +151,14 @@ noncomputable def phononCoeffs (c γ₁ γ₂ β : ℝ) : FullSecondOrderCoeffs 
   s4 := 2 * (γ₂ / c ^ 2)
   j_tx := 0
 
-/-- The library's condition `FullSecondOrderKMS` excludes the damping term with `γ₁ ≠ 0`: it asks for
-the coefficient of `ψ ∂_t ∂_x² φ` to vanish. -/
-theorem not_fullSecondOrderKMS {γ₁ : ℝ} (h : γ₁ ≠ 0) (c γ₂ β : ℝ) :
-    ¬ FullSecondOrderKMS (phononCoeffs c γ₁ γ₂ β) β :=
-  fun hk => mul_ne_zero two_ne_zero h hk.s2_zero
+/-- The library's condition `FullSecondOrderKMS` fails for the phonon action at every speed `c ≠ 0`,
+whatever the damping coefficients are. Its relation `fdr_i1` asks for a noise term `ψ²` with the
+coefficient `-c² / β`; for this action it reads `0 * β = -c²`. -/
+theorem not_fullSecondOrderKMS {c : ℝ} (hc : c ≠ 0) (γ₁ γ₂ β : ℝ) :
+    ¬ FullSecondOrderKMS (phononCoeffs c γ₁ γ₂ β) β := fun hk => by
+  have h : 0 * β = -c ^ 2 := hk.fdr_i1
+  rw [zero_mul, zero_eq_neg] at h
+  exact pow_ne_zero 2 hc h
 
 /-- The values of the fields `φ`, `ψ` and their derivatives at a point. -/
 noncomputable def jet (φ ψ : ℝ → ℝ → ℝ) (t x : ℝ) : SKFieldsExt where
@@ -336,13 +345,15 @@ theorem isSolution_planeWave {c γ₁ γ₂ k : ℝ} {s : ℂ} (β : ℝ) (A : �
     (A * Complex.exp (s * t + Complex.I * k * x) * k ^ 2 * (c ^ 2 + 2 * γ₁ * s)) * hI
 
 /-- **The damping rate to first order.** Let the damping coefficients be `ε γ₁` and `ε γ₂`. There is
-a branch `s ε` of complex rates with `s 0 = i c k`, such that the plane waves with the rate `s ε`
-are solutions for small `ε`, and the derivative of `s` at `ε = 0` is `-(γ₁ + γ₂) k²`. So to first
+a branch `s ε` of complex rates with `s 0 = i c k`, such that for small `ε` the plane waves with the
+rate `s ε` are solutions for every amplitude `A` and every `β`, and the derivative of `s` at `ε = 0`
+is `-(γ₁ + γ₂) k²`. So to first
 order the wave is damped with the rate `(γ₁ + γ₂) k²` and its frequency does not change. -/
-theorem exists_damped_planeWave {c γ₁ γ₂ k : ℝ} (hc : c ≠ 0) (hk : k ≠ 0) (hγ : γ₁ + γ₂ ≠ 0)
-    (β : ℝ) (A : ℂ) : ∃ s : ℝ → ℂ, s 0 = Complex.I * c * k ∧
+theorem exists_damped_planeWave {c γ₁ γ₂ k : ℝ} (hc : c ≠ 0) (hk : k ≠ 0)
+    (hγ : γ₁ + γ₂ ≠ 0) : ∃ s : ℝ → ℂ, s 0 = Complex.I * c * k ∧
       HasDerivAt s (-((γ₁ + γ₂) * k ^ 2 : ℝ) : ℂ) 0 ∧
-      ∀ᶠ ε : ℝ in 𝓝 0, IsSolution c (ε * γ₁) (ε * γ₂) β (planeWave A (s ε) k) := by
+      ∀ᶠ ε : ℝ in 𝓝 0, ∀ (β : ℝ) (A : ℂ),
+        IsSolution c (ε * γ₁) (ε * γ₂) β (planeWave A (s ε) k) := by
   have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hc
   have hk' : (k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hk
   have hγ' : (γ₁ : ℂ) + γ₂ ≠ 0 := by exact_mod_cast hγ
@@ -405,7 +416,7 @@ theorem exists_damped_planeWave {c γ₁ γ₂ k : ℝ} (hc : c ≠ 0) (hk : k �
     have h2 := h1.comp_ofReal
     push_cast
     exact h2
-  · filter_upwards [hcoe.eventually hev, hcoe.eventually hevM] with ε h1 h2
+  · filter_upwards [hcoe.eventually hev, hcoe.eventually hevM] with ε h1 h2 β A
     refine isSolution_planeWave β A ?_
     have h3 : N (S ε) = ε * M (S ε) := (div_eq_iff h2).1 h1
     change S ε ^ 2 + c ^ 2 * k ^ 2 = ε * (-2 * γ₁ * k ^ 2 * S ε + 2 * (γ₂ / c ^ 2) * S ε ^ 3) at h3
