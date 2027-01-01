@@ -353,9 +353,9 @@ theorem hasDerivAt_eqOfState_f_vest_scaleFactor (V : VestigialParams) {τ : ℝ 
 
 /-- The condensate term without a constant does reach `w₀ = -0.73`, with negative energy
 density. Under the rule `dτ²/da = -3 Ω_m τ²`, which leaves out the contribution of the
-condensate to the expansion, with `Ω_m ≥ 0` its `w_a = -dw/da` is nonnegative, so the pair `(w₀, w_a)`
-lies in neither the 1σ nor the 3σ region of `DESIComparison`, which need `w_a ≤ -0.75` and
-`w_a ≤ -0.20`. -/
+condensate to the expansion, with `Ω_m ≥ 0` its `w_a = -dw/da` is nonnegative, so the pair
+`(w₀, w_a)` lies in neither the 1σ nor the 3σ region of `DESIComparison`, which need `w_a ≤ -0.75`
+and `w_a ≤ -0.20`. -/
 theorem f_vest_not_in_desi_region (V : VestigialParams) {τ : ℝ → ℝ} {Ωm : ℝ} (hΩ : 0 ≤ Ωm)
     (hτ : HasDerivAt (fun a => τ a ^ 2) (-3 * Ωm * τ 1 ^ 2) 1) (h1 : τ 1 ^ 2 < 1) :
     ¬ InDESIRegion ⟨eqOfState (f_vest V) (τ 1),

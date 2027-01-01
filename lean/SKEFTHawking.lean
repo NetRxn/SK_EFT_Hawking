@@ -5956,6 +5956,24 @@ import SKEFTHawking.CorrelatedMean
 import SKEFTHawking.AutocorrelationWindow
 import SKEFTHawking.CondensateThermodynamics
 import SKEFTHawking.SlowRollBranch
+import SKEFTHawking.QuantumNetwork.RecoveryCeiling
+import SKEFTHawking.QuantumNetwork.CoherenceCeiling
+import SKEFTHawking.LatticeGauge.TwoSidedLinkBound
+import SKEFTHawking.DKMBootstrap.StaticGapCeiling
+import SKEFTHawking.FaultTolerance.FlaggedLossThreshold
+import SKEFTHawking.FaultTolerance.FlaggedNoise
+import SKEFTHawking.FKLW.CliffordTBaseLength
+import SKEFTHawking.QuantumNetwork.EntropyRange
+import SKEFTHawking.HorizonFocusing
+import SKEFTHawking.GaugeClosure
+import SKEFTHawking.CutoffFreeExcess
+import SKEFTHawking.FlowMetricGravity
+import SKEFTHawking.QuantumNetwork.FourGroupMemoryTest
+import SKEFTHawking.BinderNullModel
+import SKEFTHawking.DrivenKerrTail
+import SKEFTHawking.OscillatorFDT
+import SKEFTHawking.CoulombPotentialRigidity
+import SKEFTHawking.CoulombHohenbergKohn
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
