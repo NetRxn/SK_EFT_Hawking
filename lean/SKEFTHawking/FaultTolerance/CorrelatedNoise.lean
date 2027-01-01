@@ -33,7 +33,8 @@ from bounds on conditional fault probabilities, without independence.
 The noise is a probability law of fault locations for one round of perfect syndrome measurement. It
 is not derived from a Hamiltonian or a bath. Correlations are classical: a quantum environment that
 keeps coherence between faults is not covered. The conditions are sufficient and not necessary. The
-estimates are elementary and no novelty is claimed.
+estimates are elementary and no novelty is claimed. Joint laws of flagged losses and hidden errors
+are in `FlaggedNoise`.
 -/
 
 namespace SKEFTHawking.FaultTolerance
