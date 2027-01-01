@@ -7,15 +7,17 @@ so-called "16 convergence" (see `docs/SIXTEEN_CONVERGENCE_STATUS.md`). It supers
 (`sixteen_fold_way_DEFINITIONAL : (16 : ℕ) = 16`,
 `svec_sixteen_extensions : Fintype.card (Fin 16) = 16`,
 `svec_extension_central_charge : ∀ N : Fin 16, ↑N + 1 ≤ 16`) — those remain there only as
-documented-vacuous cardinality witnesses (annotated to point here; do not double-count). The
-genuine, falsifiable content they gesture at is:
+documented-vacuous cardinality witnesses (annotated to point here; do not double-count). That
+the sixteen labels are the modular data of sixteen theories, and of no others, is proved in
+`SixteenfoldWay.lean` (`card_classes`, `existsUnique_kitaev_label`). This module has the
+arithmetic of the central charges:
 
   * the chiral central charge of the ν-th phase is `c₋(ν) = ν/2`
     (`ν` Majorana edge modes / the `SO(ν)₁` edge WZW theory, Kitaev AIP 1134 (2009));
   * **faithfulness** — the 16 central charges `c₋(0), …, c₋(15)` are pairwise distinct
-    **mod 8** (`kitaevCentralCharge_faithful`). This is the actual "16-fold" statement:
-    the topological central charge mod 8, equivalently the Gauss-sum anomaly phase
-    `e^{2πiν/16} ∈ μ₁₆`, is a complete invariant separating the 16 phases. A typo making
+    **mod 8** (`kitaevCentralCharge_faithful`). This is a statement about the numbers `ν/2`.
+    That the phase `e^{2πiν/16} ∈ μ₁₆` is a complete invariant of the modular data is
+    `SixteenfoldWay.related_iff_phase_eq`. A typo making
     the period 8 (rather than 16) or `c₋ = ν/4` would falsify it; the old placeholders
     `(16:ℕ)=16` / `card (Fin 16)=16` would not.
 
@@ -77,8 +79,9 @@ theorem kitaevCentralCharge_period16 (ν : ℤ) :
 
 /-- **Faithfulness — the heart of the 16-fold way.** For `ν, μ ∈ {0, …, 15}`, the central
 charges agree mod 8 (`∃ k, c₋(ν) − c₋(μ) = 8k`) **iff** `ν = μ`. So the 16 phases carry 16
-genuinely distinct central charges mod 8; the topological central charge mod 8 is a complete
-invariant. Falsifiable: a wrong central-charge slope or a period below 16 would break it. -/
+distinct central charges mod 8. That the central charge mod 8 is a complete invariant of the modular
+data is `SixteenfoldWay.related_iff_phase_eq`. Falsifiable: a wrong central-charge slope or a period
+below 16 would break it. -/
 theorem kitaevCentralCharge_faithful (ν μ : ℤ)
     (hν : 0 ≤ ν) (hν' : ν < 16) (hμ : 0 ≤ μ) (hμ' : μ < 16) :
     (∃ k : ℤ, kitaevCentralCharge ν - kitaevCentralCharge μ = 8 * k) ↔ ν = μ := by
