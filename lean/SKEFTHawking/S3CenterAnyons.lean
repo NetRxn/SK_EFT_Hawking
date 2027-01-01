@@ -1,7 +1,7 @@
 /-
 Phase 5b Wave 2: Center(Vec_{S₃}) — Non-Abelian Drinfeld Center
 
-First non-abelian Drinfeld center computation in any proof assistant.
+Tables for the simplest non-abelian group.
 
 S₃ has 3 conjugacy classes:
   K₁ = {e}           — centralizer S₃  (3 irreps: triv, sign, std)

@@ -321,11 +321,9 @@ DrinfeldCenterBridge summary:
   - Records structural consequences (dimension formula, modularity direction)
   - Connects to bidirectional Layer 1↔3 interpretation
 
-Remaining for full Z(Vec_G) ≅ Rep(D(G)):
-  - Define Vec_G as a Mathlib MonoidalCategory (not just our GradedVectorSpace)
-  - Construct the explicit equivalence functor
-  - Prove functoriality and monoidal coherence
-  - Show the equivalence is braided
+The equivalence of the center of G-graded modules with the modules over D(G), as
+braided monoidal categories, is proved in `SymTFT/GradedCenterTensor.lean`
+(`toDoubleBraided`).
 -/
 theorem bridge_module_summary :
     (∀ h₁ h₂ g : G, (h₁ * h₂) * g * (h₁ * h₂)⁻¹ = h₁ * (h₂ * g * h₂⁻¹) * h₁⁻¹) ∧
