@@ -74,23 +74,18 @@ theorem linearResponseRateFunction_at_zero (β σ_sq : ℝ) (hσ : σ_sq ≠ 0) 
 /-- **Half one of the consumption claim: the centered rate function is exactly what
 I3's LDP layer certifies.**
 
-⚠️ **This is stated ALONE, on purpose.** It used to be the first conjunct of the
-bridge theorem below, where it was dead weight: it resolves by `inferInstance`
-from `linearResponseRateFunctionCentered_isLDPCompatibleSKEFT`, which needs only
-`[Fact (σ_sq ≠ 0)]` and holds for every `β` and every `W` — so it was independent
-of both of that theorem's hypotheses, and dropping it changed nothing (CLAUDE.md
-preemptive-strengthening rule 1). A fact about the function is not a consequence
-of the hypotheses, and bundling the two made one substantive theorem look like
-two. Both halves remain D9 apexes; they are now separately checkable. -/
+The class `LDPCompatibleSKEFT` says that the function plus a constant is the rate
+function of probability measures that satisfy the detailed fluctuation relation at
+`β`. Here the measures are the laws of means of independent Gaussian works of mean
+`β σ² / 2` and variance `σ²`. Positivity of `σ²` is necessary as well as
+sufficient: see `ldpCompatibleSKEFT_centered_iff`.
+
+The statement is separate from the tail bound below because it does not involve the
+point `W`. -/
 theorem linearResponseRateFunctionCentered_is_ldp_certified
-    (β : ℝ) {σ_sq : ℝ} (hσ : σ_sq ≠ 0) :
-    LDPCompatibleSKEFT β (linearResponseRateFunctionCentered β σ_sq) := by
-  -- ⚠️ `σ_sq ≠ 0`, not `0 < σ_sq`. The docstring's own argument is that the
-  -- instance "needs only `[Fact (σ_sq ≠ 0)]`", and the theorem was stated with
-  -- positivity anyway — the same over-strong-hypothesis habit this wave weakened
-  -- twice over in `ConcatenatedComposition`, one file away.
-  haveI : Fact (σ_sq ≠ 0) := ⟨hσ⟩
-  infer_instance
+    (β : ℝ) {σ_sq : ℝ} (hσ : 0 < σ_sq) :
+    LDPCompatibleSKEFT β (linearResponseRateFunctionCentered β σ_sq) :=
+  (ldpCompatibleSKEFT_centered_iff β hσ.ne').2 hσ
 
 /-- **Half two, and the substantive one: D9's rare-event tail, transported.**
 

@@ -1,6 +1,6 @@
 import Mathlib
 import SKEFTHawking.BeliefPropagation
-import SKEFTHawking.LDP.CramerIID
+import SKEFTHawking.LDP.CramerTheorem
 
 /-!
 # LDP-controlled classical-simulability of belief propagation (Wave 6w.3, A1a)
@@ -74,10 +74,16 @@ can (worked value: `log (4/3)` for the complete bipartite 2×2 graph,
   (Kullback-Leibler form) in `Real.negMulLog` form;
   `loopCorrectionRate G = bernoulliCramerRate (loopDensity G) 0`
   (`loopCorrectionRate_eq_bernoulliCramerRate_zero`).
-* `loopCorrection_isCramerIIDUpperBound` — the loop MGF together with
-  the mean-centered Bernoulli Cramér rate function satisfies the
-  project LDP-suite predicate `SKEFTHawking.LDP.IsCramerIIDUpperBound`
-  (continuity, centering, MGF normalization `mgf 0 = 1`).
+* `cramerRate_coinLaw_eq_bernoulliCramerRate`: for `0 < p < 1`, on
+  `[0, 1]`, this function is the Legendre transform
+  `SKEFTHawking.LDP.cramerRate` for a variable that is `1` with
+  probability `p` and `0` otherwise.
+* `loopCorrection_isCramerIIDUpperBound`: for independent loop-presence
+  variables, the loop MGF is their moment generating function, Cramér's
+  upper bound holds for their mean at every `n ≥ 1`, and, when the
+  graph has a 4-cycle, the means satisfy the large deviation principle
+  `SKEFTHawking.LDP.HasLDP` with the Bernoulli rate on `[0, 1]` and `∞`
+  elsewhere.
 * `no_loop_event_prob_eq_exp_neg_rate` — **exact** (finite-`n`, not
   just asymptotic) Cramér identity: `(1 − p)^n = exp(−n·I(0))` — the
   probability that `n` independent loop-correction opportunities all
@@ -266,10 +272,10 @@ theorem bernoulliLoopMgf_pos
     mul_nonneg (loopDensity_nonneg G) (Real.exp_pos θ).le
   linarith
 
-/-- **MGF normalization**: `mgf 0 = 1` — the loop MGF is a bona fide
-    moment-generating function (`E[exp(0·X)] = 1`). This is the exact
-    form of the `mgf 0 ≤ 1` field of the project LDP-suite predicate
-    `SKEFTHawking.LDP.IsCramerIIDUpperBound`. -/
+/-- **MGF normalization**: the loop MGF is `1` at `0`, as `E[exp(0·X)] = 1`
+    requires. That it is the moment generating function of the
+    loop-presence variable is part of
+    `loopCorrection_isCramerIIDUpperBound`. -/
 theorem bernoulliLoopMgf_zero
     [Fintype ν] [Fintype α] [DecidableEq ν] [DecidableEq α]
     (G : FactorGraph ν α) : bernoulliLoopMgf G 0 = 1 := by
@@ -525,27 +531,107 @@ theorem loopCorrectionRate_eq_bernoulliCramerRate_zero
     loopCorrectionRate G = bernoulliCramerRate (loopDensity G) 0 := by
   rw [loopCorrectionRate_eq_neg_log, bernoulliCramerRate_zero_left]
 
-/-- **LDP-suite predicate bridge.** The Bernoulli loop MGF together
-    with the mean-centered Bernoulli Cramér rate function satisfies
-    the project LDP-suite Cramér predicate
-    `SKEFTHawking.LDP.IsCramerIIDUpperBound`: the centered rate
-    function is continuous and vanishes at the no-deviation event,
-    and the MGF is continuous with exact normalization
-    `mgf 0 = 1`. This discharges, for the loop-presence observable,
-    the structural shape the LDP suite demands of an honest Cramér
-    rate-function setup. -/
+/-- **The Bernoulli rate is a Cramér rate.** For `0 < p < 1` and
+    `x ∈ [0, 1]`, `bernoulliCramerRate p x` is the Legendre transform of
+    the cumulant generating function of a variable that is `1` with
+    probability `p` and `0` otherwise. Outside `[0, 1]` the Legendre
+    transform is `∞` (`SKEFTHawking.LDP.cramerRate_coinLaw`) and
+    `bernoulliCramerRate` is not. For `p = 0` the two differ on
+    `(0, 1]`, where the transform is `∞`. -/
+theorem cramerRate_coinLaw_eq_bernoulliCramerRate {p x : ℝ} (h0 : 0 < p) (h1 : p < 1)
+    (hx : x ∈ Set.Icc (0 : ℝ) 1) :
+    LDP.cramerRate id (LDP.coinLaw p) x = ((bernoulliCramerRate p x : ℝ) : EReal) := by
+  have e {r y : ℝ} (hr : r ≠ 0) : y * Real.log (y / r) = y * Real.log y - y * Real.log r := by
+    rcases eq_or_ne y 0 with rfl | hy
+    · simp
+    · rw [Real.log_div hy hr]; ring
+  rw [LDP.cramerRate_coinLaw h0 h1, ite_eq_left hx, e h0.ne', e (sub_pos.2 h1).ne',
+    EReal.coe_eq_coe_iff, bernoulliCramerRate, Real.negMulLog_def]
+  ring
+
+open MeasureTheory ProbabilityTheory Filter Set in
+/-- **Cramér's theorem for the loop-presence variables.** Let
+    `X₁, X₂, …` be independent, each `1` with probability
+    `p = loopDensity G` and `0` otherwise (`meanLaw (coinLaw p) n` is the
+    law of the mean of the first `n`). Then
+
+    * `bernoulliLoopMgf G` is their moment generating function;
+    * for every `n ≥ 1` and `x ∈ [p, 1]`, the mean of `n` of them is at
+      least `x` with probability at most
+      `exp (-n * bernoulliCramerRate p x)`;
+    * if `G` has a 4-cycle, the means satisfy the large deviation
+      principle at speed `n` with rate `bernoulliCramerRate p` on
+      `[0, 1]` and `∞` elsewhere.
+
+    The last part excludes `p = 0`, where the means are `0` and the rate
+    is `∞` on `(0, 1]`, which `bernoulliCramerRate 0` is not. The
+    complete bipartite 2×2 graph, with `p = 1/4`, is an example for all
+    three. -/
 theorem loopCorrection_isCramerIIDUpperBound
     [Fintype ν] [Fintype α] [DecidableEq ν] [DecidableEq α]
     (G : FactorGraph ν α) :
-    SKEFTHawking.LDP.IsCramerIIDUpperBound (bernoulliLoopMgf G)
-      (fun x => bernoulliCramerRate (loopDensity G) (x + loopDensity G)) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · exact (bernoulliCramerRate_continuous (loopDensity G)).comp
-      (continuous_id.add continuous_const)
-  · simp [bernoulliCramerRate_self]
-  · unfold bernoulliLoopMgf
-    fun_prop
-  · exact (bernoulliLoopMgf_zero G).le
+    mgf id (LDP.coinLaw (loopDensity G)) = bernoulliLoopMgf G ∧
+    (∀ n : ℕ, 0 < n → ∀ x ∈ Icc (loopDensity G) 1,
+      LDP.meanLaw (LDP.coinLaw (loopDensity G)) n (Ici x) ≤
+        ENNReal.ofReal (Real.exp (-(n * bernoulliCramerRate (loopDensity G) x)))) ∧
+    (¬ IsFourCycleFreeFactorGraph G →
+      LDP.HasLDP atTop (fun n : ℕ => (n : NNReal)⁻¹) (LDP.meanLaw (LDP.coinLaw (loopDensity G)))
+        fun x => if x ∈ Icc (0 : ℝ) 1 then
+          ENNReal.ofReal (bernoulliCramerRate (loopDensity G) x) else ⊤) := by
+  have h0 := loopDensity_nonneg G
+  have h1 := loopDensity_lt_one G
+  have hP := LDP.isProbabilityMeasure_coinLaw h0 h1.le
+  have hint (f : ℝ → ℝ) : ∫ y, f y ∂(LDP.coinLaw (loopDensity G)) =
+      (1 - loopDensity G) * f 0 + loopDensity G * f 1 := by
+    rw [LDP.coinLaw, integral_add_measure
+      ((integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top)
+      ((integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top)]
+    simp [ENNReal.toReal_ofReal, h0, h1.le]
+  refine ⟨?_, fun n hn x hx => ?_, fun hG => ?_⟩
+  · ext t
+    rw [mgf, hint, bernoulliLoopMgf]
+    simp
+  · -- Cramér's upper bound, with the Bernoulli rate below the Legendre transform also for `p = 0`
+    have hx0 : x ∈ Icc (0 : ℝ) 1 := ⟨h0.trans hx.1, hx.2⟩
+    have hrate : ((bernoulliCramerRate (loopDensity G) x : ℝ) : EReal) ≤
+        LDP.cramerRate id (LDP.coinLaw (loopDensity G)) x := by
+      rcases h0.eq_or_lt with hp | hp
+      · have hP0 := LDP.isProbabilityMeasure_coinLaw le_rfl zero_le_one
+        rcases hx0.1.eq_or_lt with rfl | hx1
+        · rw [← hp, bernoulliCramerRate_zero_left]
+          simpa using LDP.cramerRate_nonneg (μ := LDP.coinLaw 0) id 0
+        · have hdirac : LDP.coinLaw 0 = Measure.dirac 0 := by simp [LDP.coinLaw]
+          rw [← hp, LDP.cramerRate_eq_neg_log_of_ge aemeasurable_id
+            (fun t => LDP.integrable_coinLaw 0 _) (by simpa [hdirac, ae_dirac_eq] using hx1.le),
+            hdirac, show {ω : ℝ | id ω = x} = {x} from rfl,
+            Measure.dirac_apply' _ (measurableSet_singleton x)]
+          simp [hx1.ne]
+      · exact (cramerRate_coinLaw_eq_bernoulliCramerRate hp h1 hx0).ge
+    obtain ⟨Ω, mΩ, P, X, hme, hX, hind, hP'⟩ := exists_iid ℕ (LDP.coinLaw (loopDensity G))
+    have hmean : P[X 0] = loopDensity G := by
+      rw [(hX 0).integral_eq, hint]
+      simp
+    have hi : Integrable (X 0) P := by
+      have h2 := LDP.integrable_coinLaw (loopDensity G) id
+      rw [← (hX 0).map_eq] at h2
+      exact h2.comp_aemeasurable (hX 0).aemeasurable
+    have h3 := LDP.cramer_upper hind hme (fun i => ⟨(hX i).aemeasurable, (hX 0).aemeasurable,
+      (hX i).map_eq.trans (hX 0).map_eq.symm⟩) hi hn (x := x) (hmean.le.trans hx.1)
+    rw [LDP.cramerRate_of_hasLaw (hX 0)] at h3
+    rw [← LDP.map_mean_eq_meanLaw hind hX, Measure.map_apply
+      ((Finset.measurable_fun_sum _ fun i _ => hme i).div_const _) measurableSet_Ici]
+    refine h3.trans ?_
+    rw [← EReal.exp_coe, EReal.coe_neg, EReal.coe_mul]
+    exact EReal.exp_monotone (EReal.neg_le_neg_iff.2
+      (mul_le_mul_of_nonneg_left hrate (by exact_mod_cast n.zero_le)))
+  · have hp : 0 < loopDensity G :=
+      h0.lt_of_ne fun h => hG ((loopDensity_eq_zero_iff_fourCycleFree G).1 h.symm)
+    convert LDP.hasLDP_meanLaw (ν := LDP.coinLaw (loopDensity G))
+      (fun t => LDP.integrable_coinLaw _ _) using 2 with x
+    split_ifs with hx
+    · rw [cramerRate_coinLaw_eq_bernoulliCramerRate hp h1 hx,
+        EReal.toENNReal_of_ne_top (EReal.coe_ne_top _), EReal.toReal_coe]
+    · rw [LDP.cramerRate_coinLaw hp h1, ite_eq_right hx, EReal.toENNReal_top]
 
 /-- **Exact Cramér identity for the no-loop-correction event.** For
     every `n`, the probability that `n` independent loop-correction
