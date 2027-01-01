@@ -1,19 +1,14 @@
 /-
 # Phase 6r Wave 1c.3 — Toric-code Lagrangian-algebra witness
 
-The canonical concrete example of the bulk-boundary correspondence at
-the SymTFT level. Per Wave 1a.1 §5.3 and Wave 3a.1 §Q7, this is the
-*natural concrete substantive witness* of the Phase 6r framework — to
-our knowledge, after surveying Mathlib, Lean physlib, Coq UniMath,
-Isabelle AFP, and Agda 1Lab/agda-categories as of May 2026, the
-explicit Lean-formal realization of the Lagrangian-algebra / gapped-
-boundary correspondence for the toric code is new (the underlying
-physics is the textbook Kitaev-Kong / Bombin et al. result).
+What is proved here is a statement about sets of anyon labels: exactly two
+subsets of the four toric-code labels satisfy `IsLagrangianAnyonSet`. The
+correspondence between Lagrangian algebras and gapped boundaries is not
+stated or proved in this file.
 
-## Content
+## Background from the literature
 
-For the toric-code SymTFT bulk `Center (Discrete (ZMod 2))` =
-`Z(Vec_{Z_2})`, there are exactly **two Lagrangian algebras** up to
+The toric code `Z(Vec_{Z_2})` has exactly **two Lagrangian algebras** up to
 equivalence:
 
 - **`lagrangian_electric`** = `𝟙 ⊕ e` — the "electric" Lagrangian
@@ -24,21 +19,22 @@ equivalence:
   algebra, condensing the `m` anyon. Its corresponding gapped boundary
   is the dual magnetic boundary.
 
-The two Lagrangian algebras correspond, under the DMNO 2010 bulk-boundary
-bijection (`SymTFT/LagrangianAlgebra.lean`), to the two Morita-
-inequivalent gapped boundary conditions of the toric-code TQFT
-(Kitaev-Kong arXiv:1104.5047).
+In the literature these correspond to the two gapped boundary conditions of
+the toric code (Kitaev-Kong arXiv:1104.5047; for the general theorem
+Davydov-Müger-Nikshych-Ostrik arXiv:1009.2117). Neither statement is
+formalized here, and `SymTFT/LagrangianAlgebra.lean` does not contain one.
 
-## Implementation discipline
+## What the definitions say
 
-The toric-code Lagrangian-algebra content sits at predicate-substrate
-level for now: the existence of the two algebras is captured as a
-tracked Prop `IsToricCodeTwoLagrangianAlgebraStructure`, with the
-A-class published content (Kitaev-Kong 2012, Bombin-Martín-Delgado 2009)
-cited explicitly. The full Frobenius-algebra construction of `𝟙 ⊕ e`
-and `𝟙 ⊕ m` in `Center (Discrete (ZMod 2))` requires direct-sum
-structure on `Center C` that Mathlib does not currently ship at the
-right typeclass level, so we ship the predicate-level cross-bridge.
+`IsToricCodeTwoLagrangianAlgebraStructure` is a proposition about finite sets
+of labels: two sets, `{1, e}` and `{1, m}`, contain the vacuum, are closed
+under fusion, braid trivially and have two elements, and no other set does.
+The condition on the number of elements is the dimension condition, because
+all quantum dimensions are 1. No algebra object `𝟙 ⊕ e` or `𝟙 ⊕ m` and no
+gapped boundary is constructed. The category `toricCodeBulk` enters only
+through the statement that it has a braiding. It is the center of the discrete
+category on the multiplicative monoid `ZMod 2`, which has identity morphisms
+only, and is not the linear category `Z(Vec_{Z_2})`.
 
 ## References
 
@@ -88,62 +84,24 @@ inductive ToricCodeLagrangianLabel
   deriving DecidableEq, Repr
 
 /-- The two labels are distinct (no electric algebra is magnetic and
-vice versa). This is the categorical reflection of the toric-code's
-electric-magnetic duality being a *non-trivial* automorphism of the
-Lagrangian-algebra set. -/
+vice versa). This is a statement about two names, the constructors of an inductive
+type. -/
 theorem toricCode_labels_distinct :
     ToricCodeLagrangianLabel.electric ≠ ToricCodeLagrangianLabel.magnetic := by
   decide
 
 /-! ## §2. The toric-code two-Lagrangian-algebra tracked Prop -/
 
-/-- **`IsToricCodeTwoLagrangianAlgebraStructure`** — tracked Prop:
-the toric-code SymTFT bulk `Center (Discrete (ZMod 2))` admits exactly
-two Lagrangian algebras (up to equivalence), the electric `𝟙 ⊕ e` and
-the magnetic `𝟙 ⊕ m`.
+/-- **`IsToricCodeTwoLagrangianAlgebraStructure`**: `toricCodeBulk` has a braiding, and exactly two
+sets of toric-code labels satisfy `IsLagrangianAnyonSet`, that is, contain the vacuum, are closed
+under fusion, braid trivially and have two elements. They are `{1, e}` and `{1, m}`, see
+`toricCodeBulk_isToricCodeTwoLagrangianAlgebraStructure`.
 
-Per Kitaev-Kong arXiv:1104.5047, these are the two gapped boundary
-conditions of the toric code; per Bombin-Martín-Delgado arXiv:0803.5046,
-they correspond to condensing the electric vs magnetic anyon.
-
-**Phase 6r-prime C1.3 substantive ship (2026-05-25)**: predicate body
-strengthened from the prior predicate-substrate marker to substantively
-reference the C1.1+C1.2 content (`SymTFT/ToricCodeLagrangianAnyons.lean`):
-- IsBoundarySymTFTCorrespondence on the bulk
-- Existence of TWO distinct Lagrangian-algebra anyon sets in the toric
-  code MTC (per Kitaev-Kong arXiv:1104.5047 Theorem 5.4)
-- Both satisfying the Kitaev-Kong criterion (closed under fusion + trivial
-  mutual braiding + correct dimension)
-- The classification: every Lagrangian-algebra anyon set in toric code
-  is one of the two
-
-**Adversarial-review history**:
-- v1: extended predicate body with `(electric ≠ magnetic)` conjunct —
-  adversarial review correctly flagged this as P5 structural-tautology
-  (the 2-constructor inductive's distinctness is `decide`-able from
-  the definition alone, adding zero substantive content).
-- v2 (predicate-substrate marker): reverted body to bulk-correspondence
-  only, deferred substantive content to future sub-wave.
-- **v3 (this version, 2026-05-25)**: substantively strengthened body
-  using the C1.1+C1.2 Finset-level Lagrangian-anyon-set content. The
-  existential `∃ L₁ L₂ : Finset ToricAnyon, IsLagrangianAnyonSet L₁ ∧
-  IsLagrangianAnyonSet L₂ ∧ L₁ ≠ L₂ ∧ classification` is NOT decide-
-  able alone — it requires the C1.1+C1.2 substantive proofs that
-  the Kitaev-Kong axioms hold on the electric/magnetic sets and that
-  no other Finset of anyons satisfies the criterion (this is the
-  Bombin-Martín-Delgado / Kitaev-Kong "exactly two gapped boundaries"
-  classification).
-
-**Honest scope distinction**: this ships substantive C1 content at
-the *anyon-set level* via the Kitaev-Kong criterion. The concrete-
-object construction of `lagrangian_electric = 𝟙 ⊕ e` as a
-`MonObj`/`ComonObj`/`IsCommFrobeniusAlgebra` instance in `Center
-(Discrete (ZMod 2))` (requiring direct-sum structure on Drinfeld
-centers absent from Mathlib v4.29.1 at the right typeclass level)
-remains for Phase 7+ Mathlib upstream. The two distinct anyon sets
-correspond bijectively to the two gapped boundary conditions per
-Kitaev-Kong 2012 Theorem 5.4 — substantively sound for the SymTFT-
-boundary classification. -/
+This is a statement about sets of labels. The two conjuncts are independent of each other, no
+algebra object is constructed, and the statement is not the classification of Lagrangian algebras
+or of gapped boundaries. In the literature the two sets are the supports of the two Lagrangian
+algebras `𝟙 ⊕ e` and `𝟙 ⊕ m`, which correspond to the two gapped boundaries (Kitaev-Kong
+arXiv:1104.5047, Bombin-Martín-Delgado arXiv:0803.5046). -/
 def IsToricCodeTwoLagrangianAlgebraStructure : Prop :=
   Is3DTQFT toricCodeBulk ∧
   ∃ L₁ L₂ : Finset ToricAnyon,
@@ -161,12 +119,9 @@ theorem toricCodeBulk_is3DTQFT_anchor :
     Is3DTQFT toricCodeBulk :=
   toricCodeBulk_is3DTQFT
 
-/-- **C1.3 substantive discharge** (2026-05-25, A2-remediated): the
-toric-code bulk has the two-Lagrangian-algebra structure, substantively
-witnessed by the C1.1+C1.2 content. The existential is discharged using
-`lagrangianElectricSet` and `lagrangianMagneticSet` from
-`SymTFT/ToricCodeLagrangianAnyons.lean`; the universal classification
-uses `isLagrangianAnyonSet_classification`. -/
+/-- `IsToricCodeTwoLagrangianAlgebraStructure` holds: the two sets are `lagrangianElectricSet` and
+`lagrangianMagneticSet` from `SymTFT/ToricCodeLagrangianAnyons.lean`, and
+`isLagrangianAnyonSet_classification` shows that there is no other. -/
 theorem toricCodeBulk_isToricCodeTwoLagrangianAlgebraStructure :
     IsToricCodeTwoLagrangianAlgebraStructure :=
   ⟨toricCodeBulk_is3DTQFT_anchor,
