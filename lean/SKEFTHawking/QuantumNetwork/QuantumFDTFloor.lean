@@ -12,7 +12,10 @@ The mean energy of a quantum harmonic oscillator, `(ℏω/2)·coth(βℏω/2)`, 
 
 `quantumJohnsonPSD` is the one-sided symmetrized equilibrium current-noise density `4 σ ⟨E⟩` of a
 conductance `σ`. That a conductance has this density is the Callen–Welton relation. It enters as
-the definition, and no current operator or response function is constructed here. The density
+the definition, and no current operator or response function is constructed here. For the position
+of one undamped oscillator, `OscillatorFDT.lean` derives the relation between the symmetrized noise
+and the response from the Hamiltonian, with the same factor `coth(βℏω/2)`. That result does not
+identify a conductance, so the definition here remains an assumption. The density
 takes the place of the classical Johnson–Nyquist density `4 k_B T σ` (`FDTNoiseFloor.lean`). It
 already contains the classical noise, so the two are not added.
 

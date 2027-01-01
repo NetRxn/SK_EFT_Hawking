@@ -7,7 +7,16 @@ left side of an inclusive OR from all-one parameters, independently of
 the growth arguments. Legacy names do not prove physical uniqueness.
 The numerical companion computes incident photon equivalents only. Actual
 pump/state/modal/reservoir/dephasing-to-growth, transport and uniqueness
-remain BUILD; the distinct actual BEC growth task also remains required. -/
+remain BUILD; the distinct actual BEC growth task also remains required.
+
+DrivenKerrTail.lean treats one model in which the growth predicate is proved
+and not assumed. For a single driven Kerr mode with one-photon loss, the nested
+commutators of the annihilation operator with the undriven Kerr Hamiltonian, in
+the seminorm of a stationary state and in units of a chosen rate, satisfy
+IsBoundedByPolaritonPumpScale at n_max = (2|F|/gamma)^2, which is the proved
+bound on the mean occupation (kerr_commutator_isBounded). That module does not
+derive the chosen rate, the drive or the loss rate from a device, and it does not
+bound commutators in the operator norm or with the driven Hamiltonian. -/
 import SKEFTHawking.DKMBootstrap.HorizonTransportBootstrap
 
 namespace SKEFTHawking.DKMBootstrap
@@ -20,7 +29,8 @@ open Real
 noncomputable def polaritonOperatorGrowthScale (n_max : ℝ) : ℝ :=
   Real.sqrt n_max
 
-/-- The full HasOperatorGrowthBound premise at the adopted scalar and reference1. -/
+/-- The full HasOperatorGrowthBound premise at the adopted scalar and reference1. It is a
+premise in this file. DrivenKerrTail.lean proves it for one model of a driven Kerr mode. -/
 def IsBoundedByPolaritonPumpScale (commutatorNorm : ℕ → ℝ) (n_max : ℝ) : Prop :=
   HasOperatorGrowthBound commutatorNorm (polaritonOperatorGrowthScale n_max) 1
 
