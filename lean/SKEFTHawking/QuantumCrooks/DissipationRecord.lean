@@ -98,6 +98,30 @@ theorem reverse_miss_ge (hW : Measurable W) (hint : Integrable W P_F)
   rw [h2]
   exact Detection.miss_ge_of_klDiv δ h1 hα
 
+omit [IsProbabilityMeasure P_R] in
+/-- **The identity for a reference measure of any finite mass.** If `P_R` is a finite measure and
+not necessarily a probability measure, the divergence is finite and equals
+`β (⟨W⟩ - ΔF) + P_R(Ω) - 1`. The last two terms come from the definition of the divergence between
+measures of different mass. For `P_R(Ω) = 1` this is `dissipation_eq_klDiv`. -/
+theorem klDiv_eq_dissipation_add_mass [IsFiniteMeasure P_R] (hW : Measurable W)
+    (hint : Integrable W P_F)
+    (h : P_F = P_R.withDensity fun ω => ENNReal.ofReal (Real.exp (β * (W ω - ΔF)))) :
+    klDiv P_F P_R ≠ ∞ ∧
+      (klDiv P_F P_R).toReal = β * (∫ ω, W ω ∂P_F - ΔF) + P_R.real Set.univ - 1 := by
+  have hac : P_F ≪ P_R := h ▸ withDensity_absolutelyContinuous _ _
+  have hd : P_F.rnDeriv P_R =ᵐ[P_R] fun ω => ENNReal.ofReal (Real.exp (β * (W ω - ΔF))) := by
+    conv_lhs => rw [h]
+    exact Measure.rnDeriv_withDensity _ (by fun_prop)
+  have hllr : llr P_F P_R =ᵐ[P_F] fun ω => β * (W ω - ΔF) := by
+    filter_upwards [hac.ae_le hd] with ω hω
+    rw [llr, hω, ENNReal.toReal_ofReal (Real.exp_pos _).le, Real.log_exp]
+  have hi : Integrable (llr P_F P_R) P_F :=
+    (integrable_congr hllr).2 ((hint.sub (integrable_const _)).const_mul _)
+  refine ⟨klDiv_ne_top hac hi, ?_⟩
+  rw [toReal_klDiv hac hi, integral_congr_ae hllr, integral_const_mul,
+    integral_sub hint (integrable_const _)]
+  simp
+
 end General
 
 namespace FiniteTPM
@@ -605,6 +629,122 @@ theorem depolarizing_quench_control : ∃ (g : ℝ → Bool) (hg : Measurable g)
         Fin.sum_univ_two, hw]
     rw [hP]
     field_simp
+
+/-! ### Every trace-preserving channel -/
+
+variable (K) in
+/-- The backward weights are a finite measure of total mass `g`. -/
+theorem backwardLaw_real_univ :
+    IsFiniteMeasure (backwardLaw E₀ E₁ β K) ∧
+      (backwardLaw E₀ E₁ β K).real Set.univ = efficacy K E₁ β := by
+  refine ⟨(integrable_const_iff_isFiniteMeasure (one_ne_zero (α := ℝ))).1
+    (integrable_finsetLaw _ _ _), ?_⟩
+  have h := integral_finsetLaw (S := gaps E₀ E₁)
+    (fun W => (forward (adjointKraus K) E₁ E₀ β).nonneg (-W)) fun _ => 1
+  simp only [mul_one, integral_const, smul_eq_mul] at h
+  exact h.trans (sum_gaps_backward E₀ E₁ β K)
+
+/-- **The relative entropy for every trace-preserving channel.** Without a condition on `Φ(1)` the
+backward weights have total mass `g = tr[ρ₁ Φ(1)]` (`efficacy`), and the divergence of the forward
+law from them is `β (⟨W⟩ - ΔF) + g - 1`, at every real `β`. If the diagonal of `Φ(1)` is one then
+`g = 1`, and this is `noisy_dissipation_eq_klDiv`. -/
+theorem klDiv_eq_dissipation_add_efficacy (hK : IsKrausChannel K) :
+    klDiv (forwardLaw E₀ E₁ β K) (backwardLaw E₀ E₁ β K) ≠ ∞ ∧
+      (klDiv (forwardLaw E₀ E₁ β K) (backwardLaw E₀ E₁ β K)).toReal =
+        β * (average K E₀ E₁ β - deltaF E₀ E₁ β) + efficacy K E₁ β - 1 := by
+  have := isProbabilityMeasure_forwardLaw E₀ E₁ β hK
+  obtain ⟨_, hg⟩ := backwardLaw_real_univ E₀ E₁ β K
+  rw [← integral_forwardLaw, ← hg]
+  exact klDiv_eq_dissipation_add_mass measurable_id (integrable_finsetLaw _ _ _)
+    (forwardLaw_eq_withDensity E₀ E₁ β K)
+
+/-- **Full damping.** For `γ = 1`, `β = 1` and the energies `0, 1` before and after, `⟨W⟩ - ΔF` is
+`-1 / (1 + e)` (`ampDamp_control`) and `g - 1 = tanh (1 / 2)`. Their sum, the relative entropy, is
+`(e - 2) / (1 + e)`, which is positive although `⟨W⟩ - ΔF` is negative. -/
+theorem ampDamp_klDiv :
+    (klDiv (forwardLaw ![0, 1] ![0, 1] 1 (ampDampKraus 1))
+      (backwardLaw ![0, 1] ![0, 1] 1 (ampDampKraus 1))).toReal =
+        (Real.exp 1 - 2) / (1 + Real.exp 1) ∧
+      0 < (Real.exp 1 - 2) / (1 + Real.exp 1) := by
+  have h0 := Real.exp_pos 1
+  constructor
+  · have hp := Real.exp_pos (1 / 2)
+    have e2 : Real.exp 1 = Real.exp (1 / 2) ^ 2 := by
+      rw [← Real.exp_natCast_mul]; norm_num
+    have ht : Real.tanh (1 * ((![0, 1] : Fin 2 → ℝ) 1 - (![0, 1] : Fin 2 → ℝ) 0) / 2) =
+        (Real.exp 1 - 1) / (1 + Real.exp 1) := by
+      rw [show (1 * ((![0, 1] : Fin 2 → ℝ) 1 - (![0, 1] : Fin 2 → ℝ) 0) / 2 : ℝ) = 1 / 2 by simp,
+        Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq, Real.exp_neg, e2]
+      field_simp
+      ring
+    rw [(klDiv_eq_dissipation_add_efficacy _ _ _
+      (isKrausChannel_ampDampKraus zero_le_one le_rfl)).2, ampDamp_control.1, ampDamp_control.2,
+      efficacy_ampDampKraus 1 zero_le_one le_rfl, ht]
+    field_simp
+    ring
+  · have := Real.exp_one_gt_d9
+    exact div_pos (by linarith) (by positivity)
+
+/-- If the relative entropy vanishes, every transition of positive probability has
+`β (W - ΔF) = 0`. -/
+theorem gap_eq_of_klDiv_eq_zero (hK : IsKrausChannel K)
+    (h : klDiv (forwardLaw E₀ E₁ β K) (backwardLaw E₀ E₁ β K) = 0) {i f : n}
+    (hT : 0 < transition K i f) : β * (E₁ f - E₀ i - deltaF E₀ E₁ β) = 0 := by
+  have := isProbabilityMeasure_forwardLaw E₀ E₁ β hK
+  obtain ⟨_, -⟩ := backwardLaw_real_univ E₀ E₁ β K
+  have hm : E₁ f - E₀ i ∈ gaps E₀ E₁ := Finset.mem_image.mpr ⟨(i, f), Finset.mem_univ _, rfl⟩
+  have h1 := congrArg (fun μ => μ.real {E₁ f - E₀ i}) (klDiv_eq_zero_iff.1 h)
+  simp only [forwardLaw, backwardLaw] at h1
+  rw [finsetLaw_real_singleton (forward K E₀ E₁ β).nonneg hm,
+    finsetLaw_real_singleton (fun _ => (forward (adjointKraus K) E₁ E₀ β).nonneg _) hm] at h1
+  have hpos : 0 < (forward K E₀ E₁ β).P (E₁ f - E₀ i) := by
+    have hnn : ∀ i' f', 0 ≤ if E₁ f' - E₀ i' = E₁ f - E₀ i then joint K E₀ β i' f' else 0 :=
+      fun i' f' => ite_nonneg (joint_nonneg K E₀ β i' f') le_rfl
+    refine Finset.sum_pos' (fun i' _ => Finset.sum_nonneg fun f' _ => hnn i' f')
+      ⟨i, Finset.mem_univ _, Finset.sum_pos' (fun f' _ => hnn i f') ⟨f, Finset.mem_univ _, ?_⟩⟩
+    rw [ite_eq_left rfl]
+    exact mul_pos (FinitePositiveKernel.GibbsReset.gibbsWeights_pos E₀ β i) hT
+  have h2 := crooks_shifted K E₀ E₁ β (E₁ f - E₀ i)
+  rw [← h1] at h2
+  exact Real.exp_eq_one_iff _ |>.1 (mul_right_cancel₀ hpos.ne' (by rw [one_mul]; exact h2.symm))
+
+/-- **Exactly when the relative entropy is positive for depolarizing noise.** For `0 < p ≤ 1` and
+`β ≠ 0` the forward and backward laws of a change of the splitting from `a` to `b` differ unless
+both splittings vanish. -/
+theorem depolarizing_quench_klDiv_pos_iff {p : ℝ} (h0 : 0 < p) (h1 : p ≤ 1) (hβ : β ≠ 0)
+    {a b : ℝ} :
+    0 < (klDiv (forwardLaw ![0, a] ![0, b] β (depolarizingKraus p))
+      (backwardLaw ![0, a] ![0, b] β (depolarizingKraus p))).toReal ↔ a ≠ 0 ∨ b ≠ 0 := by
+  have hK := isKrausChannel_depolarizingKraus h0.le h1
+  have hT : ∀ i f, 0 < transition (depolarizingKraus p) i f := fun i f => by
+    rw [transition_depolarizingKraus h0.le h1]
+    split_ifs <;> linarith
+  rw [ENNReal.toReal_pos_iff, and_iff_left
+    (klDiv_eq_dissipation_add_efficacy ![0, a] ![0, b] β hK).1.lt_top, pos_iff_ne_zero,
+    ← not_and_or, not_iff_not]
+  constructor
+  · intro h
+    have key := fun i f => (mul_eq_zero.1
+      (gap_eq_of_klDiv_eq_zero ![0, a] ![0, b] β hK h (hT i f))).resolve_left hβ
+    have h00 := key 0 0
+    have h10 := key 1 0
+    have h01 := key 0 1
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h00 h10 h01
+    constructor <;> linarith
+  · rintro ⟨rfl, rfl⟩
+    have h := klDiv_eq_dissipation_add_efficacy ![0, 0] ![0, 0] β hK
+    have hd : ∀ f, krausMap (depolarizingKraus p) 1 f f = 1 := fun f => by
+      rw [krausMap_depolarizingKraus_one h0.le h1, Matrix.one_apply_eq]
+    rw [average_depolarizing_quench β h0.le h1, efficacy_eq_one_of_diag _ β hd] at h
+    have h2 := h.2
+    simp only [deltaF, sub_self, zero_mul, mul_zero, zero_div, add_zero, zero_add] at h2
+    exact ((ENNReal.toReal_eq_zero_iff _).1 h2).resolve_right h.1
+
+/-- `noisy_dissipation_eq_klDiv` covers a channel that is not unital (`plusReset_control`). -/
+example (E₀ E₁ : Fin 2 → ℝ) : β * (average plusResetKraus E₀ E₁ β - deltaF E₀ E₁ β) =
+    (klDiv (forwardLaw E₀ E₁ β plusResetKraus) (backwardLaw E₀ E₁ β plusResetKraus)).toReal :=
+  (noisy_dissipation_eq_klDiv E₀ E₁ β plusReset_control.1
+    (fun f => by rw [plusReset_control.2.1]; fin_cases f <;> rfl)).2
 
 end Noisy
 
