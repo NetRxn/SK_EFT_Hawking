@@ -297,12 +297,12 @@ theorem merger_no_spin (k₁ k₂ kf : KerrFamilyParams) (h₁ : k₁.J = 0) (h�
 /-- **The bound of `merger_no_spin` is attained**: two holes without rotation of the same mass `M`
 have the total area of one hole without rotation of mass `√2 M`. -/
 theorem merger_no_spin_attained {M : ℝ} (hM : 0 < M) :
-    ∃ k kf : KerrFamilyParams, k.M = M ∧ k.J = 0 ∧
+    ∃ k kf : KerrFamilyParams, k.M = M ∧ k.J = 0 ∧ kf.J = 0 ∧
       area k.M k.J + area k.M k.J = area kf.M kf.J ∧ 1 - kf.M / (k.M + k.M) = 1 - 1 / √2 := by
   have h2 : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
   have h0 : (0 : ℝ) < √2 := by positivity
   refine ⟨KerrFamilyParams.schwarzschildAsKerr hM,
-    KerrFamilyParams.schwarzschildAsKerr (mul_pos h0 hM), rfl, rfl, ?_, ?_⟩
+    KerrFamilyParams.schwarzschildAsKerr (mul_pos h0 hM), rfl, rfl, rfl, ?_, ?_⟩
   · change area M 0 + area M 0 = area (√2 * M) 0
     rw [area, area, root_zero, root_zero, mul_pow, h2]
     ring

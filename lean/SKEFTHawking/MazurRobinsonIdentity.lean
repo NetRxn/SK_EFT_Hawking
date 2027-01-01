@@ -34,7 +34,8 @@ divided by `2 X₁³ X₂³`, so `S` obeys a maximum principle.
   the same region and differ, so the boundary condition cannot be dropped.
 * `exteriorSolution_unique`: on the whole exterior two solutions coincide if `S` is bounded and
   tends to zero at infinity. No limit of `S` at the axis or the horizon is assumed.
-  `schwarzschild_pair_decay_needed` shows that a bound alone is not enough.
+  `schwarzschild_pair_decay_needed` shows that a bound alone is not enough, and
+  `schwarzschild_pair_bound_needed` that decay at infinity alone is not enough.
 
 **Two weights.** In the coordinates `x = (r - M)/σ`, `c = cos θ` with `σ² = M² - a²` the system has
 weight `x² - 1` in the `x` direction and `1 - c²` in the `c` direction, and these do not depend on
@@ -1188,21 +1189,25 @@ theorem exteriorSolution_unique {X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ X₂ Xu₂ Xv
 /-- **Decay at infinity is needed in `exteriorSolution_unique`.** The black holes without rotation
 of mass `1` and `11/10` solve the same system on the whole exterior, and the function `S` of the
 pair has the constant value `441/24200`, about `0.0182`, up to the axis and the horizon. It is
-bounded and not zero, so the two differ everywhere. -/
+bounded and not zero, so the two differ everywhere. All other hypotheses of the theorem hold, the
+continuity of the four functions included. -/
 theorem schwarzschild_pair_decay_needed :
     (∀ M : ℝ, M = 1 ∨ M = 11 / 10 →
       IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2)
         (fun z => kerrX M 0 (M + M * z.1) z.2) (fun z => M * kerrXr M 0 (M + M * z.1) z.2)
         (fun z => kerrXc M 0 (M + M * z.1) z.2)
         (fun z => kerrY M 0 (M + M * z.1) z.2) (fun z => M * kerrYr M 0 (M + M * z.1) z.2)
-        (fun z => kerrYc M 0 (M + M * z.1) z.2) kerrExterior) ∧
+        (fun z => kerrYc M 0 (M + M * z.1) z.2) kerrExterior ∧
+      ContinuousOn (fun z : ℝ × ℝ => kerrX M 0 (M + M * z.1) z.2) kerrExterior ∧
+      ContinuousOn (fun z : ℝ × ℝ => kerrY M 0 (M + M * z.1) z.2) kerrExterior) ∧
       ∀ z ∈ kerrExterior,
         sigmaDist (kerrX 1 0 (1 + 1 * z.1) z.2) (kerrY 1 0 (1 + 1 * z.1) z.2)
           (kerrX (11 / 10) 0 (11 / 10 + 11 / 10 * z.1) z.2)
           (kerrY (11 / 10) 0 (11 / 10 + 11 / 10 * z.1) z.2) = 441 / 24200 := by
   constructor
   · rintro M (rfl | rfl) <;>
-      exact kerr_isAxialSolution (by norm_num) (by norm_num) (by norm_num) subset_rfl
+      exact ⟨kerr_isAxialSolution (by norm_num) (by norm_num) (by norm_num) subset_rfl,
+        continuousOn_kerr (by norm_num) (by norm_num)⟩
   · intro z hz
     have h1 : (1 : ℝ) < z.1 := hz.1
     have h2 : -1 < z.2 ∧ z.2 < 1 := hz.2
@@ -1217,6 +1222,140 @@ theorem schwarzschild_pair_decay_needed :
     generalize (1 - z.2 ^ 2) * (1 + z.1) ^ 2 = t at h5
     field_simp
     ring
+
+/-- The function `(1 - c²) (1 + x)³ / (x - 1)` and zero solve the axial system on the exterior. It
+is the Schwarzschild function `(1 - c²) (1 + x)²` of mass one times `(x + 1)/(x - 1)`. -/
+private theorem singular_isAxialSolution :
+    IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2)
+      (fun z => (1 - z.2 ^ 2) * ((1 + z.1) ^ 3 / (z.1 - 1)))
+      (fun z => (1 - z.2 ^ 2) * ((1 + z.1) ^ 2 * (2 * z.1 - 4) / (z.1 - 1) ^ 2))
+      (fun z => -(2 * z.2) * ((1 + z.1) ^ 3 / (z.1 - 1)))
+      (fun _ => 0) (fun _ => 0) (fun _ => 0) kerrExterior := by
+  have hx : ∀ z ∈ kerrExterior, (1 : ℝ) < z.1 := fun z hz => hz.1
+  have hc : ∀ z ∈ kerrExterior, 0 < 1 - z.2 ^ 2 := fun z hz => by
+    have h1 : -1 < z.2 ∧ z.2 < 1 := hz.2
+    nlinarith
+  have d3 (x : ℝ) : HasDerivAt (fun s : ℝ => (1 + s) ^ 3) (3 * (1 + x) ^ 2) x :=
+    (((hasDerivAt_id x).const_add 1).fun_pow 3).congr_deriv (by simp)
+  have d1 (x : ℝ) : HasDerivAt (fun s : ℝ => s - 1) 1 x := (hasDerivAt_id x).sub_const 1
+  have dc (t : ℝ) : HasDerivAt (fun s : ℝ => 1 - s ^ 2) (-(2 * t)) t := by
+    simpa using (hasDerivAt_pow 2 t).const_sub 1
+  refine ⟨fun z hz => ?_, fun z hz => ?_, fun z _ => (dc z.2).mul_const _,
+    fun z _ => hasDerivAt_const _ _, fun z _ => hasDerivAt_const _ _, fun z hz => ?_, fun z _ => ?_⟩
+  · have h1 := hx z hz
+    have h2 := hc z hz
+    have h3 : 0 < z.1 - 1 := by linarith
+    positivity
+  · have h3 : z.1 - 1 ≠ 0 := by linarith [hx z hz]
+    refine (((d3 z.1).fun_div (d1 z.1) h3).const_mul (1 - z.2 ^ 2)).congr_deriv ?_
+    field_simp
+    ring
+  · have h3 : z.1 - 1 ≠ 0 := by linarith [hx z hz]
+    have h4 : (1 + z.1) ≠ 0 := by linarith [hx z hz]
+    have h5 := (hc z hz).ne'
+    have dl : HasDerivAt (fun s : ℝ => 2 * s - 4) 2 z.1 := by
+      simpa using ((hasDerivAt_id z.1).const_mul 2).sub_const 4
+    refine ⟨(1 - z.2 ^ 2) * (((3 * (1 + z.1) ^ 2 * (2 * z.1 - 4) + (1 + z.1) ^ 3 * 2) * (z.1 - 1) -
+      (1 + z.1) ^ 3 * (2 * z.1 - 4) * 1) / (z.1 - 1) ^ 2),
+      (-2 + 6 * z.2 ^ 2) * ((1 + z.1) ^ 3 / (z.1 - 1)), ?_, ?_, ?_⟩
+    · refine ((((d3 z.1).fun_mul dl).fun_div (d1 z.1) h3).const_mul
+        (1 - z.2 ^ 2)).congr_of_eventuallyEq ?_
+      filter_upwards [lt_mem_nhds (hx z hz)] with s hs
+      have : s - 1 ≠ 0 := by linarith
+      field_simp
+      ring
+    · have dt : HasDerivAt (fun t : ℝ => (1 - t ^ 2) * -(2 * t)) (-2 + 6 * z.2 ^ 2) z.2 := by
+        have h6 : HasDerivAt (fun t : ℝ => -(2 * t)) (-2) z.2 :=
+          ((hasDerivAt_id z.2).const_mul 2).fun_neg.congr_deriv (by simp)
+        exact ((dc z.2).fun_mul h6).congr_deriv (by ring)
+      refine (dt.mul_const ((1 + z.1) ^ 3 / (z.1 - 1))).congr_of_eventuallyEq
+        (Eventually.of_forall fun t => ?_)
+      ring
+    · field_simp
+      ring
+  · exact ⟨0, 0, by simpa using hasDerivAt_const z.1 (0 : ℝ),
+      by simpa using hasDerivAt_const z.2 (0 : ℝ), by simp⟩
+
+/-- **The bound near the horizon is needed in `exteriorSolution_unique`.** Let `X₁` belong to the
+black hole without rotation of mass one and put `X₂ = X₁ (x + 1)/(x - 1)`, with the twist potential
+zero for both. Both pairs are continuous solutions of the same system on the whole exterior. The
+function `S` of the pair is `2/(x² - 1)`. It tends to zero at infinity and has no bound near the
+horizon `x = 1`, and the two differ everywhere. -/
+theorem schwarzschild_pair_bound_needed :
+    ∃ X₂ Xu₂ Xv₂ : ℝ × ℝ → ℝ,
+      (∀ z ∈ kerrExterior, X₂ z = kerrX 1 0 (1 + 1 * z.1) z.2 * ((z.1 + 1) / (z.1 - 1))) ∧
+      IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2)
+        (fun z => kerrX 1 0 (1 + 1 * z.1) z.2) (fun z => 1 * kerrXr 1 0 (1 + 1 * z.1) z.2)
+        (fun z => kerrXc 1 0 (1 + 1 * z.1) z.2)
+        (fun z => kerrY 1 0 (1 + 1 * z.1) z.2) (fun z => 1 * kerrYr 1 0 (1 + 1 * z.1) z.2)
+        (fun z => kerrYc 1 0 (1 + 1 * z.1) z.2) kerrExterior ∧
+      IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2) X₂ Xu₂ Xv₂
+        (fun _ => 0) (fun _ => 0) (fun _ => 0) kerrExterior ∧
+      ContinuousOn X₂ kerrExterior ∧
+      (∀ z ∈ kerrExterior,
+        sigmaDist (kerrX 1 0 (1 + 1 * z.1) z.2) (kerrY 1 0 (1 + 1 * z.1) z.2) (X₂ z) 0 =
+          2 / (z.1 ^ 2 - 1)) ∧
+      (∀ ε > 0, ∃ R, ∀ z ∈ kerrExterior, R ≤ z.1 →
+        sigmaDist (kerrX 1 0 (1 + 1 * z.1) z.2) (kerrY 1 0 (1 + 1 * z.1) z.2) (X₂ z) 0 ≤ ε) ∧
+      (∀ B, ∃ z ∈ kerrExterior,
+        B < sigmaDist (kerrX 1 0 (1 + 1 * z.1) z.2) (kerrY 1 0 (1 + 1 * z.1) z.2) (X₂ z) 0) ∧
+      ∀ z ∈ kerrExterior, kerrX 1 0 (1 + 1 * z.1) z.2 ≠ X₂ z := by
+  have hx : ∀ z ∈ kerrExterior, (1 : ℝ) < z.1 := fun z hz => hz.1
+  have hc : ∀ z ∈ kerrExterior, 0 < 1 - z.2 ^ 2 := fun z hz => by
+    have h1 : -1 < z.2 ∧ z.2 < 1 := hz.2
+    nlinarith
+  have e (z : ℝ × ℝ) : kerrX 1 0 (1 + 1 * z.1) z.2 = (1 - z.2 ^ 2) * (1 + z.1) ^ 2 ∧
+      kerrY 1 0 (1 + 1 * z.1) z.2 = 0 := by
+    constructor <;> simp [kerrX, kerrY]
+  have hS : ∀ z ∈ kerrExterior, sigmaDist (kerrX 1 0 (1 + 1 * z.1) z.2)
+      (kerrY 1 0 (1 + 1 * z.1) z.2) ((1 - z.2 ^ 2) * ((1 + z.1) ^ 3 / (z.1 - 1))) 0 =
+        2 / (z.1 ^ 2 - 1) := by
+    intro z hz
+    have h1 := hx z hz
+    have h2 := (hc z hz).ne'
+    have h3 : z.1 - 1 ≠ 0 := by linarith
+    have h4 : 1 + z.1 ≠ 0 := by linarith
+    have h5 : z.1 ^ 2 - 1 ≠ 0 := by nlinarith
+    rw [(e z).1, (e z).2, sigmaDist]
+    field_simp
+    ring
+  refine ⟨_, _, _, fun z hz => ?_, kerr_isAxialSolution (by norm_num) (by norm_num) (by norm_num)
+    subset_rfl, singular_isAxialSolution, ?_, hS, fun ε hε => ⟨1 + 2 / ε, fun z hz hR => ?_⟩,
+    fun B => ?_, fun z hz h => ?_⟩
+  · rw [(e z).1]
+    ring
+  · have c₁ : Continuous fun z : ℝ × ℝ => 1 - z.2 ^ 2 := by fun_prop
+    have c₂ : Continuous fun z : ℝ × ℝ => (1 + z.1) ^ 3 := by fun_prop
+    have c₃ : Continuous fun z : ℝ × ℝ => z.1 - 1 := by fun_prop
+    exact c₁.continuousOn.mul (c₂.continuousOn.div c₃.continuousOn fun z hz => by
+      linarith [hx z hz])
+  · have h1 := hx z hz
+    rw [hS z hz, div_le_iff₀ (by nlinarith)]
+    have h2 : 2 ≤ ε * (z.1 - 1) := by
+      have h3 : 2 / ε ≤ z.1 - 1 := by linarith
+      rwa [div_le_iff₀' hε] at h3
+    nlinarith [mul_pos hε (sub_pos.2 h1)]
+  · have hB : (0 : ℝ) < 1 / (|B| + 1) := by positivity
+    have hB1 : 1 / (|B| + 1) ≤ 1 := (div_le_one (by positivity)).2 (by linarith [abs_nonneg B])
+    have hmem : ((1 + 1 / (2 * (|B| + 1)), 0) : ℝ × ℝ) ∈ kerrExterior := by
+      refine ⟨?_, by norm_num, by norm_num⟩
+      change (1 : ℝ) < 1 + 1 / (2 * (|B| + 1))
+      have : (0 : ℝ) < 1 / (2 * (|B| + 1)) := by positivity
+      linarith
+    refine ⟨_, hmem, ?_⟩
+    rw [hS _ hmem]
+    have h0 := abs_nonneg B
+    have hh : (1 + 1 / (2 * (|B| + 1))) ^ 2 - 1 = (4 * (|B| + 1) + 1) / (4 * (|B| + 1) ^ 2) := by
+      field_simp
+      ring
+    rw [hh, div_div_eq_mul_div, lt_div_iff₀ (by positivity)]
+    nlinarith [le_abs_self B, mul_nonneg h0 h0]
+  · have h1 := hx z hz
+    have h2 := hS z hz
+    rw [← h, (e z).2, sigmaDist, sub_self, sub_self] at h2
+    have h3 : 0 < 2 / (z.1 ^ 2 - 1) := div_pos two_pos (by nlinarith)
+    rw [← h2] at h3
+    simp at h3
 
 /-! ## The same equations with one weight -/
 
