@@ -10,10 +10,11 @@ area theorem (Hawking 1971 *Phys. Rev. Lett.* 26 1344) at the curve-
 level null-generator scope. The substantive content is the
 **area-evolution monotone-rigidity theorem**: if a horizon area
 `A(λ)` along a null generator satisfies the area-evolution equation
-`A'(λ) = θ(λ) · A(λ)` with non-negative expansion `θ(λ) ≥ 0` (the
-Penrose-1968 classical-area-monotonicity theorem under NEC + cosmic
-censorship hypothesis), then `A(λ)` is non-decreasing in the affine
-parameter `λ`.
+`A'(λ) = θ(λ) · A(λ)` with non-negative expansion `θ(λ) ≥ 0`, then
+`A(λ)` is non-decreasing in the affine parameter `λ`. In this module
+`θ ≥ 0` is an assumption. `HorizonFocusing.lean` derives it from the
+focusing inequality for a generator that is complete to the future, and
+proves the monotonicity without it (`area_monotoneOn_of_complete`).
 
 **Mathematical content (Hawking 1971 / Wald §12.2 / Hawking-Ellis 1973
 §9.2):** the null-generator congruence on the future event horizon has
@@ -22,11 +23,14 @@ expansion `θ` satisfying the Raychaudhuri equation:
     dθ/dλ  =  −θ²/(n−2) − σ² − R_kk,
 
 where `R_kk = R_μν k^μ k^ν ≥ 0` (NEC) and `σ²`, `θ²/(n−2)` are
-non-negative. Cosmic censorship (no naked singularities) forbids the
-generators from terminating at finite `λ`, so the focusing inequality
-`θ' ≤ −θ²/(n−2) − R_kk ≤ 0` cannot drive `θ → −∞` at finite `λ` (the
-generator would be removed from the horizon if it focused). Hence
-`θ ≥ 0` on the horizon (Hawking 1971 Lemma).
+non-negative. If `θ < 0` at some point, the focusing inequality
+`θ' ≤ −θ²/(n−2)` drives `θ → −∞` at finite `λ`. A generator that runs
+over all `λ ≥ 0` without a caustic therefore has `θ ≥ 0`
+(`HorizonFocusing.expansion_nonneg_of_complete`). That the generators of
+an event horizon have this property is the manifold part of the
+classical argument (Penrose's theorem on the structure of the horizon
+together with assumptions on the spacetime); it is not proved in this
+library.
 
 Given `θ ≥ 0`, the area density along a null generator evolves as
 `A'(λ) = θ(λ) · A(λ)`, which is non-negative for `A ≥ 0`. Hence the
@@ -61,9 +65,10 @@ open SKEFTHawking.AreaTheorem
 We encode the curve-level area-evolution hypothesis on the parametric
 interval `[0, L]`: a real-valued area function `A : ℝ → ℝ` and an
 expansion function `θ : ℝ → ℝ` with the area-evolution ODE `A'(λ) =
-θ(λ) · A(λ)`. The substantive content is the encoded NEC + cosmic-
-censorship reduction to `θ ≥ 0` (the Hawking-1971 lemma), which
-combined with `A ≥ 0` gives `A' ≥ 0`.
+θ(λ) · A(λ)`. The sign `θ ≥ 0` is a field of the structure, hence an
+assumption; combined with `A ≥ 0` it gives `A' ≥ 0`. For a complete
+generator `HorizonFocusing.IsGeneratorOn.isHorizonAreaCurve` supplies
+the field from the focusing inequality.
 -/
 
 /--
@@ -77,8 +82,9 @@ hypothesis on the parametric interval `[0, L]`. The functions
 - `A_continuous` — `A` is continuous on `[0, L]`;
 - `A_evolution` — the area-evolution ODE `A'(λ) = θ(λ) · A(λ)` on
   `(0, L)` (the area's logarithmic derivative is the expansion);
-- `theta_nonneg` — `θ(λ) ≥ 0` on `(0, L)`, encoding the NEC + cosmic-
-  censorship reduction (the Hawking-1971 lemma).
+- `theta_nonneg`: `θ(λ) ≥ 0` on `(0, L)`. This is assumed here, not
+  derived; see `HorizonFocusing.lean` for the derivation from
+  completeness and the focusing inequality.
 -/
 structure IsHorizonAreaCurve (A θ : ℝ → ℝ) (L : ℝ) : Prop where
   /-- The parametric interval `[0, L]` is non-degenerate. -/
@@ -90,7 +96,7 @@ structure IsHorizonAreaCurve (A θ : ℝ → ℝ) (L : ℝ) : Prop where
   /-- Area-evolution ODE: `A'(λ) = θ(λ) · A(λ)` on `(0, L)`. -/
   A_evolution : ∀ lam ∈ Set.Ioo (0 : ℝ) L,
       HasDerivAt A (θ lam * A lam) lam
-  /-- NEC + cosmic-censorship: `θ(λ) ≥ 0` on `(0, L)`. -/
+  /-- Assumed sign of the expansion: `θ(λ) ≥ 0` on `(0, L)`. -/
   theta_nonneg : ∀ lam ∈ Set.Ioo (0 : ℝ) L, 0 ≤ θ lam
 
 /-! ## §2 Wave-headline curve-theoretic area-monotonicity theorem
@@ -106,8 +112,8 @@ headline).** Under the curve-level area-evolution hypothesis
 decreasing on `[0, L]`.
 
 **Substantive content:** this is the curve-theoretic 1D distillation
-of the Hawking 1971 area theorem. The non-negativity of the expansion
-(NEC + cosmic-censorship reduction) plus the area-evolution ODE
+of the Hawking 1971 area theorem. The non-negativity of the expansion,
+which is a hypothesis here, plus the area-evolution ODE
 `A' = θ · A` produces `A' = θ · A ≥ 0` (product of two non-negatives),
 which together with continuity implies monotone-non-decrease.
 
@@ -300,12 +306,10 @@ theorem at the curve-theoretic null-generator-evolution scope.
 4. `const_horizon_area_monotone` (substantive composition: constant
    witness ⟹ MonotoneOn via §2 + §4).
 
-**Post-wave ruthless audit cut (1):** removed
-`isHorizonAreaCurve_implies_isHorizonAreaNonDecreasing`
-(P3 trivial restatement; `IsHorizonAreaNonDecreasing` is
-definitionally `Monotone`, so `horizon_area_curve_to_global_monotone`
-already produces the predicate directly without a separate
-restatement).
+`isHorizonAreaCurve_implies_isHorizonAreaNonDecreasing` restates
+`horizon_area_curve_to_global_monotone` in terms of
+`IsHorizonAreaNonDecreasing`, which is `Monotone` by definition; it has
+no content of its own.
 
 **Strengthening pre-pass discipline (applied prospectively):**
 1. **Bundle redundancy** ✓ — the 5 conjuncts of `IsHorizonAreaCurve`

@@ -1,34 +1,42 @@
 import SKEFTHawking.Basic
 
 /-!
-# Non-Abelian Fracton Obstruction
+# Non-Abelian Fracton Theories: Recorded Labels
 
 ## Overview
 
-Formalizes the NEGATIVE RESULT that non-Abelian fracton gauge theories are
-NOT compatible with Yang-Mills algebra. This closes the fracton route to
-emergent non-Abelian gauge structure.
+This module records a classification and four comparisons between fracton
+symmetric tensor gauge theories and Yang-Mills (YM) theory. They are labels,
+not derivations: `ym_compatibility` is defined as `false` on each case, the
+theorems about it hold by `rfl`, and the four comparisons are inequalities
+between declared numbers such as `2 ≠ 1`. They do not prove that a fracton
+theory is incompatible with a Yang-Mills algebra.
 
-## The Question
+The theorem is in `GaugeClosure.lean`. The transformations
+`δ_α A = D α + ⁅A, α⁆` close with parameters that do not depend on `A` if and
+only if `D` is a derivation (`GaugeClosure.closes_iff_derivation`, for a Lie
+algebra with a nonzero double bracket). So `∂ᵢ` closes, and
+`δ A_ij = ∂ᵢ∂ⱼ α + ⁅A_ij, α⁆` does not (`GaugeClosure.symmetricTensor_not_closes`).
 
-Can non-Abelian generalizations of fracton symmetric tensor gauge theory
-produce emergent SU(N) gauge structure? The answer is NO, for 4 structural
-reasons:
+Scope of that theorem: parameters that do not depend on the fields, and no
+fields besides `A`. Published non-Abelian tensor theories change one of these
+points, and the theorem does not speak about them. The mobility of charges is
+a separate matter.
 
-1. **Derivative order mismatch**: Fracton uses ∂∂ (2 derivatives), YM uses ∂ (1 derivative)
-2. **Tensor rank incompatibility**: Fracton gauge field A_ij is rank-2 symmetric,
-   YM gauge field A_μ is rank-1
-3. **Gauge parameter mismatch**: Fracton uses scalar α, YM uses Lie-algebra valued Λ^a
-4. **Mobility constraint**: Fracton charges are immobile (by definition), YM charges
-   are mobile — fundamentally incompatible dynamics
+## The Recorded Comparisons
 
-## Investigated Constructions
+1. **Derivative order**: fracton uses ∂∂ (2 derivatives), YM uses ∂ (1 derivative)
+2. **Tensor rank**: the fracton gauge field A_ij is rank-2 symmetric, the YM
+   gauge field A_μ is rank-1
+3. **Gauge parameter**: one scalar α against dim(G) components. This compares the
+   abelian fracton theory with YM; a fracton theory with a colour index has
+   dim(G) parameter functions too
+4. **Mobility**: isolated fracton charges are immobile, YM charges are mobile
 
-Two known non-Abelian fracton constructions were analyzed:
+## Recorded Constructions
+
 - Wang-Xu-Yau (WXY): non-Abelian tensor gauge theory
 - Bulmash-Barkeshli (BB): twisted fracton models
-
-Neither produces Yang-Mills-compatible algebra.
 
 ## References
 
@@ -53,26 +61,26 @@ inductive FractonGaugeType where
   /-- Bulmash-Barkeshli twisted fracton model -/
   | non_abelian_bb
 
-/-- Whether a fracton gauge type is compatible with Yang-Mills algebra.
-    NONE of them are — this is the main negative result. -/
+/-- Recorded label: whether a fracton gauge type is classified as compatible with a
+    Yang-Mills algebra. The value is set to `false` by definition and is not derived.
+    For a theorem see `GaugeClosure.closes_iff_derivation` and its scope. -/
 def ym_compatibility : FractonGaugeType → Bool
   | FractonGaugeType.abelian_tensor => false
   | FractonGaugeType.non_abelian_wxy => false
   | FractonGaugeType.non_abelian_bb => false
 
-/-- **Wang-Xu-Yau is NOT Yang-Mills compatible.**
-    The WXY construction produces a non-Abelian tensor gauge theory, but
-    the gauge algebra does not reduce to any SU(N) Lie algebra. -/
+/-- The label of the Wang-Xu-Yau type is `false`, by definition of `ym_compatibility`.
+    Nothing about the gauge algebra of that construction is derived here. -/
 theorem wxy_not_ym_compatible :
     ym_compatibility FractonGaugeType.non_abelian_wxy = false := rfl
 
-/-- **Bulmash-Barkeshli is NOT Yang-Mills compatible.**
-    The BB twisted fracton model has a non-Abelian structure, but it
-    is a discrete gauge theory (not continuous Lie group). -/
+/-- The label of the Bulmash-Barkeshli type is `false`, by definition of
+    `ym_compatibility`. Nothing about that construction is derived here. -/
 theorem bb_not_ym_compatible :
     ym_compatibility FractonGaugeType.non_abelian_bb = false := rfl
 
-/-- **No fracton gauge type is Yang-Mills compatible.** -/
+/-- All three labels are `false`, by definition of `ym_compatibility`. This is a record
+    of the classification, not a proof of incompatibility. -/
 theorem no_fracton_is_ym_compatible (f : FractonGaugeType) :
     ym_compatibility f = false := by
   match f with
@@ -81,10 +89,13 @@ theorem no_fracton_is_ym_compatible (f : FractonGaugeType) :
   | FractonGaugeType.non_abelian_bb => rfl
 
 /-!
-## Structural Obstructions
+## Recorded Differences
+
+The names below speak of obstructions. What is recorded is a list of four
+differences; none of them is shown here to prevent a Yang-Mills algebra.
 -/
 
-/-- The 4 structural obstructions preventing fracton-YM compatibility. -/
+/-- Names of the 4 recorded differences between fracton and YM theories. -/
 inductive Obstruction where
   /-- Fracton uses ∂∂ (2 derivatives), YM uses ∂ (1 derivative) -/
   | derivative_order
@@ -95,19 +106,20 @@ inductive Obstruction where
   /-- Fracton charges are immobile, YM charges are mobile -/
   | mobility_constraint
 
-/-- The list of all 4 structural obstructions. -/
+/-- The list of the 4 recorded differences. -/
 def obstructions : List Obstruction :=
   [Obstruction.derivative_order, Obstruction.tensor_rank,
    Obstruction.gauge_parameter, Obstruction.mobility_constraint]
 
-/-- **There are exactly 4 structural obstructions.** -/
+/-- The declared list has 4 entries. -/
 theorem obstruction_count : obstructions.length = 4 := by decide
 
 /-!
-## Derivative Order Mismatch (Obstruction 1)
+## Derivative Order (Comparison 1)
 
-The most fundamental obstruction: fracton gauge transformations use 2
-spatial derivatives while YM uses 1.
+Fracton gauge transformations use 2 spatial derivatives while YM uses 1. The
+reason why the order matters is `GaugeClosure.secondOrder_not_closes`; the
+comparison of the two declared numbers does not show it.
 -/
 
 /-- Derivative order in gauge transformation for different theories. -/
@@ -123,7 +135,7 @@ theorem fracton_higher_derivative :
     gauge_derivative_order_fracton > gauge_derivative_order_ym := by decide
 
 /-!
-## Tensor Rank Mismatch (Obstruction 2)
+## Tensor Rank (Comparison 2)
 -/
 
 /-- Rank of the gauge field for different theories. -/
@@ -135,7 +147,10 @@ theorem tensor_rank_mismatch :
     gauge_field_rank_fracton ≠ gauge_field_rank_ym := by decide
 
 /-!
-## Gauge Parameter Dimension (Obstruction 3)
+## Gauge Parameter Dimension (Comparison 3)
+
+The number 1 belongs to the abelian fracton theory. With a colour index the
+fracton transformation has dim(G) parameter functions, as in YM.
 -/
 
 /-- Dimension of the gauge parameter space. -/
@@ -157,13 +172,11 @@ theorem gauge_param_mismatch_su3 :
     gauge_param_dim_fracton ≠ gauge_param_dim_ym 3 := by decide
 
 /-!
-## Summary: All Obstructions are Independent
-
-Each obstruction is sufficient on its own to prevent fracton-YM compatibility.
-Together, they form a comprehensive structural argument.
+## Summary of the Comparisons
 -/
 
-/-- **All 4 obstructions hold simultaneously.** -/
+/-- The comparisons of the declared derivative orders, tensor ranks and parameter
+    dimensions (for SU(2) and SU(3)), collected. Mobility is not among them. -/
 theorem all_obstructions_hold :
     gauge_derivative_order_fracton ≠ gauge_derivative_order_ym ∧
     gauge_field_rank_fracton ≠ gauge_field_rank_ym ∧
@@ -172,20 +185,18 @@ theorem all_obstructions_hold :
   refine ⟨?_, ?_, ?_, ?_⟩ <;> decide
 
 /-!
-## Strengthening: Obstruction Independence
+## Three of the Comparisons
 -/
 
-/-- **The 4 obstructions are independent — each is individually sufficient
-    to prevent YM compatibility, and they arise from different mathematical
-    structures (derivatives, rank, parameters, algebra). -/
--- PROVIDED SOLUTION: Each obstruction is a ≠ statement on different fields.
--- They can all be proved by decide individually.
+/-- Three inequalities between declared numbers: derivative order, tensor rank and
+    parameter dimension for SU(2). In spite of the name, neither independence nor
+    sufficiency for incompatibility is stated or proved. -/
 theorem obstructions_individually_sufficient :
-    -- Derivative order alone prevents compatibility
+    -- Declared derivative orders differ
     (gauge_derivative_order_fracton ≠ gauge_derivative_order_ym) ∧
-    -- Rank alone prevents compatibility
+    -- Declared ranks differ
     (gauge_field_rank_fracton ≠ gauge_field_rank_ym) ∧
-    -- Parameter dimension alone prevents compatibility (for SU(2))
+    -- Declared parameter dimensions differ (for SU(2))
     (gauge_param_dim_fracton ≠ gauge_param_dim_ym 2) := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
