@@ -1,94 +1,69 @@
 /-
-# Phase 6r-prime substantive-content consolidated closure bundle
+# The results of Phase 6r-prime in one conjunction
 
-This module ships a single declarative aggregation of the SUBSTANTIVE
-content of Phase 6r-prime, post-audit-remediation. It is intended as
-the single anchor point for the M-R dual-phase 6r + 6r' adversarial
-review (after M3 Layer B + A5 + M5 ship).
+The theorem `phase_6r_prime_substantive_closure` collects statements that are
+proved in other modules. The conjuncts differ much in strength. Some are theorems
+about spaces and categories, such as the smooth structure on `RP4` and the fusion
+rule `e ⊗ e ≅ 1` in the center of `ℤ/2`-graded modules. Others restate a
+definition or say only that an object exists.
 
-## What this module ships
+## Contents
 
-A single `phase_6r_prime_substantive_closure` theorem bundling:
-
-1. **Original W1 (Pin⁺ bordism substrate)**: substantive Quotient construction
-   `Omega4PinPlusBordism ≃+ ZMod 16` + Pin⁺ bordism Setoid + AddCommGroup.
-2. **Post-A1 Anderson-dual Pin⁺ chain**: substantive `TP5PinPlus :=
-   AddChar (ZMod 16) Circle` + Pontryagin discharge `circleEquivComplex.trans
-   zmodAddEquiv.symm` (NOT P5 identity wrapper).
-3. **Post-A1 Anderson-dual relation**: composition of Pontryagin chain + W1.2
-   substrate iso.
-4. **Original W4-η-1 substrate η-invariant**: `substrateEtaInvariant s :=
-   ZMod.toAddCircle s.z16_class` + substantive vanishing biconditional.
+1. **Integers modulo 16**: `Omega4PinPlusBordism ≃+ ZMod 16`, see below.
+2. **The dual of `ZMod 16`**: `TP5PinPlus`, the group `AddChar (ZMod 16) Circle`, is
+   isomorphic to `ZMod 16`.
+3. **The relation between 1 and 2**: the composition of the isomorphisms.
+4. **`substrateEtaInvariant s`**, the image of `s.z16_class` in `ℝ/ℤ`, vanishes
+   exactly when `s.z16_class` does.
 5. **`IsDMNOBiconditional B := Is3DTQFTBraided B ↔ HasLagrangianAlgebra B`** is not
    among the conjuncts. It holds for every monoidal category `B`
    (`isDMNOBiconditional_holds`) and is not the theorem of arXiv:1009.2117.
 6. **M1 FPdim infrastructure**: `FrobeniusPerronDim` typeclass +
-   `IsLagrangianAlgebraFPdimRefined`.
+   `IsLagrangianAlgebraFPdimRefined`, not among the conjuncts.
 7. **M2 Layer A Drinfeld-center biproducts**: `biprodBraidingIso` via
    `Functor.mapBiprod` on tensorLeft/tensorRight.
 8. **M3 Layer A topological RP⁴**: `RP4` via antipodal Setoid quotient +
    CompactSpace.
 9. **M4-narrow Pin⁺ obstruction**: opaque cohomology + `IsPinPlusObstruction RP4`
    substantive discharge (Karoubi 1968 mod-2 binomial values) + Pin⁻ falsifier.
-10. **Post-A3 dark-sector / B7 SM-matter substantive predicates**: distinct
-    witness conjuncts (hidden-sector for dark, 16·N_f for SM).
-11. **Toric-code C1 anyon-set classification**: substantive Kitaev-Kong
-    criterion + 2-anyon-set existence + classification.
-12. **Anti-pattern remediation summary**: 12 P5/P4/P3/P2 patterns deleted
-    (A2: 5 items, B1-B5+B8+B10-B11: 7 items).
+10. **Residues in `ZMod 16`**: conjuncts 11 to 15. The predicates
+    `IsDarkSectorTopologicalBoundary` (conjunct 13) and
+    `IsSMMatterTopologicalBoundary` (not among the conjuncts) have different
+    definitions and the same content: each holds exactly when `z16_class = 0`. They
+    do not distinguish a dark sector from Standard Model matter.
+11. **Toric code**: exactly two sets of anyon labels satisfy
+    `IsLagrangianAnyonSet`.
 
-## Bar passes
+## What the conjuncts do not say
 
-- All conjuncts have substantive bodies (no P5 aliases, no P4 tautologies).
-- No new axioms (Invariant #15 maintained).
-- No `sorry`.
-- All claims are either substantive Mathlib chain compositions OR
-  legitimately-tracked Props (KT 1990 + the per-instance
-  values in HasStiefelWhitney instances).
-- Conjuncts 5, 41 and 42 use `IsLagrangianAlgebra` or anyon sets. The predicate
+- Conjuncts 9 to 15 are arithmetic in `ZMod 16` and statements on its embedding in
+  `ℝ/ℤ`. No η-invariant of an operator is computed and no boundary is constructed.
+- Conjunct 8 says that `RP4` has a point. Conjuncts 51, 52, 53, 55 and 56 say that
+  a type of objects or morphisms is nonempty. They hold already for the unit object
+  or the zero morphism, and so they do not state the properties of the objects and
+  morphisms that are constructed in the modules they cite.
+- Conjunct 66 is arithmetic of binomial coefficients modulo 2. The values of the
+  `HasStiefelWhitney` instances are entered as data and are not computed from
+  tangent bundles.
+- Conjuncts 1 and 4 say that the group `Omega4PinPlusBordism` is isomorphic to
+  `ZMod 16`. This group is the quotient of the type `PinPlusManifold4`, whose terms
+  consist of one integer, by congruence modulo 16. So the two conjuncts are
+  statements about integers modulo 16. They are not the theorem of Kirby and Taylor
+  on the bordism group of Pin⁺ manifolds, which is not proved here.
+- Conjuncts 5 (`IsToricCodeTwoLagrangianAlgebraStructure`), 41 and 42 of the theorem use
+  anyon sets (5) or `IsLagrangianAlgebra` (41 and 42). These numbers are those of the
+  comments in the theorem, not those of the list above. The predicate
   `IsLagrangianAlgebra` omits the dimension condition `FPdim(L)² = FPdim(B)`, and its
   witness in 41 and 42 is the tensor unit, which is Lagrangian in the usual sense only
   in a category of total dimension 1. No conjunct is a statement about gapped
   boundaries of a TQFT or about Witt triviality. What is proved about gapped boundaries
   is `GappedWalls.IsBoundaryVector.central_charge` in `GappedWalls.lean`.
 
-## Remaining for Phase 6r' close (post-this-module)
-
-All M3/A5/M5/M-R items closed across Sessions 2-5:
-- **M3 Layer B** SHIPPED (Sessions 2+3): full smooth ChartedSpace + `IsManifold (𝓡 4) ω RP4`
-  via chart-transition piecewise decomposition.
-- **A5 (toric-code object-level)** SHIPPED (Sessions 3-5):
-  - A5(a/b)  — Preadditive + HasBinaryBiproducts + MonoidalPreadditive on VecG_Cat;
-    Preadditive + HasBinaryBiproducts on Center C.
-  - A5(b)-pt2 — `diagBiprodHalfBraiding` full HalfBraiding instance.
-  - A5(c-e) substrate — `unitPlusElectricObj` carrier + algebra-data morphisms +
-    e²=𝟙 substrate + Center C vacuum² ≅ vacuum lift.
-  - A5(c-e) **cross-iso** `electricAnyon² ≅ vacuumAnyon` (Session 5) — substantive
-    Center C fusion iso via half-braiding equality + signEndo_sq cancellation.
-- **M5** SHIPPED (Session 2): generic Anderson-dual functor `IZOmega n` + functoriality
-  + ZMod instantiations + Pontryagin reciprocity.
-- **M-R** SHIPPED (Sessions 3, 5): dual-phase 6r + 6r-prime adversarial review,
-  Round 1 (3 REQUIRED + 5 ADVISORY) → Round 2 (0 BLOCKER + 0 REQUIRED + 2 ADVISORY).
-
-**Final closure: 68 conjuncts, build clean, zero sorries, zero new axioms,
-1 named Prop from the literature (KT 1990 Pin⁺ bordism, conjunct 4).**
 `IsDMNOBiconditional` is not a tracked hypothesis: it holds for every
 monoidal category. This module does not state the theorem of Davydov, Müger,
 Nikshych and Ostrik on Witt triviality and Lagrangian algebras.
 `docs/PERMANENT_TRACKED_HYPOTHESES.md` lists the tracked hypotheses of the
-project.
-
-**Post-Session-5 strengthening (2026-05-26):** Round-3 adversarial review
-surfaced two REQUIREDs that have been remediated:
-- R-1: `RP4_isPinPlusObstruction` proof `rfl` was P5 (defining-the-conclusion);
-  substantive Karoubi 1968 §5 mod-2 binomial computation now shipped as
-  `karoubi_RP4_w_values` + `karoubi_RP4_w2_eq_zero_mod_2` +
-  `karoubi_RP4_instance_consistent` in `StiefelWhitney.lean`. Conjunct #66
-  in this closure carries the load-bearing Karoubi substantive content
-  (visible at closure level, not hidden in instance data).
-- R-2: Prior conjunct #66 was a P2-redundant algebra-data bundle (sub-
-  conjuncts already covered individually by #52/#53/#55/#56). Replaced
-  with the Karoubi substantive content (R-1 fix). -/
+project. -/
 import SKEFTHawking.SymTFT.PinBordism
 import SKEFTHawking.SymTFT.PinPlusBordism4
 import SKEFTHawking.SymTFT.PontryaginDualPinPlus
@@ -123,22 +98,19 @@ open scoped Manifold ContDiff
 
 /-! ## §1. Consolidated closure theorem -/
 
-/-- **Phase 6r-prime substantive-content consolidated closure** —
-single aggregation of all SUBSTANTIVE post-audit-remediation content
-for the M-R adversarial-review reviewer's single-anchor convenience.
-
-Each conjunct is substantive (verified against the bar at the per-ship
-level + the comprehensive Session 2 audit + per-item strengthening). -/
+/-- **Phase 6r-prime consolidated closure**: the results of the phase in one conjunction. The
+conjuncts differ in strength. In particular 5 is about sets of anyons, and 41 and 42 hold for the
+tensor unit because `IsLagrangianAlgebra` omits the dimension condition; see the file header. -/
 theorem phase_6r_prime_substantive_closure :
-    -- 1. W1.2 substantive Pin⁺ bordism Quotient iso
+    -- 1. integers modulo 16, see the header
     Nonempty (Omega4PinPlusBordism ≃+ ZMod 16) ∧
     -- 2. Post-A1 substantive Anderson-dual Pin⁺ iso via Pontryagin chain
     IsAndersonDualPinPlus ∧
     -- 3. Post-A1 substantive Anderson-dual relation iso composition
     IsAndersonDualPinPlusRelation ∧
-    -- 4. KEEP tracked Prop #1 (KT 1990) substantively discharged
+    -- 4. the integers modulo 16 again, see the header; not the theorem of Kirby and Taylor
     IsKirbyTaylorPinPlusBordism ∧
-    -- 5. Toric-code Lagrangian-algebra two-anyon-set classification (C1.1-1.3)
+    -- 5. Toric code: exactly two sets of anyons satisfy `IsLagrangianAnyonSet` (C1.1-1.3)
     IsToricCodeTwoLagrangianAlgebraStructure ∧
     -- 6. M4-narrow substantive Pin⁺ obstruction equation
     IsPinPlusObstruction RP4 ∧
@@ -249,14 +221,14 @@ theorem phase_6r_prime_substantive_closure :
        (Ω_next : Type) [AddCommGroup Ω_next] (h : BordismVanishes Ω_next)
        (a : Ω) (ψ : IZOmega Ω Ω_next h),
        (IZOmega_doubleDualEmb Ω Ω_next h a) ψ = ψ a) ∧
-    -- 41. A5(d) FULL DISCHARGE: IsLagrangianAlgebra on Center unit —
-    -- substantive Frobenius + commutativity + separability + connectedness
-    -- (the canonical Lagrangian algebra base case)
+    -- 41. A5(d): the tensor unit of Center C satisfies `IsLagrangianAlgebra`, which
+    -- omits the dimension condition (Frobenius, commutative, separable, unit map mono)
     Nonempty (∀ {C : Type} [Category.{0} C] [MonoidalCategory C],
       @IsLagrangianAlgebra _ _ _ _ (𝟙_ (CategoryTheory.Center C))
         A5VacuumMonObj.instMonObjCenterUnit
         A5VacuumMonObj.instComonObjCenterUnit) ∧
-    -- 42. A5(d) existence: every Center C has at least one Lagrangian algebra
+    -- 42. A5(d): every Center C has an object satisfying `IsLagrangianAlgebra`, namely
+    -- the tensor unit; the predicate omits the dimension condition
     Nonempty (∀ {C : Type} [Category.{0} C] [MonoidalCategory C],
       Nonempty (Σ' (L : CategoryTheory.Center C), Σ' (_ : MonObj L)
         (_ : ComonObj L), IsLagrangianAlgebra L)) ∧

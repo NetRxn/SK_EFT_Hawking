@@ -1,60 +1,33 @@
 /-
-# Phase 6n Wave 1b Stage 5 — Project-local Witt-class infrastructure
+# Residues of integral central charges modulo 24
 
-**Mathlib upstream-PR candidate** per the program's in-program-build
-track record (`feedback_mathlib_upstream_pr_track_record.md`).
+**What the definitions say.** `WittInvariant` is `ZMod 24`, and `WittClass` is the
+integers modulo 24. They are not the Witt group of non-degenerate braided fusion
+categories of Davydov, Müger, Nikshych and Ostrik, and no map to or from that group
+is constructed: no category, Drinfeld center or Lagrangian algebra appears in this
+file. In the theorems below "Witt-trivial" means divisible by 24, and "Witt class"
+means residue class modulo 24. The two notions differ: the `E₈` level 1 state has
+`c = 8`, which is not divisible by 24, and its category of anyons is trivial. The
+results are statements about divisibility of integers.
 
-The chiral central charge mod 24 is the simplest Witt invariant for
-chiral CFTs/MTCs (Schellekens hep-th/9205072 §3, Kong-Wen
-arXiv:1404.6029 §4, Davydov-Müger-Nikshych-Ostrik J. reine angew.
-Math. 677 (2013) 135). For the Schellekens-class chiral CFT setting
-relevant to the program, the chiral-central-charge → Witt-invariant
-map factors through `ZMod 24` and captures the load-bearing data for
-the chiralCentralChargeMod24 ↔ Witt-class biconditional.
+**Contents.**
 
-This module ships project-local Witt-class infrastructure at the
-abelian-group level via `WittInvariant := ZMod 24`, sidestepping the
-absent Mathlib MTC + Witt-group infrastructure (a multi-year community
-project per the Stage-1 §6 risk register) while preserving the
-substantive content needed for the Wave 1b Stage 5 closure of the
-chiralCentralChargeMod24 ↔ Witt-class biconditional.
+1. `WittInvariant`, the group `ZMod 24`, and the reduction
+   `WittInvariant.fromChiralCentralCharge : ℤ →+ WittInvariant`.
+2. `WittTrivial c`, which says that the residue of `c` is zero, that is `24 ∣ c`.
+3. `WittEquivalent c c'`, which says that the residues agree, that is
+   `24 ∣ c - c'`, and the quotient `WittClass` of `ℤ` by this relation, which is
+   in bijection with `ZMod 24`.
+4. `chiralCentralCharge_wittTrivial_iff_three_dvd_N_f`: `24 ∣ 8 N_f ↔ 3 ∣ N_f`,
+   with the cases `N_f = 1, 2, 3`.
+5. `stage5_chiralCentralCharge_witt_bridge`, which puts item 4 next to a statement
+   on the audit verdict of `SymTFTAudit/Applicability.lean`.
 
-**Stage 5 substantive content:**
-
-1. `WittInvariant := ZMod 24` with inherited AddCommGroup + DecidableEq.
-2. `WittInvariant.fromChiralCentralCharge` AddMonoidHom from integer
-   chiral central charges to Witt invariants.
-3. `WittTrivial` predicate + biconditional with `24 ∣ c`.
-4. `WittEquivalent` equivalence relation on integer chiral central
-   charges, with proven reflexivity, symmetry, transitivity.
-5. `chiralCentralCharge_wittTrivial_iff_three_dvd_N_f` — the Schellekens
-   chain LIFTED to Witt-invariant level (project-local Stage 5
-   substantive deliverable; previously only at integer-divisibility
-   level via `generation_constraint_iff`).
-6. `standardModel_wittTrivial` — concrete physical witness at
-   3-generation N_f = 3 case.
-7. `stage5_chiralCentralCharge_witt_bridge` — bridges Stage 5 Witt-class
-   form to SymTFT-side `chiralCentralChargeMod24Compatible` predicate,
-   closing the previous Stage-4c "predicate-level only" bridge with the
-   Witt-group-grade form.
-8. `wittInvariant_homomorphism_witness` — the AddMonoidHom property of
-   the chiral-central-charge → Witt-invariant map, the load-bearing
-   Witt-group structure that lifts the Stage-4c arithmetic biconditional
-   to the level of an abelian-group homomorphism.
-
-**Mathlib-PR retention pattern.** When full Mathlib MTC/Witt-group
-infrastructure lands, this module's predicates connect to the canonical
-forms via re-derivation lemmas (Stage 4c → Stage 5 → Mathlib MTC
-Witt-group). Until then, the project-local form is load-bearing for the
-SymTFT bridge.
-
-References:
-- Schellekens A N, hep-th/9205072 — chiral central charge mod 24 invariant
-- Kong L, Wen X-G, arXiv:1404.6029 — Witt class for chiral CFTs
-- Davydov-Müger-Nikshych-Ostrik J. reine angew. Math. 677 (2013) 135 — Witt group
-- `GenerationConstraint.lean` — Stage-4c project-local biconditional
-- `SymTFTAudit/Applicability.lean` — Stage 3 SymTFT predicates
-- `SymTFTAudit/CrossBridges.lean` — Stage 4 cross-bridges (Stage-4c third bridge)
+Background: the condition `24 ∣ c` is the condition on a chiral conformal field
+theory with one primary field and partition function invariant under `T` (for
+`c = 24` see Schellekens, hep-th/9205072). For the Witt group of non-degenerate
+braided fusion categories see Davydov, Müger, Nikshych and Ostrik, J. reine angew.
+Math. 677 (2013) 135. Neither is formalized here.
 -/
 import SKEFTHawking.GenerationConstraint
 import SKEFTHawking.SymTFTAudit.Applicability
@@ -67,38 +40,29 @@ namespace SKEFTHawking.SymTFTAudit
 /-! ## The Witt invariant. -/
 
 /--
-**The project-local Witt invariant for chiral CFTs: chiral central
-charge mod 24.**
+**The type `ZMod 24`**, used for the residue of an integral chiral central charge modulo 24.
 
-Captures the Schellekens hep-th/9205072 §3 / Kong-Wen arXiv:1404.6029 §4
-invariant at the level of integer divisibility, sidestepping the absent
-Mathlib MTC + Witt-group infrastructure. The full MTC Witt group is
-strictly larger (carries higher-torsion / cyclotomic structure beyond
-`ZMod 24`); this project-local form captures the chiral-central-charge
-piece which is load-bearing for the Schellekens chain.
-
-When Mathlib MTC + Witt-group infrastructure ships, this becomes the
-chiral-central-charge component of the canonical Mathlib Witt-group
-structure via a Witt-group-quotient projection. -/
+It is not the Witt group of non-degenerate braided fusion categories
+(Davydov, Müger, Nikshych and Ostrik), nor a quotient of it that has been constructed. The modular
+relation `(S T)³ = exp(2πi c/8) S²` determines `c` modulo 8 (`GappedWalls.phase_eq_iff`) and nothing
+finer: for every integer `m` there are data with one label (the vacuum) and `c = 8 m`
+(`GappedWalls.rankOne_boundary`). So the residue modulo 24 is additional information about a chiral
+theory. -/
 def WittInvariant : Type := ZMod 24
 
 instance : AddCommGroup WittInvariant := inferInstanceAs (AddCommGroup (ZMod 24))
 instance : DecidableEq WittInvariant := inferInstanceAs (DecidableEq (ZMod 24))
 instance : Fintype WittInvariant := inferInstanceAs (Fintype (ZMod 24))
 
-/-- The Witt invariant of a chiral central charge `c : ℤ` is `c mod 24`. -/
+/-- Reduction modulo 24 of an integer `c`. -/
 def WittInvariant.fromChiralCentralCharge : ℤ →+ WittInvariant :=
   (Int.castRingHom (ZMod 24)).toAddMonoidHom
 
 /-! ## Witt-triviality. -/
 
-/--
-**A chiral central charge is Witt-trivial iff its Witt invariant is
-zero, iff it is divisible by 24.**
-
-This is the Stage 5 form of the chiralCentralCharge mod 24 condition,
-lifted from "arithmetic divisibility" (Stage 4c) to "abelian-group-level
-Witt invariant zero" (Stage 5). -/
+/-- **`WittTrivial c`**: the residue of `c` modulo 24 is zero, that is `24 ∣ c`
+(`WittTrivial_iff_dvd`). It does not say that a braided fusion category is trivial in the Witt
+group: `8` is not `WittTrivial`, and the `E₈` level 1 state has `c = 8` and no nontrivial anyons. -/
 def WittTrivial (c : ℤ) : Prop :=
   WittInvariant.fromChiralCentralCharge c = 0
 
@@ -109,15 +73,8 @@ theorem WittTrivial_iff_dvd (c : ℤ) : WittTrivial c ↔ (24 : ℤ) ∣ c := by
 
 /-! ## Witt-equivalence on integer chiral central charges. -/
 
-/--
-**Witt-equivalence: two integer chiral central charges are
-Witt-equivalent iff they map to the same Witt invariant, iff their
-difference is divisible by 24.**
-
-This is the equivalence relation underlying the project-local Witt-class
-quotient. The lift to abelian-group level (this module's Stage 5 form)
-sees Witt-equivalence as the kernel-equivalence of an AddMonoidHom — a
-load-bearing distinction vs. Stage 4c's "ad-hoc divisibility test." -/
+/-- **`WittEquivalent c c'`**: the integers `c` and `c'` have the same residue modulo 24, that is
+`24 ∣ c - c'` (`WittEquivalent_iff_dvd`). -/
 def WittEquivalent (c c' : ℤ) : Prop :=
   WittInvariant.fromChiralCentralCharge c = WittInvariant.fromChiralCentralCharge c'
 
@@ -144,13 +101,7 @@ theorem WittEquivalent_trans {c c' c'' : ℤ}
     (h1 : WittEquivalent c c') (h2 : WittEquivalent c' c'') :
     WittEquivalent c c'' := h1.trans h2
 
-/--
-**Witt-equivalence is an equivalence relation on integer chiral
-central charges.**
-
-Packaged as `Equivalence WittEquivalent` for use in `Setoid`-based
-quotient constructions and as a load-bearing structural witness for
-the Witt-class equivalence-class structure. -/
+/-- Congruence modulo 24 is an equivalence relation on `ℤ`. -/
 theorem WittEquivalent_equivalence : Equivalence WittEquivalent :=
   ⟨WittEquivalent_refl, WittEquivalent_symm, WittEquivalent_trans⟩
 
@@ -160,22 +111,11 @@ def wittSetoid : Setoid ℤ where
   r := WittEquivalent
   iseqv := WittEquivalent_equivalence
 
-/-! ## The Schellekens chain at Witt-invariant level (Stage 5 deliverable). -/
+/-! ## The residue of `8 N_f` -/
 
-/--
-**The Schellekens chain at Witt-invariant level: c₋ = 8·N_f is
-Witt-trivial iff 3 ∣ N_f.**
-
-Stage 5 substantive deliverable: lifts the Stage-4c arithmetic
-biconditional `3 ∣ n ↔ 24 ∣ 8·n` (`GenerationConstraint.generation_constraint_iff`)
-to the abelian-group level via the Witt-invariant homomorphism
-`WittInvariant.fromChiralCentralCharge : ℤ →+ ZMod 24`.
-
-The Witt-group-grade content: the Standard-Model chiral central charge
-c₋ = 8·N_f maps to the trivial Witt invariant iff 3 ∣ N_f, which is the
-Schellekens hep-th/9205072 / Kong-Wen arXiv:1404.6029 modular-invariance
-constraint expressed at the Witt-class level rather than at the level
-of integer divisibility. -/
+/-- **The residue of `8·N_f` modulo 24 is zero exactly when `3 ∣ N_f`.** This is
+`generation_constraint_iff` of `GenerationConstraint.lean`, written in `ZMod 24`. It is a statement
+about divisibility and not about the Witt group of braided fusion categories. -/
 theorem chiralCentralCharge_wittTrivial_iff_three_dvd_N_f (N_f : ℕ) :
     WittTrivial (8 * (N_f : ℤ)) ↔ 3 ∣ N_f := by
   rw [WittTrivial_iff_dvd]
@@ -197,62 +137,36 @@ theorem chiralCentralCharge_wittTrivial_iff_three_dvd_N_f (N_f : ℕ) :
     obtain ⟨k, hk⟩ := SKEFTHawking.div_3_n_implies_div_24_8n N_f h
     exact ⟨k, by exact_mod_cast hk⟩
 
-/-! ## The Standard Model concrete witness. -/
+/-! ## The cases `N_f = 3, 1, 2` -/
 
-/--
-**The Standard Model 3-generation chiral central charge has trivial
-Witt invariant.**
-
-Concrete physical witness: at N_f = 3, c₋ = 8·3 = 24 maps to 24 mod 24
-= 0, the trivial Witt class. This is the explicit substantive instance
-that the Schellekens-chain biconditional resolves to TRUE at the
-3-generation case actually realized by the Standard Model. -/
+/-- `8·3 = 24` has residue zero modulo 24. -/
 theorem standardModel_wittTrivial : WittTrivial (8 * (3 : ℤ)) := by
   rw [WittTrivial_iff_dvd]
   exact ⟨1, by norm_num⟩
 
-/-- For N_f = 1 (one generation), the chiral central charge c₋ = 8 is
-NOT Witt-trivial — its Witt invariant is `8` in `ZMod 24`, not zero. -/
+/-- `8·1 = 8` has nonzero residue modulo 24. -/
 theorem one_generation_not_wittTrivial : ¬ WittTrivial (8 * (1 : ℤ)) := by
   rw [WittTrivial_iff_dvd]
   intro h
   rcases h with ⟨k, hk⟩
   omega
 
-/-- For N_f = 2 (two generations), the chiral central charge c₋ = 16 is
-NOT Witt-trivial — its Witt invariant is `16` in `ZMod 24`. -/
+/-- `8·2 = 16` has nonzero residue modulo 24. -/
 theorem two_generations_not_wittTrivial : ¬ WittTrivial (8 * (2 : ℤ)) := by
   rw [WittTrivial_iff_dvd]
   intro h
   rcases h with ⟨k, hk⟩
   omega
 
-/-! ## SymTFT bridge (Stage 5 closure). -/
+/-! ## The audit verdict and the residues -/
 
-/--
-**Stage 5 substantive deliverable: the chiralCentralChargeMod24Compatible
-SymTFT predicate combined with the Witt-trivial Standard-Model 3-generation
-witness.**
+/-- Three statements: `stage2Verdict` of `SymTFTAudit/Applicability.lean` satisfies
+`chiralCentralChargeMod24Compatible`; the residue of `8·3` modulo 24 is zero; and the residue of
+`8·N_f` is zero exactly when `3 ∣ N_f`.
 
-Closes the Wave 1b Stage 5 in-program-build form of the
-chiralCentralChargeMod24 ↔ Witt-class biconditional at the
-3-generation case. The previous Stage-4c bridge
-(`chiralCentralCharge_bridges_to_GenerationConstraint`) operated at the
-*integer-divisibility* level (`3 ∣ n ↔ 24 ∣ 8·n`); this Stage-5 bridge
-LIFTS it to the *abelian-group / Witt-invariant* level via the
-`WittInvariant.fromChiralCentralCharge` AddMonoidHom.
-
-The SymTFT-side predicate `chiralCentralChargeMod24Compatible` is now
-backed by:
-  - Stage 4c: project-local Schellekens chain at integer-divisibility
-    level (3 ∣ n ↔ 24 ∣ 8·n).
-  - Stage 5 (this theorem): full abelian-group Witt-invariant lift of
-    the same content + Standard-Model concrete 3-generation witness
-    (c₋ = 24 has trivial Witt invariant).
-
-P6 cross-module bridge: substantive (uses both
-`stage2Verdict_instantiates_chiralCentralCharge` from Applicability
-and `standardModel_wittTrivial` from this module). -/
+The first says that one constructor of an enumeration, `PartiallyApplicable`, is not another,
+`NotApplicable`. The second is the case `N_f = 3` of the third. Nothing relates the first to the
+residues, and no Witt group, Drinfeld center or boundary enters. -/
 theorem stage5_chiralCentralCharge_witt_bridge :
     chiralCentralChargeMod24Compatible stage2Verdict ∧
     WittTrivial (8 * (3 : ℤ)) ∧
@@ -261,21 +175,10 @@ theorem stage5_chiralCentralCharge_witt_bridge :
    standardModel_wittTrivial,
    chiralCentralCharge_wittTrivial_iff_three_dvd_N_f⟩
 
-/-! ## Witt-invariant homomorphism property (Stage 5 structural witness). -/
+/-! ## Additivity of the reduction modulo 24 -/
 
-/--
-**The chiral-central-charge → Witt-invariant map is a group
-homomorphism.**
-
-Stage 5 structural witness: the Witt-invariant content is not just an
-ad-hoc "mod 24 divisibility test" but a load-bearing
-`AddMonoidHom : ℤ →+ ZMod 24`. The homomorphism property captures the
-algebraic structure of the Witt class — additive composition of chiral
-central charges (e.g., taking the tensor product of two CFTs and
-summing their c₋) commutes with the Witt-class projection.
-
-This is the cleanest abelian-group-level statement of the Stage 5
-deliverable beyond the Stage-4c arithmetic biconditional. -/
+/-- Reduction modulo 24 is additive. Central charges add under stacking of theories, so the residue
+modulo 24 does too. This is a property of `ℤ → ZMod 24` and not of a Witt group. -/
 theorem wittInvariant_homomorphism_witness :
     ∀ c c' : ℤ,
       WittInvariant.fromChiralCentralCharge (c + c') =
@@ -283,13 +186,8 @@ theorem wittInvariant_homomorphism_witness :
           WittInvariant.fromChiralCentralCharge c' :=
   fun c c' => map_add WittInvariant.fromChiralCentralCharge c c'
 
-/-- Stage 5 closure summary: the project-local Witt-class infrastructure
-satisfies all four substantive conditions: (i) homomorphism property,
-(ii) Schellekens biconditional at Witt-invariant level, (iii) Standard
-Model 3-generation concrete witness, (iv) one-generation and
-two-generation explicit non-Witt-trivial counterexamples. Combined with
-the SymTFT bridge `stage5_chiralCentralCharge_witt_bridge`, this
-constitutes the Wave 1b Stage 5 in-program-build deliverable. -/
+/-- The statements of the sections above on residues modulo 24 together: the reduction is additive,
+`24 ∣ 8·N_f ↔ 3 ∣ N_f`, and the cases `N_f = 3`, `1` and `2`. -/
 theorem stage5_closure_summary :
     (∀ c c' : ℤ,
       WittInvariant.fromChiralCentralCharge (c + c') =
@@ -305,35 +203,19 @@ theorem stage5_closure_summary :
    one_generation_not_wittTrivial,
    two_generations_not_wittTrivial⟩
 
-/-! ## §6. Project-local Witt class as quotient type (Session 14, 2026-05-05)
+/-! ## §6. The quotient of `ℤ` by congruence modulo 24
 
-Stage-5 extension toward the full Mathlib upstream-PR Witt-group form.
-Defines `WittClass := Quotient wittSetoid` — the project-local Witt class
-as the quotient `ℤ / WittEquivalent`. Establishes the canonical injection
-`WittClass.toInvariant : WittClass ↪ WittInvariant` and substantive
-witnesses showing the Standard Model 3-generation case lands in the
-trivial class.
+`WittClass` is the quotient of `ℤ` by `WittEquivalent`, and
+`WittClass.toInvariant` is the bijection to `ZMod 24`. This is the group of
+residues modulo 24 and not the Witt group of braided fusion categories, which is
+not constructed in the library. -/
 
-This is the project-local in-program build of the chiral-central-charge
-piece of the Witt group. The full Mathlib upstream form would require
-the modular tensor category infrastructure (Pivotal → ... → Modular)
-plus the Witt-group structural theorem; both remain multi-year community
-projects per `feedback_mathlib_upstream_pr_track_record.md`.
-
-The substantive content here: the quotient type `WittClass` exists,
-carries a clean projection from ℤ, injects into `WittInvariant = ZMod 24`,
-and the Standard Model example is the trivial Witt class. This is the
-load-bearing content for the SK-EFT-Hawking program's Schellekens chain
-that the upstream Mathlib form would otherwise gate. -/
-
-/-- The project-local Witt class: the quotient `ℤ / WittEquivalent`.
-
-By construction, two integers `c` and `c'` represent the same Witt class
-iff `24 ∣ (c - c')` (per `WittEquivalent_iff_dvd`). The quotient type is
-the abstract Witt group at the chiral-central-charge level. -/
+/-- The quotient of `ℤ` by `WittEquivalent`. Two integers have the same class exactly when
+`24 ∣ c - c'` (`WittEquivalent_iff_dvd`). The quotient is the set of residues modulo 24, not the
+Witt group of braided fusion categories. -/
 def WittClass : Type := Quotient wittSetoid
 
-/-- Project-local Witt class projection from ℤ. -/
+/-- The class of an integer modulo 24. -/
 def WittClass.mk (c : ℤ) : WittClass := Quotient.mk wittSetoid c
 
 /-- The forward projection `WittClass → WittInvariant`. Well-defined because
@@ -347,25 +229,13 @@ theorem WittClass.toInvariant_mk (c : ℤ) :
     WittClass.toInvariant (WittClass.mk c) =
       WittInvariant.fromChiralCentralCharge c := rfl
 
-/-- The forward projection `WittClass → WittInvariant` is injective: two
-Witt classes that map to the same Witt invariant must be the same class.
-
-This is a non-trivial structural property — it confirms the project-local
-quotient `ℤ / WittEquivalent` faithfully embeds into `ZMod 24`. -/
+/-- `WittClass → ZMod 24` is injective. -/
 theorem WittClass.toInvariant_injective :
     Function.Injective WittClass.toInvariant := by
   rintro ⟨a⟩ ⟨b⟩ h
   exact Quotient.sound h
 
-/-- The forward projection is also surjective: every element of `WittInvariant`
-arises from some Witt class.
-
-Substantive content: combined with `toInvariant_injective`, this shows
-the project-local `WittClass` is *bijective* with `WittInvariant = ZMod 24`
-— i.e., the project-local Witt class type IS structurally `ZMod 24` at
-the chiral-central-charge level. This is the cleanest possible
-project-local form of the Witt-group quotient that Mathlib upstream-PR
-would generalize to higher categorical level. -/
+/-- `WittClass → ZMod 24` is surjective. -/
 theorem WittClass.toInvariant_surjective :
     Function.Surjective WittClass.toInvariant := by
   intro w
@@ -380,12 +250,7 @@ theorem WittClass.toInvariant_surjective :
   rw [Int.cast_natCast]
   exact ZMod.natCast_zmod_val w
 
-/-- The Standard Model 3-generation case is the trivial Witt class.
-
-Substantive content lifted from `standardModel_wittTrivial` to the
-quotient-type level: in the project-local Witt class
-`ℤ / WittEquivalent`, the 3-generation Standard Model lives in the
-zero-class (the trivial Witt-equivalence class). -/
+/-- `8·3` and `0` have the same class modulo 24. -/
 theorem WittClass.standardModel_eq_zero :
     WittClass.mk (8 * 3) = WittClass.mk 0 := by
   apply Quotient.sound
@@ -393,7 +258,7 @@ theorem WittClass.standardModel_eq_zero :
   rw [WittEquivalent_iff_dvd]
   decide
 
-/-- The 1-generation case is NOT the trivial Witt class. -/
+/-- `8·1` and `0` have different classes modulo 24. -/
 theorem WittClass.one_generation_ne_zero :
     WittClass.mk (8 * 1) ≠ WittClass.mk 0 := by
   intro h
@@ -401,7 +266,7 @@ theorem WittClass.one_generation_ne_zero :
   rw [WittEquivalent_iff_dvd] at heq
   norm_num at heq
 
-/-- The 2-generation case is NOT the trivial Witt class. -/
+/-- `8·2` and `0` have different classes modulo 24. -/
 theorem WittClass.two_generations_ne_zero :
     WittClass.mk (8 * 2) ≠ WittClass.mk 0 := by
   intro h
@@ -409,16 +274,8 @@ theorem WittClass.two_generations_ne_zero :
   rw [WittEquivalent_iff_dvd] at heq
   norm_num at heq
 
-/-- **§6 Project-local Witt-class quotient closure summary.**
-
-Combines the §6 quotient-type infrastructure into a single closure
-statement: the project-local `WittClass` injects (and surjects) into
-`WittInvariant = ZMod 24`, the Standard Model 3-generation case is the
-trivial class, and the 1-generation and 2-generation cases are
-provably non-trivial.
-
-This is the quotient-type form of Stage 5's `stage5_closure_summary`,
-making the Witt-class quotient structure explicit at the type level. -/
+/-- The statements of this section together: `WittClass` is in bijection with `ZMod 24`, and among
+`8·1`, `8·2` and `8·3` only the last has the class of `0`. -/
 theorem stage5_quotient_closure_summary :
     Function.Injective WittClass.toInvariant ∧
     Function.Surjective WittClass.toInvariant ∧
@@ -431,19 +288,12 @@ theorem stage5_quotient_closure_summary :
    WittClass.one_generation_ne_zero,
    WittClass.two_generations_ne_zero⟩
 
-/-! ## §7. AddCommGroup structure on `WittClass` via `Equiv` transport
-(Session 14 strengthening pass)
+/-! ## §7. The group structure on `WittClass`
 
-Equips the project-local `WittClass` quotient type with an `AddCommGroup`
-instance via Mathlib's `Equiv.addCommGroup` transport, using the §6
-bijection with `WittInvariant = ZMod 24`. This completes the
-"project-local Witt group" framing: `WittClass` is now structurally an
-abelian group, not just a Setoid quotient with a forgetful projection.
-
-Together with the §6 bijection theorems, this confirms `WittClass` and
-`WittInvariant` are isomorphic as abelian groups at the project-local
-level — the cleanest possible Mathlib upstream-PR-class form of the
-chiral-central-charge piece of the Witt group. -/
+`WittClass` gets an `AddCommGroup` instance from `ZMod 24` through the bijection
+of §6. By construction the group is
+isomorphic to `ZMod 24`. It is not the Witt group of braided fusion
+categories. -/
 
 /-- The §6 bijection bundled as an `Equiv`. -/
 noncomputable def WittClass.equivInvariant : WittClass ≃ WittInvariant :=
@@ -458,9 +308,7 @@ class of `0 : ℤ`; negation is bijection-transported negation on
 noncomputable instance : AddCommGroup WittClass :=
   WittClass.equivInvariant.addCommGroup
 
-/-- **§7 closure summary.** `WittClass` carries a Mathlib-grade
-`AddCommGroup` instance derived from the §6 bijection with `ZMod 24`,
-making the project-local Witt group structure explicit. -/
+/-- `WittClass` has an additive commutative group structure, transported from `ZMod 24`. -/
 theorem stage5_quotient_addCommGroup_witness :
     Nonempty (AddCommGroup WittClass) :=
   ⟨inferInstance⟩

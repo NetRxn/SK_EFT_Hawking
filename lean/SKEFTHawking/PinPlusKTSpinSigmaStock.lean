@@ -186,12 +186,12 @@ this module), and the hypothesis-free replacements for every `*_of_gram` consume
 **The orientation gap (an honest per-element-vs-total-function boundary instance).** Unlike `S⁴` (which
 carries the unconditional orientation datum `sphere4IntOrientationDataUncond` — §3), the S²×S² arc
 supplies its `[M]` at the *functional* level (`IntFundamentalClass SphereProdT`, from the MV homology
-computation) but NOT as an `IntOrientation SphereProdT` (its `redCompat` mod-2 comparison is not
-in-tree). So the S²×S² data populates the TOTAL bundle `SpinSigmaAtoms`' `fc`/`s2s2` slots (functional,
-no `Nonempty`/orientation needed) — NOT the per-element `SpinSigmaAtomPkg` (whose `orient` field would
-require an `IntOrientation`). This is exactly the vacuity-boundary asymmetry the reduce module's dissolve
-identifies: the s2s2 witness lives at the `SpinSigmaAtoms` functional level, not the `IntOrientation`-
-carrying package level. -/
+computation). This module does not use an `IntOrientation SphereProdT`; one is constructed as
+`sphereProdOrientation`. So the S²×S² data populates the TOTAL bundle `SpinSigmaAtoms`' `fc`/`s2s2`
+slots (functional, no `Nonempty`/orientation needed) — NOT the per-element `SpinSigmaAtomPkg` (whose
+`orient` field would require an `IntOrientation`). This is exactly the vacuity-boundary asymmetry
+the reduce module's dissolve identifies: the s2s2 witness lives at the `SpinSigmaAtoms` functional
+level, not the `IntOrientation`-carrying package level. -/
 
 open SKEFTHawking.SphereWitnessTowerInt
   (SphereProdT SphereProdHData sphereProdHDataComputed sphereProdIntH2Basis

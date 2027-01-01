@@ -15,7 +15,9 @@ the level of modular data this is the Deligne product.
 * `isBoundaryVector_stack_rankOne_iff`: stacking with the rank one datum of central charge `8 m`
   changes `c` by `8 m` and leaves the boundary equations unchanged.
 * `stackPow_central_charge`: if `n` copies of `D` have a nonzero boundary vector, then
-  `n c ∈ 8ℤ`. For Ising this needs `16 ∣ n`.
+  `n c ∈ 8ℤ`.
+* `ising_stackPow_boundary_iff`: `n` copies of Ising have a nonzero boundary vector exactly when
+  `16 ∣ n`. The solution `isingBoundaryVector` is a sum of three product vectors.
 
 As in `GappedWalls.lean` the boundary equations are necessary conditions for a gapped boundary and
 are not sufficient. Everything here is standard.
@@ -214,7 +216,7 @@ theorem isBoundaryVector_stack_iff (z : Fin (stack D E).n → ℂ) :
       exact h2 a b
 
 /-- Boundary vectors multiply: a boundary of each factor gives a boundary of the stack. -/
-theorem IsBoundaryVector.stack {z : Fin D.n → ℂ} {w : Fin E.n → ℂ} (hz : IsBoundaryVector D z)
+theorem isBoundaryVector_stack {z : Fin D.n → ℂ} {w : Fin E.n → ℂ} (hz : IsBoundaryVector D z)
     (hw : IsBoundaryVector E w) :
     IsBoundaryVector (stack D E)
       (fun i => z (finProdFinEquiv.symm i).1 * w (finProdFinEquiv.symm i).2) := by
@@ -360,15 +362,16 @@ theorem exists_boundaryVector_stackPow {D : SelfDualModularData} {z : Fin D.n �
   | zero => exact ⟨_, (rankOne_boundary 0).2⟩
   | succ n ih =>
     obtain ⟨w, hw, hw0⟩ := ih
-    refine ⟨_, IsBoundaryVector.stack hw h, fun h0 => ?_⟩
+    refine ⟨_, isBoundaryVector_stack hw h, fun h0 => ?_⟩
     obtain ⟨a, ha⟩ := Function.ne_iff.mp hw0
     obtain ⟨b, hb⟩ := Function.ne_iff.mp hz
     have h1 := congrFun h0 (finProdFinEquiv (a, b))
     simp only [Equiv.symm_apply_apply] at h1
     exact mul_ne_zero ha hb h1
 
-/-- If `n` copies of `D` have a nonzero boundary vector, then `n c ∈ 8ℤ`. Instance: the toric code
-for every `n`, by `exists_boundaryVector_stackPow` and `toric_boundary`. -/
+/-- If `n` copies of `D` have a nonzero boundary vector, then `n c ∈ 8ℤ`. Instance with
+`c ≠ 0`: `n` copies of `rankOneModular 1`, by `exists_boundaryVector_stackPow` and
+`rankOne_boundary`; there `n c = 8 n`. -/
 theorem stackPow_central_charge {D : SelfDualModularData} {n : ℕ}
     {z : Fin (stackPow D n).n → ℂ} (h : IsBoundaryVector (stackPow D n) z) (hz : z ≠ 0) :
     ∃ m : ℤ, (n : ℚ) * D.c = 8 * m := by
@@ -376,8 +379,8 @@ theorem stackPow_central_charge {D : SelfDualModularData} {n : ℕ}
   exact h.central_charge hz
 
 /-- **Copies of Ising.** If 16 does not divide `n`, the boundary equations of `n` copies of Ising
-have only the zero solution. At `n = 16` the central charge is 8 and this argument gives nothing:
-whether the equations have a nonzero solution there is not decided here. -/
+have only the zero solution. If 16 divides `n` they have a nonzero one, see
+`ising_stackPow_boundary_iff`. -/
 theorem ising_stackPow_no_boundary {n : ℕ} (hn : ¬ 16 ∣ n)
     {z : Fin (stackPow isingModular n).n → ℂ} (h : IsBoundaryVector (stackPow isingModular n) z) :
     z = 0 := by
@@ -387,5 +390,189 @@ theorem ising_stackPow_no_boundary {n : ℕ} (hn : ¬ 16 ∣ n)
   have h1 : (n : ℚ) = 16 * m := by linarith
   have h2 : (n : ℤ) = 16 * m := by exact_mod_cast h1
   omega
+
+/-! ## Product vectors and sixteen copies of Ising -/
+
+/-- The product vector `v ⊗ ... ⊗ v` on the labels of `n` copies of `D`. -/
+noncomputable def powVec (D : SelfDualModularData) (v : Fin D.n → ℂ) :
+    (n : ℕ) → Fin (stackPow D n).n → ℂ
+  | 0 => fun _ => 1
+  | n + 1 => fun i => powVec D v n (finProdFinEquiv.symm i).1 * v (finProdFinEquiv.symm i).2
+
+/-- The entries of a product vector on pairs of labels. -/
+theorem powVec_succ (D : SelfDualModularData) (v : Fin D.n → ℂ) (n : ℕ)
+    (a : Fin (stackPow D n).n) (b : Fin D.n) :
+    powVec D v (n + 1) (finProdFinEquiv (a, b)) = powVec D v n a * v b := by
+  simp only [powVec, Equiv.symm_apply_apply]
+
+/-- If `S v = c w`, then the `S`-matrix of `n` copies maps `v ⊗ ... ⊗ v` to
+`cⁿ w ⊗ ... ⊗ w`. -/
+theorem stackPow_S_mulVec_powVec (D : SelfDualModularData) {v w : Fin D.n → ℂ} {c : ℂ}
+    (h : D.S *ᵥ v = c • w) (n : ℕ) :
+    (stackPow D n).S *ᵥ powVec D v n = c ^ n • powVec D w n := by
+  induction n with
+  | zero =>
+    rw [pow_zero, one_smul]
+    exact (rankOne_boundary 0).2.1.S_fix
+  | succ n ih =>
+    funext i
+    obtain ⟨⟨a, b⟩, rfl⟩ := (finProdFinEquiv (m := (stackPow D n).n) (n := D.n)).surjective i
+    have h1 : ∑ i, (stackPow D n).S a i * powVec D v n i = c ^ n * powVec D w n a := congrFun ih a
+    have h2 : ∑ j, D.S b j * v j = c * w b := congrFun h b
+    have hR : (c ^ (n + 1) • powVec D w (n + 1)) (finProdFinEquiv (a, b)) =
+        c ^ (n + 1) * (powVec D w n a * w b) :=
+      congrArg (c ^ (n + 1) * ·) (powVec_succ D w n a b)
+    refine (stackMat_mulVec (stackPow D n).S D.S (powVec D v (n + 1)) a b).trans
+      (Eq.trans ?_ hR.symm)
+    rw [pow_succ, mul_mul_mul_comm, ← h1, ← h2, sum_mul_sum]
+    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+    exact (congrArg _ (powVec_succ D v n i j)).trans (mul_mul_mul_comm _ _ _ _)
+
+/-- If `θ v = c w`, then the twists of `n` copies map `v ⊗ ... ⊗ v` to `cⁿ w ⊗ ... ⊗ w`. -/
+theorem stackPow_θ_mul_powVec (D : SelfDualModularData) {v w : Fin D.n → ℂ} {c : ℂ}
+    (h : ∀ a, D.θ a * v a = c * w a) (n : ℕ) (i : Fin (stackPow D n).n) :
+    (stackPow D n).θ i * powVec D v n i = c ^ n * powVec D w n i := by
+  induction n with
+  | zero =>
+    rw [pow_zero, one_mul]
+    exact (rankOne_boundary 0).2.1.θ_fix i
+  | succ n ih =>
+    obtain ⟨⟨a, b⟩, rfl⟩ := (finProdFinEquiv (m := (stackPow D n).n) (n := D.n)).surjective i
+    have h1 : (stackPow D (n + 1)).θ (finProdFinEquiv (a, b)) = (stackPow D n).θ a * D.θ b :=
+      stack_θ _ _ a b
+    simp only [powVec, Equiv.symm_apply_apply]
+    rw [h1, pow_succ, mul_mul_mul_comm, ih, h, mul_mul_mul_comm]
+
+/-- The vacuum entry of a product vector. -/
+theorem powVec_vac (D : SelfDualModularData) (v : Fin D.n → ℂ) (n : ℕ) :
+    powVec D v n (stackPow D n).vac = v D.vac ^ n := by
+  induction n with
+  | zero => rw [pow_zero, powVec]
+  | succ n ih =>
+    have h : (stackPow D (n + 1)).vac = finProdFinEquiv ((stackPow D n).vac, D.vac) :=
+      stack_vac _ _
+    simp only [h, powVec, Equiv.symm_apply_apply]
+    rw [ih, pow_succ]
+
+/-- The vectors `1 + ψ`, `1 - ψ` and `σ` on the labels `1, σ, ψ` of Ising. -/
+private noncomputable def isingVec : Fin 3 → Fin isingModular.n → ℂ :=
+  ![(![1, 0, 1] : Fin 3 → ℂ), (![1, 0, -1] : Fin 3 → ℂ), (![0, 1, 0] : Fin 3 → ℂ)]
+
+private theorem sqrt_two_sq : ((√2 : ℝ) : ℂ) ^ 2 = 2 := by
+  rw [← Complex.ofReal_pow, Real.sq_sqrt zero_le_two, Complex.ofReal_ofNat]
+
+private theorem sqrt_two_inv : ((√2 : ℝ) : ℂ)⁻¹ = ((√2 : ℝ) : ℂ) / 2 := by
+  have h := sqrt_two_sq
+  have h0 : ((√2 : ℝ) : ℂ) ≠ 0 := fun h1 => by
+    rw [h1] at h
+    norm_num at h
+  field_simp
+  exact h.symm
+
+private theorem ising_S_vec :
+    isingModular.S *ᵥ isingVec 0 = (1 : ℂ) • isingVec 0 ∧
+      isingModular.S *ᵥ isingVec 1 = ((√2 : ℝ) : ℂ) • isingVec 2 ∧
+        isingModular.S *ᵥ isingVec 2 = (((√2 : ℝ) : ℂ) / 2) • isingVec 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · change toC S_k2 *ᵥ (![1, 0, 1] : Fin 3 → ℂ) = (1 : ℂ) • (![1, 0, 1] : Fin 3 → ℂ)
+    ext a
+    fin_cases a <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, toC, S_k2] <;> ring
+  · change toC S_k2 *ᵥ (![1, 0, -1] : Fin 3 → ℂ) = ((√2 : ℝ) : ℂ) • (![0, 1, 0] : Fin 3 → ℂ)
+    ext a
+    fin_cases a <;>
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, toC, S_k2, sqrt_two_inv]
+  · change toC S_k2 *ᵥ (![0, 1, 0] : Fin 3 → ℂ) =
+      (((√2 : ℝ) : ℂ) / 2) • (![1, 0, -1] : Fin 3 → ℂ)
+    ext a
+    fin_cases a <;>
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, toC, S_k2, sqrt_two_inv]
+
+private theorem ising_θ_vec :
+    (∀ a, isingModular.θ a * isingVec 0 a = 1 * isingVec 1 a) ∧
+      (∀ a, isingModular.θ a * isingVec 1 a = 1 * isingVec 0 a) ∧
+        ∀ a, isingModular.θ a * isingVec 2 a = isingTheta 1 * isingVec 2 a := by
+  refine ⟨?_, ?_, ?_⟩
+  · change ∀ a : Fin 3, isingTheta a * (![1, 0, 1] : Fin 3 → ℂ) a = 1 * (![1, 0, -1] : Fin 3 → ℂ) a
+    intro a
+    fin_cases a <;> simp [isingTheta]
+  · change ∀ a : Fin 3, isingTheta a * (![1, 0, -1] : Fin 3 → ℂ) a = 1 * (![1, 0, 1] : Fin 3 → ℂ) a
+    intro a
+    fin_cases a <;> simp [isingTheta]
+  · change ∀ a : Fin 3, isingTheta a * (![0, 1, 0] : Fin 3 → ℂ) a =
+      isingTheta 1 * (![0, 1, 0] : Fin 3 → ℂ) a
+    intro a
+    fin_cases a <;> simp
+
+private theorem isingTheta_pow_sixteen : isingTheta 1 ^ 16 = 1 := by
+  rw [ising_vs_su2k2.2.2.2.1, ← Complex.exp_natCast_mul, ← Complex.exp_two_pi_mul_I]
+  congr 1
+  push_cast
+  ring
+
+/-- The vector `((1 + ψ)^(⊗16m) + (1 - ψ)^(⊗16m)) / 2 + 2^(8m - 1) σ^(⊗16m)` on the labels of `16 m`
+copies of Ising. For `m = 1` it is 1 on the labels with an even number of `ψ` and no `σ`, it is 128
+on `(σ, ..., σ)`, and it is 0 on all other labels. This is the decomposition of the `E₈` level 1
+character into products of 16 Ising characters. -/
+noncomputable def isingBoundaryVector (m : ℕ) : Fin (stackPow isingModular (16 * m)).n → ℂ :=
+  (1 / 2 : ℂ) • (powVec isingModular (isingVec 0) (16 * m) +
+    powVec isingModular (isingVec 1) (16 * m) +
+      (2 : ℂ) ^ (8 * m) • powVec isingModular (isingVec 2) (16 * m))
+
+/-- `isingBoundaryVector m` solves the boundary equations of `16 m` copies of Ising: `S` fixes the
+first product and exchanges the other two, and the twists exchange the first two products and fix
+the third. -/
+theorem isBoundaryVector_isingBoundaryVector (m : ℕ) :
+    IsBoundaryVector (stackPow isingModular (16 * m)) (isingBoundaryVector m) where
+  S_fix := by
+    have h0 := stackPow_S_mulVec_powVec isingModular ising_S_vec.1 (16 * m)
+    have h1 := stackPow_S_mulVec_powVec isingModular ising_S_vec.2.1 (16 * m)
+    have h2 := stackPow_S_mulVec_powVec isingModular ising_S_vec.2.2 (16 * m)
+    have e1 : ((√2 : ℝ) : ℂ) ^ (16 * m) = 2 ^ (8 * m) := by
+      rw [show 16 * m = 2 * (8 * m) by ring, pow_mul, sqrt_two_sq]
+    have e2 : (2 : ℂ) ^ (8 * m) * (((√2 : ℝ) : ℂ) / 2) ^ (16 * m) = 1 := by
+      rw [div_pow, e1, show 16 * m = 8 * m + 8 * m by ring, pow_add]
+      have : (2 : ℂ) ^ (8 * m) ≠ 0 := pow_ne_zero _ two_ne_zero
+      field_simp
+    rw [isingBoundaryVector, mulVec_smul, mulVec_add, mulVec_add, mulVec_smul, h0, h1, h2, e1,
+      smul_smul, e2, one_pow, one_smul, one_smul]
+    congr 1
+    abel
+  θ_fix i := by
+    have h0 := stackPow_θ_mul_powVec isingModular ising_θ_vec.1 (16 * m) i
+    have h1 := stackPow_θ_mul_powVec isingModular ising_θ_vec.2.1 (16 * m) i
+    have h2 := stackPow_θ_mul_powVec isingModular ising_θ_vec.2.2 (16 * m) i
+    rw [pow_mul (isingTheta 1), isingTheta_pow_sixteen, one_pow] at h2
+    rw [one_pow] at h0 h1
+    simp only [isingBoundaryVector, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+    linear_combination (1 / 2 : ℂ) * h0 + (1 / 2 : ℂ) * h1 + (1 / 2 * 2 ^ (8 * m) : ℂ) * h2
+
+/-- The vacuum entry of `isingBoundaryVector m` is 1 for `m ≥ 1`. -/
+theorem isingBoundaryVector_vac {m : ℕ} (hm : 1 ≤ m) :
+    isingBoundaryVector m (stackPow isingModular (16 * m)).vac = 1 := by
+  have v0 : isingVec 0 isingModular.vac = 1 := rfl
+  have v1 : isingVec 1 isingModular.vac = 1 := rfl
+  have v2 : isingVec 2 isingModular.vac = 0 := rfl
+  simp only [isingBoundaryVector, Pi.smul_apply, Pi.add_apply, powVec_vac, v0, v1, v2, smul_eq_mul]
+  rw [zero_pow (by omega)]
+  norm_num
+
+/-- **Copies of Ising.** The boundary equations of `n` copies of Ising have a nonzero solution
+exactly when 16 divides `n`. This is a statement about the equations. For `n = 16 m` with `m ≥ 1`
+the central charge is `8 m ≠ 0`, so the theory has a chiral edge and no gapped boundary. The
+solution for `m = 1` comes from the extension of 16 copies of Ising to the `E₈` level 1 theory,
+which has no anyons and `c = 8`. -/
+theorem ising_stackPow_boundary_iff (n : ℕ) :
+    (∃ z, IsBoundaryVector (stackPow isingModular n) z ∧ z ≠ 0) ↔ 16 ∣ n := by
+  constructor
+  · rintro ⟨z, hz, h0⟩
+    by_contra hn
+    exact h0 (ising_stackPow_no_boundary hn hz)
+  · rintro ⟨m, rfl⟩
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · exact ⟨_, (rankOne_boundary 0).2⟩
+    · refine ⟨_, isBoundaryVector_isingBoundaryVector m, fun h => ?_⟩
+      have h1 := isingBoundaryVector_vac hm
+      rw [h] at h1
+      exact zero_ne_one h1
 
 end SKEFTHawking.ModularDataStack

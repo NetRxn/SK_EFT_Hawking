@@ -1,16 +1,17 @@
 /-
 # Phase 6r Wave 1a.3 — SymTFT predicate-substrate (KOZ + FMT wrapper)
 
-Bosonic-SymTFT predicate scaffolding implementing the Kaidi–Ohmori–Zheng
+Bosonic-SymTFT predicates, motivated by the Kaidi–Ohmori–Zheng
 "Drinfeld center + Lagrangian-algebra boundary" working framework
-(arXiv:2209.11062, Commun. Math. Phys. 404 (2023) 1021) wrapped in the
-Freed–Moore–Teleman axiomatic functorial predicate layer
+(arXiv:2209.11062, Commun. Math. Phys. 404 (2023) 1021) and the
+functorial framework of Freed, Moore and Teleman
 (arXiv:2209.07471, Quantum Topology 15 (2024) 779).
 
-This module ships only the *predicates* — `Is3DTQFT`, `IsBulkBoundary`,
-`TopologicalBoundary` — at the predicate-substrate level, without
-constructing the underlying `Bord_n` functor or full TQFT-as-functor.
-Witnessing happens elsewhere: `SymTFT/BulkTQFT.lean` (Wave 1b.1)
+This module contains the predicates `Is3DTQFT` and `IsSymTFTSlab`, which
+both say that the bulk category has a braiding, and the structure
+`TopologicalBoundary`, which is a monoidal category together with such a
+braiding. No functor on a bordism category is constructed.
+Instances are elsewhere: `SymTFT/BulkTQFT.lean` (Wave 1b.1)
 specializes `Is3DTQFT` to the bulk side; `SymTFT/GappedBoundary.lean`
 (Wave 1c.2) and `SymTFT/LagrangianAlgebra.lean` (Wave 1c.2) specialize
 the boundary side with predicates that again say only that the bulk has a
@@ -62,67 +63,36 @@ universe v u v₁ u₁ v₂ u₂
 The Kaidi–Ohmori–Zheng SymTFT for a `d`-dim QFT with finite symmetry
 category `𝒮` is a `(d+1)`-dim TFT obtained by gauging `𝒮` in one
 dimension higher; for `d+1 = 3` the topological defects form the
-Drinfeld center `𝒵(𝒮)`. At the predicate-substrate level we package
-the bulk and boundary as raw monoidal categories plus typeclass
-constraints, with the bulk-boundary relation as a separate predicate.
+Drinfeld center `𝒵(𝒮)`. In this file bulk and boundary are monoidal
+categories, and no relation between the two is defined.
 
 Per FMT (arXiv:2209.07471), a "topological symmetry" of a relative QFT
 is a `(d+1)`-dim TQFT together with a topological boundary condition.
-We encode the three load-bearing FMT predicates — `Is3DTQFT`,
-`IsBulkBoundary`, `IsSymTFTSlab` — as `Prop`-valued defs at
-predicate-substrate level — *interface* only, not the underlying
-`Bord_n` functor.
+The two predicates of this file, `Is3DTQFT` and `IsSymTFTSlab`, both say
+that the bulk category has a braiding. This is a necessary condition for a
+category of anyons and is far from sufficient. Neither a functor
+`Bord_3 → C` nor a boundary condition in the sense of FMT is defined. -/
 
-### Hedging discipline (Wave 1a.1 §1.4, Wave 2a.1 §0)
+/-- **`Is3DTQFT B`**: the monoidal category `B` has a braiding. Nothing else is required.
 
-These predicates are *interfaces* in the sense of Freed-Moore-Teleman;
-they specify what a SymTFT bulk and boundary look like at the type
-level without constructing the underlying functor `Bord_3 → C`. The
-predicate-level approach lets us swap in a `Bord_n`-based witness when
-Mathlib catches up (currently no `Mathlib/AlgebraicTopology/Cobordism`).
+A 3-dimensional TQFT of Reshetikhin-Turaev type is given by a modular
+category: semisimple with finitely many simple objects, rigid, with a twist and
+a nondegenerate `S`-matrix. None of these conditions is part of the predicate,
+and no functor on a bordism category is constructed. Every braided monoidal
+category satisfies it, for example every `Center C`.
 
-We do NOT claim "first SymTFT formalization in Lean"; we claim
-"predicate-level encoding of the KOZ + FMT-wrapper SymTFT framework
-in Lean 4." -/
-
-/-- **`Is3DTQFT B`** — predicate that a monoidal category `B` carries
-the categorical data of a 3-dimensional topological quantum field theory.
-
-At the predicate-substrate level, `Is3DTQFT` records that `B` is a
-braided monoidal category — the categorical data of a 3D TFT in the
-sense of Reshetikhin-Turaev. The full TQFT-as-functor `Bord_3 → B` is
-not constructed at this layer.
-
-**Hedging:** This predicate captures the *categorical interface* of a
-3D TQFT (a braided monoidal category encoding line operators), not the
-full Atiyah-style functorial TQFT. Mathlib does not currently ship the
-cobordism category `Bord_3`, so the functorial form is deferred to a
-future wave / Mathlib upstream PR.
-
-Anchor: Reshetikhin-Turaev, "Ribbon graphs and their invariants derived
+Background: Reshetikhin-Turaev, "Ribbon graphs and their invariants derived
 from quantum groups," Commun. Math. Phys. 127 (1990) 1-26;
 Bhardwaj-Copetti-Pajer-Schäfer-Nameki, arXiv:2409.02166 (boundary
 SymTFT framework). -/
 def Is3DTQFT (B : Type u) [Category.{v} B] [MonoidalCategory B] : Prop :=
   Nonempty (BraidedCategory.{v, u} B)
 
-/-! ## §1a. B1 audit-remediation (2026-05-25): `IsBulkBoundary` DELETED
+/-- **`IsSymTFTSlab B C_sym C_phys`**: by definition `Is3DTQFT B`, that is, `B` has a braiding. The
+categories `C_sym` and `C_phys` do not enter: the predicate says nothing about boundaries, about a
+relation between `B` and the two categories, or about a slab.
 
-**Phase 6r-prime audit B1 (2026-05-25)**: `IsBulkBoundary B C := Is3DTQFT B`
-was P5 alias (the `C` parameter was unused in the body). Per the >20k LoC
-operational bar, this is a tractable few-line refactor (NOT a multi-year
-gap). Consumers refactored to use `Is3DTQFT B` directly with the
-boundary `C` carrier kept as data (when needed) rather than baked into
-a Prop alias. -/
-
-/-- **`IsSymTFTSlab B C_sym C_phys`** — predicate that the slab
-construction `B` ⊃ `C_sym` × `C_phys` realizes a SymTFT presentation
-of a relative QFT. **Post-B1 audit-remediation**: body refactored to
-`Is3DTQFT B` (which was the substantive content of the prior 2-conjunct
-bundle of P5 aliases). The boundary carriers C_sym, C_phys remain in
-the signature as documentary data parameters.
-
-Anchor: Apruzzi-Bonetti-García-Etxebarria-Hosseini-Schäfer-Nameki
+Background on the slab construction: Apruzzi-Bonetti-García-Etxebarria-Hosseini-Schäfer-Nameki
 arXiv:2112.02092 §2; Bhardwaj-Copetti-Pajer-Schäfer-Nameki
 arXiv:2409.02166 §1. -/
 def IsSymTFTSlab
@@ -131,22 +101,21 @@ def IsSymTFTSlab
     (_C_phys : Type u₂) [Category.{v₂} _C_phys] [MonoidalCategory _C_phys] : Prop :=
   Is3DTQFT B
 
-/-! ## §2. The dependent topological-boundary structure
+/-! ## §2. The structure `TopologicalBoundary`
 
-`TopologicalBoundary B` packages a topological boundary condition for
-a SymTFT bulk `B` as a sigma-like structure: the underlying boundary
-fusion category data + the proof that `B` satisfies `Is3DTQFT` (post-B1
-audit-remediation, the prior `IsBulkBoundary B carrier` was alias).
+A term of `TopologicalBoundary B` is a monoidal category together with a proof
+that `B` has a braiding. Nothing relates the category to `B`, so the structure
+does not describe a topological boundary condition of `B`.
 
-Used downstream by Wave 3a.3 to construct `sm_boundary_data N_f :
-TopologicalBoundary (sm_bulk N_f)`. -/
+The data `sm_boundary_data N_f` of `SymTFT/IsSMMatterTopologicalBoundary.lean`
+is not a term of this structure. It is a `SubstrateConfig`, a residue in
+`ZMod 16` and a real number, and `sm_bulk N_f` is a residue in `ZMod 24`. -/
 
-/-- The type of topological boundary conditions of a SymTFT bulk `B`.
-A `TopologicalBoundary B` is a fusion-category boundary `carrier` paired
-with a proof `Is3DTQFT B`. Post-B1 audit-remediation. -/
+/-- A monoidal category `carrier` together with a proof that `B` has a braiding. The two are not
+related to each other, so this is not the type of topological boundary conditions of `B`. -/
 structure TopologicalBoundary
     (B : Type u₁) [Category.{v₁} B] [MonoidalCategory B] where
-  /-- The boundary's carrier type (fusion category data). -/
+  /-- The type of objects of the monoidal category. -/
   carrier : Type u₂
   [category : Category.{v₂} carrier]
   [monoidal : MonoidalCategory carrier]

@@ -1,52 +1,33 @@
 /-
-# Phase 6r Wave 1b.3 — Substantive bulk instances
+# The center of a discrete monoidal category
 
-Specializations of the generic `drinfeldCenter_is3DTQFT` result
-(Wave 1b.2) to concrete monoidal-category witnesses available in
-Mathlib4 v4.29.1.
+For a monoid `G`, `dijkgraafWittenBulk G` is the Drinfeld center of
+`Discrete G`, the monoidal category with the elements of `G` as objects, the
+product of `G` as tensor product, and only identity morphisms. This is the
+pointed monoidal category of `G` without linear structure.
 
-The Kaidi–Ohmori–Zheng SymTFT for a `d`-dim QFT with symmetry category
-`𝒮` is the `(d+1)`-dim TFT obtained by gauging `𝒮`; the relevant 3D
-TQFT bulks are the Drinfeld centers `𝒵(𝒮)`. This module ships:
+It is not the category `Z(Vec_G)` of anyons of the Dijkgraaf-Witten theory of a
+finite group `G` (Dijkgraaf and Witten, Commun. Math. Phys. 129 (1990) 393).
+The category `Vec_G` of graded vector spaces has direct sums and linear maps,
+and the irreducible representations of the centralizers of `G`, which label the
+charges in `Z(Vec_G)`, come from them. By the results of
+`SymTFT/ToricCodeBulk.lean` the objects of `dijkgraafWittenBulk G` are the
+central elements of `G`, each with exactly one half-braiding
+(`ToricCodeBulk.centerDiscreteEquiv`), and the only morphisms are identities
+(`ToricCodeBulk.center_discrete_isDiscrete`).
 
-1. **Dijkgraaf-Witten SymTFT bulks** — `Center (Discrete G)` for any
-   monoid `G`. This is the categorical `(d+1)=3` topological theory
-   obtained by gauging `G` (the symmetry category `Vec_G` realized via
-   `Discrete G`).
+`toricCodeBulk` is the case of the multiplicative monoid of `ZMod 2`, which is
+not a group. It has two objects (`ToricCodeBulk.toricCodeBulk_card`) and is not
+equivalent to the center of `ℤ/2`-graded modules over a nontrivial commutative
+ring (`ToricCodeBulk.toricCodeBulk_not_equivalent`). For `k = ℂ` that
+center (its finite-dimensional objects) is the category of anyons of the toric
+code. In characteristic 2 it is not: there `e` is isomorphic to the vacuum
+(`ToricCodeBulk.centerAnyon_electric_iso_vacuum`). It is `Center (VecG_Cat k G2)` in
+`CenterFunctorZ2Equiv.lean`, and `SymTFT/ToricCodeBulk.lean` relates its four anyons to the modular
+data of `GappedWalls.toricModular`.
 
-2. **Toric-code SymTFT bulk** — specialization to `G = ZMod 2` (the
-   abelian case relevant to the toric code, whose Lagrangian-algebra
-   boundary structure is shipped in Wave 1c.3 `ToricCodeLagrangian.lean`).
-
-3. **S₃ SymTFT bulk** — specialization to the dihedral / symmetric-group
-   `G = SymmetricGroup 3` case (relevant to the program's existing
-   `S3CenterAnyons.lean` paper-9 substrate).
-
-Per Wave 1a.1 §1.4, this is the KOZ realization at predicate-substrate
-level; the modular tensor category content of these instances (the full
-fusion data, S/T matrices) is in the project's existing per-group
-modules (`CenterFunctorZ2.lean`, `S3CenterAnyons.lean`) but is not
-recapitulated here — Wave 1b.3 ships the SymTFT-side reading only.
-
-## Note on Ising / Fibonacci MTCs
-
-The project's `IsingBraiding.lean`, `FibonacciMTC.lean`, and related
-modules carry MTC content at the F-symbol / R-matrix / fusion-rule
-level without Mathlib4 `MonoidalCategory` typeclass instances. Wave
-1b.3 ships predicate-level cross-bridges (`IsIsingSymTFTBulk`,
-`IsFibonacciSymTFTBulk`) to those existing project modules; the full
-typeclass-promotion is deferred (it would require ~500 LoC per MTC of
-Mathlib-substrate work and is not required for the load-bearing Wave
-3a.3 Standard-Model identification).
-
-## References
-
-- Kaidi-Ohmori-Zheng, arXiv:2209.11062, Commun. Math. Phys. 404 (2023) 1021.
-- Dijkgraaf-Witten, "Topological gauge theories and group cohomology,"
-  Commun. Math. Phys. 129 (1990) 393.
-- Mathlib4 `Mathlib.CategoryTheory.Monoidal.Discrete`.
-- `S3CenterAnyons.lean`, `CenterFunctorZ2.lean` — project's existing
-  per-group center substrate (paper-9 Drinfeld center computations).
+The theorems of this file say that these centers have a braiding, which every
+Drinfeld center has.
 -/
 import SKEFTHawking.SymTFT.Basic
 import SKEFTHawking.SymTFT.BulkTQFT
@@ -60,15 +41,12 @@ open CategoryTheory
 
 universe v u
 
-/-! ## §1. The Dijkgraaf-Witten SymTFT bulk
+/-! ## §1. The center of `Discrete G` -/
 
-For any monoid `G`, the discrete category `Discrete G` carries
-Mathlib's canonical monoidal structure (Mathlib
-`CategoryTheory.Monoidal.Discrete`). Its Drinfeld center realizes the
-3D Dijkgraaf-Witten topological theory associated with `G`. -/
-
-/-- **`dijkgraafWittenBulk G`** — the Drinfeld-center-as-SymTFT-bulk
-construction for a monoid `G`. The carrier is `Center (Discrete G)`. -/
+/-- **`dijkgraafWittenBulk G`**: the Drinfeld center of the discrete monoidal category on a monoid
+`G`. Its objects are the central elements of `G` and its only morphisms are identities. It is not
+the center of the category of `G`-graded vector spaces, which describes the Dijkgraaf-Witten theory
+of a finite group. -/
 abbrev dijkgraafWittenBulk (G : Type u) [Monoid G] : Type u :=
   Center (Discrete G)
 
@@ -79,45 +57,25 @@ noncomputable instance (G : Type u) [Monoid G] :
     MonoidalCategory (dijkgraafWittenBulk G) :=
   inferInstance
 
-/-- The Dijkgraaf-Witten SymTFT bulk realizes the 3D TQFT predicate. -/
+/-- `dijkgraafWittenBulk G` has a braiding, as every Drinfeld center. This is all that `Is3DTQFT`
+says. -/
 theorem dijkgraafWittenBulk_is3DTQFT (G : Type u) [Monoid G] :
     Is3DTQFT (dijkgraafWittenBulk G) :=
   drinfeldCenter_is3DTQFT (Discrete G)
 
-/-! ## DELETED (B1 audit-remediation): `dijkgraafWittenBulk_isBulkBoundary`
+/-! ## §2. The case `ZMod 2` -/
 
-**Phase 6r-prime audit B1 (2026-05-25)**: theorem deleted because the
-`IsBulkBoundary` predicate was a P5 alias for `Is3DTQFT` and is now
-removed. Consumers needing "the bulk is a 3D TQFT" use
-`dijkgraafWittenBulk_is3DTQFT` directly. -/
+/-- **`toricCodeBulk`**: the Drinfeld center of the discrete monoidal category on the multiplicative
+monoid of `ZMod 2`, which is not a group. It has two objects and only identity morphisms.
 
-/-! ## §2. The toric-code SymTFT bulk
-
-Specialization of `dijkgraafWittenBulk` to `G = ZMod 2`. This is the
-canonical example of the KOZ SymTFT construction at level Z(Vec_{Z_2})
-— the toric code — and is the substrate for Wave 1c.3's
-two-Lagrangian-algebras witness. -/
-
-/-- **`toricCodeBulk`** — the SymTFT bulk for the toric code, given by
-`Center (Discrete (ZMod 2))` = Z(Vec_{Z₂}). -/
+It is not the category of anyons of the toric code. That category is the center of `ℤ/2`-graded
+complex vector spaces, which has four simple objects. See `SymTFT/ToricCodeBulk.lean`, where
+`ToricCodeBulk.toricCodeBulk_not_equivalent` states that the two are not equivalent. -/
 abbrev toricCodeBulk : Type :=
   dijkgraafWittenBulk (ZMod 2)
 
-/-- The toric code SymTFT bulk realizes the 3D TQFT predicate. -/
+/-- `toricCodeBulk` has a braiding. This is not a statement about the toric code. -/
 theorem toricCodeBulk_is3DTQFT : Is3DTQFT toricCodeBulk :=
   dijkgraafWittenBulk_is3DTQFT (ZMod 2)
-
--- DELETED post-B1 audit-remediation: `toricCodeBulk_isBulkBoundary` removed.
--- Use `toricCodeBulk_is3DTQFT` directly.
-
-/-! ## §3. DELETED post-B2/B3 audit-remediation (2026-05-25)
-
-`IsIsingSymTFTBulk` and `IsFibonacciSymTFTBulk` deleted — both were
-P5 aliases for `Is3DTQFT B`. The substantive Ising / Fibonacci MTC
-content lives in the project's existing `IsingBraiding.lean`,
-`IsingGates.lean`, `FibonacciMTC.lean`, `FibonacciBraiding.lean`
-modules. Future substantive cross-bridges from those modules to the
-SymTFT framework should ship REAL predicates (e.g., requiring
-specific F-symbols / R-matrices), not aliases. -/
 
 end SKEFTHawking.SymTFT

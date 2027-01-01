@@ -1,7 +1,13 @@
 import SKEFTHawking.StoppingRetainedClockErrorBudget
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-/-! The exact projector allowance and a uniform time-shift bound for the three-level retained clock. -/
+/-! The value of the projector allowance and uniform time-shift bounds for the three-level retained
+clock.
+
+The projector allowance `4 |sin (ω (t - t') / 2)|` is not the exact error of a mistimed measurement.
+The sharper `clockExactAllowance` in `StoppingRetainedClockErrorBudget` is, and it gives the slope
+`√2 |ω| |β ℏ| δ` per measurement in place of `2 |ω| |β ℏ| δ`. The bounds with the sharper slope are
+`localErrorBound_sharpTimeShift` here and `shiftedClock_leaf_error_le_sharpTimeBound` there. -/
 
 noncomputable section
 open Matrix
@@ -146,9 +152,27 @@ theorem StoppingSchedule.localErrorBound_uniformTimeShift (ω ℏ E β : ℝ) (A
     · rw [← traceNorm_posSemidef hY]
       exact traceNorm_nonneg Y
 
+private theorem misalignedError_le_sharpTime (ω c : ℝ) {x δ : ℝ} (hx : |x| ≤ δ) :
+    MisalignedMeasurement.misalignedError (ω * c * x / 2) ≤ Real.sqrt 2 * |ω| * |c| * δ := by
+  have h : MisalignedMeasurement.misalignedError (ω * (c * x - 0) / 2) ≤
+      Real.sqrt 2 * |ω| * |c * x - 0| := clockExactAllowance_le_time ω (c * x) 0
+  rw [sub_zero, abs_mul, ← mul_assoc, ← mul_assoc] at h
+  exact h.trans (mul_le_mul_of_nonneg_left hx (by positivity))
+
+/-- A common modular shift bound gives the constant `√2 |ω| |β ℏ| δ` on every decision, a factor
+`√2` below that of `localErrorBound_uniformTimeShift`. It comes from `clockExactAllowance`. -/
+theorem StoppingSchedule.localErrorBound_sharpTimeShift (ω ℏ E β : ℝ) (A : Type*)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ) :
+    S.LocalErrorBound (S.clockPolicy ω ℏ E β A shift) (S.clockPolicy ω ℏ E β A (fun _ => 0))
+      (S.uniformAllowance (Real.sqrt 2 * |ω| * |β * ℏ| * δ)) :=
+  S.localErrorBound_uniform_of_exact ω ℏ E β A hℏ shift δ hshift _
+    fun _ hx => misalignedError_le_sharpTime ω (β * ℏ) hx
+
 /-- Bounded modular clock shifts give a terminal-state error proportional
 to the nominal duration's first moment. For a normalized reference this
-moment equals the mean number of clock measurements. -/
+moment equals the mean number of clock measurements. The version with the sharper slope is
+`shiftedClock_leaf_error_le_sharpTimeBound`. -/
 theorem StoppingSchedule.shiftedClock_leaf_error_le_timeBound (ω ℏ E β : ℝ) (A : Type*)
     [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
     (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)

@@ -4,8 +4,8 @@ import Mathlib
 # Coefficient asymptotics from one saddle point
 
 Let `J(τ) = q⁻¹ ∑ₖ b(k) qᵏ`, `q = exp (2πiτ)`, converge on the upper half plane, with real
-coefficients `b(k) ≥ 0` and `b(0) = 1`, and let `J(-1/τ) = J(τ)`. The coefficient of `qⁿ` in `J` is
-`b(n + 1)`. With `S = 4π √n`, one contour integral at height `y = 1/√n` gives
+coefficients `b(k)` of any sign and `b(0) = 1`, and let `J(-1/τ) = J(τ)`. The coefficient of `qⁿ`
+in `J` is `b(n + 1)`. With `S = 4π √n`, one contour integral at height `y = 1/√n` gives
 
 `b(n + 1) = 4√2 π^(3/2) exp S S^(-3/2) (1 - 3 / (8 S) + O(S⁻²))`.
 
@@ -14,18 +14,30 @@ coefficients `b(k) ≥ 0` and `b(0) = 1`, and let `J(-1/τ) = J(τ)`. The coeffi
 * `exists_regular_bounds`, `im_smul_le`: `J - q⁻¹` is bounded at height at least `1/2`, and modular
   images of the minor arc `y ≤ |x| ≤ 1/2` have height at most `1/(2y)`.
 * `coefficient_eq_integral`: the coefficient as an integral over a horizontal segment.
+* `coefficient_succ_eq_of_sub_const`: functions that differ by a constant have the same coefficients
+  of `qⁿ`, `n ≥ 1`.
 * `coefficient_sub_saddle_le`: both arcs; the error is `O(exp (3 S / 4))`.
 * `exists_coefficient_expansion`, `tendsto_coefficient_div`, `tendsto_log_coefficient`: the
   two-term expansion, the ratio, and the logarithm with its term `-(3/2) log S`.
 
+The condition `4 ≤ n` in the estimates says that the height `1/√n` is at most `1/2`.
+
 ## Scope
 
-The result is classical and no novelty is claimed: Petersson (1932) and Rademacher (1938) give an
-exact convergent series for the coefficients of `j`, and this is the argument with one saddle that
-keeps its first term. The exponent `-3/2` comes from weight zero: one power of `S` is the height of
-the contour and one half is the width of the saddle. The theorems are about coefficients of a
-function on the upper half plane, and say nothing about the entropy of a black hole. The constant in
-the remainder depends on `b` and is not made explicit.
+The hypotheses describe one function up to a constant, and not a family. A holomorphic function on
+the upper half plane that is invariant under `SL₂(ℤ)` and has the expansion `q⁻¹ + O(1)` at the cusp
+is `j` plus a constant, and a constant changes `b(1)` only. This remark is not proved here; the
+theorems use the hypotheses as stated. Negative weight is treated in `SKEFTHawking.WeightedContour`.
+
+The result is classical and no novelty is claimed. Exact convergent series for the coefficients of
+`j` are due to H. Petersson, "Über die Entwicklungskoeffizienten der automorphen Formen", Acta
+Mathematica (1932), and H. Rademacher, "The Fourier coefficients of the modular invariant J(τ)",
+American Journal of Mathematics (1938); both are cited from memory and not checked against the
+source. The argument here has one saddle and keeps the first term of that series. The exponent
+`-3/2` comes from weight zero: one power of `S` is the height of the contour and one half is the
+width of the saddle. The theorems are about coefficients of a function on the upper half plane, and
+say nothing about the entropy of a black hole. The constant in the remainder depends on `b` and is
+not made explicit.
 
 The hypotheses are satisfied by the character of every positive-definite even unimodular form of
 rank 24, see `SKEFTHawking.CharacterAsymptotics`.
@@ -59,7 +71,8 @@ private theorem pow_le_exp_sixteenth {p : ℝ} (hp : 0 ≤ p) (k : ℕ) :
   rw [div_le_iff₀ (by positivity), div_pow, div_le_iff₀ (by positivity)] at h
   linarith
 
-private theorem inv_facts (u : ℝ) : ∃ w : ℂ, w * (1 - u * I) = 1 ∧ ‖w‖ ≤ 1 ∧
+/-- The inverse of `1 - iu` and two bounds on its absolute value. -/
+theorem inv_facts (u : ℝ) : ∃ w : ℂ, w * (1 - u * I) = 1 ∧ ‖w‖ ≤ 1 ∧
     (|u| ≤ 1 → |u| * ‖w‖ ≤ 3 / 4) := by
   have hsq : ‖(1 - u * I : ℂ)‖ ^ 2 = 1 + u ^ 2 := by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
@@ -205,7 +218,7 @@ theorem norm_saddle_sub_le {S u : ℝ} (hS : 0 < S) (hu : |u| ≤ 1) :
       nlinarith [Real.exp_pos (-(p / 16))]
 
 /-- The mass of a Gaussian outside `[-1, 1]`. -/
-private theorem gaussian_tail {S : ℝ} (hS : 0 < S) :
+theorem gaussian_tail {S : ℝ} (hS : 0 < S) :
     |(∫ u in (-1 : ℝ)..1, rexp (-(S / 2) * u ^ 2)) - √(2 * π / S)| ≤
       32 / S ^ 2 * √(π / (S / 4)) := by
   have hi := integrable_exp_neg_mul_sq (half_pos hS)
@@ -297,7 +310,9 @@ private theorem integral_expansion {S : ℝ} (hS : 0 < S) :
   norm_num
   ring
 
-private theorem norm_integral_sub_le {f g : ℝ → ℂ} (hf : Continuous f) (hg : Continuous g)
+/-- Two integrals over `[-1, 1]` differ by at most a Gaussian integral that dominates the difference
+of the integrands. -/
+theorem norm_integral_sub_le {f g : ℝ → ℂ} (hf : Continuous f) (hg : Continuous g)
     {K c : ℝ} (hK : 0 ≤ K) (hc : 0 < c)
     (h : ∀ u : ℝ, |u| ≤ 1 → ‖f u - g u‖ ≤ K * rexp (-c * u ^ 2)) :
     ‖(∫ u in (-1 : ℝ)..1, f u) - ∫ u in (-1 : ℝ)..1, g u‖ ≤ K * √(π / c) := by
@@ -310,7 +325,8 @@ private theorem norm_integral_sub_le {f g : ℝ → ℂ} (hf : Continuous f) (hg
     (Eventually.of_forall fun u => mul_nonneg hK (Real.exp_pos _).le)).trans ?_
   rw [integral_const_mul, integral_gaussian]
 
-private theorem continuous_saddle (S : ℝ) :
+/-- The saddle integrand is continuous. -/
+theorem continuous_saddle (S : ℝ) :
     Continuous fun u : ℝ => cexp (-(S / 2) * u ^ 2 / (1 - u * I)) := by
   have hden : ∀ u : ℝ, (1 - u * I : ℂ) ≠ 0 := fun u => by
     obtain ⟨w, hw, -⟩ := inv_facts u
@@ -336,7 +352,8 @@ private theorem saddle_sub_expansion {S : ℝ} (hS0 : 0 < S) :
   rw [saddleIntegral]
   exact norm_integral_sub_le c1 c2 hK (by positivity) h
 
-private theorem sqrt_bounds {S : ℝ} (hS : 1 ≤ S) :
+/-- Comparison of Gaussian widths with `√(2π / S)`. -/
+theorem sqrt_bounds {S : ℝ} (hS : 1 ≤ S) :
     √(π / (S / 16)) ≤ 3 * √(2 * π / S) ∧ √(π / (S / 4)) ≤ 2 * √(2 * π / S) ∧
       1 / S ≤ √(2 * π / S) := by
   have hS0 : 0 < S := one_pos.trans_le hS
@@ -441,7 +458,7 @@ theorem smul_eq_of_expansion
   | inv x _ hx => rw [← hx, smul_inv_smul]
 
 /-- The two bounds at height at least `1/2`: the polar term is the whole unbounded part. -/
-theorem exists_regular_bounds (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
+theorem exists_regular_bounds (h0 : b 0 = 1)
     (hJ : ∀ τ : ℍ, HasSum (fun k => (b k : ℂ) * 𝕢 1 τ ^ k) (𝕢 1 τ * J τ)) :
     ∃ C, 0 ≤ C ∧ ∀ τ : ℍ, 1 / 2 ≤ τ.im → ‖J τ - (𝕢 1 τ)⁻¹‖ ≤ C ∧
       ‖J τ‖ ≤ (1 + C) * rexp (2 * π * τ.im) := by
@@ -450,15 +467,15 @@ theorem exists_regular_bounds (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
     rw [Function.Periodic.norm_qParam, UpperHalfPlane.coe_im]
     ring_nf
   have hqne : ∀ τ : ℍ, 𝕢 1 (τ : ℂ) ≠ 0 := fun τ => Function.Periodic.qParam_ne_zero _
-  have hs0 : Summable fun k => b (k + 1) * ‖𝕢 1 (τ₀ : ℂ)‖ ^ k := by
+  have hs0 : Summable fun k => |b (k + 1)| * ‖𝕢 1 (τ₀ : ℂ)‖ ^ k := by
     have h1 := (summable_nat_add_iff 1).2 (hJ τ₀).summable.norm
     refine (h1.mul_right ‖𝕢 1 (τ₀ : ℂ)‖⁻¹).congr fun k => ?_
     have := norm_ne_zero_iff.2 (hqne τ₀)
-    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (hb _), pow_succ]
+    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, pow_succ]
     field_simp
-  refine ⟨∑' k, b (k + 1) * ‖𝕢 1 (τ₀ : ℂ)‖ ^ k,
-    tsum_nonneg fun k => mul_nonneg (hb _) (by positivity), fun τ hτ => ?_⟩
-  set C := ∑' k, b (k + 1) * ‖𝕢 1 (τ₀ : ℂ)‖ ^ k
+  refine ⟨∑' k, |b (k + 1)| * ‖𝕢 1 (τ₀ : ℂ)‖ ^ k,
+    tsum_nonneg fun k => by positivity, fun τ hτ => ?_⟩
+  set C := ∑' k, |b (k + 1)| * ‖𝕢 1 (τ₀ : ℂ)‖ ^ k
   have hle : ‖𝕢 1 (τ : ℂ)‖ ≤ ‖𝕢 1 (τ₀ : ℂ)‖ := by
     have h0 : τ₀.im = 1 / 2 := by
       change ((1 / 2 : ℝ) * I : ℂ).im = _
@@ -477,8 +494,8 @@ theorem exists_regular_bounds (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
   have h3 : ‖J τ - (𝕢 1 τ)⁻¹‖ ≤ C := by
     rw [← h2.tsum_eq]
     refine tsum_of_norm_bounded hs0.hasSum fun k => ?_
-    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (hb _)]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hle k) (hb _)
+    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hle k) (abs_nonneg _)
   refine ⟨h3, ?_⟩
   have h4 : ‖(𝕢 1 (τ : ℂ))⁻¹‖ = rexp (2 * π * τ.im) := by
     rw [norm_inv, hn, ← Real.exp_neg, neg_neg]
@@ -546,15 +563,18 @@ theorem im_smul_le {τ : ℍ} (h1 : τ.im ≤ |τ.re|) (h2 : |τ.re| ≤ 1 / 2) 
 /-- The point `x + iy` of the upper half plane. -/
 def point {y : ℝ} (hy : 0 < y) (x : ℝ) : ℍ := ⟨x + y * I, by simpa using hy⟩
 
-private theorem point_re {y : ℝ} (hy : 0 < y) (x : ℝ) : (point hy x).re = x := by
+/-- The real part of `x + iy`. -/
+theorem point_re {y : ℝ} (hy : 0 < y) (x : ℝ) : (point hy x).re = x := by
   change (x + y * I : ℂ).re = x
   simp
 
-private theorem point_im {y : ℝ} (hy : 0 < y) (x : ℝ) : (point hy x).im = y := by
+/-- The imaginary part of `x + iy`. -/
+theorem point_im {y : ℝ} (hy : 0 < y) (x : ℝ) : (point hy x).im = y := by
   change (x + y * I : ℂ).im = y
   simp
 
-private theorem norm_q_point {y : ℝ} (hy : 0 < y) (x : ℝ) :
+/-- The absolute value of `q` at `x + iy` is `exp (-2πy)`. -/
+theorem norm_q_point {y : ℝ} (hy : 0 < y) (x : ℝ) :
     ‖𝕢 1 (point hy x : ℂ)‖ = rexp (-(2 * π * y)) := by
   rw [Function.Periodic.norm_qParam, UpperHalfPlane.coe_im, point_im]
   ring_nf
@@ -598,7 +618,7 @@ private theorem integral_q_pow {y : ℝ} (hy : 0 < y) (k m : ℕ) :
 
 /-- **The coefficient formula.** The coefficient of `qⁿ` in `J` is the integral of `J q⁻ⁿ` over a
 horizontal segment of length one, at any height; the integrand is continuous. -/
-theorem coefficient_eq_integral (hb : ∀ k, 0 ≤ b k)
+theorem coefficient_eq_integral
     (hJ : ∀ τ : ℍ, HasSum (fun k => (b k : ℂ) * 𝕢 1 τ ^ k) (𝕢 1 τ * J τ))
     {y : ℝ} (hy : 0 < y) (n : ℕ) :
     (Continuous fun x : ℝ => J (point hy x) * (𝕢 1 (point hy x : ℂ) ^ n)⁻¹) ∧
@@ -621,14 +641,14 @@ theorem coefficient_eq_integral (hb : ∀ k, 0 ≤ b k)
       field_simp
     rw [e] at h
     exact h.congr_fun fun k => by simp only [F, mul_assoc]
-  have hnorm : ∀ k x, ‖F k x‖ = b k * (R ^ k * (R ^ (n + 1))⁻¹) := fun k x => by
+  have hnorm : ∀ k x, ‖F k x‖ = |b k| * (R ^ k * (R ^ (n + 1))⁻¹) := fun k x => by
     simp only [F, norm_mul, norm_inv, norm_pow, norm_q_point, Complex.norm_real,
-      Real.norm_of_nonneg (hb k), ← hR]
-  have hsum : Summable fun k => b k * (R ^ k * (R ^ (n + 1))⁻¹) :=
+      Real.norm_eq_abs, ← hR]
+  have hsum : Summable fun k => |b k| * (R ^ k * (R ^ (n + 1))⁻¹) :=
     (hF 0).summable.norm.congr fun k => hnorm k 0
   refine ⟨(continuous_tsum hcont hsum fun k x => (hnorm k x).le).congr fun x => (hF x).tsum_eq, ?_⟩
   have h := intervalIntegral.hasSum_integral_of_dominated_convergence (μ := volume)
-    (a := -(1 / 2)) (b := 1 / 2) (F := F) (fun k _ => b k * (R ^ k * (R ^ (n + 1))⁻¹))
+    (a := -(1 / 2)) (b := 1 / 2) (F := F) (fun k _ => |b k| * (R ^ k * (R ^ (n + 1))⁻¹))
     (fun k => (hcont k).aestronglyMeasurable)
     (fun k => Eventually.of_forall fun x _ => (hnorm k x).le)
     (Eventually.of_forall fun x _ => hsum) intervalIntegrable_const
@@ -643,8 +663,33 @@ theorem coefficient_eq_integral (hb : ∀ k, 0 ≤ b k)
   simp only [h2] at h
   exact h.unique (hasSum_ite_eq (n + 1) _)
 
+/-- **Coefficients do not see a constant.** If two functions with expansions `q⁻¹ ∑ₖ b(k) qᵏ` and
+`q⁻¹ ∑ₖ b'(k) qᵏ` differ by a constant, then `b'(n + 1) = b(n + 1)` for `n ≥ 1`. -/
+theorem coefficient_succ_eq_of_sub_const {b' : ℕ → ℝ} {J' : ℍ → ℂ} {c : ℂ}
+    (hJ : ∀ τ : ℍ, HasSum (fun k => (b k : ℂ) * 𝕢 1 τ ^ k) (𝕢 1 τ * J τ))
+    (hJ' : ∀ τ : ℍ, HasSum (fun k => (b' k : ℂ) * 𝕢 1 τ ^ k) (𝕢 1 τ * J' τ))
+    (hc : ∀ τ, J' τ = J τ + c) {n : ℕ} (hn : 1 ≤ n) : b' (n + 1) = b (n + 1) := by
+  obtain ⟨hf, hi⟩ := coefficient_eq_integral hJ one_pos n
+  obtain ⟨-, hi'⟩ := coefficient_eq_integral hJ' one_pos n
+  have hq := integral_q_pow one_pos 0 n
+  rw [ite_eq_right (by omega)] at hq
+  have hcont : Continuous fun x : ℝ =>
+      c * (𝕢 1 (point one_pos x : ℂ) ^ 0 * (𝕢 1 (point one_pos x : ℂ) ^ n)⁻¹) :=
+    continuous_const.mul (((continuous_q_point one_pos).pow 0).mul
+      (((continuous_q_point one_pos).pow n).inv₀ fun x =>
+        pow_ne_zero _ (Function.Periodic.qParam_ne_zero _)))
+  have h : ∀ x : ℝ, J' (point one_pos x) * (𝕢 1 (point one_pos x : ℂ) ^ n)⁻¹ =
+      J (point one_pos x) * (𝕢 1 (point one_pos x : ℂ) ^ n)⁻¹ +
+        c * (𝕢 1 (point one_pos x : ℂ) ^ 0 * (𝕢 1 (point one_pos x : ℂ) ^ n)⁻¹) := fun x => by
+    rw [hc]
+    ring
+  simp only [h] at hi'
+  rw [intervalIntegral.integral_add (hf.intervalIntegrable _ _) (hcont.intervalIntegrable _ _),
+    hi, intervalIntegral.integral_const_mul, hq, mul_zero, add_zero] at hi'
+  exact_mod_cast hi'.symm
+
 /-- The exponent on the major arc, at `τ = (u + i) / s`, for `q`-exponent `s²`. -/
-private theorem saddle_exponent {s : ℝ} (hs : 0 < s) (u : ℝ) :
+theorem saddle_exponent {s : ℝ} (hs : 0 < s) (u : ℝ) :
     2 * π * I / (s⁻¹ * u + s⁻¹ * I) - 2 * π * I * (s ^ 2 * (s⁻¹ * u + s⁻¹ * I)) =
       ((4 * π * s : ℝ) : ℂ) + -(((4 * π * s : ℝ) : ℂ) / 2) * u ^ 2 / (1 - u * I) := by
   obtain ⟨w, hw, -⟩ := inv_facts u
@@ -668,10 +713,11 @@ private theorem saddle_exponent {s : ℝ} (hs : 0 < s) (u : ℝ) :
   linear_combination 4 * hv
 
 /-- The polar term of the integrand on the major arc. -/
-private def polarTerm (s x : ℝ) : ℂ :=
+def polarTerm (s x : ℝ) : ℂ :=
   cexp (2 * π * I / (x + s⁻¹ * I) - 2 * π * I * (s ^ 2 * (x + s⁻¹ * I)))
 
-private theorem continuous_polarTerm {s : ℝ} (hs : 0 < s) : Continuous (polarTerm s) := by
+/-- The polar term is continuous on the real line. -/
+theorem continuous_polarTerm {s : ℝ} (hs : 0 < s) : Continuous (polarTerm s) := by
   have hne : ∀ x : ℝ, (x + s⁻¹ * I : ℂ) ≠ 0 := fun x h => by
     have h1 := congrArg Complex.im h
     have h2 : (s⁻¹ : ℝ) ≠ 0 := (inv_pos.2 hs).ne'
@@ -696,13 +742,13 @@ private theorem integral_polarTerm {s : ℝ} (hs : 0 < s) :
 
 /-- **Both arcs.** The coefficient of `qⁿ` is the saddle integral up to `O(exp (3 S / 4))`, where
 `S = 4π √n`. -/
-theorem coefficient_sub_saddle_le (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
+theorem coefficient_sub_saddle_le (h0 : b 0 = 1)
     (hJ : ∀ τ : ℍ, HasSum (fun k => (b k : ℂ) * 𝕢 1 τ ^ k) (𝕢 1 τ * J τ))
     (hS : ∀ τ : ℍ, J (ModularGroup.S • τ) = J τ) :
     ∃ D, 0 ≤ D ∧ ∀ n : ℕ, 4 ≤ n →
       ‖(b (n + 1) : ℂ) - (((√n)⁻¹ * rexp (4 * π * √n) : ℝ) : ℂ) * saddleIntegral (4 * π * √n)‖ ≤
         D * rexp (3 * π * √n) := by
-  obtain ⟨C, hC, hreg⟩ := exists_regular_bounds hb h0 hJ
+  obtain ⟨C, hC, hreg⟩ := exists_regular_bounds h0 hJ
   refine ⟨1 + C, by positivity, fun n hn => ?_⟩
   set s := √(n : ℝ) with hs
   have hsn : s ^ 2 = n := Real.sq_sqrt (Nat.cast_nonneg n)
@@ -713,7 +759,7 @@ theorem coefficient_sub_saddle_le (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
     rw [one_div]
     exact inv_anti₀ two_pos hs2
   have hπ := Real.pi_pos
-  obtain ⟨hfc, hfi⟩ := coefficient_eq_integral hb hJ hy n
+  obtain ⟨hfc, hfi⟩ := coefficient_eq_integral hJ hy n
   set f : ℝ → ℂ := fun x => J (point hy x) * (𝕢 1 (point hy x : ℂ) ^ n)⁻¹ with hf
   have hq : ∀ x, ‖(𝕢 1 (point hy x : ℂ) ^ n)⁻¹‖ = rexp (2 * π * s) := fun x => by
     rw [norm_inv, norm_pow, norm_q_point, ← Real.exp_natCast_mul, ← Real.exp_neg, ← hsn]
@@ -851,16 +897,16 @@ private theorem exp_le_leadingTerm {S : ℝ} (hS : 1 ≤ S) :
       field_simp
     _ ≤ _ := by gcongr
 
-/-- **Two terms of the expansion.** For nonnegative `b` with `b(0) = 1` whose series
+/-- **Two terms of the expansion.** For real `b` with `b(0) = 1` whose series
 `q⁻¹ ∑ₖ b(k) qᵏ` is invariant under `τ ↦ -1/τ`, and `S = 4π √n`,
 `b(n + 1) = 4√2 π^(3/2) exp S S^(-3/2) (1 - 3 / (8 S) + O(S⁻²))`, uniformly in `n ≥ 4`. -/
-theorem exists_coefficient_expansion (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
+theorem exists_coefficient_expansion (h0 : b 0 = 1)
     (hJ : ∀ τ : ℍ, HasSum (fun k => (b k : ℂ) * 𝕢 1 τ ^ k) (𝕢 1 τ * J τ))
     (hS : ∀ τ : ℍ, J (ModularGroup.S • τ) = J τ) :
     ∃ C, ∀ n : ℕ, 4 ≤ n →
       |b (n + 1) / leadingTerm (4 * π * √n) - (1 - 3 / (8 * (4 * π * √n)))| ≤
         C / (4 * π * √n) ^ 2 := by
-  obtain ⟨D, hD, h⟩ := coefficient_sub_saddle_le hb h0 hJ hS
+  obtain ⟨D, hD, h⟩ := coefficient_sub_saddle_le h0 hJ hS
   refine ⟨D * 6144 + 25 * 10 ^ 8, fun n hn => ?_⟩
   have hs2 : 2 ≤ √(n : ℝ) := Real.le_sqrt_of_sq_le (by norm_num; exact_mod_cast hn)
   specialize h n hn
@@ -898,15 +944,16 @@ theorem exists_coefficient_expansion (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
   refine h4.trans (le_of_eq ?_)
   ring
 
-private theorem tendsto_growth : Tendsto (fun n : ℕ => 4 * π * √(n : ℝ)) atTop atTop :=
+/-- `S = 4π √n` tends to infinity. -/
+theorem tendsto_growth : Tendsto (fun n : ℕ => 4 * π * √(n : ℝ)) atTop atTop :=
   (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop (by positivity)
 
 /-- **The asymptotic formula** `b(n + 1) ∼ 4√2 π^(3/2) exp S S^(-3/2)`, `S = 4π √n`. -/
-theorem tendsto_coefficient_div (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
+theorem tendsto_coefficient_div (h0 : b 0 = 1)
     (hJ : ∀ τ : ℍ, HasSum (fun k => (b k : ℂ) * 𝕢 1 τ ^ k) (𝕢 1 τ * J τ))
     (hS : ∀ τ : ℍ, J (ModularGroup.S • τ) = J τ) :
     Tendsto (fun n : ℕ => b (n + 1) / leadingTerm (4 * π * √n)) atTop (𝓝 1) := by
-  obtain ⟨C, h⟩ := exists_coefficient_expansion hb h0 hJ hS
+  obtain ⟨C, h⟩ := exists_coefficient_expansion h0 hJ hS
   have h1 : Tendsto (fun n : ℕ => C / (4 * π * √(n : ℝ)) ^ 2) atTop (𝓝 0) :=
     ((tendsto_pow_atTop two_ne_zero).comp tendsto_growth).const_div_atTop C
   have h2 : Tendsto (fun n : ℕ => 1 - 3 / (8 * (4 * π * √(n : ℝ)))) atTop (𝓝 (1 - 0)) :=
@@ -917,12 +964,12 @@ theorem tendsto_coefficient_div (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
 
 /-- **The logarithm of the coefficients:** with `S = 4π √n`,
 `log b(n + 1) = S - (3/2) log S + log (4√2 π^(3/2)) + o(1)`. -/
-theorem tendsto_log_coefficient (hb : ∀ k, 0 ≤ b k) (h0 : b 0 = 1)
+theorem tendsto_log_coefficient (h0 : b 0 = 1)
     (hJ : ∀ τ : ℍ, HasSum (fun k => (b k : ℂ) * 𝕢 1 τ ^ k) (𝕢 1 τ * J τ))
     (hS : ∀ τ : ℍ, J (ModularGroup.S • τ) = J τ) :
     Tendsto (fun n : ℕ => Real.log (b (n + 1)) - 4 * π * √n + 3 / 2 * Real.log (4 * π * √n))
       atTop (𝓝 (Real.log (4 * √2 * π ^ (3 / 2 : ℝ)))) := by
-  have h := tendsto_coefficient_div hb h0 hJ hS
+  have h := tendsto_coefficient_div h0 hJ hS
   have h1 := (h.log one_ne_zero).add_const (Real.log (4 * √2 * π ^ (3 / 2 : ℝ)))
   rw [Real.log_one, zero_add] at h1
   refine h1.congr' ?_
