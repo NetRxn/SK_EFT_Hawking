@@ -34,13 +34,13 @@ statements below say nothing about Witt triviality or gapped boundaries. For
 what is proved about gapped boundaries see
 `GappedWalls.IsBoundaryVector.central_charge` in `GappedWalls.lean`.
 
-## Substantive Wave 2a.6 finding
+## What is proved about the three substrates
 
-For all three program substrates, the Witten–Yonekura η/16 mod 1 lift
-to ℤ₁₆ is **trivially consistent** — η = 0 (BEC-acoustic, ADW horizon)
-trivially satisfies η/16 mod 1 = 0; η ≠ 0 (³He-A) substantively
-satisfies the consistency condition once a concrete numerical value is
-supplied (future Phase 6X+ extensions).
+`IsWittenYonekuraConsistent s` says that `etaInvariant s / 16` is an integer. It
+holds for all three substrates because `etaInvariant` is defined to be 0 on each
+of them. This value is not computed from a Dirac operator, and for ³He-A it is a
+placeholder for a value that is expected to be nonzero. About a nonzero value
+nothing is proved: the condition would be a restriction on it, which could fail.
 
 The three constant maps fix types only. They do not link the η-invariant of a
 substrate to a central charge.
@@ -83,14 +83,8 @@ theorem witten_yonekura_ADWHorizon :
     IsWittenYonekuraConsistent .ADWHorizon :=
   isWittenYonekuraConsistent_ADWHorizon
 
-/-- ³He-A substrate's Witten-Yonekura η/16 mod 1 consistency at the
-placeholder layer (η = 0) holds trivially; the substantive non-zero-η
-consistency is established via the Wave 2a.5 strict chirality-asymmetry
-hypothesis once concrete numerical values are supplied (future Phase 6X+
-extensions).
-
-This theorem ships at the placeholder layer for now — operationally
-honest. -/
+/-- `IsWittenYonekuraConsistent` for ³He-A at the placeholder value η = 0 of `etaInvariant`. It says
+nothing about the η-invariant of a moving domain wall in ³He-A. -/
 theorem witten_yonekura_He3A_placeholder :
     IsWittenYonekuraConsistent .He3AMovingDomainWall := by
   refine ⟨0, ?_⟩

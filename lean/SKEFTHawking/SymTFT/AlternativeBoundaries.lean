@@ -123,24 +123,15 @@ theorem wave_3b_1b_alternative_boundary_structural_closure :
 
 /-! ## §4. C2 substantive paper-17 cross-bridge (sub-wave C2-honest-1)
 
-**Phase 6r-prime sub-wave C2-honest-1 (2026-05-25)**: substantive C2
-cross-bridge tying the paper-17 §2 hidden-sector content (charge +3
-mod 16 from `HiddenSectorClassification.lean::three_singlets_satisfy_hidden_sector`)
-to the SymTFT-boundary framework via SubstrateConfig construction +
-anomaly-cancellation arithmetic.
+The hidden sector of paper 17 §2 has charge `+3` modulo 16
+(`three_singlets_satisfy_hidden_sector` in `HiddenSectorClassification.lean`), and
+three generations without right-handed neutrinos have `-3`. The configuration
+`sm_plus_paper17_hidden_substrate` has the sum as its `z16_class`. The sum is zero,
+so the configuration satisfies the predicate `IsDarkSectorTopologicalBoundary`.
 
-**Substantive content**: per paper 17 §2, the dark sector carries
-charge +3 mod 16. Combined with the SM 3-generation -3 mod 16 anomaly,
-the net combined-system anomaly is `(-3) + 3 = 0 mod 16`. This
-substantively yields a SubstrateConfig that is dark-sector-topological-
-boundary via `IsSpinSymTFTConsistent` ↔ `Z16AnomalyCancels`.
-
-**Distinct from the trivial Phase 6r unconditional discharge**: the SM
-substrate `sm_substrate_data N_f` has `z16_class = 16·N_f = 0` trivially
-(per the Z16AnomalyForcesThetaBar framework — 16 fermions per gen).
-Here we construct the SM+paper-17-hidden combined substrate via the
-explicit `-3 + 3` cancellation arithmetic, which IS the paper-17
-content. -/
+The `z16_class` of `sm_substrate_data N_f` is `16·N_f`, which is zero as well. As
+elements of `ZMod 16` the two are equal; they differ in the way the number is
+written. -/
 
 /-- **Paper 17 §2 hidden-sector charge**: the dark sector carries
 exactly +3 mod 16 charge per paper 17. Witnessed by 3 sterile singlets
@@ -183,50 +174,34 @@ theorem sm_plus_paper17_hidden_substrate_is_dark_sector_topological_boundary :
         = (-3 : ZMod 16) + paper17_hidden_sector_charge
       decide
 
-/-- **Cross-bridge to Phase 5x `HiddenSectorClassification`**: the
-paper-17 hidden-sector charge of +3 mod 16 is exactly the value that
-Phase 5x's `SKEFTHawking.three_singlets_satisfy_hidden_sector` theorem
-witnesses via the minimal S-0 scenario (three sterile singlets).
-**Strengthening 2026-05-25**: prior version's proof was `rfl` with a
-docstring-only cross-module reference (P6 drift). Refactored to call
-the Phase 5x theorem substantively. -/
+/-- The charge `paper17_hidden_sector_charge` is the residue of 3, the charge of three singlets in
+`three_singlets_satisfy_hidden_sector` of `HiddenSectorClassification.lean`. -/
 theorem paper17_hidden_sector_charge_eq_three_singlets :
     paper17_hidden_sector_charge = ((3 : ℕ) : ZMod 16) :=
   (SKEFTHawking.three_singlets_satisfy_hidden_sector).symm
 
 /-! ## §5. C2-honest-2 / W5-η-bridge-3 — dark-sector η-invariant cross-bridge
 
-**Phase 6r-prime sub-wave W5-η-bridge-3 (2026-05-25)**: cross-bridge
-applying the substantive Witten-Yonekura η-invariant (W4-η-1) to the
-paper-17 combined SM + hidden-sector substrate (C2-honest-1). The
-substantive content: the same `-3 + 3 = 0 mod 16` cancellation that
-makes the combined substrate a dark-sector topological boundary also
-forces the η-invariant in `ℝ/ℤ` to vanish.
+The configuration `sm_plus_paper17_hidden_substrate` satisfies the predicate
+`IsDarkSectorTopologicalBoundary`, and `substrateEtaInvariant` vanishes on it.
+Both statements express that its `z16_class`, `-3 + 3`, is zero in `ZMod 16`:
+`substrateEtaInvariant` is by definition the image of `z16_class` in `ℝ/ℤ`. The
+same lemma, `substrateEtaInvariant_zero_of_anomaly_cancels`, applies to
+`sm_boundary_data N_f`, whose `z16_class` is `16·N_f = 0`. No η-invariant of a
+Dirac operator is computed and no boundary is constructed. -/
 
-**Substantive content**: this cross-bridge is the η-level analog of
-W5-η-bridge-2 (which did the same for the SM-only substrate). The two
-substrates differ — `sm_substrate_data N_f` has `z16_class = 16·N_f`
-which cancels trivially per the 16-fermions-per-generation convention,
-whereas `sm_plus_paper17_hidden_substrate` has `z16_class = -3 + 3`
-which is the substantive paper-17 cancellation arithmetic — yet both
-vanish at the η level via the same substrate-level lemma
-`substrateEtaInvariant_zero_of_anomaly_cancels`. -/
-
-/-- **W5-η-bridge-3 / C2-honest-2**: the combined SM + paper-17
-hidden-sector substrate has vanishing Witten-Yonekura η-invariant.
-The proof composes the C2-honest-1 anomaly-cancellation theorem with
-the W4-η-1 substrate-level vanishing lemma. -/
+/-- `substrateEtaInvariant`, the image of `z16_class` in `ℝ/ℤ`, vanishes on
+`sm_plus_paper17_hidden_substrate`, because `-3 + 3 = 0` in `ZMod 16`. -/
 theorem sm_plus_paper17_hidden_substrate_eta_invariant_vanishes :
     substrateEtaInvariant sm_plus_paper17_hidden_substrate = 0 :=
   substrateEtaInvariant_zero_of_anomaly_cancels
     sm_plus_paper17_hidden_substrate
     sm_plus_paper17_hidden_substrate_anomaly_cancels
 
-/-- **W5-η-bridge-3 bundled corollary**: the combined SM + paper-17
-hidden-sector substrate is simultaneously a dark-sector topological
-boundary AND has vanishing η-invariant. Mirrors the SM-only bundled
-corollary `sm_boundary_data_topological_AND_eta_trivial` from
-W5-η-bridge-2. -/
+/-- `sm_plus_paper17_hidden_substrate` satisfies the predicate `IsDarkSectorTopologicalBoundary`, and
+`substrateEtaInvariant` vanishes on it. Both follow from `-3 + 3 = 0` in `ZMod 16`. The predicate is
+a condition on this residue and does not assert that a boundary exists. The corresponding statement
+for `sm_boundary_data N_f` is `sm_boundary_data_topological_AND_eta_trivial`. -/
 theorem sm_plus_paper17_hidden_substrate_dark_topological_AND_eta_trivial :
     IsDarkSectorTopologicalBoundary sm_plus_paper17_hidden_substrate ∧
     substrateEtaInvariant sm_plus_paper17_hidden_substrate = 0 :=
@@ -235,12 +210,8 @@ theorem sm_plus_paper17_hidden_substrate_dark_topological_AND_eta_trivial :
 
 /-! ## §6. C2-honest-3 / W4-η-4 — broken paper-17 substrate falsifier
 
-**Phase 6r-prime sub-wave C2-honest-3 / W4-η-4 (2026-05-25)**:
-negative counterpoint to C2-honest-1+2. Constructs a "broken"
-paper-17 substrate where the hidden-sector charge is `+2` instead of
-the substantive `+3` from paper 17 §2. The mismatch breaks anomaly
-cancellation (`-3 + 2 = -1 ≠ 0 mod 16`) and per W4-η-2 yields a
-non-zero η-invariant in `ℝ/ℤ`.
+A configuration with the hidden-sector charge `+2` instead of `+3`. Its
+`z16_class` is `-3 + 2 = -1`, which is not zero in `ZMod 16`.
 
 **Content**: the residue `-3 + 3` is zero and `-3 + 2` is not, and
 `substrateEtaInvariant` vanishes in the first case only. This does not decide
