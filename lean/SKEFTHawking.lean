@@ -148,8 +148,8 @@ import SKEFTHawking.QuantumCrooks.ConcreteComplex
 -- closes the Wave 2b "further ℂ generalization" target listed in the
 -- Phase 6n Roadmap recommended-next-up #8. Substantive content: trace +
 -- multiplication + diagonal compatibility of the embedding; reduction of
--- embedded averages to 2-level averages; substantive higher-dimensional
--- Perarnau-Llobet no-go theorem perarnau_llobet_no_go_higher_dim.
+-- embedded averages to 2-level averages; comparison of the two averages in the
+-- embedded example.
 import SKEFTHawking.QuantumCrooks.HigherDimensional
 -- Phase 6n Wave 2b (QCrooks-α) typeclass connections (Session 14, 2026-05-05):
 -- Wave 2a → Wave 2b cross-bridge linking SKEFTAxioms substrate to the four
@@ -178,8 +178,7 @@ import SKEFTHawking.QuantumCrooks.FiniteExchangeResponse
 -- HorizonDetailedBalance generalizes IsCrooksRatio to nonlinear entropy-
 -- production functionals σ : ℝ → ℝ; bridge to classical Crooks via the
 -- σ(W) = β·W special case. GallavottiCohen LDP rate-function symmetry
--- is the long-time limit. Stage 2-3 derives the analog-Hawking spectrum
--- inequality (third Sakharov-style biconditional candidate).
+-- is the long-time limit: I(-s) - I(s) = s for the entropy production s.
 import SKEFTHawking.CrooksAnalogHawking.HorizonDetailedBalance
 import SKEFTHawking.CrooksAnalogHawking.GallavottiCohen
 -- Phase 6n Wave 2d Stage 1 substrate: Sakharov ↔ horizon-Crooks reformulation.
@@ -194,10 +193,9 @@ import SKEFTHawking.CrooksAnalogHawking.SakharovHorizonCrooks
 -- Bool-projection level; ³He-A and FLS BEC specializations.
 -- Verlinde-vs-Jacobson distinction preserved at every projection step.
 import SKEFTHawking.CrooksAnalogHawking.BiconditionalReformulation
--- Phase 6n Wave 2c Stage 2-3 substantive bundling: third Sakharov-style
--- biconditional candidate. AnalogHawkingEmissionScheme bundles HDB +
--- LDP rate function; monotonicity ↔ GC biconditional shipped at
--- predicate-bundle level (compat_hyp precondition).
+-- Phase 6n Wave 2c Stage 2-3: AnalogHawkingEmissionScheme bundles HDB with a
+-- rate function. Its sign condition and the Gallavotti-Cohen symmetry are
+-- independent of each other (monotonicity_gc_independent).
 import SKEFTHawking.CrooksAnalogHawking.AnalogHawkingBiconditional
 -- Phase 6n Wave 2d Stage 4 substantive substrate-level bridge: SKEFTAxioms
 -- (Wave 2a algebraic-FDR machinery) at horizon temperature β_H feeds the
@@ -219,16 +217,14 @@ import SKEFTHawking.CrooksAnalogHawking.SKEFTHorizonBridge
 -- W-form GC), and the composed Stage-4 substrate (FDR-pinned σ = β·W +
 -- Noether-density positivity + W-form GC together via single c extraction).
 -- Cross-bridge to existing σ-form GallavottiCohenSymmetry via change of
--- variable σ = β·W and sign flip. Parallels Wave 2d Stage 4 SKEFTHorizonBridge.
+-- variable σ = β·W, without a sign flip. Parallels Wave 2d Stage 4 SKEFTHorizonBridge.
 import SKEFTHawking.CrooksAnalogHawking.SKEFTGallavottiCohen
 -- Phase 6n Wave 2c Stage 5 LDP starter (Session 13, 2026-05-05): in-program
 -- build of LDP rate-function infrastructure for the linear-response Gaussian
 -- substrate. LDPLinearResponseData structure with positivity witnesses;
 -- canonical AnalogHawkingEmissionScheme construction; substantive substrate-
--- level monotonicity (σ(W) = β·W ≥ 0 for W ≥ 0) AND W-form GC at β. First
--- concrete substrate-level discharge of the third Sakharov-style biconditional
--- in horizon-Crooks language at the W-form-GC level. Mathlib-upstream-PR
--- target retained for full measure-theoretic LDP machinery.
+-- level sign condition (σ(W) = β·W ≥ 0 for W ≥ 0) AND W-form GC at β. The
+-- second law for a large deviation principle is in EntropyProductionSign.
 import SKEFTHawking.CrooksAnalogHawking.LDPLinearResponse
 -- Phase 6n Wave 1b Stage 3 substrate: SymTFT applicability verdict +
 -- discrete-sector predicates. The Stage-2 audit verdict (PartiallyApplicable
@@ -5991,6 +5987,10 @@ import SKEFTHawking.QuantumNetwork.EntanglementEntropyCeiling
 import SKEFTHawking.QuantumNetwork.ProductKraus
 import SKEFTHawking.TopologicalBand.MonopolePairExample
 import SKEFTHawking.TopologicalBand.TorusMonopole
+import SKEFTHawking.CrooksAnalogHawking.EntropyProductionSign
+import SKEFTHawking.GloriosoLiu.PhononEntropyCurrent
+import SKEFTHawking.MajoranaMonomialGap
+import SKEFTHawking.PhononWaveEquation
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
@@ -6003,7 +6003,8 @@ Formal verification of mathematical structures underlying the paper
 - **Structure A (AcousticMetric):** The acoustic metric theorem — for a barotropic,
   irrotational, inviscid fluid, the linearized phonon EOM is equivalent to the
   massless Klein-Gordon equation on a curved background with metric determined
-  algebraically by (v, c_s, ρ).
+  algebraically by (v, c_s, ρ), in 3+1 dimensions. In 1+1 dimensions this holds
+  exactly when ρ/c_s is constant (PhononWaveEquation).
 
 - **Structure B (SKDoubling):** The Schwinger-Keldysh doubling structure — given
   an action with global U(1) symmetry, the SK doubled action satisfying the

@@ -1,4 +1,5 @@
 import SKEFTHawking.ADW.QuaternionSU2HaarAnchored
+import SKEFTHawking.Spin4VectorCarrier
 import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
@@ -198,7 +199,8 @@ theorem so4OfPair_eq_poly (U : Spin4) :
     simp [coordinates, quaternionBlock, so4Poly, Matrix.mul_apply, Fin.sum_univ_two,
       Matrix.star_eq_conjTranspose, Complex.mul_re, Complex.mul_im] <;> ring
 
-/-- `so4OfPair (A, B)` is the matrix of `x ↦ A x B†`. -/
+/-- `so4OfPair (A, B)` is the matrix of `x ↦ A x B†`, which is the action
+`Spin4VectorCarrier.vectorAction`, see `realBlock_so4OfPair_eq_vectorAction`. -/
 theorem realBlock_so4OfPair_mulVec (U : Spin4) (x : Fin 4 → ℝ) :
     realBlock (so4OfPair U *ᵥ x) = U.1.val * realBlock x * star U.2.val := by
   rw [so4OfPair_eq_poly]
@@ -212,6 +214,12 @@ theorem realBlock_so4OfPair_mulVec (U : Spin4) (x : Fin 4 → ℝ) :
     simp [quaternionBlock, so4Poly, Matrix.mul_apply, Fin.sum_univ_two,
       dotProduct, Fin.sum_univ_four, Matrix.star_eq_conjTranspose, Complex.mul_re,
       Complex.mul_im] <;> ring
+
+/-- The map of `so4OfPair U` is the action `Spin4VectorCarrier.vectorAction` of the library on the
+quaternion blocks. -/
+theorem realBlock_so4OfPair_eq_vectorAction (U : Spin4) (x : Fin 4 → ℝ) :
+    realBlock (so4OfPair U *ᵥ x) = Spin4VectorCarrier.vectorAction U (realBlock x) :=
+  realBlock_so4OfPair_mulVec U x
 
 /-- Products of pairs go to products of matrices. -/
 theorem so4OfPair_mul (U V : Spin4) : so4OfPair (U * V) = so4OfPair U * so4OfPair V := by
@@ -308,8 +316,9 @@ theorem pairKernel_quartic (M : Matrix (Fin 4) (Fin 4) ℝ) :
 
 private theorem eq_so4Poly_of_kernel {R : Matrix (Fin 4) (Fin 4) ℝ} {p q : Fin 4 → ℝ}
     (h : ∀ i j, pairKernel R i j = 4 * (p i * q j)) : R = so4Poly p q := by
-  simp only [Fin.forall_fin_succ, pairKernel] at h
-  simp at h
+  simp only [Fin.forall_fin_succ, pairKernel, Fin.isValue, of_apply, cons_val', cons_val_zero,
+    cons_val_fin_one, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, Fin.reduceSucc, cons_val_succ,
+    IsEmpty.forall_iff, and_true] at h
   ext a b
   fin_cases a <;> fin_cases b <;> simp [so4Poly] <;> linarith
 
@@ -554,7 +563,7 @@ theorem pairWeight_diagonal :
   have h := comb_mean ![1 / 12, 1 / 12, -1 / 6, -1 / 6]
     fun s ↦ blockSource (![1, 1, 1, 0] s) 0 0 (![1, -1, 0, 1] s)
   simp_rw [block_fourth, linkSource_block, Fin.sum_univ_four] at h
-  simp at h
+  simp only [cons_val_zero, cons_val_one, cons_val] at h
   calc _ = _ := integral_congr_ae (Filter.Eventually.of_forall fun U ↦ by ring)
     _ = _ := h
     _ = _ := by norm_num
@@ -569,7 +578,7 @@ theorem pairWeight_offDiagonal :
     fun s ↦ blockSource 1 (![1, 1, 1, 1, -1, -1, -1, -1] s) (![1, 1, -1, -1, 1, 1, -1, -1] s)
       (![1, -1, 1, -1, 1, -1, 1, -1] s)
   simp_rw [block_fourth, linkSource_block, Fin.sum_univ_eight] at h
-  simp at h
+  simp only [cons_val_zero, cons_val_one, cons_val] at h
   calc _ = _ := integral_congr_ae (Filter.Eventually.of_forall fun U ↦ by ring)
     _ = _ := h
     _ = _ := by norm_num
@@ -583,7 +592,7 @@ theorem epsilonWeight :
     fun s ↦ diagSource 1 (![1, 1, 1, 1, -1, -1, -1, -1] s) (![1, 1, -1, -1, 1, 1, -1, -1] s)
       (![1, -1, 1, -1, 1, -1, 1, -1] s)
   simp_rw [diag_fourth, linkSource_diag, Fin.sum_univ_eight] at h
-  simp at h
+  simp only [cons_val_zero, cons_val_one, cons_val] at h
   calc _ = _ := integral_congr_ae (Filter.Eventually.of_forall fun U ↦ by ring)
     _ = _ := h
     _ = _ := by norm_num

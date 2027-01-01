@@ -926,7 +926,8 @@ theorem sech_sq_le_movers (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
 /-- At zero frequency a smooth profile transmits the single-step value of its end impedances,
 whatever lies in between. At `ω = 0` the mover equations are taken as the definition of the
 problem: the relation to the wave equation in `isMovers_of_wave` needs `ω ≠ 0`, and the mover
-equations are its formal limit. That the transmission converges to this value is not proved. -/
+equations are its formal limit. On a finite interval, and for continuously differentiable `Z`, the
+transmission converges to this value as `ω → 0`: `PhononWaveEquation.tendsto_transmission`. -/
 theorem movers_zero (hab : a ≤ b) (hZ : ∀ x ∈ Icc a b, 0 < Z x)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt Z (Z' x) (Icc a b) x)
     (h : IsMovers Z Z' 0 a b A B) (hB : B b = 0) (hA : A a ≠ 0) :

@@ -1,91 +1,79 @@
 /-
-# Phase 6n Wave 2c (Crooks-on-analog-Hawking) — GallavottiCohen LDP-symmetry
+# The Gallavotti-Cohen symmetry for entropy production
 
-The Gallavotti-Cohen / Lebowitz-Spohn LDP rate-function symmetry is the
-*long-time / large-deviation* limit of the Crooks fluctuation theorem.
-For the entropy-production rate function I : ℝ → ℝ in a non-equilibrium
-steady state (NESS):
+A rate function `I : ℝ → ℝ` for the entropy production per unit time satisfies the
+Gallavotti-Cohen symmetry if
 
-    I(-σ) - I(σ) = -σ        (Gallavotti-Cohen symmetry)
+    I(-s) - I(s) = s        for all  s ∈ ℝ.
 
-Equivalently: P(σ) / P(-σ) → exp(σ) as the trajectory time T → ∞,
-where P(σ) is the probability density for the entropy-production rate.
+With `P(s) ∼ exp(-T · I(s))` one has `P(s) / P(-s) = exp(T · (I(-s) - I(s)))`, so the condition is
+`P(s) / P(-s) ∼ exp(T · s)`, the long-time form of the fluctuation theorem. The sign is not a
+convention. At a zero `s` of a nonnegative `I` the symmetry gives `I(-s) = s`, hence `0 ≤ s`: the
+typical entropy production is not negative. With the opposite sign it would not be positive.
 
-**Stage 1 substantive scope.** Ships the `GallavottiCohenSymmetry`
-predicate and its connection to `HorizonDetailedBalance`. The substantive
-content of Wave 2c is to derive this symmetry as a *consequence* of
-horizon detailed balance applied to the long-time / NESS limit of analog-
-Hawking emission — establishing the third Sakharov-style biconditional:
+This file holds the algebra of the symmetry for real functions. The measures, the large deviation
+principle and the derivation of the symmetry are in
+`SKEFTHawking.CrooksAnalogHawking.EntropyProductionSign`, from `HasLDP.gallavottiCohen` at `β = 1`.
+The form for work, `I(W) - I(-W) = -β W`, is `WFormGallavottiCohen` in `SKEFTGallavottiCohen.lean`.
 
-    AnalogHawkingSubstrate satisfies GLU monotonicity
-      ⇔  emission spectrum's LDP rate function satisfies GC symmetry
-
-The equivalence is the falsifiable IR constraint per Phase 6n DR §7
-("a binary criterion, applicable to a known substrate (polariton SK-EFT,
-BEC, ³He-A, surface waves), with falsifiability content").
-
-**Stage 2-3 substantive lift (deferred):** derive GC symmetry from HDB
-under suitable LDP-existence hypotheses; specialize to the Steinhauer /
-Weinfurtner / Carusotto device parameter spec.
-
-References:
-- Lebowitz-Spohn, J. Stat. Phys. 95, 333 (1999), arXiv:cond-mat/9811220
-- Gallavotti-Cohen, PRL 74, 2694 (1995) — the original (chaotic deterministic)
-- Kurchan, J. Phys. A 31, 3719 (1998) — stochastic GC
-- Falasco-Esposito, Rev. Mod. Phys. 97, 015002 (2025) — modern framework
-- Phase 6n DR §7
+References (cited from memory):
+- G. Gallavotti and E. G. D. Cohen, Phys. Rev. Lett. 74, 2694 (1995)
+- J. Kurchan, J. Phys. A 31, 3719 (1998)
+- J. L. Lebowitz and H. Spohn, J. Stat. Phys. 95, 333 (1999), arXiv:cond-mat/9811220
+- G. E. Crooks, Phys. Rev. E 60, 2721 (1999)
 -/
 import SKEFTHawking.CrooksAnalogHawking.HorizonDetailedBalance
 
 namespace SKEFTHawking.CrooksAnalogHawking
 
 /--
-**Gallavotti-Cohen LDP rate-function symmetry.**
+**Gallavotti-Cohen symmetry of a rate function for entropy production**:
+`I(-s) - I(s) = s` for all `s`. With `P(s) ∼ exp(-T · I(s))` this is `P(s) / P(-s) ∼ exp(T · s)`.
 
-A rate function `I : ℝ → ℝ` for entropy production satisfies the
-Gallavotti-Cohen symmetry if
-
-    I(-σ) - I(σ) = -σ        for all  σ ∈ ℝ.
-
-Equivalently, in the LDP form `P(σ) ∼ exp(-T · I(σ))`, the ratio
-`P(σ) / P(-σ) → exp(σ)` as T → ∞ — the long-time limit of Crooks.
-
-This predicate is the substantive falsifiability content of Wave 2c:
-the analog-Hawking emission spectrum's LDP rate function MUST satisfy
-this symmetry under the Glorioso-Liu monotonicity substrate. Stage 2-3
-will derive this from `HorizonDetailedBalance`. -/
+The predicate is algebraic. It does not say that `I` is a rate function; for that see
+`SKEFTHawking.LDP.HasLDP`. -/
 def GallavottiCohenSymmetry (I : ℝ → ℝ) : Prop :=
-  ∀ σ : ℝ, I (-σ) - I σ = -σ
+  ∀ s : ℝ, I (-s) - I s = s
 
-/--
-**The trivial linear rate function satisfies GC.**
-
-Substantive Stage-1 well-posedness witness: the linear rate function
-`I_linear(σ) := σ / 2` satisfies the GC symmetry trivially:
-
-    I_linear(-σ) - I_linear(σ) = -σ/2 - σ/2 = -σ ✓
-
-This shows GC is non-vacuous as a predicate. The Stage 2-3 substantive
-content lifts this from "I_linear satisfies GC" to "the analog-Hawking
-LDP rate function satisfies GC under GLU monotonicity." -/
+/-- The linear function `-s / 2` satisfies the symmetry. It takes negative values, so it is not a
+rate function; `gallavottiCohen_max_witness` is a nonnegative example. -/
 theorem gallavottiCohen_linear_witness :
-    GallavottiCohenSymmetry (fun σ => σ / 2) := by
-  intro σ
+    GallavottiCohenSymmetry (fun s => -s / 2) := by
+  intro s
   ring
 
-/--
-**GC symmetry is preserved under affine shifts of the rate function.**
+/-- The nonnegative function `max (-s) 0` satisfies the symmetry. It vanishes for `s ≥ 0` and has
+the smallest values allowed by `GallavottiCohenSymmetry.neg_le`. -/
+theorem gallavottiCohen_max_witness :
+    GallavottiCohenSymmetry (fun s => max (-s) 0) := by
+  intro s
+  rcases le_total s 0 with h | h
+  · simp only [neg_neg]
+    rw [max_eq_right h, max_eq_left (by linarith)]
+    ring
+  · simp only [neg_neg]
+    rw [max_eq_left h, max_eq_right (by linarith)]
+    ring
 
-If `I` satisfies GC, then `I + c` (a constant shift) also satisfies GC.
-This is the substantive observation that GC is a *gauge-invariant*
-property — only the *differences* I(-σ) - I(σ) are constrained, not
-the absolute level. -/
+/-- The symmetry constrains only the difference `I(-s) - I(s)`, so it is preserved when a constant
+is added to `I`. -/
 theorem GallavottiCohenSymmetry.shift_invariant {I : ℝ → ℝ}
     (h : GallavottiCohenSymmetry I) (c : ℝ) :
-    GallavottiCohenSymmetry (fun σ => I σ + c) := by
-  intro σ
-  -- (I(-σ) + c) - (I(σ) + c) = I(-σ) - I(σ) = -σ
-  have := h σ
+    GallavottiCohenSymmetry (fun s => I s + c) := by
+  intro s
+  have := h s
   linarith
+
+/-- **Zeros lie at nonnegative entropy production.** If a nonnegative function with the symmetry
+vanishes at `s`, then `0 ≤ s`. -/
+theorem GallavottiCohenSymmetry.nonneg_of_eq_zero {I : ℝ → ℝ} (h : GallavottiCohenSymmetry I)
+    (hI : ∀ s, 0 ≤ I s) {s : ℝ} (h₀ : I s = 0) : 0 ≤ s := by
+  linarith [h s, hI (-s)]
+
+/-- **Negative entropy production has a cost.** A nonnegative function with the symmetry satisfies
+`-s ≤ I(s)`. The bound says something for `s < 0`. -/
+theorem GallavottiCohenSymmetry.neg_le {I : ℝ → ℝ} (h : GallavottiCohenSymmetry I)
+    (hI : ∀ s, 0 ≤ I s) (s : ℝ) : -s ≤ I s := by
+  linarith [h s, hI (-s)]
 
 end SKEFTHawking.CrooksAnalogHawking
