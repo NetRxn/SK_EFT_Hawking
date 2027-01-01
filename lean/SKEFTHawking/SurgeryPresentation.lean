@@ -3,7 +3,8 @@ Phase 5k Wave 1: Surgery Presentations for 3-Manifolds
 
 Every closed oriented 3-manifold is obtained by Dehn surgery on a framed
 link in S³ (Lickorish-Wallace theorem). Two surgery presentations give
-diffeomorphic 3-manifolds iff related by Kirby moves (Kirby's theorem).
+orientation-preserving diffeomorphic 3-manifolds iff related by Kirby moves
+(Kirby's theorem).
 
 This module encodes surgery presentations as COMBINATORIAL data (integer
 linking matrices + framings), avoiding smooth 3-manifold topology entirely.
@@ -59,7 +60,8 @@ def surgeryS2xS1 : SurgeryPresentation where
   symmetric := by
     ext i j; fin_cases i <;> fin_cases j <;> rfl
 
-/-- Lens space L(p,1): p-surgery on the unknot. -/
+/-- Lens space L(p,1), with the convention that L(p,1) is surgery on the unknot with
+    framing p. Many authors use framing -p, which gives the opposite orientation. -/
 def surgeryLens (p : ℤ) : SurgeryPresentation where
   numComponents := 1
   linkingMatrix := !![(p : ℤ)]
@@ -103,8 +105,8 @@ Concrete targets from our verified MTCs:
 
 /-! ## 5. Kirby Moves
 
-Kirby's theorem: two surgery presentations give diffeomorphic 3-manifolds
-iff they are related by a sequence of two moves:
+Kirby's theorem: two surgery presentations give orientation-preserving
+diffeomorphic 3-manifolds iff they are related by a sequence of two moves:
   K1 (stabilization): add/remove a ±1-framed unknot unlinked from everything
   K2 (handle slide): slide component i over component j
 
@@ -269,7 +271,8 @@ surgery presentation.
 The relation below acts only on linking matrices. A slide requires distinct
 indices: the formula with equal indices takes the one-entry matrix [1] to [4].
 Equivalent presentations have linking matrices with the same |det| (module
-`SurgeryDeterminant`) and the same U(1) invariant (`AbelianSurgeryInvariant`).
+`SurgeryDeterminant`) and the same U(1) invariant for every even level M
+(`AbelianSurgeryInvariant`).
 Nothing is claimed about colored link evaluations or non-abelian invariants,
 which the linking matrix does not determine. -/
 
@@ -347,7 +350,7 @@ SurgeryPresentation module: combinatorial 3-manifold data for WRT TQFT.
 
 **Deferred:** Lickorish-Wallace theorem (every closed oriented 3-manifold
 admits a surgery presentation) and Kirby's theorem (two presentations are
-Kirby-equivalent iff diffeomorphic) — both require smooth 3-manifold
+Kirby-equivalent iff orientation-preserving diffeomorphic): both require smooth 3-manifold
 infrastructure absent from Mathlib. Phase 6 item.
 -/
 end SKEFTHawking

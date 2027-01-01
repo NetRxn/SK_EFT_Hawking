@@ -1,7 +1,7 @@
 /-
 Phase 6 (early): Verified Jackknife and Autocorrelation Estimators
 
-First formally verified statistical estimators for lattice Monte Carlo.
+Finite-sum definitions and elementary properties of jackknife and autocorrelation estimators.
 Pure finite arithmetic — no probability theory or measure theory required.
 
 References:
@@ -116,8 +116,11 @@ noncomputable def effectiveSampleSize (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n) : ℝ :=
   n / (2 * intAutocorrTime n x W hW)
 
-/-
-**For uncorrelated data (C(t) = 0 for t > 0), tau_int = 1/2.**
+/--
+**If C(t) = 0 for the lags t = 1, ..., W, then tau_int(W) = 1/2.**
+
+The hypothesis covers the lags 1 to W only. For nonconstant data C(t) = 0 cannot hold at all lags
+up to n - 1 (`AutocorrelationWindow.exists_autocovariance_neg`).
 -/
 theorem intAutocorrTime_uncorrelated (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n)
@@ -144,12 +147,13 @@ theorem intAutocorrTime_ge_half (n : ℕ) (x : Fin n → ℝ)
 
 /-! ## Module summary
 
-VerifiedJackknife module: first formally verified statistical estimators.
+VerifiedJackknife module: finite-sum definitions and elementary properties of jackknife and
+autocorrelation estimators.
   - sampleMean: defined
   - jackknifeVariance: defined, NON-NEGATIVITY PROVED
   - autocovariance C(t): defined, C(0) >= 0 PROVED
   - intAutocorrTime tau_int: defined
-  - tau_int = 1/2 for uncorrelated data PROVED
+  - tau_int(W) = 1/2 when C(t) = 0 at the lags 1 to W PROVED
   - tau_int >= 1/2 for non-negatively correlated data PROVED
   - effectiveSampleSize: defined
   - Zero project axioms, no unfinished proofs

@@ -10,9 +10,10 @@ absolute value of the determinant of the linking matrix is an invariant of
 `SurgeryEquivalent`. For a nonzero determinant it is the order of the first homology
 of the surgered manifold (standard, not used or proved here).
 
-The invariant separates the three-sphere from the lens space L(4,1). A relation that
-also allows a slide of a component over itself identifies the two, which is recorded
-here as a negative control.
+The invariant separates the empty presentation of the three-sphere from the presentation of
+the lens space L(4,1) by the unknot of framing 4. A relation that also allows a slide of a
+component over itself identifies the two presentations, which is recorded here as a negative
+control.
 
 References (cited from memory): R. Kirby, Invent. Math. 45 (1978) 35;
 R. Fenn and C. Rourke, Topology 18 (1979) 1. The results are standard and no novelty
@@ -109,8 +110,8 @@ theorem surgeryS3_equivalent_surgeryLens_iff (p : ℤ) :
     rw [← stabilize_surgeryS3]
     exact SurgeryEquivalent.stabilize surgeryS3 p hp
 
-/-- **The three-sphere is not identified with the lens space L(4,1)**, for the empty
-presentation of the sphere. -/
+/-- **The empty presentation of the three-sphere is not related to the presentation of the
+lens space L(4,1) by the unknot of framing 4.** -/
 theorem surgeryS3_not_equivalent_surgeryLens_four :
     ¬ SurgeryEquivalent surgeryS3 (surgeryLens 4) := by
   rw [surgeryS3_equivalent_surgeryLens_iff]

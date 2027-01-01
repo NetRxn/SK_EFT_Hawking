@@ -2,15 +2,16 @@ import SKEFTHawking.VerifiedJackknife
 import Mathlib
 
 /-!
-# Verified Statistics Extension: Bootstrap CI, Gamma-Method, MC Connection
+# Sample variance, autocovariance bound and effective sample size
 
 ## Overview
 
 Extends VerifiedJackknife with:
-1. Bootstrap variance estimator (non-negative, bounded)
-2. Cauchy-Schwarz bound |C(t)| ≤ C(0) for autocovariance
+1. Bessel-corrected sample variance s², non-negative for n ≥ 2
+2. Cauchy-Schwarz bound C(t)² ≤ C(0)² for the autocovariance
 3. Jackknife mean-case reduction: σ²_JK = s²/n when f = x̄
-4. Connection to RHMC observables (tetrad magnetization, h-field)
+4. Normalised autocorrelation ρ(t) = C(t)/C(0), with ρ(t) ≤ 1 when C(t) ≥ 0
+5. Effective sample size N_eff ≤ N when C(t) ≥ 0 at the lags 1 to W
 
 All results are pure finite arithmetic — no probability theory.
 
@@ -115,7 +116,7 @@ theorem jackknife_mean_case (n : ℕ) (x : Fin n → ℝ) (hn : n ≥ 2) :
   rw [ ← Finset.sum_div _ _ _, ← Finset.sum_div _ _ _ ];
   rw [ mul_div, mul_div_mul_left _ _ ( by positivity ) ] ; congr ; ext ; ring
 
-/-! ## 4. Gamma-method windowing -/
+/-! ## 4. Normalised autocorrelation -/
 
 /-- Normalized autocorrelation ρ(t) = C(t)/C(0).
     Defined only when C(0) > 0 (non-constant data). -/
@@ -123,9 +124,7 @@ noncomputable def normalizedAutocorr (n : ℕ) (x : Fin n → ℝ)
     (t : ℕ) (ht : t < n) : ℝ :=
   autocovariance n x t ht / autocovariance n x 0 (by omega)
 
-/-
-For non-negatively correlated data, ρ(t) ∈ [0, 1].
--/
+/-- If C(0) > 0 and C(t) ≥ 0 at the lag t, then ρ(t) ≤ 1. -/
 theorem normalizedAutocorr_le_one (n : ℕ) (x : Fin n → ℝ) (t : ℕ) (ht : t < n)
     (hC0 : autocovariance n x 0 (by omega) > 0)
     (hCt : autocovariance n x t ht ≥ 0) :

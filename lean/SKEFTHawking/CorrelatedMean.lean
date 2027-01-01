@@ -15,8 +15,9 @@ expectation follows from that of the sample variance.
   `2τ_n = 1`.
 * For `ρ(t) = a ^ t`, realised by a Gaussian autoregressive sequence, the ratio of the expected
   jackknife to the variance tends to `(1 - a) / (1 + a)`.
-* Averages over blocks of length `B` form a sequence of the same kind. For `ρ(t) = a ^ t` the
-  relative bias of the jackknife over blocks is explicit, and it vanishes like `1 / B`.
+* Averages over blocks of length `B` form a sequence of the same kind when `twoTau B ρ ≠ 0`. For
+  `ρ(t) = a ^ t` the relative bias of the jackknife over blocks is explicit, and it vanishes like
+  `1 / B`.
 
 These are textbook facts. They concern expectations of the variance estimate of a mean only.
 
@@ -421,7 +422,8 @@ theorem ar1_stationarySequence [IsProbabilityMeasure P] {a : ℝ} (ha : |a| ≤ 
 
 /-- **The hypotheses are realised.** For every `|a| ≤ 1` there is a probability space carrying
 independent standard Gaussian noise whose autoregressive sequence has mean `0`, variance `1` and
-correlations `a ^ t`. This is an instance of every theorem of this module on `a ^ t`. -/
+correlations `a ^ t`. For `|a| < 1` this is an instance of every theorem of this module on
+`a ^ t`. -/
 theorem exists_ar1_stationarySequence {a : ℝ} (ha : |a| ≤ 1) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (ε : ℕ → Ω → ℝ),
       IsProbabilityMeasure P ∧ iIndepFun ε P ∧ (∀ k, HasLaw (ε k) (gaussianReal 0 1) P) ∧
@@ -508,15 +510,53 @@ theorem StationarySequence.blockMean [IsProbabilityMeasure P] {K B : ℕ}
     rw [sum_corr hB h.corr_zero, div_self (mul_ne_zero hB0 hT)]
 
 /-- **Bias of the jackknife over `K` blocks of length `B`,** as an estimate of the variance of the
-mean of all the data: `-(v / B) 2τ_B (2τ_K(blocks) - 1) / (K - 1)`. -/
+mean of all the data: `-(v / B) 2τ_B (2τ_K(blocks) - 1) / (K - 1)`. If `2τ_B = 0`, every block
+mean has variance zero and both sides vanish. -/
 theorem StationarySequence.integral_blockJackknife_sub_variance [IsProbabilityMeasure P]
     {K B : ℕ} {x : Fin (K * B) → Ω → ℝ} {m v : ℝ} {ρ : ℕ → ℝ}
-    (h : StationarySequence P x m v ρ) (hK : 2 ≤ K) (hB : 0 < B) (hT : twoTau B ρ ≠ 0) :
+    (h : StationarySequence P x m v ρ) (hK : 2 ≤ K) (hB : 0 < B) :
     ∫ ω, jackknifeOfMean K (CorrelatedMean.blockMean K B fun i => x i ω) ∂P -
         Var[fun ω => sampleMean (K * B) fun i => x i ω; P] =
       -(v / B * twoTau B ρ * (twoTau K (blockCorr B ρ) - 1) / (K - 1)) := by
-  rw [← (h.blockMean hB hT).integral_jackknifeOfMean_sub_variance hK]
-  simp only [← sampleMean_blockMean]
+  rcases eq_or_ne (twoTau B ρ) 0 with hT | hT
+  · have hB0 : (B : ℝ) ≠ 0 := by positivity
+    have hblock : ∀ k : Fin K,
+        StationarySequence P (fun j : Fin B => x (finProdFinEquiv (k, j))) m v ρ := by
+      refine fun k => ⟨fun j => h.memLp _, fun j => h.mean_eq _, fun i j => ?_, h.corr_zero⟩
+      have hij : (((finProdFinEquiv (k, i)).val : ℤ) - (finProdFinEquiv (k, j)).val) =
+          (i.val : ℤ) - j.val := by
+        simp only [finProdFinEquiv_apply_val]
+        push_cast
+        ring
+      rw [h.cov_eq, hij]
+    have hmem : ∀ k : Fin K,
+        MemLp (fun ω => CorrelatedMean.blockMean K B (fun i => x i ω) k) 2 P :=
+      fun k => memLp_sampleMean (hblock k).memLp
+    have hmean : ∀ k : Fin K,
+        ∫ ω, CorrelatedMean.blockMean K B (fun i => x i ω) k ∂P = m := by
+      intro k
+      simp only [CorrelatedMean.blockMean, sampleMean]
+      rw [integral_div, integral_finsetSum _ fun j _ => (h.memLp _).integrable (by norm_num)]
+      simp only [h.mean_eq, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+      field_simp
+    have hvar : ∀ k : Fin K,
+        Var[fun ω => CorrelatedMean.blockMean K B (fun i => x i ω) k; P] = 0 := by
+      intro k
+      have hk := (hblock k).variance_sampleMean hB
+      rw [hT, mul_zero] at hk
+      exact hk
+    have hcov : ∀ k l : Fin K, cov[fun ω => CorrelatedMean.blockMean K B (fun i => x i ω) k,
+        fun ω => CorrelatedMean.blockMean K B (fun i => x i ω) l; P] = 0 := by
+      intro k l
+      refine integral_eq_zero_of_ae ?_
+      filter_upwards [ae_eq_integral_of_variance_eq_zero (hmem k) (hvar k)] with ω hω
+      exact mul_eq_zero_of_left (sub_eq_zero.mpr hω) _
+    have key := CorrelatedMean.integral_jackknifeOfMean_sub_variance hK hmem hmean
+    simp only [hcov, sum_const_zero, sub_zero, zero_div, neg_zero] at key
+    simp only [hT, mul_zero, zero_mul, zero_div, neg_zero, ← sampleMean_blockMean]
+    exact key
+  · rw [← (h.blockMean hB hT).integral_jackknifeOfMean_sub_variance hK]
+    simp only [← sampleMean_blockMean]
 
 private theorem blockCorr_geometric (a : ℝ) {B : ℕ} (s : ℕ) :
     blockCorr B (fun t => a ^ t) (s + 1) = a * (∑ j ∈ range B, a ^ j) ^ 2 /
@@ -553,7 +593,7 @@ theorem blockJackknife_relative_bias_geometric [IsProbabilityMeasure P] {K B : �
   have hT := twoTau_geometric_pos ha hB
   have hKB : 0 < K * B := Nat.mul_pos (by omega) hB
   have hT' := twoTau_geometric_pos ha hKB
-  rw [h.integral_blockJackknife_sub_variance hK hB hT.ne', h.variance_sampleMean hKB]
+  rw [h.integral_blockJackknife_sub_variance hK hB, h.variance_sampleMean hKB]
   have h2 : (2 : ℝ) ≤ K := by exact_mod_cast hK
   have hK0 : (K : ℝ) ≠ 0 := by positivity
   have hK1 : (K : ℝ) - 1 ≠ 0 := by linarith

@@ -5,7 +5,7 @@ import SKEFTHawking.LatticeSignatureCongr
 import SKEFTHawking.LatticeSigBlock
 
 /-!
-# The U(1) three-manifold invariant from surgery
+# The U(1) invariant of surgery presentations
 
 For an even positive integer `M` and a symmetric integer `n × n` matrix `B` put
 
@@ -220,7 +220,8 @@ theorem abelianSurgerySum_fin_one (M : ℕ) [NeZero M] (p : ℤ) :
 /-! ## The invariant -/
 
 /-- The abelian (U(1)) surgery invariant
-`Z_M(B) = M^(-n/2) exp(-π i σ(B) / 4) ∑_{x ∈ (ℤ/M)^n} exp(π i xᵀ B x / M)`. -/
+`Z_M(B) = M^(-n/2) exp(-π i σ(B) / 4) ∑_{x ∈ (ℤ/M)^n} exp(π i xᵀ B x / M)`. For odd `M` the
+value depends on the representatives and is not an invariant. -/
 noncomputable def abelianSurgeryInvariant (M : ℕ) [NeZero M] {n : ℕ}
     (B : Matrix (Fin n) (Fin n) ℤ) : ℂ :=
   (((√M : ℝ) : ℂ)⁻¹) ^ n * cexp (-(π * I * (latticeSig B : ℂ) / 4)) * abelianSurgerySum M B
@@ -331,12 +332,18 @@ theorem SurgeryEquivalent.abelianSurgeryInvariant_eq {M : ℕ} [NeZero M] (hM : 
 
 /-! ## Values -/
 
-/-- The empty presentation of the three-sphere has `Z_M = 1`. -/
-theorem abelianSurgeryInvariant_surgeryS3 {M : ℕ} [NeZero M] (hM : Even M) :
+/-- The empty presentation of the three-sphere has `Z_M = 1`, for every positive `M`: the sum
+has one term and the signature is 0. -/
+theorem abelianSurgeryInvariant_surgeryS3 (M : ℕ) [NeZero M] :
     abelianSurgeryInvariant M surgeryS3.linkingMatrix = 1 := by
-  rw [(SurgeryEquivalent.stabilize surgeryS3 1 (Or.inl rfl)).abelianSurgeryInvariant_eq hM,
-    stabilize_surgeryS3]
-  exact abelianSurgeryInvariant_unknot hM (Or.inl rfl)
+  have key : ∀ B : Matrix (Fin 0) (Fin 0) ℤ, abelianSurgeryInvariant M B = 1 := by
+    intro B
+    have hsig : latticeSig B = 0 := by
+      have h := latticeSig_neg B
+      rw [Subsingleton.elim (-B) B] at h
+      omega
+    simp [abelianSurgeryInvariant, abelianSurgerySum, abelianSurgeryPhase, hsig]
+  exact key _
 
 /-- The Gauss sum of the lens presentation at `M = 4`, by the parity of the framing. -/
 theorem abelianSurgerySum_four_lens (p : ℤ) :
@@ -404,18 +411,19 @@ theorem normSq_abelianSurgeryInvariant_four_lens_table :
   rw [normSq_abelianSurgeryInvariant_four_lens]
   fin_cases p <;> norm_num [Int.even_iff, h₂, h₆, h₈]
 
-/-- `Z_4` vanishes on the lens space L(4,1). -/
+/-- `Z_4` vanishes on the presentation of L(4,1) by the unknot of framing 4. -/
 theorem abelianSurgeryInvariant_four_lens_four :
     abelianSurgeryInvariant 4 (surgeryLens 4).linkingMatrix = 0 := by
   rw [← normSq_eq_zero]
   exact congrFun normSq_abelianSurgeryInvariant_four_lens_table 4
 
-/-- **The U(1) invariant separates the three-sphere from L(4,1)**, independently of the
-determinant: `Z_4` is 1 on the first and 0 on the second. -/
+/-- **The U(1) invariant separates the empty presentation of the three-sphere from the
+presentation of L(4,1) by the unknot of framing 4**, independently of the determinant: `Z_4`
+is 1 on the first and 0 on the second. -/
 theorem abelianSurgeryInvariant_four_S3_ne_lens_four :
     abelianSurgeryInvariant 4 surgeryS3.linkingMatrix ≠
       abelianSurgeryInvariant 4 (surgeryLens 4).linkingMatrix := by
-  rw [abelianSurgeryInvariant_surgeryS3 (by decide), abelianSurgeryInvariant_four_lens_four]
+  rw [abelianSurgeryInvariant_surgeryS3, abelianSurgeryInvariant_four_lens_four]
   exact one_ne_zero
 
 /-- For odd framing `Z_4` is the phase `exp(π i (p - sign p) / 4)`. -/
@@ -433,9 +441,10 @@ theorem abelianSurgeryInvariant_four_lens_of_odd {p : ℤ} (hp : Odd p) :
   push_cast
   ring
 
-/-- **`Z_4` sees more than the determinant.** The unknots of framing 3 and -3 have
-determinants of the same absolute value, but `Z_4` is `i` on the first and `-i` on the
-second, so the surgery moves do not relate them. -/
+/-- **`Z_4` is not determined by |det|**, and neither invariant refines the other: framings 1
+and 9 both give `Z_4 = 1`. The unknots of framing 3 and -3 have determinants of the same
+absolute value, but `Z_4` is `i` on the first and `-i` on the second, so the surgery moves do
+not relate them. -/
 theorem surgeryLens_three_not_equivalent_neg_three :
     ¬ SurgeryEquivalent (surgeryLens 3) (surgeryLens (-3)) := by
   intro h

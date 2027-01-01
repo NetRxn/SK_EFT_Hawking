@@ -191,7 +191,7 @@ theorem intAutocorrTime_last_window (n : ℕ) (x : Fin n → ℝ) (hn : 2 ≤ n)
   linarith
 
 /-- At the last admissible window the estimate lies in `[-1/2, 1/2]` for any nonconstant data. It
-can therefore never report a positive correlation there. -/
+therefore never exceeds `1/2`, the value for uncorrelated data. -/
 theorem abs_intAutocorrTime_last_window_le (n : ℕ) (x : Fin n → ℝ) (hn : 2 ≤ n)
     (hx : ∃ i j, x i ≠ x j) :
     |intAutocorrTime n x (n - 2) (by omega)| ≤ 1 / 2 := by
@@ -355,9 +355,9 @@ noncomputable def bartlettAutocorrTime (n : ℕ) (x : Fin n → ℝ) (W : ℕ) (
   1 / 2 + ∑ t : Fin W,
     (1 - ((t.val : ℝ) + 1) / (W + 1)) * normalizedAutocorr n x (t.val + 1) (by omega)
 
-/-- **The triangular window is safe.** For nonconstant data its estimate of the integrated
-autocorrelation time is strictly positive at every window `W ≤ n - 1`, in contrast to
-`intAutocorrTime_three_point`. -/
+/-- **The triangular window gives a positive estimate.** For nonconstant data its estimate of the
+integrated autocorrelation time is strictly positive at every window `W ≤ n - 1`, in contrast to
+`intAutocorrTime_three_point`. Nothing is claimed about the bias of this estimate. -/
 theorem bartlettAutocorrTime_pos (n : ℕ) (x : Fin n → ℝ) (W : ℕ) (hW : W < n)
     (hx : ∃ i j, x i ≠ x j) : 0 < bartlettAutocorrTime n x W hW := by
   classical
