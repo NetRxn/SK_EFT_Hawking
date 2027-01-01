@@ -314479,6 +314479,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.small_uq_dim_statement",
+      "module": "SKEFTHawking.RestrictedUq",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.small_uq_simple_count",
       "module": "SKEFTHawking.RestrictedUq",
       "atlas_kind": "TRUE",
@@ -332112,7 +332121,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 35992,
+    "theorem_nodes": 35993,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -332123,7 +332132,7 @@
     "registered_obstructions": 67,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 632,
-      "TRUE:PROVED": 35360,
+      "TRUE:PROVED": 35361,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
