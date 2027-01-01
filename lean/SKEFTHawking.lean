@@ -671,6 +671,7 @@ import SKEFTHawking.SU3kFusion
 import SKEFTHawking.Uqsl2Affine
 import SKEFTHawking.SU2kSMatrix
 import SKEFTHawking.RestrictedUq
+import SKEFTHawking.SmallQuantumGroup
 import SKEFTHawking.RibbonCategory
 import SKEFTHawking.E8Lattice
 import SKEFTHawking.VerifiedJackknife
@@ -5878,6 +5879,8 @@ import SKEFTHawking.FaultTolerance.WitnessCount
 import SKEFTHawking.FaultTolerance.ToricCeiling
 import SKEFTHawking.FaultTolerance.CSSTwoPhases
 import SKEFTHawking.FaultTolerance.ToricTwoPhases
+import SKEFTHawking.FaultTolerance.ClosedSetClusters
+import SKEFTHawking.FaultTolerance.IsingTorusMemory
 import SKEFTHawking.FinitePeriodicComposite
 import SKEFTHawking.IsingInfluence
 import SKEFTHawking.IsingContour
@@ -5885,6 +5888,8 @@ import SKEFTHawking.IsingOrder
 import SKEFTHawking.IsingPhaseTransition
 import SKEFTHawking.GriffithsInequality
 import SKEFTHawking.IsingCritical
+import SKEFTHawking.IsingPlusState
+import SKEFTHawking.ReversibleExit
 import SKEFTHawking.TopologicalBand.ChernInteger
 import SKEFTHawking.TopologicalBand.GapClosingCharge
 import SKEFTHawking.KramersNoiseFloor
@@ -5898,6 +5903,8 @@ import SKEFTHawking.QuantumCrooks.DissipationRecord
 import SKEFTHawking.QuantumCrooks.NoisyWork
 import SKEFTHawking.QuantumNetwork.CompiledRotationDistance
 import SKEFTHawking.QuantumNetwork.CorrelationRankWitness
+import SKEFTHawking.QuantumNetwork.ShallowCircuitOrder
+import SKEFTHawking.QuantumNetwork.IsingCircuitDepth
 import SKEFTHawking.SU3k2ModularData
 import SKEFTHawking.SphereHeatTrace
 import SKEFTHawking.ShearedChannelCutoff

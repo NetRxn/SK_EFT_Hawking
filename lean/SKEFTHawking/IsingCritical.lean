@@ -27,7 +27,7 @@ The model is the zero-field Ising model of `IsingOrder`, with weight `exp (β s 
   (`lt_criticalBeta`). Neither bound is claimed to be sharp.
 
 Nothing is proved here at `β = criticalBeta` itself, and its value is not computed. The laws in the
-cubes are not shown to converge; only the mean spins are.
+cubes are not shown to converge here; see `IsingPlusState.tendsto_plusState` for that.
 
 The results are classical: Griffiths (J. Math. Phys. 8 (1967) 478) and Kelly and Sherman (J. Math.
 Phys. 9 (1968) 466) for the monotonicity in `β`; Fortuin, Kasteleyn and Ginibre (Commun. Math. Phys.

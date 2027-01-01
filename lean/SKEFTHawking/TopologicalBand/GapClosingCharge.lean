@@ -6,7 +6,8 @@ import SKEFTHawking.TopologicalBand.ChernInteger
 Let `d (z, p₁, p₂)` be a `C²` family of two-band fields over the momentum chart `[0, 2π]²`, with
 equal values on opposite edges of the chart. The parameter `z` can be a third momentum or a
 coupling. If the slices `z = a` and `z = b` have a gap, the charge between them is the Chern number
-of the slice `b` minus the Chern number of the slice `a`.
+of the slice `b` minus the Chern number of the slice `a`. The sign is that of the occupied band, and
+for a node `d ≈ (p₁, p₂, z)` the charge is `-1`.
 
 * `exists_int_eq_gapClosingCharge`: the charge is an integer.
 * `gapClosingCharge_eq_of_slices`: if the gap closes only at `z = z₀`, the charge does not depend on
@@ -23,8 +24,10 @@ of the slice `b` minus the Chern number of the slice `a`.
 
 Two bands and `C²` regularity in all three variables. The charge belongs to the slice `z = z₀`: if
 several nodes sit in this slice, it is the total for the slice. The relation to the degree of
-`d / ‖d‖` on a small sphere about a single node is not proved here. The statements are standard
-(G. E. Volovik, The Universe in a Helium Droplet, Oxford 2003), and no novelty is claimed.
+`d / ‖d‖` on a small sphere about a single node is not proved here, so the value `-1` for the node
+`d ≈ (p₁, p₂, z)` is a remark on the sign convention and not a theorem of this file. The statements
+are standard (G. E. Volovik, The Universe in a Helium Droplet, Oxford 2003), and no novelty is
+claimed.
 -/
 
 namespace SKEFTHawking.TopologicalBand
@@ -62,7 +65,9 @@ theorem continuumPauliChern_add_eq {d e : ℝ × ℝ → Fin 3 → ℝ} (hd : Co
 /-- The Chern number of the slice at parameter `z`. -/
 def sliceChern (d : ℝ × ℝ × ℝ → Fin 3 → ℝ) (z : ℝ) : ℝ := continuumPauliChern fun p ↦ d (z, p)
 
-/-- The charge between the slices `a` and `b`: the Chern number at `b` minus that at `a`. -/
+/-- The charge between the slices `a` and `b`: the Chern number at `b` minus that at `a`. The sign
+is that of the occupied band, and for a node `d ≈ (p₁, p₂, z)` the charge is `-1` (a remark on the
+convention, not proved here). -/
 def gapClosingCharge (d : ℝ × ℝ × ℝ → Fin 3 → ℝ) (a b : ℝ) : ℝ := sliceChern d b - sliceChern d a
 
 section Family
@@ -88,7 +93,7 @@ theorem sliceChern_eq_of_gapped (hd : ContDiff ℝ 2 d)
     · right
       constructor <;> nlinarith [ht.1, ht.2]
 
-/-- **The charge is an integer** if the gap is open on the two slices. Nothing is assumed between
+/-- **The charge is an integer** if the gap is open on the two slices. No gap is assumed between
 them. -/
 theorem exists_int_eq_gapClosingCharge (hd : ContDiff ℝ 2 d)
     (hx : ∀ z r, d (z, 2 * Real.pi, r) = d (z, 0, r))

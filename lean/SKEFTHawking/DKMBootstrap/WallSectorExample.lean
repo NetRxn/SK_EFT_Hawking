@@ -230,18 +230,24 @@ private theorem row_hasSum (g : ℕ → ℝ) (j : ℕ) :
     have h := hasSum_ite_eq (1 : ℕ) (g 1 / 4)
     simp only [intensity_zero, ite_true, zero_add]
     refine h.congr_fun fun k ↦ ?_
-    by_cases hk : k = 1 <;> simp [hk]
-    ring
+    by_cases hk : k = 1
+    · subst hk
+      simp only [ite_true]
+      ring
+    · simp only [hk, ite_false, mul_zero]
   | succ j =>
     have h := (hasSum_ite_eq j (g j / 4)).add (hasSum_ite_eq (j + 2) (g (j + 2) / 4))
     simp only [intensity_succ, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel, add_div]
     refine h.congr_fun fun k ↦ ?_
     by_cases h1 : k = j
     · subst h1
-      simp
+      simp only [ite_true, Nat.left_eq_add, OfNat.ofNat_ne_zero, ite_false, add_zero]
       ring
-    · by_cases h2 : k = j + 2 <;> simp [h1, h2]
-      ring
+    · by_cases h2 : k = j + 2
+      · subst h2
+        simp only [h1, ite_true, ite_false, zero_add]
+        ring
+      · simp only [h1, h2, ite_false, add_zero, mul_zero]
 
 /-- The squared norm of the density applied to a mode. -/
 private theorem norm_density (j : ℕ) :
@@ -377,8 +383,14 @@ def freeFormPremises {a β : ℝ} (ha : 0 < a) (hβ : 0 < β) (U : ℝ → ℝ) 
     rw [gradient_eq T _ ((sineBasis T).orthonormal.norm_eq_one j), ← mul_assoc, level_eq,
       norm_density]
     cases j with
-    | zero => simp [dirichletLevel]; ring
-    | succ j => simp [dirichletLevel]; ring
+    | zero =>
+      simp only [dirichletLevel, ite_true, Nat.cast_zero, zero_add]
+      push_cast
+      ring
+    | succ j =>
+      simp only [dirichletLevel, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
+      push_cast
+      ring
 
 /-- A population-weighted sum of a quantity that differs in the lowest level only. -/
 private theorem weighted_sum {a β : ℝ} (ha : 0 < a) (hβ : 0 < β) (x y : ℝ) :
@@ -435,15 +447,45 @@ theorem free_staticResponse_eq {a : ℝ} (ha : 0 < a) (β : ℝ) :
   simp only [h, wallDiagonal_eq_zero, mul_zero, tsum_zero]
   ring
 
+/-- **The noise of one free particle.** The thermal variance of the density `cos(2πt/T)` between
+Dirichlet walls is `1/2 - p₀/4`, where `p₀` is the population of the lowest level. The mean density
+is zero in every level. -/
+theorem free_noise_eq {a β : ℝ} (ha : 0 < a) (hβ : 0 < β) :
+    (∑' j, gibbsProbability (dirichletLevel T a) β j *
+        ‖wallDensity T 1 (cosProfile T) (cosProfile_smooth T) (sineBasis T j)‖ ^ 2) -
+      (∑' j, gibbsProbability (dirichletLevel T a) β j *
+        wallDiagonal (sineBasis T) (cosProfile T) (cosProfile_smooth T) j) ^ 2 =
+      1 / 2 - gibbsProbability (dirichletLevel T a) β 0 / 4 := by
+  simp only [norm_density, wallDiagonal_eq_zero, mul_zero, tsum_zero]
+  rw [weighted_sum T ha hβ]
+  ring
+
+/-- **The paired first moment of one free particle.** Twice the kinetic constant times the thermal
+mean of `f'²`, for `f = cos(2πt/T)`, is `u (1 + p₀/2)`, where `u` is `levelUnit` and `p₀` is the
+population of the lowest level. -/
+theorem free_moment_eq {a β : ℝ} (ha : 0 < a) (hβ : 0 < β) :
+    2 * a * (∑' j, gibbsProbability (dirichletLevel T a) β j *
+      gradientExpectation T 1 (cosProfile T) (cosProfile_smooth T) (sineBasis T j)) =
+        levelUnit T a * (1 + gibbsProbability (dirichletLevel T a) β 0 / 2) := by
+  have hg (j : ℕ) :
+      gradientExpectation T 1 (cosProfile T) (cosProfile_smooth T) (sineBasis T j) =
+        (2 * Real.pi / T) ^ 2 * (if j = 0 then 3 / 4 else 1 / 2) := by
+    rw [gradient_eq T _ ((sineBasis T).orthonormal.norm_eq_one j), norm_density]
+    split_ifs <;> norm_num
+  simp only [hg, mul_left_comm _ ((2 * Real.pi / T) ^ 2), tsum_mul_left]
+  rw [weighted_sum T ha hβ, ← level_eq]
+  ring
+
 /-- The wall bounds for one free particle, with every premise constructed. The
 Hamiltonian is the one-particle wall Hamiltonian `a (-d²/dx²)` of
 `sineMode_eigenvector`, with no trap and Dirichlet walls at `0` and `T/2`. Its
 complete spectrum is `freeSpectrum`.
 
 Here `p₀` is the population of the lowest level, `u = a (π/L)²` is `levelUnit`
-and `χ` is the static response. The noise is `1/2 - p₀/4` and the paired first
-moment is `u (1 + p₀/2)`. The density connects neighbouring levels, so `χ` is
-positive, and some density transition has energy at most `√(u (1 + p₀/2) / χ)`.
+and `χ` is the static response. The noise is `1/2 - p₀/4` (`free_noise_eq`) and
+the paired first moment is `u (1 + p₀/2)` (`free_moment_eq`). The density
+connects neighbouring levels, so `χ` is positive, and some density
+transition has energy at most `√(u (1 + p₀/2) / χ)`.
 The equal-energy part of `χ` vanishes (`free_staticResponse_eq`), so the
 unequal-energy response of `wall_noise_bounds` is the same number. -/
 theorem free_particle_noise_bounds {a β : ℝ} (ha : 0 < a) (hβ : 0 < β) :
@@ -478,26 +520,11 @@ theorem free_particle_noise_bounds {a β : ℝ} (ha : 0 < a) (hβ : 0 < β) :
   obtain ⟨hM, hlow, hup, -, hex⟩ := wall_noise_bounds spec hβ ha.le prem hC
   have hS : (∑' j, gibbsProbability spec.energy β j * ‖F (spec.basis j)‖ ^ 2) -
       (∑' j, gibbsProbability spec.energy β j *
-        wallDiagonal spec.basis (cosProfile T) (cosProfile_smooth T) j) ^ 2 = 1 / 2 - p₀ / 4 := by
-    change (∑' j, gibbsProbability (dirichletLevel T a) β j * ‖density T (sineBasis T j)‖ ^ 2) -
-      (∑' j, gibbsProbability (dirichletLevel T a) β j *
-        wallDiagonal (sineBasis T) (cosProfile T) (cosProfile_smooth T) j) ^ 2 = _
-    simp only [norm_density, wallDiagonal_eq_zero, mul_zero, tsum_zero]
-    rw [weighted_sum T ha hβ]
-    ring
+        wallDiagonal spec.basis (cosProfile T) (cosProfile_smooth T) j) ^ 2 = 1 / 2 - p₀ / 4 :=
+    free_noise_eq T ha hβ
   have hM' : 2 * a * (∑' j, gibbsProbability spec.energy β j *
       gradientExpectation T 1 (cosProfile T) (cosProfile_smooth T) (spec.basis j)) =
-        levelUnit T a * (1 + p₀ / 2) := by
-    have hg (j : ℕ) :
-        gradientExpectation T 1 (cosProfile T) (cosProfile_smooth T) (sineBasis T j) =
-          (2 * Real.pi / T) ^ 2 * (if j = 0 then 3 / 4 else 1 / 2) := by
-      rw [gradient_eq T _ ((sineBasis T).orthonormal.norm_eq_one j), norm_density]
-      split_ifs <;> norm_num
-    change 2 * a * (∑' j, gibbsProbability (dirichletLevel T a) β j *
-      gradientExpectation T 1 (cosProfile T) (cosProfile_smooth T) (sineBasis T j)) = _
-    simp only [hg, mul_left_comm _ ((2 * Real.pi / T) ^ 2), tsum_mul_left]
-    rw [weighted_sum T ha hβ, ← level_eq]
-    ring
+        levelUnit T a * (1 + p₀ / 2) := free_moment_eq T ha hβ
   rw [hS] at hlow hup
   rw [hM, hM'] at hup hex
   refine ⟨hχ, hlow, hup, ?_⟩
