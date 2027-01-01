@@ -10,7 +10,9 @@ structural Props:
   hypothesis since the bulk dual is not constructed in this project.
 * `H_CasiniHuerta_Bound_Valid` — the Casini-Huerta (2009, arXiv:0905.2562)
   log bound `S(L) ≤ (c/3) log(L/ε)` on entanglement entropy in 2D CFTs;
-  tracked similarly.
+  a hypothesis in this module. `EntropicCTheorem.casiniHuerta_bound_of_ssa`
+  derives it from strong subadditivity on causal diamonds, for a continuous
+  entropy of the proper length, at a reference length with positive slope.
 
 The wave's correctness-push (`rt_classical_inconsistent_with_kaul_majumdar`)
 makes explicit the **structural inconsistency** between classical RT
@@ -93,8 +95,12 @@ structure H_RT_Formula_Valid (S_BH : ℝ → ℝ → ℝ) : Prop where
 For a 2D CFT entanglement entropy `S_ent : ℝ → ℝ` parametrised by
 region size `L`, with central charge `c_central` and UV cutoff
 `UV_cutoff`, the CH bound asserts `S_ent(L) ≤ (c/3) log(L/ε)` for
-any `L > ε > 0`.  Tracked as external since the modular-Hamiltonian
-derivation is not internalised here.
+any `L > ε > 0`.
+
+`EntropicCTheorem.casiniHuerta_bound_of_ssa` derives it with `c = c(L₀)`
+and `ε = L₀ exp(-3 S(L₀)/c)` from strong subadditivity on causal diamonds
+and continuity, where `c(L) = 3 L S'(L)` and `c(L₀) > 0`. No modular
+Hamiltonian enters, and `c(L₀)` need not be the central charge of a CFT.
 -/
 structure H_CasiniHuerta_Bound_Valid
     (S_ent : ℝ → ℝ) (c_central UV_cutoff : ℝ) : Prop where

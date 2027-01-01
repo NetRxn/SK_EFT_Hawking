@@ -99,10 +99,11 @@ Fields:
 * `c_monotone_anyonCondensation` — under any RG flow `H_UV → H_IR` whose
   globalDimSq decreases (monotone-condensation flow), `c(H_IR) ≤ c(H_UV)`.
 
-The Prop is non-vacuous: the second field commits `c` to a specific monotonic
-structure under MTC-globalDimSq-decreasing flows, encoding the Zamolodchikov-
-c-theorem analog at the categorical level (Davydov-Müger-Nikshych-Ostrik 2013;
-Kong-Wen-Zheng 2017). -/
+The second field assumes that `c` is a monotone function of `globalDimSq`; no flow
+occurs in it. A c-function whose monotonicity is proved, and not assumed, is
+`EntropicCTheorem.entropicC`: for an interval entropy that is strongly
+subadditive on causal diamonds, `c(L) = 3 L S'(L)` does not increase with `L`
+(`EntropicCTheorem.entropicC_antitoneOn`). -/
 structure HolographicCFunctionHypotheses
     (c : HorizonMTCBC → ℝ) : Prop where
   c_is_c_function : IsHolographicCFunction c
@@ -142,13 +143,10 @@ theorem c_pos_on_nontrivial_under_HCF
 /-- **Zamolodchikov c-theorem analog: `c(IR) ≤ c(UV)` under any RG flow whose
 `globalDimSq` is monotone non-increasing.**
 
-This is the **substantive Wave 4 result**: under HCF, the c-function is
-monotonic along any anyon-condensation flow `C → C/A` that reduces the
-globalDimSq (`D²(C/A) ≤ D²(C)`).  Kong-Wen-Zheng 2017 + Davydov-Müger-
-Nikshych-Ostrik 2013 establish this for connected etale algebras `A`.
-
-Proof body invokes the HCF field `c_monotone_under_dimSq_le` directly
-(Pattern #6 cross-module bridge integrity). -/
+This restates the field `c_monotone_under_dimSq_le` of the hypothesis, so nothing is proved here
+beyond the assumption. The entropic c-theorem, with a derivation, is
+`EntropicCTheorem.entropicC_antitoneOn`; it concerns the entropy of an interval and not
+`globalDimSq`. -/
 theorem zamolodchikov_c_theorem_under_HCF
     {c : HorizonMTCBC → ℝ} (hHCF : HolographicCFunctionHypotheses c)
     (H_UV H_IR : HorizonMTCBC) (h_flow : H_IR.globalDimSq ≤ H_UV.globalDimSq) :
