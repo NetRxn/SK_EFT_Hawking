@@ -25,11 +25,15 @@ and `HeatKernelExpansion`. The library has no table for the scalar `a, b, c`.
 ## Scope
 
 The spectra of the round spheres enter as the definitions of the sums. They are
-not derived from differential operators here. That a local expansion exists with
-coefficients independent of the space and its dimension is Gilkey's theorem. It
-stays an assumption, `UniversalOnSpheres`, and is not proved here. The two
-spheres give two equations for `(a, b, c)`. The product, whose heat trace is the
-product of the heat traces, supplies the third, `a = p²/2`. Total derivatives do
+not derived from differential operators here. The curvature invariants of the
+unit spheres are typed in as well (`unitSphere`), not derived from a metric.
+That a local expansion exists with coefficients independent of the space and its
+dimension is Gilkey's theorem, which is not proved here. That the true
+heat-kernel coefficients satisfy `UniversalOnSpheres` is the assumption; the
+predicate itself holds for exactly one set of values. The two spheres give two
+equations for `(a, b, c)`. The product `S³ × S³`, whose spectrum is the sum of
+the two spectra and whose heat trace is therefore the product of the heat
+traces, supplies the third, `a = p²/2`. Total derivatives do
 not appear on homogeneous spaces, so their coefficients are not determined.
 The results are textbook material (Gilkey; Vassilevich, Phys. Rep. 388, 279
 (2003); Camporesi and Higuchi (1996) for the Dirac spectra). No novelty is
@@ -671,26 +675,33 @@ private theorem localTrace_square {m l : ℕ → ℝ} {D S s : ℝ} (hm : ∀ k,
   congr 1
   ring
 
-/-- Scalar on `S³ × S³`: eigenvalues add, multiplicities multiply, and the
-trace per volume in dimension six is the square of the one on `S³`. -/
+/-- Normalized scalar trace of `S³ × S³`, as a sum over its own spectrum:
+eigenvalues add, multiplicities multiply, and the dimension is six. -/
+def scalarThreeThree (s : ℝ) : ℝ :=
+  heatTrace (fun i : ℕ × ℕ ↦ ((i.1 : ℝ) + 1) ^ 2 * ((i.2 : ℝ) + 1) ^ 2)
+    (fun i ↦ (((i.1 : ℝ) + 1) ^ 2 - 1) + (((i.2 : ℝ) + 1) ^ 2 - 1)) s /
+    (1 ^ 2 * sphereVolume 3 ^ 2 * heatPrefactor 6 s)
+
+/-- Normalized trace of the squared Dirac operator on `S³ × S³`, as a sum over
+its own spectrum. Squared Dirac eigenvalues add as well. The trace is taken on
+the tensor product of the two spinor bundles, of rank four. The spinor bundle of
+the product has rank eight, two copies of it, so the trace per volume and
+component is the same. -/
+def spinorThreeThree (s : ℝ) : ℝ :=
+  heatTrace (fun i : ℕ × ℕ ↦ 2 * (((i.1 : ℝ) + 3 / 2) ^ 2 - 1 / 4) *
+      (2 * (((i.2 : ℝ) + 3 / 2) ^ 2 - 1 / 4)))
+    (fun i ↦ ((i.1 : ℝ) + 3 / 2) ^ 2 + ((i.2 : ℝ) + 3 / 2) ^ 2) s /
+    (2 ^ 2 * sphereVolume 3 ^ 2 * heatPrefactor 6 s)
+
+/-- The normalized scalar trace of `S³ × S³` is the square of the one on `S³`. -/
 theorem scalarThree_product {s : ℝ} (hs : 0 < s) :
-    heatTrace (fun i : ℕ × ℕ ↦ ((i.1 : ℝ) + 1) ^ 2 * ((i.2 : ℝ) + 1) ^ 2)
-        (fun i ↦ (((i.1 : ℝ) + 1) ^ 2 - 1) + (((i.2 : ℝ) + 1) ^ 2 - 1)) s /
-        (1 ^ 2 * sphereVolume 3 ^ 2 * heatPrefactor 6 s) =
-      localTrace 3 1 scalarThree s * localTrace 3 1 scalarThree s :=
+    scalarThreeThree s = localTrace 3 1 scalarThree s * localTrace 3 1 scalarThree s :=
   localTrace_square (m := fun k ↦ ((k : ℝ) + 1) ^ 2) (l := fun k ↦ ((k : ℝ) + 1) ^ 2 - 1)
     (fun k ↦ sq_nonneg ((k : ℝ) + 1)) (hasSum_scalarThree hs)
 
-/-- Squared Dirac eigenvalues on `S³ × S³` add as well. The trace here is taken
-on the tensor product of the two spinor bundles, of rank four. The spinor bundle
-of the product has rank eight, two copies of it, so the trace per volume and
-component is the same. -/
+/-- The normalized spinor trace of `S³ × S³` is the square of the one on `S³`. -/
 theorem spinorThree_product {s : ℝ} (hs : 0 < s) :
-    heatTrace (fun i : ℕ × ℕ ↦ 2 * (((i.1 : ℝ) + 3 / 2) ^ 2 - 1 / 4) *
-          (2 * (((i.2 : ℝ) + 3 / 2) ^ 2 - 1 / 4)))
-        (fun i ↦ ((i.1 : ℝ) + 3 / 2) ^ 2 + ((i.2 : ℝ) + 3 / 2) ^ 2) s /
-        (2 ^ 2 * sphereVolume 3 ^ 2 * heatPrefactor 6 s) =
-      localTrace 3 2 spinorThree s * localTrace 3 2 spinorThree s :=
+    spinorThreeThree s = localTrace 3 2 spinorThree s * localTrace 3 2 spinorThree s :=
   localTrace_square (m := fun k ↦ 2 * (((k : ℝ) + 3 / 2) ^ 2 - 1 / 4))
     (l := fun k ↦ ((k : ℝ) + 3 / 2) ^ 2) (fun k ↦ by nlinarith [Nat.cast_nonneg (α := ℝ) k])
     (hasSum_spinorThree hs)
@@ -752,6 +763,11 @@ private theorem HasTaylorTwo.of_negligible {K L : ℝ → ℝ} {x y : ℝ}
     (h : Negligible fun s ↦ K s - L s) (hL : HasTaylorTwo L x y) : HasTaylorTwo K x y :=
   ((h.isLittleO 2).add hL).congr_left fun s ↦ by ring
 
+/-- The expansion only sees the trace at small positive `s`. -/
+private theorem hasTaylorTwo_congr {K L : ℝ → ℝ} {x y : ℝ} (h : ∀ s, 0 < s → K s = L s) :
+    HasTaylorTwo K x y ↔ HasTaylorTwo L x y :=
+  isLittleO_congr (pos_mem.mono fun s hs ↦ by simp only [h s hs]) .rfl
+
 private theorem hasTaylorTwo_poly (x y : ℝ) : HasTaylorTwo (fun s ↦ 1 + x * s + y * s ^ 2) x y :=
   (isLittleO_zero _ _).congr_left fun _ ↦ (sub_self _).symm
 
@@ -798,6 +814,20 @@ theorem spinorFive_taylor : HasTaylorTwo (localTrace 5 4 spinorFive) (-5 / 3) (3
     spinorFive_asymptotic) ?_
   exact (hasTaylorTwo_poly (-5 / 3) (3 / 4)).congr_left fun s ↦ by ring
 
+/-- Scalar on `S³ × S³`: the normalized trace is `1 + 2s + 2s² + o(s²)`. -/
+theorem scalarThreeThree_taylor : HasTaylorTwo scalarThreeThree 2 2 := by
+  have h := (hasTaylorTwo_congr fun _ ↦ scalarThree_product).2
+    (scalarThree_taylor.mul scalarThree_taylor)
+  norm_num at h
+  exact h
+
+/-- Spinor on `S³ × S³`: the normalized trace is `1 - s + s²/4 + o(s²)`. -/
+theorem spinorThreeThree_taylor : HasTaylorTwo spinorThreeThree (-1) (1 / 4) := by
+  have h := (hasTaylorTwo_congr fun _ ↦ spinorThree_product).2
+    (spinorThree_taylor.mul spinorThree_taylor)
+  norm_num at h
+  exact h
+
 /-! ## Local coefficients -/
 
 /-- Curvature invariants `(R, Ric², Riem²)` of a homogeneous space. -/
@@ -836,20 +866,24 @@ theorem quadratic_coefficient {K L : ℝ → ℝ} {M N : Curvature} {p a b c : �
   linarith
 
 /-- One set of coefficients `(p, a, b, c)` serves the unit `S³`, the unit `S⁵`
-and the product `S³ × S³`, given the normalized traces on the two spheres. This
-is the universality assumption of the coefficient theorems. The product trace is
-the square of the one on `S³` by `scalarThree_product` and `spinorThree_product`. -/
-def UniversalOnSpheres (K₃ K₅ : ℝ → ℝ) (p a b c : ℝ) : Prop :=
+and the product `S³ × S³`, given the normalized traces `K₃`, `K₅`, `K₃₃` of the
+three spaces. The coefficient theorems take for `K₃₃` the sum over the product
+spectrum. That the true heat-kernel coefficients satisfy this predicate is the
+assumption; for the traces used here the predicate holds for exactly one set of
+values (`scalar_coefficients_iff`, `spinor_coefficients_iff`). -/
+def UniversalOnSpheres (K₃ K₅ K₃₃ : ℝ → ℝ) (p a b c : ℝ) : Prop :=
   HasLocalExpansion K₃ (unitSphere 3) p a b c ∧ HasLocalExpansion K₅ (unitSphere 5) p a b c ∧
-    HasLocalExpansion (fun s ↦ K₃ s * K₃ s) ((unitSphere 3).prod (unitSphere 3)) p a b c
+    HasLocalExpansion K₃₃ ((unitSphere 3).prod (unitSphere 3)) p a b c
 
-/-- Scalar Laplacian: the two sphere traces and the product rule fix the local
-coefficients, and these coefficients do satisfy all the conditions. -/
+/-- Scalar Laplacian: the spectra of the two spheres and of the product fix the
+local coefficients, and these coefficients do satisfy all the conditions. -/
 theorem scalar_coefficients_iff {p a b c : ℝ} :
-    UniversalOnSpheres (localTrace 3 1 scalarThree) (localTrace 5 1 scalarFive) p a b c ↔
+    UniversalOnSpheres (localTrace 3 1 scalarThree) (localTrace 5 1 scalarFive)
+        scalarThreeThree p a b c ↔
       p = 1 / 6 ∧ a = 5 / 360 ∧ b = -2 / 360 ∧ c = 2 / 360 := by
   constructor
   · rintro ⟨h3, h5, h33⟩
+    replace h33 := (hasTaylorTwo_congr fun _ ↦ scalarThree_product).1 h33
     have ha := quadratic_coefficient (by norm_num [unitSphere]) (by norm_num [unitSphere]) h3 h3 h33
     obtain ⟨e1, e2⟩ := HasTaylorTwo.unique h3 scalarThree_taylor
     obtain ⟨-, e4⟩ := HasTaylorTwo.unique h5 scalarFive_taylor
@@ -863,17 +897,18 @@ theorem scalar_coefficients_iff {p a b c : ℝ} :
     refine ⟨?_, ?_, ?_⟩ <;> unfold HasLocalExpansion
     · convert scalarThree_taylor using 1 <;> norm_num [unitSphere]
     · convert scalarFive_taylor using 1 <;> norm_num [unitSphere]
-    · convert scalarThree_taylor.mul scalarThree_taylor using 1 <;>
-        norm_num [unitSphere, Curvature.prod]
+    · convert scalarThreeThree_taylor using 1 <;> norm_num [unitSphere, Curvature.prod]
 
-/-- Squared Dirac operator, per spinor component: the two sphere traces and the
-product rule fix the local coefficients, and these coefficients do satisfy all
-the conditions. -/
+/-- Squared Dirac operator, per spinor component: the spectra of the two spheres
+and of the product fix the local coefficients, and these coefficients do satisfy
+all the conditions. -/
 theorem spinor_coefficients_iff {p a b c : ℝ} :
-    UniversalOnSpheres (localTrace 3 2 spinorThree) (localTrace 5 4 spinorFive) p a b c ↔
+    UniversalOnSpheres (localTrace 3 2 spinorThree) (localTrace 5 4 spinorFive)
+        spinorThreeThree p a b c ↔
       p = -1 / 12 ∧ a = 5 / 1440 ∧ b = -8 / 1440 ∧ c = -7 / 1440 := by
   constructor
   · rintro ⟨h3, h5, h33⟩
+    replace h33 := (hasTaylorTwo_congr fun _ ↦ spinorThree_product).1 h33
     have ha := quadratic_coefficient (by norm_num [unitSphere]) (by norm_num [unitSphere]) h3 h3 h33
     obtain ⟨e1, e2⟩ := HasTaylorTwo.unique h3 spinorThree_taylor
     obtain ⟨-, e4⟩ := HasTaylorTwo.unique h5 spinorFive_taylor
@@ -887,34 +922,47 @@ theorem spinor_coefficients_iff {p a b c : ℝ} :
     refine ⟨?_, ?_, ?_⟩ <;> unfold HasLocalExpansion
     · convert spinorThree_taylor using 1 <;> norm_num [unitSphere]
     · convert spinorFive_taylor using 1 <;> norm_num [unitSphere]
-    · convert spinorThree_taylor.mul spinorThree_taylor using 1 <;>
-        norm_num [unitSphere, Curvature.prod]
+    · convert spinorThreeThree_taylor using 1 <;> norm_num [unitSphere, Curvature.prod]
 
 /-! ## Comparison with the tabulated coefficients -/
 
 open InducedNewtonConstant HeatKernelExpansion
 
-/-- Under `UniversalOnSpheres`, the scalar coefficient of `R` fixed by the sphere
-traces is `kOneScalar`. -/
-theorem kOneScalar_eq_of_universal {p a b c : ℝ}
-    (h : UniversalOnSpheres (localTrace 3 1 scalarThree) (localTrace 5 1 scalarFive) p a b c) :
-    kOneScalar = p := by
-  rw [(scalar_coefficients_iff.1 h).1, kOneScalar]
+/-- The scalar conditions in terms of the tabulated coefficient of `R`: they hold
+exactly for `p = kOneScalar` and the listed quadratic coefficients, for which the
+library has no table. -/
+theorem scalar_table_iff {p a b c : ℝ} :
+    UniversalOnSpheres (localTrace 3 1 scalarThree) (localTrace 5 1 scalarFive)
+        scalarThreeThree p a b c ↔
+      p = kOneScalar ∧ a = 5 / 360 ∧ b = -2 / 360 ∧ c = 2 / 360 :=
+  scalar_coefficients_iff
 
-/-- Under `UniversalOnSpheres`, the spinor coefficients fixed by the sphere traces
-are the tabulated ones. The tables for `N_f` four-component Dirac fields carry
-the fibre trace `4 N_f` and the factor `(4π)⁻²` of four dimensions. -/
-theorem dirac_table_eq_of_universal {p a b c : ℝ}
-    (h : UniversalOnSpheres (localTrace 3 2 spinorThree) (localTrace 5 4 spinorFive) p a b c)
-    (N_f : ℝ) :
-    kOneSpinorComponent = p ∧
-      a2_R_coefficient N_f = 4 * N_f * p * fourPiSqInv ∧
-      a4_R_sq_coef N_f = 4 * N_f * a * fourPiSqInv ∧
-      a4_Ricci_sq_coef N_f = 4 * N_f * b * fourPiSqInv ∧
-      a4_Riemann_sq_coef N_f = 4 * N_f * c * fourPiSqInv := by
-  obtain ⟨rfl, rfl, rfl, rfl⟩ := spinor_coefficients_iff.1 h
-  unfold kOneSpinorComponent a2_R_coefficient a4_R_sq_coef a4_Ricci_sq_coef a4_Riemann_sq_coef
-  refine ⟨by norm_num, ?_, ?_, ?_, ?_⟩ <;> ring
+/-- The spinor conditions in terms of the tabulated coefficients: for any nonzero
+number `N_f` of four-component Dirac fields they hold exactly when `p` is
+`kOneSpinorComponent` and `a, b, c` reproduce the three `a₄` tables. The tables
+carry the fibre trace `4 N_f` and the factor `(4π)⁻²` of four dimensions. -/
+theorem spinor_table_iff {p a b c N_f : ℝ} (hN : N_f ≠ 0) :
+    UniversalOnSpheres (localTrace 3 2 spinorThree) (localTrace 5 4 spinorFive)
+        spinorThreeThree p a b c ↔
+      p = kOneSpinorComponent ∧
+        4 * N_f * a * fourPiSqInv = a4_R_sq_coef N_f ∧
+        4 * N_f * b * fourPiSqInv = a4_Ricci_sq_coef N_f ∧
+        4 * N_f * c * fourPiSqInv = a4_Riemann_sq_coef N_f := by
+  have key (x y z : ℝ) (h : z = 4 * N_f * y * fourPiSqInv) :
+      4 * N_f * x * fourPiSqInv = z ↔ x = y := by
+    rw [h, mul_left_inj' fourPiSqInv_pos.ne', mul_right_inj' (mul_ne_zero four_ne_zero hN)]
+  rw [spinor_coefficients_iff,
+    key a (5 / 1440) _ (by unfold a4_R_sq_coef; ring),
+    key b (-8 / 1440) _ (by unfold a4_Ricci_sq_coef; ring),
+    key c (-7 / 1440) _ (by unfold a4_Riemann_sq_coef; ring),
+    show kOneSpinorComponent = -1 / 12 by norm_num [kOneSpinorComponent]]
+
+/-- The `a₂` table is the fibre trace `4 N_f` and the factor `(4π)⁻²` times the
+coefficient per component, the value of `p` in `spinor_table_iff`. -/
+theorem a2_R_coefficient_eq (N_f : ℝ) :
+    a2_R_coefficient N_f = 4 * N_f * kOneSpinorComponent * fourPiSqInv := by
+  unfold a2_R_coefficient kOneSpinorComponent
+  ring
 
 end
 

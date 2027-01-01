@@ -1,4 +1,5 @@
 import Mathlib
+import SKEFTHawking.InducedNewtonConstant
 
 /-!
 # The conical surface coefficient on cones of angle `2π/N`
@@ -18,7 +19,11 @@ trigonometric sum. This module evaluates that sum for scalar, spinor and vector 
 * `scalarSurface_eq`, `spinorSurface_eq`, `vectorSurface_eq`, `maxwellSurface_eq`: the surface
   coefficients.
 * `conicalOp_scalar`, `conicalOp_spinor`, `conicalOp_vector`, `conicalOp_maxwell`: the operator
-  `1 - n d/dn` at `n = 1` applied to the closed forms.
+  `1 - n d/dn` at `n = 1` applied to any function that equals a closed form near `n = 1`.
+* `conicalOp_scalarClosed`, `conicalOp_spinorClosed`, `conicalOp_vectorClosed`: the same numbers
+  for the closed forms themselves, without a hypothesis.
+* `conicalOp_scalarClosed_eq_kOneScalar`, `conicalOp_spinorClosed_eq_kOneSpinorComponent`: the
+  scalar and spinor numbers equal the coefficients of `R` in `InducedNewtonConstant`.
 * `samples_do_not_determine`: for the scalar coefficient, the values at `n = 1/N` do not
   determine that number.
 
@@ -38,7 +43,8 @@ The continuation from `n = 1/N` to `n` near `1` is an assumption here; derivatio
 angle exist in the literature and are not formalized. The operator statements take as
 hypothesis that the function of `n` equals the closed form near `n = 1`, and
 `samples_do_not_determine` shows that the integer cones do not supply this hypothesis, even for
-real-analytic functions. Nothing here identifies an entropy or a Newton constant.
+real-analytic functions. The agreement with the coefficients of `InducedNewtonConstant` is an
+equality of numbers only. Nothing here identifies an entropy or a Newton constant.
 -/
 
 noncomputable section
@@ -299,7 +305,7 @@ theorem trace_vectorRotation (d : ℕ) (θ : ℝ) :
 
 /-- The lift `L` to a two-component spinor of the rotation through `2π/N` (odd `N` for spinors),
 with the sign for which `L` satisfies `L ^ N = 1` when `N` is odd (`spinorLift_pow_self`). For
-even `N` the lift does not close: `L ^ N = -1`. -/
+even `N ≠ 0` the lift does not close: `L ^ N = -1` (`spinorLift_pow_self_even`). -/
 def spinorLift (N : ℕ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal ![-Complex.exp ((π / N : ℝ) * Complex.I),
     -Complex.exp ((-(π / N) : ℝ) * Complex.I)]
@@ -322,6 +328,24 @@ theorem spinorLift_pow_self {N : ℕ} (hN : Odd N) : spinorLift N ^ N = 1 := by
   fin_cases i
   · simp only [Pi.pow_apply, Fin.zero_eta, Matrix.cons_val_zero]
     rw [neg_exp_pow, e1, hN.neg_one_pow, Complex.exp_pi_mul_I]; norm_num
+  · simp only [Pi.pow_apply, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    rw [neg_exp_pow, e2, hN.neg_one_pow]
+    rw [show ((-π : ℝ) : ℂ) * Complex.I = -(π * Complex.I) by push_cast; ring,
+      Complex.exp_neg, Complex.exp_pi_mul_I]
+    norm_num
+
+/-- For even `N ≠ 0` the lift does not close: its `N`-th power is `-1`. -/
+theorem spinorLift_pow_self_even {N : ℕ} (hN : Even N) (h0 : N ≠ 0) : spinorLift N ^ N = -1 := by
+  have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast h0
+  have e1 : (N : ℝ) * (π / N) = π := by field_simp
+  have e2 : (N : ℝ) * -(π / N) = -π := by field_simp
+  unfold spinorLift
+  rw [Matrix.diagonal_pow, ← Matrix.diagonal_one, Matrix.diagonal_neg]
+  congr 1
+  funext i
+  fin_cases i
+  · simp only [Pi.pow_apply, Fin.zero_eta, Matrix.cons_val_zero]
+    rw [neg_exp_pow, e1, hN.neg_one_pow, Complex.exp_pi_mul_I, one_mul]
   · simp only [Pi.pow_apply, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     rw [neg_exp_pow, e2, hN.neg_one_pow]
     rw [show ((-π : ℝ) : ℂ) * Complex.I = -(π * Complex.I) by push_cast; ring,
@@ -495,6 +519,33 @@ theorem conicalOp_vector (D : ℝ) {c : ℝ → ℝ} (h : c =ᶠ[𝓝 1] vectorC
 theorem conicalOp_maxwell {c : ℝ → ℝ} (h : c =ᶠ[𝓝 1] vectorClosed 2) :
     conicalOp c 1 = -(2 / 3) := by
   rw [conicalOp_vector 2 h]; norm_num
+
+/-- The scalar closed form itself gives `1/6`. -/
+theorem conicalOp_scalarClosed : conicalOp scalarClosed 1 = 1 / 6 :=
+  conicalOp_scalar .rfl
+
+/-- The spinor closed form itself gives `-1/12` per component. -/
+theorem conicalOp_spinorClosed : conicalOp (fun n => -(1 / 2) * scalarClosed n) 1 = -(1 / 12) :=
+  conicalOp_spinor .rfl
+
+/-- The vector closed form itself gives `D/6 - 1`, and so `-2/3` in the Maxwell case `D = 2`. -/
+theorem conicalOp_vectorClosed (D : ℝ) : conicalOp (vectorClosed D) 1 = D / 6 - 1 :=
+  conicalOp_vector D .rfl
+
+/-- Two numbers are equal: the scalar conical number and the coefficient `kOneScalar` of `R` in
+the heat kernel of a minimal scalar. No relation between the two calculations is proved. -/
+theorem conicalOp_scalarClosed_eq_kOneScalar :
+    conicalOp scalarClosed 1 = InducedNewtonConstant.kOneScalar := by
+  rw [conicalOp_scalarClosed, InducedNewtonConstant.kOneScalar]
+
+/-- Two numbers are equal: the spinor conical number per component, without the fermion sign, and
+the coefficient `kOneSpinorComponent` of `R` for the squared Dirac operator. No relation between
+the two calculations is proved. -/
+theorem conicalOp_spinorClosed_eq_kOneSpinorComponent :
+    conicalOp (fun n => -(1 / 2) * scalarClosed n) 1 =
+      InducedNewtonConstant.kOneSpinorComponent := by
+  rw [conicalOp_spinorClosed, InducedNewtonConstant.kOneSpinorComponent]
+  norm_num
 
 /-- **The integer cones do not determine the number.** For every real `t` there is a function,
 real-analytic on `n > 0` (the exponent `⊤` of `ContDiffOn` is `ω`), that equals the scalar
