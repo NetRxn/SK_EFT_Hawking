@@ -1202,12 +1202,8 @@ ARISTOTLE_THEOREMS = {
     'njl_adw_positivity': '4528aa2b',
     'njl_to_g_EH': '4528aa2b',
 
-    # Phase 5 Section 9C — SO4Weingarten.lean (14 by Aristotle)
-    'weingarten_2nd_factor': 'run_20260331_103403',
-    'weingarten_2nd_so4': 'run_20260331_103403',
-    'weingarten_4th_so4_pair': 'run_20260331_103403',
-    'weingarten_epsilon_so4': 'run_20260331_103403',
-    'adjoint_channel_suppressed': 'run_20260331_103403',
+    # Phase 5 Section 9C — SO4Weingarten.lean (14 by Aristotle; the five about bare
+    # fractions were replaced by the actual integrals, issue #1007)
     'fundamental_channel_nonneg': 'run_20260331_103403',
     'adjoint_channel_nonneg': 'run_20260331_103403',
     'total_bond_nonneg': 'run_20260331_103403',
@@ -1390,7 +1386,7 @@ ARISTOTLE_THEOREMS = {
 }
 
 ARISTOTLE_PROVED_COUNT = len(ARISTOTLE_THEOREMS)
-assert ARISTOTLE_PROVED_COUNT == 322, f"Expected 322 Aristotle-proved theorems, got {ARISTOTLE_PROVED_COUNT}"
+assert ARISTOTLE_PROVED_COUNT == 317, f"Expected 317 Aristotle-proved theorems, got {ARISTOTLE_PROVED_COUNT}"
 # Backwards compatibility alias
 TOTAL_THEOREMS = ARISTOTLE_PROVED_COUNT
 

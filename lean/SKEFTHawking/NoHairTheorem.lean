@@ -21,9 +21,6 @@ parameters: a vacuum BH is uniquely determined by the externally
 observable quantities `(M, J)`. (Charged extensions add `Q`; we
 restrict to vacuum here per roadmap O.5 default.)
 
-Per Phase 6f deep-research audit: no proof assistant has formalized
-the no-hair theorem. **First formalization in any proof assistant.**
-
 ## Scoping mode
 
 Same algebraic / abstract-relation level as 6g.1-6g.4. The Kerr
@@ -39,6 +36,16 @@ argument, or the Bunting σ-model approach, or Israel's
 black-hole-uniqueness theorem) requires Lorentzian-metric +
 Bel-Robinson energy + elliptic-regularity infrastructure not yet in
 Mathlib. We ship the abstract-predicate form here.
+
+Two later modules build on the family defined here.
+`MazurRobinsonIdentity.lean` proves the core step of the Carter-Robinson
+argument: the divergence identity, a maximum principle and uniqueness for
+the axial Killing system, with the Kerr pair as a solution. It does not
+prove the no-hair theorem: the reduction of the vacuum equations to that
+system and the behaviour on the axis, at the horizon and at infinity are
+open. `KerrThermodynamics.lean` has the area, surface gravity and angular
+velocity of the family, with the first law, the Smarr relation and the
+irreducible mass.
 
 ## Anti-pattern audit (per project preemptive-strengthening discipline)
 
@@ -120,6 +127,10 @@ Fields:
 
 The `J^2 ≤ M^4` form is equivalent to `|J| ≤ M^2` for `M > 0` and is
 the form most amenable to `nlinarith` proofs.
+
+Area, surface gravity and angular velocity as functions of `(M, J)` are in
+`KerrThermodynamics.lean`. The norm and twist potential of the axial Killing
+vector, and the field equations they solve, are in `MazurRobinsonIdentity.lean`.
 -/
 structure KerrFamilyParams where
   M : ℝ
@@ -334,7 +345,7 @@ Phase 6g Wave 6 — No-Hair Theorem (Vacuum Stationary Axisymmetric).
 
 §5 — Module marker.
 
-**First formalization in any proof assistant** of:
+This module states:
 - The Kerr-family parameter structure with sub-extremality invariant
 - The Schwarzschild = `J = 0` specialization as a substantive
   algebraic construction

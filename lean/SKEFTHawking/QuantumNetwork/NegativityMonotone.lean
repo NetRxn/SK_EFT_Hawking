@@ -128,7 +128,10 @@ theorem traceNorm_pt2_bellPair : traceNorm (pt2 (bellDiagState ![1, 0, 0, 0])) =
 /-- **One-shot local-distillation no-go:** if `‖ρ^Γ‖₁ < 2` (negativity below the Bell-pair value `½`),
 no local operation on one party can convert `ρ` into the Bell pair. The honest, kernel-pure operational
 content of "you cannot create entanglement (beyond what's present) by local operations alone" — proven
-from monotonicity alone, with no asymptotics, no LOCC abstraction, and no axiom. -/
+from monotonicity alone, with no asymptotics, no LOCC abstraction, and no axiom. For operations of
+both parties with messages in both directions see `IsProductKrausMap.logNegB_le` in
+`ProductKraus.lean`, and for `n` copies and an imperfect output
+`IsProductKrausMap.overlap_ncopy_le`. -/
 theorem no_local_distillation_to_bellPair {M : Fin m → Matrix (Fin 2) (Fin 2) ℂ}
     (hM : IsKrausChannel M) {ρ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ} (hρ : ρ.IsHermitian)
     (hlow : traceNorm (pt2 ρ) < 2) :

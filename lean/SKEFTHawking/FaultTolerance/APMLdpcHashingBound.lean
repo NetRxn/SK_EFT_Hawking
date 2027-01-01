@@ -7,8 +7,10 @@ noise is depolarizing with the total error probability `p`: each of `X`, `Y`, `Z
 
 * `hashing p = 1 - H₂(p) - p log₂ 3`, the hashing rate. Random codes reach every smaller rate
   (cited there, not proved).
-* `ceiling p = 1 - H₂(p)`. For `p ≤ 1/2` no code exceeds it asymptotically (cited there, not
-  proved). Staying below it is a necessary condition and says nothing about success.
+* `ceiling p = 1 - H₂(p)`. For `p ≤ 1/2` no code exceeds it asymptotically. For
+  generating entanglement this is `depolarizing_rate_le_ceiling` in
+  `QuantumNetwork/EntanglementEntropyCeiling.lean`; the step from a code to entanglement is not
+  formalized. Staying below it is a necessary condition and says nothing about success.
 
 Results.
 
@@ -194,16 +196,21 @@ theorem hashing_lt_rate_lt_ceiling :
   rw [rate_quEraHarvard]
   refine ⟨by linarith, by norm_num, by norm_num, by linarith⟩
 
+/-- **The noise level `p = 0.07`.** The rate `580/1152` is at most the hashing rate, so random codes
+of this rate are covered by the hashing bound cited in `HashingRates`. -/
+theorem quEraHarvard_rate_le_hashing : (quEraHarvardMITCode.rate : ℝ) ≤ hashing (7 / 100) := by
+  obtain ⟨c, hc, h⟩ := exists_hashing_level
+  exact (h _ ⟨by norm_num, by norm_num⟩).2 (by linarith [hc.1])
+
 /-- The three comparisons of this file for the rate `580/1152`: it exceeds `1/2`, it is at most the
 hashing rate at `p = 0.07`, and at `p = 0.10` it lies between the hashing rate and the ceiling. -/
 theorem quEraHarvard_rate_comparisons :
     IsRateAboveHalf quEraHarvardMITCode ∧
     (quEraHarvardMITCode.rate : ℝ) ≤ hashing (7 / 100) ∧
     hashing (1 / 10) < quEraHarvardMITCode.rate ∧ RateLeCeiling quEraHarvardMITCode (1 / 10) := by
-  obtain ⟨c, hc, h⟩ := exists_hashing_level
   obtain ⟨h1, h2, h3, h4⟩ := hashing_lt_rate_lt_ceiling
-  exact ⟨apmLdpc_quEraHarvard_rate_above_half,
-    (h _ ⟨by norm_num, by norm_num⟩).2 (by linarith [hc.1]), h1.trans h2, (h3.trans h4).le⟩
+  exact ⟨apmLdpc_quEraHarvard_rate_above_half, quEraHarvard_rate_le_hashing, h1.trans h2,
+    (h3.trans h4).le⟩
 
 /-! ## Former names
 

@@ -1,12 +1,12 @@
 {
-  "generated": "2027-01-01T09:09:40.893836",
+  "generated": "2027-01-01T10:52:34.889009",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 68636,
-    "theorems_total": 38277,
-    "theorems_substantive": 38251,
+    "total_declarations": 68974,
+    "theorems_total": 38493,
+    "theorems_substantive": 38467,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 38189,
+    "theorems_kernel_substantive": 38405,
     "theorems_tracked_vacuity_debt": 62,
     "theorems_vacuity_baseline": 44,
     "theorems_vacuous_proxy": 3,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2833,
+    "modules": 2840,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -71,6 +71,7 @@
       "SKEFTHawking.ADW.QuaternionSU2Sphere",
       "SKEFTHawking.ADW.QuaternionSU2SymbolicSource",
       "SKEFTHawking.ADW.QuaternionSU2SymbolicWeight",
+      "SKEFTHawking.ADW.SO4LinkMoments",
       "SKEFTHawking.ADW.SharedPlane",
       "SKEFTHawking.ADW.SimplicialCharge",
       "SKEFTHawking.ADW.SimplicialChiralProbe",
@@ -1105,6 +1106,7 @@
       "SKEFTHawking.KatoRellichLowerBound",
       "SKEFTHawking.KernelNoGos",
       "SKEFTHawking.KerrSchild",
+      "SKEFTHawking.KerrThermodynamics",
       "SKEFTHawking.KibbleZurekUnruh",
       "SKEFTHawking.KineticEssentialSelfAdjoint",
       "SKEFTHawking.KineticSobolevDomain",
@@ -1399,6 +1401,7 @@
       "SKEFTHawking.MatrixHeatTrace",
       "SKEFTHawking.MatrixTaylor",
       "SKEFTHawking.MaxwellGarnett",
+      "SKEFTHawking.MazurRobinsonIdentity",
       "SKEFTHawking.MazurSigmaModelRigidity",
       "SKEFTHawking.MembraneIndex",
       "SKEFTHawking.MertensCancellationBackport",
@@ -1814,6 +1817,7 @@
       "SKEFTHawking.QuantumNetwork.Distillation",
       "SKEFTHawking.QuantumNetwork.DistillationRateBound",
       "SKEFTHawking.QuantumNetwork.EndToEnd",
+      "SKEFTHawking.QuantumNetwork.EntanglementEntropyCeiling",
       "SKEFTHawking.QuantumNetwork.EntropyConcavity",
       "SKEFTHawking.QuantumNetwork.EntropyRange",
       "SKEFTHawking.QuantumNetwork.EntropySubadditivity",
@@ -1931,6 +1935,7 @@
       "SKEFTHawking.QuantumNetwork.PauliStringDiamond",
       "SKEFTHawking.QuantumNetwork.PhyslibBridge",
       "SKEFTHawking.QuantumNetwork.PhyslibConsequences",
+      "SKEFTHawking.QuantumNetwork.ProductKraus",
       "SKEFTHawking.QuantumNetwork.QECSuppression",
       "SKEFTHawking.QuantumNetwork.QuantumFDTFloor",
       "SKEFTHawking.QuantumNetwork.QuantumKlein",
@@ -2775,6 +2780,7 @@
       "SKEFTHawking.TopologicalBand.HaldaneSampledPhase",
       "SKEFTHawking.TopologicalBand.HaldaneTriangleTraceBounds",
       "SKEFTHawking.TopologicalBand.HemisphereAdmission",
+      "SKEFTHawking.TopologicalBand.MonopolePairExample",
       "SKEFTHawking.TopologicalBand.MultibandChern",
       "SKEFTHawking.TopologicalBand.MultibandLattice",
       "SKEFTHawking.TopologicalBand.OccupiedPauliArea",
@@ -2786,6 +2792,7 @@
       "SKEFTHawking.TopologicalBand.SphereAreaTransgression",
       "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
       "SKEFTHawking.TopologicalBand.SphericalTriangleArea",
+      "SKEFTHawking.TopologicalBand.TorusMonopole",
       "SKEFTHawking.TopologicalBand.WeightedCommutatorTail",
       "SKEFTHawking.TopologicalBand.WilsonDiracDiagram",
       "SKEFTHawking.TopologicalBand.WilsonDiracPositive",
@@ -2851,10 +2858,10 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 19556,
-    "structures": 667,
+    "definitions": 19623,
+    "structures": 670,
     "instances": 1129,
-    "inductives": 151,
+    "inductives": 153,
     "native_decide_decl_closure": 417,
     "native_decide_clusters": {
       "anyon_mtc": 266,
@@ -2872,7 +2879,7 @@
     "figures": 169
   },
   "aristotle": {
-    "aristotle_proved": 312,
+    "aristotle_proved": 307,
     "aristotle_runs": 40
   }
 }
