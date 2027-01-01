@@ -9,18 +9,24 @@ set is arbitrary, and the sums converge.
 
 * `exists_gap_le_static`: some excitation with positive strength has energy at most `2 S / χ`. The
   first moment does not enter and may be infinite.
-* `static_ceiling_chain`: if the first moment is finite, then
-  `2 S / χ ≤ √(2 m₁ / χ) ≤ m₁ / S`. So the static ceiling is the smallest of the three, and
-  Feynman's `m₁ / S` is the largest.
-* `static_ceiling_strict`: both inequalities are strict when two different energies carry positive
-  strength.
+* `two_mul_sq_le`: if the first moment is finite, then `2 S² ≤ m₁ χ`. `two_mul_sq_lt`: this is
+  strict when two different energies carry positive strength.
+* `sqrt_sq_eq_mul`: `√(2 m₁ / χ)` is the geometric mean of `2 S / χ` and `m₁ / S`.
+* `static_ceiling_chain`, `static_ceiling_strict`: so `2 S / χ ≤ √(2 m₁ / χ) ≤ m₁ / S`, with strict
+  inequalities in the strict case. The static ceiling is the smallest of the three, and Feynman's
+  `m₁ / S` is the largest. Because the middle one is the geometric mean of the outer two, the two
+  inequalities are one statement, each equivalent to `2 S² ≤ m₁ χ`.
 * `ceilings_eq_of_single_gap`: when only one energy `Δ₀` carries strength, all three are equal to
   `Δ₀`, so the constant in `exists_gap_le_static` cannot be lowered.
 
 The middle and last ceilings are those of `SumRuleThermometer.ground_state_ceiling`. The three are
-the harmonic-type mean, the root mean square and the strength-weighted mean of the energies. They
-bound an excitation energy from above and say nothing about a lower bound on a gap. The inequalities
-are instances of the Cauchy-Schwarz inequality, and no novelty is claimed.
+the harmonic mean with weight `W`, the root mean square with weight `W/Δ`, and the arithmetic mean
+with weight `W`. They bound an excitation energy from above and say nothing about a lower bound on a
+gap. The inequality is an instance of the Cauchy-Schwarz inequality, and no novelty is claimed.
+
+For a thermal state `S` also contains `coth(βΔ/2)`, and the order of the three numbers can reverse;
+the results here are for the ground state only. For one energy `Δ = 1` at `β = 1` with `χ = 2` and
+`m₁ = 1`, for example, `S = coth(1/2) > 2`, so that `2 S / χ > 1 > m₁ / S`.
 -/
 
 namespace SKEFTHawking.DKMBootstrap.StaticGapCeiling
@@ -72,23 +78,25 @@ private theorem hasSum_spread (hΔ : ∀ i, 0 < Δ i) (hχ0 : 0 < χ) (hS : HasS
   · field_simp
     ring
 
-/-- **Order of the three ceilings:** `2 S / χ ≤ √(2 m₁ / χ) ≤ m₁ / S`. -/
-theorem static_ceiling_chain (hW : ∀ i, 0 ≤ W i) (hΔ : ∀ i, 0 < Δ i) (hS0 : 0 < S)
-    (hS : HasSum W S) (hm : HasSum (fun i ↦ W i * Δ i) m₁)
-    (hχ : HasSum (fun i ↦ W i / Δ i) (χ / 2)) :
-    2 * S / χ ≤ √(2 * m₁ / χ) ∧ √(2 * m₁ / χ) ≤ m₁ / S := by
-  have hχ0 := response_pos hW hΔ hS0 hS hχ
-  obtain ⟨-, h2, h3⟩ := ground_state_ceiling hW hΔ hS0 hS hm hχ
-  refine ⟨?_, h2⟩
-  rw [div_le_iff₀ hχ0]
-  linarith
+/-- **The inequality behind the order of the ceilings:** `2 S² ≤ m₁ χ`. -/
+theorem two_mul_sq_le (hW : ∀ i, 0 ≤ W i) (hΔ : ∀ i, 0 < Δ i) (hS : HasSum W S)
+    (hm : HasSum (fun i ↦ W i * Δ i) m₁) (hχ : HasSum (fun i ↦ W i / Δ i) (χ / 2)) :
+    2 * S ^ 2 ≤ m₁ * χ := by
+  rcases (hS.nonneg hW).eq_or_lt with hS0 | hS0
+  · have h1 := hm.nonneg fun i ↦ mul_nonneg (hW i) (hΔ i).le
+    have h2 := hχ.nonneg fun i ↦ div_nonneg (hW i) (hΔ i).le
+    rw [← hS0]
+    nlinarith
+  · have hχ0 := response_pos hW hΔ hS0 hS hχ
+    have h := (hasSum_spread hΔ hχ0 hS hm hχ).nonneg fun i ↦
+      mul_nonneg (div_nonneg (hW i) (hΔ i).le) (sq_nonneg _)
+    exact (div_le_iff₀ hχ0).1 (sub_nonneg.1 h)
 
-/-- **Strict order** when two different energies carry positive strength. -/
-theorem static_ceiling_strict (hW : ∀ i, 0 ≤ W i) (hΔ : ∀ i, 0 < Δ i)
+/-- The strict inequality `2 S² < m₁ χ` when two different energies carry positive strength. -/
+theorem two_mul_sq_lt (hW : ∀ i, 0 ≤ W i) (hΔ : ∀ i, 0 < Δ i)
     (hS : HasSum W S) (hm : HasSum (fun i ↦ W i * Δ i) m₁)
     (hχ : HasSum (fun i ↦ W i / Δ i) (χ / 2)) {i j : ι} (hi : 0 < W i) (hj : 0 < W j)
-    (hij : Δ i ≠ Δ j) :
-    2 * S / χ < √(2 * m₁ / χ) ∧ √(2 * m₁ / χ) < m₁ / S := by
+    (hij : Δ i ≠ Δ j) : 2 * S ^ 2 < m₁ * χ := by
   have hS0 : 0 < S := hi.trans_le (le_hasSum hS i fun k _ ↦ hW k)
   have hχ0 := response_pos hW hΔ hS0 hS hχ
   have hsp := hasSum_spread hΔ hχ0 hS hm hχ
@@ -101,14 +109,56 @@ theorem static_ceiling_strict (hW : ∀ i, 0 ≤ W i) (hΔ : ∀ i, 0 < Δ i)
     by_cases h : Δ i = 2 * S / χ
     · exact hk hj fun h' ↦ hij (h.trans h'.symm)
     · exact hk hi h
-  have hlt : 2 * S ^ 2 < m₁ * χ := (div_lt_iff₀ hχ0).1 (sub_pos.1 hpos)
-  have hm0 : 0 < m₁ := by nlinarith [sq_nonneg S]
+  exact (div_lt_iff₀ hχ0).1 (sub_pos.1 hpos)
+
+/-- **The middle ceiling is the geometric mean of the outer two.** So `2 S / χ ≤ √(2 m₁ / χ)` and
+`√(2 m₁ / χ) ≤ m₁ / S` say the same. -/
+theorem sqrt_sq_eq_mul (hm₁ : 0 ≤ m₁) (hχ0 : 0 ≤ χ) (hS0 : S ≠ 0) :
+    √(2 * m₁ / χ) ^ 2 = (2 * S / χ) * (m₁ / S) := by
+  rw [Real.sq_sqrt (by positivity), div_mul_div_comm, mul_right_comm, mul_div_mul_right _ _ hS0]
+
+/-- **Order of the three ceilings:** `2 S / χ ≤ √(2 m₁ / χ) ≤ m₁ / S`. Both inequalities are
+`two_mul_sq_le`, because the middle ceiling is the geometric mean of the outer two. -/
+theorem static_ceiling_chain (hW : ∀ i, 0 ≤ W i) (hΔ : ∀ i, 0 < Δ i) (hS0 : 0 < S)
+    (hS : HasSum W S) (hm : HasSum (fun i ↦ W i * Δ i) m₁)
+    (hχ : HasSum (fun i ↦ W i / Δ i) (χ / 2)) :
+    2 * S / χ ≤ √(2 * m₁ / χ) ∧ √(2 * m₁ / χ) ≤ m₁ / S := by
+  have hχ0 := response_pos hW hΔ hS0 hS hχ
+  have hm0 : 0 ≤ m₁ := hm.nonneg fun i ↦ mul_nonneg (hW i) (hΔ i).le
+  have h : 2 * S / χ ≤ m₁ / S := by
+    rw [div_le_div_iff₀ hχ0 hS0]
+    linarith [two_mul_sq_le hW hΔ hS hm hχ]
+  have hx : 0 ≤ 2 * S / χ := by positivity
+  have hz : 0 ≤ m₁ / S := by positivity
   constructor
-  · refine Real.lt_sqrt_of_sq_lt ?_
-    rw [div_pow, div_lt_div_iff₀ (by positivity) hχ0]
-    nlinarith
-  · rw [Real.sqrt_lt' (by positivity), div_pow, div_lt_div_iff₀ hχ0 (by positivity)]
-    nlinarith
+  · refine (pow_le_pow_iff_left₀ hx (Real.sqrt_nonneg _) two_ne_zero).1 ?_
+    rw [sqrt_sq_eq_mul hm0 hχ0.le hS0.ne', sq]
+    exact mul_le_mul_of_nonneg_left h hx
+  · refine (pow_le_pow_iff_left₀ (Real.sqrt_nonneg _) hz two_ne_zero).1 ?_
+    rw [sqrt_sq_eq_mul hm0 hχ0.le hS0.ne', sq]
+    exact mul_le_mul_of_nonneg_right h hz
+
+/-- **Strict order** when two different energies carry positive strength. Both inequalities are
+`two_mul_sq_lt`. -/
+theorem static_ceiling_strict (hW : ∀ i, 0 ≤ W i) (hΔ : ∀ i, 0 < Δ i)
+    (hS : HasSum W S) (hm : HasSum (fun i ↦ W i * Δ i) m₁)
+    (hχ : HasSum (fun i ↦ W i / Δ i) (χ / 2)) {i j : ι} (hi : 0 < W i) (hj : 0 < W j)
+    (hij : Δ i ≠ Δ j) :
+    2 * S / χ < √(2 * m₁ / χ) ∧ √(2 * m₁ / χ) < m₁ / S := by
+  have hS0 : 0 < S := hi.trans_le (le_hasSum hS i fun k _ ↦ hW k)
+  have hχ0 := response_pos hW hΔ hS0 hS hχ
+  have hm0 : 0 ≤ m₁ := hm.nonneg fun i ↦ mul_nonneg (hW i) (hΔ i).le
+  have h : 2 * S / χ < m₁ / S := by
+    rw [div_lt_div_iff₀ hχ0 hS0]
+    linarith [two_mul_sq_lt hW hΔ hS hm hχ hi hj hij]
+  have hx : 0 < 2 * S / χ := by positivity
+  constructor
+  · refine (pow_lt_pow_iff_left₀ hx.le (Real.sqrt_nonneg _) two_ne_zero).1 ?_
+    rw [sqrt_sq_eq_mul hm0 hχ0.le hS0.ne', sq]
+    exact mul_lt_mul_of_pos_left h hx
+  · refine (pow_lt_pow_iff_left₀ (Real.sqrt_nonneg _) (hx.trans h).le two_ne_zero).1 ?_
+    rw [sqrt_sq_eq_mul hm0 hχ0.le hS0.ne', sq]
+    exact mul_lt_mul_of_pos_right h (hx.trans h)
 
 /-- **Equality for a single gap:** if every excitation with positive strength has the same energy
 `Δ₀`, all three ceilings are equal to `Δ₀`. -/

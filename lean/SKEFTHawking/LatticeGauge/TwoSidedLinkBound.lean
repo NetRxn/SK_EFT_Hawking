@@ -14,7 +14,9 @@ the periodic box with `L` sites per direction, and a loop of width `R` and heigh
 * `perimeter_bound`: `|⟨W⟩| ≤ m(8 βv) ^ (2 n - 2) * m(4 βh + 4 βv) ^ (2 R - 2)` for `2 ≤ R, n`,
   `R + 2 ≤ L`, `n + 2 ≤ L` and `βh, βv ≥ 0`. One link per corner is left out: the lower link of the
   side at `R`, the upper link of the side at zero, the first link of the bottom and the last link of
-  the top.
+  the top. Neither this bound nor `two_rail_bound` dominates, since two vertical links are given up.
+  For `R = n = 2` the bounds of `two_rail_bound` and `perimeter_bound` are about `0.231` and `0.463`
+  at `βh = 20`, `βv = 0.5`, and about `0.829` and `0.762` at `βh = 0.2`, `βv = 4`.
 * `one_sub_linkBound_ge`: `1 - m(x) ≥ (5 - √13) / (2 x)` for `x ≥ 1`, with equality at `x = 1`. The
   comparison `m(x) < tanh x` is `LinkAverage.linkBound_lt_tanh`, and `two_rail_factor_lt` compares
   the factor of both sides with that of `CoarseWilson.height_bound`.
@@ -25,9 +27,9 @@ Why the condition on the width. For `R = 1` the two vertical links of a time lay
 and are not independent given the rest. For `R + 1 = L` they lie in one face across the periodic
 seam. The condition `2 R ≤ L` of `height_bound'` implies `R + 2 ≤ L` when `R ≥ 2`.
 
-Scope. All bounds decay with the height or the perimeter, not with the area, except at widths below
-a fixed cutoff, where the two are comparable. They are no evidence for the area law itself, and
-`Transmission` is not proved here.
+Scope. All unconditional bounds decay with the height or the perimeter, not with the area, except at
+widths below a fixed cutoff, where the two are comparable. They are no evidence for the area law
+itself, and `Transmission` is not proved here.
 
 Prior work: bounds of this kind are classical, see B. Simon and L. G. Yaffe, Phys. Lett. B 115
 (1982) 145, and S. Chatterjee, arXiv:2006.16229, Lemma 12.3. No novelty is claimed.
@@ -812,7 +814,8 @@ private theorem prod_last (m : ℝ) (n : ℕ) :
 
 /-- **Perimeter bound.** Every link of the loop is averaged except one per corner, so
 `2 n - 2` vertical links contribute `m(8 βv)` and `2 R - 2` horizontal links contribute
-`m(4 βh + 4 βv)`. The box must leave two sites outside the loop in both directions. -/
+`m(4 βh + 4 βv)`. We assume that the box leaves two sites outside the loop in both directions.
+Neither this bound nor `two_rail_bound` dominates, since two vertical links are given up here. -/
 theorem perimeter_bound {βh βv : ℝ} (hh : 0 ≤ βh) (hv : 0 ≤ βv) (o : FinLatticeSites 3 L) {R : ℕ}
     (hr : 2 ≤ R) (hn0 : 2 ≤ n) (hR : R + 2 ≤ L) (hn : n + 2 ≤ L) :
     |∫ H, loop o R n H ∂gaugeLaw L βh βv| ≤
