@@ -12,6 +12,8 @@ difference. A phase arrangement is a set `S` of cells with volume fraction `f`. 
 * `effectiveMatrix`, `effectiveMatrix_isSymm`, `effective_eq_effectiveMatrix`: the form is that of
   the symmetric matrix obtained from it by polarization, and this matrix is the only symmetric one
   (`eq_effectiveMatrix`).
+* `effectiveMatrix_posSemidef`, `effectiveMatrix_posDef`: this matrix is positive semidefinite for a
+  nonnegative coefficient and positive definite for a positive one.
 * `isGreatest_dual`: for every arrangement, the maximum over `ψ` of
   `Σ_a (2⟨χ ∂_a ψ_a⟩ - ⟨|∇ψ_a|²⟩)` is `f (1 - f)`, where `χ` is the indicator of `S`.
 * `grid_hashinShtrikman`: the average of `e_a·ε*e_a` over the `d` coordinate directions lies between
@@ -367,6 +369,47 @@ theorem trace_effectiveMatrix [DecidableEq ι] (s : ι → G) {ε : G → ℝ} (
   refine sum_congr rfl fun a _ => ?_
   rw [effective_eq_effectiveMatrix s hε]
   simp
+
+/-- The effective quadratic form of a nonnegative coefficient is nonnegative. -/
+theorem effective_nonneg (s : ι → G) {ε : G → ℝ} (hε : ∀ x, 0 ≤ ε x) (E : ι → ℝ) :
+    0 ≤ effective s ε E :=
+  le_ciInf fun φ => energy_nonneg s hε E φ
+
+/-- The effective quadratic form of a positive coefficient is positive for a nonzero applied field.
+A field of zero energy would be minus a gradient, and a gradient has mean zero. The shifts need not
+generate the group. -/
+theorem effective_pos (s : ι → G) {ε : G → ℝ} (hε : ∀ x, 0 < ε x) {E : ι → ℝ} (hE : E ≠ 0) :
+    0 < effective s ε E := by
+  have hε' : ∀ x, 0 ≤ ε x := fun x => (hε x).le
+  refine (effective_nonneg s hε' E).lt_of_ne fun h => hE ?_
+  obtain ⟨φ, hφ⟩ := (isLeast_effective s hε' E).1
+  have h0 : 𝔼 x, ε x * ∑ a, (E a + fwdDiff (s a) φ x) ^ 2 = 0 := hφ.trans h.symm
+  have hx := (expect_eq_zero_iff_of_nonneg fun x _ =>
+    mul_nonneg (hε' x) (sum_nonneg fun _ _ => sq_nonneg _)).1 h0
+  have hz : ∀ a x, E a + fwdDiff (s a) φ x = 0 := fun a x => by
+    have h1 := (mul_eq_zero.1 (hx x (mem_univ x))).resolve_left (hε x).ne'
+    exact pow_eq_zero_iff two_ne_zero |>.1
+      ((sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _).1 h1 a (mem_univ a))
+  ext a
+  have hm : 𝔼 x, (E a + fwdDiff (s a) φ x) = E a := by
+    rw [expect_add_distrib, expect_fwdDiff, add_zero, Fintype.expect_const]
+  rw [← hm, Pi.zero_apply]
+  exact expect_eq_zero fun x _ => hz a x
+
+/-- **The effective matrix is positive semidefinite** for every nonnegative coefficient. -/
+theorem effectiveMatrix_posSemidef [DecidableEq ι] (s : ι → G) {ε : G → ℝ} (hε : ∀ x, 0 ≤ ε x) :
+    (effectiveMatrix s ε).PosSemidef :=
+  .of_dotProduct_mulVec_nonneg (effectiveMatrix_isSymm s ε) fun E => by
+    rw [star_trivial, ← effective_eq_effectiveMatrix s hε]
+    exact effective_nonneg s hε E
+
+/-- **The effective matrix is positive definite** for every positive coefficient. The shifts need
+not generate the group. -/
+theorem effectiveMatrix_posDef [DecidableEq ι] (s : ι → G) {ε : G → ℝ} (hε : ∀ x, 0 < ε x) :
+    (effectiveMatrix s ε).PosDef :=
+  .of_dotProduct_mulVec_pos (effectiveMatrix_isSymm s ε) fun E hE => by
+    rw [star_trivial, ← effective_eq_effectiveMatrix s fun x => (hε x).le]
+    exact effective_pos s hε hE
 
 /-! ## Two phases -/
 
@@ -978,6 +1021,10 @@ theorem laminate_example :
     norm_num
   · rw [effective_half_layers_tangent hb, volumeFraction_half_layers, maxwellGarnett_four_one_half]
     norm_num
+
+/-- The effective matrix of the laminate of `laminate_example` is positive definite. -/
+example : (effectiveMatrix (gridStep 3 2) (twoPhase 1 4 (layers 0 {0}))).PosDef :=
+  effectiveMatrix_posDef _ (twoPhase_pos one_pos four_pos _)
 
 end Grid
 

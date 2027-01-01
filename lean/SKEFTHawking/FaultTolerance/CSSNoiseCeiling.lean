@@ -2,8 +2,8 @@
 A noise ceiling for CSS codes of every size.
 
 Setting. A CSS code has `k` logical qubits. Qubit `i` suffers an `X` error with probability
-`pX i` and a `Z` error with probability `pZ i`, all independent. The logical information of
-one type is a uniformly random class in `ker HZ / rowSpace HX`; a uniformly random
+`pX i` and a `Z` error with probability `pZ i`, independently between qubits. The logical
+information of one type is a uniformly random class in `ker HZ / rowSpace HX`; a uniformly random
 representative is stored and the word `y`, with flips, is received. `infoX` is the mutual
 information between class and received word, in nats, and `infoZ` is the same quantity for the
 other type. Reading `y` includes reading the syndrome without error.
@@ -15,16 +15,27 @@ Results.
   `g_X(A)` the number of independent logical operators of `X` type on `A`.
 * `CSSCode.infoX_add_infoZ_le`: if `(1 - 2 pX i)² + (1 - 2 pZ i)² ≤ 1` for every qubit, then
   `infoX + infoZ ≤ k log 2`. Without noise the sum is `2 k log 2`.
-* `CSSCode.one_sub_le_failure_add_failure`: under the same condition the failure
-  probabilities of any two syndrome decoders, one per type, add up to at least `1 - 2/k`.
+* `CSSCode.infoX_eq_syndrome`: `infoX` is `k log 2` minus what the syndrome leaves unknown about
+  the class of the error.
+* `CSSCode.mul_log_two_le_failure`: under the same condition the failure probabilities `fX`, `fZ`
+  of two syndrome decoders, one per type, whose corrections have the measured syndrome satisfy
+  `k log 2 ≤ h(fX) + h(fZ) + (fX + fZ) log (2^k - 1)`.
+* `CSSCode.eleven_div_lt_failure_add_failure`: for `k ≥ 1` and any two syndrome decoders the
+  failure probabilities add up to more than `11/50`, so the larger one exceeds `11/100`
+  (`CSSCode.eleven_div_lt_max_failure`). Their sum is also at least `1 - 2/k`
+  (`CSSCode.one_sub_le_failure_add_failure`), which is empty for `k ≤ 2`.
+* `CSSCode.eleven_div_lt_measureReal`: the same bound for the probability of `LogicalFailure`.
 
 Equal rates satisfy the condition for `1/2 - 1/(2√2) ≤ p ≤ 1/2 + 1/(2√2)`, which starts at
 about `0.1464`.
 
-Scope. `X` and `Z` errors are independent and syndromes are perfect. Correlated errors, such
-as pure `Y` noise, are excluded. Nothing is said about a device. The ingredients are known:
-the cleaning lemma (Bravyi and Terhal; Yoshida and Chuang) and the comparison of flips with
-erasures (Ahlswede and Gács; Evans, Kenyon, Peres and Schulman 2000). No novelty is claimed.
+Scope. Errors on different qubits are independent. If `X` and `Z` errors on one qubit are
+correlated, as for pure `Y` noise, the statements still bound decoders that each see one
+syndrome. No statement here covers a joint decoder, which can do better for correlated errors.
+Syndromes are perfect. Nothing is said about a device. The
+ingredients are known: Fano's inequality, the cleaning lemma (Bravyi and Terhal; Yoshida and
+Chuang) and the comparison of flips with erasures (Ahlswede and Gács; Evans, Kenyon, Peres and
+Schulman 2000). No novelty is claimed.
 
 An announced loss of the set `A` is modelled by replacing the bits in `A` by fair random bits
 (`lost A`) while `A` is known, so that only the bits off `A` say anything.
@@ -603,8 +614,8 @@ theorem infoX_add_infoZ_eq (Q : CSSCode ρ ρ' ι) :
   rw [hl, h0, sub_self, zero_mul] at h
   rw [h, infoX_noiseless, add_zero]
 
-/-- A concrete case: the `[[4,2,2]]` code at error rate `1/5` of each type keeps at most two
-of its four classical bits, two of each type. -/
+/-- A concrete case: the `[[4,2,2]]` code at error rate `1/5` of each type keeps at most two bits
+in total, out of two of `X` type and two of `Z` type. -/
 theorem infoX_add_infoZ_fourTwoTwo_le :
     fourTwoTwo.infoX (fun _ => 1 / 5) + fourTwoTwo.infoZ (fun _ => 1 / 5) ≤ 2 * log 2 := by
   have h := fourTwoTwo.infoX_add_infoZ_le (pX := fun _ => 1 / 5) (pZ := fun _ => 1 / 5)
@@ -622,12 +633,13 @@ open Classical in
 noncomputable def errorProb (J : U → T → ℝ) (D : T → U) : ℝ :=
   ∑ y, ∑ u, if u = D y then 0 else J u y
 
-/-- **Fano's inequality** for a joint law supported on `N` values of `U`, with `log N` in place
-of `log (N - 1)`. -/
+/-- **Fano's inequality** for a joint law supported on a set `s` of `N` values of `U`:
+`H(U | Y) ≤ h(f) + f log (N - 1)` for a guess in `s` that is wrong with probability `f`. The
+guess has to lie in `s`: a guess outside is always wrong and excludes none of the `N` values. -/
 theorem equivocation_le_fano {J : U → T → ℝ} (hJ : ∀ u y, 0 ≤ J u y)
-    (hJ1 : ∑ y, ∑ u, J u y = 1) {s : Finset U} (hs : s.Nonempty)
-    (hsupp : ∀ u, u ∉ s → ∀ y, J u y = 0) (D : T → U) :
-    equivocation J ≤ binEntropy (errorProb J D) + errorProb J D * log s.card := by
+    (hJ1 : ∑ y, ∑ u, J u y = 1) {s : Finset U}
+    (hsupp : ∀ u, u ∉ s → ∀ y, J u y = 0) {D : T → U} (hD : ∀ y, D y ∈ s) :
+    equivocation J ≤ binEntropy (errorProb J D) + errorProb J D * log (s.card - 1) := by
   classical
   set e : T → ℝ := fun y => ∑ u, if u = D y then 0 else J u y with he
   have he0 : ∀ y, 0 ≤ e y := fun y => sum_nonneg fun u _ => by split_ifs <;> simp [hJ]
@@ -640,29 +652,41 @@ theorem equivocation_le_fano {J : U → T → ℝ} (hJ : ∀ u y, 0 ≤ J u y)
     · simp
   have hcol : ∀ y, (spread fun u => J u y) ≤
       (negMulLog (∑ u, J u y - e y) + negMulLog (e y) - negMulLog (∑ u, J u y)) +
-        e y * log s.card := by
+        e y * log (s.card - 1) := by
     intro y
-    have hN : (0 : ℝ) < s.card := by exact_mod_cast card_pos.2 hs
-    have h1 : ∑ u, negMulLog (J u y) = negMulLog (J (D y) y) +
+    set t := s.erase (D y) with ht
+    have hcard : (t.card : ℝ) = s.card - 1 := by
+      rw [ht, card_erase_of_mem (hD y), Nat.cast_sub (card_pos.2 ⟨_, hD y⟩), Nat.cast_one]
+    have ht0 : ∀ u, u ∉ t → (if u = D y then 0 else J u y) = 0 := by
+      intro u hu
+      split_ifs with huD
+      · rfl
+      · exact hsupp u (fun hus => hu (mem_erase.2 ⟨huD, hus⟩)) y
+    have h1: ∑ u, negMulLog (J u y) = negMulLog (J (D y) y) +
         ∑ u, negMulLog (if u = D y then 0 else J u y) := by
       rw [← sub_eq_iff_eq_add, ← sum_sub_distrib, sum_eq_single (D y)]
       · simp
       · intro u _ hu; simp [hu]
       · simp
     have h2 : ∑ u, negMulLog (if u = D y then 0 else J u y) =
-        ∑ u ∈ s, negMulLog (if u = D y then 0 else J u y) :=
-      (sum_subset (subset_univ s) fun u _ hu => by simp [hsupp u hu y]).symm
-    have h3 : ∑ u ∈ s, (if u = D y then 0 else J u y) = e y :=
-      sum_subset (subset_univ s) fun u _ hu => by simp [hsupp u hu y]
-    have h4 := QuantumNetwork.sum_negMulLog_le_card_nsmul s hs
-      (fun u => if u = D y then 0 else J u y) fun u _ => by
-        show (0 : ℝ) ≤ if u = D y then 0 else J u y
-        split_ifs <;> simp [hJ]
-    rw [h3] at h4
-    have h5 : (s.card : ℝ) * negMulLog (e y / s.card) = negMulLog (e y) + e y * log s.card := by
-      rw [div_eq_mul_inv, negMulLog_mul, negMulLog, negMulLog, log_inv]
-      field_simp
-    rw [spread, h1, h2, hsplit y]
+        ∑ u ∈ t, negMulLog (if u = D y then 0 else J u y) :=
+      (sum_subset (subset_univ t) fun u _ hu => by rw [ht0 u hu, negMulLog_zero]).symm
+    have h3 : ∑ u ∈ t, (if u = D y then 0 else J u y) = e y :=
+      sum_subset (subset_univ t) fun u _ hu => ht0 u hu
+    have h6 : ∑ u ∈ t, negMulLog (if u = D y then 0 else J u y) ≤
+        negMulLog (e y) + e y * log t.card := by
+      rcases t.eq_empty_or_nonempty with h0 | hne
+      · rw [← h3, h0]; simp
+      · have hN : (0 : ℝ) < t.card := by exact_mod_cast card_pos.2 hne
+        have h4 := QuantumNetwork.sum_negMulLog_le_card_nsmul t hne
+          (fun u => if u = D y then 0 else J u y) fun u _ => by
+            show (0 : ℝ) ≤ if u = D y then 0 else J u y
+            split_ifs <;> simp [hJ]
+        rw [h3] at h4
+        refine h4.trans_eq ?_
+        rw [div_eq_mul_inv, negMulLog_mul, negMulLog, negMulLog, log_inv]
+        field_simp
+    rw [spread, h1, h2, hsplit y, ← hcard]
     linarith
   have h := QuantumNetwork.sum_g_le_binEntropy univ (fun y => ∑ u, J u y) e
     (fun y _ => sum_nonneg fun u _ => hJ u y) hJ1 (fun y _ => he0 y)
@@ -677,10 +701,16 @@ section Decoder
 variable {ρ ι : Type*} [Fintype ι] [DecidableEq ι]
   {B C : Submodule (ZMod 2) (ι → ZMod 2)}
 
-/-- The logarithm of the number of classes of `C` modulo `B` is `(dim C - dim B) log 2`. -/
+omit [Fintype ι] [DecidableEq ι] in
+/-- Binary words add up to zero exactly when they are equal. -/
+theorem binary_add_eq_zero {a b : ι → ZMod 2} : a + b = 0 ↔ a = b := by
+  have h : ∀ c d : ZMod 2, c + d = 0 ↔ c = d := by decide
+  simp only [funext_iff, Pi.add_apply, Pi.zero_apply, h]
+
+/-- The number of classes of `C` modulo `B` is `2 ^ (dim C - dim B)`. -/
 theorem card_classes (hBC : B ≤ C) [DecidablePred (· ∈ C.map B.mkQ)] :
-    log (univ.filter (· ∈ C.map B.mkQ)).card =
-      (finrank (ZMod 2) C - finrank (ZMod 2) B : ℝ) * log 2 := by
+    (univ.filter (· ∈ C.map B.mkQ)).card =
+      2 ^ (finrank (ZMod 2) C - finrank (ZMod 2) B) := by
   have h1 : (univ.filter (· ∈ C.map B.mkQ)).card = 2 ^ finrank (ZMod 2) (C.map B.mkQ) := by
     rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     exact (natCard_eq_pow_finrank (K := ZMod 2) (V := C.map B.mkQ)).trans
@@ -691,22 +721,23 @@ theorem card_classes (hBC : B ≤ C) [DecidablePred (· ∈ C.map B.mkQ)] :
   have h4 : LinearMap.ker (B.mkQ.domRestrict C) = B.comap C.subtype := by
     ext x; simp [LinearMap.domRestrict]
   rw [h3, h4, (Submodule.comapSubtypeEquivOfLe hBC).finrank_eq] at h2
-  rw [h1, Nat.cast_pow, log_pow, ← h2]
-  push_cast; ring
+  rw [h1, ← h2, Nat.add_sub_cancel]
 
-/-- What a decoder of error probability `ε` leaves unknown: at most `1 + ε (dim C - dim B)`
-bits. -/
+/-- What a guess of the class leaves unknown: at most `h(f) + f log (N - 1)`, with `f` the
+probability that the guess is wrong and `N = 2 ^ (dim C - dim B)` the number of classes. -/
 theorem equivocation_le_errorProb (hBC : B ≤ C) {p : ι → ℝ}
-    (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) (D : (ι → ZMod 2) → (ι → ZMod 2) ⧸ B) :
-    equivocation (received p (classLaw B C)) ≤ log 2 +
-      errorProb (received p (classLaw B C)) D *
-        ((finrank (ZMod 2) C - finrank (ZMod 2) B : ℝ) * log 2) := by
+    (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) {D : (ι → ZMod 2) → (ι → ZMod 2) ⧸ B}
+    (hD : ∀ y, D y ∈ C.map B.mkQ) :
+    equivocation (received p (classLaw B C)) ≤
+      binEntropy (errorProb (received p (classLaw B C)) D) +
+        errorProb (received p (classLaw B C)) D *
+          log (2 ^ (finrank (ZMod 2) C - finrank (ZMod 2) B) - 1) := by
   classical
   have h := equivocation_le_fano (received_nonneg hp classLaw_nonneg)
     (sum_sum_received (B := B) (C := C) p) (s := univ.filter (· ∈ C.map B.mkQ))
-    ⟨0, mem_filter.2 ⟨mem_univ _, Submodule.zero_mem _⟩⟩ (fun u hu y => ?_) D
+    (fun u hu y => ?_) fun y => mem_filter.2 ⟨mem_univ _, hD y⟩
   · rw [card_classes hBC] at h
-    exact h.trans (by gcongr; exact binEntropy_le_log_two)
+    exact_mod_cast h
   · refine sum_eq_zero fun x _ => ?_
     have : ¬ (x ∈ C ∧ (Submodule.Quotient.mk x : _ ⧸ B) = u) := by
       rintro ⟨h1, h2⟩
@@ -774,56 +805,502 @@ theorem errorProb_eq_failureProb {H : Matrix ρ ι (ZMod 2)} (hC : ∀ x ∈ C, 
     · simp [hx]
   rw [h3, sum_congr rfl fun x _ => h4 x, ← sum_mul, sum_comm, sum_classLaw, one_mul]
 
+/-- Failure probabilities are nonnegative. -/
+theorem failureProb_nonneg {p : ι → ℝ} (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1)
+    (H : Matrix ρ ι (ZMod 2)) (D : (ρ → ZMod 2) → ι → ZMod 2) : 0 ≤ failureProb B H D p :=
+  sum_nonneg fun e _ => by
+    split_ifs
+    · exact le_rfl
+    · exact flipProb_nonneg hp 0 e
+
+/-- Every syndrome decoder can be changed, without failing more often, into one whose
+correction has the measured syndrome. A correction with another syndrome always fails. -/
+theorem exists_decoder_mulVec_eq {H : Matrix ρ ι (ZMod 2)} (hB : ∀ x ∈ B, H *ᵥ x = 0)
+    {p : ι → ℝ} (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) (D : (ρ → ZMod 2) → ι → ZMod 2) :
+    ∃ D' : (ρ → ZMod 2) → ι → ZMod 2, (∀ e, H *ᵥ D' (H *ᵥ e) = H *ᵥ e) ∧
+      failureProb B H D' p ≤ failureProb B H D p := by
+  classical
+  refine ⟨fun s => if H *ᵥ D s = s then D s else Function.invFun (fun x => H *ᵥ x) s,
+    fun e => ?_, sum_le_sum fun e _ => ?_⟩
+  · dsimp only
+    split_ifs with h
+    · exact h
+    · exact Function.invFun_eq (f := fun x => H *ᵥ x) ⟨e, rfl⟩
+  · by_cases he : e + D (H *ᵥ e) ∈ B
+    · have h := hB _ he
+      rw [mulVec_add, binary_add_eq_zero] at h
+      simp [← h, he]
+    · rw [ite_eq_right he]
+      split_ifs
+      · exact flipProb_nonneg hp 0 e
+      exact le_rfl
+
+open Classical in
+/-- The joint law of the class modulo `B` and the syndrome `H *ᵥ e` of an error `e` with
+independent flips at rates `p i`. -/
+noncomputable def errorClassLaw (B : Submodule (ZMod 2) (ι → ZMod 2)) (H : Matrix ρ ι (ZMod 2))
+    (p : ι → ℝ) (u : (ι → ZMod 2) ⧸ B) (s : ρ → ZMod 2) : ℝ :=
+  ∑ e, if Submodule.Quotient.mk e = u ∧ H *ᵥ e = s then flipProb p 0 e else 0
+
+/-- The received word `y` determines the class `u` of the stored word exactly as well as the
+syndrome of `y` determines the class of the error. -/
+theorem received_classLaw_eq {H : Matrix ρ ι (ZMod 2)} (hC : ∀ x, x ∈ C ↔ H *ᵥ x = 0)
+    (p : ι → ℝ) (u : (ι → ZMod 2) ⧸ B) (y : ι → ZMod 2) :
+    received p (classLaw B C) u y =
+      (Nat.card C : ℝ)⁻¹ * errorClassLaw B H p (Submodule.Quotient.mk y - u) (H *ᵥ y) := by
+  classical
+  unfold received errorClassLaw
+  rw [← Equiv.sum_comp (Equiv.subLeft y), mul_sum]
+  refine sum_congr rfl fun e _ => ?_
+  have h1 : y - e ∈ C ↔ H *ᵥ e = H *ᵥ y := by
+    rw [hC, mulVec_sub, sub_eq_zero, eq_comm]
+  have h2 : (Submodule.Quotient.mk (y - e) : _ ⧸ B) = u ↔
+      (Submodule.Quotient.mk e : _ ⧸ B) = Submodule.Quotient.mk y - u := by
+    rw [Submodule.Quotient.mk_sub, sub_eq_iff_eq_add, eq_sub_iff_add_eq, add_comm, eq_comm]
+  have h3 : flipProb p (y - e) y = flipProb p 0 e := by
+    unfold flipProb
+    have h : ∀ a b : ZMod 2, a - b = a ↔ 0 = b := by decide
+    exact prod_congr rfl fun i _ => by simp only [Pi.sub_apply, Pi.zero_apply, h]
+  rw [Equiv.subLeft_apply, h3, classLaw]
+  simp only [h1, h2, and_comm (a := H *ᵥ e = H *ᵥ y)]
+  split_ifs <;> simp
+
+/-- **The random representative is harmless.** What the received word leaves unknown about the
+class of the stored word is what the syndrome leaves unknown about the class of the error. -/
+theorem equivocation_errorClassLaw [Fintype ρ] [DecidableEq ρ] {H : Matrix ρ ι (ZMod 2)}
+    (hC : ∀ x, x ∈ C ↔ H *ᵥ x = 0) (p : ι → ℝ) :
+    equivocation (received p (classLaw B C)) = equivocation (errorClassLaw B H p) := by
+  classical
+  have h1 : ∀ y, (spread fun u => received p (classLaw B C) u y) =
+      (Nat.card C : ℝ)⁻¹ * spread fun u => errorClassLaw B H p u (H *ᵥ y) := by
+    intro y
+    simp only [received_classLaw_eq hC, spread_const_mul]
+    congr 1
+    exact congrArg₂ (fun a b => a - negMulLog b)
+      (Equiv.sum_comp (Equiv.subLeft (Submodule.Quotient.mk y : _ ⧸ B))
+        fun u => negMulLog (errorClassLaw B H p u (H *ᵥ y)))
+      (Equiv.sum_comp (Equiv.subLeft (Submodule.Quotient.mk y : _ ⧸ B))
+        fun u => errorClassLaw B H p u (H *ᵥ y))
+  unfold equivocation
+  rw [sum_congr rfl fun y _ => h1 y, ← sum_fiberwise univ fun y => H *ᵥ y]
+  refine sum_congr rfl fun s _ => ?_
+  rw [sum_congr rfl fun y hy => by rw [(mem_filter.1 hy).2], sum_const, nsmul_eq_mul]
+  rcases card_filter_coset C (fun y => H *ᵥ y = s) (fun x₀ x h => by
+    rw [hC, mulVec_sub, h, sub_eq_zero]) with h | h
+  · have h0 : ∀ u, errorClassLaw B H p u s = 0 := fun u => sum_eq_zero fun e _ =>
+      ite_eq_right fun he => (filter_eq_empty_iff.1 (card_eq_zero.1 h)) (mem_univ e) he.2
+    simp [h0, spread]
+  · rw [h, ← mul_assoc, mul_inv_cancel₀ (natCard_submodule_pos C).ne', one_mul]
+
 end Decoder
+
+section Numbers
+
+/-- `log (2 ^ k - 1)` lies between `0` and `k log 2`. -/
+theorem log_two_pow_sub_one_mem (k : ℕ) :
+    log (2 ^ k - 1 : ℝ) ∈ Set.Icc 0 ((k : ℝ) * log 2) := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp
+  · have h : (2 : ℝ) ≤ 2 ^ k := by simpa using pow_le_pow_right₀ one_le_two hk
+    refine ⟨log_nonneg (by linarith), ?_⟩
+    rw [← log_pow]
+    exact log_le_log (by linarith) (by linarith)
+
+/-- `h(11/100)` is less than half a bit. -/
+theorem binEntropy_eleven_div_lt : binEntropy (11 / 100) < log 2 / 2 := by
+  have h : log ((100 : ℝ) ^ 100) < log (2 ^ 50 * 11 ^ 11 * 89 ^ 89) :=
+    log_lt_log (by positivity) (by norm_num)
+  rw [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity)] at h
+  simp only [log_pow] at h
+  push_cast at h
+  rw [binEntropy, show (1 - 11 / 100 : ℝ) = 89 / 100 by norm_num, log_inv, log_inv,
+    log_div (by norm_num) (by norm_num), log_div (by norm_num) (by norm_num)]
+  linarith
+
+/-- `h(9/50) + (9/50) log 3` is less than one bit. -/
+theorem binEntropy_nine_div_add_lt : binEntropy (9 / 50) + 9 / 50 * log 3 < log 2 := by
+  have h : log ((50 : ℝ) ^ 50 * 3 ^ 9) < log (2 ^ 50 * 9 ^ 9 * 41 ^ 41) :=
+    log_lt_log (by positivity) (by norm_num)
+  rw [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
+    log_mul (by positivity) (by positivity)] at h
+  simp only [log_pow] at h
+  push_cast at h
+  rw [binEntropy, show (1 - 9 / 50 : ℝ) = 41 / 50 by norm_num, log_inv, log_inv,
+    log_div (by norm_num) (by norm_num), log_div (by norm_num) (by norm_num)]
+  linarith
+
+/-- Rates with `(1 - 2a)² + (1 - 2b)² ≤ 1` lie in `[0, 1]`. -/
+theorem mem_Icc_of_sq_add_sq_le {a b : ℝ} (h : (1 - 2 * a) ^ 2 + (1 - 2 * b) ^ 2 ≤ 1) :
+    a ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨by nlinarith [sq_nonneg (1 - 2 * b)], by nlinarith [sq_nonneg (1 - 2 * b)]⟩
+
+end Numbers
+
+section Probability
+
+open MeasureTheory
+
+/-- If a random element `e` of a finite type has the point probabilities `P`, the probability
+that `e` lies outside `S` is the sum of `P` off `S`. No measurability is needed. -/
+theorem measureReal_notMem_eq_sum {Ω W : Type*} [Fintype W] [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {e : Ω → W} {P : W → ℝ} (hP : ∀ v, μ.real {ω | e ω = v} = P v)
+    (hP1 : ∑ v, P v = 1) (S : Set W) [DecidablePred (· ∈ S)] :
+    μ.real {ω | e ω ∉ S} = ∑ v, if v ∈ S then 0 else P v := by
+  have hle : ∀ (T : Set W) [DecidablePred (· ∈ T)],
+      μ.real {ω | e ω ∈ T} ≤ ∑ v, if v ∈ T then P v else 0 := by
+    intro T _
+    have h := measureReal_biUnion_finset_le (μ := μ) (univ.filter (· ∈ T)) fun v => {ω | e ω = v}
+    have hs : (⋃ v ∈ univ.filter (· ∈ T), {ω | e ω = v}) = {ω | e ω ∈ T} := by ext ω; simp
+    rw [hs, sum_congr rfl fun v _ => hP v, sum_filter] at h
+    exact h
+  have h1 := hle S
+  have h2 := hle Sᶜ
+  have h3 := measureReal_union_le (μ := μ) {ω | e ω ∈ S} {ω | e ω ∉ S}
+  have h4 : {ω | e ω ∈ S} ∪ {ω | e ω ∉ S} = Set.univ := by ext ω; simp [em]
+  rw [h4, probReal_univ] at h3
+  have h5 : (∑ v, if v ∈ S then P v else 0) + ∑ v, (if v ∈ S then 0 else P v) = 1 := by
+    rw [← sum_add_distrib, ← hP1]
+    exact sum_congr rfl fun v _ => by split_ifs <;> simp
+  have h6 : (∑ v, if v ∈ Sᶜ then P v else 0) = ∑ v, if v ∈ S then 0 else P v :=
+    sum_congr rfl fun v _ => by simp only [Set.mem_compl_iff, ite_not]
+  rw [h6] at h2
+  exact le_antisymm h2 (by linarith)
+
+/-- Independent flips are the law of a random word: there is a probability measure on the words
+with the point probabilities `flipProb p 0`. -/
+theorem exists_measure_flipProb {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ι → ℝ}
+    (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) :
+    ∃ (_ : MeasurableSpace (ι → ZMod 2)) (μ : Measure (ι → ZMod 2)),
+      IsProbabilityMeasure μ ∧ ∀ v, μ.real {e | e = v} = flipProb p 0 v := by
+  let _ : MeasurableSpace (ι → ZMod 2) := ⊤
+  have h1 : ∑ v, ENNReal.ofReal (flipProb p 0 v) = 1 := by
+    rw [← ENNReal.ofReal_sum_of_nonneg fun v _ => flipProb_nonneg hp 0 v, sum_flipProb,
+      ENNReal.ofReal_one]
+  refine ⟨⊤, (PMF.ofFintype _ h1).toMeasure, PMF.toMeasure.isProbabilityMeasure _, fun v => ?_⟩
+  rw [Set.ofPred_eq_eq_singleton, Measure.real,
+    PMF.toMeasure_apply_singleton _ _ MeasurableSpace.measurableSet_top, PMF.ofFintype_apply,
+    ENNReal.toReal_ofReal (flipProb_nonneg hp 0 v)]
+
+end Probability
 
 namespace CSSCode
 
 variable {ρ ρ' ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- If a syndrome decoder fails with probability `ε`, at most `1 + ε k` bits of the logical
-information are missing from the received word. -/
+/-- The information is `k` bits minus what the syndrome `HZ *ᵥ e` leaves unknown about the
+class of the error `e` modulo `rowSpace HX`. Neither the stored class nor its random
+representative occurs on the right. -/
+theorem infoX_eq_syndrome [Fintype ρ'] [DecidableEq ρ'] (Q : CSSCode ρ ρ' ι) (p : ι → ℝ) :
+    Q.infoX p = Q.numLogical * log 2 - equivocation (errorClassLaw (rowSpace Q.HX) Q.HZ p) := by
+  rw [infoX_eq, equivocation_errorClassLaw fun _ => mem_cycleX]
+
+/-- If the corrections of a syndrome decoder have the measured syndrome and the decoder fails
+with probability `f`, at most `h(f) + f log (2^k - 1)` of the logical information is missing
+from the received word. -/
 theorem numLogical_sub_infoX_le (Q : CSSCode ρ ρ' ι) {p : ι → ℝ}
-    (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) (D : (ρ' → ZMod 2) → ι → ZMod 2) :
+    (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) {D : (ρ' → ZMod 2) → ι → ZMod 2}
+    (hD : ∀ e, Q.HZ *ᵥ D (Q.HZ *ᵥ e) = Q.HZ *ᵥ e) :
     Q.numLogical * log 2 - Q.infoX p ≤
-      log 2 + failureProb (rowSpace Q.HX) Q.HZ D p * (Q.numLogical * log 2) := by
+      binEntropy (failureProb (rowSpace Q.HX) Q.HZ D p) +
+        failureProb (rowSpace Q.HX) Q.HZ D p * log (2 ^ Q.numLogical - 1) := by
   have h1 := equivocation_le_errorProb Q.rowSpace_HX_le hp
-    fun y => Submodule.Quotient.mk (y + D (Q.HZ *ᵥ y))
+    (D := fun y => Submodule.Quotient.mk (y + D (Q.HZ *ᵥ y))) fun y =>
+      Submodule.mem_map.2 ⟨_, mem_cycleX.2 (by rw [mulVec_add, binary_add_eq_zero, hD]), rfl⟩
   rw [errorProb_eq_failureProb (fun x hx => mem_cycleX.1 hx)] at h1
-  rw [infoX_eq, numLogical, Nat.cast_sub (Submodule.finrank_mono Q.rowSpace_HX_le)]
+  rw [infoX_eq, sub_sub_cancel]
+  exact h1
+
+/-- **Fano's inequality for syndrome decoding.** If the corrections of the decoder have the
+measured syndrome and it fails with probability `f`, the syndrome leaves at most
+`h(f) + f log (2^k - 1)` unknown about the class of the error. -/
+theorem equivocation_errorClassLaw_le [Fintype ρ'] [DecidableEq ρ'] (Q : CSSCode ρ ρ' ι)
+    {p : ι → ℝ} (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) {D : (ρ' → ZMod 2) → ι → ZMod 2}
+    (hD : ∀ e, Q.HZ *ᵥ D (Q.HZ *ᵥ e) = Q.HZ *ᵥ e) :
+    equivocation (errorClassLaw (rowSpace Q.HX) Q.HZ p) ≤
+      binEntropy (failureProb (rowSpace Q.HX) Q.HZ D p) +
+        failureProb (rowSpace Q.HX) Q.HZ D p * log (2 ^ Q.numLogical - 1) := by
+  have h := Q.numLogical_sub_infoX_le hp hD
+  rwa [infoX_eq_syndrome, sub_sub_cancel] at h
+
+/-- **Above the ceiling two separate decoders cannot both succeed, for any CSS code.** Let
+`(1 - 2 pX i)² + (1 - 2 pZ i)² ≤ 1` for every qubit, let `fX` be the failure probability of a
+decoder of the `X` errors from the `Z` syndrome, and `fZ` that of a decoder of the `Z` errors
+from the `X` syndrome; failure means leaving an operator that is not a stabilizer. Then
+`k log 2 ≤ h(fX) + h(fZ) + (fX + fZ) log (2^k - 1)`. For `k = 1` this reads
+`h(fX) + h(fZ) ≥ log 2`, one bit.
+
+The corrections must have the measured syndrome, as those of a minimum-weight decoder do; the
+inequality can fail otherwise (`exists_lt_mul_log_two`). The bounds `lt_max_failure`,
+`eleven_div_lt_max_failure` and `one_sub_le_failure_add_failure` hold for all decoders. -/
+theorem mul_log_two_le_failure (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
+    (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
+    {DX : (ρ' → ZMod 2) → ι → ZMod 2} (hDX : ∀ e, Q.HZ *ᵥ DX (Q.HZ *ᵥ e) = Q.HZ *ᵥ e)
+    {DZ : (ρ → ZMod 2) → ι → ZMod 2} (hDZ : ∀ e, Q.HX *ᵥ DZ (Q.HX *ᵥ e) = Q.HX *ᵥ e) :
+    Q.numLogical * log 2 ≤ binEntropy (failureProb (rowSpace Q.HX) Q.HZ DX pX) +
+      binEntropy (failureProb (rowSpace Q.HZ) Q.HX DZ pZ) +
+      (failureProb (rowSpace Q.HX) Q.HZ DX pX + failureProb (rowSpace Q.HZ) Q.HX DZ pZ) *
+        log (2 ^ Q.numLogical - 1) := by
+  have h1 := Q.numLogical_sub_infoX_le (fun i => mem_Icc_of_sq_add_sq_le (h i)) hDX
+  have h2 : Q.numLogical * log 2 - Q.infoZ pZ ≤
+      binEntropy (failureProb (rowSpace Q.HZ) Q.HX DZ pZ) +
+        failureProb (rowSpace Q.HZ) Q.HX DZ pZ * log (2 ^ Q.numLogical - 1) := by
+    have := Q.swap.numLogical_sub_infoX_le
+      (fun i => mem_Icc_of_sq_add_sq_le ((add_comm _ _).trans_le (h i))) hDZ
+    rwa [numLogical_swap] at this
+  have h3 := Q.infoX_add_infoZ_le h
   linarith
 
-/-- **No CSS code of any size protects both kinds of logical information above the ceiling.**
-Let `(1 - 2 pX i)² + (1 - 2 pZ i)² ≤ 1` for every qubit. For any decoder `DX` of the `X` errors
-from the `Z` syndrome and any decoder `DZ` of the `Z` errors from the `X` syndrome, the two
-probabilities of leaving a nontrivial logical operator (the two alternatives in
-`LogicalFailure`) add up to at least `1 - 2/k`. So they do not both tend to zero along any
-family of codes with at least three logical qubits. -/
+/-- The ceiling for arbitrary decoders: there are numbers `a ≤ fX` and `b ≤ fZ` that obey the
+inequality of `mul_log_two_le_failure`. They are the failure probabilities of two decoders with
+the right syndromes. -/
+theorem exists_mul_log_two_le (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
+    (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    ∃ a b : ℝ, a ∈ Set.Icc 0 (failureProb (rowSpace Q.HX) Q.HZ DX pX) ∧
+      b ∈ Set.Icc 0 (failureProb (rowSpace Q.HZ) Q.HX DZ pZ) ∧
+      Q.numLogical * log 2 ≤
+        binEntropy a + binEntropy b + (a + b) * log (2 ^ Q.numLogical - 1) := by
+  have hX := fun i => mem_Icc_of_sq_add_sq_le (h i)
+  have hZ := fun i => mem_Icc_of_sq_add_sq_le ((add_comm _ _).trans_le (h i))
+  obtain ⟨DX', h1, h2⟩ := exists_decoder_mulVec_eq (B := rowSpace Q.HX) (H := Q.HZ)
+    (fun x hx => mem_cycleX.1 (Q.rowSpace_HX_le hx)) hX DX
+  obtain ⟨DZ', h3, h4⟩ := exists_decoder_mulVec_eq (B := rowSpace Q.HZ) (H := Q.HX)
+    (fun x hx => mem_cycleZ.1 (Q.rowSpace_HZ_le hx)) hZ DZ
+  exact ⟨_, _, ⟨failureProb_nonneg hX _ _, h2⟩, ⟨failureProb_nonneg hZ _ _, h4⟩,
+    Q.mul_log_two_le_failure h h1 h3⟩
+
+/-- **A bound on the sum of the failure probabilities,** for all pairs of syndrome decoders: if
+`t ≤ 1/2` and `2 (h(t) + t log (2^k - 1)) < k log 2`, the sum exceeds `2 t`. -/
+theorem two_mul_lt_failure_add_failure (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
+    (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1) {t : ℝ} (ht : t ≤ 1 / 2)
+    (hkt : 2 * (binEntropy t + t * log (2 ^ Q.numLogical - 1)) < Q.numLogical * log 2)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    2 * t < failureProb (rowSpace Q.HX) Q.HZ DX pX + failureProb (rowSpace Q.HZ) Q.HX DZ pZ := by
+  by_contra hcon
+  obtain ⟨a, b, ha, hb, hab⟩ := Q.exists_mul_log_two_le h DX DZ
+  have h0 : a + b ≤ 2 * t := (add_le_add ha.2 hb.2).trans (not_lt.1 hcon)
+  have ha0 := ha.1
+  have hb0 := hb.1
+  have hL := (log_two_pow_sub_one_mem Q.numLogical).1
+  have hc : binEntropy a + binEntropy b ≤ 2 * binEntropy ((a + b) / 2) := by
+    have h1 := (StrictConcaveOn.concaveOn strictConcave_binEntropy).2
+      (show a ∈ Set.Icc (0 : ℝ) 1 from ⟨ha0, by linarith⟩)
+      (show b ∈ Set.Icc (0 : ℝ) 1 from ⟨hb0, by linarith⟩)
+      (show (0 : ℝ) ≤ 1 / 2 by norm_num) (show (0 : ℝ) ≤ 1 / 2 by norm_num) (by norm_num)
+    simp only [smul_eq_mul] at h1
+    rw [show 1 / 2 * a + 1 / 2 * b = (a + b) / 2 by ring] at h1
+    linarith
+  have hm : binEntropy ((a + b) / 2) ≤ binEntropy t :=
+    binEntropy_strictMonoOn.monotoneOn ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩
+      (by linarith)
+  have hl := mul_le_mul_of_nonneg_right h0 hL
+  linarith
+
+/-- **A bound on the larger failure probability,** for all pairs of syndrome decoders: every
+`t ≤ 1/2` with `2 (h(t) + t log (2^k - 1)) < k log 2` is exceeded. -/
+theorem lt_max_failure (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
+    (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1) {t : ℝ} (ht : t ≤ 1 / 2)
+    (hkt : 2 * (binEntropy t + t * log (2 ^ Q.numLogical - 1)) < Q.numLogical * log 2)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    t < max (failureProb (rowSpace Q.HX) Q.HZ DX pX)
+      (failureProb (rowSpace Q.HZ) Q.HX DZ pZ) := by
+  have h1 := Q.two_mul_lt_failure_add_failure h ht hkt DX DZ
+  have h2 := add_le_add (le_max_left (failureProb (rowSpace Q.HX) Q.HZ DX pX)
+    (failureProb (rowSpace Q.HZ) Q.HX DZ pZ)) (le_max_right (failureProb (rowSpace Q.HX) Q.HZ DX pX)
+    (failureProb (rowSpace Q.HZ) Q.HX DZ pZ))
+  linarith
+
+/-- **One bound for every code.** Let `(1 - 2 pX i)² + (1 - 2 pZ i)² ≤ 1` for every qubit. For
+every CSS code with at least one logical qubit and every pair of syndrome decoders, the two
+failure probabilities add up to more than `11/50`. So they do not both tend to zero along any
+family of such codes. -/
+theorem eleven_div_lt_failure_add_failure (Q : CSSCode ρ ρ' ι) (hk : 0 < Q.numLogical)
+    {pX pZ : ι → ℝ} (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    11 / 50 < failureProb (rowSpace Q.HX) Q.HZ DX pX +
+      failureProb (rowSpace Q.HZ) Q.HX DZ pZ := by
+  have hkt : 2 * (binEntropy (11 / 100) + 11 / 100 * log (2 ^ Q.numLogical - 1)) <
+      Q.numLogical * log 2 := by
+    have h1 := binEntropy_eleven_div_lt
+    have hl : 0 < log 2 := log_pos one_lt_two
+    rcases Nat.lt_or_ge 1 Q.numLogical with h2 | h2
+    · have h3 := (log_two_pow_sub_one_mem Q.numLogical).2
+      have h4 : (2 : ℝ) ≤ Q.numLogical := by exact_mod_cast h2
+      nlinarith
+    · have h3 : Q.numLogical = 1 := by omega
+      rw [h3]
+      norm_num
+      linarith
+  have h5 := Q.two_mul_lt_failure_add_failure h (by norm_num) hkt DX DZ
+  linarith
+
+/-- One of the two failure probabilities is larger than `11/100`, for every CSS code with a
+logical qubit and every pair of syndrome decoders, at the rates of
+`eleven_div_lt_failure_add_failure`. -/
+theorem eleven_div_lt_max_failure (Q : CSSCode ρ ρ' ι) (hk : 0 < Q.numLogical)
+    {pX pZ : ι → ℝ} (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    11 / 100 < max (failureProb (rowSpace Q.HX) Q.HZ DX pX)
+      (failureProb (rowSpace Q.HZ) Q.HX DZ pZ) := by
+  have h1 := Q.eleven_div_lt_failure_add_failure hk h DX DZ
+  by_contra hcon
+  obtain ⟨h2, h3⟩ := max_le_iff.1 (not_lt.1 hcon)
+  linarith
+
+/-- **Many logical qubits.** Under the condition of `mul_log_two_le_failure` the failure
+probabilities of any two syndrome decoders, one per type, add up to at least `1 - 2/k`. This is
+empty for `k ≤ 2`, where `eleven_div_lt_max_failure` still applies. -/
 theorem one_sub_le_failure_add_failure (Q : CSSCode ρ ρ' ι) (hk : 0 < Q.numLogical)
     {pX pZ : ι → ℝ} (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
     (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
     1 - 2 / (Q.numLogical : ℝ) ≤
       failureProb (rowSpace Q.HX) Q.HZ DX pX + failureProb (rowSpace Q.HZ) Q.HX DZ pZ := by
-  have hX : ∀ i, pX i ∈ Set.Icc (0 : ℝ) 1 := fun i =>
-    ⟨by nlinarith [h i, sq_nonneg (1 - 2 * pZ i)], by nlinarith [h i, sq_nonneg (1 - 2 * pZ i)]⟩
-  have hZ : ∀ i, pZ i ∈ Set.Icc (0 : ℝ) 1 := fun i =>
-    ⟨by nlinarith [h i, sq_nonneg (1 - 2 * pX i)], by nlinarith [h i, sq_nonneg (1 - 2 * pX i)]⟩
-  have h1 := Q.numLogical_sub_infoX_le hX DX
-  have h2 := Q.swap.numLogical_sub_infoX_le hZ DZ
-  rw [numLogical_swap] at h2
-  have h3 := Q.infoX_add_infoZ_le h
-  have h4 : Q.swap.infoX pZ = Q.infoZ pZ := rfl
-  rw [h4] at h2
+  obtain ⟨a, b, ha, hb, hab⟩ := Q.exists_mul_log_two_le h DX DZ
   have hk' : (0 : ℝ) < Q.numLogical := by exact_mod_cast hk
-  have hl : 0 < log 2 := log_pos one_lt_two
-  have h5 : ((Q.numLogical : ℝ) - 2) * log 2 ≤ ((failureProb (rowSpace Q.HX) Q.HZ DX pX +
-      failureProb (rowSpace Q.HZ) Q.HX DZ pZ) * Q.numLogical) * log 2 := by
-    have e : failureProb (rowSpace Q.swap.HX) Q.swap.HZ DZ pZ =
-      failureProb (rowSpace Q.HZ) Q.HX DZ pZ := rfl
-    rw [e] at h2
-    linarith
-  have h6 := le_of_mul_le_mul_right h5 hl
-  rw [one_sub_div hk'.ne', div_le_iff₀ hk']
-  exact h6
+  have h1 := mul_le_mul_of_nonneg_left (log_two_pow_sub_one_mem Q.numLogical).2
+    (add_nonneg ha.1 hb.1)
+  have h2 : binEntropy a ≤ log 2 := binEntropy_le_log_two
+  have h3 : binEntropy b ≤ log 2 := binEntropy_le_log_two
+  have h4 : ((Q.numLogical : ℝ) - 2) * log 2 ≤ ((a + b) * Q.numLogical) * log 2 := by linarith
+  have h5 := le_of_mul_le_mul_right h4 (log_pos one_lt_two)
+  have h6 : 1 - 2 / (Q.numLogical : ℝ) ≤ a + b := by
+    rw [one_sub_div hk'.ne', div_le_iff₀ hk']
+    exact h5
+  exact h6.trans (add_le_add ha.2 hb.2)
+
+section Measure
+
+open MeasureTheory
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+/-- `failureProb` is the probability of the first alternative in `LogicalFailure`, for a random
+error `eX` whose law is that of independent flips. Exchanging the types gives the second. -/
+theorem measureReal_failure_eq (Q : CSSCode ρ ρ' ι) {p : ι → ℝ} {eX : Ω → ι → ZMod 2}
+    (hX : ∀ v, μ.real {ω | eX ω = v} = flipProb p 0 v) (DX : (ρ' → ZMod 2) → ι → ZMod 2) :
+    μ.real {ω | eX ω + DX (Q.HZ *ᵥ eX ω) ∉ rowSpace Q.HX} =
+      failureProb (rowSpace Q.HX) Q.HZ DX p := by
+  classical
+  exact measureReal_notMem_eq_sum hX (sum_flipProb p 0)
+    {v | v + DX (Q.HZ *ᵥ v) ∈ rowSpace Q.HX}
+
+/-- **The probability of `LogicalFailure`** is at least each of the two failure probabilities.
+The `X` part `eX` and the `Z` part `eZ` of the error may depend on each other in any way; only
+their separate laws enter. -/
+theorem max_failure_le_measureReal (Q : CSSCode ρ ρ' ι) {pX pZ : ι → ℝ}
+    {eX eZ : Ω → ι → ZMod 2} (hX : ∀ v, μ.real {ω | eX ω = v} = flipProb pX 0 v)
+    (hZ : ∀ v, μ.real {ω | eZ ω = v} = flipProb pZ 0 v)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    max (failureProb (rowSpace Q.HX) Q.HZ DX pX) (failureProb (rowSpace Q.HZ) Q.HX DZ pZ) ≤
+      μ.real {ω | Q.LogicalFailure DX DZ (eX ω) (eZ ω)} := by
+  rw [← Q.measureReal_failure_eq hX DX]
+  have h2 : μ.real {ω | eZ ω + DZ (Q.HX *ᵥ eZ ω) ∉ rowSpace Q.HZ} =
+    failureProb (rowSpace Q.HZ) Q.HX DZ pZ := Q.swap.measureReal_failure_eq hZ DZ
+  rw [← h2]
+  exact max_le (measureReal_mono fun _ h => Or.inl h) (measureReal_mono fun _ h => Or.inr h)
+
+/-- **Above the ceiling separate decoders fail for every CSS code.** Let `X` and `Z` errors hit
+the qubits at rates
+with `(1 - 2 pX i)² + (1 - 2 pZ i)² ≤ 1`, independently between qubits. For every code with a
+logical qubit and every pair of decoders that each see one syndrome, `LogicalFailure` has
+probability larger than `11/100`, also if the `X` and `Z` errors depend on each other. -/
+theorem eleven_div_lt_measureReal (Q : CSSCode ρ ρ' ι) (hk : 0 < Q.numLogical)
+    {pX pZ : ι → ℝ} (h : ∀ i, (1 - 2 * pX i) ^ 2 + (1 - 2 * pZ i) ^ 2 ≤ 1)
+    {eX eZ : Ω → ι → ZMod 2} (hX : ∀ v, μ.real {ω | eX ω = v} = flipProb pX 0 v)
+    (hZ : ∀ v, μ.real {ω | eZ ω = v} = flipProb pZ 0 v)
+    (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) :
+    11 / 100 < μ.real {ω | Q.LogicalFailure DX DZ (eX ω) (eZ ω)} :=
+  (Q.eleven_div_lt_max_failure hk h DX DZ).trans_le (Q.max_failure_le_measureReal hX hZ DX DZ)
+
+end Measure
+
+/-- The `[[4,1,2]]` code: one check `XXXX` and two checks `ZZII` and `IIZZ`. -/
+def fourOneTwo : CSSCode (Fin 1) (Fin 2) (Fin 4) where
+  HX := fun _ _ => 1
+  HZ := !![1, 1, 0, 0; 0, 0, 1, 1]
+  orthogonal := by decide
+
+/-- The `[[4,1,2]]` code has one logical qubit. -/
+theorem numLogical_fourOneTwo : fourOneTwo.numLogical = 1 := by
+  have h1 : finrank (ZMod 2) (rowSpace fourOneTwo.HX) = 1 := finrank_rowSpace_fourTwoTwo
+  have h2 : finrank (ZMod 2) (rowSpace fourOneTwo.HZ) = 2 := by
+    have h : LinearIndependent (ZMod 2) fun r : Fin 2 => (fourOneTwo.HZ r : Fin 4 → ZMod 2) :=
+      Fintype.linearIndependent_iff.2 (by decide)
+    exact (finrank_span_eq_card h).trans (Fintype.card_fin 2)
+  have h := fourOneTwo.numLogical_add
+  rw [h1, h2, Fintype.card_fin] at h
+  omega
+
+/-- A concrete case with one logical qubit: for the `[[4,1,2]]` code at error rate `1/5` of each
+type, the binary entropies of the two failure probabilities add up to at least one bit. -/
+theorem log_two_le_fourOneTwo {DX : (Fin 2 → ZMod 2) → Fin 4 → ZMod 2}
+    (hDX : ∀ e, fourOneTwo.HZ *ᵥ DX (fourOneTwo.HZ *ᵥ e) = fourOneTwo.HZ *ᵥ e)
+    {DZ : (Fin 1 → ZMod 2) → Fin 4 → ZMod 2}
+    (hDZ : ∀ e, fourOneTwo.HX *ᵥ DZ (fourOneTwo.HX *ᵥ e) = fourOneTwo.HX *ᵥ e) :
+    log 2 ≤ binEntropy (failureProb (rowSpace fourOneTwo.HX) fourOneTwo.HZ DX fun _ => 1 / 5) +
+      binEntropy (failureProb (rowSpace fourOneTwo.HZ) fourOneTwo.HX DZ fun _ => 1 / 5) := by
+  have h := fourOneTwo.mul_log_two_le_failure (pX := fun _ => 1 / 5) (pZ := fun _ => 1 / 5)
+    (fun _ => by norm_num) hDX hDZ
+  rw [numLogical_fourOneTwo] at h
+  norm_num at h ⊢
+  exact h
+
+/-- A concrete case with two logical qubits: for the `[[4,2,2]]` code at error rate `1/5` of each
+type, one of the failure probabilities of any two syndrome decoders is larger than `9/50`. -/
+theorem nine_div_lt_fourTwoTwo (DX DZ : (Fin 1 → ZMod 2) → Fin 4 → ZMod 2) :
+    9 / 50 < max (failureProb (rowSpace fourTwoTwo.HX) fourTwoTwo.HZ DX fun _ => 1 / 5)
+      (failureProb (rowSpace fourTwoTwo.HZ) fourTwoTwo.HX DZ fun _ => 1 / 5) := by
+  refine fourTwoTwo.lt_max_failure (fun _ => by norm_num) (by norm_num) ?_ DX DZ
+  rw [numLogical_fourTwoTwo, show ((2 : ℝ) ^ 2 - 1) = 3 by norm_num]
+  have := binEntropy_nine_div_add_lt
+  push_cast
+  linarith
+
+/-- A concrete case with dependent errors: pure `Y` noise at rate `1/5` on the `[[4,1,2]]` code,
+where the `X` part and the `Z` part of the error are equal. Any two decoders that each see one
+syndrome leave a logical failure with probability larger than `11/100`. -/
+theorem exists_pureY_fourOneTwo :
+    ∃ (_ : MeasurableSpace (Fin 4 → ZMod 2)) (μ : MeasureTheory.Measure (Fin 4 → ZMod 2)),
+      (∀ v, μ.real {e | e = v} = flipProb (fun _ => 1 / 5) 0 v) ∧
+      ∀ DX DZ, 11 / 100 < μ.real {e | fourOneTwo.LogicalFailure DX DZ e e} := by
+  obtain ⟨m, μ, hμ, h⟩ := exists_measure_flipProb (p := fun _ : Fin 4 => (1 / 5 : ℝ))
+    fun _ => by norm_num
+  exact ⟨m, μ, h, fourOneTwo.eleven_div_lt_measureReal
+    (by rw [numLogical_fourOneTwo]; exact one_pos) (fun _ => by norm_num) h h⟩
+
+/-- **The syndrome condition in `mul_log_two_le_failure` is needed.** For the `[[4,2,2]]` code
+with completely random `X` errors and no `Z` errors, a decoder that always returns a correction
+with the wrong syndrome has `fX = 1`, and `fZ = 0`. The rates satisfy the
+condition `(1 - 2 pX)² + (1 - 2 pZ)² ≤ 1`. The right side is then `log 3 < 2 log 2`. -/
+theorem exists_lt_mul_log_two : ∃ DX DZ : (Fin 1 → ZMod 2) → Fin 4 → ZMod 2,
+    binEntropy (failureProb (rowSpace fourTwoTwo.HX) fourTwoTwo.HZ DX fun _ => 1 / 2) +
+      binEntropy (failureProb (rowSpace fourTwoTwo.HZ) fourTwoTwo.HX DZ fun _ => 0) +
+      (failureProb (rowSpace fourTwoTwo.HX) fourTwoTwo.HZ DX (fun _ => 1 / 2) +
+        failureProb (rowSpace fourTwoTwo.HZ) fourTwoTwo.HX DZ fun _ => 0) *
+        log (2 ^ fourTwoTwo.numLogical - 1) < fourTwoTwo.numLogical * log 2 := by
+  classical
+  refine ⟨fun s => if s = 0 then Pi.single 0 1 else 0, fun _ => 0, ?_⟩
+  have h1 : failureProb (rowSpace fourTwoTwo.HX) fourTwoTwo.HZ
+      (fun s => if s = 0 then Pi.single 0 1 else 0) (fun _ => 1 / 2) = 1 := by
+    refine (sum_congr rfl fun e _ => ite_eq_right fun he => ?_).trans
+      (sum_flipProb (fun _ : Fin 4 => (1 / 2 : ℝ)) 0)
+    have h := mem_cycleX.1 (fourTwoTwo.rowSpace_HX_le he)
+    rw [mulVec_add, binary_add_eq_zero] at h
+    dsimp only at h
+    split_ifs at h with h0
+    · rw [h0] at h
+      exact absurd h (by decide)
+    · exact h0 (h.trans (mulVec_zero _))
+  have h2 : failureProb (rowSpace fourTwoTwo.HZ) fourTwoTwo.HX (fun _ => 0) (fun _ => 0) = 0 := by
+    refine sum_eq_zero fun e _ => ?_
+    split_ifs with he
+    · rfl
+    · obtain ⟨i, hi⟩ := Function.ne_iff.1 fun h0 : e = 0 => he (by simp [h0])
+      exact prod_eq_zero (mem_univ i) (ite_eq_right fun h0 => hi h0.symm)
+  rw [h1, h2, numLogical_fourTwoTwo, binEntropy_one, binEntropy_zero]
+  have h3 : log ((2 : ℝ) ^ 2 - 1) < log (2 ^ 2) := log_lt_log (by norm_num) (by norm_num)
+  rw [log_pow] at h3
+  linarith
 
 /-- The `[[6,4,2]]` code: one check `XXXXXX` and one check `ZZZZZZ`. -/
 def sixFourTwo : CSSCode (Fin 1) (Fin 1) (Fin 6) where

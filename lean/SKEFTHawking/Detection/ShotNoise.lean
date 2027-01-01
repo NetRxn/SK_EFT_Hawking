@@ -599,12 +599,12 @@ open MeasureTheory in
 
     M h = lam · ∫₀ᵀ h        V h = lam · ∫₀ᵀ h²
 
-*Why a `Prop` parameter and not a derived object.* Exactly the reasoning of the sibling
-`FilterFloors.IsWhiteFilteredVariance`: the repo models no point processes, and Mathlib at pin
-carries no Campbell theory (no shot-noise second-moment formula for a filtered Poisson process),
-so an "abstract filtered-count moment functional" would have to be built from scratch to state
-what is, physically, a modelling assumption about the source. Carrying it as a declared hypothesis
-keeps it visible in every consuming binder list.
+*Why a `Prop` parameter and not a derived object.* It is a modelling assumption about the source,
+and as a declared hypothesis it stays visible in every consuming binder list. For a finite Poisson
+source the two formulas are theorems: see `integral_windowArrivalLaw` and
+`variance_windowArrivalLaw` in `Detection/PoissonArrivalSource.lean`. The predicate asks for them
+at every function `h`, measurable or not, so it is not itself derived there. Mathlib at pin
+carries no Campbell theory.
 
 *Substantive load, disclosed.* Campbell's theorem itself — that the two moments take these forms —
 lives in this definition. What the theorems below add is the *shape* consequence: the

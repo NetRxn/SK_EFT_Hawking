@@ -4616,6 +4616,8 @@ import SKEFTHawking.BeliefPropagationTreeHorizon
 import SKEFTHawking.BeliefPropagationPositiveOscillation
 import SKEFTHawking.BeliefPropagationCertified
 import SKEFTHawking.BeliefPropagationCertifiedUpdate
+import SKEFTHawking.BetheStationary
+import SKEFTHawking.PartitionFromMarginals
 
 -- Phase 6w Wave 6w.4 substrate (Antão-Sun-Fumega-Lado, PRL 136, 156601
 -- (2026); DOI 10.1103/hhdf-xpwg; arXiv:2506.05230). First-kind Chebyshev
@@ -5799,6 +5801,9 @@ import SKEFTHawking.FaultTolerance.MinWeightClusters
 import SKEFTHawking.FaultTolerance.MinimalUndetectedSets
 import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
 import SKEFTHawking.FaultTolerance.ToricCodeThreshold
+import SKEFTHawking.FaultTolerance.CleaningIdentity
+import SKEFTHawking.FaultTolerance.FlipErasure
+import SKEFTHawking.FaultTolerance.CSSNoiseCeiling
 import SKEFTHawking.FaultTolerance.RepeatedMeasurementThreshold
 import SKEFTHawking.FaultTolerance.RowWeightThreshold
 import SKEFTHawking.FaultTolerance.SyndromeCircuit
@@ -5860,19 +5865,33 @@ import SKEFTHawking.SpinZ4Resolution
 import SKEFTHawking.SpinZ4Ext
 import SKEFTHawking.ConicalSurfaceCoefficient
 import SKEFTHawking.DKMBootstrap.SumRuleThermometer
+import SKEFTHawking.DKMBootstrap.WallSectorExample
 import SKEFTHawking.Detection.PoissonArrivalSource
 import SKEFTHawking.Detection.RelativeEntropyTest
 import SKEFTHawking.EvenUnimodularTheta
+import SKEFTHawking.EvenUnimodularD16
 import SKEFTHawking.ExceptionalPointPrecision
 import SKEFTHawking.FaultTolerance.CorrelatedNoise
 import SKEFTHawking.FaultTolerance.EncodedPauliDistance
 import SKEFTHawking.FaultTolerance.ToricRowWeightExample
 import SKEFTHawking.FaultTolerance.WitnessCount
+import SKEFTHawking.FaultTolerance.ToricCeiling
+import SKEFTHawking.FaultTolerance.CSSTwoPhases
+import SKEFTHawking.FaultTolerance.ToricTwoPhases
 import SKEFTHawking.FinitePeriodicComposite
 import SKEFTHawking.IsingInfluence
+import SKEFTHawking.IsingContour
+import SKEFTHawking.IsingOrder
+import SKEFTHawking.IsingPhaseTransition
+import SKEFTHawking.GriffithsInequality
+import SKEFTHawking.IsingCritical
+import SKEFTHawking.TopologicalBand.ChernInteger
+import SKEFTHawking.TopologicalBand.GapClosingCharge
 import SKEFTHawking.KramersNoiseFloor
 import SKEFTHawking.LatticeCharacterGrowth
 import SKEFTHawking.LatticeGauge.LinkAverageBound
+import SKEFTHawking.LatticeGauge.PolyakovMean
+import SKEFTHawking.LatticeGauge.ElitzurBound
 import SKEFTHawking.MarkovSemigroups.Dobrushin.Concentration
 import SKEFTHawking.MarkovSemigroups.Dobrushin.HeatBathConcentration
 import SKEFTHawking.QuantumCrooks.DissipationRecord

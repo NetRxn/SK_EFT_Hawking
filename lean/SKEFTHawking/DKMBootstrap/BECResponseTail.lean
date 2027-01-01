@@ -421,8 +421,7 @@ The gradient expectation uses the actual summed coordinate multiplier. -/
 theorem wall_paired_first_moment [Nonempty ι]
     (spec : WallSpectrum T N a odd V U hV hU hEven ι)
     {β : ℝ} (hβ : 0 < β) (ha : 0 ≤ a) {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f}
-    (form : WallFormPremises spec β f hf) {A C : ℝ}
-    (hA : ∀ t ∈ Set.Icc 0 (T / 2), |f t| ≤ A)
+    (form : WallFormPremises spec β f hf) {C : ℝ}
     (hC : ∀ t ∈ Set.Icc 0 (T / 2), |deriv f t| ≤ C) :
     let p := gibbsProbability spec.energy β
     let w := upwardWeight spec.energy p (intensity spec.basis (wallDensity T N f hf))
@@ -430,6 +429,8 @@ theorem wall_paired_first_moment [Nonempty ι]
     Summable m ∧
       (∑' i, m i) = 2 * a * (∑' j, p j * gradientExpectation T N f hf (spec.basis j)) ∧
       (∑' i, m i) ≤ 2 * a * (N : ℝ) * C^2 := by
+  obtain ⟨A, hA⟩ : ∃ A, ∀ t ∈ Set.Icc 0 (T / 2), |f t| ≤ A :=
+    isCompact_Icc.exists_bound_of_continuousOn hf.continuous.continuousOn
   let p := gibbsProbability spec.energy β
   let F := wallDensity T N f hf
   let I := intensity spec.basis F
@@ -492,8 +493,7 @@ tail bounds. The particle number is positive and fixed. -/
 theorem wall_normalized_response_tails [Nonempty ι]
     (spec : WallSpectrum T N a odd V U hV hU hEven ι)
     {β : ℝ} (hβ : 0 < β) (ha : 0 ≤ a) (hN : 0 < N)
-    {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f} (form : WallFormPremises spec β f hf) {A C : ℝ}
-    (hA : ∀ t ∈ Set.Icc 0 (T / 2), |f t| ≤ A)
+    {f : ℝ → ℝ} {hf : ContDiff ℝ ∞ f} (form : WallFormPremises spec β f hf) {C : ℝ}
     (hC : ∀ t ∈ Set.Icc 0 (T / 2), |deriv f t| ≤ C)
     {Λ B ℏ t : ℝ} {z : ℂ} (hz : ‖z‖ ≤ B) (hBΛ : B < Λ) (hℏ : 0 < ℏ) :
     let gap := upwardGap spec.energy
@@ -515,7 +515,7 @@ theorem wall_normalized_response_tails [Nonempty ι]
     split_ifs <;> simp [I, mul_div_assoc]
   have hm_eq (i : ι × ι) : firstMoment (gap i) (w i) = firstMoment (gap i) (w₀ i) / N := by
     rw [hw, firstMoment, firstMoment, mul_div_assoc]
-  have hraw := wall_paired_first_moment spec hβ ha form hA hC
+  have hraw := wall_paired_first_moment spec hβ ha form hC
   have hm : Summable (fun i ↦ firstMoment (gap i) (w i)) :=
     (hraw.1.div_const (N : ℝ)).congr (fun i ↦ (hm_eq i).symm)
   have hS : (∑' i, firstMoment (gap i) (w i)) ≤ 2 * a * C^2 := by

@@ -1158,7 +1158,8 @@ theorem finite_ground_state_ceiling {H ρ : Matrix n n ℂ} (hH : H.IsHermitian)
   obtain ⟨⟨i, hi, hle⟩, h2⟩ := h
   exact ⟨⟨i, i.2, fun h0 ↦ by simp [levelIntensity, h0] at hi, hle⟩, h2⟩
 
-/-- A concrete case of the three conditional results above: levels `0` and
+/-- A concrete case of `finite_gibbs_beta_window`, `finite_gibbs_exists_transition` and
+`finite_ground_state_ceiling`: levels `0` and
 `Δ > 0` with the observable `σ_x`, at any positive `β`. The observable does not
 commute with `H`, the response `χ` is positive, the noise is one, the root mean
 square gap `√(2m₁/χ)` equals `Δ`, and `χΔ/2` lies below the noise, so both sides
@@ -1320,7 +1321,7 @@ theorem equal_energy_term_needed {β : ℝ} (hβ : 0 < β) :
   have hm : m₁ = t := by
     simp only [m₁, pairedMoment, Fintype.sum_prod_type, Fin.sum_univ_two]
     simp [E, I, ρ, t]
-  have hS: thermalNoise E β I (fun j ↦ ρ j j) = 2 - t ^ 2 := by
+  have hS : thermalNoise E β I (fun j ↦ ρ j j) = 2 - t ^ 2 := by
     simp only [thermalNoise, thermalMean, tsum_fintype, Fintype.sum_prod_type, Fin.sum_univ_two]
     simp [I, ρ, t]
     linear_combination 2 * hsum
@@ -1404,8 +1405,8 @@ private theorem exists_bound {g : ℝ → ℝ} (hg : Continuous g) :
   isCompact_Icc.exists_bound_of_continuousOn hg.continuousOn
 
 /-- The paired first moment of the wall density is twice `a` times the thermal
-average of the summed `f'²`. The bounds on `f` and `f'` that
-`BECResponseTail.wall_paired_first_moment` takes as hypotheses hold for every
+average of the summed `f'²`. The bound on `f'` that
+`BECResponseTail.wall_paired_first_moment` takes as a hypothesis holds for every
 smooth `f` on the closed interval. -/
 theorem wall_first_moment_eq [Nonempty ι]
     (spec : WallSpectrum T N a odd V U hV hU hEven ι)
@@ -1416,9 +1417,8 @@ theorem wall_first_moment_eq [Nonempty ι]
         (intensity spec.basis (wallDensity T N f hf)) i))
       (2 * a * ∑' j, gibbsProbability spec.energy β j *
         gradientExpectation T N f hf (spec.basis j)) := by
-  obtain ⟨A, hA⟩ := exists_bound (T := T) hf.continuous
   obtain ⟨C, hC⟩ := exists_bound (T := T) (hf.continuous_deriv (by simp))
-  have h := wall_paired_first_moment spec hβ ha form hA hC
+  have h := wall_paired_first_moment spec hβ ha form hC
   exact h.2.1 ▸ h.1.hasSum
 
 private theorem wall_inputs [Nonempty ι]
@@ -1431,7 +1431,6 @@ private theorem wall_inputs [Nonempty ι]
   intro I
   let F := wallDensity T N f hf
   let p := gibbsProbability spec.energy β
-  obtain ⟨A, hA⟩ := exists_bound (T := T) hf.continuous
   have hp := gibbs_probability_sum spec.energy β hZ
   have hp0 : ∀ j, 0 ≤ p j := gibbs_nonneg _ _
   have hI (j k : ι) : 0 ≤ I j k := sq_nonneg _
@@ -1457,6 +1456,7 @@ private theorem wall_inputs [Nonempty ι]
     have h := lp.hasSum_norm (p := 2) (by norm_num) (spec.basis.repr (F (spec.basis j)))
     simpa only [ENNReal.toReal_ofNat, Real.rpow_two,
       spec.basis.repr.norm_map, spec.basis.repr_apply_apply] using h
+  obtain ⟨A, hA⟩ := exists_bound (T := T) hf.continuous
   have hbound (j : ι) : ‖F (spec.basis j)‖ ^ 2 ≤ ((N : ℝ) * A) ^ 2 := by
     have h := sectorDensity_norm_le 0 (T / 2) N (realProfile f) (realProfile_smooth f hf) A
       (fun s hs ↦ by simpa only [realProfile, Complex.norm_real, Real.norm_eq_abs] using hA s hs)
@@ -1542,8 +1542,7 @@ theorem wall_noise_bounds [Nonempty ι]
     rw [hsum.tsum_prod]
     congr 1
     exact tsum_congr fun j ↦ ((hrow j).mul_left (p j)).tsum_eq
-  obtain ⟨A, hA⟩ := exists_bound (T := T) hf.continuous
-  have hMle : M ≤ 2 * a * N * C ^ 2 := (wall_paired_first_moment spec hβ ha form hA hC).2.2
+  have hMle : M ≤ 2 * a * N * C ^ 2 := (wall_paired_first_moment spec hβ ha form hC).2.2
   have hM : HasSum (pairedMoment spec.energy β I) (2 * (M / 2)) :=
     wall_moment_half spec hβ ha form
   obtain ⟨hχ, hlow, hup⟩ := gibbs_noise_bounds hβ form.heatTrace hI hsymm hdiag hsum hM

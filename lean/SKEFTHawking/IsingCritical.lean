@@ -20,9 +20,11 @@ The model is the zero-field Ising model of `IsingOrder`, with weight `exp (β s 
 * `existsUnique_iff_spontMag_eq_zero`: for `β ≥ 0` there is exactly one Gibbs measure if and only if
   `spontMag ι β = 0`. So the set of `β ≥ 0` with one Gibbs measure is an interval
   (`existsUnique_of_le`).
-* `ising_critical`: for `d ≥ 2` the number `criticalBeta` lies between `1 / (2 d)` and `7/10`. Below
-  it there is one Gibbs measure, above it there are Gibbs measures with mean spin `m` and `-m` at
-  every site, `m > 0`.
+* `ising_critical`: for `d ≥ 2` the number `criticalBeta` is larger than `1 / (2 d)` and at most
+  `7/10`. Below it there is one Gibbs measure, above it there are Gibbs measures with mean spin `m`
+  and `-m` at every site, `m > 0`. It is the supremum of the `β ≥ 0` with one Gibbs measure
+  (`criticalBeta_eq_sSup_existsUnique`), and every `β ≥ 0` with `d tanh (2 β) < 1` is below it
+  (`lt_criticalBeta`). Neither bound is claimed to be sharp.
 
 Nothing is proved here at `β = criticalBeta` itself, and its value is not computed. The laws in the
 cubes are not shown to converge; only the mean spins are.
@@ -66,13 +68,6 @@ private theorem mean_sub (β : ℝ) (Λ : Finset (ι → ℤ)) (f g : Config ι 
   unfold mean
   rw [← sub_div, ← sum_sub_distrib]
   simp only [mul_sub]
-
-private theorem mean_sum {α : Type*} (β : ℝ) (Λ : Finset (ι → ℤ)) (s : Finset α)
-    (f : α → Config ι → ℝ) (η : Config ι) :
-    mean β Λ (fun τ => ∑ a ∈ s, f a τ) η = ∑ a ∈ s, mean β Λ (f a) η := by
-  unfold mean
-  rw [← sum_div, sum_comm]
-  simp only [mul_sum]
 
 /-! ### Griffiths inequalities in a finite region -/
 
@@ -361,8 +356,9 @@ theorem tendsto_boxMag {β : ℝ} (hβ : 0 ≤ β) (x : ι → ℤ) :
     ((Filter.tendsto_add_atTop_iff_nat k).2 ((Filter.tendsto_add_atTop_iff_nat k).2 h0)) h0
     (fun n => hlow (n + k)) hup
 
-/-- **Plus and minus states.** For `β ≥ 0` there are Gibbs measures with mean spin equal to the
-spontaneous magnetisation at every site, and with mean spin equal to its negative at every site. -/
+/-- **Gibbs measures with both signs of the spontaneous magnetisation.** For `β ≥ 0` there are Gibbs
+measures with mean spin equal to the spontaneous magnetisation at every site, and with mean spin
+equal to its negative at every site. -/
 theorem exists_isGibbsMeasure_spontMag {β : ℝ} (hβ : 0 ≤ β) :
     ∃ μ ν : ProbabilityMeasure (Config ι),
       IsGibbsMeasure (isingSpec ι β) (μ : Measure (Config ι)) ∧
@@ -455,8 +451,8 @@ private theorem mean_allPlus_sub_le {β : ℝ} (hβ : 0 ≤ β) (Λ B : Finset (
   rw [hm, hp] at h
   linarith
 
-/-- **Every Gibbs measure lies between the minus and the plus state**: here for the probability that
-all spins in `B` are plus. -/
+/-- Every Gibbs measure lies between the finite-volume laws with minus and with plus spins outside,
+here for the probability that all spins in `B` are plus. -/
 private theorem isGibbsMeasure_allPlus_mem {β : ℝ} (hβ : 0 ≤ β) {μ : Measure (Config ι)}
     [IsProbabilityMeasure μ] (hμ : IsGibbsMeasure (isingSpec ι β) μ) (Λ B : Finset (ι → ℤ)) :
     mean β Λ ((allPlus B).indicator 1) (fun _ => false) ≤ (μ (allPlus B)).toReal ∧
@@ -546,8 +542,8 @@ theorem existsUnique_of_le {β β' : ℝ} (hβ : 0 ≤ β) (h : β ≤ β')
 /-! ### The critical value -/
 
 /-- **The critical inverse temperature**: the supremum of the `β ≥ 0` with spontaneous magnetisation
-zero. It is meant for dimension at least two. In dimension one the set is not bounded and the value
-of this definition has no meaning. -/
+zero. It is meant for dimension at least two. In dimension zero and one the set is not bounded and
+the definition returns the junk value `0`. -/
 def criticalBeta (ι : Type*) [Fintype ι] [DecidableEq ι] : ℝ :=
   sSup {β : ℝ | 0 ≤ β ∧ spontMag ι β = 0}
 
@@ -584,6 +580,26 @@ theorem criticalBeta_mem_Icc [Nontrivial ι] :
   exact ⟨le_csSup bddAbove_critical h1,
     csSup_le ⟨_, h1⟩ fun _ h => (lt_of_spontMag_eq_zero h.2).le⟩
 
+/-- The critical value is the supremum of the `β ≥ 0` with exactly one Gibbs measure. -/
+theorem criticalBeta_eq_sSup_existsUnique :
+    criticalBeta ι = sSup {β : ℝ | 0 ≤ β ∧ ∃! μ : ProbabilityMeasure (Config ι),
+      IsGibbsMeasure (isingSpec ι β) (μ : Measure (Config ι))} :=
+  congrArg sSup (Set.ext fun _ =>
+    and_congr_right fun h => (existsUnique_iff_spontMag_eq_zero h).symm)
+
+/-- For `d ≥ 2` every `β ≥ 0` with `d tanh (2 β) < 1` is below the critical value. -/
+theorem lt_criticalBeta [Nontrivial ι] {β : ℝ} (hβ : 0 ≤ β)
+    (h : Fintype.card ι * Real.tanh (2 * β) < 1) : β < criticalBeta ι := by
+  have hc : Continuous fun b : ℝ => Fintype.card ι * Real.tanh (2 * b) := by
+    simp only [Real.tanh_eq_sinh_div_cosh]
+    exact continuous_const.mul ((Real.continuous_sinh.comp (continuous_const_mul 2)).div
+      (Real.continuous_cosh.comp (continuous_const_mul 2)) fun _ => (Real.cosh_pos _).ne')
+  obtain ⟨b, hb, hlt⟩ := (((hc.tendsto β).eventually_lt_const h).filter_mono
+    nhdsWithin_le_nhds |>.and (self_mem_nhdsWithin : Set.Ioi β ∈ 𝓝[>] β)).exists
+  exact hlt.trans_le (le_csSup bddAbove_critical ⟨hβ.trans (le_of_lt hlt),
+    (existsUnique_iff_spontMag_eq_zero (hβ.trans (le_of_lt hlt))).1
+      (IsingPhaseTransition.isingSpec_existsUnique (hβ.trans (le_of_lt hlt)) hb)⟩)
+
 /-- Below the critical value the spontaneous magnetisation is zero. -/
 theorem spontMag_eq_zero_of_lt_criticalBeta [Nontrivial ι] {β : ℝ} (hβ : 0 ≤ β)
     (h : β < criticalBeta ι) : spontMag ι β = 0 := by
@@ -599,12 +615,13 @@ theorem spontMag_pos_of_criticalBeta_lt [Nontrivial ι] {β : ℝ} (h : critical
   exact (spontMag_nonneg hβ).lt_of_ne fun h0 =>
     h.not_ge (le_csSup bddAbove_critical ⟨hβ, h0.symm⟩)
 
-/-- **The phase transition of the Ising model on `ℤᵈ`, `d ≥ 2`.** The critical value lies between
-`1 / (2 d)` and `7/10`. For `0 ≤ β` below it there is exactly one Gibbs measure. For `β` above it
-there are two Gibbs measures, with mean spin `m` at every site and `-m` at every site, where `m > 0`
-is the spontaneous magnetisation. Nothing is said about the critical value itself. -/
+/-- **The phase transition of the Ising model on `ℤᵈ`, `d ≥ 2`.** The critical value is larger
+than `1 / (2 d)` and at most `7/10`. For `0 ≤ β` below it there is exactly one Gibbs measure. For
+`β` above it there are at least two Gibbs measures, one with mean spin `m` at every site and one
+with `-m` at every site, where `m > 0` is the spontaneous magnetisation. Nothing is said about the
+critical value itself. -/
 theorem ising_critical {d : ℕ} (hd : 2 ≤ d) :
-    criticalBeta (Fin d) ∈ Set.Icc (1 / (2 * d) : ℝ) (7 / 10) ∧
+    criticalBeta (Fin d) ∈ Set.Ioc (1 / (2 * d) : ℝ) (7 / 10) ∧
     (∀ β : ℝ, 0 ≤ β → β < criticalBeta (Fin d) → ∃! μ : ProbabilityMeasure (Config (Fin d)),
       IsGibbsMeasure (isingSpec (Fin d) β) (μ : Measure (Config (Fin d)))) ∧
     ∀ β : ℝ, criticalBeta (Fin d) < β → 0 < spontMag (Fin d) β ∧
@@ -614,11 +631,14 @@ theorem ising_critical {d : ℕ} (hd : 2 ≤ d) :
         (∀ x, ∫ τ, spin (τ x) ∂(μ : Measure (Config (Fin d))) = spontMag (Fin d) β) ∧
         ∀ x, ∫ τ, spin (τ x) ∂(ν : Measure (Config (Fin d))) = -spontMag (Fin d) β := by
   have : Nontrivial (Fin d) := Fin.nontrivial_iff_two_le.2 hd
-  have hmem := criticalBeta_mem_Icc (ι := Fin d)
-  rw [Fintype.card_fin] at hmem
+  have hmem : criticalBeta (Fin d) ∈ Set.Ioc (1 / (2 * d) : ℝ) (7 / 10) := by
+    refine ⟨lt_criticalBeta (β := 1 / (2 * d)) (by positivity)
+      (IsingPhaseTransition.mul_tanh_lt_one Fintype.card_pos ?_), criticalBeta_mem_Icc.2⟩
+    rw [Fintype.card_fin]
   refine ⟨hmem, fun β h0 h => ?_, fun β h => ⟨spontMag_pos_of_criticalBeta_lt h, ?_⟩⟩
   · exact (existsUnique_iff_spontMag_eq_zero h0).2 (spontMag_eq_zero_of_lt_criticalBeta h0 h)
-  · exact exists_isGibbsMeasure_spontMag (le_trans (by positivity) (hmem.1.trans h.le))
+  · exact exists_isGibbsMeasure_spontMag
+      ((by positivity : (0 : ℝ) ≤ 1 / (2 * d)).trans (hmem.1.trans h).le)
 
 end
 
