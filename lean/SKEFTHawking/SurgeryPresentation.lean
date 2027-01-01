@@ -7,7 +7,11 @@ diffeomorphic 3-manifolds iff related by Kirby moves (Kirby's theorem).
 
 This module encodes surgery presentations as COMBINATORIAL data (integer
 linking matrices + framings), avoiding smooth 3-manifold topology entirely.
-A linking matrix alone does not determine a colored link evaluation.
+A linking matrix fixes only abelian invariants of the surgered manifold. It does
+not determine a colored link evaluation: surgery with framing +1 on the unknot and
+on a trefoil have the same linking matrix (1), and the resulting manifolds differ
+(literature, not proved here). Invariance of |det| under the moves below is in
+`SurgeryDeterminant`, and the U(1) invariant is in `AbelianSurgeryInvariant`.
 
 References:
   Lickorish, Ann. Math. 76 (1962), 531-540
@@ -104,13 +108,15 @@ iff they are related by a sequence of two moves:
   K1 (stabilization): add/remove a ±1-framed unknot unlinked from everything
   K2 (handle slide): slide component i over component j
 
-We record matrix operations motivated by these moves. The definition below
-also permits equal indices, beyond the geometric handle slide.
+We record the matrix operations of these moves. The raw operation `handleSlide` is
+defined for every pair of indices. It is the matrix of a geometric handle slide only
+when the indices differ, and `SurgeryEquivalent` below uses it only in that case.
 -/
 
-/-- Matrix action of a handle slide for distinct components i and j.
+/-- Matrix action of sliding component i over component j.
     On the linking matrix: add row j to row i and column j to column i.
-    Preserves symmetry. -/
+    Preserves symmetry. This is a handle slide only for i ≠ j. For i = j the formula
+    still makes sense but is not a Kirby move, see `handleSlide_self_framing`. -/
 def handleSlide (S : SurgeryPresentation) (i j : Fin S.numComponents) :
     SurgeryPresentation where
   numComponents := S.numComponents
@@ -130,11 +136,44 @@ def handleSlide (S : SurgeryPresentation) (i j : Fin S.numComponents) :
 theorem handleSlide_components (S : SurgeryPresentation) (i j : Fin S.numComponents) :
     (handleSlide S i j).numComponents = S.numComponents := rfl
 
-/-- Self-slide quadruples the framing: M'[0,0] = M[0,0] + 2M[0,0] + M[0,0] = 4p. -/
+/-- **Negative control.** Applying the slide formula with equal indices quadruples the
+    framing: M'[0,0] = M[0,0] + 2M[0,0] + M[0,0] = 4p. It would turn framing 1 (the
+    three-sphere) into framing 4 (the lens space L(4,1)), so `SurgeryEquivalent` requires
+    distinct indices. -/
 theorem handleSlide_self_framing (p : ℤ) :
     (handleSlide (surgeryLens p) (0 : Fin 1) (0 : Fin 1)).framing (0 : Fin 1) = 4 * p := by
   simp [SurgeryPresentation.framing, handleSlide, surgeryLens, Matrix.of_apply]
   ring
+
+/-- The slide formula is the congruence `P B Pᵀ` with `P = 1 + E_ij`. This holds for all
+    index pairs. What singles out i ≠ j is the determinant of `P`, see
+    `handleSlide_exists_det_one_congr`. -/
+theorem handleSlide_linkingMatrix (S : SurgeryPresentation) (i j : Fin S.numComponents) :
+    (handleSlide S i j).linkingMatrix =
+      Matrix.transvection i j (1 : ℤ) * S.linkingMatrix *
+        (Matrix.transvection i j (1 : ℤ)).transpose := by
+  have key : ∀ {n : ℕ} (B : Matrix (Fin n) (Fin n) ℤ) (i j : Fin n),
+      (Matrix.of fun a b => B a b + (if a = i then B j b else 0) +
+        (if b = i then B a j else 0) + (if a = i ∧ b = i then B j j else 0)) =
+      Matrix.transvection i j (1 : ℤ) * B * (Matrix.transvection i j (1 : ℤ)).transpose := by
+    intro n B i j
+    ext a b
+    simp only [Matrix.of_apply, Matrix.transvection, Matrix.transpose_add,
+      Matrix.transpose_one, Matrix.transpose_single, Matrix.add_mul, Matrix.mul_add,
+      Matrix.one_mul, Matrix.mul_one, Matrix.add_apply]
+    by_cases ha : a = i <;> by_cases hb : b = i <;>
+      simp [ha, hb, add_assoc]
+  exact key S.linkingMatrix i j
+
+/-- A slide over a different component is a congruence by an integer matrix of
+    determinant 1. For equal indices no such matrix exists in general, since the
+    determinant of a one-entry matrix is multiplied by 4. -/
+theorem handleSlide_exists_det_one_congr (S : SurgeryPresentation)
+    {i j : Fin S.numComponents} (hij : i ≠ j) :
+    ∃ P : Matrix (Fin S.numComponents) (Fin S.numComponents) ℤ, P.det = 1 ∧
+      (handleSlide S i j).linkingMatrix = P * S.linkingMatrix * P.transpose :=
+  ⟨Matrix.transvection i j 1, Matrix.det_transvection_of_ne i j hij 1,
+    handleSlide_linkingMatrix S i j⟩
 
 /-- **Kirby Move 1 (Stabilization):** Add a ±1-framed unknot unlinked from all
     existing components. The linking matrix grows from n×n to (n+1)×(n+1) with
@@ -227,12 +266,15 @@ and K2 (handle slide) moves. Lickorish-Wallace (also meta, also not
 formalized) guarantees every closed oriented 3-manifold admits a
 surgery presentation.
 
-The relation below acts only on matrices. It permits equal slide indices.
-For example, the self-slide formula takes the one-entry matrix [2] to [8].
-The Ising framed sums at these two framings even have different magnitudes.
-No topological or WRT invariance follows from this relation. -/
+The relation below acts only on linking matrices. A slide requires distinct
+indices: the formula with equal indices takes the one-entry matrix [1] to [4].
+Equivalent presentations have linking matrices with the same |det| (module
+`SurgeryDeterminant`) and the same U(1) invariant (`AbelianSurgeryInvariant`).
+Nothing is claimed about colored link evaluations or non-abelian invariants,
+which the linking matrix does not determine. -/
 
-/-- Equivalence generated by signed stabilization and the matrix slide operation. -/
+/-- Equivalence generated by stabilization with sign ±1 and by slides of one
+    component over a different one, acting on linking matrices. -/
 inductive SurgeryEquivalent : SurgeryPresentation → SurgeryPresentation → Prop where
   /-- Reflexivity: every presentation is equivalent to itself. -/
   | refl (S : SurgeryPresentation) : SurgeryEquivalent S S
@@ -242,8 +284,8 @@ inductive SurgeryEquivalent : SurgeryPresentation → SurgeryPresentation → Pr
   /-- Transitivity. -/
   | trans {S T U : SurgeryPresentation} :
       SurgeryEquivalent S T → SurgeryEquivalent T U → SurgeryEquivalent S U
-  /-- Matrix slide, including the case of equal indices. -/
-  | handleSlide (S : SurgeryPresentation) (i j : Fin S.numComponents) :
+  /-- Kirby move K2 (handle slide) of component i over a different component j. -/
+  | handleSlide (S : SurgeryPresentation) (i j : Fin S.numComponents) (hij : i ≠ j) :
       SurgeryEquivalent S (handleSlide S i j)
   /-- Kirby move K1 (stabilization): adding a ±1-framed unknot unlinked
       from everything preserves the 3-manifold. The `sign ∈ {+1, −1}`
@@ -267,14 +309,14 @@ theorem destabilize_stabilize (S : SurgeryPresentation) (sign : ℤ)
   SurgeryEquivalent.symm (SurgeryEquivalent.stabilize S sign hsign)
 
 /-- Chained handle slides: equivalences compose transitively. Example: sliding
-    `i` over `j` then `k` over `l` produces an equivalence. -/
-theorem handleSlide_chain (S : SurgeryPresentation) (i j : Fin S.numComponents)
-    (k l : Fin (SKEFTHawking.handleSlide S i j).numComponents) :
+    `i` over `j ≠ i` then `k` over `l ≠ k` produces an equivalence. -/
+theorem handleSlide_chain (S : SurgeryPresentation) (i j : Fin S.numComponents) (hij : i ≠ j)
+    (k l : Fin (SKEFTHawking.handleSlide S i j).numComponents) (hkl : k ≠ l) :
     SurgeryEquivalent S (SKEFTHawking.handleSlide
       (SKEFTHawking.handleSlide S i j) k l) :=
   SurgeryEquivalent.trans
-    (SurgeryEquivalent.handleSlide S i j)
-    (SurgeryEquivalent.handleSlide (SKEFTHawking.handleSlide S i j) k l)
+    (SurgeryEquivalent.handleSlide S i j hij)
+    (SurgeryEquivalent.handleSlide (SKEFTHawking.handleSlide S i j) k l hkl)
 
 /-- The relation includes positive stabilization of the empty matrix. -/
 theorem lens1_equiv_stabilize_S3 :
@@ -291,7 +333,9 @@ SurgeryPresentation module: combinatorial 3-manifold data for WRT TQFT.
   - SurgeryPresentation: framed link as symmetric linking matrix
   - Standard manifolds: S³ (empty), S²×S¹ (0-unknot), L(p,1), Hopf link
   - **Kirby Move 2 (handle slide)**: slide component over component, symmetric PROVED
-  - Self-slide framing formula (4p) PROVED
+  - Slides are congruences P B Pᵀ with P = 1 + E_ij, of determinant 1 for i ≠ j
+  - Equal-index formula (framing p to 4p) kept as a negative control, excluded from
+    `SurgeryEquivalent`
   - **Kirby Move 1 (stabilization/destabilization)**: ±1-framed unknot add/remove,
     round-trip on numComponents + entries PROVED
   - **SurgeryEquivalent relation (Phase 5k Wave 1 closer, 2026-04-15)**:
