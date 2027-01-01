@@ -19,9 +19,11 @@ sets too (`card_minUndetected_le_choose`).
 The count and its use for decoding are due to Dumer, Kovalev and Pryadko,
 PRL 115, 050502 (arXiv:1412.6172); nothing here is claimed as new.
 
-Not covered: no noise threshold is stated here. A circuit version in which some
-fault locations are flagged is not covered either and needs its own count: this
-one is for the plain columns of one fixed matrix.
+Not covered: no noise threshold is stated here. `RowWeightThreshold` has those for hidden
+errors, and `FlaggedLossThreshold` those for single columns that are flagged as lost. A
+circuit version in which a flag marks a whole fault location with several columns is
+not covered and needs its own count: this one is for the plain columns of one
+fixed matrix.
 -/
 
 import SKEFTHawking.FaultTolerance.MinWeightClusters

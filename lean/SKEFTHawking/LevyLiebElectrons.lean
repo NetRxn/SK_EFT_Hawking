@@ -45,8 +45,11 @@ the structure is constructed for `N` spin-half electrons of mass `m`:
   convention when there are none. A function equal to a density almost everywhere can therefore have
   `F_LL n = 0`. Statements quantify over the functions `electronDensity Ψ`, which are not
   characterised.
-* No minimiser is shown to exist, for the constrained search or for `E₀`. The Hohenberg–Kohn
-  structures are not constructed.
+* No minimiser is shown to exist in this file, for the constrained search or for `E₀`.
+  `CoulombHohenbergKohn` has one for `E₀` with one electron and one nucleus of positive charge
+  (`exists_isCoulombGroundState_one_electron`, `groundStateEnergy_one_electron`). It also constructs
+  the `GroundStateData` of these states and proves the Hohenberg–Kohn theorem for Coulomb potentials
+  (`hohenberg_kohn_coulomb`).
 
 ## Prior work (libraries as of 2026-12-27)
 

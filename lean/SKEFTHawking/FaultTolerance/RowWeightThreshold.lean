@@ -49,7 +49,7 @@ checks of weight four is slightly higher: about `0.0286`, from
 claimed as new.
 
 Not covered: faults inside the circuits that measure the checks, a faulty last
-round, losses, efficient decoding.
+round, efficient decoding. Flagged losses are in `FlaggedLossThreshold`.
 -/
 
 import SKEFTHawking.FaultTolerance.MinimalUndetectedSets

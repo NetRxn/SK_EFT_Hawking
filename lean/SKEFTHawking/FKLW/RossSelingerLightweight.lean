@@ -186,8 +186,8 @@ theorem cliffordTBaseFinder_constructive_approximates_within_two_ε₀ :
 The base finder's output is always in the finite Finset
 `cliffordTFiniteCover`, so its word length is bounded by the Finset's
 max word length. The bound is parametric in the Finset's construction
-(NOT necessarily ≤ `skLengthBaseCase`, which is the conservative Ross-
-Selinger calibration constant). -/
+and is larger than `skLengthBaseCase = 100`: `cliffordTFiniteCover_maxLength_ge`
+in `CliffordTBaseLength.lean` proves that it is at least 123. -/
 
 /-- **The Finset's max word length**: the maximum FreeGroup-word-length
 across all words in `cliffordTFiniteCover`. Defined as
@@ -233,8 +233,9 @@ Composes the parametric M.4 headline (`skApproxC_generic_freeGroup_length_le_skL
 with the constructive base finder calibration to produce a **fully
 UNCONDITIONAL** Phase 6x Track T-S′ headline at Clifford+T. The
 length-bound conjunct is parametric in `cliffordTFiniteCover_maxLength`
-(the actual base-case length, NOT the Ross-Selinger-optimal
-`skLengthBaseCase = 100`). -/
+(the actual base-case length, not the parameter value
+`skLengthBaseCase = 100`, which no Clifford+T finder of this accuracy can
+meet; see `CliffordTBaseLength.lean`). -/
 
 /-- **Phase 6x Track T-S′ — UNCONDITIONAL Clifford+T 3-conjunct strict
 headline at the constructive base finder**.
@@ -245,15 +246,21 @@ constructive Dawson-Nielsen Solovay-Kitaev compiler at Clifford+T
 ε₀-cover) returns a `FreeGroup (Fin 2)` word with ALL THREE:
 
   - **Error**: `‖ρ_CliffT (compile U ε) − U‖ ≤ ε`.
-  - **Abstract length**: `skLength (skLevel_polylog ε) ≤ skLengthConst · …`.
+  - **Abstract length**: `skLength (skLevel_polylog ε) ≤ skLengthConst · …`. This bounds the
+    recurrence started at 100. It is not a word length of a Clifford+T circuit; the third conjunct
+    is the bound on the returned word.
   - **Concrete length**: `((compile U ε).toWord.length : ℝ) ≤
     skLength_at_baseCase (cliffordTFiniteCover_maxLength) (skLevel_polylog ε)`.
 
 The third conjunct is parametric in `cliffordTFiniteCover_maxLength`
-(the actual maximum word length in the finite ε₀-cover Finset). The
-Ross-Selinger optimal refinement (length `O(log(1/ε))`, leading
-constant matching `skLengthBaseCase = 100`) is the follow-on
-substantive ship.
+(the actual maximum word length in the finite ε₀-cover Finset). That
+length is existential; `CliffordTBaseLength.lean` proves the lower bound
+123 for it, and no explicit upper bound is given here. A bound with
+numerical constants, from a different net and for `ε ≤ 1/1000` in the
+spectral norm, is `CliffordTNet.cliffordT_word_length` in
+`CliffordTNumericBound.lean`. Base words from the synthesis of
+Ross and Selinger, of length `O(log(1/ε))`, are not formalized here as a
+finder for every target.
 
 UNCONDITIONAL — composes shipped unconditional substrate (SU(2)
 compactness + Clifford+T density + finite-Finset ε-cover existence +

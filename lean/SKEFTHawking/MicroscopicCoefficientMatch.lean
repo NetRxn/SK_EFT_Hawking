@@ -91,7 +91,14 @@ coefficient.**  Integrating `a_0(N_f) = 4 N_f / (4π)²` against the
 This is the leading-order ("zeroth Seeley-DeWitt") prediction for the
 emergent CC in the ADW heat-kernel programme.  The Wave 1 module
 provides `a0_dirac`; the Wave 5 module exposes the four-power
-scaling and the comparison to `Λ_obs`. -/
+scaling and the comparison to `Λ_obs`.
+
+The prefactor depends on the regulator: the sharp proper-time cutoff that
+fixes `G_N_from_a2` gives a quarter of this value
+(`CutoffFreeExcess.regulatedVacuumEnergy_sharpCutoff`). The product with
+`G_N_from_a2 ^ 2` is `9 / N_f` for every cutoff
+(`CutoffFreeExcess.lambdaEmerg_mul_G_N_sq`), so the comparison with `Λ_obs`
+needs no choice of `Λ_UV`. -/
 def lambdaEmergMicroscopic (Λ_UV N_f : ℝ) : ℝ :=
   a0_dirac N_f * Λ_UV ^ (4 : ℕ)
 

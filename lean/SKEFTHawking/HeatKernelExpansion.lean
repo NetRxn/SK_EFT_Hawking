@@ -283,7 +283,11 @@ so
 
   `G_N = 6 π / (N_f Λ²).`
 
-The one half is the square root in `det(γ·D) = (det D²)^{1/2}`. -/
+The one half is the square root in `det(γ·D) = (det D²)^{1/2}`.
+
+`CutoffFreeExcess.regulatedNewton_sharpCutoff` derives this value from the
+proper-time integral, and `CutoffFreeExcess.regulatedVacuumEnergy_sharpCutoff`
+gives the vacuum term `a_0 Λ⁴ / 4` of the same action. -/
 def G_N_from_a2 (Λ N_f : ℝ) : ℝ := 6 * Real.pi / (N_f * Λ ^ 2)
 
 /-- `G_N_from_a2` is positive when both arguments are positive. -/

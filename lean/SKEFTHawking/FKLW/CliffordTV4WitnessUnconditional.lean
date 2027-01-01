@@ -33,8 +33,9 @@ becomes FULLY UNCONDITIONAL.
       - Error: `‖ρ_CliffT (compile U ε) - U‖ ≤ ε`
       - Recursion-level length: `skLength (skLevel_polylog ε) ≤ polylog(1/ε)` — the SK
         recursion-LEVEL word-length COUNT (polylog growth), NOT a bound on the returned
-        word's length. The genuine output-word-length coupling is the separate
-        `…_strict_concrete_at_basefinder` (conditional on a length-bounded base finder).
+        word's length. A bound on the returned word is the separate
+        `…_strict_concrete_constructive_unconditional` (`RossSelingerLightweight.lean`). The
+        hypothesis of `…_strict_concrete_at_basefinder` is refuted (`CliffordTBaseLength.lean`).
     at the SAME compile level `skLevel_polylog ε`. The canonical
     Dawson-Nielsen form for Clifford+T, kernel-only.
 
@@ -102,12 +103,13 @@ constructive Dawson-Nielsen Solovay-Kitaev compiler returns a
 Both bounds at the SAME algorithmic compile level `skLevel_polylog ε`.
 
 NOTE (output-word-length coupling): the length conjunct bounds the closed-form `skLength` at the
-chosen recursion level, NOT the returned word's length. The genuine output-word-length bound
-`((compile U ε).toWord.length : ℝ) ≤ skLength (skLevel_polylog ε)` is the separate 3-conjunct
-headline `solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_at_basefinder`,
-conditional on a length-bounded base finder (`BaseFinder_length_bounded`) — the documented Track-T-S′
-/ Ross-Selinger-grid-∀-coverage residual (the existential ε₀-net `cliffordTBaseFinder` carries no
-length control, so that hypothesis is undischarged for it).
+chosen recursion level, NOT the returned word's length. The form
+`solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_at_basefinder` states a bound
+on the returned word, but its hypothesis (`BaseFinder_length_bounded`, at most 100 letters) is
+refuted: see `not_length_bounded_cliffordTBaseFinder` in `CliffordTBaseLength.lean`. The bound on
+the returned word without such a hypothesis is
+`solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_constructive_unconditional` in
+`RossSelingerLightweight.lean`.
 
 This is the canonical Clifford+T Dawson-Nielsen 2006 quantitative
 statement, instantiated via the Phase 6u generic substrate (Waves 1-6 +

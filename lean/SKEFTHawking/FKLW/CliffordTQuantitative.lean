@@ -150,12 +150,13 @@ constructive Dawson-Nielsen Solovay-Kitaev compiler returns a
 Both bounds at the SAME algorithmic compile level `skLevel_polylog ε`.
 
 NOTE (output-word-length coupling): the length conjunct bounds the closed-form `skLength` at
-the chosen recursion level, NOT the returned word's length. The genuine output-word-length
-bound `((compile U ε).toWord.length : ℝ) ≤ skLength (skLevel_polylog ε)` is the separate
-3-conjunct headline `solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_at_basefinder`,
-conditional on a length-bounded base finder (`BaseFinder_length_bounded`) — the documented Track-T-S′
-/ Ross-Selinger-grid-∀-coverage residual (the existential ε₀-net `cliffordTBaseFinder` carries no
-length control).
+the chosen recursion level, NOT the returned word's length. The form
+`solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_at_basefinder` states a bound
+on the returned word, but its hypothesis (`BaseFinder_length_bounded`, at most 100 letters) is
+refuted: see `not_length_bounded_cliffordTBaseFinder` in `CliffordTBaseLength.lean`. The bound on
+the returned word without such a hypothesis is
+`solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_concrete_constructive_unconditional` in
+`RossSelingerLightweight.lean`.
 
 This is the canonical Clifford+T Solovay-Kitaev statement, matching the
 Dawson-Nielsen 2006 form, instantiated via the Phase 6u generic

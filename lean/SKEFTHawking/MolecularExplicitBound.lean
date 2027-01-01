@@ -41,8 +41,11 @@ spin. With unit couplings one Hartree is `m / ℏ²`, so this is `-N Z² / 2` Ha
 ## Scope
 
 The bound ignores the electron repulsion and the exclusion principle: it is the value for
-`N` independent electrons, each bound to the total charge `Z` at one point. For helium that is `-4` Hartree. Nothing is proved here about how close the
-bound is to the ground-state energy, or whether it is attained.
+`N` independent electrons, each bound to the total charge `Z` at one point. For helium that is
+`-4` Hartree. Nothing is proved here about how close the bound is to the ground-state energy, or
+whether it is attained. For one electron and one nucleus of positive charge it is attained
+(`groundStateEnergy_one_electron` and `exists_isCoulombGroundState_one_electron` in
+`CoulombHohenbergKohn`).
 -/
 
 namespace SKEFTHawking.DFT

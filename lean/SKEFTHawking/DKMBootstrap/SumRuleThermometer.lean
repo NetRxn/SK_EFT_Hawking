@@ -25,7 +25,10 @@ most `√(2 m₁/χ')`, with `χ'` the unequal-energy part of `χ`. The full `χ
 there, because its equal-energy term adds weight at zero gap
 (`full_response_ceiling_fails`). For a nondegenerate ground state the two agree
 and the ceiling is `ε ≤ m₁/S`. The bound is on a transition energy, not on an
-energy above the ground state.
+energy above the ground state. `StaticGapCeiling` gives the smaller ground-state
+ceiling `2S/χ`, which does not use the first moment. For a thermal state `S` also
+contains `coth(βΔ/2)`, and the order of the three numbers can reverse; the results
+there are for the ground state only.
 
 The response `χ` is defined by its spectral sum. That it is the derivative of
 `⟨ρ⟩` with respect to a conjugate field is not proved here. The wall-sector

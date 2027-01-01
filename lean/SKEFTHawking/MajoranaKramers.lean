@@ -340,6 +340,11 @@ For the ADW Majorana model:
   tetrad E^a_μ: d = 16 → prefactor 8/9, ordered limit 1/9
   metric Q_{μν}: d = 9  → prefactor 9/11, ordered limit 2/11
 
+The ordered limits depend on d, so values for different d are compared only after division by
+2/(d+2). The Gaussian moments behind the disordered limit are proved in `BinderNullModel`, which
+also gives the normalized limits 0 and 1 (`normalizedBinder_gaussian`, `normalizedBinder_ordered`)
+and the value 2(d-1)/(3d) that the scalar factor 3 gives without any order.
+
 Source: Binder, Z. Phys. B 43, 119 (1981)
 Source: Ballesteros et al., PRB 58, 2740 (1998), Eq. (2)
 -/
