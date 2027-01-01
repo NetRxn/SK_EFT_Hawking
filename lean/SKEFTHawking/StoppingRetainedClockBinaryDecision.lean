@@ -287,4 +287,29 @@ theorem StoppingSchedule.shiftedClock_equalPrior_success_le_sharp (ω ℏ E β :
   simp only [hhalf, max_self, min_self] at h
   convert h using 1; ring
 
+/-- Equal-prior discrimination with the exact error of one measurement at the largest shift, valid
+while the hand error stays within half a turn. -/
+theorem StoppingSchedule.shiftedClock_equalPrior_success_le_exact (ω ℏ E β : ℝ) (A : Type*)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    (hturn : |ω| * |β * ℏ| * δ ≤ Real.pi)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htX : X.trace.re = 1) (htY : Y.trace.re = 1)
+    (F : S.Record → Matrix (Level × A) (Level × A) ℂ)
+    (hF : ∀ r, (F r).PosSemidef) (hI : ∀ r, (1 - F r).PosSemidef) :
+    let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
+    let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
+    finite_binary_success
+      (fun r => (((1 / 2 : ℝ) : ℂ)) • P r)
+      (fun r => (((1 / 2 : ℝ) : ℂ)) • Q r) F ≤
+      1 / 2 + (QuantumNetwork.traceNorm (X - Y) +
+        MisalignedMeasurement.misalignedError (|ω| * |β * ℏ| * δ / 2) *
+        ∑ b : Fin (S.height + 1), (b.val : ℝ) *
+          ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 4 := by
+  have h := S.shiftedClock_binary_success_le_prior_guess_add_exact ω ℏ E β A hℏ shift δ hshift
+    hturn hX hY htX htY (1 / 2) (by norm_num) (by norm_num) F hF hI
+  have hhalf : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
+  simp only [hhalf, max_self, min_self] at h
+  convert h using 1; ring
+
 end SKEFTHawking.FinitePositiveKernel.BlockConditionalExpectation.ProperClock

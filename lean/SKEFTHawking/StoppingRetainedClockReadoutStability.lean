@@ -105,21 +105,21 @@ theorem StoppingSchedule.leafState_posSemidef {ι : Type*} [Fintype ι] [Decidab
   | measure s next ih =>
     exact ih r.1 (P.2 r.1) r.2 (P.1.branch_posSemidef r.1 hX)
 
-/-- A record-dependent effect on the stopped output has an operational
-probability bound under the uniform time perturbation. -/
-theorem StoppingSchedule.shiftedClock_effect_error_le_timeBound (ω ℏ E β : ℝ) (A : Type*)
-    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
-    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+/-- Any bound on the terminal branch-state error bounds the score of a record-dependent effect. -/
+private theorem StoppingSchedule.effect_error_le_of_leaf_error (ω ℏ E β : ℝ) (A : Type*)
+    [Fintype A] [DecidableEq A] (S : StoppingSchedule) (shift : List (Fin 3) → ℝ)
     {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
     (htrace : X.trace.re = Y.trace.re)
     (effect : S.Record → Matrix (Level × A) (Level × A) ℂ)
-    (hp : ∀ r, (effect r).PosSemidef) (hI : ∀ r, (1 - effect r).PosSemidef) :
-    let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
-    let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
-    |(∑ r, (P r * effect r).trace.re) - (∑ r, (Q r * effect r).trace.re)| ≤
-      (QuantumNetwork.traceNorm (X - Y) + (2 * |ω| * |β * ℏ| * δ) *
-        ∑ b : Fin (S.height + 1), (b.val : ℝ) * ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 := by
-  intro P Q
+    (hp : ∀ r, (effect r).PosSemidef) (hI : ∀ r, (1 - effect r).PosSemidef) {B : ℝ}
+    (hB : (∑ r : S.Record, QuantumNetwork.traceNorm
+      (S.leafState (S.clockPolicy ω ℏ E β A shift) r X -
+        ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y)) ≤ B) :
+    |(∑ r, (S.leafState (S.clockPolicy ω ℏ E β A shift) r X * effect r).trace.re) -
+        (∑ r, (((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y *
+          effect r).trace.re)| ≤ B / 2 := by
+  let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
+  let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
   let Z (r : S.Record) := P r - Q r
   have hQ (r) : Q r = S.leafState (S.clockPolicy ω ℏ E β A (fun _ => 0)) r Y :=
     (S.zero_clockPolicy_leafState ω ℏ E β A r Y).symm
@@ -135,22 +135,58 @@ theorem StoppingSchedule.shiftedClock_effect_error_le_timeBound (ω ℏ E β : �
     rw [S.sum_leafState_trace, S.sum_leafState_trace, htrace, sub_self]
   calc
     _ = |∑ r, (Z r * effect r).trace.re| := by
-      simp only [Z, Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re, Finset.sum_sub_distrib]
+      simp only [P, Q, Z, Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re,
+        Finset.sum_sub_distrib]
     _ ≤ (∑ r, QuantumNetwork.traceNorm (Z r)) / 2 :=
       finite_effect_score_abs_le_half Z effect hZ hp hI hmass
-    _ ≤ _ := div_le_div_of_nonneg_right
-      (S.shiftedClock_leaf_error_le_timeBound ω ℏ E β A hℏ shift δ hshift hX hY) (by norm_num)
+    _ ≤ _ := div_le_div_of_nonneg_right hB (by norm_num)
 
-/-- An event of the stopped record is the special case with a zero or identity effect. -/
-theorem StoppingSchedule.shiftedClock_event_error_le_timeBound (ω ℏ E β : ℝ) (A : Type*)
+/-- A record-dependent effect on the stopped output has an operational
+probability bound under the uniform time perturbation. -/
+theorem StoppingSchedule.shiftedClock_effect_error_le_timeBound (ω ℏ E β : ℝ) (A : Type*)
     [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
     (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
     {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
-    (htrace : X.trace.re = Y.trace.re) (event : Finset S.Record) :
+    (htrace : X.trace.re = Y.trace.re)
+    (effect : S.Record → Matrix (Level × A) (Level × A) ℂ)
+    (hp : ∀ r, (effect r).PosSemidef) (hI : ∀ r, (1 - effect r).PosSemidef) :
+    let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
+    let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
+    |(∑ r, (P r * effect r).trace.re) - (∑ r, (Q r * effect r).trace.re)| ≤
+      (QuantumNetwork.traceNorm (X - Y) + (2 * |ω| * |β * ℏ| * δ) *
+        ∑ b : Fin (S.height + 1), (b.val : ℝ) * ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 :=
+  S.effect_error_le_of_leaf_error ω ℏ E β A shift hX hY htrace effect hp hI
+    (S.shiftedClock_leaf_error_le_timeBound ω ℏ E β A hℏ shift δ hshift hX hY)
+
+/-- The bound for a record-dependent effect with the sharper slope `√2 |ω| |β ℏ| δ` per measurement
+in place of `2 |ω| |β ℏ| δ`. -/
+theorem StoppingSchedule.shiftedClock_effect_error_le_sharpTimeBound (ω ℏ E β : ℝ) (A : Type*)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htrace : X.trace.re = Y.trace.re)
+    (effect : S.Record → Matrix (Level × A) (Level × A) ℂ)
+    (hp : ∀ r, (effect r).PosSemidef) (hI : ∀ r, (1 - effect r).PosSemidef) :
+    let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
+    let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
+    |(∑ r, (P r * effect r).trace.re) - (∑ r, (Q r * effect r).trace.re)| ≤
+      (QuantumNetwork.traceNorm (X - Y) + (Real.sqrt 2 * |ω| * |β * ℏ| * δ) *
+        ∑ b : Fin (S.height + 1), (b.val : ℝ) *
+          ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 :=
+  S.effect_error_le_of_leaf_error ω ℏ E β A shift hX hY htrace effect hp hI
+    (S.shiftedClock_leaf_error_le_sharpTimeBound ω ℏ E β A hℏ shift δ hshift hX hY)
+
+/-- Any bound on the terminal branch-state error bounds the error of every event of the record. -/
+private theorem StoppingSchedule.event_error_le_of_leaf_error (ω ℏ E β : ℝ) (A : Type*)
+    [Fintype A] [DecidableEq A] (S : StoppingSchedule) (shift : List (Fin 3) → ℝ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htrace : X.trace.re = Y.trace.re) (event : Finset S.Record) {B : ℝ}
+    (hB : (∑ r : S.Record, QuantumNetwork.traceNorm
+      (S.leafState (S.clockPolicy ω ℏ E β A shift) r X -
+        ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y)) ≤ B) :
     |(∑ r ∈ event, (S.leafState (S.clockPolicy ω ℏ E β A shift) r X).trace.re) -
         (∑ r ∈ event, (((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y).trace.re)| ≤
-      (QuantumNetwork.traceNorm (X - Y) + (2 * |ω| * |β * ℏ| * δ) *
-        ∑ b : Fin (S.height + 1), (b.val : ℝ) * ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 := by
+      B / 2 := by
   classical
   let effect (r : S.Record) : Matrix (Level × A) (Level × A) ℂ :=
     if r ∈ event then 1 else 0
@@ -171,8 +207,35 @@ theorem StoppingSchedule.shiftedClock_event_error_le_timeBound (ω ℏ E β : �
     apply Finset.sum_congr rfl
     intro r _
     by_cases h : r ∈ event <;> simp [effect, h]
-  have h := S.shiftedClock_effect_error_le_timeBound ω ℏ E β A hℏ shift δ hshift hX hY
-    htrace effect hp hI
+  have h := S.effect_error_le_of_leaf_error ω ℏ E β A shift hX hY htrace effect hp hI hB
   simpa only [he] using h
+
+/-- An event of the stopped record is the special case with a zero or identity effect. -/
+theorem StoppingSchedule.shiftedClock_event_error_le_timeBound (ω ℏ E β : ℝ) (A : Type*)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htrace : X.trace.re = Y.trace.re) (event : Finset S.Record) :
+    |(∑ r ∈ event, (S.leafState (S.clockPolicy ω ℏ E β A shift) r X).trace.re) -
+        (∑ r ∈ event, (((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y).trace.re)| ≤
+      (QuantumNetwork.traceNorm (X - Y) + (2 * |ω| * |β * ℏ| * δ) *
+        ∑ b : Fin (S.height + 1), (b.val : ℝ) * ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 :=
+  S.event_error_le_of_leaf_error ω ℏ E β A shift hX hY htrace event
+    (S.shiftedClock_leaf_error_le_timeBound ω ℏ E β A hℏ shift δ hshift hX hY)
+
+/-- The bound for an event of the stopped record with the sharper slope `√2 |ω| |β ℏ| δ` per
+measurement in place of `2 |ω| |β ℏ| δ`. -/
+theorem StoppingSchedule.shiftedClock_event_error_le_sharpTimeBound (ω ℏ E β : ℝ) (A : Type*)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htrace : X.trace.re = Y.trace.re) (event : Finset S.Record) :
+    |(∑ r ∈ event, (S.leafState (S.clockPolicy ω ℏ E β A shift) r X).trace.re) -
+        (∑ r ∈ event, (((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y).trace.re)| ≤
+      (QuantumNetwork.traceNorm (X - Y) + (Real.sqrt 2 * |ω| * |β * ℏ| * δ) *
+        ∑ b : Fin (S.height + 1), (b.val : ℝ) *
+          ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 :=
+  S.event_error_le_of_leaf_error ω ℏ E β A shift hX hY htrace event
+    (S.shiftedClock_leaf_error_le_sharpTimeBound ω ℏ E β A hℏ shift δ hshift hX hY)
 
 end SKEFTHawking.FinitePositiveKernel.BlockConditionalExpectation.ProperClock

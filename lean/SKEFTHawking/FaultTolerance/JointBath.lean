@@ -145,15 +145,19 @@ theorem law_jointGenerator (QA : Matrix A A ℝ) (QB : Matrix B B ℝ) (πA : A 
   ring
 
 omit [DecidableEq B] [Fintype B] in
+/-- At time zero the law is `π` conditioned on `G`, for every matrix `Q`. -/
+theorem law_zero (Q : Matrix A A ℝ) (π : A → ℝ) (G : Finset A) (x : A) :
+    law Q π G 0 x = (if x ∈ G then π x else 0) / ∑ x ∈ G, π x := by
+  rw [law, zero_smul, NormedSpace.exp_zero]
+  congr 1
+  simp [Matrix.one_apply]
+
+omit [DecidableEq B] [Fintype B] in
 /-- The law at time `t` is the law at time zero times the transition probabilities. -/
 theorem law_eq_vecMul (Q : Matrix A A ℝ) (π : A → ℝ) (G : Finset A) (t : ℝ) :
     law Q π G t = law Q π G 0 ᵥ* NormedSpace.exp (t • Q) := by
-  have h0 : ∀ x, law Q π G 0 x = (if x ∈ G then π x else 0) / ∑ x ∈ G, π x := fun x => by
-    rw [law, zero_smul, NormedSpace.exp_zero]
-    congr 1
-    simp [Matrix.one_apply]
   funext y
-  simp only [vecMul, dotProduct, h0]
+  simp only [vecMul, dotProduct, law_zero]
   rw [law, sum_div, ← sum_filter_add_sum_filter_not univ (· ∈ G)]
   have h1 : ∑ x with x ∉ G, (if x ∈ G then π x else 0) / (∑ x ∈ G, π x) *
       NormedSpace.exp (t • Q) x y = 0 := sum_eq_zero fun x hx => by simp [(mem_filter.1 hx).2]
@@ -278,7 +282,8 @@ theorem codeThermal_stationary (Q : CSSCode ρ ρ' ι) {β J : ℝ}
 def codeHamiltonian (Q : CSSCode ρ ρ' ι) (J : ℝ) : Matrix (Bits ι) (Bits ι) ℂ :=
   -(J : ℂ) • (∑ c, pauliXZ (0, Q.HZ c) + ∑ c, pauliXZ (Q.HX c, 0))
 
-private theorem bitSign_eq_spin (c : ZMod 2) : bitSign c = (spin c : ℂ) := by
+/-- The complex sign and the real sign of a bit agree. -/
+theorem bitSign_eq_spin (c : ZMod 2) : bitSign c = (spin c : ℂ) := by
   unfold bitSign spin; split <;> simp
 
 variable [DecidableEq ρ] [DecidableEq ρ'] {n : ℕ} {V : Matrix (Bits ι) (Fin n) ℂ}

@@ -8,15 +8,18 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 Two projective measurements on a two-dimensional sector whose axes differ by a Bloch angle `2α`
 produce unnormalized branch states that differ, summed over the outcomes and maximized over the
-input, by exactly `2 √(1 - cos⁴ α)` in trace norm. Outside the sector the two measurements may
-do anything as long as they agree, and the input may be correlated with any finite reference.
+input, by exactly `2 √(1 - cos⁴ α)` in trace norm. Outside the sector both measurements apply the
+same operators, which map the complement to itself. The input may be correlated with any finite
+reference.
 
 The upper bound is a Cauchy and Schwarz estimate of the Fuchs and van de Graaf type: if
 `∑ (Kₐᴴ Lₐ + Lₐᴴ Kₐ) ≥ 2κ`, then `∑ ‖Kₐ Y Kₐᴴ - Lₐ Y Lₐᴴ‖₁ ≤ 2 √(1 - κ²) tr Y`.
-For two axes at Bloch angle `2α` the optimal `κ` is `cos² α`. The bound is attained by a state
-of the sector alone, `(1 + (P - Q) / |sin α|) / 2` for the two axis projectors `P` and `Q`. Its
-Bloch vector lies in the plane of the two axes and is perpendicular to their bisector. A reference
-therefore does not increase the error.
+For two axes at Bloch angle `2α` the optimal `κ` is `cos² α`. When `sin α ≠ 0`, the bound is
+attained by a state of the sector alone, `(1 + (P - Q) / |sin α|) / 2` for the two axis projectors
+`P` and `Q` (`worstState`, `worstState_attains`). Its Bloch vector lies in the plane of the two axes
+and is perpendicular to their bisector. A reference therefore does not increase the error. A state
+of the sector that is maximally entangled with a reference attains the bound too (a remark, not
+proved here), so a reference is not needed but does no harm.
 
 These facts are elementary and no novelty is claimed. The model contains a pure axis error (or a
 pure timing error that turns the axis) and no other noise.
@@ -227,14 +230,25 @@ theorem misalignedError_eq (α : ℝ) :
     ring
   rw [misalignedError, h, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs, mul_assoc]
 
+/-- The exact error is nonnegative. -/
 theorem misalignedError_nonneg (α : ℝ) : 0 ≤ misalignedError α :=
   mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
 
-/-- At `α = π / 2` the two measurements exchange their outcomes and the error is maximal. -/
+/-- The exact error is at most `2` for every angle. -/
+theorem misalignedError_le_two (α : ℝ) : misalignedError α ≤ 2 := by
+  have h : Real.sqrt (1 - Real.cos α ^ 4) ≤ 1 :=
+    Real.sqrt_le_one.mpr (by linarith [pow_nonneg (sq_nonneg (Real.cos α)) 2,
+      show (Real.cos α ^ 2) ^ 2 = Real.cos α ^ 4 by ring])
+  unfold misalignedError
+  linarith
+
+/-- At `α = π / 2` the two measurements exchange their outcomes and the error is maximal, by
+`misalignedError_le_two`. -/
 theorem misalignedError_pi_div_two : misalignedError (Real.pi / 2) = 2 := by
   simp [misalignedError]
 
-/-- The exact error is at most `2 √2 |sin α|`, a factor `√2` below the allowance `4 |sin α|`. -/
+/-- The exact error is at most `2 √2 |sin α|`, a factor `√2` below the allowance `4 |sin α|` of
+`clockProjectorAllowance_eq_sine` in `StoppingRetainedClockTimeShift`. -/
 theorem misalignedError_le_sin (α : ℝ) :
     misalignedError α ≤ 2 * Real.sqrt 2 * |Real.sin α| := by
   have h : Real.sqrt (1 + Real.cos α ^ 2) ≤ Real.sqrt 2 :=
@@ -244,7 +258,7 @@ theorem misalignedError_le_sin (α : ℝ) :
     _ ≤ 2 * |Real.sin α| * Real.sqrt 2 := mul_le_mul_of_nonneg_left h (by positivity)
     _ = _ := by ring
 
-/-- The exact error is at most linear in the angle, with slope `2 √2`. -/
+/-- The exact error is at most linear in the angle, with slope at most `2 √2`. -/
 theorem misalignedError_le_abs (α : ℝ) : misalignedError α ≤ 2 * Real.sqrt 2 * |α| :=
   (misalignedError_le_sin α).trans
     (mul_le_mul_of_nonneg_left Real.abs_sin_le_abs (by positivity))
@@ -307,6 +321,7 @@ theorem blochProjector_overlap {n n' : Fin 3 → ℝ} {α : ℝ} (h : n ⬝ᵥ n
 namespace IsAxisProjector
 variable {P Q : Matrix (Fin 2) (Fin 2) ℂ}
 
+/-- The other outcome of an axis measurement is an axis projector too. -/
 theorem complement (hP : IsAxisProjector P) : IsAxisProjector (1 - P) where
   hermitian := Matrix.isHermitian_one.sub hP.hermitian
   idempotent := by
@@ -464,16 +479,25 @@ private theorem branch_norm_ge {P Q : Matrix (Fin 2) (Fin 2) ℂ}
   rw [ht, Complex.ofReal_re] at hb
   exact hb
 
-/-- A state of the two-dimensional space on which the two measurements differ the most: the
-branches are multiples of the axis projectors with weights `(1 ± |sin α|) / 2`. -/
-private theorem exists_worst_state {P Q : Matrix (Fin 2) (Fin 2) ℂ}
+/-- The state `(1 + (P - Q) / |sin α|) / 2`, written as `(|sin α| + (P - Q)) / (2 |sin α|)`. For
+two axis projectors `P` and `Q` at Bloch angle `2α` with `sin α ≠ 0` it is the input on which the
+two measurements differ the most (`worstState_attains`). -/
+def worstState (P Q : Matrix (Fin 2) (Fin 2) ℂ) (α : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  ((1 / (2 * |Real.sin α|) : ℝ) : ℂ) • (((|Real.sin α| : ℝ) : ℂ) • 1 + (P - Q))
+
+/-- The branches of the worst state are multiples of the axis projectors with weights
+`(1 ± |sin α|) / 2`. -/
+private theorem worstState_spec {P Q : Matrix (Fin 2) (Fin 2) ℂ}
     (hP : IsAxisProjector P) (hQ : IsAxisProjector Q) {α : ℝ}
     (h : (P * Q).trace = ((Real.cos α ^ 2 : ℝ) : ℂ)) (hs : 0 < |Real.sin α|) :
-    ∃ ρ : Matrix (Fin 2) (Fin 2) ℂ, IsDensityOperator ρ ∧
-      P * ρ * P = (((1 + |Real.sin α|) / 2 : ℝ) : ℂ) • P ∧
-      Q * ρ * Q = (((1 - |Real.sin α|) / 2 : ℝ) : ℂ) • Q ∧
-      (1 - P) * ρ * (1 - P) = (((1 - |Real.sin α|) / 2 : ℝ) : ℂ) • (1 - P) ∧
-      (1 - Q) * ρ * (1 - Q) = (((1 + |Real.sin α|) / 2 : ℝ) : ℂ) • (1 - Q) := by
+    IsDensityOperator (worstState P Q α) ∧
+      P * worstState P Q α * P = (((1 + |Real.sin α|) / 2 : ℝ) : ℂ) • P ∧
+      Q * worstState P Q α * Q = (((1 - |Real.sin α|) / 2 : ℝ) : ℂ) • Q ∧
+      (1 - P) * worstState P Q α * (1 - P) =
+        (((1 - |Real.sin α|) / 2 : ℝ) : ℂ) • (1 - P) ∧
+      (1 - Q) * worstState P Q α * (1 - Q) =
+        (((1 + |Real.sin α|) / 2 : ℝ) : ℂ) • (1 - Q) := by
+  unfold worstState
   have hQP : (Q * P).trace = ((Real.cos α ^ 2 : ℝ) : ℂ) := by rw [Matrix.trace_mul_comm, h]
   have hP' := hP.complement
   have hQ' := hQ.complement
@@ -498,7 +522,7 @@ private theorem exists_worst_state {P Q : Matrix (Fin 2) (Fin 2) ℂ}
     push_cast
     match_scalars
     field_simp
-  refine ⟨((1 / (2 * s) : ℝ) : ℂ) • ((s : ℂ) • 1 + (P - Q)), ⟨hpsd.smul hc, ?_⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨hpsd.smul hc, ?_⟩, ?_, ?_, ?_, ?_⟩
   · rw [Matrix.trace_smul, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_sub, hP.trace_one,
       hQ.trace_one, Matrix.trace_one]
     push_cast
@@ -522,6 +546,13 @@ private theorem exists_worst_state {P Q : Matrix (Fin 2) (Fin 2) ℂ}
       rw [show P - Q = 1 - Q - (1 - P) by abel, t4]; push_cast; ring_nf)]
     push_cast
     ring_nf
+
+/-- The worst state is a density operator if the two axes are not parallel. -/
+theorem worstState_isDensityOperator {P Q : Matrix (Fin 2) (Fin 2) ℂ}
+    (hP : IsAxisProjector P) (hQ : IsAxisProjector Q) {α : ℝ}
+    (h : (P * Q).trace = ((Real.cos α ^ 2 : ℝ) : ℂ)) (hs : Real.sin α ≠ 0) :
+    IsDensityOperator (worstState P Q α) :=
+  (worstState_spec hP hQ h (abs_pos.mpr hs)).1
 
 /-! ### A two-dimensional sector of a larger space -/
 
@@ -717,9 +748,91 @@ private theorem atReference_gram (k : ν) {n : Type*} (W : Matrix m n ℂ) :
   ext i j
   simp [atReference, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.conjTranspose_apply]
 
+omit [Fintype m] [DecidableEq m] [Fintype ν] in
+private theorem atReference_conj (k : ν) (W : Matrix m (Fin 2) ℂ) (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
+    atReference k W * ρ * (atReference k W)ᴴ = (W * ρ * Wᴴ) ⊗ₖ Matrix.single k k (1 : ℂ) := by
+  ext ⟨x, x'⟩ ⟨y, y'⟩
+  rcases eq_or_ne k x' with rfl | hx <;> rcases eq_or_ne k y' with rfl | hy <;>
+    simp [atReference, Matrix.mul_apply, Matrix.conjTranspose_apply, *, Ne.symm]
+
+omit [DecidableEq o] in
+private theorem atReference_density (hN : IsSector V N) (k : ν) {ρ : Matrix (Fin 2) (Fin 2) ℂ}
+    (hρ : IsDensityOperator ρ) :
+    IsDensityOperator (atReference k V * ρ * (atReference k V)ᴴ) :=
+  ⟨hρ.1.mul_mul_conjTranspose_same _, by
+    rw [Matrix.trace_mul_cycle, atReference_gram, hN.isometry, Matrix.one_mul, hρ.2]⟩
+
+/-- **The worst state attains both errors.** The state `worstState P Q α` of the sector, next to one
+basis state `k` of the reference, is a density operator on which the branch states differ by
+`2 √(1 - cos⁴ α)` and the outcome probabilities by `2 |sin α|`. It has no correlation with the
+reference. -/
+theorem worstState_attains (hN : IsSector V N) (hi : i₀ ≠ i₁) (hP : IsAxisProjector P)
+    (hQ : IsAxisProjector Q) {α : ℝ} (h : (P * Q).trace = ((Real.cos α ^ 2 : ℝ) : ℂ))
+    (hsin : Real.sin α ≠ 0) (k : ν) :
+    IsDensityOperator ((V * worstState P Q α * Vᴴ) ⊗ₖ Matrix.single k k (1 : ℂ)) ∧
+      branchError (sectorReadout V N i₀ i₁ P) (sectorReadout V N i₀ i₁ Q)
+        ((V * worstState P Q α * Vᴴ) ⊗ₖ Matrix.single k k (1 : ℂ)) = misalignedError α ∧
+      outcomeError (sectorReadout V N i₀ i₁ P) (sectorReadout V N i₀ i₁ Q)
+        ((V * worstState P Q α * Vᴴ) ⊗ₖ Matrix.single k k (1 : ℂ)) = 2 * |Real.sin α| := by
+  have hs := abs_pos.mpr hsin
+  rw [← atReference_conj]
+  set W : Matrix (m × ν) (Fin 2) ℂ := atReference k V with hWdef
+  have hW : Wᴴ * W = 1 := (atReference_gram k V).trans hN.isometry
+  obtain ⟨hρ, r1, r2, r3, r4⟩ := worstState_spec hP hQ h hs
+  set ρ := worstState P Q α
+  have hdens : IsDensityOperator (W * ρ * Wᴴ) := atReference_density hN k hρ
+  have hbranch {R : Matrix (Fin 2) (Fin 2) ℂ} (hR : IsAxisProjector R) (a : o) :
+      (sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ)) * (W * ρ * Wᴴ) *
+        (sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ))ᴴ =
+      W * (axisOutcome i₀ i₁ R a * ρ * axisOutcome i₀ i₁ R a) * Wᴴ := by
+    have hKW : (sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ)) * W =
+        W * axisOutcome i₀ i₁ R a := by
+      have hV : sectorReadout V N i₀ i₁ R a * V = V * axisOutcome i₀ i₁ R a := by
+        rw [sectorReadout, Matrix.add_mul, hN.support_zero, add_zero, Matrix.mul_assoc,
+          hN.isometry, Matrix.mul_one]
+      have ha : atReference k (V * axisOutcome i₀ i₁ R a) =
+          atReference k V * axisOutcome i₀ i₁ R a := by
+        ext x j
+        by_cases hx : x.2 = k <;> simp [atReference, Matrix.mul_apply, hx]
+      rw [hWdef, lift_mul_atReference, hV, ha]
+    have hKW' := congrArg Matrix.conjTranspose hKW
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, axisOutcome_adjoint hR] at hKW'
+    calc
+      _ = ((sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ)) * W) * ρ *
+          (Wᴴ * (sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ))ᴴ) := by
+        simp only [Matrix.mul_assoc]
+      _ = _ := by
+        rw [hKW, hKW']
+        simp only [Matrix.mul_assoc]
+  refine ⟨hdens, le_antisymm ?_ ?_, ?_⟩
+  · have hb := branchError_le (ν := ν) hN hi hP hQ h hdens.1
+    rwa [hdens.2, Complex.one_re, mul_one] at hb
+  · unfold branchError
+    simp_rw [hbranch hP, hbranch hQ, ← Matrix.sub_mul, ← Matrix.mul_sub,
+      traceNorm_isometry_conj hW]
+    rw [sum_axis (P := P) (Q := Q) hi (fun p q => traceNorm (p * ρ * p - q * ρ * q)) (by
+      simp [traceNorm_posSemidef Matrix.PosSemidef.zero]), r1, r2, r3, r4]
+    have b1 := branch_norm_ge hP hQ h hs
+    have b2 := branch_norm_ge hQ.complement hP.complement
+      ((hQ.complement_overlap hP).trans ((Matrix.trace_mul_comm Q P).trans h)) hs
+    rw [← traceNorm_neg, neg_sub] at b2
+    linarith
+  · have ht (Z : Matrix (Fin 2) (Fin 2) ℂ) : (W * Z * Wᴴ).trace = Z.trace := by
+      rw [Matrix.trace_mul_cycle, hW, Matrix.one_mul]
+    unfold outcomeError
+    simp_rw [hbranch hP, hbranch hQ, ht]
+    rw [sum_axis (P := P) (Q := Q) hi
+      (fun p q => |(p * ρ * p).trace.re - (q * ρ * q).trace.re|) (by simp), r1, r2, r3, r4]
+    simp only [Matrix.trace_smul, hP.trace_one, hQ.trace_one, hP.complement.trace_one,
+      hQ.complement.trace_one, smul_eq_mul, mul_one, Complex.ofReal_re]
+    rw [show (1 + |Real.sin α|) / 2 - (1 - |Real.sin α|) / 2 = |Real.sin α| by ring,
+      show (1 - |Real.sin α|) / 2 - (1 + |Real.sin α|) / 2 = -|Real.sin α| by ring, abs_neg,
+      abs_abs]
+    ring
+
 /-- **Attainment.** One input attains both the exact branch-state error and the exact outcome
-error. In the proof it is a state of the sector next to one basis state of the reference, so no
-correlation with the reference is used. -/
+error, for every angle. For `sin α ≠ 0` it is the state of `worstState_attains`, and for
+`sin α = 0` both errors vanish on every input. -/
 theorem exists_attains [Nonempty ν] (hN : IsSector V N) (hi : i₀ ≠ i₁) (hP : IsAxisProjector P)
     (hQ : IsAxisProjector Q) {α : ℝ} (h : (P * Q).trace = ((Real.cos α ^ 2 : ℝ) : ℂ)) :
     ∃ Y : Matrix (m × ν) (m × ν) ℂ, IsDensityOperator Y ∧
@@ -728,75 +841,23 @@ theorem exists_attains [Nonempty ν] (hN : IsSector V N) (hi : i₀ ≠ i₁) (h
       outcomeError (sectorReadout V N i₀ i₁ P) (sectorReadout V N i₀ i₁ Q) Y =
         2 * |Real.sin α| := by
   obtain ⟨k⟩ := ‹Nonempty ν›
-  let W : Matrix (m × ν) (Fin 2) ℂ := atReference k V
-  have hW : Wᴴ * W = 1 := (atReference_gram k V).trans hN.isometry
-  have hdens {ρ : Matrix (Fin 2) (Fin 2) ℂ} (hρ : IsDensityOperator ρ) :
-      IsDensityOperator (W * ρ * Wᴴ) :=
-    ⟨hρ.1.mul_mul_conjTranspose_same W, by
-      rw [Matrix.trace_mul_cycle, hW, Matrix.one_mul, hρ.2]⟩
-  rcases (abs_nonneg (Real.sin α)).eq_or_lt with h0 | hs
-  · have hρ : IsDensityOperator P := by
+  by_cases hsin : Real.sin α = 0
+  · have h0 : |Real.sin α| = 0 := abs_eq_zero.mpr hsin
+    have hρ : IsDensityOperator P := by
       refine ⟨?_, hP.trace_one⟩
       have hp := Matrix.posSemidef_conjTranspose_mul_self P
       rwa [hP.hermitian.eq, hP.idempotent] at hp
-    have he : misalignedError α = 0 := by rw [misalignedError_eq, ← h0]; ring
-    have h1 := branchError_le (ν := ν) hN hi hP hQ h (hdens hρ).1
-    have h2 := outcomeError_le (ν := ν) hN hi hP hQ h (hdens hρ).1
+    have hY := atReference_density hN k hρ
+    have he : misalignedError α = 0 := by rw [misalignedError_eq, h0]; ring
+    have h1 := branchError_le (ν := ν) hN hi hP hQ h hY.1
+    have h2 := outcomeError_le (ν := ν) hN hi hP hQ h hY.1
     rw [he, zero_mul] at h1
-    rw [← h0, mul_zero, zero_mul] at h2
-    exact ⟨_, hdens hρ,
+    rw [h0, mul_zero, zero_mul] at h2
+    exact ⟨_, hY,
       (le_antisymm h1 (Finset.sum_nonneg fun _ _ => traceNorm_nonneg _)).trans he.symm,
       (le_antisymm h2 (Finset.sum_nonneg fun _ _ => abs_nonneg _)).trans
-        (by rw [← h0, mul_zero])⟩
-  · obtain ⟨ρ, hρ, r1, r2, r3, r4⟩ := exists_worst_state hP hQ h hs
-    have hbranch {R : Matrix (Fin 2) (Fin 2) ℂ} (hR : IsAxisProjector R) (a : o) :
-        (sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ)) * (W * ρ * Wᴴ) *
-          (sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ))ᴴ =
-        W * (axisOutcome i₀ i₁ R a * ρ * axisOutcome i₀ i₁ R a) * Wᴴ := by
-      have hKW : (sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ)) * W =
-          W * axisOutcome i₀ i₁ R a := by
-        have hV : sectorReadout V N i₀ i₁ R a * V = V * axisOutcome i₀ i₁ R a := by
-          rw [sectorReadout, Matrix.add_mul, hN.support_zero, add_zero, Matrix.mul_assoc,
-            hN.isometry, Matrix.mul_one]
-        have ha : atReference k (V * axisOutcome i₀ i₁ R a) =
-            atReference k V * axisOutcome i₀ i₁ R a := by
-          ext x j
-          by_cases hx : x.2 = k <;> simp [atReference, Matrix.mul_apply, hx]
-        rw [lift_mul_atReference, hV, ha]
-      have hKW' := congrArg Matrix.conjTranspose hKW
-      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, axisOutcome_adjoint hR] at hKW'
-      calc
-        _ = ((sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ)) * W) * ρ *
-            (Wᴴ * (sectorReadout V N i₀ i₁ R a ⊗ₖ (1 : Matrix ν ν ℂ))ᴴ) := by
-          simp only [Matrix.mul_assoc]
-        _ = _ := by
-          rw [hKW, hKW']
-          simp only [Matrix.mul_assoc]
-    refine ⟨W * ρ * Wᴴ, hdens hρ, le_antisymm ?_ ?_, ?_⟩
-    · have hb := branchError_le (ν := ν) hN hi hP hQ h (hdens hρ).1
-      rwa [(hdens hρ).2, Complex.one_re, mul_one] at hb
-    · unfold branchError
-      simp_rw [hbranch hP, hbranch hQ, ← Matrix.sub_mul, ← Matrix.mul_sub,
-        traceNorm_isometry_conj hW]
-      rw [sum_axis (P := P) (Q := Q) hi (fun p q => traceNorm (p * ρ * p - q * ρ * q)) (by
-        simp [traceNorm_posSemidef Matrix.PosSemidef.zero]), r1, r2, r3, r4]
-      have b1 := branch_norm_ge hP hQ h hs
-      have b2 := branch_norm_ge hQ.complement hP.complement
-        ((hQ.complement_overlap hP).trans ((Matrix.trace_mul_comm Q P).trans h)) hs
-      rw [← traceNorm_neg, neg_sub] at b2
-      linarith
-    · have ht (Z : Matrix (Fin 2) (Fin 2) ℂ) : (W * Z * Wᴴ).trace = Z.trace := by
-        rw [Matrix.trace_mul_cycle, hW, Matrix.one_mul]
-      unfold outcomeError
-      simp_rw [hbranch hP, hbranch hQ, ht]
-      rw [sum_axis (P := P) (Q := Q) hi
-        (fun p q => |(p * ρ * p).trace.re - (q * ρ * q).trace.re|) (by simp), r1, r2, r3, r4]
-      simp only [Matrix.trace_smul, hP.trace_one, hQ.trace_one, hP.complement.trace_one,
-        hQ.complement.trace_one, smul_eq_mul, mul_one, Complex.ofReal_re]
-      rw [show (1 + |Real.sin α|) / 2 - (1 - |Real.sin α|) / 2 = |Real.sin α| by ring,
-        show (1 - |Real.sin α|) / 2 - (1 + |Real.sin α|) / 2 = -|Real.sin α| by ring, abs_neg,
-        abs_abs]
-      ring
+        (by rw [h0, mul_zero])⟩
+  · exact ⟨_, worstState_attains hN hi hP hQ h hsin k⟩
 
 /-- **The exact error.** Over all states of the system and any nonempty finite reference, the
 largest summed trace-norm distance between the branch states is `2 √(1 - cos⁴ α)`. -/
@@ -838,6 +899,79 @@ theorem parityCheck_branchError_isGreatest [Nonempty ν] {N : Fin 2 → Matrix m
   branchError_isGreatest hN (by decide) (blochProjector_isAxis hn) (blochProjector_isAxis hn')
     (blochProjector_overlap h)
 
+/-- **The outcomes of a misaligned parity check.** In the setting of
+`parityCheck_branchError_isGreatest` the worst-case error of the outcome probabilities is
+`2 |sin α|`. -/
+theorem parityCheck_outcomeError_isGreatest [Nonempty ν] {N : Fin 2 → Matrix m m ℂ}
+    (hN : IsSector V N) {n n' : Fin 3 → ℝ} (hn : n ⬝ᵥ n = 1) (hn' : n' ⬝ᵥ n' = 1) {α : ℝ}
+    (h : n ⬝ᵥ n' = Real.cos (2 * α)) :
+    IsGreatest {e : ℝ | ∃ Y : Matrix (m × ν) (m × ν) ℂ, IsDensityOperator Y ∧
+      outcomeError (sectorReadout V N 0 1 (blochProjector n))
+        (sectorReadout V N 0 1 (blochProjector n')) Y = e} (2 * |Real.sin α|) :=
+  outcomeError_isGreatest hN (by decide) (blochProjector_isAxis hn) (blochProjector_isAxis hn')
+    (blochProjector_overlap h)
+
+/-- The code space of the two-qubit repetition code: `|0⟩ ↦ |00⟩` and `|1⟩ ↦ |11⟩`. -/
+def repetitionEmbedding : Matrix (Fin 2 × Fin 2) (Fin 2) ℂ :=
+  Matrix.of fun x j => if x = (j, j) then 1 else 0
+
+/-- Outside the code space, on the span of `|01⟩` and `|10⟩`, the check always gives the outcome
+`0` and does not change the state. -/
+def repetitionComplement (a : Fin 2) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  if a = 0 then Matrix.diagonal fun x => if x.1 = x.2 then 0 else 1 else 0
+
+/-- The code space of the two-qubit repetition code is a sector in the sense of `IsSector`, with a
+complement that is not zero. -/
+theorem repetition_isSector : IsSector repetitionEmbedding repetitionComplement where
+  isometry := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [repetitionEmbedding, Matrix.mul_apply]
+  range_zero a := by
+    ext i j
+    fin_cases a <;> fin_cases i <;> fin_cases j <;>
+      simp [repetitionEmbedding, repetitionComplement, Matrix.mul_apply, Matrix.diagonal_apply]
+  support_zero a := by
+    ext i j
+    fin_cases a <;> fin_cases i <;> fin_cases j <;>
+      simp [repetitionEmbedding, repetitionComplement, Matrix.mul_apply, Matrix.diagonal_apply]
+  complete := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [repetitionEmbedding, repetitionComplement, Matrix.mul_apply]
+
+private theorem tilted_axis (α : ℝ) :
+    (![0, 0, 1] : Fin 3 → ℝ) ⬝ᵥ ![0, 0, 1] = 1 ∧
+      (![Real.sin (2 * α), 0, Real.cos (2 * α)] : Fin 3 → ℝ) ⬝ᵥ
+        ![Real.sin (2 * α), 0, Real.cos (2 * α)] = 1 ∧
+      (![0, 0, 1] : Fin 3 → ℝ) ⬝ᵥ ![Real.sin (2 * α), 0, Real.cos (2 * α)] =
+        Real.cos (2 * α) := by
+  refine ⟨by simp [dotProduct, Fin.sum_univ_three], ?_,
+    by simp [dotProduct, Fin.sum_univ_three]⟩
+  simp only [dotProduct, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val]
+  linear_combination Real.sin_sq_add_cos_sq (2 * α)
+
+/-- **A misaligned check on two qubits, for every angle.** In the code space of the two-qubit
+repetition code the check reads the axis `z`, or by mistake the axis tilted by `2α` in the `x`-`z`
+plane. The exact errors of the states and of the outcome probabilities are `2 √(1 - cos⁴ α)` and
+`2 |sin α|`, for every nonempty finite reference. -/
+theorem repetition_error_isGreatest [Nonempty ν] (α : ℝ) :
+    IsGreatest {e : ℝ | ∃ Y : Matrix ((Fin 2 × Fin 2) × ν) ((Fin 2 × Fin 2) × ν) ℂ,
+      IsDensityOperator Y ∧
+      branchError (sectorReadout repetitionEmbedding repetitionComplement 0 1
+        (blochProjector ![0, 0, 1])) (sectorReadout repetitionEmbedding repetitionComplement 0 1
+          (blochProjector ![Real.sin (2 * α), 0, Real.cos (2 * α)])) Y = e}
+      (misalignedError α) ∧
+    IsGreatest {e : ℝ | ∃ Y : Matrix ((Fin 2 × Fin 2) × ν) ((Fin 2 × Fin 2) × ν) ℂ,
+      IsDensityOperator Y ∧
+      outcomeError (sectorReadout repetitionEmbedding repetitionComplement 0 1
+        (blochProjector ![0, 0, 1])) (sectorReadout repetitionEmbedding repetitionComplement 0 1
+          (blochProjector ![Real.sin (2 * α), 0, Real.cos (2 * α)])) Y = e}
+      (2 * |Real.sin α|) :=
+  have ⟨h1, h2, h3⟩ := tilted_axis α
+  ⟨parityCheck_branchError_isGreatest repetition_isSector h1 h2 h3,
+    parityCheck_outcomeError_isGreatest repetition_isSector h1 h2 h3⟩
+
 /-- A qubit without a complement is a sector of itself. -/
 theorem qubit_isSector :
     IsSector (1 : Matrix (Fin 2) (Fin 2) ℂ) (fun _ : Fin 2 => (0 : Matrix (Fin 2) (Fin 2) ℂ)) where
@@ -854,13 +988,8 @@ theorem qubit_branchError_isGreatest (α : ℝ) :
         (sectorReadout 1 (fun _ => 0) (0 : Fin 2) 1
           (blochProjector ![Real.sin (2 * α), 0, Real.cos (2 * α)])) Y = e}
       (misalignedError α) :=
-  parityCheck_branchError_isGreatest qubit_isSector
-    (by simp [dotProduct, Fin.sum_univ_three])
-    (by
-      simp only [dotProduct, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val]
-      linear_combination Real.sin_sq_add_cos_sq (2 * α))
-    (by simp [dotProduct, Fin.sum_univ_three])
+  parityCheck_branchError_isGreatest qubit_isSector (tilted_axis α).1 (tilted_axis α).2.1
+    (tilted_axis α).2.2
 
 end Sector
 

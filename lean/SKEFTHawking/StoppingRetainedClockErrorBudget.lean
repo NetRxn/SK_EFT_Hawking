@@ -7,7 +7,8 @@ import SKEFTHawking.MisalignedMeasurement
 
 The allowance `clockProjectorAllowance` comes from the operator norms of the projector drifts. The
 sharper `clockExactAllowance` is the exact worst-case error `2 √(1 - cos⁴(ω (t - t') / 2))` of one
-mistimed clock measurement. Each budget is given for both. -/
+mistimed clock measurement. The prefix budget is given for both. Exactness is proved for one
+measurement, not for the accumulated budget of a tree. -/
 
 noncomputable section
 open Matrix
@@ -250,10 +251,10 @@ theorem StoppingSchedule.durationInstrument_lift_mean_eq (ω ℏ E β : ℝ) (A 
       apply Finset.sum_congr rfl
       intro r _
       rw [Finset.sum_eq_single (S.duration r)]
-      · rw [if_pos rfl]
+      · rw [ite_eq_left rfl]
         rfl
       · intro b _ hb
-        exact if_neg hb.symm
+        exact ite_eq_right hb.symm
       · intro h
         exact (h (Finset.mem_univ _)).elim
 
