@@ -23,6 +23,8 @@ has `tr σ / 4 = (1 + 2sλ + s²)/4 = F_e(Φ)`.
   `avgGateFidelity_independentCoherence_target_le`,
   `isGreatest_entanglementFidelity_independentCoherence` : the same for `N` qubits that decohere
   independently, with their own parameters, and joint channels on all of them.
+* `isGreatest_avgGateFidelity_coherenceChannel`, `isGreatest_avgGateFidelity_independentCoherence` :
+  the exact optimum for the average gate fidelity.
 
 **Channels before the decoherence.** They obey the same ceiling as channels after it, for all
 parameters. The reason is that `F_e(Φ ∘ A) = F_e(A ∘ Φ)`. In particular preparing `|0⟩` before a
@@ -35,6 +37,9 @@ strongly damped period does not help: the fidelity is then `1/4`, which is at mo
   the ceiling for the time `t + t'`.
 * `T₂` is the pure dephasing time, as in `CoherenceFidelity`, not the total transverse time.
 * Post-selected data are not covered: post-selection is not trace preserving.
+* The fidelity is that of the whole register of decohering qubits. Encoding a smaller logical system
+  into the register, or using an extra system that does not decohere, is not covered; error
+  correction can raise a logical fidelity above the single-qubit value.
 
 The optimal-recovery program and its dual are standard; no priority is claimed.
 
@@ -84,6 +89,30 @@ theorem coherenceCertificate_sub_choi_posSemidef {γ p : ℝ} (hγ0 : 0 ≤ γ) 
     exacts [Complex.zero_le_real.mpr hdiag, le_rfl]
   have hW : ((s * (1 - 2 * p)) • vecMulVec w (star w)).PosSemidef :=
     (Matrix.posSemidef_vecMulVec_self_star w).smul hsl
+  -- the two dephasing operators are diagonal
+  let c : Fin 2 → ℂ := ![(Real.sqrt p : ℂ), -(Real.sqrt p : ℂ)]
+  have hD0 : dephasingKraus p 0 = Matrix.diagonal fun _ => (Real.sqrt (1 - p) : ℂ) := by
+    ext u v
+    fin_cases u <;> fin_cases v <;> simp [dephasingKraus]
+  have hD1 : dephasingKraus p 1 = Matrix.diagonal c := by
+    ext u v
+    fin_cases u <;> fin_cases v <;> simp [dephasingKraus, pauliZ, c]
+  -- dephasing multiplies the entries between different input states by `1 - 2p`
+  have hc : ∀ x y : Fin 2, (Real.sqrt (1 - p) : ℂ) * (starRingEnd ℂ) (Real.sqrt (1 - p) : ℂ)
+      + c x * (starRingEnd ℂ) (c y) = if x = y then 1 else 1 - 2 * (p : ℂ) := by
+    have h0 : c 0 = (Real.sqrt p : ℂ) := rfl
+    have h1 : c 1 = -(Real.sqrt p : ℂ) := rfl
+    refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩ <;>
+      simp only [h0, h1, map_neg, Complex.conj_ofReal, zero_ne_one, one_ne_zero, ↓reduceIte] <;>
+      first
+        | linear_combination hq + hpp
+        | linear_combination hq - hpp
+  have hdeph (A : Matrix (Fin 2) (Fin 2) ℂ) (x x' y y' : Fin 2) :
+      ∑ j, (A * dephasingKraus p j) x' x * (starRingEnd ℂ) ((A * dephasingKraus p j) y' y)
+        = A x' x * (starRingEnd ℂ) (A y' y) * if x = y then 1 else 1 - 2 * (p : ℂ) := by
+    rw [Fin.sum_univ_two, hD0, hD1]
+    simp only [Matrix.mul_diagonal, map_mul]
+    linear_combination (A x' x * (starRingEnd ℂ) (A y' y)) * hc x y
   convert hD.add hW using 1
   ext ⟨x, x'⟩ ⟨y, y'⟩
   rw [Matrix.sub_apply, choiMatrix_krausMap_apply]
@@ -92,15 +121,11 @@ theorem coherenceCertificate_sub_choi_posSemidef {γ p : ℝ} (hγ0 : 0 ≤ γ) 
     (ampDampKraus γ q.1 * dephasingKraus p q.2) x' x
       * (starRingEnd ℂ) ((ampDampKraus γ q.1 * dephasingKraus p q.2) y' y)),
     Fintype.sum_prod_type]
+  simp only [hdeph, Fin.sum_univ_two]
+  have hr : 1 + (s : ℂ) * (1 - 2 * (p : ℂ)) - γ = 1 - γ + (s : ℂ) * (1 - 2 * (p : ℂ)) := by ring
   fin_cases x <;> fin_cases x' <;> fin_cases y <;> fin_cases y' <;>
-    simp [ampDampKraus, dephasingKraus, pauliZ, coherenceCertificate, D, w, Matrix.mul_apply,
-      Fin.sum_univ_two, Matrix.vecMulVec_apply, Complex.conj_ofReal, ← hs]
-  · linear_combination -hq - hpp
-  · linear_combination (s : ℂ) * hpp - (s : ℂ) * hq
-  · linear_combination -((Real.sqrt γ : ℂ) * Real.sqrt γ) * hq
-      - ((Real.sqrt γ : ℂ) * Real.sqrt γ) * hpp - hg
-  · linear_combination (s : ℂ) * hpp - (s : ℂ) * hq
-  · linear_combination -((s : ℂ) * s) * hq - ((s : ℂ) * s) * hpp - hss
+    simp [ampDampKraus, coherenceCertificate, D, w, Matrix.vecMulVec_apply, Complex.conj_ofReal,
+      hss, hg, hr, ← hs]
 
 /-- The trace of the certificate gives the entanglement fidelity of the channel itself, so the
 ceiling is attained without any recovery. -/
@@ -186,8 +211,7 @@ theorem coherenceChannel_certificate {t T1 T2 : ℝ} (ht : 0 ≤ t) (hT1 : 0 < T
 /-- The adjoint of a unitary, as a one-element Kraus family, is a channel. -/
 theorem isKrausChannel_unitaryKraus_conjTranspose {d : ℕ} {U : Matrix (Fin d) (Fin d) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ) : IsKrausChannel (unitaryKraus Uᴴ) :=
-  isKrausChannel_unitaryKraus (Matrix.mem_unitaryGroup_iff.mpr
-    (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hU))
+  isKrausChannel_unitaryKraus (Unitary.star_mem hU)
 
 /-- **Coherence ceiling with a target gate.** Let the realised gate be `B ∘ Φ_t ∘ A` with arbitrary
 channels `A`, `B`. Its entanglement fidelity to any target unitary `U`, that is the entanglement
@@ -258,13 +282,51 @@ theorem isGreatest_entanglementFidelity_coherenceChannel {t T1 T2 : ℝ} (ht : 0
     exact entanglementFidelity_coherenceKraus_sandwich_le (cohGamma_nonneg ht hT1)
       cohGamma_le_one (cohP_nonneg ht hT2) (cohP_le_half t T2) hA hB
 
+/-- An exact optimum of the entanglement fidelity over channels before and after a channel `K` gives
+the exact optimum of the average gate fidelity, because the latter is strictly increasing in the
+former. -/
+theorem isGreatest_avgGateFidelity_of_entanglementFidelity {d m : ℕ} [NeZero d]
+    {K : Fin m → Matrix (Fin d) (Fin d) ℂ} (hK : IsKrausChannel K) {F : ℝ}
+    (h : IsGreatest {f : ℝ | ∃ (a b : ℕ) (A : Fin a → Matrix (Fin d) (Fin d) ℂ)
+        (B : Fin b → Matrix (Fin d) (Fin d) ℂ), IsKrausChannel A ∧ IsKrausChannel B ∧
+        f = entanglementFidelity (composeKraus B (composeKraus K A))} F) :
+    IsGreatest {f : ℝ | ∃ (a b : ℕ) (A : Fin a → Matrix (Fin d) (Fin d) ℂ)
+        (B : Fin b → Matrix (Fin d) (Fin d) ℂ), IsKrausChannel A ∧ IsKrausChannel B ∧
+        f = avgGateFidelity (composeKraus B (composeKraus K A))}
+      (((d : ℝ) * F + 1) / ((d : ℝ) + 1)) := by
+  obtain ⟨⟨a, b, A, B, hA, hB, rfl⟩, hmax⟩ := h
+  refine ⟨⟨a, b, A, B, hA, hB, ?_⟩, ?_⟩
+  · exact (avgGateFidelity_eq _
+      (isKrausChannel_composeKraus hB (isKrausChannel_composeKraus hK hA))).symm
+  · rintro f ⟨a', b', A', B', hA', hB', rfl⟩
+    rw [avgGateFidelity_eq _
+      (isKrausChannel_composeKraus hB' (isKrausChannel_composeKraus hK hA'))]
+    have h' := hmax ⟨a', b', A', B', hA', hB', rfl⟩
+    gcongr
+
+/-- **The coherence-limited average gate fidelity is the exact optimum** over all channels before
+and after the decoherence. -/
+theorem isGreatest_avgGateFidelity_coherenceChannel {t T1 T2 : ℝ} (ht : 0 ≤ t)
+    (hT1 : 0 < T1) (hT2 : 0 < T2) :
+    IsGreatest {f : ℝ | ∃ (a b : ℕ) (A : Fin a → Matrix (Fin 2) (Fin 2) ℂ)
+        (B : Fin b → Matrix (Fin 2) (Fin 2) ℂ), IsKrausChannel A ∧ IsKrausChannel B ∧
+        f = avgGateFidelity (composeKraus B (composeKraus (coherenceChannel t T1 T2) A))}
+      (1 / 2 + (1 / 6) * Real.exp (-t / T1) + (1 / 3) * Real.exp (-t / (2 * T1) - t / T2)) := by
+  have h := isGreatest_avgGateFidelity_of_entanglementFidelity
+    (isKrausChannel_coherenceChannel ht hT1 hT2)
+    (isGreatest_entanglementFidelity_coherenceChannel ht hT1 hT2)
+  convert h using 1
+  push_cast
+  ring
+
 /-! ## Independently decohering qubits -/
 
 variable {N : ℕ}
 
 /-- Independent decoherence of `N` qubits, qubit `q` with duration `t q`, relaxation time `T1 q`
 and pure dephasing time `T2 q`. -/
-noncomputable def independentCoherence (t T1 T2 : Fin N → ℝ) :=
+noncomputable def independentCoherence (t T1 T2 : Fin N → ℝ) :
+    Fin (Fintype.card (Fin N → Fin (2 * 2))) → Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ :=
   independentKraus fun q => coherenceChannel (t q) (T1 q) (T2 q)
 
 /-- Independent decoherence is a channel on the `N`-qubit register. -/
@@ -323,7 +385,8 @@ theorem avgGateFidelity_independentCoherence_target_le {t T1 T2 : Fin N → ℝ}
   gcongr
 
 /-- **The `N`-qubit value is the exact optimum** over all pairs of joint channels before and after
-independent decoherence. In particular entangling operations do not help. -/
+independent decoherence. In particular joint channels, entangling ones included, do not raise the
+fidelity of the full `N`-qubit register. -/
 theorem isGreatest_entanglementFidelity_independentCoherence {t T1 T2 : Fin N → ℝ}
     (ht : ∀ q, 0 ≤ t q) (hT1 : ∀ q, 0 < T1 q) (hT2 : ∀ q, 0 < T2 q) :
     IsGreatest {f : ℝ | ∃ (a b : ℕ) (A : Fin a → Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ)
@@ -340,5 +403,32 @@ theorem isGreatest_entanglementFidelity_independentCoherence {t T1 T2 : Fin N �
     have h := entanglementFidelity_independentCoherence_target_le ht hT1 hT2
       (one_mem (Matrix.unitaryGroup (Fin (2 ^ N)) ℂ)) hA hB
     rwa [Matrix.conjTranspose_one, entanglementFidelity_one_composeKraus] at h
+
+/-- The average gate fidelity of independent decoherence, with `d = 2ᴺ`, is
+`(d ∏ F_e,q + 1) / (d + 1)`. -/
+theorem avgGateFidelity_independentCoherence {t T1 T2 : Fin N → ℝ} (ht : ∀ q, 0 ≤ t q)
+    (hT1 : ∀ q, 0 < T1 q) (hT2 : ∀ q, 0 < T2 q) :
+    avgGateFidelity (independentCoherence t T1 T2)
+      = ((2 : ℝ) ^ N * ∏ q, (1 + Real.exp (-t q / T1 q)
+          + 2 * Real.exp (-t q / (2 * T1 q) - t q / T2 q)) / 4 + 1) / ((2 : ℝ) ^ N + 1) := by
+  rw [avgGateFidelity_eq _ (isKrausChannel_independentCoherence ht hT1 hT2),
+    entanglementFidelity_independentCoherence ht hT2]
+  push_cast
+  rfl
+
+/-- **The `N`-qubit average gate fidelity is the exact optimum** over all pairs of joint channels
+before and after independent decoherence. It is the fidelity of the full register. -/
+theorem isGreatest_avgGateFidelity_independentCoherence {t T1 T2 : Fin N → ℝ}
+    (ht : ∀ q, 0 ≤ t q) (hT1 : ∀ q, 0 < T1 q) (hT2 : ∀ q, 0 < T2 q) :
+    IsGreatest {f : ℝ | ∃ (a b : ℕ) (A : Fin a → Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ)
+        (B : Fin b → Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ), IsKrausChannel A ∧ IsKrausChannel B ∧
+        f = avgGateFidelity (composeKraus B (composeKraus (independentCoherence t T1 T2) A))}
+      (((2 : ℝ) ^ N * ∏ q, (1 + Real.exp (-t q / T1 q)
+        + 2 * Real.exp (-t q / (2 * T1 q) - t q / T2 q)) / 4 + 1) / ((2 : ℝ) ^ N + 1)) := by
+  have h := isGreatest_avgGateFidelity_of_entanglementFidelity
+    (isKrausChannel_independentCoherence ht hT1 hT2)
+    (isGreatest_entanglementFidelity_independentCoherence ht hT1 hT2)
+  push_cast at h
+  exact h
 
 end SKEFTHawking.QuantumNetwork

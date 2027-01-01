@@ -28,7 +28,10 @@ The ceiling reading has a proved part and a modelled part.
   `B ∘ Φ_t ∘ A` with any trace preserving channels `A` and `B`, then its average gate fidelity to
   any target unitary is at most `F_avg(Φ_t)`. So errors that act before or after the decoherence
   cannot raise the fidelity above the closed form. The same holds for any number of independently
-  decohering qubits and joint channels on all of them.
+  decohering qubits and joint channels on all of them. The fidelity there is that of the whole
+  register. A smaller logical system encoded in the register, or an extra system that does not
+  decohere, is not covered, and error correction can raise a logical fidelity above the
+  single-qubit value. Controls inserted between two periods of decoherence are not covered.
 * *Model*: that a physical gate has the form `B ∘ Φ_t ∘ A`. Decoherence during a driven gate does
   not have it unless the evolution can be moved past the noise. Post-selected data are also outside
   the theorem, because post-selection is not trace preserving.
