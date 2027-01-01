@@ -77,8 +77,10 @@ structure SonicHorizon (bg : FluidBackground) where
   x_H : ℝ
   /-- At the horizon, flow speed equals sound speed -/
   horizon_condition : bg.velocity x_H = bg.soundSpeed x_H
-  /-- Surface gravity: κ = |dv/dx + dc_s/dx| evaluated at x_H.
-      This determines the Hawking temperature T_H = ℏκ/(2πk_B). -/
+  /-- Surface gravity. The intended value is κ = d(v - c_s)/dx at x_H, which
+      determines the Hawking temperature T_H = ℏκ/(2πk_B). Here it is a free
+      positive number: the relation to the gradient is a field of
+      `HawkingThermalLimit.GradientHorizon`, not of this structure. -/
   surfaceGravity : ℝ
   /-- Surface gravity is strictly positive (non-degenerate horizon) -/
   surfaceGravity_pos : 0 < surfaceGravity

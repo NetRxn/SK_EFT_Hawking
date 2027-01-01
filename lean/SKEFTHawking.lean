@@ -132,15 +132,14 @@ import SKEFTHawking.QuantumCrooks.KafriDeffner
 import SKEFTHawking.QuantumCrooks.Quasiprobability
 import SKEFTHawking.QuantumCrooks.PerarnauLlobet
 -- Phase 6n Wave 2b Stage 2-3 substantive lift: the canonical 2-level
--- Perarnau-Llobet counterexample, made concrete. Specializes the parametric
--- no-go to the substantive quantum no-go via direct Matrix (Fin 2) (Fin 2) ℝ
--- computation + the disagreement witness `perarnau_h_disagree`.
+-- example of Perarnau-Llobet et al.: the two averages, computed with
+-- Matrix (Fin 2) (Fin 2) ℝ. The no-go about measurements is WorkMeasurementNoGo.
 import SKEFTHawking.QuantumCrooks.Concrete
 -- Phase 6n Wave 2b Stage 2-3 ℂ-extension (Session 10, 2026-05-05):
 -- Matrix (Fin 2) (Fin 2) ℂ generalization of the canonical 2-level
 -- Perarnau-Llobet substrate. Includes σ_y (genuinely complex Hermitian
--- Hamiltonian) as a non-trivial example, ℂ-form disagreement witness,
--- ℂ-form quantum no-go theorem, and cross-bridge to the ℝ form.
+-- Hamiltonian) as a non-trivial example, the comparison of the two averages
+-- over ℂ, and the bridge to the ℝ form.
 import SKEFTHawking.QuantumCrooks.ConcreteComplex
 -- Phase 6n Wave 2b higher-dimensional ℂ generalization (Session 13, 2026-05-05):
 -- Block-diagonal embedding of the canonical 2-level Perarnau-Llobet ℂ substrate
@@ -5991,6 +5990,12 @@ import SKEFTHawking.CrooksAnalogHawking.EntropyProductionSign
 import SKEFTHawking.GloriosoLiu.PhononEntropyCurrent
 import SKEFTHawking.MajoranaMonomialGap
 import SKEFTHawking.PhononWaveEquation
+import SKEFTHawking.ETH.WindowThermalization
+import SKEFTHawking.HawkingModeRatio
+import SKEFTHawking.HawkingThermalLimit
+import SKEFTHawking.QuantumCrooks.WorkMeasurementNoGo
+import SKEFTHawking.QuantumNetwork.BB84ErrorLimit
+import SKEFTHawking.WaveCauchyProblem
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

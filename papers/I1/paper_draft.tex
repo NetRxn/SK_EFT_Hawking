@@ -2326,7 +2326,11 @@ $\partial_t^2 u = c^2\, \partial_x^2 u$ on $\mathbb{R}^2$, encoded by
 the predicate \texttt{IsClassicalWaveSolution} as an equality of
 iterated single-variable derivatives at every point, which agrees
 with the classical equation on twice continuously differentiable
-fields. Three results are proved outright. Two exhibit explicit
+fields. Without that regularity the predicate is too weak: a function
+that is continuous nowhere satisfies it
+(\texttt{roughWave\_isClassicalWaveSolution},
+\texttt{roughWave\_not\_continuousAt}). Three results about the
+predicate are proved outright. Two exhibit explicit
 solutions, the constant field
 (\texttt{const\_isClassicalWaveSolution}) and the linear travelling
 wave $u(t,x) = a(x - ct) + b$
@@ -2348,16 +2352,15 @@ in the substrate asserts it. The
 predicate \texttt{IsHarmonicGauge}
 (\texttt{lean/SKEFTHawking/CauchyProblem.lean}) reserves a name for
 the gauge condition, and as currently written every chart satisfies
-it. \texttt{IsLocallyWellPosed}, in the same module, is defined to be
-the trivially true proposition. Consequently
-\texttt{waveSolution\_implies\_locally\_well\_posed} is an
-architectural marker in the third state: it records where the
-eventual well-posedness argument attaches to the concrete solution
-theory, and it proves nothing about the Einstein equations. No
-theorem in the substrate consumes \texttt{IsLocallyWellPosed} as a
-hypothesis, which is the honest reading of a predicate that is
-currently vacuous. The apex content of this module is the solution
-theory, and the scoping decision is that the missing partial
+it. For the one-dimensional equation itself the initial value problem
+is proved (\texttt{lean/SKEFTHawking/WaveCauchyProblem.lean}): for
+$c \neq 0$ and initial data with two and one continuous derivatives
+there is exactly one twice continuously differentiable solution, given
+by d'Alembert's formula (\texttt{solvesWaveCauchy\_iff}), and the
+problem is well posed exactly when $c \neq 0$
+(\texttt{waveProblemWellPosed\_iff}). This proves nothing about the
+Einstein equations. The apex content of these modules is the solution
+theory in one dimension, and the scoping decision is that the missing partial
 differential equation machinery, local existence for quasilinear
 hyperbolic systems and the energy estimates it rests on, is named
 rather than rebuilt.
@@ -2405,13 +2408,13 @@ a real proof would require; a registered name is excluded from theorem
 totals; and a registered name is not cited in a paper as a result.
 The first of those is a hand-maintained registry rather than a
 derivation, and on inspection it does not have the coverage the other
-two controls assume. Seven definitions in the substrate unfold to the
-trivially true proposition: \texttt{IsLocallyWellPosed} and
+two controls assume. Six definitions in the substrate unfold to the
+trivially true proposition:
 \texttt{IsBelRobinsonEnergyFinite} in the Cauchy-problem module,
 \texttt{IsStationaryAxisymmetricVacuumBH}, and two pairs named
 \texttt{hasCTPStructure} and \texttt{hasHermiticity} in the
-Schwinger--Keldysh axiom modules. None of the seven is registered, and
-the registry's entries are a different family of names. The seventh
+Schwinger--Keldysh axiom modules. None of the six is registered, and
+the registry's entries are a different family of names. One of them
 was missed on a first pass because its definition splits \texttt{:
 Prop :=} and \texttt{True} across two lines, which a line-oriented
 scan does not see. That is the same shape of measurement error this

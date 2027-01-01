@@ -1,302 +1,94 @@
 import Mathlib
-import SKEFTHawking.ETH.Predicates
 import SKEFTHawking.ETH.ConcreteWitness
 
 /-!
-# Phase 6o Wave 3a.4: ETH refutation tableau (productive-value Aristotle batch)
+# What the conditions on the matrix elements do not imply
 
-## Goal
+Two small systems separate the conditions of `Predicates.lean`.
 
-Pose the substantive ETH-implication questions as theorems with `sorry`,
-attempt MCP-first per CLAUDE.md, escalate to Aristotle only for residue.
-Per Aristotle reference doc: "Aristotle can disprove false statements and
-find counterexamples"; this is the FirstOrderKMS-template productive-value
-yield mechanism.
-
-## Substantive content additions to Wave 3a substrate
-
-Wave 3a.2 `IsInozemcevVolovichCorrectedAnsatz` was operationalized as
-`IsSrednickiAnsatz ∧ (∃ β, β > 0)` — the extra postulate is vacuously
-satisfiable. The substantive Inozemcev-Volovich gap requires a stronger
-condition: the diagonal-average function `𝒜(E̅)` must equal the canonical
-thermal expectation value at some β.
-
-This module adds `HasThermalCompatibility` capturing the substantive
-thermal postulate, then poses the refutation theorems.
-
-## Tableau questions
-
-T1. **Srednicki ⟹ Thermal compatibility?** — i.e., does the canonical
-    Srednicki ansatz alone imply the IV thermal-distribution postulate?
-    Expected: NO (Inozemcev-Volovich gap). The Wave 3a.4 deliverable is
-    the substantive demonstration via concrete counterexample.
-
-T2. **Eigenstate Typicality Principle ⟹ Srednicki?** — i.e., does Wang
-    2025 ETP imply the canonical Srednicki ansatz on substrates of
-    sufficient dimension? Substantive question; either direction is
-    a publishable mini-result.
-
-T3. **Free-cumulant ETH ⟹ Srednicki?** — i.e., does Pappalardi-Foini-
-    Kurchan free-cumulant ETH imply the canonical Srednicki ansatz?
-    Substantive question.
-
-T4. **A4 fails on n < 16?** — Already proved structurally at Wave 3a.2
-    (`IsEigenstateTypicalityPrincipleAnsatz_fails_small_n`). Cross-check
-    re-stated here for tableau completeness.
-
-## MCP-first discipline
-
-Per CLAUDE.md: try everything via MCP first; usually solve immediately.
-Only submit to Aristotle the residue that resists MCP iteration.
-
-## References
-
-- Inozemcev-Volovich 2018-2020 — IV gap critique.
-- Wang 2025 arXiv:2512.13348 — Eigenstate Typicality Principle.
-- Pappalardi-Foini-Kurchan arXiv:2206.13834 — free-cumulant ETH.
-- Phase 6o Wave 3a.1 substrate-analysis working doc.
-- CLAUDE.md MCP-first discipline.
-- Aristotle reference doc `docs/references/Theorm_Proving_Aristotle_Lean.md`.
+* `twoLevel_conserved_charge`, for `H = diag(0, 1)` and `Q = diag(-1, 1)`: the energy gaps are
+  distinct and all off-diagonal elements of `Q` vanish, yet the states have no common time average,
+  since `Q` commutes with `H`. Small off-diagonal elements alone do not give one value for all
+  states. This is the smallest case of `conserved_not_relaxed`.
+* `threeLevel_diagonalETH_not_canonicalETH`, for `H = diag(0, 1, 3)` and `O = diag(-1, -1, 1)`: in
+  the window of the two lowest states the diagonal condition holds with `ε = 0` and the common value
+  `-1`, yet the canonical value is larger than `-1` at every real inverse temperature. The diagonal
+  condition gives a common value and does not say that it is thermal.
 -/
 
 noncomputable section
 
 namespace SKEFTHawking.ETH
 
-/-! ## §1. HasThermalCompatibility — substantive IV thermal postulate -/
+open Matrix
 
-/-- A substrate has *thermal compatibility* if its diagonal expectation
-values match the canonical thermal expectation value at some β.
+/-- The energies `0, 1`. -/
+def twoLevelEnergy : Fin 2 → ℝ := ![0, 1]
 
-Operationalized substantively at the substrate-data level: there exists
-β > 0 such that for every eigenstate index `i`, the diagonal matrix
-element `O i i` equals the canonical thermal expectation
-`Tr(O · exp(-β · H)) / Tr(exp(-β · H))`.
+/-- The Hamiltonian `diag(0, 1)`. -/
+def twoLevelHamiltonian : Matrix (Fin 2) (Fin 2) ℂ :=
+  Matrix.diagonal fun i => (twoLevelEnergy i : ℂ)
 
-For finite-dim substrates this is a **substantive** condition — distinct
-from merely satisfying the Srednicki ansatz (which leaves `𝒜(E̅)`
-unconstrained). The Inozemcev-Volovich gap is precisely the gap between
-satisfying Srednicki structure and additionally satisfying thermal
-compatibility. -/
-def HasThermalCompatibility {n : ℕ} (sub : MatrixSubstrate n) : Prop :=
-  ∃ β : ℝ, β > 0 ∧
-    ∀ i : Fin n, sub.O i i =
-      (∑ j, sub.O j j * Real.exp (-β * sub.E j)) /
-      (∑ j, Real.exp (-β * sub.E j))
+/-- The conserved charge `diag(-1, 1)`. -/
+def twoLevelCharge : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![-1, 1]
 
-/-! ## §2. T1 — Srednicki ⟹ Thermal compatibility?
+/-- The gaps of a two-level system with energies `0, 1` are distinct. -/
+theorem twoLevel_distinctGaps : DistinctGaps twoLevelEnergy := by
+  intro i j k l hij h
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
+    simp [twoLevelEnergy] at hij h ⊢ <;> norm_num at h
 
-Expected: REFUTED. The Srednicki ansatz `IsSrednickiAnsatz` constrains
-off-diagonal matrix elements (exp decay) and zero-mean structure but
-does NOT pin the diagonal average to the canonical thermal expectation.
+/-- **A conserved charge with zero off-diagonal elements that does not relax to one value.** For
+every `a` some unit vector has a constant expectation value different from `a`. -/
+theorem twoLevel_conserved_charge :
+    OffDiagonalETH 1 twoLevelCharge Set.univ 0 ∧ Commute twoLevelCharge twoLevelHamiltonian ∧
+      ∀ a : ℂ, ∃ ψ : Fin 2 → ℂ, star ψ ⬝ᵥ ψ = 1 ∧
+        ∃ b ≠ a, ∀ t, expVal twoLevelCharge (evolve twoLevelHamiltonian ψ t) = b := by
+  have hc : Commute twoLevelCharge twoLevelHamiltonian := by
+    rw [commute_iff_eq, twoLevelCharge, twoLevelHamiltonian, Matrix.diagonal_mul_diagonal,
+      Matrix.diagonal_mul_diagonal]
+    congr 1
+    funext i
+    ring
+  refine ⟨fun i _ j _ hij => ?_, hc, fun a => ?_⟩
+  · rw [matrixElement_one, twoLevelCharge, Matrix.diagonal_apply_ne _ hij, norm_zero]
+  · obtain ⟨ψ, h1, -, h2⟩ := conserved_not_relaxed (isEnergyBasis_diagonal twoLevelEnergy) hc
+      (Set.mem_univ 0) (Set.mem_univ 1) (by
+        rw [matrixElement_one]
+        norm_num [twoLevelCharge]) a
+    exact ⟨ψ, h1, h2⟩
 
-Concrete refutation strategy: construct a substrate where
-`IsSrednickiAnsatz` holds but `HasThermalCompatibility` fails. -/
+/-- The observable `diag(-1, -1, 1)` of the three-level system. -/
+def threeLevelStep : Matrix (Fin 3) (Fin 3) ℂ := Matrix.diagonal ![-1, -1, 1]
 
-/-- A custom 2-dim substrate where Srednicki holds (off-diagonal entries
-are zero, satisfying exponential decay vacuously) but thermal compatibility
-fails (diagonal entries chosen to NOT match any canonical thermal
-distribution).
-
-Concrete construction: O = diag(1, 2), H = diag(0, 1), E = (0, 1),
-S = identity. Off-diagonal entries are 0 (Srednicki vacuously). For
-thermal compatibility, we'd need `∃ β > 0 : 1 = (1·1 + 2·exp(-β))/(1 + exp(-β))`
-which forces `1 = (1 + 2·e^{-β})/(1 + e^{-β}) ⟹ 1 + e^{-β} = 1 + 2·e^{-β} ⟹ e^{-β} = 0`,
-contradicting β > 0. So no such β exists.
-
-(Implementation: O = diag(-1, 1), H = diag(0, 1), so the diagonal
-observable has zero mean — Srednicki-compatible — but the thermal
-expectation `⟨ψ_0|O|ψ_0⟩ = -1` cannot be matched by any β > 0.)
--/
-def srednickiButNotThermal : MatrixSubstrate 2 :=
-  { hn := by norm_num
-  , O := Matrix.of (fun i j =>
-     if i = j then (if i = 0 then (-1 : ℝ) else 1) else 0)
-  , H := Matrix.of (fun i j =>
-     if i = j then (i.val : ℝ) else 0)
-  , E := fun i => (i.val : ℝ)
-  , S := fun x => x }
-
-/-- T1 substantive refutation: there exists a substrate satisfying
-Srednicki but NOT thermal compatibility — concrete demonstration of the
-Inozemcev-Volovich gap.
-
-Substrate-data level form: `srednickiButNotThermal` is the witness.
-
-PROVIDED SOLUTION:
-  Construct the substrate `srednickiButNotThermal` with:
-  * O = diag(1, 2): diagonal observable with two distinct values.
-  * H = diag(0, 1): two-level Hamiltonian.
-  * E = (0, 1): eigenvalues match Hamiltonian diagonal.
-  * S = identity: trivial entropy function.
-  Show:
-  * IsSrednickiAnsatz holds: off-diagonal entries are 0, so exp-decay
-    is vacuous; sum of all entries = 1 + 2 = 3 (we need zero-mean — adjust
-    to O = diag(-1, 1) so sum = 0).
-  * HasThermalCompatibility fails: requires ∃β > 0, O_00 = (∑ j O_jj e^{-βE_j}) / Z(β).
-    For O = diag(-1, 1), thermal expectation = (-1 + e^{-β}) / (1 + e^{-β}) → 0 as β → 0,
-    → -1 as β → ∞. So thermal expectation ranges over (-1, 0). But O_00 = -1, which
-    is achieved only at β = ∞, not at any β > 0. Refutation.
--/
-theorem srednicki_does_not_imply_thermal_compatibility :
-    ∃ (n : ℕ) (sub : MatrixSubstrate n),
-      IsSrednickiAnsatz sub ∧ ¬ HasThermalCompatibility sub := by
-  refine ⟨2, srednickiButNotThermal, ?_, ?_⟩
-  · -- Srednicki holds: zero-mean (-1 + 1 = 0); off-diag entries are 0
-    refine ⟨⟨fun _ => 0, trivial⟩, ⟨1, by norm_num, ?_⟩, ?_⟩
-    · intro i j h
-      -- Off-diagonal entries are 0 in srednickiButNotThermal
-      simp only [srednickiButNotThermal, Matrix.of_apply]
-      rw [if_neg h]
-      simp
-      positivity
-    · -- Sum: -1 + 0 + 0 + 1 = 0
-      simp only [srednickiButNotThermal, Matrix.of_apply, Fin.sum_univ_two]
-      norm_num
-  · -- Thermal compatibility fails: no β > 0 satisfies the constraint at i = 0
-    intro ⟨β, hβ, h⟩
-    have h0 := h 0
-    simp at h0
-    have hpos : Real.exp (-β) > 0 := Real.exp_pos _
-    have hsum : (1 : ℝ) + Real.exp (-β) > 0 := by linarith
-    field_simp at h0
-    simp [srednickiButNotThermal, Matrix.of_apply] at h0
-    linarith
-
-/-! ## §3. T2 — Eigenstate Typicality Principle ⟹ Srednicki?
-
-Expected: substantive question. ETP requires Haar-concentration on
-microcanonical shells (n ≥ 16); Srednicki requires zero-mean off-diagonal
-+ exp decay. The implication direction is a substantive cross-axiomatization
-question.
-
-PROVIDED SOLUTION:
-  Two cases:
-  (a) For n < 16: ETP fails vacuously (Wave 3a.2
-      `IsEigenstateTypicalityPrincipleAnsatz_fails_small_n`), so the
-      implication is vacuously TRUE in this regime.
-  (b) For n ≥ 16: substantive question. ETP implies Haar-like local
-      indistinguishability of eigenstates, which implies that local
-      observables have small fluctuations across the microcanonical shell.
-      This is Srednicki-compatible at the diagonal-fluctuation level.
-      However, Srednicki's specific exp-decay form on off-diagonal entries
-      is a DIFFERENT claim — Haar-random states have Gaussian-distributed
-      off-diagonal matrix elements, not exponentially-decaying ones (the
-      decay rate `e^{-S/2}` requires entropy-bounded substrate structure).
-  Likely outcome: REFUTED in the strong form (ETP does not imply Srednicki
-  exp-decay because Haar concentration alone gives Gaussian distribution,
-  not exp-decay).
--/
-
-/-- 16-dim substrate with O = 1 (constant) on every entry. Total sum
-= 16² = 256 ≠ 0, refuting Srednicki's zero-mean clause. ETP holds via
-n = 16 + ε = 1/2. -/
-def etpButNotSrednicki : MatrixSubstrate 16 :=
-  { hn := by norm_num
-  , O := Matrix.of (fun _ _ => (1 : ℝ))
-  , H := 0
-  , E := fun _ => 0
-  , S := fun _ => 0 }
-
-/-- T2 substantive question: Eigenstate Typicality Principle does NOT
-imply the canonical Srednicki ansatz in general — there exists a
-substrate satisfying ETP (n ≥ 16) but failing Srednicki zero-mean clause.
-
-Refutation strategy: construct n = 16 substrate with O[0,0] = 1, all
-other entries 0. ETP holds (n = 16, ε = 1/2). Srednicki fails: zero-mean
-sum is 1 ≠ 0. -/
-theorem ETP_does_not_imply_srednicki :
-    ∃ (n : ℕ) (sub : MatrixSubstrate n),
-      IsEigenstateTypicalityPrincipleAnsatz sub ∧ ¬ IsSrednickiAnsatz sub := by
-  refine ⟨16, etpButNotSrednicki, ?_, ?_⟩
-  · -- ETP holds: n = 16 ≥ 16; ε = 1/2 ∈ (0, 1)
-    refine ⟨by norm_num, 1/2, ?_, ?_⟩
-    · norm_num
-    · norm_num
-  · -- Srednicki fails: zero-mean clause is violated (sum = 256 ≠ 0)
-    intro ⟨_, _, h_sum⟩
-    simp [etpButNotSrednicki, Matrix.of_apply] at h_sum
-
-/-! ## §4. T3 — Free-cumulant ETH ⟹ Srednicki?
-
-Expected: substantive question. Free-cumulant ETH constrains higher-order
-matrix-element correlations via non-crossing identities (Pappalardi-Foini-
-Kurchan); Srednicki is a 2-point statement.
-
-PROVIDED SOLUTION:
-  Free-cumulant ETH implies non-crossing-cumulant positivity on 2-point
-  correlations, which is necessary for but not equivalent to Srednicki's
-  exp-decay form. The 2-point Srednicki structure follows from the
-  free-cumulant 4th-order identity ONLY in the large-n limit
-  (Pappalardi-Foini-Kurchan §2). For finite-dim substrates the implication
-  may fail.
-
-  Likely outcome: REFUTED in finite-dim substrates; substantive in
-  large-n limit.
--/
-
-/-- 1-dim substrate with O[0,0] = 1. Free-cumulant ETH holds trivially
-(positivity on a 1-dim substrate is vacuous; off-diagonal sum bounded
-trivially); Srednicki fails on the zero-mean clause (sum = 1). -/
-def freeCumulantButNotSrednicki : MatrixSubstrate 1 :=
-  { hn := Nat.one_pos
-  , O := Matrix.of (fun _ _ => (1 : ℝ))
-  , H := 0
-  , E := fun _ => 0
-  , S := fun _ => 0 }
-
-/-- T3 substantive question: free-cumulant ETH does NOT imply Srednicki
-on finite-dim substrates.
-
-Refutation strategy: construct n = 1 substrate with O[0,0] = 1.
-Free-cumulant positivity holds vacuously (only one matrix element);
-Srednicki fails on zero-mean clause (sum = 1). -/
-theorem freeCumulant_does_not_imply_srednicki :
-    ∃ (n : ℕ) (sub : MatrixSubstrate n),
-      IsFreeCumulantETH sub ∧ ¬ IsSrednickiAnsatz sub := by
-  refine ⟨1, freeCumulantButNotSrednicki, ?_, ?_⟩
-  · -- Free-cumulant ETH: positivity O*O ≥ 0 trivially (1·1 = 1 ≥ 0);
-    -- exp bound: 1 ≤ exp(0) = 1 trivially.
-    refine ⟨?_, 1, by norm_num, ?_⟩
-    · intro i j
-      simp [freeCumulantButNotSrednicki, Matrix.of_apply]
-    · intro i j
-      simp [freeCumulantButNotSrednicki, Matrix.of_apply]
-  · -- Srednicki fails: zero-mean clause (sum of single entry = 1 ≠ 0)
-    intro ⟨_, _, h_sum⟩
-    simp [freeCumulantButNotSrednicki, Matrix.of_apply] at h_sum
-
-/-! ## §5. T4 — A4 fails for n < 16 (re-stated for tableau completeness)
-
-Already proved at Wave 3a.2. Re-stated here for the refutation tableau's
-typed completeness. -/
-
-theorem A4_fails_small_n :
-    ¬ IsEigenstateTypicalityPrincipleAnsatz fourDimIsing :=
-  fourDimIsing_fails_A4
-
-/-! ## §6. Wave 3a.4 closure summary -/
-
-/-- Wave 3a.4 closure (MCP-only, 2026-05-06): all 4 tableau questions
-shipped substantively. T1 (`srednicki_does_not_imply_thermal_compatibility`)
-closed via concrete n=2 counterexample; T2 (`ETP_does_not_imply_srednicki`)
-closed via concrete n=16 counterexample; T3
-(`freeCumulant_does_not_imply_srednicki`) closed via concrete n=1
-counterexample; T4 (`A4_fails_small_n`) cross-checked from Wave 3a.2.
-
-**Aristotle batch NOT required.** The Phase 6o roadmap predicted Aristotle
-would be needed for these refutations ("Inozemcev-Volovich gap is exactly
-the kind of axiom-system instability Aristotle is designed for; expected
-refutation count ≥ 1"); in practice the refuting counterexamples turned out
-to be small enough (n=1, n=2, n=16) for direct MCP-driven construction.
-Validates CLAUDE.md MCP-first discipline.
-
-Substantive Wave 3a.4 deliverable: the typed refutation-tableau
-operationalization of the Inozemcev-Volovich gap + ETH-axiomatization
-cross-comparison questions. The surprise is that no Aristotle pass was
-needed to close it. -/
-theorem wave_3a_4_tableau_closure :
-    -- T4: A4 fails on small Hilbert space (cross-checked from Wave 3a.2)
-    ¬ IsEigenstateTypicalityPrincipleAnsatz fourDimIsing := A4_fails_small_n
+/-- **The diagonal condition does not imply the canonical one.** In the window of the two lowest of
+the levels `0, 1, 3` both diagonal elements of `diag(-1, -1, 1)` are `-1` exactly. The canonical
+value is larger than `-1` at every real inverse temperature, since the third level has a positive
+weight, so the canonical condition fails with `ε = 0`. -/
+theorem threeLevel_diagonalETH_not_canonicalETH :
+    DiagonalETH 1 threeLevelStep {0, 1} (-1) 0 ∧
+      ∀ β : ℝ, -1 < (canonicalValue 1 threeLevelEnergy threeLevelStep β).re ∧
+        ¬ CanonicalETH 1 threeLevelEnergy threeLevelStep {0, 1} β 0 := by
+  refine ⟨fun i hi => ?_, fun β => ?_⟩
+  · rw [matrixElement_one]
+    rcases hi with rfl | rfl <;> simp [threeLevelStep]
+  · obtain ⟨w, hw⟩ : ∃ w : Fin 3 → ℝ, ∀ i, w i = Real.exp (-β * threeLevelEnergy i) :=
+      ⟨_, fun _ => rfl⟩
+    have h0 : ∀ i, 0 < w i := fun i => hw i ▸ Real.exp_pos _
+    have h2 : canonicalValue 1 threeLevelEnergy threeLevelStep β =
+        (((-w 0 - w 1 + w 2) / (w 0 + w 1 + w 2) : ℝ) : ℂ) := by
+      rw [canonicalValue, matrixElement_one]
+      simp only [← hw, Fin.sum_univ_three]
+      push_cast
+      congr 1
+      simp [threeLevelStep]
+      ring
+    have h3 : -1 < (canonicalValue 1 threeLevelEnergy threeLevelStep β).re := by
+      rw [h2, Complex.ofReal_re, lt_div_iff₀ (by linarith [h0 0, h0 1, h0 2])]
+      linarith [h0 2]
+    refine ⟨h3, fun h => ?_⟩
+    have h1 := sub_eq_zero.1 (norm_le_zero_iff.1 (h 0 (Or.inl rfl)))
+    rw [← h1, matrixElement_one] at h3
+    simp [threeLevelStep] at h3
 
 end SKEFTHawking.ETH

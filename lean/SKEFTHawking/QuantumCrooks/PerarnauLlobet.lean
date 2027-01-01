@@ -39,11 +39,17 @@ bearing physics content of the Perarnau-Llobet no-go.
 The parametric no-go theorem `perarnau_llobet_no_go_parametric` proves
 that under `h_disagree`, no measurement scheme can simultaneously satisfy
 the average-energy reproduction desideratum AND recover the canonical TPM
-scheme. Stage 2-3 instantiates these parameters with the quantum
-substrate's specific functions and proves `h_disagree` for a concrete
-counterexample (e.g., the canonical 2-level Perarnau-Llobet superposition
-with a non-commuting U); the parametric no-go then pulls back to the
-quantum no-go.
+scheme. It is a statement about three arbitrary functions, in which
+`h_disagree` is a hypothesis.
+
+**It does not pull back to the quantum no-go.** The true average and the TPM
+distribution are functions of β alone, so no initial state occurs in the
+statement, while the quantum theorem asks for one measurement that works for
+every state. The quantum
+statement is `WorkMeasurement.exists_iff_commute` in
+`QuantumCrooks/WorkMeasurementNoGo.lean`: a state-independent measurement with
+both properties exists exactly when the initial Hamiltonian commutes with the
+final one pulled back to the start.
 
 References:
 - Perarnau-Llobet et al., PRL 118, 070601 (2017),

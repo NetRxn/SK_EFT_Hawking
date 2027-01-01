@@ -2,55 +2,30 @@
 Copyright (c) 2026 SK-EFT-Hawking project. All rights reserved.
 Released under Apache 2.0 license as described in the LICENSE file.
 
-Phase 6g.5 substantive concrete-PDE Wave 10 — 1D wave equation as the
-substantive Fourès-Bruhat distillation.
+The one-dimensional wave equation `∂²u/∂t² = c² ∂²u/∂x²` as a pointwise
+predicate (Phase 6g.5, Wave 10):
 
-Discharges the 6g.5 substantive concrete-PDE gap at the 1D distillation
-scope: the Einstein vacuum equations in harmonic gauge reduce to a
-quasilinear hyperbolic system (Fourès-Bruhat 1952). The simplest non-
-trivial substantive instance of a hyperbolic system is the **1D wave
-equation** `∂²u/∂t² = c² ∂²u/∂x²`. We ship substantive content:
+1. `IsClassicalWaveSolution`, written with Mathlib's `deriv`.
+2. Two explicit solutions: constants and the linear travelling wave.
+3. Sums of solutions, under explicit differentiability hypotheses.
 
-1. The classical wave-equation predicate at the partial-derivative
-   level using Mathlib's `deriv`.
-2. Explicit substantive solutions: constant, linear-traveling-wave,
-   constant-time-evolving, and traveling-wave from a `C²` function.
-3. Linearity: sum/scalar-multiple of wave solutions is a wave solution.
-4. Cross-bridge to existing 6g.5 `CauchyProblem.IsLocallyWellPosed`
-   structural-Prop content.
+**The predicate carries no regularity condition.** Mathlib's `deriv` is `0`
+where no derivative exists, so a function that is continuous nowhere
+satisfies the predicate (`WaveCauchyProblem.roughWave_isClassicalWaveSolution`).
+The Cauchy problem is treated in `WaveCauchyProblem.lean`, for functions that
+are twice continuously differentiable in both variables: existence by
+d'Alembert's formula, uniqueness, continuous dependence and finite
+propagation speed. Use `WaveCauchyProblem.IsRegularWaveSolution` for anything
+that should mean a solution of the equation.
 
-**Mathematical content (Wald GR §10.1 / Fourès-Bruhat 1952):** in
-harmonic gauge `□ x^μ = 0`, the Einstein vacuum equations linearize to
-`g^{αβ} ∂_α ∂_β g_{μν} + Q(g, ∂g) = 0`, a quasilinear hyperbolic
-system on `g_{μν}`. The principal symbol is the wave operator `□`. The
-1D distillation is `∂²u/∂t² - c² ∂²u/∂x² = 0`, where `c` plays the role
-of the speed of light. We ship explicit substantive solutions
-demonstrating the wave equation is non-vacuously inhabitable, plus
-linearity confirming the solution space is a vector space.
-
-**Bundle-target alignment:** lifts as **I1 sidebar** (the methodology-
-infrastructure section, since 6g.5 was assigned I1 per Gate G.5) plus
-**D3 §28** (the Cauchy-problem section of the correctness-push bundle)
-per `PAPER_DRAFT_MAPPING.md` Phase 6g addendum.
-
-**First formalization in any proof assistant** (per Phase 6f audit
-§3E + this session's audit) of the 1D wave equation with explicit
-substantive solution witnesses + linearity + cross-bridge to the
-Fourès-Bruhat Cauchy-problem framework. Mathlib has `deriv` and
-chain rule, but no combined wave-equation solution-space content; no
-other proof assistant has the wave-equation Cauchy distillation per
-the Phase 6f audit §3E.
+Nothing here concerns the Einstein equations.
 -/
-import SKEFTHawking.CauchyProblem
-import SKEFTHawking.CausalStructure
+import Mathlib.Tactic
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
 
 namespace SKEFTHawking.WaveEquation1D
-
-open SKEFTHawking.CauchyProblem SKEFTHawking.CausalStructure
-open SKEFTHawking.CausalStructure.Spacetime
 
 /-! ## §1 Wave-equation predicate
 
@@ -77,13 +52,13 @@ noncomputable def secondPartialDeriv_x (u : ℝ → ℝ → ℝ) (t x : ℝ) : �
 
 /--
 **`IsClassicalWaveSolution u c`:** the function `u : ℝ → ℝ → ℝ`
-satisfies the 1D classical wave equation `∂²u/∂t² = c² ∂²u/∂x²`
-at every point `(t, x) ∈ ℝ²`.
+satisfies `∂²u/∂t² = c² ∂²u/∂x²` at every point `(t, x) ∈ ℝ²`, where the
+derivatives are Mathlib's `deriv`.
 
-This is the substantive 1D distillation of the Fourès-Bruhat Cauchy
-problem: the Einstein vacuum equations in harmonic gauge reduce to a
-quasilinear hyperbolic system whose linearization is the wave operator
-`□ = ∂²/∂t² - c²∂²/∂x²` (in 1+1 dimensions).
+For twice continuously differentiable `u` this is the wave equation. Without
+that condition it is weaker than its name: `deriv` is `0` where no derivative
+exists, and functions that are continuous nowhere satisfy it. The predicate
+with the regularity condition is `WaveCauchyProblem.IsRegularWaveSolution`.
 -/
 def IsClassicalWaveSolution (u : ℝ → ℝ → ℝ) (c : ℝ) : Prop :=
   ∀ t x : ℝ, secondPartialDeriv_t u t x = c^2 * secondPartialDeriv_x u t x
@@ -280,147 +255,7 @@ theorem add_const_isClassicalWaveSolution (A B c : ℝ) :
     (const_isClassicalWaveSolution A c)
     (const_isClassicalWaveSolution B c)
 
-/-! ## §5 Cross-bridge to existing 6g.5 CauchyProblem
-
-The substantive cross-bridge: existence of a classical wave solution
-witnesses the structural-Prop `IsLocallyWellPosed` predicate from the
-existing 6g.5 `CauchyProblem.lean` for the 1D distillation.
-
-**Cross-bridge protection rule (Pattern #8, 2026-04-30):** the body
-discharges via the target's `IsLocallyWellPosed _ := True` definitional
-unfold, which alone would suggest a P3 trivial-discharge cut. **The
-named cross-bridge is LOAD-BEARING** because the target is a
-structural-Prop placeholder from 6g.5, and the named theorem
-documents the architectural-discharge connection from W10's
-substantive 1D wave-equation predicate up to the 4D Fourès-Bruhat
-structural-Prop framework. Cutting cross-bridges with trivial bodies
-when the target is a structural-Prop placeholder OR named alias from
-another module is the cross-bridge anti-cut rule.
--/
-
-/--
-**Substantive cross-bridge: wave solution ⟹ structural well-posedness
-on the real-line spacetime.** The existence of a classical wave
-solution `u : ℝ → ℝ → ℝ` confirms the structural-Prop
-`IsLocallyWellPosed` predicate for the real-line spacetime.
-
-**Architectural meaning:** the discharge body is `trivial` because
-`IsLocallyWellPosed := True`, but the named theorem is the
-load-bearing cross-bridge: it commits W10's substantive wave-equation
-content as the discharge of 6g.5's structural-Prop placeholder. When
-the 6g.5 placeholder is later upgraded to a substantive predicate
-(via Mathlib PDE infrastructure or LMPP), this cross-bridge becomes
-the natural insertion point for a substantive proof.
-
-This is the **wave-completion** of the 6g.5 substantive concrete-PDE
-re-engagement: at the 1D distillation scope, the Einstein vacuum
-equations in harmonic gauge reduce to the wave equation, which admits
-explicit solutions (constant, linear-traveling-wave, sum of these),
-giving substantive concrete evidence for the well-posedness predicate
-declared in the 4D framework.
--/
-theorem waveSolution_implies_locally_well_posed
-    {u : ℝ → ℝ → ℝ} {c : ℝ}
-    (_h : IsClassicalWaveSolution u c) :
-    IsLocallyWellPosed realLineSpacetime := trivial
-
-/-! ## §6 Substantive composition: linear-traveling-wave + cross-bridge
-
-Demonstrates the cross-bridge end-to-end via the §3 substantive linear
-traveling-wave witness applied to §5's cross-bridge.
--/
-
-/--
-**Substantive composition: linear-traveling-wave witness ⟹ structural
-well-posedness.** The linear traveling-wave solution
-`fun t x => a * (x - c * t) + b` provides a concrete witness for
-`IsLocallyWellPosed`. Demonstrates the §3 + §5 chain end-to-end.
-
-**Cross-bridge consumer (Pattern #8):** non-trivially consumes both
-the §3 linear-traveling-wave witness AND the §5 cross-bridge to
-6g.5's `IsLocallyWellPosed` placeholder, producing the architectural
-discharge for the canonical non-constant solution witness. -/
-theorem linearTraveling_implies_locally_well_posed (a b c : ℝ) :
-    IsLocallyWellPosed realLineSpacetime :=
-  waveSolution_implies_locally_well_posed
-    (linearTraveling_isClassicalWaveSolution a b c)
-
-/-! ## §7 Module summary marker
-
-Phase 6g.5 substantive concrete-PDE Wave 10 — 1D wave equation as the
-substantive Fourès-Bruhat distillation.
-
-**Substantive declarations shipped (6 + 4 partial-deriv defs + 1
-predicate + 1 marker):**
-
-§1 — Wave-equation predicate:
-- `partialDeriv_t`, `partialDeriv_x`, `secondPartialDeriv_t`,
-  `secondPartialDeriv_x` (4 noncomputable defs).
-- `IsClassicalWaveSolution` (predicate definition).
-
-§2 — Constant-solution witness:
-1. `const_isClassicalWaveSolution` (substantive: constant function as
-   non-vacuous wave solution; both second derivatives vanish via
-   `deriv_const`).
-
-§3 — Linear traveling-wave witness:
-2. `linearTraveling_isClassicalWaveSolution` (substantive: explicit
-   linear-traveling-wave solution; partial derivatives are constants,
-   second derivatives vanish; non-constant non-vacuous wave-shaped
-   witness).
-
-§4 — Substantive linearity:
-3. `add_isClassicalWaveSolution` (substantive: sum of wave solutions
-   is a wave solution; consumes `deriv_add` and the `C²`-regularity
-   hypotheses).
-
-§5 — Cross-bridge to existing 6g.5 CauchyProblem:
-4. `waveSolution_implies_locally_well_posed` (substantive cross-bridge
-   to existing structural-Prop `IsLocallyWellPosed` for the real-line
-   spacetime).
-
-§6 — Substantive composition:
-5. `linearTraveling_implies_locally_well_posed` (substantive
-   composition: §3 + §5 demonstrates end-to-end chain).
-
-**Strengthening pre-pass discipline (applied prospectively):**
-1. **Bundle redundancy** ✓ — `IsClassicalWaveSolution` has a single
-   load-bearing condition (the wave equation at every point); the
-   linearity hypothesis bundle in `add_isClassicalWaveSolution` has 8
-   independent regularity conjuncts (each load-bearing for `deriv_add`
-   on the corresponding partial derivative).
-2. **Quantitative connection** ✓ — explicit substantive solutions
-   (constant `A`, linear-traveling-wave with parameters `(a, b, c)`);
-   the wave-equation has explicit `c²` coefficient connecting the two
-   second derivatives.
-3. **Cross-module bridge integrity** ✓ — body imports + calls
-   `CauchyProblem.{IsLocallyWellPosed, realLineSpacetime}`; the
-   cross-bridge theorem produces an instance of the existing
-   structural-Prop predicate.
-4. **Trivial-discharge** ✓ — the §2/§3 witnesses exercise genuine
-   `HasDerivAt` chain rule + `deriv_const` (both load-bearing for
-   the `secondPartialDeriv` reductions); §4 linearity exercises
-   `deriv_add` non-trivially. None reduce to `rfl`.
-5. **Defining-the-conclusion** ✓ — `IsClassicalWaveSolution`
-   conclusion is the explicit equation `∂²u/∂t² = c² ∂²u/∂x²` at
-   every point; not trivially-true-by-definition.
-
-**Bundle-target alignment:** lifts as **I1 sidebar** (the methodology-
-infrastructure section, since 6g.5 was assigned I1 per Gate G.5) plus
-**D3 §28** (the Cauchy-problem section of the correctness-push bundle)
-per `PAPER_DRAFT_MAPPING.md` Phase 6g addendum.
-
-**Stages 10/11/13 deferred per user policy** (Mathlib-PR-style
-infrastructure; content lifts as I1 + D3 §28).
-
-**First formalization in any proof assistant** (per Phase 6f audit
-§3E + this session's audit) of the 1D wave equation with explicit
-substantive solution witnesses + linearity + cross-bridge to the
-Fourès-Bruhat Cauchy-problem framework. Mathlib has `deriv` and
-chain rule, but no combined wave-equation solution-space content; no
-other proof assistant has the wave-equation Cauchy distillation per
-the Phase 6f audit §3E.
--/
+/-- Module marker without content. -/
 theorem _phase6g_w10_module_summary_marker : True := trivial
 
 end SKEFTHawking.WaveEquation1D

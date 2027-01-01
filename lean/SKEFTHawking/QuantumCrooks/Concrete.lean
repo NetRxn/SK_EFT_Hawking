@@ -21,38 +21,33 @@ eigenbasis. Therefore TPM (which projects ρ onto the H_i eigenbasis
 But the *true* average energy change differs because H_f does not commute
 with H_i — H_f's off-diagonal elements pick up the coherences of ρ_+:
 
-  trueAverage(ρ)    := Tr[H_f · ρ] − Tr[H_i · ρ]
-  trueAverage(ρ_+)  = +1
+  trueAverage(ρ)      := Tr[H_f · ρ] − Tr[H_i · ρ]
+  trueAverage(ρ_+)    = +1/2
   trueAverage(ρ_diag) = -1/2
 
 So the true average disagrees with the TPM-derived average on ρ_+:
 
-  trueAverage(ρ_+)   = +1
+  trueAverage(ρ_+)   = +1/2
   tpmAverage(ρ_+)    = trueAverage(ρ_diag) = -1/2
-  difference         = +3/2 (≠ 0) ✓
+  difference         = 1
 
-This is the load-bearing `h_disagree` witness that specializes the
-parametric Perarnau-Llobet no-go theorem to the substantive quantum no-go.
+**Content.**
 
-**Stage 2-3 substantive content shipped here:**
+  - The functions `trueAverage_perarnau` and `tpmAverage_perarnau` via
+    `Matrix.trace`, and their values on ρ_+ and ρ_diag
+    (`trueAverage_ρ_plus`, `trueAverage_ρ_diag`, `tpmAverage_ρ_plus`,
+    `perarnau_llobet_disagreement`). These are the example.
+  - `perarnau_arithmetic_check_real`: the parametric statement
+    `perarnau_llobet_no_go_parametric` at constant functions with these
+    two values. It says that -1/2 and 1/2 differ. It contains no
+    measurement and is not the no-go theorem.
 
-  - Concrete `Matrix (Fin 2) (Fin 2) ℝ` substrate (using ℝ since all
-    entries are real for this counterexample; ℂ generalization is a
-    Stage-2-3-extension target).
-  - Concrete `trueAverage_perarnau` and `tpmAverage_perarnau` functions
-    via `Matrix.trace`.
-  - Numerical equalities for both functions on ρ_+ and ρ_diag, proved
-    fully via direct matrix computation + `norm_num`/`simp`.
-  - The `disagreement_witness` theorem: `trueAverage_perarnau ρ_+ ≠
-    tpmAverage_perarnau ρ_+`.
-  - **The substantive quantum no-go theorem** `perarnau_llobet_no_go_quantum`:
-    derived by specializing `perarnau_llobet_no_go_parametric` with the
-    concrete h_disagree witness. No Aristotle escalation — proved fully
-    via the parametric framework + concrete numerical witness.
-
-This closes Wave 2b at the substantive-quantum-counterexample layer.
-Stage 2-3 extension targets (deferred): generalization to ℂ² + general
-H_i / H_f / U / ρ; multi-level systems; reservoir-coupled forms.
+**The no-go theorem** is `WorkMeasurement.exists_iff_commute` in
+`QuantumCrooks/WorkMeasurementNoGo.lean`: a state-independent measurement of
+work with the two-point law on diagonal states and the right mean on all
+states exists exactly when the final Hamiltonian, seen at the start,
+commutes with H_i. `WorkMeasurement.qubit_noGo` applies it to the
+Hamiltonians of this file.
 
 References:
 - Perarnau-Llobet et al., PRL 118, 070601 (2017),
@@ -166,25 +161,18 @@ theorem perarnau_llobet_disagreement :
 /-! ## Specialization to the parametric framework. -/
 
 /--
-**The substantive `firstMoment` functional for the Perarnau-Llobet
-specialization.**
-
-Stage 2-3 form: returns `tpmAverage_perarnau ρ_plus` for the canonical
-TPM distribution at the Perarnau-Llobet protocol. Other distributions
-return zero (placeholder; full Stage-2-3-extension would integrate W
-against P(W)). The substantive value −1/2 is what the parametric no-go's
-`firstMoment ∘ canonicalTPM` evaluation needs. -/
+**The constant function −1/2**, the value `tpmAverage_perarnau ρ_plus`, at
+every distribution. It does not depend on its argument, so it is not the
+first moment of a distribution. -/
 noncomputable def perarnau_firstMoment : WorkDistribution → ℝ :=
   fun _ => tpmAverage_perarnau ρ_plus
 
-/-- The substantive `trueAverage` functional: returns `trueAverage_perarnau
-ρ_plus` at every β (the canonical setup is β-independent since U = I). -/
+/-- The constant function 1/2, the value `trueAverage_perarnau ρ_plus`, at every β. -/
 noncomputable def perarnau_trueAverage : ℝ → ℝ :=
   fun _ => trueAverage_perarnau ρ_plus
 
-/-- The substantive `canonicalTPM` functional: returns the placeholder
-zero distribution at every β (the substantive distribution-shape is
-abstracted; only its first-moment value −1/2 is load-bearing). -/
+/-- The zero distribution at every β. It has no mass and is not the two-point law of the
+protocol; the value is not used in the proofs below. -/
 noncomputable def perarnau_canonicalTPM : ℝ → WorkDistribution :=
   fun _ => WorkDistribution.zero
 
@@ -198,34 +186,24 @@ theorem perarnau_h_disagree :
   rw [trueAverage_ρ_plus, tpmAverage_ρ_plus]
   norm_num
 
-/-! ## The substantive quantum no-go theorem. -/
+/-! ## The parametric statement at these values. -/
 
 /--
-**The Perarnau-Llobet no-go theorem (substantive quantum form).**
+**Arithmetic check, not a no-go theorem.**
 
-No measurement scheme can simultaneously reproduce the true average
-energy change of the canonical Perarnau-Llobet 2-level protocol AND
-recover the TPM-derived distribution.
-
-This is the substantive Stage-2-3 specialization of the parametric
-no-go theorem `perarnau_llobet_no_go_parametric`. The load-bearing
-physics content is encoded in:
-
-  - `perarnau_trueAverage`: returns +1/2 (= Tr[H_f·ρ_+] − Tr[H_i·ρ_+]).
-  - `perarnau_firstMoment ∘ perarnau_canonicalTPM`: returns −1/2
-    (the TPM-average, which doesn't see the coherences of ρ_+).
-  - `perarnau_h_disagree`: proves they differ.
-
-The parametric no-go then yields the substantive impossibility:
-no MS can satisfy both desiderata.
-
-**MCP-proven without Aristotle.** Stage 1 framework + Stage 2-3 concrete
-substrate + concrete h_disagree witness — the substantive quantum no-go
-is fully formalized via direct Lean tactics. -/
-theorem perarnau_llobet_no_go_quantum :
+`perarnau_llobet_no_go_parametric` at the constant functions
+`perarnau_firstMoment = -1/2` and `perarnau_trueAverage = 1/2`. The first
+condition reads `-1/2 = 1/2` for every `MS`, so it fails alone, and the
+condition on two-point measurements is not needed. The statement about
+measurements is `WorkMeasurement.exists_iff_commute`, with this protocol as
+the example `WorkMeasurement.qubit_noGo`. -/
+theorem perarnau_arithmetic_check_real :
     ¬ ∃ MS : MeasurementScheme,
       ReproducesAverageEnergy MS perarnau_firstMoment perarnau_trueAverage ∧
       RecoversTPMOnDiagonal MS perarnau_canonicalTPM :=
   perarnau_llobet_no_go_parametric perarnau_h_disagree
+
+@[deprecated perarnau_arithmetic_check_real (since := "2027-01-01")]
+alias perarnau_llobet_no_go_quantum := perarnau_arithmetic_check_real
 
 end SKEFTHawking.QuantumCrooks
