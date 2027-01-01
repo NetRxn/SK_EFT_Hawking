@@ -20,13 +20,16 @@ same specification is shown to have exactly one Gibbs measure at small `β`.
 * `isingSpec_dim_one_existsUnique`: in dimension one the condition holds for every `β ≥ 0`.
 * `ising_phase_transition`: for `d ≥ 2` the Gibbs measure is unique, with mean spin zero, for
   `0 ≤ β ≤ 1 / (2 d)`, and not unique for `β ≥ 7/10`.
+* `not_existsUnique`: for `d ≥ 2` and `β ≥ 7/10` the Gibbs measure is not unique.
 * `exists_mem_frontier_uniqueness`: some `β` between `1 / (2 d)` and `7/10` is a boundary point of
-  the set of parameters with a unique Gibbs measure.
+  the set of real parameters with a unique Gibbs measure.
 
-It is not proved that uniqueness is monotone in `β`. That needs correlation inequalities of
-Griffiths type, which are not used here. So the results do not single out one critical temperature,
-and the set of parameters with a unique Gibbs measure could have several boundary points as far as
-this module shows.
+It is not proved here that uniqueness is monotone in `β`. That needs correlation inequalities of
+Griffiths type, which this module does not use. So the set of parameters with a unique Gibbs measure
+could have several boundary points with `β > 0` as far as this module shows. The module
+`IsingCritical` uses these inequalities. It proves that the `β ≥ 0` with a unique Gibbs measure form
+an interval (`IsingCritical.existsUnique_of_le`) and defines a critical value
+(`IsingCritical.criticalBeta`).
 
 The results are classical: Dobrushin (Theory Probab. Appl. 13 (1968) 197) for uniqueness, Peierls
 (Proc. Cambridge Philos. Soc. 32 (1936) 477) for the other side; see Georgii, *Gibbs Measures and
@@ -124,7 +127,9 @@ theorem isingSpec_site_prob (β : ℝ) (σ : Config ι) (x : ι → ℤ) :
   rw [Real.tanh_eq]
   have h₁ := Real.exp_pos (β * field σ x)
   have h₂ := Real.exp_pos (-(β * field σ x))
-  simp [spin]
+  simp only [spin, ite_true, one_mul, Set.mem_ofPred_eq, Function.update_self,
+    Set.indicator_of_mem, Pi.one_apply, mul_one, Bool.false_eq_true, ite_false, neg_mul,
+    not_false_eq_true, Set.indicator_of_notMem, mul_zero, add_zero]
   field_simp
   ring
 
@@ -325,8 +330,9 @@ exactly one Gibbs measure, and its mean spin is zero at every site. For `β ≥ 
 one with mean spin at least `1/50` at every site and one with mean spin at most `-1/50` at every
 site. The first range ends below the second.
 
-Nothing is said about `β` between the two values, and it is not proved that uniqueness is monotone
-in `β`, which needs Griffiths inequalities. -/
+Uniqueness is known in a wider range than stated here, for all `β ≥ 0` with `d tanh (2 β) < 1`, see
+`isingSpec_existsUnique`. Nothing is said about `β` between the two ranges. That uniqueness is
+monotone in `β ≥ 0` is proved in `IsingCritical`, not here. -/
 theorem ising_phase_transition {d : ℕ} (hd : 2 ≤ d) :
     (1 / (2 * d) : ℝ) < 7 / 10 ∧
     (∀ β : ℝ, 0 ≤ β → β ≤ 1 / (2 * d) → ∃ μ : ProbabilityMeasure (Config (Fin d)),
@@ -349,21 +355,31 @@ theorem ising_phase_transition {d : ℕ} (hd : 2 ≤ d) :
   · obtain ⟨μ, ν, hμ, hν, hp, hm, -⟩ := ising_not_unique hd hβ
     exact ⟨μ, ν, hμ, hν, hp, hm⟩
 
+/-- **No uniqueness at low temperature.** For `d ≥ 2` and `β ≥ 7/10` there is more than one Gibbs
+measure. -/
+theorem not_existsUnique {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 7 / 10 ≤ β) :
+    ¬ ∃! μ : ProbabilityMeasure (Config (Fin d)),
+      IsGibbsMeasure (isingSpec (Fin d) β) (μ : Measure (Config (Fin d))) := fun h => by
+  obtain ⟨μ, ν, hμ, hν, -, -, hne⟩ := ising_not_unique hd hβ
+  exact hne (h.unique hμ hν)
+
 /-- **Dimension two.** The Gibbs measure is unique for `0 ≤ β ≤ 1/4` and not unique for
 `β ≥ 7/10`. -/
 theorem ising_phase_transition_two :
     (∀ β : ℝ, 0 ≤ β → β ≤ 1 / 4 → ∃! μ : ProbabilityMeasure (Config (Fin 2)),
       IsGibbsMeasure (isingSpec (Fin 2) β) (μ : Measure (Config (Fin 2)))) ∧
     ∀ β : ℝ, 7 / 10 ≤ β → ¬ ∃! μ : ProbabilityMeasure (Config (Fin 2)),
-      IsGibbsMeasure (isingSpec (Fin 2) β) (μ : Measure (Config (Fin 2))) := by
-  refine ⟨fun β h0 h1 => isingSpec_existsUnique h0 ?_, fun β hβ h => ?_⟩
-  · simpa using mul_tanh_lt_one (d := 2) two_pos (β := β) (by norm_num; linarith)
-  · obtain ⟨μ, ν, hμ, hν, -, -, hne⟩ := ising_not_unique le_rfl hβ
-    exact hne (h.unique hμ hν)
+      IsGibbsMeasure (isingSpec (Fin 2) β) (μ : Measure (Config (Fin 2))) :=
+  ⟨fun β h0 h1 => isingSpec_existsUnique h0
+    (by simpa using mul_tanh_lt_one (d := 2) two_pos (β := β) (by norm_num; linarith)),
+    fun _ hβ => not_existsUnique le_rfl hβ⟩
 
 /-- **A transition point.** For `d ≥ 2` there is a `β` between `1 / (2 d)` and `7/10` such that
 arbitrarily close to it there are parameters with a unique Gibbs measure and parameters without.
-It is not claimed that there is only one such `β`. -/
+
+The set is taken in `ℝ`, so it also contains parameters `β < 0`, and the point found is positive. It
+is not shown here that there is only one boundary point with `β > 0`. For `β ≥ 0` the set is an
+interval by `IsingCritical.existsUnique_of_le`. -/
 theorem exists_mem_frontier_uniqueness {d : ℕ} (hd : 2 ≤ d) :
     ∃ β ∈ Set.Icc (1 / (2 * d) : ℝ) (7 / 10),
       β ∈ frontier {β : ℝ | ∃! μ : ProbabilityMeasure (Config (Fin d)),
@@ -373,9 +389,7 @@ theorem exists_mem_frontier_uniqueness {d : ℕ} (hd : 2 ≤ d) :
   have hlt := (ising_phase_transition hd).1.le
   have hl : (1 / (2 * d) : ℝ) ∈ S := isingSpec_existsUnique (by positivity)
     (by simpa using mul_tanh_lt_one (d := d) (by omega) le_rfl)
-  have hr : (7 / 10 : ℝ) ∉ S := fun h => by
-    obtain ⟨μ, ν, hμ, hν, -, -, hne⟩ := ising_not_unique hd le_rfl
-    exact hne (ExistsUnique.unique h hμ hν)
+  have hr : (7 / 10 : ℝ) ∉ S := not_existsUnique hd le_rfl
   by_contra hne
   have hcov : ∀ β ∈ Set.Icc (1 / (2 * d) : ℝ) (7 / 10), β ∈ interior S ∨ β ∈ (closure S)ᶜ :=
     fun β hβ => by
