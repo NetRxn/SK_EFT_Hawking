@@ -101,11 +101,28 @@ theorem centerPhase_Z2_eq_neg_one : centerPhase Z2 = -1 := by
     Physically: P(x⃗) = (1/N) Tr [ time-ordered ∫₀^β A_0 dτ ] in SU(N) gauge
     theory at temperature T = 1/β. We model only the value (not the gauge
     structure) — the substantive statement is: the *value* P determines
-    the confining/deconfining phase. -/
+    the confining/deconfining phase.
+
+    `P` is not the average of the loop in a finite periodic volume. That average
+    is zero at every coupling, in both phases; for the SU(2) Wilson law see
+    `LatticeGauge.PolyakovMean.integral_polyakov_eq_zero`. Three standard readings
+    of `P` can separate the phases:
+    (i) through the correlator of two loops at growing distance, with the volume
+    sent to infinity first, whose limit is `|P|²`;
+    (ii) the average in a small field that breaks the center symmetry, with the
+    volume sent to infinity first and the field to zero after it;
+    (iii) the limit of the average of the absolute value of the spatially averaged
+    loop in infinite volume, which gives `|P|`.
+    None of these limits is constructed in this module. -/
 abbrev PolyakovLoop : Type := ℂ
 
 /-- `Confining P` holds when the Polyakov loop vanishes — equivalently,
-    when the Z_N 1-form center symmetry is unbroken. -/
+    when the Z_N 1-form center symmetry is unbroken.
+
+    Here `P` must be one of the infinite-volume quantities listed at `PolyakovLoop`.
+    Applied to the finite-volume average the predicate holds at every coupling and
+    does not separate the phases
+    (`LatticeGauge.PolyakovMean.confining_mean_every_coupling`). -/
 def Confining (P : PolyakovLoop) : Prop := P = (0 : ℂ)
 
 /-- The Z_N center action on the Polyakov loop: multiplication by ζ_N.
