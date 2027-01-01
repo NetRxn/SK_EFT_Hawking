@@ -5943,6 +5943,13 @@ import SKEFTHawking.LDP.SanovTheorem
 import SKEFTHawking.LDP.VaradhanLemma
 import SKEFTHawking.ADWDeterminantSquare
 import SKEFTHawking.ADWPositiveFamily
+import SKEFTHawking.FiniteBandSpectrum
+import SKEFTHawking.FiniteBandResponse
+import SKEFTHawking.QuantumNetwork.FidelityPureBound
+import SKEFTHawking.QuantumNetwork.PauliSpread
+import SKEFTHawking.QuantumNetwork.PauliSpreadChannel
+import SKEFTHawking.ADWDeterminantReal
+import SKEFTHawking.TopologicalBand.FilledBandLattice
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

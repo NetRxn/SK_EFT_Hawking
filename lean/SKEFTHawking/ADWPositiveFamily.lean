@@ -30,9 +30,10 @@ commuting fermion bilinears. This module treats actions that are quadratic in th
 What is modelled. The term `½ g₀ ∑ T²` is an addition to the original action: it is a four
 fermion term in the coframes of each site, and the theorems do not reach the original action,
 since `g₀ > 12 |g₂|` excludes `g₀ = 0`. The cosmological term of the original action, which has
-degree four in the coframes, is absent. The bound 12 is an upper bound and is not claimed to
-be sharp. There is no statement on a thermodynamic phase, on a continuum limit or on fermion
-doubling. The methods are standard linear algebra and Gaussian integration.
+degree four in the coframes, is absent. The bound 12 is attained, see
+`ADWDeterminantReal.curvatureMatrix_extremal_norm`. There is no statement on a thermodynamic phase,
+on a continuum limit or on fermion doubling. The methods are standard linear algebra and Gaussian
+integration.
 -/
 
 open scoped BigOperators ComplexOrder MatrixOrder NNReal

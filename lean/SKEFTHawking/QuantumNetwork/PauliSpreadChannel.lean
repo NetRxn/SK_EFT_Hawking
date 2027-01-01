@@ -20,9 +20,9 @@ bounds. The distance is half the diamond norm of the difference, and `ε_j` is t
   any strengths in `[0, 1]`, attain the upper bound `1 - ∏ (1 - ε_j)`.
 * `length_le_of_diamondDistGen_pauliChain_eq`, `length_le_of_diamondDistGen_noisyCircuit_eq` : a
   chain or circuit with all `0 < ε_j < 1` that attains the upper bound has at most `2 N` steps.
-* `diamondDistGen_pauliChain_eq_iff` : the upper bound is attained exactly when no nonempty choice
-  of nonidentity strings of positive weight from distinct steps multiplies to a phase times the
-  identity.
+* `diamondDistGen_pauliChain_eq_iff` : if every step has `ε_j < 1`, the upper bound is attained
+  exactly when no nonempty choice of nonidentity strings of positive weight from distinct steps
+  multiplies to a phase times the identity.
 
 Scope. The noise of different steps is independent, it follows its gate, and the gates are
 Clifford. The facts are elementary and no novelty is claimed.
@@ -155,7 +155,8 @@ theorem le_diamondDistGen_pauliChain_of_countP_le_two {l : List ((Fin N → Fin 
   exact le_pauliError_chain hl hlarge
 
 /-- **The noise of a Clifford circuit as a chain of Pauli channels:** the circuit is the ideal
-unitary followed by a chain of Pauli channels with the same errors, step by step. -/
+unitary followed by a chain of Pauli channels with the same errors, step by step. The chain is
+written as the single channel with the law `pauliChainLaw l'`, see `krausMap_pauliChain`. -/
 theorem exists_pauliChain_noisyCircuit {l : List (NoisyPauliGate N)}
     (hU : ∀ g ∈ l, IsClifford g.1) (hp : ∀ g ∈ l, IsPauliLaw g.2) :
     ∃ l' : List ((Fin N → Fin 4) → ℝ), (∀ p ∈ l', IsPauliLaw p) ∧
@@ -305,7 +306,8 @@ private theorem length_le_of_pauliError_eq {l : List ((Fin N → Fin 4) → ℝ)
 
 /-- **At most `2 N` steps:** if a chain of Pauli channels on `N` qubits with all `0 < ε_j < 1`
 attains the upper bound `1 - ∏ (1 - ε_j)` of `diamondDistGen_pauliChain_le`, it has at most `2 N`
-steps. By `diamondDistGen_singleQubitXZ_chain` the number `2 N` is reached. -/
+steps. By `diamondDistGen_singleQubitXZ_chain`, with strengths in `(0, 1)`, the number `2 N` is
+reached. -/
 theorem length_le_of_diamondDistGen_pauliChain_eq {l : List ((Fin N → Fin 4) → ℝ)}
     (hl : ∀ p ∈ l, IsPauliLaw p) (hε : ∀ p ∈ l, 0 < pauliError p ∧ pauliError p < 1)
     (heq : diamondDistGen (chainKraus (l.map fun p => ⟨_, pauliStringKraus N p⟩)) (unitaryKraus 1)
@@ -393,8 +395,8 @@ private theorem prod_sort_eq_phase_iff {n : ℕ} (S : Finset (Fin n)) (g : Fin n
 /-- **When a chain of Pauli channels attains the upper bound.** If every step leaves the state
 unchanged with positive probability, the distance to the identity equals `1 - ∏ (1 - ε_j)` exactly
 when no nonempty set `S` of steps and choice of nonidentity strings `g j` of positive weight for
-`j ∈ S` has a product equal to a phase times the identity. The product is taken in the order of the
-steps; another order changes only the phase. -/
+`j ∈ S` has a product equal to a phase times the identity. The product is taken with the first step
+leftmost; another order changes only the phase. -/
 theorem diamondDistGen_pauliChain_eq_iff {l : List ((Fin N → Fin 4) → ℝ)}
     (hl : ∀ p ∈ l, IsPauliLaw p) (h0 : ∀ p ∈ l, 0 < p fun _ => 0) :
     diamondDistGen (chainKraus (l.map fun p => ⟨_, pauliStringKraus N p⟩)) (unitaryKraus 1)

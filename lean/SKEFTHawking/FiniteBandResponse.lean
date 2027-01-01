@@ -3,20 +3,27 @@ import SKEFTHawking.FiniteBandSpectrum
 /-!
 # Response of a mode coupled to a flat band: a Markov error uniform in time
 
-The mode of `FiniteBandSpectrum` is coupled with rate `γ` to a bath with a flat band of half width
-`W`. This file compares its response `g(t)` with the exponential decay `exp(-γ|t|)`. The model is
-that of Friedrichs and of Weisskopf and Wigner (attributions given from memory). No novelty is
-claimed.
+The mode of `FiniteBandSpectrum` is coupled with amplitude decay rate `γ` (its energy decays at
+`2γ`) to a bath with a flat band of half width `W`. This file compares its response `g(t)` with the
+exponential decay `exp(-γ|t|)`. The model is that of Friedrichs and of Weisskopf and Wigner
+(attributions given from memory). No novelty is claimed. The elimination of the bath from the
+oscillator-bath model, which leads to the memory equation below, is standard and not formalized
+here.
 
-Main results, for all `γ, W > 0` (the condition `γ ≤ W` is not needed):
+Main results, for all `γ, W > 0`. The condition `γ ≤ W` is not needed, but for `γ/W ≥ π/2` the bound
+says no more than the trivial bound 2. The constant `4/π` is not claimed to be sharp for the
+response.
 
 * `norm_integral_sub_cauchy_le`, `abs_real_sub_cauchy_le`: any probability law that contains the
-  band density is within `(4/π) γ/W` of the Lorentzian law in total variation;
+  band density is within `(4/π) γ/W` of the Lorentzian law on test functions of modulus at most one,
+  and within `(2/π) γ/W` on sets;
 * `norm_cavityResponse_sub_exp_le`: `|g(t) - exp(-γ|t|)| ≤ (4/π) γ/W` at every time;
 * `tendsto_cavityResponse_sub_cos`, `two_boundWeight_le_of_eventually_le`: at late times the
-  response is `2 Z cos(ω_b t)`, so no error bound can fall below `2 Z`;
+  response is `2 Z cos(ω_b t)`, so no constant that bounds the error at all late times is below
+  `2 Z`. For `W ≫ γ` this floor is exponentially small in `W/γ` (a remark);
 * `hasDerivAt_cavityResponse`, `eq_cavityResponse_of_memory_equation`: `g` solves, and is the only
-  solution of, `g'(t) = -∫₀ᵗ K(t - s) g(s) ds`, `g(0) = 1`, with `K(t) = (2γ/π) sin(Wt)/t`;
+  solution of, `g'(t) = -∫₀ᵗ K(t - s) g(s) ds`, `g(0) = 1`, for `t ≥ 0`, with
+  `K(t) = (2γ/π) sin(Wt)/t`;
 * `norm_memory_solution_sub_exp_le`: the estimate for any solution of that equation.
 
 Outside the band the Lorentzian has mass `(2/π) arctan (γ/W)`. Inside, it exceeds the band density
@@ -133,7 +140,7 @@ lemma arctan_le_sub_cube {x : ℝ} (hx : 0 ≤ x) :
   simp at h
   linarith
 
-lemma abs_le_abs_sinh (t : ℝ) : t ^ 2 ≤ Real.sinh t ^ 2 := by
+lemma sq_le_sinh_sq (t : ℝ) : t ^ 2 ≤ Real.sinh t ^ 2 := by
   rcases le_total 0 t with h | h
   · exact pow_le_pow_left₀ h (Real.self_le_sinh_iff.mpr h) 2
   · have h1 := Real.self_le_sinh_iff.mpr (neg_nonneg.mpr h)
@@ -147,7 +154,7 @@ lemma log_ratio_sq_le {W ω : ℝ} (hω : ω ∈ Ioo (-W) W) :
   have h2 : 0 < W - ω := by linarith [hω.2]
   set y := (W + ω) / (W - ω) with hy
   have hy0 : 0 < y := div_pos h1 h2
-  have h3 := abs_le_abs_sinh (Real.log y / 2)
+  have h3 := sq_le_sinh_sq (Real.log y / 2)
   have h4 : Real.sinh (Real.log y / 2) ^ 2 = (y + y⁻¹ - 2) / 4 := by
     have hE : Real.exp (Real.log y / 2) ^ 2 = y := by
       rw [sq, ← Real.exp_add, add_halves, Real.exp_log hy0]
@@ -536,9 +543,9 @@ theorem integral_phase_cauchy {γ : ℝ} (hγ : 0 < γ) (t : ℝ) :
   ring
 
 /-- **The finite-band response is exponential up to `(4/π) γ/W`, at every time.** For a mode
-coupled with rate `γ` to a bath with a flat band of half width `W`, the response differs from the
-exponential decay `exp(-γ|t|)` by at most `(4/π) γ/W`, uniformly in `t`. The condition `γ ≤ W` is
-not needed. -/
+coupled with amplitude decay rate `γ` to a bath with a flat band of half width `W`, the response
+differs from the exponential decay `exp(-γ|t|)` by at most `(4/π) γ/W`, uniformly in `t`. The
+condition `γ ≤ W` is not needed; for `γ/W ≥ π/2` the bound is no better than the trivial one. -/
 theorem norm_cavityResponse_sub_exp_le {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) (t : ℝ) :
     ‖cavityResponse γ W t - ((Real.exp (-(γ * |t|)) : ℝ) : ℂ)‖ ≤ 4 / Real.pi * (γ / W) := by
   have := isProbabilityMeasure_modeMeasure hγ hW
@@ -732,7 +739,7 @@ lemma hasDerivAt_fourier {b : ℝ} (hb : ∀ᵐ ω ∂μ, |ω| ≤ b) (t : ℝ) 
 end Laplace
 
 /-- A continuous function on the half line that vanishes at the origin and whose Laplace transform
-vanishes on the line `Re p = 1` is zero. -/
+vanishes for `Re p > 0` is zero. Only the line `Re p = 1` is used. -/
 lemma eq_zero_of_laplace {h : ℝ → ℂ} (hc : Continuous h) (h0 : h 0 = 0)
     (hi : IntegrableOn (fun t : ℝ => Complex.exp (-1 * t) * h t) (Ioi 0))
     (hL : ∀ p : ℂ, 0 < p.re → ∫ t in Ioi (0 : ℝ), Complex.exp (-p * t) * h t = 0) {t : ℝ}
@@ -1077,9 +1084,10 @@ theorem cavityResponse_zero {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) : cavityRes
   rw [integral_const, probReal_univ, one_smul]
 
 /-- **The response solves the memory equation of the flat band**:
-`g'(t) = -∫₀ᵗ K(t - s) g(s) ds` with `K(t) = (2γ/π) sin(Wt)/t`. Together with
-`cavityResponse_zero` this identifies the Fourier transform of `modeMeasure` with the cavity
-amplitude of the linear oscillator-bath model. -/
+`g'(t) = -∫₀ᵗ K(t - s) g(s) ds` with `K(t) = (2γ/π) sin(Wt)/t`. By
+`eq_cavityResponse_of_memory_equation` it is the only solution for `t ≥ 0`. That the cavity
+amplitude of the oscillator-bath model obeys this equation is the standard elimination of the bath,
+which is not formalized here. -/
 theorem hasDerivAt_cavityResponse {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (cavityResponse γ W)
       (-∫ s in (0 : ℝ)..t, (memoryKernel γ W (t - s) : ℂ) * cavityResponse γ W s) t := by
@@ -1182,7 +1190,7 @@ theorem eq_cavityResponse_of_memory_equation {γ W : ℝ} (hγ : 0 < γ) (hW : 0
 
 /-- **Uniform Markov error for the memory equation.** Every solution of the flat-band memory
 equation with unit initial value stays within `(4/π) γ/W` of `exp(-γt)` for all `t ≥ 0`. The
-bound has no growth in `t`, and by `two_boundWeight_le_of_eventually_le` no bound can vanish at
+bound has no growth in `t`, and by `not_tendsto_zero_of_bound` no bound can vanish at
 late times. -/
 theorem norm_memory_solution_sub_exp_le {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) {y : ℝ → ℂ}
     (y0 : y 0 = 1) (hy : ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt y

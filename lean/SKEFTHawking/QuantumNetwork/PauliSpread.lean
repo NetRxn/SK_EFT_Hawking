@@ -37,8 +37,8 @@ probability law on this group, the composition of Pauli channels is the convolut
 when all `ε_j ≤ 1/2` (`le_diamondDistGen_pauliChain`), and the same two product bounds for Clifford
 circuits with Pauli noise (`diamondDistGen_noisyCircuit_le`, `le_diamondDistGen_noisyCircuit`). New
 here compared with that file are the lower bound with at most two large errors, the exact criterion
-for attaining the upper bound, the bound on the number of steps by the dimension, and the setting of
-general finite commutative groups.
+for attaining the upper bound, its attainment by `2 N` independent steps, the bound on the number of
+steps by the dimension, and the setting of general finite commutative groups.
 
 `PauliSpreadChannel.lean` identifies the two settings (`pauliBitLaw_pauliChainLaw`) and transfers
 the new statements to channels:
