@@ -1772,7 +1772,7 @@ def so4_weingarten_2nd_moment(N=4):
     This generates the leading 4-fermion nearest-neighbor coupling
     after gauge integration. For SO(4): factor = 1/4.
 
-    Lean: weingarten_2nd_factor (SO4Weingarten.lean)
+    Lean: weingarten_second_moment (SO4Weingarten.lean)
     Aristotle: 4528aa2b
     Source: Collins, Int. Math. Res. Not. 2003, 953 (2003)
 
@@ -1800,7 +1800,9 @@ def so4_weingarten_4th_moment(N=4):
     This generates 8-fermion nearest-neighbor coupling (sub-leading)
     and the baryonic (determinantal) channel.
 
-    Lean: weingarten_4th_so4_pair (SO4Weingarten.lean)
+    Lean: weingarten_fourth_weights (SO4Weingarten.lean). The weights proved
+          there are 5/72 and -1/72 for pairs and 1/24 for the epsilon term; the
+          value returned here is only the size of the second (issue #1007)
     Aristotle: 4528aa2b
     Source: Collins, Int. Math. Res. Not. 2003, 953 (2003)
 
@@ -1860,7 +1862,9 @@ def adw_bond_weight_adjoint(n_x, n_y, g_eff, N_grass=8):
 
     S_adj = g_eff × (1/N(N+2)) × [(n_x/N_grass)^2 × (n_y/N_grass)^2]
 
-    Lean: adjoint_channel_suppressed (SO4Weingarten.lean)
+    Lean: adjoint_channel_nonneg (SO4Weingarten.lean). The expression is a
+          surrogate; the exact quartic term has the opposite sign for a
+          rank-one source, rankOne_quartic_opposes (issue #1007)
     Aristotle: 4528aa2b
     Source: original (application of Weingarten to ADW)
 
