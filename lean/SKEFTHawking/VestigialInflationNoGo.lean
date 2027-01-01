@@ -20,14 +20,16 @@ module proves statement 1 below. Statement 2 is not a theorem of this module:
    hilltop reduces to `n_s = 1 + 2η`) tightens this to `M_φ > 36 · M̄_P`. The
    hilltop is not the optimum of the branch `1/5 < τ² < 1`. For bounds at every
    point of the branch see `SlowRollBranch`.
-2. **No e-fold obstruction.** An overshoot of the 50 to 65 e-fold window does
+2. **No general e-fold obstruction.** An overshoot of the 50 to 65 e-fold window does
    not hold in general: another numerical scan finds parameters with admissible
    `(n_s, r)` inside the window. Neither this module nor `SlowRollBranch`
    proves anything about the number of e-folds.
 
 The potential is `rho_vest = f + τ f'`, which is not the energy density `f − τ f'`
 of the Helmholtz free energy `f` (see `CondensateThermodynamics`). The theorems
-are about the potential as defined.
+are about the potential as defined. The energy density of the condensate is negative for
+`0 ≤ τ < 1` (`CondensateThermodynamics.energyDensity_f_vest_neg`), so it has no branch of
+positive energy and no hilltop of positive height.
 
 This module formalizes statement (1) at the hilltop: the
 load-bearing theorem `nSAtHilltop_planck_compatible_implies_super_Planckian`
@@ -35,8 +37,9 @@ proves that any choice of `M_φ` consistent with sub-Planckian EFT validity
 falsifies Planck-2σ `n_s` at the natural vestigial hilltop. The companion
 `vestigial_natural_branch_inflation_falsified` is the contrapositive.
 
-This wave joins Phase 5y (vestigial-DE NO-GO) and Phase 5z W4 (substrate-bridge
-NO-GO) in the project's structural-falsification ledger.
+The project's structural-falsification ledger lists this wave with Phase 5y (vestigial
+dark energy) and Phase 5z W4 (substrate bridge). The Phase 5y entry rests on the same
+function `rho_vest`.
 
 ## Substrate
 
@@ -110,7 +113,8 @@ theorem tauHilltopSq_lt_one : tauHilltopSq < 1 := by
 
 /-- **Hilltop value of V**: `V(τ_max) = 4 f_0 / 5` when `τ² = 3/5`.
 The hilltop is the point of the branch `1/5 < τ² < 1` where `V'_τ = 0`. It is not the point
-where `|η|` is smallest or `n_s` is largest (`SlowRollBranch.nSAtHilltop_lt_nSAt`). -/
+where `|η|` is smallest (`SlowRollBranch.abs_etaAt`) or `n_s` is largest
+(`SlowRollBranch.nSAtHilltop_lt_nSAt`). -/
 theorem potential_at_hilltop (P : InflationParams) (τ : ℝ) (hτ : τ^2 = tauHilltopSq) :
     potential P τ = 4 * P.f0 / 5 := by
   unfold potential rho_vest toVestigialParams tauHilltopSq at *

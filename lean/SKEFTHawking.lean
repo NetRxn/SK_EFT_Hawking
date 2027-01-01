@@ -5950,6 +5950,12 @@ import SKEFTHawking.QuantumNetwork.PauliSpread
 import SKEFTHawking.QuantumNetwork.PauliSpreadChannel
 import SKEFTHawking.ADWDeterminantReal
 import SKEFTHawking.TopologicalBand.FilledBandLattice
+import SKEFTHawking.SurgeryDeterminant
+import SKEFTHawking.AbelianSurgeryInvariant
+import SKEFTHawking.CorrelatedMean
+import SKEFTHawking.AutocorrelationWindow
+import SKEFTHawking.CondensateThermodynamics
+import SKEFTHawking.SlowRollBranch
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

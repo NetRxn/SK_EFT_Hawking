@@ -9,12 +9,7 @@ import Mathlib
 
 Phase 6b Wave 2 (joint with Phase 5y closure). Formalizes linear scalar
 perturbation theory around an FRW background sourced by a
-`VestigialEOS`-type perfect fluid. The central physical content is that
-the background sound-speed squared `c_s²` determines the regime of mode
-evolution, and that the Phase 5y H4 closed form `cs_sq_vest(τ=0) = -1/3`
-places the natural vestigial-DE branch in the **gradient-instability**
-regime (`c_s² < 0`), where modes grow exponentially as
-`cosh(√|c_s²| · k · η)` rather than oscillating as `cos(c_s · k · η)`.
+`VestigialEOS`-type perfect fluid.
 
 **Status of the input.** `cs_sq_vest` is the slope `dp/dρ` computed with
 `VestigialEOS.rho_vest = f + τ f'`, which is not the energy density `f − τ f'` of the
@@ -24,6 +19,11 @@ of state, not a signal speed. The theorems here are true statements about the fu
 `cs_sq_vest` and about general `c_s² < 0`. Neither an instability of the condensate nor a
 conflict with the CMB follows from them. Where a comment below speaks of the vestigial
 background or branch, it means the function `cs_sq_vest`.
+
+The sign of the background value `c_s²` determines the regime of mode
+evolution. The value `cs_sq_vest(τ=0) = -1/3` lies in the **gradient-instability**
+regime (`c_s² < 0`), where modes grow exponentially as
+`cosh(√|c_s²| · k · η)` rather than oscillating as `cos(c_s · k · η)`.
 
 ## Key Results
 
@@ -116,8 +116,7 @@ theorem jeansFrequencySq_neg_iff_cs_sq_neg {cs_sq k : ℝ} (hk : 0 < k) :
 
     Quantitative cross-bridge: substituting `cs_sq_vest 0 = -1/3`
     (Phase 5y `VestigialEOS.cs_sq_vest_at_zero`) gives
-    `ω_J² = -k²/3` for any mode `k`. This is the load-bearing
-    quantitative anchor for the falsification claim. -/
+    `ω_J² = -k²/3` for any mode `k`. -/
 theorem jeansFrequencySq_at_vestigial_zero (k : ℝ) :
     jeansFrequencySq (SKEFTHawking.VestigialEOS.cs_sq_vest 0) k = -(k^2) / 3 := by
   unfold jeansFrequencySq
@@ -162,8 +161,8 @@ theorem regimes_complete_when_nonzero (data : LinearPerturbationData)
 /-! ## 3. Vestigial-EOS placement in the instability regime
        (cross-bridge to Phase 5y `VestigialEOS`) -/
 
-/-- Vestigial-EOS perturbation data at the deep-vestigial limit `τ = 0`
-    (the DESI-relevant regime). Parameterized over `(k, η)` with the
+/-- Vestigial-EOS perturbation data at the limit `τ = 0`.
+    Parameterized over `(k, η)` with the
     standard positivity hypotheses; `cs_sq` is fixed by Phase 5y H4. -/
 noncomputable def vestigialDataAtZero (k η : ℝ) (hk : 0 < k) (hη : 0 < η) :
     LinearPerturbationData :=
@@ -385,8 +384,7 @@ theorem cs_sq_neg_implies_no_universal_amplitude_bound
 theorem self_lt_cosh_of_pos {t : ℝ} (ht : 0 < t) : t < Real.cosh t := by
   exact lt_trans (Real.self_lt_sinh_iff.mpr ht) (Real.sinh_lt_cosh t)
 
-/-! ## 9. Planck-anchored quantitative falsifier
-       (Phase 5y H4 closed form → specific Planck-level falsification) -/
+/-! ## 9. Growth factor of `cs_sq_vest 0` against the cosmic-variance threshold -/
 
 /-- **CP16 — Vestigial growth at the Planck cosmic-variance threshold.**
 
@@ -486,10 +484,8 @@ theorem vestigial_at_zero_falsifies_H_StableSpectrum :
     than admissibility). At the canonical witness `(k, η) = (1, 1)`,
     the cosh-form factor at `cs_sq = -1/3` evaluates to
     `cosh(√(1/3) · 1 · 1) > 1` strictly (CP9
-    `instabilityGrowthFactor_gt_one`). Two independent witnesses
-    strengthen the bundled-Prop falsification per
-    `feedback_post_wave_strengthening_audit.md` — both conjuncts of
-    `H_StableSpectrum` independently falsify the vestigial branch. -/
+    `instabilityGrowthFactor_gt_one`). Both
+    conjuncts of `H_StableSpectrum` fail for the value `cs_sq_vest 0`. -/
 theorem vestigial_at_zero_falsifies_H_StableSpectrum_via_amplitude :
     ¬ instabilityGrowthFactor
         (SKEFTHawking.VestigialEOS.cs_sq_vest 0) 1 1 ≤ 1 := by
@@ -509,7 +505,7 @@ theorem vestigial_at_zero_falsifies_H_StableSpectrum_via_amplitude :
     admissible perturbation background at the τ=0 deep-vestigial limit
     (Phase 6b).
 
-    This bundles the two independent observational-front constraints
+    This bundles the two constraints
     that the Phase 5y H4 closed form must satisfy in order for a
     natural-branch vestigial-DE candidate to survive. The bundled-Prop
     falsifier theorem `H_VestigialNaturalBranchPasses_falsified` shows
@@ -607,7 +603,7 @@ the slope `dp/dρ` of the condensate (see the module header).
     instabilityGrowthFactor_gt_one,
     instabilityGrowthFactor_unbounded_in_k,
     vestigial_growth_unbounded_at_zero: growth-factor bounds + Phase 5y
-    cross-bridge (load-bearing falsification claim).
+    cross-bridge.
   - IsAdmissibleBackground, vestigial_at_zero_not_admissible,
     lambda_cdm_admissible,
     cs_sq_neg_implies_no_universal_amplitude_bound:
@@ -620,13 +616,12 @@ the slope `dp/dρ` of the condensate (see the module header).
   - self_lt_cosh_of_pos: reusable named helper extracted from CP10's
     inline proof.
   - vestigial_growth_exceeds_planck_cv_cap_under_kη_threshold:
-    quantitative Planck-anchored falsifier — every sub-horizon mode
-    satisfying k·η ≥ 200 produces growth exceeding the 100 cosmic-
-    variance cap. Concrete falsification anchor (CP16).
+    for k·η ≥ 200 the growth factor of `cs_sq_vest 0` exceeds the 100
+    cosmic-variance cap (CP16).
   - instability_implies_not_admissible: general lemma generalizing
     CP12 to any cs_sq < 0 background (CP17).
   - vestigial_at_zero_falsifies_H_StableSpectrum_via_amplitude:
-    independent-witness falsifier for the second conjunct (CP19).
+    the second conjunct fails as well (CP19).
   - H_VestigialNaturalBranchPasses + H_VestigialNaturalBranchPasses_falsified
     + joint_phase5y_6b_no_go_natural_branch: bundled tracked Prop
     expressing the joint Phase 5y / 6b structural NO-GO claim flagged

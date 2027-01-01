@@ -48,8 +48,11 @@ c_{s,vest}²(τ) = −(1 − τ²) / (3 − 5τ²)
 
 ## Verdict summary (H4 §8)
 
-The verdict of the source is that the resulting EOS fails DESI DR2 on three counts. Counts 1
-and 2 concern the functions as defined here and not the condensate (see the sign note above):
+The verdict of the source is that the resulting EOS fails DESI DR2 on three counts. All
+three concern the functions as defined here and not the condensate (see the sign note above).
+For the condensate plus a constant with positive total energy density, `w < −1` for every
+constant, so no `Λ₀` reaches the DESI region
+(`CondensateThermodynamics.f_vest_add_const_not_in_desi_region`).
 
 1. **Wrong phantom sign.** On the natural branch `τ² < 1/5`, `w_vest < −1`
    (phantom today), opposite to the DESI preference `w₀ > −1` with past
@@ -65,8 +68,8 @@ and 2 concern the functions as defined here and not the condensate (see the sign
    requires `T_{c,vest} ∼ meV` — a `10⁻⁶²` to `10⁻¹²¹` fine-tuning of
    `T_{c,vest}/Λ_UV`, the same Round-4a obstruction transmuted.
 
-**Verdict: NO-GO for DESI; PARTIAL for the framework.** This wave
-formalizes all three obstructions as Lean theorems.
+**Verdict of the source: NO-GO for DESI; PARTIAL for the framework.** The
+theorems below cover counts 1 and 2 and a logarithmic bound used in count 3.
 
 ## Structural free parameters (GAP-1, GAP-2)
 
@@ -158,7 +161,7 @@ theorem f_vest_at_melting (V : VestigialParams) : f_vest V 1 = 0 := by
   unfold f_vest; ring
 
 /-!
-## Energy density (EQ.115)
+## The function `ρ_vest` (EQ.115)
 -/
 
 /-- The function `ρ_vest(τ) = f_0·(1−τ²)(5τ²−1)` (H4 EQ.115). It equals `f + τ f'` for
@@ -219,7 +222,7 @@ Three key limits:
 - `τ = 1`: `w_vest → 0` (dust-like near melting)
 
 With the energy density `f − τ f'` the ratio is `−(1 − τ²)/(1 + 3τ²)`, which has no pole and
-stays between `−1` and `0` (`CondensateThermodynamics.eqOfState_f_vest`).
+lies between `−1` and `0` for `0 < τ < 1` (`CondensateThermodynamics.eqOfState_f_vest_mem_Ioo`).
 -/
 
 /-- Vestigial equation-of-state parameter `w_vest(τ) = (1−τ²)/(5τ²−1)`
@@ -243,7 +246,7 @@ theorem w_vest_at_melting : w_vest 1 = 0 := by
   unfold w_vest; norm_num
 
 /-!
-## Sound speed (EQ.120) — gradient-instability theorem
+## The function `cs_sq_vest` (EQ.120)
 
 `c_{s,vest}²(τ) = −(1 − τ²)/(3 − 5τ²)` (H4 EQ.120 boxed).
 
@@ -305,9 +308,8 @@ condensate has no range `w < −1`, and it equals `−0.73` at `τ² = 27/319`
 
 /-- **VE14 — Phantom today on natural branch.**
 
-    For `τ² ∈ (0, 1/5)`, the vestigial EOS has `w_vest(τ) < −1`
-    (phantom-today). This is the WRONG sign for DESI (which has
-    `w₀ > −1` today). -/
+    For `τ² ∈ (0, 1/5)`, the function `w_vest` is below `−1`. DESI prefers
+    `w₀ > −1`. The ratio `p/ρ` of the condensate does not have this range. -/
 theorem w_vest_phantom_on_natural_branch (τ : ℝ)
     (hτ_pos : 0 < τ^2) (hτ_small : τ^2 < 1/5) :
     w_vest τ < -1 := by
@@ -324,8 +326,8 @@ theorem w_vest_phantom_on_natural_branch (τ : ℝ)
 
 /-- **VE15 — Positive branch: `w_vest(τ) > 0` for `τ² ∈ (1/5, 1)`.**
 
-    Dust-like EOS on the opposite side of the pole — also ruled out by
-    DESI (which wants `w₀ < 0`). -/
+    The function `w_vest` on the other side of its pole. DESI prefers `w₀ < 0`. The ratio
+    `p/ρ` of the condensate has no pole and is negative for `0 < τ < 1`. -/
 theorem w_vest_positive_on_right_branch (τ : ℝ)
     (hτ_large : 1/5 < τ^2) (hτ_less_one : τ^2 < 1) :
     0 < w_vest τ := by
@@ -374,7 +376,9 @@ theorem vestigial_not_in_desi_region (τ_0 Ω_m : ℝ)
 
 /-- Λ₀-augmentation fine-tuning coefficient: the ratio
     `T_{c,vest} / Λ_UV` at which DESI-scale `τ₀ ∼ 0.5` is achievable.
-    Per H4 EQ.154: `log₁₀(Λ_UV/T_{c,vest}) ∈ [62, 121]`. -/
+    Per H4 EQ.154: `log₁₀(Λ_UV/T_{c,vest}) ∈ [62, 121]`. That a constant reaches DESI is the
+    reading of the source and does not hold for the condensate
+    (`CondensateThermodynamics.f_vest_add_const_not_in_desi_region`). -/
 noncomputable def fineTuningLog10 (V : VestigialParams) (Λ_UV : ℝ) : ℝ :=
   Real.log (Λ_UV / V.T_c) / Real.log 10
 
@@ -385,7 +389,8 @@ noncomputable def fineTuningLog10 (V : VestigialParams) (Λ_UV : ℝ) : ℝ :=
     is at least `k`. In particular, for `k = 62` (the H4 §7 lower
     bound for DESI-reachability via `Λ₀`-augmentation) the tuning
     cost is at least `10⁻⁶²`; at `k = 121` it matches the
-    cosmological-constant problem. -/
+    cosmological-constant problem. The theorem is the inequality between logarithms. The
+    DESI reading belongs to the source (see `fineTuningLog10`). -/
 theorem fine_tuning_log_lower_bound (V : VestigialParams) (Λ_UV : ℝ) (k : ℝ)
     (hΛ : 0 < Λ_UV) (h_ratio : Real.exp (k * Real.log 10) ≤ Λ_UV / V.T_c) :
     k ≤ fineTuningLog10 V Λ_UV := by
@@ -408,10 +413,10 @@ theorem fine_tuning_log_lower_bound (V : VestigialParams) (Λ_UV : ℝ) (k : ℝ
 ## Sound-speed-pole diagnostics
 -/
 
-/-- **VE18 — Sound speed pole at `τ² = 3/5`.**
+/-- **VE18: pole of `cs_sq_vest` at `τ² = 3/5`.**
 
-    The vestigial sound speed diverges (GL expansion breaks down) at
-    `τ² = 3/5`. Beyond this point the effective-fluid description fails. -/
+    The denominator of the function `cs_sq_vest` vanishes at `τ² = 3/5`. The slope `dp/dρ` of
+    the condensate has its pole at `τ² = 1/3` (`CondensateThermodynamics.slope_f_vest`). -/
 theorem cs_sq_vest_denom_zero_at_three_fifths :
     3 - 5 * ((Real.sqrt (3/5))^2) = 0 := by
   have h : (Real.sqrt (3/5))^2 = 3/5 := by

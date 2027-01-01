@@ -51,7 +51,8 @@ theorem energyDensity_eq_sub (f : ℝ → ℝ) (T : ℝ) :
   unfold energyDensity entropyDensity; ring
 
 /-- Euler relation at zero chemical potential: `ρ + p = T s`. This holds by the definitions of
-`ρ` and `p`; the check that the definition of `ρ` is the right one is `energyDensity_first_law`. -/
+`ρ` and `p`; the check on the definition of `ρ` is `energyDensity_first_law`, which fixes it up to a
+constant. -/
 theorem energyDensity_add_pressure (f : ℝ → ℝ) (T : ℝ) :
     energyDensity f T + pressure f T = T * entropyDensity f T := by
   unfold energyDensity pressure; ring
@@ -104,6 +105,15 @@ theorem energyDensity_f_vest (V : VestigialParams) (τ : ℝ) :
     energyDensity (f_vest V) τ = -V.f_0 * (1 - τ ^ 2) * (1 + 3 * τ ^ 2) := by
   rw [energyDensity_eq_sub, deriv_f_vest]
   simp only [f_vest]; ring
+
+/-- The energy density of the condensate term is negative for `0 ≤ τ < 1`: it has no range of
+positive energy. -/
+theorem energyDensity_f_vest_neg (V : VestigialParams) {τ : ℝ} (h0 : 0 ≤ τ) (h1 : τ < 1) :
+    energyDensity (f_vest V) τ < 0 := by
+  have hx : 0 < 1 - τ ^ 2 := by nlinarith
+  have h := mul_pos (mul_pos V.f_0_pos hx) (by positivity : 0 < 1 + 3 * τ ^ 2)
+  rw [energyDensity_f_vest]
+  linarith
 
 /-- The same energy density in the physical temperature, for the free energy
 `T ↦ f_vest (T / T_c)` differentiated with respect to `T` at fixed `T_c`. -/
@@ -341,8 +351,9 @@ theorem hasDerivAt_eqOfState_f_vest_scaleFactor (V : VestigialParams) {τ : ℝ 
     field_simp
     ring
 
-/-- The condensate term without a constant does reach `w₀ = -0.73`, but under the rule
-`dτ²/da = -3 Ω_m τ²` with `Ω_m ≥ 0` its `w_a = -dw/da` is nonnegative, so the pair `(w₀, w_a)`
+/-- The condensate term without a constant does reach `w₀ = -0.73`, with negative energy
+density. Under the rule `dτ²/da = -3 Ω_m τ²`, which leaves out the contribution of the
+condensate to the expansion, with `Ω_m ≥ 0` its `w_a = -dw/da` is nonnegative, so the pair `(w₀, w_a)`
 lies in neither the 1σ nor the 3σ region of `DESIComparison`, which need `w_a ≤ -0.75` and
 `w_a ≤ -0.20`. -/
 theorem f_vest_not_in_desi_region (V : VestigialParams) {τ : ℝ → ℝ} {Ωm : ℝ} (hΩ : 0 ≤ Ωm)
