@@ -10,12 +10,12 @@ and the errors change by single flips (`IsFlipPath`). Two check matrices of the 
   exactly two violated checks for every `0 < m < L` (`card_violated_bondString`), and closed
   around the torus it is a nontrivial logical operator. So a path of single flips leads from the
   trivial to a nontrivial class with energy at most `4J` above the start
-  (`exists_path_energy_le`), for every `L`.
+  (`exists_path_energy_le`), for every `L ≥ 2`.
 * Errors on faces, checks on edges (`bdMatrix n L 1`). Every path of single flips between two
-  different classes passes a connected closed set of at least `L - 1` violated checks
-  (`exists_large_cluster_of_path`). For both error types of the four-dimensional code the
-  energy on the way is at least `2J(L - 1)` above the start (`FourDToric.exists_energy_ge_X`,
-  `FourDToric.exists_energy_ge_Z`).
+  errors without violated checks that lie in different classes passes a connected closed set of
+  at least `L - 1` violated checks (`exists_large_cluster_of_path`). For both error
+  types of the four-dimensional code the energy on the way is at least `2J(L - 1)` above the
+  start (`FourDToric.exists_energy_ge_X`, `FourDToric.exists_energy_ge_Z`).
 * `le_flux_heatBath`, `hasDerivAt_survival_points`: for vertex checks, every decoder and the
   heat bath started thermally in a sector of the decoder, the survival probability in the sector
   falls at time zero with a slope of at least `r x^4 / (1 + x^2)`, `x = exp (-2βJ)`. This does
@@ -33,7 +33,6 @@ dimensions; Alicki, Horodecki, Horodecki and Horodecki, Open Syst. Inf. Dyn. 17,
 Nothing here is claimed as new.
 -/
 
-import SKEFTHawking.FaultTolerance.FourDToricMemory
 import SKEFTHawking.FaultTolerance.FourDToricStoredState
 
 noncomputable section
@@ -429,7 +428,7 @@ theorem exists_energy_ge_X {J : ℝ} (hJ : 0 ≤ J) {M : ℕ} {e : ℕ → Face 
   nlinarith [mul_le_mul_of_nonneg_left h1 hJ]
 
 /-- **The barrier for `Z`-type errors.** The statement of `exists_energy_ge_X` with the roles of
-edges and cubes exchanged. -/
+edges and cubes exchanged. Such paths exist: `exists_path_flat_dual`. -/
 theorem exists_energy_ge_Z {J : ℝ} (hJ : 0 ≤ J) {M : ℕ} {e : ℕ → Face L → ZMod 2}
     (he : IsFlipPath M e) (h0 : (code L).HX *ᵥ e 0 = 0) (hM : (code L).HX *ᵥ e M = 0)
     (hne : e 0 + e M ∉ CSSCode.rowSpace (code L).HZ) :
@@ -449,18 +448,34 @@ theorem exists_energy_ge_Z {J : ℝ} (hJ : 0 ≤ J) {M : ℕ} {e : ℕ → Face 
     (hclosed _ h0) (hclosed _ hM) fun h => hne (mem_rowSpace_HZ.2 h)
   exact ⟨m, hm, by rw [hE, hE]; exact h⟩
 
-/-- Paths as in `exists_energy_ge_X` exist, from no error to each of the `63` nontrivial sums of
-flat tori. -/
+/-- Paths as in `exists_energy_ge_X` exist: single flips lead from no error to each of the `63`
+nontrivial sums of flat tori, which violate no check by `HZ_mulVec_flat`. -/
 theorem exists_path_flat {w : Pair → ZMod 2} (hw : w ≠ 0) :
-    ∃ M e, IsFlipPath M e ∧ e 0 = 0 ∧ (code L).HZ *ᵥ e M = 0 ∧
-      e 0 + e M ∉ CSSCode.rowSpace (code L).HX := by
+    ∃ M e, IsFlipPath M e ∧ e 0 = 0 ∧ e M = flat L w ∧
+      flat L w ∉ CSSCode.rowSpace (code L).HX := by
   obtain ⟨M, e, he, h0, hM⟩ := exists_isFlipPath (flat L w)
-  refine ⟨M, e, he, h0, by rw [hM, HZ_mulVec_flat], fun h => hw ?_⟩
-  rw [h0, hM] at h
-  refine (existsUnique_flat (L := L) (c := 0) (mulVec_zero _)).unique h ?_
+  refine ⟨M, e, he, h0, hM, fun h => hw ?_⟩
+  refine (existsUnique_flat (L := L) (c := 0) (mulVec_zero _)).unique (by rwa [zero_add]) ?_
   have h1 : flat L (0 : Pair → ZMod 2) = 0 := by funext f; simp [flat]
   rw [h1, add_zero]
   exact Submodule.zero_mem _
+
+/-- Paths as in `exists_energy_ge_Z` exist: single flips lead from no error to the dual of each of
+the `63` nontrivial sums of flat tori. It violates no check and is not a stabilizer. -/
+theorem exists_path_flat_dual {w : Pair → ZMod 2} (hw : w ≠ 0) :
+    ∃ M e, IsFlipPath M e ∧ e 0 = 0 ∧ e M = flat L w ∘ dualFace ∧
+      (code L).HX *ᵥ (flat L w ∘ dualFace) = 0 ∧
+      flat L w ∘ dualFace ∉ CSSCode.rowSpace (code L).HZ := by
+  have hinv : (flat L w ∘ dualFace) ∘ dualFace = flat L w := funext fun f =>
+    congrArg (flat L w) (dualFace.left_inv f : dualFace (dualFace f) = f)
+  obtain ⟨M, e, he, h0, hM⟩ := exists_isFlipPath (flat L w ∘ dualFace)
+  refine ⟨M, e, he, h0, hM, ?_, fun h => ?_⟩
+  · refine dualEdge.surjective.injective_comp_right ?_
+    change ((code L).HX *ᵥ (flat L w ∘ dualFace)) ∘ dualEdge = 0
+    rw [HX_mulVec_dual, hinv, HZ_mulVec_flat]
+  · obtain ⟨-, -, -, -, -, h1⟩ := exists_path_flat (L := L) hw
+    rw [mem_rowSpace_HZ, hinv] at h
+    exact h1 h
 
 end FourDToric
 

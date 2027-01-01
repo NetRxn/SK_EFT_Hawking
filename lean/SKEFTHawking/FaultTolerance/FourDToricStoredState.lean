@@ -11,10 +11,10 @@ decoders and ideal storage, with every reference system that is entangled with t
 * `FourDToric.dim_stored`, `FourDToric.exists_encoder`: the stored space has dimension `2 ^ 6`.
 * `FourDToric.rectDiamondDist_passiveKraus_le`: for `x = exp (-2βJ)`, `7x < 1`, `1 ≤ ℓ < L` and
   `ε = clusterBound L ℓ x < 1` the distance at time `t` is at most `768 r t L⁴ ε / (1 - ε)`.
-* `FourDToric.exists_exponential_storage`: for `ln 7 < 2βJ` there is `b > 1` such that on large
-  tori the distance is at most `δ` at all times with `r t ≤ b ^ L`.
-* `FourDToric.heatBath_six_rectDiamondDist_le`: a numerical instance. Its start contains errors
-  (`FourDToric.single_mem_sectorX`).
+* `FourDToric.exists_exponential_storage`: for `ln 7 < 2βJ` there is `b > 1` such that for every
+  `δ > 0` on large tori the distance is at most `δ` at all times with `r t ≤ b ^ L`.
+* `FourDToric.heatBath_ten_rectDiamondDist_le`: a numerical instance. Its start contains errors
+  (`FourDToric.single_mem_sectorX`, `FourDToric.single_mem_sectorZ`).
 
 What is assumed about the noise. Two independent baths, one of `X` flips and one of `Z` flips,
 act on the qubits. The error is the Pauli operator `X(a) Z(b)`, where `a` and `b` are
@@ -22,15 +22,23 @@ independent classical Markov chains with single flips and detailed balance for t
 the violated checks. At time zero `a` and `b` are thermal within the trivial sector and
 independent of the encoded state. So the law of the error does not depend on the encoded state
 (`FourDToric.bathLaw` does not mention it). This is a modelling assumption and is not derived
-from a quantum master equation. It is supported for bit strings by `ThermalChecks`:
+from a quantum master equation in this file. Two results of `ThermalChecks` support it, for the
+heat bath only; for other rates it is an assumption:
 
 * `heatBath_flip_congr`: the heat-bath rate of a flip depends on the violated checks only;
 * `law_heatBath_add`: if the qubits carry `c + e`, where `c` violates no check, the error `e` has
-  the same law for every `c`.
+  the same law for every `c`. This is about one bit string `c` at a time; superpositions of the
+  strings `c` are not covered by it.
+
+No Hamiltonian evolution is included. This is harmless: each code space shifted by a Pauli
+operator lies in one eigenspace of the code Hamiltonian, so the evolution would give each Kraus
+operator a phase only.
 
 The decoders act once, at the time `t`, on the true violated checks. That this measurement and
 correction act on the state as the Pauli operators `CSSCode.residual` is part of the definition
-of the channel `passiveKraus`, as in `EncodedPauliDistance`.
+of the channel `passiveKraus`, as in `EncodedPauliDistance`. `SyndromeRecovery` proves it for one
+perfect measurement of all checks, and `JointBath` derives `bathLaw` for the heat bath from a
+Lindblad equation.
 
 Prior work: Dennis, Kitaev, Landahl and Preskill, J. Math. Phys. 43, 4452 (2002); Alicki,
 Horodecki, Horodecki and Horodecki, Open Syst. Inf. Dyn. 17, 1 (2010), who treat the quantum
@@ -53,7 +61,8 @@ namespace CSSCode
 variable {ι ρ ρ' : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The law of the operator left on the qubits if the Pauli error `X(p.1) Z(p.2)` has the
-probability `w p` and the corrections `DX`, `DZ` are applied. -/
+probability `w p` and the corrections `DX`, `DZ` are applied. This is the finite-sum form of
+`residualLaw`: a law `w` on labels takes the place of a random variable. -/
 def recoveredLaw (Q : CSSCode ρ ρ' ι) (DX : (ρ' → ZMod 2) → ι → ZMod 2)
     (DZ : (ρ → ZMod 2) → ι → ZMod 2) (w : PauliLabel ι → ℝ) : PauliLabel ι → ℝ := fun a =>
   ∑ p, if Q.residual DX DZ p.1 p.2 = a then w p else 0
@@ -224,23 +233,8 @@ open TorusCells ThermalChecks
 
 variable {L : ℕ} [NeZero L]
 
-/-- The error `0` lies in the trivial sectors of both error types. -/
-theorem zero_mem_sectors {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
-    (0 : Face L → ZMod 2) ∈ sectorX L ℓ 0 ∧ (0 : Face L → ZMod 2) ∈ sectorZ L ℓ 0 := by
-  have h0 : bdMatrix 4 L 1 *ᵥ (0 : Face L → ZMod 2) = 0 := mulVec_zero _
-  have hs : SmallClusters ℓ (0 : Face L → ZMod 2) := smallClusters_of_card_lt (by
-    rw [syndrome, h0]; simp [binSupp]; omega)
-  have hr : TorusCells.residual (0 : Face L → ZMod 2) + 0 ∈ CSSCode.rowSpace (code L).HX := by
-    rw [residual_of_closed h0, add_zero]; exact Submodule.zero_mem _
-  have h1 : (0 : Face L → ZMod 2) ∘ dualFace = 0 := rfl
-  constructor
-  · simp only [sectorX, mem_filter, mem_univ, true_and]
-    exact ⟨hs, hr⟩
-  · simp only [sectorZ, mem_filter, mem_univ, true_and, decodeZ_mem_iff, h1]
-    exact ⟨hs, hr⟩
-
 /-- **The start contains errors.** For `5 ≤ ℓ < L` the trivial sector contains every single
-flip, and a single flip violates a check. -/
+`X` flip, and a single `X` flip violates a check. -/
 theorem single_mem_sectorX {ℓ : ℕ} (hℓ : 5 ≤ ℓ) (hℓL : ℓ < L) (f : Face L) :
     Pi.single f 1 ∈ sectorX L ℓ 0 ∧ (code L).HZ *ᵥ Pi.single f 1 ≠ 0 := by
   have h0 : bdMatrix 4 L 1 *ᵥ (0 : Face L → ZMod 2) = 0 := mulVec_zero _
@@ -270,6 +264,21 @@ theorem single_mem_sectorX {ℓ : ℕ} (hℓ : 5 ≤ ℓ) (hℓL : ℓ < L) (f :
       exact one_ne_zero (sub_eq_self.1 h4.symm)
     rw [ite_eq_left rfl, ite_eq_right h3, add_zero] at h2
     exact one_ne_zero (h2.symm.trans h1)
+
+/-- The statement of `single_mem_sectorX` for a single `Z` flip, by duality. -/
+theorem single_mem_sectorZ {ℓ : ℕ} (hℓ : 5 ≤ ℓ) (hℓL : ℓ < L) (f : Face L) :
+    Pi.single f 1 ∈ sectorZ L ℓ 0 ∧ (code L).HX *ᵥ Pi.single f 1 ≠ 0 := by
+  have hd : (Pi.single f 1 : Face L → ZMod 2) ∘ dualFace = Pi.single (dualFace.symm f) 1 := by
+    funext f'
+    simp [Pi.single_apply, Equiv.eq_symm_apply]
+  obtain ⟨h1, h2⟩ := single_mem_sectorX hℓ hℓL (dualFace.symm f)
+  constructor
+  · simp only [sectorX, sectorZ, mem_filter, mem_univ, true_and, decodeZ_mem_iff, hd] at h1 ⊢
+    exact h1
+  · intro h
+    refine h2 ?_
+    rw [← hd, ← HX_mulVec_dual, h]
+    rfl
 
 /-! ### The stored space -/
 
@@ -354,16 +363,18 @@ theorem bathLaw_spec {QX QZ : Matrix (Face L → ZMod 2) (Face L → ZMod 2) ℝ
   rw [Fintype.sum_prod_type]
   simp only [← mul_sum]
   rw [sum_law hQZ.row_sum (sum_pos (fun e _ => thermal_pos _ β J e)
-    ⟨0, (zero_mem_sectors hℓ).2⟩)]
+    ⟨0, zero_mem_sectorZ hℓ⟩)]
   simp only [mul_one]
   exact sum_law hQX.row_sum (sum_pos (fun e _ => thermal_pos _ β J e)
-    ⟨0, (zero_mem_sectors hℓ).1⟩) t
+    ⟨0, zero_mem_sectorX hℓ⟩) t
 
 /-- The Kraus operators of passive storage for the time `t`: the isometry `V` into the code,
 the Pauli errors with the law `bathLaw`, and the two decoders. -/
 def passiveKraus (QX QZ : Matrix (Face L → ZMod 2) (Face L → ZMod 2) ℝ) (β J : ℝ) (ℓ : ℕ)
     (t : ℝ) {n : ℕ} (V : Matrix (Bits (Face L)) (Fin n) ℂ)
-    (num : Fin (2 ^ Fintype.card (Face L)) ≃ Bits (Face L)) :=
+    (num : Fin (2 ^ Fintype.card (Face L)) ≃ Bits (Face L)) :
+    Fin (Fintype.card (PauliLabel (Face L))) →
+      Matrix (Fin (2 ^ Fintype.card (Face L))) (Fin n) ℂ :=
   storedKraus num ((code L).recoveredLaw decode decodeZ (bathLaw L QX QZ β J ℓ t)) V
 
 /-- **Passive storage of six qubits.** Let two independent baths flip single qubits by `X` and by
@@ -391,19 +402,21 @@ theorem rectDiamondDist_passiveKraus_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * �
   rw [passiveKraus, (code L).rectDiamondDist_recoveredLaw decode decodeZ h0 h1 hV num]
   exact logicalFailure_le hx hℓ hℓL hε hQX hQZ hbalX hbalZ hflipX hflipZ ht
 
-/-- **A numerical instance.** On the `6⁴` torus, with `7776` qubits, `exp (-2βJ) = 10⁻³` and
+/-- **A numerical instance.** On the `10⁴` torus, with `60000` qubits, `exp (-2βJ) = 10⁻³` and
 heat-bath rates at most `1`, started from the thermal law conditioned on clusters of fewer than
-`5` violated checks and on a trivial class, the half diamond distance to ideal storage at time
-`t` is at most `t / 400`. By `single_mem_sectorX` the start contains single flips. -/
-theorem heatBath_six_rectDiamondDist_le {β J : ℝ} (hx : Real.exp (-(2 * β * J)) = 1 / 1000)
-    {t : ℝ} (ht : 0 ≤ t) {n : ℕ} {V : Matrix (Bits (Face 6)) (Fin n) ℂ}
-    (hV : IsCodeIsometry (CSSCode.rowSpace (code 6).HX) (CSSCode.rowSpace (code 6).HZ) V)
-    (num : Fin (2 ^ Fintype.card (Face 6)) ≃ Bits (Face 6)) :
-    rectDiamondDist (passiveKraus (heatBath (code 6).HZ β J 1) (heatBath (code 6).HX β J 1)
-      β J 5 t V num) (idealKraus num V) ≤ t / 400 := by
-  obtain ⟨h1, h2, h3⟩ := heatBath_spec (code 6).HZ β J zero_le_one
-  obtain ⟨h4, h5, h6⟩ := heatBath_spec (code 6).HX β J zero_le_one
-  refine (rectDiamondDist_passiveKraus_le (L := 6) (ℓ := 5) (by rw [hx]; norm_num) (by norm_num)
+`9` violated checks and on a trivial class, the half diamond distance to ideal storage at time
+`t` is at most `t / (5 · 10⁹)`. By `single_mem_sectorX` and `single_mem_sectorZ` the start
+contains single flips. About `600` flips away from violated checks are expected up to the time
+`5 · 10⁹` at which the bound reaches one; this is an estimate, not a theorem. -/
+theorem heatBath_ten_rectDiamondDist_le {β J : ℝ} (hx : Real.exp (-(2 * β * J)) = 1 / 1000)
+    {t : ℝ} (ht : 0 ≤ t) {n : ℕ} {V : Matrix (Bits (Face 10)) (Fin n) ℂ}
+    (hV : IsCodeIsometry (CSSCode.rowSpace (code 10).HX) (CSSCode.rowSpace (code 10).HZ) V)
+    (num : Fin (2 ^ Fintype.card (Face 10)) ≃ Bits (Face 10)) :
+    rectDiamondDist (passiveKraus (heatBath (code 10).HZ β J 1) (heatBath (code 10).HX β J 1)
+      β J 9 t V num) (idealKraus num V) ≤ t / (5 * 10 ^ 9) := by
+  obtain ⟨h1, h2, h3⟩ := heatBath_spec (code 10).HZ β J zero_le_one
+  obtain ⟨h4, h5, h6⟩ := heatBath_spec (code 10).HX β J zero_le_one
+  refine (rectDiamondDist_passiveKraus_le (L := 10) (ℓ := 9) (by rw [hx]; norm_num) (by norm_num)
     (by norm_num) (by rw [hx]; norm_num [clusterBound]) h1 h4 h2 h5 h3 h6 ht hV num).trans ?_
   rw [hx]
   norm_num [clusterBound]

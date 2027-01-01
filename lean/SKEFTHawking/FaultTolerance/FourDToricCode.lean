@@ -15,11 +15,12 @@ in every dimension `n`.
 * `residual_flip`: if every cluster has fewer than `ℓ < L` edges before and after one face
   is flipped, the residual changes by a boundary of cubes only.
 * `FourDToric.code`: the code with qubits on the faces of the `L⁴` torus, `Z`-type checks on
-  the edges and `X`-type checks on the cubes. `code_degrees` lists the weights and
+  the edges and `X`-type checks on the cubes. `code_degrees` bounds the weights and
   `hasEnds_bdMatrix` shows that edges and vertices form a graph, here of degree at most `8`
   by `card_row_bdMatrix_le`.
 * `FourDToric.existsUnique_flat`: the code has `2 ^ 6` classes of logical operators of `X`
-  type, one for each sum of flat tori.
+  type, one for each sum of flat tori. The dimension `64` of the stored space is
+  `FourDToric.dim_stored` in `FourDToricStoredState`.
 * `FourDToric.decodeZ_mem_iff`: duality exchanges the two types of errors.
 
 The code is due to Dennis, Kitaev, Landahl and Preskill, J. Math. Phys. 43, 4452 (2002).
@@ -615,7 +616,7 @@ theorem ext_bdMatrix_mulVec (c : Cell n L (k + 1) → ZMod 2) :
 
 omit [NeZero L] in
 /-- `ext` loses nothing. -/
-theorem ext_injective :Function.Injective (ext (n := n) (L := L) k) := fun c d h => by
+theorem ext_injective : Function.Injective (ext (n := n) (L := L) k) := fun c d h => by
   funext ⟨p, S, hS⟩
   have h1 := congrFun (congrFun h p) S
   rwa [ext_of_card _ _ hS, ext_of_card _ _ hS] at h1
@@ -704,7 +705,7 @@ private theorem head_single (p : Fin n → ZMod L) (i : Fin n) (h : ({i} : Finse
   · simp [head, hj]
 
 omit [NeZero L] in
-private theorem update_add_one_ne(hL : 2 ≤ L) (p : Fin n → ZMod L) (i : Fin n) :
+private theorem update_add_one_ne (hL : 2 ≤ L) (p : Fin n → ZMod L) (i : Fin n) :
     p ≠ update p i (p i + 1) := fun h => by
   have : Fact (1 < L) := ⟨hL⟩
   have h1 := congrFun h i
@@ -974,11 +975,13 @@ def SmallClusters (ℓ : ℕ) (e : Cell n L 2 → ZMod 2) : Prop :=
     T.card < ℓ
 
 open Classical in
-/-- A filling of `C`, chosen once and for all; zero by convention if there is none. -/
+/-- A filling of `C`, chosen once and for all; zero by convention if there is none. `filling` is
+a noncomputable choice; no claim about the cost of decoding. -/
 def filling (C : Finset (Cell n L 1)) : Cell n L 2 → ZMod 2 :=
   if h : ∃ b, IsFilling C b then h.choose else 0
 
-/-- The decoder: every cluster of violated edges is filled separately. -/
+/-- The decoder: every cluster of violated edges is filled separately. `filling` is a
+noncomputable choice; no claim about the cost of decoding. -/
 def decode (s : Cell n L 1 → ZMod 2) : Cell n L 2 → ZMod 2 :=
   ∑ C ∈ clusters (bdMatrix n L 0) (binSupp s), filling C
 
@@ -1003,7 +1006,7 @@ theorem syndrome_undetected (e : Cell n L 2 → ZMod 2) :
     Undetected (bdMatrix n L 0) (syndrome e) := by
   rw [Undetected, syndrome, restr_binSupp_eq, mulVec_mulVec, bdMatrix_mul_bdMatrix, zero_mulVec]
 
-private theorem SmallClusters.cluster{ℓ : ℕ} {e : Cell n L 2 → ZMod 2} (h : SmallClusters ℓ e)
+private theorem SmallClusters.cluster {ℓ : ℕ} {e : Cell n L 2 → ZMod 2} (h : SmallClusters ℓ e)
     {C : Finset (Cell n L 1)} (hC : C ∈ clusters (bdMatrix n L 0) (syndrome e)) :
     Undetected (bdMatrix n L 0) C ∧ C.card < ℓ := by
   have hC := mem_clusters.1 hC
@@ -1129,7 +1132,9 @@ private theorem residual_flip_aux (hL : 2 ≤ L) {ℓ : ℕ} (hℓ : ℓ < L) {e
 
 /-- **One flip between small states keeps the class.** If every cluster of violated edges
 has fewer than `ℓ < L` edges before and after one face is flipped, the residual errors
-differ by a boundary of cubes. -/
+differ by a boundary of cubes. For `ℓ ≤ 4` such states have no violated edge at all, because a
+nonempty closed set of fewer than `L` edges has at least four; the statement has content from
+`ℓ = 5`, `L = 6` on. -/
 theorem residual_flip {ℓ : ℕ} (hℓ : ℓ < L) {e : Cell n L 2 → ZMod 2} {f : Cell n L 2}
     (h : SmallClusters ℓ e) (h' : SmallClusters ℓ (e + Pi.single f 1)) :
     ∃ b, bdMatrix n L 2 *ᵥ b = residual e + residual (e + Pi.single f 1) := by
@@ -1238,7 +1243,7 @@ private theorem crossings_flat (w : Pair → ZMod 2) (S : Pair) (a : Fin 4 → Z
   rw [crossings_apply, crossings_apply, flat_eq]
   exact sum_congr rfl fun p _ => by rw [ext_of_card _ _ S.2]
 
-/-- **Six logical qubits.** Every `X`-type operator that violates no check is, up to
+/-- **The `64` classes of `X` type.** Every `X`-type operator that violates no check is, up to
 stabilizers, exactly one of the `2 ^ 6` sums of flat tori. -/
 theorem existsUnique_flat {c : Face L → ZMod 2} (hc : (code L).HZ *ᵥ c = 0) :
     ∃! w, c + flat L w ∈ CSSCode.rowSpace (code L).HX := by

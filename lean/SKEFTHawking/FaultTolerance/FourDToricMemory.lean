@@ -1,13 +1,14 @@
 /-
-The four-dimensional toric code keeps its qubits without correction for a time that grows
-exponentially with its size, below an explicit temperature.
+The four-dimensional toric code without active correction; one decoding step at the end. Below an
+explicit temperature the time until a logical failure grows exponentially with the size.
 
 Setting. The qubits are the faces of the `L⁴` torus. Every violated check costs the energy
 `2J`, so a set of errors with `m` violated checks has the thermal weight `x ^ m` with
 `x = exp (-2βJ)`. Two independent baths flip single qubits by `X` and by `Z`, each at rate
 at most `r` and with detailed balance. The errors of one type then form a classical
-reversible Markov chain on sets of faces. The code is used through `LogicalFailure` of the
-two error vectors: no statement about density matrices is made.
+reversible Markov chain on sets of faces. A bath that flips a qubit by `X` and `Z` in one step
+(`Y`) is not covered. The code is used through `LogicalFailure` of the two error vectors: no
+statement about density matrices or encoded superpositions here; see `FourDToricStoredState`.
 
 * `sum_not_small_le`: if `7x < 1`, the violated checks have a cluster of at least `ℓ`
   elements with thermal probability at most `ε = (4L⁴/ℓ) x (7x)^(ℓ-1) / (1 - 7x)`.
@@ -21,7 +22,7 @@ two error vectors: no statement about density matrices is made.
   for every `b` with `7 x b < 1`. `exists_exponential_memory` says that such a `b > 1`
   exists at every temperature `kT < 2J / ln 7`.
 * `heatBath_spec`: a dynamics with all the required properties exists.
-  `heatBath_four_logicalFailure_le` evaluates the bound for it on the `4⁴` torus.
+  `heatBath_ten_logicalFailure_le` evaluates the bound for it on the `10⁴` torus.
 
 The start is thermal within the sector, not a perfect code state. The condition `7x < 1`
 comes from counting trails in a graph of degree `8` and is sufficient only. Nothing is said
@@ -306,7 +307,7 @@ theorem card_mul_sum_sectorX (β J : ℝ) {ℓ : ℕ} (hℓ : ℓ ≤ L) {z : Fa
 /-! ### One type of errors -/
 
 omit [NeZero L] in
-private theorem add_mem_iff{W : Submodule (ZMod 2) (Face L → ZMod 2)} {u v : Face L → ZMod 2}
+private theorem add_mem_iff {W : Submodule (ZMod 2) (Face L → ZMod 2)} {u v : Face L → ZMod 2}
     (h : u + v ∈ W) : u ∈ W ↔ v ∈ W :=
   ⟨fun hu => (W.add_mem_iff_right hu).1 h, fun hv => (W.add_mem_iff_left hv).1 h⟩
 
@@ -448,13 +449,14 @@ theorem zError_wrong_class_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β * J)) < 
   simp only [sectorX, sectorZ, mem_filter, mem_univ, true_and, decodeZ_mem_iff]
   rfl
 
-/-! ### The quantum memory -/
+/-! ### Logical failure of the code without active correction -/
 
 private theorem sum_sector_pos {ρ : Type*} [Fintype ρ] [DecidableEq ρ]
     (H : Matrix ρ (Face L) (ZMod 2)) (β J : ℝ) {G : Finset (Face L → ZMod 2)} (hG : G.Nonempty) :
     0 < ∑ e ∈ G, thermal H β J e := sum_pos (fun e _ => thermal_pos H β J e) hG
 
-private theorem zero_mem_sectorX {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : (0 : Face L → ZMod 2) ∈ sectorX L ℓ 0 := by
+/-- The error `0` lies in the trivial sector of the `X`-type errors. -/
+theorem zero_mem_sectorX {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : (0 : Face L → ZMod 2) ∈ sectorX L ℓ 0 := by
   have h0 : syndrome (0 : Face L → ZMod 2) = ∅ := by
     rw [syndrome, mulVec_zero]; ext; simp
   have hc : clusters (bdMatrix 4 L 0) (binSupp (0 : Edge L → ZMod 2)) = ∅ := by
@@ -469,19 +471,21 @@ private theorem zero_mem_sectorX {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : (0 : Face L �
   · rw [mulVec_zero, decode, hc, sum_empty, add_zero, add_zero]
     exact Submodule.zero_mem _
 
-private theorem zero_mem_sectorZ {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : (0 : Face L → ZMod 2) ∈ sectorZ L ℓ 0 := by
+/-- The error `0` lies in the trivial sector of the `Z`-type errors. -/
+theorem zero_mem_sectorZ {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : (0 : Face L → ZMod 2) ∈ sectorZ L ℓ 0 := by
   have h := zero_mem_sectorX (L := L) hℓ
   simp only [sectorX, sectorZ, mem_filter, mem_univ, true_and, decodeZ_mem_iff] at h ⊢
   exact h
 
 open Classical in
-/-- **The four-dimensional toric code is a passive quantum memory.** Let `X`-type and
-`Z`-type errors evolve independently, each with single flips at rate at most `r` and
-detailed balance, let `7x < 1` for `x = exp (-2βJ)`, and let `1 ≤ ℓ < L` with
-`ε = clusterBound L ℓ x < 1`. Both start from the thermal law conditioned on clusters of
-fewer than `ℓ` violated checks and on a trivial class after decoding. At time `t` the
-decoders `decode` and `decodeZ` leave a nontrivial logical operator with probability at most
-`768 r t L⁴ ε / (1 - ε)`. -/
+/-- **Logical failure of the four-dimensional toric code without active correction.** This is a
+statement about two error strings; no statement about density matrices or encoded superpositions
+here; see `FourDToricStoredState`. Let `X`-type and `Z`-type errors evolve independently, each
+with single flips at rate at most `r` and detailed balance, let `7x < 1` for
+`x = exp (-2βJ)`, and let `1 ≤ ℓ < L` with `ε = clusterBound L ℓ x < 1`. Both start from
+the thermal law conditioned on clusters of fewer than `ℓ` violated checks and on a trivial class
+after decoding. At time `t` the decoders `decode` and `decodeZ` leave a nontrivial
+logical operator with probability at most `768 r t L⁴ ε / (1 - ε)`. -/
 theorem logicalFailure_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β * J)) < 1) {ℓ : ℕ}
     (hℓ : 1 ≤ ℓ) (hℓL : ℓ < L) (hε : clusterBound L ℓ (Real.exp (-(2 * β * J))) < 1)
     {QX QZ : Matrix (Face L → ZMod 2) (Face L → ZMod 2) ℝ} (hQX : IsGenerator QX)
@@ -526,21 +530,23 @@ theorem logicalFailure_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β * J)) < 1) {
   refine h4.trans (le_of_eq ?_)
   ring
 
-/-- **A numerical instance.** On the `4⁴` torus, with `1536` qubits, `exp (-2βJ) = 10⁻⁴` and
+/-- **A numerical instance.** On the `10⁴` torus, with `60000` qubits, `exp (-2βJ) = 10⁻³` and
 heat-bath rates at most `1`, started from the thermal law conditioned on clusters of fewer
-than `3` violated checks and on a trivial class, the decoders fail at time `t` with
-probability at most `t / 300`. -/
-theorem heatBath_four_logicalFailure_le {β J : ℝ}
-    (hx : Real.exp (-(2 * β * J)) = 1 / 10000) {t : ℝ} (ht : 0 ≤ t) :
+than `9` violated checks and on a trivial class, the decoders fail at time `t` with
+probability at most `t / (5 · 10⁹)`. For comparison: a flip without violated checks nearby has a
+rate of about `10⁻¹²`, so about `600` such flips are expected up to the time `5 · 10⁹` at which
+the bound reaches one. This is an estimate, not a theorem. -/
+theorem heatBath_ten_logicalFailure_le {β J : ℝ}
+    (hx : Real.exp (-(2 * β * J)) = 1 / 1000) {t : ℝ} (ht : 0 ≤ t) :
     open Classical in
-    ∑ p : (Face 4 → ZMod 2) × (Face 4 → ZMod 2) with
-        (code 4).LogicalFailure decode decodeZ p.1 p.2,
-      law (heatBath (code 4).HZ β J 1) (thermal (code 4).HZ β J) (sectorX 4 3 0) t p.1 *
-        law (heatBath (code 4).HX β J 1) (thermal (code 4).HX β J) (sectorZ 4 3 0) t p.2 ≤
-      t / 300 := by
-  obtain ⟨h1, h2, h3⟩ := heatBath_spec (code 4).HZ β J zero_le_one
-  obtain ⟨h4, h5, h6⟩ := heatBath_spec (code 4).HX β J zero_le_one
-  refine (logicalFailure_le (L := 4) (ℓ := 3) (by rw [hx]; norm_num) (by norm_num) (by norm_num)
+    ∑ p : (Face 10 → ZMod 2) × (Face 10 → ZMod 2) with
+        (code 10).LogicalFailure decode decodeZ p.1 p.2,
+      law (heatBath (code 10).HZ β J 1) (thermal (code 10).HZ β J) (sectorX 10 9 0) t p.1 *
+        law (heatBath (code 10).HX β J 1) (thermal (code 10).HX β J) (sectorZ 10 9 0) t p.2 ≤
+      t / (5 * 10 ^ 9) := by
+  obtain ⟨h1, h2, h3⟩ := heatBath_spec (code 10).HZ β J zero_le_one
+  obtain ⟨h4, h5, h6⟩ := heatBath_spec (code 10).HX β J zero_le_one
+  refine (logicalFailure_le (L := 10) (ℓ := 9) (by rw [hx]; norm_num) (by norm_num) (by norm_num)
     (by rw [hx]; norm_num [clusterBound]) h1 h4 h2 h5 h3 h6 ht).trans ?_
   rw [hx]
   norm_num [clusterBound]
