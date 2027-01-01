@@ -28,9 +28,9 @@ non-negative. If `θ < 0` at some point, the focusing inequality
 over all `λ ≥ 0` without a caustic therefore has `θ ≥ 0`
 (`HorizonFocusing.expansion_nonneg_of_complete`). That the generators of
 an event horizon have this property is the manifold part of the
-classical argument (Penrose's theorem on the structure of the horizon
-together with assumptions on the spacetime); it is not proved in this
-library.
+classical argument and is not proved in this library. Penrose's theorem
+gives generators without future end points; completeness is a further
+assumption.
 
 Given `θ ≥ 0`, the area density along a null generator evolves as
 `A'(λ) = θ(λ) · A(λ)`, which is non-negative for `A ≥ 0`. Hence the
@@ -44,13 +44,6 @@ The 1D real-analysis distillation: under the area-evolution ODE
 section of the correctness-push bundle) per `PAPER_DRAFT_MAPPING.md`
 Phase 6g addendum. Cross-bridge to the existing 6g.4 algebraic-
 precedent `AreaTheorem.schwarzschild_area_monotone` infrastructure.
-
-**First formalization in any proof assistant** (per Phase 6f audit
-§3E + this session's audit) of the Hawking area theorem at the
-curve-theoretic null-generator-evolution scope. Mathlib has
-`monotoneOn_of_deriv_nonneg` but no combined area-evolution-ODE +
-NEC-controlled-expansion content; no other proof assistant has the
-chain in any form per the Phase 6f audit §3E.
 -/
 import SKEFTHawking.AreaTheorem
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -340,13 +333,6 @@ Phase 6g addendum.
 
 **Stages 10/11/13 deferred per user policy** (Mathlib-PR-style
 infrastructure; content lifts as D3 §26).
-
-**First formalization in any proof assistant** (per Phase 6f audit
-§3E + this session's audit) of the Hawking area theorem at the
-curve-theoretic null-generator-evolution scope. Mathlib has
-`monotoneOn_of_deriv_nonneg` but no combined area-evolution-ODE +
-NEC-controlled-expansion content; no other proof assistant has the
-chain in any form per the Phase 6f audit §3E.
 -/
 theorem _phase6g_w9_session4_module_summary_marker : True := trivial
 

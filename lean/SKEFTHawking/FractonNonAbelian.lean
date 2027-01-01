@@ -17,11 +17,14 @@ The theorem is in `GaugeClosure.lean`. The transformations
 only if `D` is a derivation (`GaugeClosure.closes_iff_derivation`, for a Lie
 algebra with a nonzero double bracket). So `∂ᵢ` closes, and
 `δ A_ij = ∂ᵢ∂ⱼ α + ⁅A_ij, α⁆` does not (`GaugeClosure.symmetricTensor_not_closes`).
+With at least two variables the tensor transformation closes only for an abelian
+algebra (`GaugeClosure.symmetricTensor_closes_iff`).
 
-Scope of that theorem: parameters that do not depend on the fields, and no
-fields besides `A`. Published non-Abelian tensor theories change one of these
-points, and the theorem does not speak about them. The mobility of charges is
-a separate matter.
+The theorem covers only this transformation, with parameters that do not depend
+on A and no other fields. Theories with further fields, field-dependent
+parameters or another transformation law are outside it. Whether a given
+published theory is of this form is not examined here. The mobility of charges
+is a separate matter.
 
 ## The Recorded Comparisons
 

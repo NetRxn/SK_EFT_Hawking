@@ -60,7 +60,7 @@ valid for null congruences but not sharp.
 `OpticalFocusing.affine_interval_bound` turns a focusing inequality with
 any coefficient `c > 0` into the bound `-1/(c θ₀)` on the affine length.
 `HorizonFocusing.lean` uses it to show that a generator complete to the
-future has `θ ≥ 0`, and applies this to `raychaudhuri_focusing_ineq`
+future has `θ ≥ 0`, and applies this when the identity below holds
 along an integral curve of `k`
 (`HorizonFocusing.area_monotoneOn_of_raychaudhuri`).
 
@@ -142,13 +142,6 @@ along an integral curve of `k`
   (Raychaudhuri equation in a modern textbook treatment).
 - J.M.M. Senovilla, D. Garfinkle, *Class. Quantum Grav.* **32**,
   124008 (2015) (50-year review of singularity theorems).
-
-**First formalization in any proof assistant** of the Raychaudhuri
-focusing inequality at the abstracted-trace + curve-level scope.
-Mathlib4 has `ContinuousLinearMap.trace` (finite-dim only) but no
-expansion-scalar / shear / twist concept; no other proof assistant
-(Coq, Isabelle/AFP, HOL Light, HOL4, Mizar, Agda) has the Raychaudhuri
-equation in any form per the Phase 6f audit §3E.
 -/
 
 @[expose] public section
@@ -450,14 +443,6 @@ focusing inequality at the abstracted-trace + curve-level scope.
 section, the wave headline); also relevant to **L3** (singularity
 theorems Tier-2 PRL bundle) per `PAPER_DRAFT_MAPPING.md` Phase 6g
 addendum.
-
-**First formalization in any proof assistant** (per Phase 6f audit
-§3E + this session's audit) of the Raychaudhuri focusing inequality at
-the abstracted-trace + curve-level scope. Mathlib4 has
-`ContinuousLinearMap.trace` (finite-dim only) but no expansion-scalar /
-shear / twist concept; no other proof assistant (Coq, Isabelle/AFP,
-HOL Light, HOL4, Mizar, Agda) has the Raychaudhuri equation or
-focusing inequality in any form per the Phase 6f audit §3E.
 
 **Stages 10/11/13 deferred per user policy** (Mathlib-PR-style
 infrastructure; content lifts as D3 §24 + L3 + I1 sidebar).

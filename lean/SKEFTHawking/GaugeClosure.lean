@@ -6,6 +6,7 @@ import Mathlib.Algebra.Lie.BaseChange
 import Mathlib.Algebra.Lie.Classical
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.LinearAlgebra.TensorProduct.Basis
+import Mathlib.RingTheory.Derivation.Lie
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -34,19 +35,24 @@ The commutator of two such transformations is (`gaugeCommutator_eq`)
 * `pderiv_closes`, `secondOrder_not_closes`: on polynomials, `∂ᵢ` closes for every `𝔤`, and
   `∂ᵢ ∂ⱼ` does not if some double bracket is nonzero, for instance for `sl(2)`.
   `secondOrder_linear_failure` gives the failure on linear functions.
-* `secondOrder_closes_iff`: on polynomials in characteristic zero, `∂ᵢ ∂ⱼ` closes if and only if
-  all double brackets of `𝔤` vanish. The Heisenberg algebra (`heisenberg_class_two`) is not abelian
-  and closes, so "not abelian" alone is not a sufficient hypothesis.
-* `symmetricTensor_not_closes`: the same for `δ A_ij = ∂ᵢ ∂ⱼ α + ⁅A_ij, α⁆` with symmetric `A_ij`.
+* `secondOrder_closes_iff`: on polynomials in characteristic zero, a single operator `∂ᵢ ∂ⱼ` closes
+  if and only if all double brackets of `𝔤` vanish. The Heisenberg algebra is not abelian
+  (`heisenberg_class_two`) and closes for each single `∂ᵢ ∂ⱼ` (`secondOrder_closes_heisenberg`), so
+  "not abelian" alone is not a sufficient hypothesis for one operator.
+* `vector_closes`: for `δ A_i = ∂ᵢ α + ⁅A_i, α⁆` one parameter serves all components, for every `𝔤`.
+* `symmetricTensor_closes_iff`: for the tensor field `δ A_ij = ∂ᵢ ∂ⱼ α + ⁅A_ij, α⁆` with at least
+  two variables, one parameter must serve all components, and this is possible if and only if `𝔤` is
+  abelian (for `2 ≠ 0` in `K`). The Heisenberg algebra does not close here.
+* `symmetricTensor_not_closes`: for any positive number of variables, including one, the tensor
+  field does not close if some double bracket of `𝔤` is nonzero.
 
 ## Scope
 
-The parameter of the commutator may depend on `α` and `β` but not on `A`, and there are no fields
-besides `A`. Published non-abelian tensor gauge theories change one of these two points, for
-instance by a further gauge field or by parameters that depend on the fields, and the theorem does
-not speak about them. The mobility of charges is a separate matter and is not touched. The
-classical fact that the derivations of the smooth functions on `ℝᵈ` are the first-order operators
-`vⁱ ∂ᵢ` is not used or proved here.
+The theorem covers only this transformation, with parameters that do not depend on `A` and no other
+fields. Theories with further fields, field-dependent parameters or another transformation law are
+outside it. Whether a given published theory is of this form is not examined here. The mobility of
+charges is a separate matter and is not touched. The classical fact that the derivations of the
+smooth functions on `ℝᵈ` are the first-order operators `vⁱ ∂ᵢ` is not used or proved here.
 -/
 
 namespace SKEFTHawking.GaugeClosure
@@ -93,13 +99,13 @@ theorem leibnizDefect_tmul (D : F →ₗ[K] F) (f g : F) (x y : 𝔤) :
   simp [leibnizDefect, LieAlgebra.ExtendScalars.bracket_tmul, add_tmul, sub_tmul]
 
 /-- The Leibniz defect is additive in the first parameter. -/
-theorem leibnizDefect_add_left(D : F →ₗ[K] F) (α α' β : F ⊗[K] 𝔤) :
+theorem leibnizDefect_add_left (D : F →ₗ[K] F) (α α' β : F ⊗[K] 𝔤) :
     leibnizDefect D (α + α') β = leibnizDefect D α β + leibnizDefect D α' β := by
   simp only [leibnizDefect, map_add, add_lie]
   abel
 
 /-- The Leibniz defect is additive in the second parameter. -/
-theorem leibnizDefect_add_right(D : F →ₗ[K] F) (α β β' : F ⊗[K] 𝔤) :
+theorem leibnizDefect_add_right (D : F →ₗ[K] F) (α β β' : F ⊗[K] 𝔤) :
     leibnizDefect D α (β + β') = leibnizDefect D α β + leibnizDefect D α β' := by
   simp only [leibnizDefect, map_add, lie_add]
   abel
@@ -108,10 +114,10 @@ theorem leibnizDefect_add_right(D : F →ₗ[K] F) (α β β' : F ⊗[K] 𝔤) :
 theorem leibnizDefect_eq_zero {D : F →ₗ[K] F} (hD : ∀ f g, D (f * g) = D f * g + f * D g)
     (α β : F ⊗[K] 𝔤) : leibnizDefect D α β = 0 := by
   induction α with
-  |add α α' h h' => rw [leibnizDefect_add_left, h, h', add_zero]
+  | add α α' h h' => rw [leibnizDefect_add_left, h, h', add_zero]
   | tmul f x =>
     induction β with
-    |add β β' h h' => rw [leibnizDefect_add_right, h, h', add_zero]
+    | add β β' h h' => rw [leibnizDefect_add_right, h, h', add_zero]
     | tmul g y => rw [leibnizDefect_tmul, hD, sub_self, zero_tmul]
 
 /-! ## The theorem -/
@@ -126,7 +132,7 @@ theorem gaugeCommutator_of_leibniz {D : F →ₗ[K] F}
 theorem rTensor_lie_one_tmul (D : F →ₗ[K] F) (t : F ⊗[K] 𝔤) (w : 𝔤) :
     D.rTensor 𝔤 ⁅t, (1 : F) ⊗ₜ[K] w⁆ = ⁅D.rTensor 𝔤 t, (1 : F) ⊗ₜ[K] w⁆ := by
   induction t with
-  |add a b ha hb => rw [add_lie, map_add, ha, hb, map_add, add_lie]
+  | add a b ha hb => rw [add_lie, map_add, ha, hb, map_add, add_lie]
   | tmul f x => simp [LieAlgebra.ExtendScalars.bracket_tmul]
 
 /-- Over a field, `f ⊗ u = 0` with `u ≠ 0` gives `f = 0`. -/
@@ -235,18 +241,24 @@ theorem parameter_eq_lie {D : F →ₗ[K] F} (hZ : LieAlgebra.center K 𝔤 = �
 
 /-! ## The hypothesis on the algebra is needed -/
 
-/-- **Abelian counterexample.** For an abelian `𝔤` the transformations close for every linear `D`;
-the commutator vanishes. -/
-theorem closes_of_abelian (D : F →ₗ[K] F) (h𝔤 : ∀ x y : 𝔤, ⁅x, y⁆ = 0) : Closes D 𝔤 := by
+/-- For an abelian `𝔤` the commutator is the transformation with parameter zero, for every linear
+`D` and every `α`, `β`. -/
+theorem gaugeCommutator_of_abelian (D : F →ₗ[K] F) (h𝔤 : ∀ x y : 𝔤, ⁅x, y⁆ = 0)
+    (α β A : F ⊗[K] 𝔤) : gaugeCommutator D α β A = gaugeVar D 0 A := by
   have h0 : ∀ s t : F ⊗[K] 𝔤, ⁅s, t⁆ = 0 := by
     intro s t
     induction s with
-    |add a b ha hb => rw [add_lie, ha, hb, add_zero]
+    | add a b ha hb => rw [add_lie, ha, hb, add_zero]
     | tmul f x =>
       induction t with
-      |add a b ha hb => rw [lie_add, ha, hb, add_zero]
+      | add a b ha hb => rw [lie_add, ha, hb, add_zero]
       | tmul g y => rw [LieAlgebra.ExtendScalars.bracket_tmul, h𝔤, tmul_zero]
-  exact fun α β => ⟨0, fun A => by simp [gaugeCommutator, gaugeVar, h0]⟩
+  simp [gaugeCommutator, gaugeVar, h0]
+
+/-- **Abelian counterexample.** For an abelian `𝔤` the transformations close for every linear `D`;
+the commutator vanishes. -/
+theorem closes_of_abelian (D : F →ₗ[K] F) (h𝔤 : ∀ x y : 𝔤, ⁅x, y⁆ = 0) : Closes D 𝔤 :=
+  fun α β => ⟨0, gaugeCommutator_of_abelian D h𝔤 α β⟩
 
 /-- **Algebras without double brackets.** If all double brackets of `𝔤` vanish, every surjective `D`
 closes: the Leibniz defect is absorbed by a central term in the parameter. On polynomials in
@@ -258,14 +270,14 @@ theorem closes_of_surjective {D : F →ₗ[K] F} (hD : Function.Surjective D)
       D.rTensor 𝔤 z = leibnizDefect D α β ∧ ∀ A : F ⊗[K] 𝔤, ⁅A, z⁆ = 0 := by
     intro α β
     induction α with
-    |add a b ha hb =>
+    | add a b ha hb =>
       obtain ⟨z, hz, hz'⟩ := ha
       obtain ⟨u, hu, hu'⟩ := hb
       exact ⟨z + u, by rw [map_add, hz, hu, leibnizDefect_add_left],
         fun A => by rw [lie_add, hz', hu', add_zero]⟩
     | tmul f x =>
       induction β with
-      |add a b ha hb =>
+      | add a b ha hb =>
         obtain ⟨z, hz, hz'⟩ := ha
         obtain ⟨u, hu, hu'⟩ := hb
         exact ⟨z + u, by rw [map_add, hz, hu, leibnizDefect_add_right],
@@ -274,7 +286,7 @@ theorem closes_of_surjective {D : F →ₗ[K] F} (hD : Function.Surjective D)
         obtain ⟨p, hp⟩ := hD (D f * g + f * D g - D (f * g))
         refine ⟨p ⊗ₜ ⁅x, y⁆, by rw [LinearMap.rTensor_tmul, hp, leibnizDefect_tmul], fun A => ?_⟩
         induction A with
-        |add a b ha hb => rw [add_lie, ha, hb, add_zero]
+        | add a b ha hb => rw [add_lie, ha, hb, add_zero]
         | tmul q w =>
           rw [LieAlgebra.ExtendScalars.bracket_tmul, ← lie_skew, h𝔤, neg_zero, tmul_zero]
   intro α β
@@ -296,13 +308,13 @@ theorem gaugeCommutator_comp (d₁ d₂ : Derivation K F F) (α β A : F ⊗[K] 
   rw [gaugeCommutator_eq, sub_eq_add_neg]
   congr 1
   induction α with
-  |add a b ha hb =>
+  | add a b ha hb =>
     rw [leibnizDefect_add_left, ha, hb]
     simp only [map_add, add_lie]
     abel
   | tmul f x =>
     induction β with
-    |add a b ha hb =>
+    | add a b ha hb =>
       rw [leibnizDefect_add_right, ha, hb]
       simp only [map_add, lie_add]
       abel
@@ -313,6 +325,32 @@ theorem gaugeCommutator_comp (d₁ d₂ : Derivation K F F) (α β A : F ⊗[K] 
       simp only [LinearMap.comp_apply, Derivation.coeFn_coe, Derivation.leibniz, map_add,
         smul_eq_mul]
       ring
+
+/-- **One parameter for two operators.** Let `d` and `e` be commuting derivations, `e f = 0` and
+`⁅x, y⁆ ≠ 0`. If one `γ` gives the commutator of `f ⊗ x` and `g ⊗ y` at `A = 0` for `d e` and for
+`e e`, then `e (d f · e g) = 0`. -/
+theorem tensor_obstruction {d e : Derivation K F F} (hc : ∀ p, d (e p) = e (d p)) {f g : F}
+    (hf : e f = 0) {x y : 𝔤} (hxy : ⁅x, y⁆ ≠ 0) {γ : F ⊗[K] 𝔤}
+    (h1 : gaugeCommutator ((d : F →ₗ[K] F) ∘ₗ (e : F →ₗ[K] F)) (f ⊗ₜ x) (g ⊗ₜ y) 0 =
+      gaugeVar ((d : F →ₗ[K] F) ∘ₗ (e : F →ₗ[K] F)) γ 0)
+    (h2 : gaugeCommutator ((e : F →ₗ[K] F) ∘ₗ (e : F →ₗ[K] F)) (f ⊗ₜ x) (g ⊗ₜ y) 0 =
+      gaugeVar ((e : F →ₗ[K] F) ∘ₗ (e : F →ₗ[K] F)) γ 0) : e (d f * e g) = 0 := by
+  have he : (e : F →ₗ[K] F).rTensor 𝔤 (f ⊗ₜ[K] x) = 0 := by
+    rw [LinearMap.rTensor_tmul, Derivation.coeFn_coe, hf, zero_tmul]
+  rw [gaugeCommutator_comp, he] at h1 h2
+  simp only [gaugeVar, zero_lie, add_zero, sub_zero, LinearMap.rTensor_comp_apply,
+    LinearMap.rTensor_tmul, LieAlgebra.ExtendScalars.bracket_tmul, Derivation.coeFn_coe] at h1 h2
+  have hcomm : ∀ t : F ⊗[K] 𝔤, (e : F →ₗ[K] F).rTensor 𝔤 ((d : F →ₗ[K] F).rTensor 𝔤 t) =
+      (d : F →ₗ[K] F).rTensor 𝔤 ((e : F →ₗ[K] F).rTensor 𝔤 t) := by
+    intro t
+    rw [← LinearMap.rTensor_comp_apply, ← LinearMap.rTensor_comp_apply]
+    congr 2
+    exact LinearMap.ext fun p => (hc p).symm
+  have h3 := congrArg ((e : F →ₗ[K] F).rTensor 𝔤) h1
+  rw [hcomm, ← h2] at h3
+  simp only [map_sub, LinearMap.rTensor_tmul, LinearMap.comp_apply, Derivation.coeFn_coe,
+    hc] at h3
+  exact eq_zero_of_tmul_eq_zero hxy (sub_eq_self.mp h3)
 
 section Polynomials
 
@@ -332,6 +370,15 @@ theorem pderiv_closes (i : σ) :
       MvPolynomial σ K →ₗ[K] MvPolynomial σ K) 𝔤 := fun α β =>
   ⟨⁅α, β⁆, gaugeCommutator_of_leibniz (fun f g => by
     simp only [Derivation.coeFn_coe, Derivation.leibniz, smul_eq_mul]; ring) α β⟩
+
+/-- **The vector field closes.** For `δ A_i = ∂ᵢ α + ⁅A_i, α⁆` the commutator has the parameter
+`⁅α, β⁆` for all components at once, for every Lie algebra. -/
+theorem vector_closes (α β : MvPolynomial σ K ⊗[K] 𝔤) :
+    ∃ γ : MvPolynomial σ K ⊗[K] 𝔤, ∀ (A : σ → MvPolynomial σ K ⊗[K] 𝔤) (i : σ),
+      gaugeCommutator (pderiv i : Derivation K (MvPolynomial σ K) _).toLinearMap α β (A i) =
+        gaugeVar (pderiv i : Derivation K (MvPolynomial σ K) _).toLinearMap γ (A i) :=
+  ⟨⁅α, β⁆, fun A i => gaugeCommutator_of_leibniz (fun f g => by
+    simp only [Derivation.coeFn_coe, Derivation.leibniz, smul_eq_mul]; ring) α β (A i)⟩
 
 /-- **Failure on linear functions.** For `α = xᵢ ⊗ x` and `β = xⱼ ⊗ y` the commutator misses the
 transformation with parameter `⁅α, β⁆` by the constant `⁅x, y⁆`, or by `2 ⁅x, y⁆` if `i = j`. -/
@@ -419,7 +466,8 @@ def heisenberg (K : Type*) [Field K] : LieSubalgebra K (Matrix (Fin 3) (Fin 3) K
     rw [Ring.lie_def, Matrix.sub_apply, key a b ha hb, key b a hb ha, sub_zero]
 
 /-- The Heisenberg algebra is not abelian, and all its double brackets vanish. By
-`secondOrder_closes_iff`, being non-abelian does not obstruct closure at second order. -/
+`secondOrder_closes_iff`, being non-abelian does not obstruct closure for a single operator
+`∂ᵢ ∂ⱼ`. It does for the tensor field with all components (`symmetricTensor_closes_iff`). -/
 theorem heisenberg_class_two (K : Type*) [Field K] :
     (∃ x y : heisenberg K, ⁅x, y⁆ ≠ 0) ∧ ∀ x y w : heisenberg K, ⁅⁅x, y⁆, w⁆ = 0 := by
   constructor
@@ -437,6 +485,12 @@ theorem heisenberg_class_two (K : Type*) [Field K] :
     have hw' : ∀ i j, j ≤ i → w i j = 0 := hw
     fin_cases i <;> fin_cases j <;>
       simp [Ring.lie_def, Matrix.mul_apply, Fin.sum_univ_three, hx', hy', hw']
+
+/-- In characteristic zero, each single operator `∂ᵢ ∂ⱼ` closes for the Heisenberg algebra, which
+is not abelian. The parameter depends on the operator; see `symmetricTensor_closes_iff`. -/
+theorem secondOrder_closes_heisenberg [CharZero K] (i j : σ) :
+    Closes (secondOrder K i j) (heisenberg K) :=
+  (secondOrder_closes_iff i j).mpr (heisenberg_class_two K).2
 
 end Heisenberg
 
@@ -464,8 +518,12 @@ theorem sl2_center_eq_bot [CharZero K] :
   have he0 := congrArg (fun m : LieAlgebra.SpecialLinear.sl (Fin 2) K => m.1 0 0) he
   have he1 := congrArg (fun m : LieAlgebra.SpecialLinear.sl (Fin 2) K => m.1 0 1) he
   have hf0 := congrArg (fun m : LieAlgebra.SpecialLinear.sl (Fin 2) K => m.1 0 0) hf
-  simp [Ring.lie_def, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
-    at he0 he1 hf0
+  simp only [Fin.isValue, LieSubalgebra.coe_bracket, Ring.lie_def, Matrix.cons_mul,
+    Nat.succ_eq_add_one, Nat.reduceAdd, Matrix.symm_of, Matrix.empty_mul, Matrix.coe_rowEquiv,
+    Matrix.row_of, Matrix.sub_apply, Matrix.of_apply, Matrix.cons_val', Matrix.vecMul, dotProduct,
+    Fin.sum_univ_two, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, one_mul, zero_add, add_zero, Matrix.mul_apply, mul_zero, sub_zero,
+    ZeroMemClass.coe_zero, Matrix.zero_apply, mul_one, zero_sub, neg_eq_zero] at he0 he1 hf0
   have h11 : z.1 1 1 = 0 := by
     have h2 : (2 : K) * z.1 1 1 = 0 := by linear_combination he1 + htr
     exact (mul_eq_zero.mp h2).resolve_left two_ne_zero
@@ -482,7 +540,8 @@ theorem secondOrder_not_closes_sl2 [CharZero K] (i j : σ) :
 /-- **The symmetric tensor field.** Let `δ_α A_ij = ∂ᵢ ∂ⱼ α + ⁅A_ij, α⁆` act on fields with
 `A_ij = A_ji`. In characteristic zero, if some double bracket of `𝔤` is not zero, there are `α` and
 `β` such that no parameter `γ`, independent of the field, gives the commutator for all symmetric
-fields and all components. -/
+fields and all components. One variable is enough here. With two or more variables the hypothesis
+weakens to "not abelian": `symmetricTensor_closes_iff`. -/
 theorem symmetricTensor_not_closes [CharZero K] [Nonempty σ]
     (h𝔤 : ∃ x y w : 𝔤, ⁅⁅x, y⁆, w⁆ ≠ 0) :
     ¬ ∀ α β : MvPolynomial σ K ⊗[K] 𝔤, ∃ γ : MvPolynomial σ K ⊗[K] 𝔤,
@@ -494,6 +553,45 @@ theorem symmetricTensor_not_closes [CharZero K] [Nonempty σ]
   refine secondOrder_not_closes (K := K) h𝔤 i i fun α β => ?_
   obtain ⟨γ, hγ⟩ := h α β
   exact ⟨γ, fun A => hγ (fun _ _ => A) (fun _ _ => rfl) i i⟩
+
+/-- Partial derivatives of polynomials commute. -/
+private lemma pderiv_comm_apply (i j : σ) (p : MvPolynomial σ K) :
+    pderiv i (pderiv j p) = pderiv j (pderiv i p) := by
+  classical
+  have h : ⁅(pderiv i : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)), pderiv j⁆ = 0 :=
+    MvPolynomial.derivation_ext fun k => by
+      refine (Derivation.commutator_apply ..).trans ?_
+      simp [pderiv_X, Pi.single_apply, apply_ite]
+  exact sub_eq_zero.mp ((Derivation.commutator_apply ..).symm.trans (DFunLike.congr_fun h p))
+
+/-- **The tensor field closes only for an abelian algebra.** Let there be two different variables
+and let `2 ≠ 0` in `K`. For `δ_α A_ij = ∂ᵢ ∂ⱼ α + ⁅A_ij, α⁆` on symmetric fields, with one parameter
+`γ` for all components, the commutator is always a transformation if and only if `𝔤` is abelian.
+
+For `⁅x, y⁆ ≠ 0` take `α = xᵢ ⊗ x` and `β = xⱼ² ⊗ y`. At `A = 0` the difference `u = γ - ⁅α, β⁆`
+obeys `∂ᵢ ∂ⱼ u = -2 xⱼ ⊗ ⁅x, y⁆` and `∂ⱼ ∂ⱼ u = 0`, and the two values of
+`∂ⱼ ∂ᵢ ∂ⱼ u` disagree. -/
+theorem symmetricTensor_closes_iff (h2 : (2 : K) ≠ 0) {i j : σ} (hij : i ≠ j) :
+    (∀ α β : MvPolynomial σ K ⊗[K] 𝔤, ∃ γ : MvPolynomial σ K ⊗[K] 𝔤,
+      ∀ A : σ → σ → MvPolynomial σ K ⊗[K] 𝔤, (∀ a b, A a b = A b a) → ∀ a b,
+        gaugeCommutator (secondOrder K a b) α β (A a b) =
+          gaugeVar (secondOrder K a b) γ (A a b)) ↔ ∀ x y : 𝔤, ⁅x, y⁆ = 0 := by
+  classical
+  constructor
+  · intro h
+    by_contra! h'
+    obtain ⟨x, y, hxy⟩ := h'
+    obtain ⟨γ, hγ⟩ := h (X i ⊗ₜ x) ((X j ^ 2) ⊗ₜ y)
+    have h3 := tensor_obstruction (d := pderiv i) (e := pderiv j) (pderiv_comm_apply i j)
+      (pderiv_X_of_ne hij) hxy (hγ (fun _ _ => 0) (fun _ _ => rfl) i j)
+      (hγ (fun _ _ => 0) (fun _ _ => rfl) j j)
+    have h5 : pderiv j (2 : MvPolynomial σ K) = 0 := by
+      rw [← one_add_one_eq_two, map_add, pderiv_one, add_zero]
+    have h4 : (2 : MvPolynomial σ K) = 0 := by
+      simpa [pderiv_X_self, Derivation.leibniz, sq, ← two_mul, one_add_one_eq_two, h5] using h3
+    refine h2 (C_injective σ K ?_)
+    rw [map_ofNat, h4, C_0]
+  · exact fun h α β => ⟨0, fun A _ a b => gaugeCommutator_of_abelian _ h α β (A a b)⟩
 
 end Polynomials
 

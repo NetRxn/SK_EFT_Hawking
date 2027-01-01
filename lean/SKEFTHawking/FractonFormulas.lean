@@ -605,11 +605,12 @@ records and not derivations of an incompatibility:
    colour index the fracton theory has N^2-1 parameter functions too
 4. Mobility: fracton charges immobile vs YM charges mobile
 
-The theorem is `GaugeClosure.closes_iff_derivation`: `δ_α A = D α + ⁅A, α⁆` closes
-if and only if `D` is a derivation, so `∂ᵢ∂ⱼ` does not close for a Lie algebra with a
-nonzero double bracket. It covers parameters that do not depend on the fields and no
-fields besides `A`; published non-Abelian tensor theories change one of these points
-and are not covered. The mobility of charges is a separate matter.
+The theorem is `GaugeClosure.closes_iff_derivation`: for a Lie algebra with a nonzero
+double bracket, `δ_α A = D α + ⁅A, α⁆` closes if and only if `D` is a derivation, so
+`∂ᵢ∂ⱼ` does not close. The theorem covers only this transformation, with parameters that
+do not depend on A and no other fields. Theories with further fields, field-dependent
+parameters or another transformation law are outside it. Whether a given published theory
+is of this form is not examined here. The mobility of charges is a separate matter.
 -/
 
 /-- Recorded number: twice the declared derivative order of the fracton transformation.
@@ -680,9 +681,11 @@ theorem no_fracton_ym_compatibility :
   aesop
 
 /-
-**Wang-Xu-Yau theory: non-Abelian in color but two-derivative structure persists.**
-    The WXY construction has dim(G) scalar gauge parameters (not D * dim(G)
-    vector parameters). For SU(2): 3 scalar vs 12 vector parameters.
+**Recorded numbers for a two-derivative theory with a colour index.**
+    Both Yang-Mills theory and a fracton theory with a colour index have dim(G)
+    gauge parameter functions, 3 for SU(2). The theorem compares the declared
+    Yang-Mills number for N = 2 with the declared number 1 of the abelian fracton
+    theory, and repeats the declared derivative order 2.
     Source: non_abelian.py, wang_xu_yau_theory (line 253-307)
 -/
 theorem wxy_scalar_not_vector :

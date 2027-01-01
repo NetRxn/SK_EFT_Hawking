@@ -24,10 +24,11 @@ obeys the focusing inequality on `[a, b]` satisfies `c (b - a) < -1 / θ(a)`.
 
 * `expansion_nonneg_of_complete`: `θ ≥ 0` on a complete generator.
 * `area_monotoneOn_of_complete`: the area is monotone on `[0, ∞)`, without the field
-  `theta_nonneg`; `area_monotoneOn_of_raychaudhuri` takes the focusing inequality from
-  `raychaudhuri_focusing_ineq`, with `c = 1 / (n - 1)`.
-* `expansion_ge_until`, `area_ge_until`: the bounds on `[0, L)`, attained by a light cone that
-  closes on its tip (`lightCone_isGeneratorOn`, `lightCone_attains`).
+  `theta_nonneg`; `area_monotoneOn_of_raychaudhuri` takes the focusing inequality, with
+  `c = 1 / (n - 1)`, from the Raychaudhuri identity along the generator.
+* `expansion_ge_until`, `area_ge_until`: the bounds on `[0, L)`, attained for every `c > 0` by
+  `A = (L - λ)^(1/c)` (`closingPower_isGeneratorOn`, `closingPower_attains`). For `c = 1/2` this is
+  a light cone that closes on its tip (`lightCone_isGeneratorOn`, `lightCone_attains`).
 * `expansion_ge_of_complete`, `area_ge_of_complete`: the bounds for `θ' ≤ -c θ² + ε`, attained by
   the constant expansion (`constExpansion_isGeneratorOn`, `constExpansion_attains`).
 
@@ -36,10 +37,15 @@ obeys the focusing inequality on `[a, b]` satisfies `c (b - a) < -1 / θ(a)`.
 The parameter `λ` is the affine parameter of the generator. It is not the time of an observer at
 infinity, so the exponential bound is not a rate in that time.
 
-The statements concern one generator with a differentiable expansion. What is not proved here is
-the manifold part of the area theorem: that the null generators of an event horizon are complete
-to the future and free of caustics. The classical argument takes it from Penrose's theorem on the
-structure of the boundary of a causal past and from assumptions on the spacetime.
+There is no metric. In the statements on a manifold `k` is any vector field, the expansion `θ`, the
+shear and twist terms and `R_kk` are scalar functions, and the Raychaudhuri identity and `A' = θ A`
+are hypotheses. That `k` is null and geodesic and that the scalars are those of a congruence is not
+expressed.
+
+The statements concern one generator with a differentiable expansion. The total area of a horizon
+with many generators is not treated. What is not proved here is the manifold part of the area
+theorem: Penrose's theorem gives generators without future end points; completeness is a further
+assumption.
 
 ## References
 
@@ -57,7 +63,7 @@ open SKEFTHawking.AreaTheoremCurveTheoretic SKEFTHawking.RaychaudhuriEquation
 
 /-- **Lower bound for the expansion before the parameter `L`.** If `θ' ≤ -c θ² + ε` on `(a, L)`
 with `c > 0`, then `θ(x) ≥ -√(ε/c) - 1/(c (L - x))`. For `ε = 0` the bound is attained
-(`lightCone_attains`); for `ε > 0` it is not sharp, the extremal solution being
+(`closingPower_isGeneratorOn`); for `ε > 0` it is not sharp, the extremal solution being
 `-√(ε/c) coth(√(c ε) (L - x))`. No sign of `ε` is needed, since `√` vanishes on negative numbers.
 
 The proof shifts the expansion: `φ = θ + √(ε/c)` obeys `φ' ≤ -c φ²` as long as `φ ≤ 0`, a negative
@@ -229,7 +235,8 @@ theorem area_monotoneOn_of_complete {c : ℝ} {A θ : ℝ → ℝ} (hc : 0 < c)
   horizon_area_curve_monotone (h.isHorizonAreaCurve hc (L := y) hy) ⟨hx, hxy⟩ ⟨hy, le_rfl⟩ hxy
 
 /-- **Expansion of a generator that lasts until `L`.** With `θ' ≤ -c θ²` on `(0, L)` and `c > 0`,
-`θ(x) ≥ -1 / (c (L - x))`. Attained by `lightCone_attains`. -/
+`θ(x) ≥ -1 / (c (L - x))`. The generator of `closingPower_isGeneratorOn` attains it for every
+`c > 0`. -/
 theorem expansion_ge_until {c L x : ℝ} {A θ : ℝ → ℝ} (hc : 0 < c)
     (h : IsGeneratorOn c 0 A θ (Ico 0 L)) (hx : x ∈ Ioo 0 L) :
     -(1 / (c * (L - x))) ≤ θ x := by
@@ -239,9 +246,10 @@ theorem expansion_ge_until {c L x : ℝ} {A θ : ℝ → ℝ} (hc : 0 < c)
   simpa using expansion_ge_before hc h1 h2 hx
 
 /-- **Area of a generator that lasts until `L`.** With `θ' ≤ -c θ²` on `(0, L)` and `c > 0`, for
-`0 ≤ x ≤ y < L`, `A(y) ≥ A(x) ((L - y) / (L - x))^(1/c)`. For the coefficient `c = 1/2` of a null
-congruence in four dimensions the exponent is `2`, and a closing light cone attains the bound
-(`lightCone_attains`). The factor tends to `1` as `L → ∞` (`tendsto_finite_factor`). -/
+`0 ≤ x ≤ y < L`, `A(y) ≥ A(x) ((L - y) / (L - x))^(1/c)`, attained for every `c > 0`
+(`closingPower_attains`). For the coefficient `c = 1/2` of a null congruence in four dimensions the
+exponent is `2`, and the extremal case is a closing light cone (`lightCone_attains`). The factor
+tends to `1` as `L → ∞` (`tendsto_finite_factor`). -/
 theorem area_ge_until {c L x y : ℝ} {A θ : ℝ → ℝ} (hc : 0 < c)
     (h : IsGeneratorOn c 0 A θ (Ico 0 L)) (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y < L) :
     A x * ((L - y) / (L - x)) ^ (1 / c) ≤ A y := by
@@ -355,6 +363,41 @@ theorem lightCone_attains {L x y : ℝ} (hx : x < L) (hy : y < L) :
   rw [show (1 / (1 / 2 : ℝ)) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   field_simp
 
+/-- For every `c > 0`, `A = (L - λ)^(1/c)` and `θ = -1 / (c (L - λ))` is a generator on `[0, L)`
+with focusing coefficient `c`. Its expansion is the bound of `expansion_ge_until`. -/
+theorem closingPower_isGeneratorOn {c : ℝ} (hc : 0 < c) (L : ℝ) :
+    IsGeneratorOn c 0 (fun t => (L - t) ^ (1 / c)) (fun t => -(1 / (c * (L - t)))) (Ico 0 L) := by
+  have hsub : ∀ t : ℝ, HasDerivAt (fun u : ℝ => L - u) (-1) t := fun t => by
+    simpa using (hasDerivAt_id t).const_sub L
+  have hder : ∀ t ∈ Ioo 0 L,
+      HasDerivAt (fun u : ℝ => -(1 / (c * (L - u)))) (-(1 / (c * (L - t) ^ 2))) t := by
+    intro t ht
+    have h0 : L - t ≠ 0 := (sub_pos.mpr ht.2).ne'
+    refine ((hasDerivAt_const t (1 : ℝ)).div ((hsub t).const_mul c)
+      (mul_ne_zero hc.ne' h0)).neg.congr_deriv ?_
+    field_simp
+    ring
+  refine ⟨fun t ht => Real.rpow_nonneg (sub_pos.mpr ht.2).le _,
+    ContinuousOn.rpow_const (by fun_prop) fun t ht => Or.inl (sub_pos.mpr ht.2).ne', ?_, ?_, ?_⟩ <;>
+    rw [interior_Ico] <;> intro t ht
+  · have h0 : L - t ≠ 0 := (sub_pos.mpr ht.2).ne'
+    refine ((hsub t).rpow_const (p := 1 / c) (Or.inl h0)).congr_deriv ?_
+    rw [Real.rpow_sub_one h0]
+    field_simp
+  · exact (hder t ht).differentiableAt
+  · have h0 : L - t ≠ 0 := (sub_pos.mpr ht.2).ne'
+    rw [(hder t ht).deriv]
+    apply le_of_eq
+    field_simp
+    ring
+
+/-- The area density `(L - λ)^(1/c)` attains `area_ge_until` at all parameters before `L`. -/
+theorem closingPower_attains {L x y : ℝ} (c : ℝ) (hx : x < L) (hy : y < L) :
+    (L - x) ^ (1 / c) * ((L - y) / (L - x)) ^ (1 / c) = (L - y) ^ (1 / c) := by
+  have hx0 : 0 < L - x := sub_pos.mpr hx
+  have hy0 : 0 < L - y := sub_pos.mpr hy
+  rw [← Real.mul_rpow hx0.le (by positivity), mul_div_cancel₀ _ hx0.ne']
+
 /-- The constant expansion `θ = -√(ε/c)` with `A = exp(-√(ε/c) λ)` is a complete generator with
 violation `ε`, for all `c > 0` and `ε ≥ 0`. -/
 theorem constExpansion_isGeneratorOn {c ε : ℝ} (hc : 0 < c) (hε : 0 ≤ ε) :
@@ -398,36 +441,18 @@ theorem hasDerivAt_comp_integralCurve {k : Π x : M, TangentSpace I x} {θ : M �
   change mfderiv I 𝓘(ℝ, ℝ) θ (γ t) ((1 : ℝ) • k (γ t)) = mfderiv I 𝓘(ℝ, ℝ) θ (γ t) (k (γ t))
   rw [one_smul]
 
-/-- **Generators from the Raychaudhuri identity.** Let the identity `IsRaychaudhuriPair` hold with
-vanishing twist, shear term `≥ 0` and Ricci contraction `R_kk ≥ 0`. Along an integral curve of `k`
-the focusing inequality of `raychaudhuri_focusing_ineq` holds with `c = 1 / (n - 1)` and `ε = 0`. -/
-theorem isGeneratorOn_of_raychaudhuri {k : Π x : M, TangentSpace I x}
-    {θ shear_sq twist_sq R_kk : M → ℝ} {n : ℕ} {γ A : ℝ → _} {S : Set ℝ}
-    (h_R : IsRaychaudhuriPair k θ shear_sq twist_sq R_kk n) (h_HSO : ∀ x, twist_sq x = 0)
-    (h_shear_nonneg : ∀ x, 0 ≤ shear_sq x) (h_R_kk_nonneg : ∀ x, 0 ≤ R_kk x)
-    (hγ : ∀ t ∈ interior S, IsMIntegralCurveAt γ k t)
-    (hθ : ∀ t ∈ interior S, MDifferentiableAt I 𝓘(ℝ, ℝ) θ (γ t))
-    (hA0 : ∀ t ∈ S, 0 ≤ A t) (hA : ContinuousOn A S)
-    (hA' : ∀ t ∈ interior S, HasDerivAt A (θ (γ t) * A t) t) :
-    IsGeneratorOn (1 / ((n : ℝ) - 1)) 0 A (θ ∘ γ) S where
-  area_nonneg := hA0
-  area_continuousOn := hA
-  area_evolution := hA'
-  expansion_differentiableAt t ht :=
-    (hasDerivAt_comp_integralCurve (hγ t ht) (hθ t ht)).differentiableAt
-  focusing t ht := by
-    rw [(hasDerivAt_comp_integralCurve (hγ t ht) (hθ t ht)).deriv]
-    refine (raychaudhuri_focusing_ineq h_R h_HSO h_shear_nonneg h_R_kk_nonneg (γ t)).trans ?_
-    apply le_of_eq
-    simp only [Function.comp_apply]
-    ring
-
-/-- As `isGeneratorOn_of_raychaudhuri`, with the weaker assumption `R_kk ≥ -ε`: the focusing
-inequality holds with violation `ε`. -/
+/-- **Generators from the Raychaudhuri identity, with `R_kk ≥ -ε`.** Along an integral curve of `k`
+let the Raychaudhuri identity hold with vanishing twist, shear term `≥ 0` and Ricci contraction
+`R_kk ≥ -ε`. Then the focusing inequality holds with `c = 1 / (n - 1)` and violation `ε`. All
+hypotheses are required only on the curve; the identity holds there in particular if it holds
+everywhere (`IsRaychaudhuriPair`). -/
 theorem isGeneratorOn_of_raychaudhuri_ge {k : Π x : M, TangentSpace I x}
     {θ shear_sq twist_sq R_kk : M → ℝ} {n : ℕ} {ε : ℝ} {γ : ℝ → M} {A : ℝ → ℝ} {S : Set ℝ}
-    (h_R : IsRaychaudhuriPair k θ shear_sq twist_sq R_kk n) (h_HSO : ∀ x, twist_sq x = 0)
-    (h_shear_nonneg : ∀ x, 0 ≤ shear_sq x) (h_R_kk_ge : ∀ x, -ε ≤ R_kk x)
+    (h_R : ∀ t ∈ interior S, mvfderiv I θ (γ t) (k (γ t)) =
+      -(θ (γ t)) ^ 2 / ((n : ℝ) - 1) - shear_sq (γ t) + twist_sq (γ t) - R_kk (γ t))
+    (h_HSO : ∀ t ∈ interior S, twist_sq (γ t) = 0)
+    (h_shear_nonneg : ∀ t ∈ interior S, 0 ≤ shear_sq (γ t))
+    (h_R_kk_ge : ∀ t ∈ interior S, -ε ≤ R_kk (γ t))
     (hγ : ∀ t ∈ interior S, IsMIntegralCurveAt γ k t)
     (hθ : ∀ t ∈ interior S, MDifferentiableAt I 𝓘(ℝ, ℝ) θ (γ t))
     (hA0 : ∀ t ∈ S, 0 ≤ A t) (hA : ContinuousOn A S)
@@ -440,21 +465,42 @@ theorem isGeneratorOn_of_raychaudhuri_ge {k : Π x : M, TangentSpace I x}
     (hasDerivAt_comp_integralCurve (hγ t ht) (hθ t ht)).differentiableAt
   focusing t ht := by
     rw [(hasDerivAt_comp_integralCurve (hγ t ht) (hθ t ht)).deriv,
-      h_R.raychaudhuri_identity (γ t), h_HSO (γ t)]
+      h_R t ht, h_HSO t ht]
     have h1 : -(θ (γ t)) ^ 2 / ((n : ℝ) - 1) = -(1 / ((n : ℝ) - 1)) * (θ ∘ γ) t ^ 2 := by
       simp only [Function.comp_apply]
       ring
     rw [h1]
-    linarith [h_shear_nonneg (γ t), h_R_kk_ge (γ t)]
+    linarith [h_shear_nonneg t ht, h_R_kk_ge t ht]
+
+/-- **Generators from the Raychaudhuri identity.** The case `R_kk ≥ 0` of
+`isGeneratorOn_of_raychaudhuri_ge`: the focusing inequality holds with `ε = 0`, and again all
+hypotheses are required only on the curve. -/
+theorem isGeneratorOn_of_raychaudhuri {k : Π x : M, TangentSpace I x}
+    {θ shear_sq twist_sq R_kk : M → ℝ} {n : ℕ} {γ : ℝ → M} {A : ℝ → ℝ} {S : Set ℝ}
+    (h_R : ∀ t ∈ interior S, mvfderiv I θ (γ t) (k (γ t)) =
+      -(θ (γ t)) ^ 2 / ((n : ℝ) - 1) - shear_sq (γ t) + twist_sq (γ t) - R_kk (γ t))
+    (h_HSO : ∀ t ∈ interior S, twist_sq (γ t) = 0)
+    (h_shear_nonneg : ∀ t ∈ interior S, 0 ≤ shear_sq (γ t))
+    (h_R_kk_nonneg : ∀ t ∈ interior S, 0 ≤ R_kk (γ t))
+    (hγ : ∀ t ∈ interior S, IsMIntegralCurveAt γ k t)
+    (hθ : ∀ t ∈ interior S, MDifferentiableAt I 𝓘(ℝ, ℝ) θ (γ t))
+    (hA0 : ∀ t ∈ S, 0 ≤ A t) (hA : ContinuousOn A S)
+    (hA' : ∀ t ∈ interior S, HasDerivAt A (θ (γ t) * A t) t) :
+    IsGeneratorOn (1 / ((n : ℝ) - 1)) 0 A (θ ∘ γ) S :=
+  isGeneratorOn_of_raychaudhuri_ge h_R h_HSO h_shear_nonneg
+    (fun t ht => neg_zero.trans_le (h_R_kk_nonneg t ht)) hγ hθ hA0 hA hA'
 
 /-- **Area theorem along a complete null generator, from the Raychaudhuri identity.** With
 vanishing twist, shear term `≥ 0`, `R_kk ≥ 0` and `n ≥ 2`, the area density along an integral
-curve of `k` that runs over `[0, ∞)` is monotone. No sign of `θ` is assumed. Instance:
-`openingCone_isRaychaudhuriPair`. -/
+curve of `k` that runs over `[0, ∞)` is monotone. No sign of `θ` is assumed, and the hypotheses
+are required only on the curve. Instance: `openingCone_isRaychaudhuriPair`. -/
 theorem area_monotoneOn_of_raychaudhuri {k : Π x : M, TangentSpace I x}
     {θ shear_sq twist_sq R_kk : M → ℝ} {n : ℕ} {γ : ℝ → M} {A : ℝ → ℝ} (hn : 1 < n)
-    (h_R : IsRaychaudhuriPair k θ shear_sq twist_sq R_kk n) (h_HSO : ∀ x, twist_sq x = 0)
-    (h_shear_nonneg : ∀ x, 0 ≤ shear_sq x) (h_R_kk_nonneg : ∀ x, 0 ≤ R_kk x)
+    (h_R : ∀ t ∈ Ioi (0 : ℝ), mvfderiv I θ (γ t) (k (γ t)) =
+      -(θ (γ t)) ^ 2 / ((n : ℝ) - 1) - shear_sq (γ t) + twist_sq (γ t) - R_kk (γ t))
+    (h_HSO : ∀ t ∈ Ioi (0 : ℝ), twist_sq (γ t) = 0)
+    (h_shear_nonneg : ∀ t ∈ Ioi (0 : ℝ), 0 ≤ shear_sq (γ t))
+    (h_R_kk_nonneg : ∀ t ∈ Ioi (0 : ℝ), 0 ≤ R_kk (γ t))
     (hγ : ∀ t ∈ Ioi (0 : ℝ), IsMIntegralCurveAt γ k t)
     (hθ : ∀ t ∈ Ioi (0 : ℝ), MDifferentiableAt I 𝓘(ℝ, ℝ) θ (γ t))
     (hA0 : ∀ t ∈ Ici (0 : ℝ), 0 ≤ A t) (hA : ContinuousOn A (Ici 0))
@@ -462,16 +508,22 @@ theorem area_monotoneOn_of_raychaudhuri {k : Π x : M, TangentSpace I x}
   have hc : (0 : ℝ) < 1 / ((n : ℝ) - 1) := by
     have : (1 : ℝ) < n := by exact_mod_cast hn
     exact one_div_pos.mpr (by linarith)
-  rw [← interior_Ici] at hγ hθ hA'
+  rw [← interior_Ici] at h_R h_HSO h_shear_nonneg h_R_kk_nonneg hγ hθ hA'
   exact area_monotoneOn_of_complete hc
     (isGeneratorOn_of_raychaudhuri h_R h_HSO h_shear_nonneg h_R_kk_nonneg hγ hθ hA0 hA hA')
 
 /-- **Shrinking along a complete null generator with `R_kk ≥ -ε`.** For affine parameters
-`0 ≤ x ≤ y`, `A(y) ≥ A(x) exp(-√(ε (n - 1)) (y - x))`. -/
+`0 ≤ x ≤ y`, `A(y) ≥ A(x) exp(-√(ε (n - 1)) (y - x))`. The coefficient `1 / (n - 1)` of
+`IsRaychaudhuriPair` is not sharp for a null congruence in `n` dimensions, which has `n - 2`
+transverse directions and the coefficient `1 / (n - 2)`; `area_ge_of_complete` with that `c` gives
+the exponent `√(ε (n - 2))`. -/
 theorem area_ge_of_raychaudhuri {k : Π x : M, TangentSpace I x}
     {θ shear_sq twist_sq R_kk : M → ℝ} {n : ℕ} {ε x y : ℝ} {γ : ℝ → M} {A : ℝ → ℝ} (hn : 1 < n)
-    (h_R : IsRaychaudhuriPair k θ shear_sq twist_sq R_kk n) (h_HSO : ∀ x, twist_sq x = 0)
-    (h_shear_nonneg : ∀ x, 0 ≤ shear_sq x) (h_R_kk_ge : ∀ x, -ε ≤ R_kk x)
+    (h_R : ∀ t ∈ Ioi (0 : ℝ), mvfderiv I θ (γ t) (k (γ t)) =
+      -(θ (γ t)) ^ 2 / ((n : ℝ) - 1) - shear_sq (γ t) + twist_sq (γ t) - R_kk (γ t))
+    (h_HSO : ∀ t ∈ Ioi (0 : ℝ), twist_sq (γ t) = 0)
+    (h_shear_nonneg : ∀ t ∈ Ioi (0 : ℝ), 0 ≤ shear_sq (γ t))
+    (h_R_kk_ge : ∀ t ∈ Ioi (0 : ℝ), -ε ≤ R_kk (γ t))
     (hγ : ∀ t ∈ Ioi (0 : ℝ), IsMIntegralCurveAt γ k t)
     (hθ : ∀ t ∈ Ioi (0 : ℝ), MDifferentiableAt I 𝓘(ℝ, ℝ) θ (γ t))
     (hA0 : ∀ t ∈ Ici (0 : ℝ), 0 ≤ A t) (hA : ContinuousOn A (Ici 0))
@@ -480,45 +532,52 @@ theorem area_ge_of_raychaudhuri {k : Π x : M, TangentSpace I x}
   have hc : (0 : ℝ) < 1 / ((n : ℝ) - 1) := by
     have : (1 : ℝ) < n := by exact_mod_cast hn
     exact one_div_pos.mpr (by linarith)
-  rw [← interior_Ici] at hγ hθ hA'
+  rw [← interior_Ici] at h_R h_HSO h_shear_nonneg h_R_kk_ge hγ hθ hA'
   simpa using area_ge_of_complete hc
     (isGeneratorOn_of_raychaudhuri_ge h_R h_HSO h_shear_nonneg h_R_kk_ge hγ hθ hA0 hA hA') hx hxy
 
-/-- On the real line with `k = 1`, the expansion `3 / (1 + x)` satisfies the Raychaudhuri identity
-for `n = 4` with vanishing shear, twist and Ricci terms. With `γ = id` and `A = (1 + λ)³` it
-satisfies the hypotheses of `area_monotoneOn_of_raychaudhuri`. At `x = -1` both sides are zero by
-the conventions for division by zero and for the derivative. -/
+/-- On the real line with `k(x) = -x²`, the expansion `θ(x) = 2 x` satisfies the Raychaudhuri
+identity for `n = 4` with shear term `(2/3) x²` and vanishing twist and Ricci terms. Along the
+integral curve `γ(λ) = 1 / (1 + λ)` the expansion is that of an opening light cone,
+`2 / (1 + λ)`, and `A = (1 + λ)²`. The shear term makes up for the difference between the
+coefficient `1/3` and the null coefficient `1/2`. -/
 theorem openingCone_isRaychaudhuriPair :
-    IsRaychaudhuriPair (I := 𝓘(ℝ, ℝ)) (M := ℝ) (fun _ => (1 : ℝ)) (fun x => 3 / (1 + x))
-      (fun _ => 0) (fun _ => 0) (fun _ => 0) 4 := by
+    IsRaychaudhuriPair (I := 𝓘(ℝ, ℝ)) (M := ℝ) (fun x => -x ^ 2) (fun x => 2 * x)
+      (fun x => 2 / 3 * x ^ 2) (fun _ => 0) (fun _ => 0) 4 := by
   refine ⟨fun x => ?_⟩
-  have h1 : mvfderiv 𝓘(ℝ, ℝ) (fun x : ℝ => 3 / (1 + x)) x (1 : ℝ)
-      = deriv (fun x : ℝ => 3 / (1 + x)) x := by
-    simp [mvfderiv, mfderiv_eq_fderiv]
+  have h1 : mvfderiv 𝓘(ℝ, ℝ) (fun x : ℝ => 2 * x) x (-x ^ 2 : ℝ) = 2 * -x ^ 2 := by
+    have hd : HasFDerivAt (fun x : ℝ => 2 * x) ((2 : ℝ) • ContinuousLinearMap.id ℝ ℝ) x :=
+      (hasFDerivAt_id x).const_mul 2
+    change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun x : ℝ => 2 * x) x (-x ^ 2 : ℝ) = 2 * -x ^ 2
+    rw [hd.hasMFDerivAt.mfderiv]
     rfl
   refine h1.trans ?_
-  have h2 : deriv (fun x : ℝ => 3 / (1 + x)) x = 3 * -((1 + x)⁻¹ ^ 2) := by
-    simp only [div_eq_mul_inv]
-    rw [deriv_const_mul_field, deriv_comp_const_add (fun u : ℝ => u⁻¹), deriv_inv, inv_pow]
-  rw [h2, show ((4 : ℕ) : ℝ) - 1 = 3 by norm_num]
+  rw [show ((4 : ℕ) : ℝ) - 1 = 3 by norm_num]
   ring
 
 /-- The opening cone on the real line satisfies all hypotheses of
 `area_monotoneOn_of_raychaudhuri`. -/
-example : MonotoneOn (fun t : ℝ => (1 + t) ^ 3) (Ici 0) := by
+example : MonotoneOn (fun t : ℝ => (1 + t) ^ 2) (Ici 0) := by
   have h0 : ∀ t ∈ Ioi (0 : ℝ), 1 + t ≠ 0 := fun t ht => by
     have := mem_Ioi.mp ht; positivity
-  refine area_monotoneOn_of_raychaudhuri (γ := fun t : ℝ => t) (n := 4) (by norm_num)
-    openingCone_isRaychaudhuriPair (fun _ => rfl) (fun _ => le_rfl) (fun _ => le_rfl)
-    (fun t _ => Eventually.of_forall fun u => ?_) (fun t ht => ?_)
-    (fun t ht => by have := mem_Ici.mp ht; positivity) (by fun_prop) (fun t ht => ?_)
-  · refine HasFDerivAt.hasMFDerivAt ?_
-    exact ((hasDerivAt_id u).hasFDerivAt).congr_fderiv 
-      (by ext; rfl)
-  · exact DifferentiableAt.mdifferentiableAt
-      ((differentiableAt_const _).div ((hasDerivAt_id t).const_add 1).differentiableAt (h0 t ht))
+  refine area_monotoneOn_of_raychaudhuri (I := 𝓘(ℝ, ℝ)) (M := ℝ) (k := fun x : ℝ => -x ^ 2)
+    (θ := fun x : ℝ => 2 * x) (γ := fun t : ℝ => 1 / (1 + t)) (n := 4)
+    (shear_sq := fun x : ℝ => 2 / 3 * x ^ 2) (twist_sq := fun _ => 0) (R_kk := fun _ => 0)
+    (by norm_num)
+    (fun t _ => openingCone_isRaychaudhuriPair.raychaudhuri_identity (1 / (1 + t)))
+    (fun _ _ => rfl) (fun _ _ => by positivity) (fun _ _ => le_rfl)
+    (fun t ht => ?_) (fun t _ => ?_)
+    (fun t _ => by positivity) (by fun_prop) (fun t ht => ?_)
+  · filter_upwards [Ioi_mem_nhds (mem_Ioi.mp ht)] with u hu
+    have hu0 := h0 u hu
+    have hd : HasDerivAt (fun s : ℝ => 1 / (1 + s)) (-(1 / (1 + u)) ^ 2) u :=
+      ((hasDerivAt_const u (1 : ℝ)).div ((hasDerivAt_id u).const_add 1) hu0).congr_deriv
+        (by simp; field_simp)
+    refine HasFDerivAt.hasMFDerivAt ?_
+    exact hd.hasFDerivAt.congr_fderiv (by ext; rfl)
+  · exact DifferentiableAt.mdifferentiableAt (by fun_prop)
   · have h1 := h0 t ht
-    exact (((hasDerivAt_id t).const_add 1).pow 3).congr_deriv (by simp; field_simp)
+    exact (((hasDerivAt_id t).const_add 1).pow 2).congr_deriv (by simp; field_simp)
 
 end Raychaudhuri
 

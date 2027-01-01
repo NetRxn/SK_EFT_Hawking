@@ -20,8 +20,8 @@ smallest von Neumann entropy of a density operator `ρ` with `traceDist ρ σ �
   ones. The smallest entropy is that of the sharpened spectrum (`isLeast_ballEntropies_sharpened`).
 
 The lower end is an explicit function of the spectrum of `σ` and of `δ`. The upper end is explicit
-up to the two levels `a` and `b`, which are only shown to exist. `isGreatest_ballEntropies_qubit` is a
-numerical case: `σ = diag(9/10, 1/10)` and `δ = 1/20` give the levels `17/20` and `3/20`.
+up to the two levels `a` and `b`, which are only shown to exist. `isGreatest_ballEntropies_qubit` is
+a numerical case: `σ = diag(9/10, 1/10)` and `δ = 1/20` give the levels `17/20` and `3/20`.
 
 The certificate form `entropy_le_cross_add_spread` holds for any full-rank reference state `ω` and
 does not need the levels. The ends lie inside the sharp Fannes-Audenaert window of the library
