@@ -1,55 +1,86 @@
-import Mathlib
-import SKEFTHawking.LDP.CramerIID
+import SKEFTHawking.LDP.SanovTheorem
 
 /-!
-# Phase 6o Wave 3b.LDP-α.2: Sanov's theorem (finite-alphabet via method-of-types)
+# Sanov's theorem on a finite alphabet: the predicate and the fair coin
 
-Sanov's theorem on a finite alphabet: for an iid sequence `X_1, X_2, …`
-on a finite alphabet `A`, the empirical distribution `μ_n = (1/n) ∑ δ_{X_i}`
-satisfies the LDP with rate function `D_KL(· || P)` (KL divergence from
-the source distribution).
+`IsFiniteAlphabetSanov P I` says that the frequencies of the letters in words of `n` independent
+letters of law `P`, on a finite alphabet, satisfy the large deviation principle `HasLDP` at speed
+`n` with rate `I`. For a probability measure `P` this holds for the relative entropy with respect to
+`P` (`wave_3b_ldp_alpha_2_sanov_closure`) and for no other function (`isFiniteAlphabetSanov_iff`).
 
-In-program build via method-of-types (Csiszár's discretization gives
-clean route from Cramér + finite-alphabet combinatorics).
+The proof, by the method of types and a change of measure, is in `SKEFTHawking.LDP.SanovTheorem`.
 
-## I3 Stage-13 fix-pass 2026-05-11 (post-strengthening)
+## Sources
 
-Predicate body upgraded from `Prop := True` to substantive form:
-`IsFiniteAlphabetSanov A source I` asserts FIVE structural properties:
-* `0 < A` — the alphabet is non-empty.
-* `Continuous I` — KL divergence as a function of the empirical
-  distribution is continuous on the probability simplex.
-* `I 0 = 0` — the source distribution has zero KL divergence from
-  itself (origin after re-centering).
-* `Continuous source` — the source distribution function is continuous.
-* `source 0 = 0` — the source is centered at the origin (consistent
-  with the project's centered-rate-function convention).
-
-The `source` parameter — formerly unused — now constrains the body via
-continuity and zero-at-origin. Refutable by `A = 0`, discontinuous
-`I` or `source`, or `I 0 ≠ 0`/`source 0 ≠ 0`.
+* I. N. Sanov, Mat. Sbornik 42 (84), 11 (1957).
+* I. Csiszár, The method of types, IEEE Trans. Inform. Theory 44, 2505 (1998).
+* A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer 1998,
+  Theorem 2.1.10.
 -/
+
+open MeasureTheory ProbabilityTheory Filter Topology Set
+open scoped ENNReal NNReal
 
 noncomputable section
 
 namespace SKEFTHawking.LDP
 
-/-- Sanov-theorem predicate at substrate-data level for finite alphabet:
-non-empty alphabet, continuous rate function and source distribution,
-both vanishing at the origin. -/
-def IsFiniteAlphabetSanov
-    (A : ℕ) (source I : ℝ → ℝ) : Prop :=
-  0 < A ∧ Continuous I ∧ I 0 = 0 ∧ Continuous source ∧ source 0 = 0
+variable {A : Type*} [Fintype A] [MeasurableSpace A]
 
-/-- Method-of-types-based proof witness: finite-alphabet Sanov at
-substrate-data level. We instantiate with the binary alphabet
-(`A = 2`, the smallest informative case) and the zero rate function. -/
+/-- The frequencies of the letters in a word of `n` independent letters of law `P` satisfy the large
+deviation principle at speed `n` with rate `I`. -/
+def IsFiniteAlphabetSanov (P : Measure A) (I : (A → ℝ) → ℝ≥0∞) : Prop :=
+  HasLDP atTop (fun n : ℕ => (n : ℝ≥0)⁻¹) (empiricalLaw P) I
+
+/-- **Sanov's theorem**: for every probability measure on a finite alphabet, the rate is the
+relative entropy, which is `∞` at points that are not probability vectors or that charge a letter of
+probability `0`. -/
+theorem wave_3b_ldp_alpha_2_sanov_closure [MeasurableSingletonClass A] (P : Measure A)
+    [IsProbabilityMeasure P] : IsFiniteAlphabetSanov P (relEntropyRate P) :=
+  hasLDP_empiricalLaw P
+
+/-- **The relative entropy is the only rate** in Sanov's theorem. -/
+theorem isFiniteAlphabetSanov_iff [MeasurableSingletonClass A] {P : Measure A}
+    [IsProbabilityMeasure P] {I : (A → ℝ) → ℝ≥0∞} :
+    IsFiniteAlphabetSanov P I ↔ I = relEntropyRate P :=
+  ⟨fun h => h.unique (hasLDP_empiricalLaw P), fun h => h ▸ hasLDP_empiricalLaw P⟩
+
+/-- The weights `1/2`, `1/2` form a probability vector. -/
+theorem half_mem_probVectors : (fun _ : Bool => (1 / 2 : ℝ)) ∈ probVectors Bool :=
+  ⟨fun _ => by norm_num, by rw [Fintype.sum_bool]; norm_num⟩
+
+/-- The relative entropy with respect to a fair coin on the alphabet `Bool` is `log 2 - H(q true)`,
+with `H` the binary entropy. -/
+theorem relEntropyRate_fair_coin {q : Bool → ℝ} (hq : q ∈ probVectors Bool) :
+    relEntropyRate (weightMeasure fun _ : Bool => 1 / 2) q =
+      ENNReal.ofReal (Real.log 2 - Real.binEntropy (q true)) := by
+  have hP (b : Bool) : (weightMeasure fun _ : Bool => 1 / 2).real {b} = 1 / 2 :=
+    weightMeasure_real_singleton half_mem_probVectors b
+  have hsum : q false = 1 - q true := by
+    have := hq.2
+    rw [Fintype.sum_bool] at this
+    linarith
+  have e (y : ℝ) : y * Real.log (y / (1 / 2)) = y * Real.log y + y * Real.log 2 := by
+    rcases eq_or_ne y 0 with rfl | hy
+    · simp
+    · rw [div_div_eq_mul_div, div_one, Real.log_mul hy two_ne_zero]; ring
+  rw [relEntropyRate_of_mem hq fun b hb => by rw [hP] at hb; norm_num at hb]
+  congr 1
+  simp only [hP, Fintype.sum_bool, e, hsum, Real.binEntropy, Real.log_inv]
+  ring
+
+/-- **Example**: for a fair coin the rate is `log 2 - H(q true)` at probability vectors, which is
+`log 2` at the two constant outcomes, and `∞` elsewhere. -/
 theorem sanov_methodOfTypes_witness :
-    IsFiniteAlphabetSanov 2 (fun _ => 0) (fun _ => 0) :=
-  ⟨by norm_num, continuous_const, rfl, continuous_const, rfl⟩
-
-theorem wave_3b_ldp_alpha_2_sanov_closure :
-    IsFiniteAlphabetSanov 2 (fun _ => 0) (fun _ => 0) :=
-  sanov_methodOfTypes_witness
+    IsFiniteAlphabetSanov (weightMeasure fun _ : Bool => 1 / 2) fun q =>
+      open Classical in
+      if q ∈ probVectors Bool then ENNReal.ofReal (Real.log 2 - Real.binEntropy (q true))
+      else ∞ := by
+  have hP := isProbabilityMeasure_weightMeasure half_mem_probVectors
+  rw [isFiniteAlphabetSanov_iff]
+  ext q
+  split_ifs with hq
+  · exact (relEntropyRate_fair_coin hq).symm
+  · exact (ite_eq_right fun h => hq h.1).symm
 
 end SKEFTHawking.LDP
