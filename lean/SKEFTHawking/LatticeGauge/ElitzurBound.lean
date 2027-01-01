@@ -26,6 +26,14 @@ reference measure. Here this measure is a product of probability measures that a
 left and right multiplication, as for a compact group. The lattice is finite and periodic. The bound
 says nothing about gauge-invariant observables. The result is standard (S. Elitzur, Phys. Rev. D 12
 (1975) 3978), and no novelty is claimed.
+
+Further limits:
+
+* Only observables that change sign are covered, not those that pick up another phase.
+* The weight `exp S` is real and positive.
+* Equality is shown for the general constant `tanh (B / 2)`, not for the lattice constant
+  `tanh (2 d h)`.
+* Global symmetries and centre symmetries are not addressed.
 -/
 
 open MeasureTheory
