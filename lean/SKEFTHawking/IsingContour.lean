@@ -39,33 +39,33 @@ def shift (x : ι → ℤ) (i : ι) (n : ℤ) : ι → ℤ := x + Pi.single i n
 
 omit [Fintype ι] in
 /-- The coordinates of `x + n eᵢ`. -/
-theorem shift_apply(x : ι → ℤ) (i j : ι) (n : ℤ) :
+theorem shift_apply (x : ι → ℤ) (i j : ι) (n : ℤ) :
     shift x i n j = if j = i then x j + n else x j := by
   by_cases h : j = i <;> simp [shift, h]
 
 omit [Fintype ι] in
 /-- A shift in direction `i` adds `n` to the coordinate `i`. -/
-theorem shift_self(x : ι → ℤ) (i : ι) (n : ℤ) : shift x i n i = x i + n := by
+theorem shift_self (x : ι → ℤ) (i : ι) (n : ℤ) : shift x i n i = x i + n := by
   simp [shift_apply]
 
 omit [Fintype ι] in
 /-- A shift in direction `i` keeps the other coordinates. -/
-theorem shift_of_ne(x : ι → ℤ) {i j : ι} (h : j ≠ i) (n : ℤ) : shift x i n j = x j := by
+theorem shift_of_ne (x : ι → ℤ) {i j : ι} (h : j ≠ i) (n : ℤ) : shift x i n j = x j := by
   simp [shift_apply, h]
 
 omit [Fintype ι] in
 /-- The shift by zero is the identity. -/
-theorem shift_zero(x : ι → ℤ) (i : ι) : shift x i 0 = x := by simp [shift]
+theorem shift_zero (x : ι → ℤ) (i : ι) : shift x i 0 = x := by simp [shift]
 
 omit [Fintype ι] in
 /-- Shifts in one direction add up. -/
-theorem shift_shift(x : ι → ℤ) (i : ι) (m n : ℤ) :
+theorem shift_shift (x : ι → ℤ) (i : ι) (m n : ℤ) :
     shift (shift x i m) i n = shift x i (m + n) := by
   simp [shift, add_assoc, Pi.single_add]
 
 omit [Fintype ι] in
 /-- Shifts commute. -/
-theorem shift_comm(x : ι → ℤ) (i j : ι) (m n : ℤ) :
+theorem shift_comm (x : ι → ℤ) (i j : ι) (m n : ℤ) :
     shift (shift x i m) j n = shift (shift x j n) i m := by
   simp only [shift]; abel
 
@@ -88,7 +88,7 @@ def IsInterior (S : Finset (ι → ℤ)) (K : Finset (Bond ι)) : Prop :=
 def ind (K : Finset (Bond ι)) (b : Bond ι) : ZMod 2 := if b ∈ K then 1 else 0
 
 /-- A set is even if its indicator adds up to zero modulo two over every elementary square. -/
-theorem isEven_iff{K : Finset (Bond ι)} :
+theorem isEven_iff {K : Finset (Bond ι)} :
     IsEven K ↔ ∀ x i j, i ≠ j →
       ind K (x, i) + ind K (shift x i 1, j) + ind K (shift x j 1, i) + ind K (x, j) = 0 := by
   refine forall_congr' fun x => forall_congr' fun i => forall_congr' fun j =>
@@ -139,7 +139,7 @@ def ray (a : ι) (K : Finset (Bond ι)) (x : ι → ℤ) : ZMod 2 :=
   ∑ b ∈ K, if b.2 = a ∧ x a ≤ b.1 a ∧ ∀ j, j ≠ a → b.1 j = x j then 1 else 0
 
 /-- Split off the first bond of the ray. -/
-theorem ray_step(a : ι) (K : Finset (Bond ι)) (x : ι → ℤ) :
+theorem ray_step (a : ι) (K : Finset (Bond ι)) (x : ι → ℤ) :
     ray a K x = ind K (x, a) + ray a K (shift x a 1) := by
   have h : ind K (x, a) = ∑ b ∈ K, if b = (x, a) then 1 else 0 := by
     rw [sum_ite_eq' K (x, a)]; rfl
@@ -167,7 +167,7 @@ theorem ray_step(a : ι) (K : Finset (Bond ι)) (x : ι → ℤ) :
       ite_eq_right fun h => hp ⟨h.1, h.2.2⟩, add_zero]
 
 omit [DecidableEq ι] in
-/-- A finite set of bonds lies in a cube. -/
+/-- A finite set of sites lies in a cube. -/
 private theorem exists_bound (T : Finset (ι → ℤ)) : ∃ R : ℤ, 0 ≤ R ∧ ∀ x ∈ T, ∀ j, |x j| ≤ R :=
   ⟨∑ x ∈ T, ∑ j, |x j|, by positivity, fun x hx j =>
     (single_le_sum (f := fun j => |x j|) (fun _ _ => abs_nonneg _) (mem_univ j)).trans
@@ -459,7 +459,7 @@ def touching (Λ : Finset (ι → ℤ)) : Finset (Bond ι) :=
   Λ ×ˢ univ ∪ (Λ ×ˢ univ).image fun b => (shift b.1 b.2 (-1), b.2)
 
 /-- Membership in `touching`. -/
-theorem mem_touching{Λ : Finset (ι → ℤ)} {b : Bond ι} :
+theorem mem_touching {Λ : Finset (ι → ℤ)} {b : Bond ι} :
     b ∈ touching Λ ↔ b.1 ∈ Λ ∨ shift b.1 b.2 1 ∈ Λ := by
   obtain ⟨x, i⟩ := b
   simp only [touching, mem_union, mem_product, mem_univ, and_true, mem_image, Prod.mk.injEq]
@@ -467,6 +467,15 @@ theorem mem_touching{Λ : Finset (ι → ℤ)} {b : Bond ι} :
   · rintro ⟨⟨y, j⟩, hy, rfl, rfl⟩
     rwa [shift_shift, neg_add_cancel, shift_zero]
   · rw [shift_shift, add_neg_cancel, shift_zero]
+
+/-- If the interior of `K` lies in `Λ`, every bond of `K` has an end in `Λ`. -/
+theorem IsInterior.subset_touching {S Λ : Finset (ι → ℤ)} {K : Finset (Bond ι)}
+    (h : IsInterior S K) (hS : S ⊆ Λ) : K ⊆ touching Λ := fun b hb => by
+  have h1 := (h b.1 b.2).1 hb
+  rw [mem_touching]
+  by_cases hx : b.1 ∈ S
+  · exact Or.inl (hS hx)
+  · exact Or.inr (hS (by tauto))
 
 /-- If all bonds of `K` have an end in a box, the interior of `K` lies in the box. -/
 theorem IsInterior.subset_box {S : Finset (ι → ℤ)} {K : Finset (Bond ι)} (h : IsInterior S K)

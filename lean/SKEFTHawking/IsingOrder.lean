@@ -25,13 +25,14 @@ The argument is that of Peierls (Proc. Cambridge Philos. Soc. 32 (1936) 477), ma
 Griffiths (Phys. Rev. 136 (1964) A437) and Dobrushin (Theory Probab. Appl. 10 (1965) 193). No
 novelty is claimed. The value `7/10` comes from the crude count of contours and is not the critical
 value: in dimension two that is `log (1 + √2) / 2`, about `0.44`. Nothing is claimed about the
-decay of correlations, translation invariance or the number of extremal Gibbs measures.
+decay of correlations, translation invariance or the number of extremal Gibbs measures. Convergence
+of the full sequence of cubes and extremality of the two measures are not claimed.
 -/
 
 namespace SKEFTHawking.IsingOrder
 
 open Finset MeasureTheory IsingContour
-open ClassicalIsing (spin abs_spin)
+open ClassicalIsing (spin)
 open MarkovSemigroups (GibbsSpec IsGibbsMeasure SpinConfig)
 open scoped BoundedContinuousFunction Topology
 
@@ -211,7 +212,7 @@ private def patch {Λ Δ : Finset (ι → ℤ)} (ξ : Δ → Bool) (ζ : Λ → 
   fun x => if h : x.1 ∈ Λ then ζ ⟨x.1, h⟩ else ξ x
 
 omit [DecidableEq ι] in
-private theorem glue_glue{Λ Δ : Finset (ι → ℤ)} (h : Λ ⊆ Δ) (ξ : Δ → Bool) (ζ : Λ → Bool)
+private theorem glue_glue {Λ Δ : Finset (ι → ℤ)} (h : Λ ⊆ Δ) (ξ : Δ → Bool) (ζ : Λ → Bool)
     (η : Config ι) : glue Λ ζ (glue Δ ξ η) = glue Δ (patch ξ ζ) η := by
   funext x
   by_cases hx : x ∈ Λ
@@ -305,9 +306,10 @@ private theorem bondSum_turn {Λ S : Finset (ι → ℤ)} {K : Finset (Bond ι)}
 /-- **Cost of a contour.** If the interior of `K` lies in `Λ`, all bonds of `K` join unequal spins
 with probability at most `exp (-2 β |K|)`, for every boundary condition and every real `β`. -/
 theorem mean_contour_le (β : ℝ) {Λ S : Finset (ι → ℤ)} {K : Finset (Bond ι)}
-    (h : IsInterior S K) (hS : S ⊆ Λ) (hK : K ⊆ touching Λ) (η : Config ι) :
+    (h : IsInterior S K) (hS : S ⊆ Λ) (η : Config ι) :
     mean β Λ (fun τ => if ∀ b ∈ K, τ b.1 ≠ τ (shift b.1 b.2 1) then 1 else 0) η ≤
       Real.exp (-(2 * β)) ^ K.card := by
+  have hK := h.subset_touching hS
   let φ : (Λ → Bool) → Λ → Bool := fun ξ x => if x.1 ∈ S then !ξ x else ξ x
   have hφ : Function.Involutive φ := fun ξ => funext fun x => by
     by_cases hx : x.1 ∈ S <;> simp [φ, hx]
@@ -362,8 +364,8 @@ private theorem exists_contour [Nontrivial ι] {Λ : Finset (ι → ℤ)} (ξ : 
   exact ⟨K, mem_contours.2 ⟨fun b hb => (mem_filter.1 (hK hb)).1, hmin, hS⟩,
     fun b hb => (mem_filter.1 (hK hb)).2⟩
 
-/-- The number `z² / (3 (1 - z)²)` with `z = 9 exp (-4 β)`, which is the sum
-`∑ (k - 1) 3 ^ (2 k - 1) exp (-4 β k)` over `k ≥ 2`. -/
+/-- The number `z² / (3 (1 - z)²)` with `z = 9 exp (-4 β)`, which is the sum, for `z < 1`, of
+`(k - 1) 3 ^ (2 k - 1) exp (-4 β k)` over `k ≥ 2`. -/
 def peierlsBound (β : ℝ) : ℝ :=
   (9 * Real.exp (-(4 * β))) ^ 2 / (3 * (1 - 9 * Real.exp (-(4 * β))) ^ 2)
 
@@ -373,14 +375,19 @@ private theorem hasSum_peierls {z : ℝ} (h0 : 0 ≤ z) (h1 : z < 1) :
     (by rwa [Real.norm_of_nonneg h0] : ‖z‖ < 1)).mul_left (z / 3)
   have h2 : HasSum (fun k : ℕ => ((k + 1 - 1 : ℕ) : ℝ) * z ^ (k + 1) / 3)
       (z / 3 * (z / (1 - z) ^ 2)) := by
-    convert h using 2 with k
-    rw [Nat.add_sub_cancel]
-    ring
+    have he : (fun k : ℕ => ((k + 1 - 1 : ℕ) : ℝ) * z ^ (k + 1) / 3) =
+        fun k : ℕ => z / 3 * ((k : ℝ) * z ^ k) := funext fun k => by
+      rw [Nat.add_sub_cancel]
+      ring
+    rw [he]
+    exact h
   have h3 := (hasSum_nat_add_iff (f := fun k : ℕ => ((k - 1 : ℕ) : ℝ) * z ^ k / 3) 1).1 h2
-  have h4 : (1 - z) ≠ 0 := by linarith
-  convert h3 using 1
-  simp
-  field_simp
+  have h4 : z ^ 2 / (3 * (1 - z) ^ 2) = z / 3 * (z / (1 - z) ^ 2) +
+      ∑ k ∈ range 1, ((k - 1 : ℕ) : ℝ) * z ^ k / 3 := by
+    rw [sum_range_one, Nat.zero_sub, Nat.cast_zero, zero_mul, zero_div, add_zero,
+      div_mul_div_comm, ← pow_two]
+  rw [h4]
+  exact h3
 
 private theorem sum_contours_le [Nontrivial ι] {β : ℝ} (hβ : 9 * Real.exp (-(4 * β)) < 1)
     (Λ : Finset (ι → ℤ)) (x : ι → ℤ) :
@@ -448,7 +455,7 @@ private theorem mean_minus_le [Nontrivial ι] {β : ℝ} (hβ : 9 * Real.exp (-(
   · rw [mean_sum]
     refine sum_le_sum fun K hK => ?_
     obtain ⟨hKΛ, -, S, hS, -⟩ := mem_contours.1 hK
-    exact mean_contour_le β hS (hΛ S K hS hKΛ) hKΛ _
+    exact mean_contour_le β hS (hΛ S K hS hKΛ) _
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- The event that the spin at `x` is `b` is measurable. -/
@@ -656,9 +663,11 @@ theorem exists_isGibbsMeasure_limit (β : ℝ) (η : Config ι) :
     exact (mean_mean β hn f η).symm
   · exact (hlim f).congr fun n => (integral_boxLaw β (cube ι n) η f).symm
 
-/-- **Plus and minus states.** Let `d ≥ 2` and `z = 9 exp (-4 β) < 1`. There are Gibbs measures
+/-- **Two Gibbs measures.** Let `d ≥ 2` and `z = 9 exp (-4 β) < 1`. There are Gibbs measures
 `μ` and `ν` of the Ising model on `ℤᵈ` with mean spin at least `1 - 2 peierlsBound β` and at most
-`-(1 - 2 peierlsBound β)` at every site. They differ as soon as `peierlsBound β < 1/2`. -/
+`-(1 - 2 peierlsBound β)` at every site. They differ as soon as `peierlsBound β < 1/2`. They are
+obtained as limit points for plus and minus boundary spins; convergence of the whole sequence is not
+claimed. -/
 theorem exists_isGibbsMeasure_plus_minus [Nontrivial ι] {β : ℝ}
     (hβ : 9 * Real.exp (-(4 * β)) < 1) :
     ∃ μ ν : ProbabilityMeasure (Config ι),
@@ -676,9 +685,10 @@ theorem exists_isGibbsMeasure_plus_minus [Nontrivial ι] {β : ℝ}
     refine (magnetisation_minus β (cube ι n) x).trans_le ?_
     exact neg_le_neg (magnetisation_plus_ge hβ _ _ x)
 
-/-- **Phase transition in every dimension `d ≥ 2`.** For `β ≥ 7/10` the Ising model on `ℤᵈ` without
-external field has two different Gibbs measures, one with mean spin at least `1/50` at every site
-and one with mean spin at most `-1/50` at every site. -/
+/-- **Non-uniqueness at low temperature in every dimension `d ≥ 2`.** For `β ≥ 7/10` the Ising model
+on `ℤᵈ` without external field has two different Gibbs measures, one with mean spin at least `1/50`
+at every site and one with mean spin at most `-1/50` at every site. That `μ ≠ ν` follows from the
+two bounds on the mean spin. -/
 theorem ising_not_unique {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 7 / 10 ≤ β) :
     ∃ μ ν : ProbabilityMeasure (Config (Fin d)),
       IsGibbsMeasure (isingSpec (Fin d) β) (μ : Measure (Config (Fin d))) ∧
