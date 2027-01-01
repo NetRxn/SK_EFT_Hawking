@@ -13,9 +13,9 @@ constructing the underlying `Bord_n` functor or full TQFT-as-functor.
 Witnessing happens elsewhere: `SymTFT/BulkTQFT.lean` (Wave 1b.1)
 specializes `Is3DTQFT` to the bulk side; `SymTFT/GappedBoundary.lean`
 (Wave 1c.2) and `SymTFT/LagrangianAlgebra.lean` (Wave 1c.2) specialize
-the boundary side; `SymTFT/BulkBoundaryCorrespondence.lean` (Wave 1d.1)
-states the substantive bulk-boundary correspondence as a load-bearing
-tracked Prop.
+the boundary side with predicates that again say only that the bulk has a
+braiding. `SymTFT/BulkBoundaryCorrespondence.lean` (Wave 1d.1) neither
+states nor proves a bulk-boundary correspondence (see §4).
 
 ## Decision: predicate-on-typeclass, not structure-wrapping
 
@@ -23,7 +23,8 @@ Per Wave 1a.1 §1.3 + Wave 2a.1 §2.1, the FMT-wrapper predicates take
 the data of a monoidal category as a `Type` + typeclass arguments
 (rather than wrapping in a separate `SymTFTBulk` structure). This
 matches the project's existing `SymTFTAudit/DrinfeldCenter.lean`
-predicate style (`WittEquivalentMTC C D := Nonempty (Center C ≌ Center D)`)
+predicate style (`CenterEquivalentMTC C D := Nonempty (Center C ≌ Center D)`,
+which is not Witt equivalence)
 and avoids universe-mismatch issues with Mathlib's `Center C :
 Type (max u₁ v₁)` carrier.
 
@@ -163,20 +164,19 @@ theorem is3DTQFT_of_isSymTFTSlab
     (h : IsSymTFTSlab B C_sym C_phys) : Is3DTQFT B :=
   h
 
-/-! ## §4. DELETED: `IsBoundarySymTFTCorrespondence`
+/-! ## §4. What is not stated: the correspondence with Lagrangian algebras
 
-**Phase 6r-prime A2 audit-remediation (2026-05-25)**: deleted as P5
-alias per self-conducted audit. Body was `:= Is3DTQFT B` — a pure
-alias acknowledged in the prior docstring as a marker-only ("The
-predicate body here remains the predicate-substrate marker `Is3DTQFT
-B` because strengthening it to the biconditional would require
-importing `HasLagrangianAlgebra` which lives downstream").
+The correspondence between the gapped boundaries of a SymTFT and the
+Lagrangian algebras in its Drinfeld center
+(Bhardwaj-Copetti-Pajer-Schäfer-Nameki arXiv:2409.02166) is not stated or
+proved with the predicates of this file. `IsDMNOBiconditional` and the theorem
+`witt_triviality_iff_has_lagrangian_algebra` do not express it. Both of
+their sides say only that `B` has a braiding, and `isDMNOBiconditional_holds`
+in `SymTFT/LagrangianAlgebra.lean` proves the equivalence for every monoidal
+category.
 
-The substantive Bhardwaj-Copetti-Pajer-Schäfer-Nameki arXiv:2409.02166
-content (gapped boundaries ↔ Lagrangian algebras bijection) is shipped
-via `SymTFT/LagrangianAlgebra.lean::IsDMNOBiconditional` (now genuine
-biconditional, post-W2.3 v2) and `SymTFT/BulkBoundaryCorrespondence.lean::
-witt_triviality_iff_has_lagrangian_algebra`. Consumers point at those
-directly. For pure "the bulk is a 3D TQFT" assertions, use `Is3DTQFT B`. -/
+What is proved about gapped boundaries is a necessary condition on modular
+data, `GappedWalls.IsBoundaryVector.central_charge` in `GappedWalls.lean`:
+a nonzero solution of the boundary equations forces `c ∈ 8ℤ`. -/
 
 end SKEFTHawking.SymTFT

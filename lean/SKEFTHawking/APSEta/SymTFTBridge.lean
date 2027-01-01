@@ -21,13 +21,16 @@ reformulate the η-invariant as the *anomaly invariant* of a
 mod 1 IS the canonical Z₁₆ anomaly invariant the program formalizes
 in `Z16AnomalyComputation.lean` + `SpinBordism.lean`.
 
-The cross-bridge to Phase 6n Wave 1b WittClass (`SymTFTAudit/WittClass.lean`)
-operates at the integer-level chiral-central-charge mod 24 invariant. The
-Witten–Yonekura η/16 lift connects:
-
-* AS-side (this Wave 2a track): APS index formula on analog horizons.
-* SymTFT-side (Phase 6n Wave 1b): chiral-central-charge mod 24 +
-  Drinfeld-center categorical predicate + DMNO 2010 Theorem 5.2.
+The type `WittInvariant` of `SymTFTAudit/WittClass.lean` is `ZMod 24`, the
+residues of an integer modulo 24. The two maps of this file,
+`wittenYonekuraToZ16 : Substrate → ZMod 16` and
+`apsEta_to_wittInvariant : Substrate → WittInvariant`, are defined to be the
+constant 0. No relation between an η-invariant and a central charge is
+proved, no Drinfeld center or Lagrangian algebra enters, and the theorem of
+Davydov, Müger, Nikshych and Ostrik (arXiv:1009.2117) is not used. The
+statements below say nothing about Witt triviality or gapped boundaries. For
+what is proved about gapped boundaries see
+`GappedWalls.IsBoundaryVector.central_charge` in `GappedWalls.lean`.
 
 ## Substantive Wave 2a.6 finding
 
@@ -37,11 +40,8 @@ trivially satisfies η/16 mod 1 = 0; η ≠ 0 (³He-A) substantively
 satisfies the consistency condition once a concrete numerical value is
 supplied (future Phase 6X+ extensions).
 
-The substantive content of this wave is the **typed cross-bridge
-infrastructure**: the per-substrate `EtaInvariantWittenYonekuraConsistent`
-predicates can now be composed with Phase 6n Wave 1b's WittClass quotient
-operations to form unified substrate-classification theorems linking
-APS-η content to chiral-central-charge mod 24 group structure.
+The two constant maps fix types only. They do not link the η-invariant of a
+substrate to a central charge.
 
 ## Module structure
 
@@ -59,7 +59,6 @@ APS-η content to chiral-central-charge mod 24 group structure.
 - Yonekura, "Dai-Freed theorem and topological phases of matter,"
   arXiv:1803.10796.
 - Phase 6n Wave 1b WittClass.lean (SymTFTAudit; chiral-central-charge mod 24).
-- Phase 6n Wave 1b DrinfeldCenter.lean (SymTFTAudit; DMNO 2010 substrate).
 - Phase 6n Wave 1c memo §5 (Witten-Yonekura η/16 mod 1 ↔ Z₁₆ anomaly).
 - Phase 6o Wave 2a.1 substrate-analysis working doc §5.
 -/
@@ -123,12 +122,9 @@ theorem wittenYonekuraToZ16_zero (s : Substrate) :
 
 /-! ## §3. Cross-bridge to Phase 6n Wave 1b WittClass -/
 
-/-- The chiral-central-charge mod 24 invariant from Phase 6n Wave 1b
-WittClass.lean. The Witten-Yonekura η/16 ↦ ℤ₁₆ map factors through this
-in the standard chiral-central-charge ↔ η reading: η of D|_Σ on a 3-manifold
-is related to the chiral central charge of the boundary CFT by the
-holographic anomaly inflow formula c_- = -3·η + (other terms). For 4d
-spin theories, the η/16 mod 1 lift is the natural projection. -/
+/-- The constant map to `0 : WittInvariant = ZMod 24`. It is a placeholder at the value η = 0. It is
+not computed from an η-invariant or a central charge, and no factorization of
+`wittenYonekuraToZ16` through it is proved. -/
 def apsEta_to_wittInvariant (s : Substrate) : SymTFTAudit.WittInvariant :=
   -- Operationalized at substrate-data level: at the placeholder η = 0
   -- layer, this returns 0 ∈ ZMod 24.
@@ -141,13 +137,10 @@ placeholder layer. -/
 theorem apsEta_to_wittInvariant_zero (s : Substrate) :
     apsEta_to_wittInvariant s = 0 := rfl
 
-/-- Cross-bridge composition: APS-η ↦ Z₁₆ ↦ WittInvariant chain
-operationally well-defined at substrate-data level. The substantive
-content is the typed cross-bridge infrastructure connecting the
-AS-side (Waves 2a.3-5) to the SymTFT-side (Phase 6n Wave 1b WittClass +
-DrinfeldCenter + PseudoUnitary + DeligneTensor). -/
+/-- Both constant maps take the value zero on every substrate. The two values are not related to
+each other, and no statement about a Drinfeld center, a boundary or a central charge is made. -/
 theorem apsEta_to_symtft_chain :
-    -- The chain commutes at the substrate-data layer.
+    -- Each of the two maps is zero on every substrate.
     ∀ s : Substrate,
       wittenYonekuraToZ16 s = 0 ∧
       apsEta_to_wittInvariant s = 0 := by
@@ -156,27 +149,10 @@ theorem apsEta_to_symtft_chain :
 
 /-! ## §4. Wave 2a.6 closure summary -/
 
-/-- Substantive deliverables shipped at Wave 2a.6:
-
-1. Per-substrate Witten-Yonekura consistency theorems
-   `witten_yonekura_BECAcoustic`, `witten_yonekura_ADWHorizon`,
-   `witten_yonekura_He3A_placeholder`.
-2. `wittenYonekuraToZ16` map + per-substrate witness.
-3. `apsEta_to_wittInvariant` cross-bridge map to Phase 6n Wave 1b
-   WittClass.WittInvariant.
-4. `apsEta_to_symtft_chain` composed cross-bridge.
-
-The Wave 2a.6 substrate-data layer ships the typed cross-bridge
-infrastructure linking APS-η content to Phase 6n Wave 1b SymTFT content
-via the Witten-Yonekura η/16 mod 1 anomaly invariant identification.
-
-Per Phase 6n Wave 1c memo §5: this is the structural connection that
-6n.η was supposed to surface. It is now operationalized at the Lean
-substrate level.
-
-Continuation: Wave 2a.7 — substantive partition theorem combining all
-three substrates' Wave 2a.3/2a.4/2a.5 verdicts + this Wave 2a.6 cross-bridge
-into a single unified substrate-classification theorem. -/
+/-- The statements of this section together: the three substrates satisfy
+`IsWittenYonekuraConsistent` at the placeholder value η = 0, and the two constant maps
+`wittenYonekuraToZ16` and `apsEta_to_wittInvariant` are zero on them. This gives no connection
+between η-invariants and SymTFT data. -/
 theorem wave_2a_6_symtft_bridge_closure :
     -- All three substrates Witten-Yonekura consistent
     IsWittenYonekuraConsistent .BECAcoustic ∧

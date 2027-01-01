@@ -22,8 +22,8 @@ unrestricted schema of `DrinfeldCenter.lean`
 
 None of these schemas is a statement of Davydov, Müger, Nikshych and Ostrik
 (arXiv:1009.2117). They ask that an integer attached to a monoidal category be
-constant modulo 24 under Morita equivalence, and the chiral central charge does
-not satisfy them, because it depends on the braiding (`DrinfeldCenter.lean`, §10).
+constant modulo 24 under `BraidedCenterEquivalentMTC`, and the chiral central
+charge does not satisfy them, because it depends on the braiding (`DrinfeldCenter.lean`, §10).
 
 ## What modular data do determine
 
@@ -158,7 +158,7 @@ def CentralChargePreservesDrinfeldCenter_pseudoUnitary
   ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
     (D : Type u₁) [Category.{v₁, u₁} D] [MonoidalCategory D],
     IsPseudoUnitary C → IsPseudoUnitary D →
-    MoritaEquivalentMTC C D → WittEquivalent (cc C) (cc D)
+    BraidedCenterEquivalentMTC C D → WittEquivalent (cc C) (cc D)
 
 /-! ## §5 The restricted schema is the unrestricted one -/
 
@@ -190,24 +190,24 @@ theorem central_charge_braided_iff_pseudoUnitary
 
 /-! ## §6 Consequence for `WittClass` -/
 
-/-- Under the schema, Morita equivalent categories have the same class `WittClass.mk (cc C)`. The
-hypotheses `hC` and `hD` always hold, and the chiral central charge does not satisfy the
-schema. -/
+/-- Under the schema, categories related by `BraidedCenterEquivalentMTC` have the same class
+`WittClass.mk (cc C)`. The hypotheses `hC` and `hD` always hold, and the chiral central charge does
+not satisfy the schema. -/
 theorem wittEquivalentMTC_braided_pseudoUnitary_implies_wittClass_eq
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter_pseudoUnitary cc)
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₁} [Category.{v₁, u₁} D] [MonoidalCategory D]
     (hC : IsPseudoUnitary C) (hD : IsPseudoUnitary D)
-    (h : MoritaEquivalentMTC C D) :
+    (h : BraidedCenterEquivalentMTC C D) :
     WittClass.mk (cc C) = WittClass.mk (cc D) :=
   Quotient.sound (hcc C D hC hD h)
 
 /-! ## §7 Stage 5.11 summary -/
 
 /-- Four facts: `S² = 1` for pseudo-unitary data, the rank-1 datum is pseudo-unitary, the schema
-restricted to `IsPseudoUnitary` is equivalent to the unrestricted one, and under it Morita
-equivalent categories have the same `WittClass.mk (cc C)`. -/
+restricted to `IsPseudoUnitary` is equivalent to the unrestricted one, and under it categories
+related by `BraidedCenterEquivalentMTC` have the same `WittClass.mk (cc C)`. -/
 theorem stage5_11_pseudoUnitary_closure
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter_pseudoUnitary cc) :
@@ -219,7 +219,7 @@ theorem stage5_11_pseudoUnitary_closure
     (∀ {C D : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
        [Category.{v₁, u₁} D] [MonoidalCategory D],
       IsPseudoUnitary C → IsPseudoUnitary D →
-      MoritaEquivalentMTC C D →
+      BraidedCenterEquivalentMTC C D →
       WittClass.mk (cc C) = WittClass.mk (cc D)) := by
   refine ⟨?_, trivialPreModular_isPseudoUnitary,
           central_charge_braided_iff_pseudoUnitary cc, ?_⟩
@@ -276,7 +276,7 @@ def CentralChargePreservesDrinfeldCenter_strictlyPseudoUnitary
   ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
     (D : Type u₁) [Category.{v₁, u₁} D] [MonoidalCategory D],
     IsStrictlyPseudoUnitary C → IsStrictlyPseudoUnitary D →
-    MoritaEquivalentMTC C D → WittEquivalent (cc C) (cc D)
+    BraidedCenterEquivalentMTC C D → WittEquivalent (cc C) (cc D)
 
 /-- The schema restricted to `IsPseudoUnitary` implies the one restricted to
 `IsStrictlyPseudoUnitary`. The two are equivalent, see
@@ -324,22 +324,23 @@ theorem stage5_12_strictlyPseudoUnitary_closure
 /-! ## §10 What modular data say: `c` modulo 8 -/
 
 open GappedWalls in
-/-- **If `c` is not a multiple of 8, there is no boundary vector**, hence no gapped boundary. This
-is `GappedWalls.IsBoundaryVector.central_charge` in contrapositive form. It is a condition modulo 8,
-not modulo 24. Instance: `su2kModular k` for `k ≥ 1`. -/
+/-- **If `c` is not a multiple of 8, there is no nonzero boundary vector**, hence no gapped
+boundary. This is `GappedWalls.IsBoundaryVector.eq_zero` in existential form. It is a condition
+modulo 8, not modulo 24. Instance: `su2kModular k` for `k ≥ 1`. -/
 theorem no_boundaryVector_of_not_eight_dvd (D : SelfDualModularData)
     (hc : ¬ ∃ m : ℤ, D.c = 8 * m) : ¬ ∃ z, IsBoundaryVector D z ∧ z ≠ 0 :=
-  fun ⟨_, h, hz⟩ => hc (h.central_charge hz)
+  fun ⟨_, h, hz⟩ => hz (h.eq_zero (not_exists.mp hc))
 
 open GappedWalls in
 /-- **A boundary vector does not force `24 ∣ c`.** There is a datum with central charge 8 and a
 nonzero boundary vector, while 8 is not `WittTrivial`, the library's condition modulo 24. The datum
-is `isingAny 8`; it satisfies the relations of `SelfDualModularData` and is not claimed to come from
-a topological order. -/
+is `rankOneModular 1`, with `S = (1)` and `θ = (1)`, and the vector is `(1)`. These are the modular
+data of the E8 level 1 state, which has `c = 8` and no gapped boundary. So the equations are not
+sufficient for a boundary. -/
 theorem boundaryVector_not_wittTrivial :
     ∃ (D : SelfDualModularData) (z : Fin D.n → ℂ),
       IsBoundaryVector D z ∧ z ≠ 0 ∧ D.c = ((8 : ℤ) : ℚ) ∧ ¬ WittTrivial 8 := by
-  obtain ⟨hc, hz, h0⟩ := isingAny_boundary 1
+  obtain ⟨hc, hz, h0⟩ := rankOne_boundary 1
   refine ⟨_, _, hz, h0, ?_, one_generation_not_wittTrivial⟩
   rw [hc]
   norm_num

@@ -10,10 +10,15 @@ a nonzero vector `z` with `S z = z` and `T z = z`, the multiplicities of the Lag
 (Davydov, Müger, Nikshych and Ostrik, arXiv:1009.2117; Kong, arXiv:1307.8244). This file works out
 what these linear equations imply for `SelfDualModularData`.
 
-All conditions here are necessary and not sufficient. The equations can have solutions that come
-from no wall or boundary; for the quantum double of `S₃` there is a nonnegative integral solution
-that is not a boundary. The nonexistence theorems are therefore the ones with physical content: if
-the equations have no nonzero solution, there is no gapped wall. Everything here is standard.
+All conditions here are necessary and not sufficient. Lan, Wang and Wen also require nonnegative
+integral entries and, for a boundary vector `W`, the inequality `W_a W_b ≤ ∑_c N_ab^c W_c`. This
+file omits the inequality, and states integrality only where it is used. The equations alone have
+solutions that come from no boundary. For the quantum double of `S₃`, with simple objects
+`A, ..., H`, the vector `A + B + C + F` solves the equations, but `C ⊗ F = G + H` contains none of
+`A, B, C, F`, so it violates the inequality. For the E8 level 1 state the vector `(1)` solves the
+equations and satisfies the inequality, and there is still no gapped boundary (`rankOne_boundary`).
+The nonexistence theorems are therefore the ones with physical content: if the equations have no
+nonzero solution, there is no gapped wall. Everything here is standard.
 
 The twists of `SelfDualModularData` carry no factor `exp(-2πi c/24)`. The relation is
 `(S T)³ = exp(2πi c/8) S²`, so the equations see the central charge modulo 8.
@@ -118,7 +123,8 @@ theorem wall_S_iff (W : Matrix (Fin D.n) (Fin E.n) ℂ) :
       _ = W * E.S := by rw [← Matrix.mul_assoc, h]
 
 /-- **The vacuum line ends on the wall.** If all vacuum-row entries of both `S`-matrices are
-positive (true for unitary theories), a nonzero entrywise nonnegative solution has `W_00 > 0`. -/
+positive (true for unitary theories), a nonzero entrywise nonnegative solution has `W_00 > 0`. The
+twists are not used: only `S_D W = W S_E` enters. Instance: `su2k4_dType_nonneg`. -/
 theorem IsWall.vac_pos {W : Matrix (Fin D.n) (Fin E.n) ℝ}
     (h : IsWall D E (W.map (fun x : ℝ => (x : ℂ))))
     (hD : ∀ a, 0 < (D.S D.vac a).re) (hE : ∀ b, 0 < (E.S E.vac b).re)
@@ -210,7 +216,7 @@ section Boundary
 variable {D : SelfDualModularData}
 
 /-- **A gapped boundary forces `c ∈ 8ℤ`.** Instances: `toric_boundary` and
-`isingAny_boundary`. -/
+`rankOne_boundary`. -/
 theorem IsBoundaryVector.central_charge {z : Fin D.n → ℂ} (h : IsBoundaryVector D z)
     (hz : z ≠ 0) : ∃ m : ℤ, D.c = 8 * m := by
   have h1 : (D.S * diagonal D.θ) *ᵥ z = z := by
@@ -409,6 +415,36 @@ theorem su2k4_dType_wall :
   · have := congrFun (congrFun h 0) 4
     simp [dInvariant4] at this
 
+/-- `dInvariant4` with real entries, for the statements about nonnegative solutions. -/
+def dInvariant4Real : Matrix (Fin 5) (Fin 5) ℝ :=
+  !![1, 0, 0, 0, 1;
+     0, 0, 0, 0, 0;
+     0, 0, 2, 0, 0;
+     0, 0, 0, 0, 0;
+     1, 0, 0, 0, 1]
+
+/-- The D-type invariant of `SU(2)_4` satisfies every hypothesis of `IsWall.vac_pos`, and of
+`IsWall.comp_vac_pos` when it is composed with itself. -/
+theorem su2k4_dType_nonneg :
+    IsWall su2k4Modular su2k4Modular (dInvariant4Real.map (fun x : ℝ => (x : ℂ))) ∧
+      (∀ a, 0 < (su2k4Modular.S su2k4Modular.vac a).re) ∧
+      (∀ a b, 0 ≤ dInvariant4Real a b) ∧ dInvariant4Real ≠ 0 := by
+  have e : dInvariant4Real.map (fun x : ℝ => (x : ℂ)) = dInvariant4 := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [dInvariant4Real, dInvariant4]
+  refine ⟨?_, ?_, ?_, fun h => ?_⟩
+  · have h := su2k4_dType_wall.1
+    rw [← e] at h
+    exact h
+  · change ∀ a : Fin 5, 0 < ((S_k4 0 a : ℝ) : ℂ).re
+    intro a
+    rw [Complex.ofReal_re, S_k4_eq_sine]
+    exact sineS_vacuum_pos 4 a
+  · intro a b
+    fin_cases a <;> fin_cases b <;> simp [dInvariant4Real]
+  · have := congrFun (congrFun h 0) 0
+    simp [dInvariant4Real] at this
+
 /-- The `S`-matrix of the toric code in the order `1, e, m, ψ`. -/
 noncomputable def toricS : Matrix (Fin 4) (Fin 4) ℝ :=
   !![1 / 2, 1 / 2, 1 / 2, 1 / 2;
@@ -459,37 +495,41 @@ theorem toric_boundary :
     intro a
     fin_cases a <;> simp [toricS]
 
-/-- **The condition `c ∈ 8ℤ` is sharp for the data.** For every integer `m` the datum
-`isingAny (8 m)`, which has the Ising `S`, twists `(1, 1, -1)` and central charge `8 m`, has the
-nonzero boundary vector `(√2, 1, 0)`. So the boundary equations see `c` modulo 8 and nothing finer;
-in particular they do not see `c` modulo 24. The vector is not integral, so it is the
-multiplicity vector of no boundary. -/
-theorem isingAny_boundary (m : ℤ) :
-    (isingAny (8 * m)).c = 8 * m ∧
-      IsBoundaryVector (isingAny (8 * m)) (![((√2 : ℝ) : ℂ), 1, 0] : Fin 3 → ℂ) ∧
-      (![((√2 : ℝ) : ℂ), 1, 0] : Fin 3 → ℂ) ≠ 0 := by
-  have h2 : ((√2 : ℝ) : ℂ) * (√2 : ℝ) = 2 := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-    norm_num
-  have h0 : ((√2 : ℝ) : ℂ) ≠ 0 := by
-    intro h
-    rw [h] at h2
-    norm_num at h2
-  refine ⟨rfl, ⟨?_, ?_⟩, fun h => ?_⟩
-  · change toC S_k2 *ᵥ (![((√2 : ℝ) : ℂ), 1, 0] : Fin 3 → ℂ) = ![((√2 : ℝ) : ℂ), 1, 0]
+private theorem one_fin_one_apply (i j : Fin 1) : (1 : Matrix (Fin 1) (Fin 1) ℝ) i j = 1 := by
+  rw [Subsingleton.elim i j, Matrix.one_apply_eq]
+
+/-- **Rank one modular data**: `S = (1)`, `θ = (1)` and `c = 8 m`. For `m = 0` this is the trivial
+theory. For `m = 1` these are the modular data of the E8 level 1 state, which has no anyons and
+`c = 8`. -/
+noncomputable def rankOneModular (m : ℤ) : SelfDualModularData :=
+  SelfDualModularData.ofReal 1 one_pos 1 (fun _ => 1) (fun _ _ _ => 1) (fun _ => 1) (8 * m)
+    Matrix.transpose_one (by rw [Matrix.transpose_one, Matrix.one_mul])
+    (by simp) (by simp [one_fin_one_apply])
+    (by simp [one_fin_one_apply])
+    (by simp [one_fin_one_apply])
+    rfl (by simp)
+    (by
+      have hx : Complex.exp (2 * π * Complex.I * ((8 * m : ℚ) : ℂ) / 8) = 1 :=
+        (phase_eq_one_iff _).mpr ⟨m, rfl⟩
+      intro i j
+      rw [hx]
+      simp [one_fin_one_apply])
+
+/-- **The condition `c ∈ 8ℤ` is sharp for the data.** For every integer `m` the rank one datum with
+central charge `8 m` has the boundary vector `(1)`, which is integral and positive. So the boundary
+equations see `c` modulo 8 and nothing finer. They are not sufficient for a boundary: for `m = 1`
+these are the data of the E8 level 1 state, which has no gapped boundary because its central charge
+is not zero. -/
+theorem rankOne_boundary (m : ℤ) :
+    (rankOneModular m).c = 8 * m ∧ IsBoundaryVector (rankOneModular m) (fun _ => 1) ∧
+      (fun _ => 1 : Fin (rankOneModular m).n → ℂ) ≠ 0 := by
+  refine ⟨rfl, ⟨?_, ?_⟩, fun h => one_ne_zero (congrFun h (rankOneModular m).vac)⟩
+  · change toC (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ (fun _ : Fin 1 => (1 : ℂ)) = _
     ext a
-    fin_cases a <;>
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, toC, S_k2] <;> field_simp <;>
-      first | linear_combination h2 | linear_combination -h2
-  · have hx : Complex.exp (2 * π * Complex.I * (((8 * m : ℚ)) : ℂ) / 8) = 1 :=
-      (phase_eq_one_iff _).mpr ⟨m, rfl⟩
-    change ∀ a : Fin 3, (![1, Complex.exp (2 * π * Complex.I * (((8 * m : ℚ)) : ℂ) / 8), -1] :
-      Fin 3 → ℂ) a * (![((√2 : ℝ) : ℂ), 1, 0] : Fin 3 → ℂ) a = _
-    rw [hx]
-    intro a
-    fin_cases a <;> simp
-  · have := congrFun h 1
-    simp at this
+    simp [Matrix.mulVec, dotProduct, toC, Fin.fin_one_eq_zero]
+  · change ∀ _ : Fin 1, (1 : ℂ) * 1 = 1
+    intro _
+    exact one_mul _
 
 /-! ## The Gauss sum: mirror image and stacking -/
 
