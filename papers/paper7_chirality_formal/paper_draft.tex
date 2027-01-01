@@ -124,9 +124,9 @@ Hamiltonian $H$:
   points with linear dispersion.
 
 \item[\textbf{C4.}] \emph{Complete set of interpolating fields.}
-  Formalized using resolvent infrastructure: \texttt{C4\_complete} requires
-  \texttt{everywhere\_invertible} (no propagator poles away from gapless
-  points). The physics content (bound-state completeness) is axiomatized
+  Formalized by \texttt{C4\_complete}, which asks for a propagator that
+  inverts $H(k)$ away from the gapless points
+  (\texttt{propagator\_mul\_bloch}). The physics content (bound-state completeness) is axiomatized
   via \texttt{fields\_complete}.
 
 \item[\textbf{C5.}] \emph{No spontaneous symmetry breaking.}

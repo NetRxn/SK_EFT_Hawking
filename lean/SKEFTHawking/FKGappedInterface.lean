@@ -1,27 +1,24 @@
 /-
 Phase 5s Track A: Fidkowski-Kitaev Gapped Interface (Cayley Calibration)
 
-Machine-checked proof that 8 Majorana fermions can be gapped by the
-Spin(7)-invariant quartic interaction (Cayley calibration) to a unique
-ground state while preserving time-reversal and fermion parity symmetry.
+An explicit 16×16 integer matrix W for the quartic interaction of 8 Majorana
+fermions (Cayley calibration), with its minimal polynomial, its traces, its
+ground vector and its fermion parity. The matrix is given by its entries: its
+expansion in Majorana operators, its Spin(7) symmetry and its time reversal
+are not proved here.
 
-The Hamiltonian W is a 16×16 INTEGER matrix with:
+The matrix W has:
   - 14 quartic Majorana terms from the Cayley self-dual 4-form on R⁸
   - Eigenvalues: -14 (×1), 0 (×8), +2 (×7)
   - Unique ground state at E₀ = -14 (Spin(7) singlet)
   - Spectral gap Δ = |E₁ - E₀| = 14
-  - Minimal polynomial: W³ + 12W² - 28W = 0
-  - Only 10 nonzero entries (extremely sparse)
+  - Annihilating polynomial: W³ + 12W² - 28W = 0
+  - Only 10 nonzero entries
 
-Verification strategy (from deep research):
-  1. Minimal polynomial → eigenvalues ∈ {-14, 0, +2}
-  2. Tr(W) = 0, Tr(W²) = 224 → multiplicities {1, 8, 7}
-  3. W·Γ = Γ·W → fermion parity preserved
-  4. Unique ground state follows from multiplicity 1 at E₀ = -14
-
-FIRST machine-checked Fidkowski-Kitaev interacting SPT classification
-in any proof assistant. Strengthens gapped_interface_axiom (SPTClassification.lean)
-with machine-checked evidence in 1+1D (VillainHamiltonian.lean) and 2+1D (this module).
+The eigenvalues, the multiplicities, the uniqueness of the ground state and the gap
+are statements about W in `MajoranaMonomialGap.lean`
+(`finrank_eigenspace_realW`, `hasEigenvalue_realW_iff`, `realW_gap`). The
+identity W = 1 + P - 16 Π there gives the spectrum at once.
 
 References:
   Fidkowski-Kitaev, PRB 81, 134509 (2010), Eq. 8
@@ -83,14 +80,13 @@ theorem W_frobenius : Matrix.trace (W * W) = 224 := by decide
 
 theorem W_symmetric : W.transpose = W := by decide
 
-/-- Multiplicity system: unique solution m₁=1, m₂=8, m₃=7. -/
-theorem multiplicity_system :
-    -- -14·1 + 0·8 + 2·7 = 0
-    (-14) * 1 + 0 * 8 + 2 * 7 = (0 : ℤ)
-    -- 196·1 + 0·8 + 4·7 = 224
-    ∧ 196 * 1 + 0 * 8 + 4 * 7 = (224 : ℤ)
-    -- 1 + 8 + 7 = 16
-    ∧ 1 + 8 + 7 = (16 : ℕ) := by omega
+/-- **The multiplicity system has the one solution `m₁ = 1`, `m₂ = 8`, `m₃ = 7`.** The three
+equations are the trace of `W`, the trace of `W²` and the dimension, for the eigenvalues `-14`, `0`,
+`2`. This is arithmetic. That the eigenspaces of `W` have these dimensions is
+`MajoranaMonomialGap.finrank_eigenspace_realW`. -/
+theorem multiplicity_system (m₁ m₂ m₃ : ℤ) :
+    (-14 * m₁ + 0 * m₂ + 2 * m₃ = 0 ∧ 196 * m₁ + 0 * m₂ + 4 * m₃ = 224 ∧ m₁ + m₂ + m₃ = 16) ↔
+      m₁ = 1 ∧ m₂ = 8 ∧ m₃ = 7 := by omega
 
 /-! ## 4. Eigenvector Verification (ground state)
 
@@ -125,25 +121,25 @@ theorem gs_even_parity :
     (fun k => parity k 0 * gs_vec 0 + parity k ⟨15, by omega⟩ * gs_vec ⟨15, by omega⟩) =
     gs_vec := by decide
 
-/-! ## 6. Spectral Gap -/
+/-! ## 6. Spectral Gap
 
-/-- Spectral gap Δ = E₁ - E₀ = 0 - (-14) = 14. -/
+The gap of the matrix `W`, with its eigenvalues, their multiplicities and the unique ground state,
+is `MajoranaMonomialGap.realW_gap`. The two declarations below are statements about integers. -/
+
+/-- The arithmetic `0 - (-14) = 14`. The statement does not mention `W`; the gap of `W` is
+`MajoranaMonomialGap.realW_gap`. -/
 theorem spectral_gap : (0 : ℤ) - (-14) = 14 := by norm_num
 
-/-- The gap is strictly positive. -/
+/-- The arithmetic `14 > 0`. The statement does not mention `W`. -/
 theorem spectral_gap_pos : (14 : ℤ) > 0 := by norm_num
 
 /-! ## 7. Summary
 
-The FK Cayley calibration provides a machine-checked witness for the
-ℤ₈ collapse of BDI topological superconductor classification.
-
-Machine-checked ladder for the gapped interface conjecture:
-  1+1D: VillainHamiltonian.lean (3450 model, K-matrix)
-  2+1D: THIS MODULE (FK 8-Majorana, Cayley calibration, Δ=14)
-  3+1D: gapped_interface_axiom (SPTClassification.lean)
-
-FIRST machine-checked FK interacting SPT classification in any proof assistant. -/
+`W` is one interaction of eight Majorana modes, and its properties are proved here and in
+`MajoranaMonomialGap.lean`. That module also proves, for Hamiltonians from commuting symmetric
+monomials, that a unique gapped ground state of `n` modes exists exactly when `8 ∣ n`. The
+classification of Fidkowski and Kitaev is a stronger statement about all symmetric interactions and
+is not proved in this library. -/
 
 theorem fk_summary :
     -- Minimal polynomial (eigenvalues ∈ {-14, 0, +2})
@@ -155,7 +151,7 @@ theorem fk_summary :
     ∧ W.mulVec gs_vec = (-14 : ℤ) • gs_vec
     -- Fermion parity preserved
     ∧ W * parity = parity * W
-    -- Spectral gap
+    -- An equation of integers; for the gap of W see MajoranaMonomialGap.realW_gap
     ∧ (0 : ℤ) - (-14) = 14 :=
   ⟨W_minimal_poly, W_trace, W_frobenius, eigenvalue_ground, W_commutes_parity, spectral_gap⟩
 

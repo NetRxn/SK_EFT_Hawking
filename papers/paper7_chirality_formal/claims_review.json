@@ -680,31 +680,39 @@
       "type": "theorem-ref",
       "finding_classes": [],
       "chain_proposed": {
-        "links": [
-          {
-            "kind": "theorem",
-            "target": "GoltermanShamir.C4_complete",
-            "link_state": "resolved"
-          },
-          {
-            "kind": "theorem",
-            "target": "GoltermanShamir.C4_complete.everywhere_invertible",
-            "link_state": "resolved"
-          },
-          {
-            "kind": "theorem",
-            "target": "GoltermanShamir.C4_complete.fields_complete",
-            "link_state": "resolved"
-          }
-        ],
-        "completeness": "full"
+        "links": [],
+        "completeness": "none"
       },
       "agent_verdict": "PASS",
       "agent_notes": "everywhere_invertible and fields_complete resolved as nested under C4_complete in lean_deps. fields_complete is a struct field of type Prop (line 324 GS.lean) \u2014 paper accurately calls it \"axiomatized\".",
       "agent_run_id": "claims-reviewer-v2:2026-04-25T00:00:00Z",
       "gates_invoked": [],
       "rewrite_of": null,
-      "tombstone": false
+      "tombstone": true,
+      "meta": {
+        "archived_chain_proposed": {
+          "links": [
+            {
+              "kind": "theorem",
+              "target": "GoltermanShamir.C4_complete",
+              "link_state": "resolved"
+            },
+            {
+              "kind": "theorem",
+              "target": "GoltermanShamir.C4_complete.everywhere_invertible",
+              "link_state": "resolved"
+            },
+            {
+              "kind": "theorem",
+              "target": "GoltermanShamir.C4_complete.fields_complete",
+              "link_state": "resolved"
+            }
+          ],
+          "completeness": "full"
+        },
+        "superseded_by": null,
+        "reason": "Superseded by the #1288 correction: the field everywhere_invertible is replaced by propagator_mul_bloch and the sentence is rewritten. The new sentence has no review record yet."
+      }
     },
     {
       "id": "sentence:paper7_chirality_formal:six-explicit-conditions:7a44f4be",

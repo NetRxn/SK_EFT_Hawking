@@ -8,14 +8,15 @@ The Wave 2c Stage 1–2–3 work shipped two non-vacuous predicates:
 
   - `HorizonDetailedBalance P_F P_R σ` — trajectory-Crooks form with
     arbitrary entropy-production functional σ : ℝ → ℝ.
-  - `GallavottiCohenSymmetry I` — long-time / NESS rate-function form
-    `I(-σ) - I(σ) = -σ` (σ-variable).
+  - `GallavottiCohenSymmetry I`: the rate-function form `I(-s) - I(s) = s`
+    in the entropy production `s`.
 
 The substantive Stage-4 lift here ships:
 
-  1. **W-form Gallavotti–Cohen (`WFormGallavottiCohen β I`)** — the Crooks-
-     form W-variable rate-function symmetry `I(W) - I(-W) = -β·W`. Linked
-     to the σ-form via the change of variable σ = β·W and sign flip.
+  1. **W-form Gallavotti–Cohen (`WFormGallavottiCohen β I`)**: the symmetry
+     `I(W) - I(-W) = -β·W` in the work `W`. The change of variable `s = β·W`
+     turns it into the form for entropy production, with the same rate
+     function and no change of sign.
   2. **Linear-response Gaussian rate function (`linearResponseRateFunction
      β σ²`)** — the FDT-pinned Gaussian rate function with mean β·σ²/2 and
      variance σ². Substantively satisfies the W-form GC for any σ² ≠ 0.
@@ -92,9 +93,9 @@ This is the W-variable form of the Gallavotti–Cohen / Crooks long-time
 fluctuation symmetry. It is the natural form to pair with
 `HorizonDetailedBalance` (which uses W as the running variable) and
 with `IsCrooksRatio` (which uses β·W as the entropy-production
-functional). The σ-variable form `GallavottiCohenSymmetry` (in
-`GallavottiCohen.lean`) is recovered via the change of variable
-σ = β·W and a sign flip (see `WFormGallavottiCohen.to_σForm` below). -/
+functional). The form `GallavottiCohenSymmetry` for entropy production
+(in `GallavottiCohen.lean`) is the same condition after the change of
+variable `s = β·W` (see `wForm_iff_entropyForm` below). -/
 def WFormGallavottiCohen (β : ℝ) (I : ℝ → ℝ) : Prop :=
   ∀ W : ℝ, I W - I (-W) = -β * W
 
@@ -174,46 +175,32 @@ theorem linearResponseRateFunction_satisfies_WFormGC
   field_simp
   ring
 
-/-! ## §3. Cross-bridge: W-form ↔ σ-form via σ = β·W change of variable -/
+/-! ## §3. From work to entropy production: the change of variable s = β·W -/
 
-/--
-**Cross-bridge: W-form GC implies σ-form GC under the change of
-variable σ = β·W and sign flip `J(σ) := -I(σ/β)`.**
+/-- **The two forms of the symmetry are one condition.** For `β ≠ 0`, a function `I` of the work has
+the symmetry `I(W) - I(-W) = -β·W` exactly when `J(s) = I(s/β)` has the symmetry
+`J(-s) - J(s) = s`. The rate function is carried over without a change of sign: with `s = β·W`,
+`J(-s) - J(s) = I(-W) - I(W) = β·W = s`. -/
+theorem wForm_iff_entropyForm {β : ℝ} {I : ℝ → ℝ} (hβ : β ≠ 0) :
+    WFormGallavottiCohen β I ↔ GallavottiCohenSymmetry (fun s => I (s / β)) := by
+  constructor
+  · intro h s
+    have h1 := h (s / β)
+    have h2 : β * (s / β) = s := by field_simp
+    simp only [neg_div]
+    linarith
+  · intro h W
+    have h1 := h (β * W)
+    simp only [neg_div, mul_div_cancel_left₀ W hβ] at h1
+    linarith
 
-Substantive cross-module bridge between this module's `WFormGallavottiCohen`
-predicate and the existing `GallavottiCohenSymmetry` predicate in
-`GallavottiCohen.lean`. The σ-form uses the entropy-production variable
-σ = β·W (so W = σ/β); the W-form uses the work variable directly. The
-sign flip `J := -I ∘ (· / β)` reverses the conventional sign:
-
-    σ-form GC: J(-σ) - J(σ) = -σ
-    W-form GC: I(W) - I(-W) = -β·W
-
-Substantive proof: from W-form at W = σ/β,
-
-    I(σ/β) - I(-σ/β) = -β·(σ/β) = -σ
-    ⟹ -I(-σ/β) - (-I(σ/β)) = -σ
-    ⟹ J(-σ) - J(σ) = -σ ✓
-
-This reads out as: the W-form rate function (Crooks-side) and the σ-form
-rate function (LDP-side) carry the *same* fluctuation-theorem content
-but in different variables. Stage 5+ (LDP infrastructure) will lift this
-algebraic bridge to a substantive measure-theoretic LDP-level identity. -/
+/-- The symmetry for work gives the symmetry for entropy production, for the same rate function in
+the variable `s = β·W`. One direction of `wForm_iff_entropyForm`. -/
 theorem WFormGallavottiCohen.to_σForm
     {β : ℝ} {I : ℝ → ℝ} (hβ : β ≠ 0)
     (h : WFormGallavottiCohen β I) :
-    GallavottiCohenSymmetry (fun σ => -I (σ / β)) := by
-  intro σ
-  -- Goal: -I (-σ / β) - -I (σ / β) = -σ
-  -- Pull out the negations: -I (-σ / β) - -I (σ / β) = I (σ / β) - I (-σ / β)
-  -- W-form at W = σ/β:    I (σ / β) - I (- (σ / β)) = -β * (σ / β) = -σ
-  -- and -(σ/β) = -σ/β
-  have hW : I (σ / β) - I (-(σ / β)) = -β * (σ / β) := h (σ / β)
-  have hσβ : β * (σ / β) = σ := by field_simp
-  have hneg : -(σ / β) = -σ / β := by ring
-  have key : I (σ / β) - I (-σ / β) = -σ := by
-    rw [← hneg, hW]; linarith
-  linarith
+    GallavottiCohenSymmetry (fun s => I (s / β)) :=
+  (wForm_iff_entropyForm hβ).mp h
 
 /-! ## §4. Substantive load-bearing-A theorem -/
 

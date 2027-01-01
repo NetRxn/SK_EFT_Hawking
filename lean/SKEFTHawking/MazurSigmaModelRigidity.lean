@@ -62,11 +62,11 @@ interior. Equal end values force it to be constant (§2).
 hypothesis on the parametric interval `[0, L]`. The function
 `f : ℝ → ℝ` has explicit derivative `f' : ℝ → ℝ` on the open interior
 `(0, L)` with:
-- `domain_nonneg` — `0 ≤ L` (the interval is non-degenerate);
-- `continuous_on_param` — `f` is continuous on `[0, L]`;
-- `hasDerivAt_interior` — `f` has derivative `f'(λ)` at every
+- `domain_nonneg`: `0 ≤ L` (the interval is not empty);
+- `continuous_on_param`: `f` is continuous on `[0, L]`;
+- `hasDerivAt_interior`: `f` has derivative `f'(λ)` at every
   `λ ∈ (0, L)`;
-- `deriv_nonneg` — `f'(λ) ≥ 0` on `(0, L)`.
+- `deriv_nonneg`: `f'(λ) ≥ 0` on `(0, L)`.
 
 The name recalls the identity `∇·J = ‖∂Σ‖² ≥ 0`. That identity gives a sign
 for a divergence, a second-order expression, and not for a first derivative

@@ -24,6 +24,7 @@ References:
 import Mathlib
 import SKEFTHawking.Z16Classification
 import SKEFTHawking.OnsagerAlgebra
+import SKEFTHawking.MajoranaMonomialGap
 
 open Finset
 
@@ -246,12 +247,20 @@ theorem smg_three_conditions :
     True := trivial  -- synthesis: GS + TPF + Z₁₆ + gap
 
 /--
-The Fidkowski-Kitaev reduction in 1D: ℤ → ℤ₈.
-8 Majorana chains can be gapped by quartic interactions.
-In 4D: ℤ → ℤ₁₆ (our axiom).
+**Eight Majorana modes in one dimension and eight Majorana fermions in four.** There is a doubly
+even self-dual code of length 8, which is the condition for commuting symmetric Majorana monomials
+to gap eight modes (`MajoranaMonomialGap.exists_unique_gapped_iff`), and the condition `16 ∣ n` of
+the four-dimensional data `smg_4d_pin_plus` fails for `n = 8`.
+
+The theorem is about commuting monomials and not about all interactions. The reduction to `ℤ₈` by
+Fidkowski and Kitaev is the stronger statement and is not proved in this library.
 -/
-theorem fk_reduction_1d :
-    (8 : ℕ) ≠ 16 := by norm_num
+theorem eight_modes_code_and_not_smg_4d :
+    (∃ L : Submodule (ZMod 2) (Fin 8 → ZMod 2),
+      (∀ v ∈ L, (Brown.Z4Quadratic.stdQuadratic 8).q v = 0) ∧
+        ∀ v, (∀ w ∈ L, (Brown.Z4Quadratic.stdQuadratic 8).B v w = 0) → v ∈ L) ∧
+      ¬(smg_4d_pin_plus 8).anomaly_free :=
+  ⟨(MajoranaMonomialGap.eight_dvd_iff_exists_metaboliser 8).1 dvd_rfl, smg_4d_anomalous_8⟩
 
 /--
 Butt-Catterall-Hasenfratz (PRL 2025): numerical evidence for 4D SMG
