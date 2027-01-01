@@ -302,6 +302,8 @@ instance sourceLaw_probability (βh βv h : ℝ) : IsProbabilityMeasure (sourceL
 at least two sites per direction and at every coupling. For `h = 0` it is zero. -/
 theorem abs_su2_link_mean_le (hL : 2 ≤ L) (βh βv h : ℝ) (l : LatticeLink 3 L) :
     |∫ U, halfTrace (U l) ∂sourceLaw L βh βv h| ≤ Real.tanh (6 * |h|) := by
+  have := LinkAverage.su2Haar_isHaar
+  have := LinkAverage.su2Haar_rightInvariant
   have key := abs_integral_le_of_site_source (ν := su2Haar) l.site minusIdentitySU2
     (A := fun U ↦ -FiniteRarity.cost βh βv U) (J := fun _ u ↦ h * halfTrace u) (h := |h|)
     (O := fun U ↦ halfTrace (U l))

@@ -20,8 +20,9 @@ well any test tells a forward run from a reversed one.
 * `quench_dissipation`, `quench_klDiv`, `quench_dissipation_gt`, `quench_control`: a sudden change
   of a two-level splitting from `0` to `Δ` has `β (⟨W⟩ - ΔF) = log cosh (β Δ / 2)`.
 * `Noisy.noisy_dissipation_eq_klDiv`, `Noisy.noisy_reverse_binary_le`,
-  `Noisy.noisy_reverse_miss_ge`: the same for a trace-preserving channel for which the diagonal of
-  `Φ(1)` is one. `Noisy.depolarizing_quench_klDiv_pos` and `Noisy.depolarizing_quench_control` are
+  `Noisy.noisy_reverse_miss_ge`: the same relations for a trace-preserving channel for which the
+  diagonal of `Φ(1)` is one. There `W` includes heat, and the reversed run is the protocol with the
+  adjoint family. `Noisy.depolarizing_quench_klDiv_pos` and `Noisy.depolarizing_quench_control` are
   instances with noise.
 
 These are standard consequences of the Crooks relation and of data processing. No novelty is
@@ -365,7 +366,10 @@ theorem quench_control : (∃ (g : ℝ → Bool) (hg : Measurable g),
 
 /-! ## Channels for which the diagonal of `Φ(1)` is one
 
-`W` is now the total change of the measured energy, heat included (see `NoisyWork`). -/
+`W` is now the total change of the measured energy, heat included (see `NoisyWork`), so
+`β (⟨W⟩ - ΔF)` is not the dissipated work alone. "Reversed run" means the two-measurement protocol
+with the adjoint family `Kₖᴴ`, started from the Gibbs state at the final energies. It is a formal
+reversal and need not be the time reversal of the physical noise. -/
 
 namespace Noisy
 
@@ -525,7 +529,7 @@ theorem average_depolarizing_quench {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (a b
   norm_num
   ring
 
-/-- **Dissipation with depolarizing noise.** When a splitting `a` becomes `b` and the noise then
+/-- **Energy balance with depolarizing noise.** When a splitting `a` becomes `b` and the noise then
 acts, `β (⟨W⟩ - ΔF)` is at least the contribution `(2 p / 3) β b tanh (β a / 2)` of the heat, at
 every real `β`, `a`, `b`. -/
 theorem depolarizing_quench_dissipation_ge {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (a b : ℝ) :

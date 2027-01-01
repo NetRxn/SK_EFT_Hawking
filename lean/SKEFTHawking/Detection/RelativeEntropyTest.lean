@@ -273,7 +273,7 @@ theorem klDiv_poisson (Nb : ℝ≥0) {Na : ℝ≥0} (ha : 0 < Na) :
 /-- **The opposite order is infinite without background.** For a signal mean `Na > 0` and zero
 background the divergence with the signal law first is `∞`, because counts that the background never
 gives have positive probability under the signal. With the null law first it is `Na`
-(`klDiv_poisson`), which is why the null law comes first in this file. -/
+(`klDiv_poisson`), so the order matters. -/
 theorem klDiv_poisson_zero_right {Na : ℝ≥0} (ha : 0 < Na) :
     klDiv (poissonMeasure Na) (poissonMeasure 0) = ∞ := by
   refine klDiv_of_not_ac fun h => ?_

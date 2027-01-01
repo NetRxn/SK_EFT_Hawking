@@ -37,10 +37,11 @@ The identity and the bounds are standard: self-reducibility goes back to Jerrum,
 Vazirani (1986), and its use with correlation decay to Weitz (2006). No novelty is claimed. The
 bound for belief propagation counts all vertices with the full degree bound, so it grows linearly
 in the number of vertices. It concerns the estimate built from `n` pinned models, not the Bethe
-value of a single fixed point.
+value of a single fixed point. The loop expansion of `Z` around one fixed point, and a bound on it,
+are not proved here.
 -/
 
-namespace SKEFTHawking.BeliefPropagation.LogZBound
+namespace SKEFTHawking.BeliefPropagation.PartitionFromMarginals
 
 open Finset
 
@@ -564,7 +565,7 @@ noncomputable def cycleJ (i j : Fin 4) : ℝ :=
 
 /-- **A cycle with numbers.** On the cycle of four spins with couplings `1/10`, for all fields and
 every reference configuration, the fixed points of belief propagation on the four pinned models
-give `log Z` up to `4/125`. -/
+give `log Z` up to `4/125`. Only `g = 3` is used; a larger `g` gives a smaller bound. -/
 theorem four_cycle_log_total (θ : Fin 4 → ℝ) (τ : Fin 4 → Bool) :
     ∃ h : Fin 4 → Fin 4 → Fin 4 → ℝ,
       (∀ (k : Fin 4) (h' : Fin 4 → Fin 4 → ℝ),
@@ -614,8 +615,9 @@ noncomputable def triangleEstimate : Fin 3 → ℝ :=
   ![1 / 2, edgeProbability (factorBelief unitMessages BinaryTriangle.weight 0) true true / (1 / 2),
     4 / 5]
 
-/-- **The additive bound with numbers.** On the binary triangle the pair belief is off by `1 / 21`.
-The estimate of `log Z` is then too large by `log (15 / 14)`, and this is exactly the lower bound of
+/-- **The additive bound with numbers.** On the binary triangle the conditional marginal `2 / 3`
+obtained from the pair belief is off by `1 / 21` from the exact `5 / 7`. The estimate
+of `log Z` is then too large by `log (15 / 14)`, and this is exactly the lower bound of
 `log_partition_sub_bounds`. -/
 theorem triangle_estimate :
     (∀ k : Fin 3, |triangleEstimate k -
@@ -642,4 +644,4 @@ theorem triangle_estimate :
 
 end examples
 
-end SKEFTHawking.BeliefPropagation.LogZBound
+end SKEFTHawking.BeliefPropagation.PartitionFromMarginals

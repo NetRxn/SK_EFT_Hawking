@@ -736,7 +736,7 @@ theorem arrivalSum_threshold_le_half {τ : E → E} (hτ : MeasurePreserving τ 
       ({ω | θ ≤ arrivalSum f ω} ∪ {ω | arrivalSum f ω ≤ -θ}) ≤ 1 - Real.exp (-L) := by
     rw [← poissonArrivalLaw_real_noArrivals L ν, ← probReal_compl_eq_one_sub hm]
     refine measureReal_mono fun ω hω h0 => ?_
-    simp only [Set.mem_union, Set.mem_ofPred_eq,arrivalSum_eq_zero_of_noArrivals f h0] at hω
+    simp only [Set.mem_union, Set.mem_ofPred_eq, arrivalSum_eq_zero_of_noArrivals f h0] at hω
     rcases hω with h | h <;> linarith
   rw [measureReal_union₀ hn hd.aedisjoint] at hu
   linarith

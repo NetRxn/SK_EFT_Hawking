@@ -535,15 +535,15 @@ Freeman, Weiss 2003):
 where `U_a(b_a) = ∑_{y} b_a(y) · log(b_a(y) / f_a(y))` is the factor's
 relative-entropy contribution and `H_v(b_v) = -∑_x b_v(x) log b_v(x)`
 is the per-variable Shannon entropy, with `d_v = |incidentFactors v|`
-the degree. The factor terms count the negative entropy of variable `v`
-`d_v` times; adding `(d_v - 1) H_v` leaves it counted once. Written with
+the degree. For product beliefs the factor terms count the negative
+entropy of variable `v` `d_v` times; adding `(d_v - 1) H_v` leaves it counted once. Written with
 `∑_x b_v(x) log b_v(x) = -H_v`, this is the usual form
 `∑_a U_a - ∑_v (d_v - 1) ∑_x b_v(x) log b_v(x)`.
 
 This module ships the entropy and energy components plus the assembled
-`betheFreeEnergy` definition. Stationarity / saddle-point
-characterization (which couples to the Wave 6w.3 LDP headline) is
-shipped as the Wave-6w.2 sub-session 2d substrate. -/
+`betheFreeEnergy` definition. Its value and its stationarity at fixed
+points are `logZB_eq_neg_bethe` and `bethe_stationary_in_beliefs` in
+`BetheStationary.lean`. -/
 
 /-- Per-variable Shannon entropy from a variable belief `b_v : X → ℝ`:
 
