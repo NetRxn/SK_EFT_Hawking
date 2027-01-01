@@ -48,6 +48,10 @@ inductive ToricAnyon : Type where
 
 /--
 The toric code has exactly 4 anyons.
+
+This counts the labels of the definition above. The fourfold ground space of the lattice code on a
+torus is `FaultTolerance.ToricCode.finrank_stabilizedSpace_code` in
+`FaultTolerance/ToricLogicalQubits.lean`.
 -/
 theorem toric_anyon_count : Fintype.card ToricAnyon = 4 := by decide
 
@@ -186,6 +190,12 @@ def braidingPhase (a b : ToricAnyon) : ℤ :=
 **THE TORIC CODE SIGNATURE**: R(e,m) = -1.
 Electric charge picks up a -1 phase when braided around magnetic flux.
 This is the defining property of ℤ/2 gauge theory.
+
+The value follows from the definition of `braidingPhase`. On the lattice, the `Z` operator of a
+loop and the `X` operator of a dual loop that crosses it once anticommute, with the same sign:
+`FaultTolerance.ToricCode.pauliXZ_primalLoop_mul_dualLoop` in
+`FaultTolerance/ToricLogicalQubits.lean`. A braiding is not derived there, so the agreement of the
+two signs is a comparison and not a theorem.
 -/
 theorem braiding_em_is_minus_one :
     braidingPhase .electric .magnetic = -1 := by
