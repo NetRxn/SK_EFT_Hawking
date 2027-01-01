@@ -28,8 +28,13 @@ module's own worked point `(εₕ, εᵢ, f) = (1, 4, 1/2)` the constituent brac
 Wiener bracket is `[1.6, 2.5]` and `ε_eff = 2` — so the shipped lower bound `1` sits strictly below
 the Wiener lower bound `1.6`, and this theorem does **not** entail either sharper family.
 
-Neither the Wiener nor the Hashin–Shtrikman bound is formalized in this development. Do not cite
-this module as having proved one. (The elastic sibling `EffectiveModuli.lean` proves the
+This module proves neither the Wiener nor the Hashin–Shtrikman bound. Both are proved for the
+effective quadratic form of a finite periodic grid, with two real positive phases, in
+`FinitePeriodicComposite.lean`, which imports this file: `wiener_bounds` for a unit applied field,
+and `grid_maxwellGarnett` for the average over the three coordinate directions, where the two
+Hashin–Shtrikman bounds are `maxwellGarnett εh εi f` and `maxwellGarnett εi εh (1 − f)`. The
+statement for a continuum composite is not formalized. Cite that module, not this one, for either
+bound. (The elastic sibling `EffectiveModuli.lean` proves the
 ordering of the arithmetic and harmonic averages plus constituent bounds — it likewise does NOT
 prove the classical Voigt–Reuss bracket on a physical effective modulus. Corrected 2026-07-31: an
 earlier version of this sentence said it was "correctly named there as the Voigt–Reuss bracket",
@@ -74,7 +79,9 @@ lemma maxwellGarnett_le_inclusion (εh εi f : ℝ) (hh : 0 < εh) (ho : εh ≤
 composite is bracketed by its two phases: `εₕ ≤ ε_eff ≤ εᵢ`.
 
 ⚠️ This is the **constituent** bracket, not the Hashin–Shtrikman bound and not the Wiener bound —
-both of those are strictly tighter and neither is formalized here. See the module header. The
+both of those are strictly tighter. They are proved for finite periodic grids in
+`FinitePeriodicComposite.lean` (`wiener_bounds`, `grid_maxwellGarnett`); the continuum statement is
+not formalized. See the module header. The
 hypotheses are load-bearing: `ho : εh ≤ εi` is **not** a WLOG relabeling, because Maxwell–Garnett is
 not symmetric under exchanging host and inclusion, so for `εᵢ < εₕ` the chain above is false and the
 correct chain reverses. -/
@@ -121,7 +128,8 @@ theorem effectiveMedium_constituent_bounds_strict (εh εi f : ℝ) (hh : 0 < ε
 /-- **Worked value.** The Maxwell–Garnett formula at `εₕ = 1`, `εᵢ = 4`, `f = 1/2` equals `2`.
 
 This evaluates the mixing formula at one point. It is not a bound, and in particular not a
-Hashin–Shtrikman or Wiener bound; neither family is formalized in this development. That the value
+Hashin–Shtrikman or Wiener bound. Those are proved for finite periodic grids, not for a continuum,
+in `FinitePeriodicComposite.lean` (`grid_maxwellGarnett`, `wiener_bounds`). That the value
 lies strictly between the constituents is `effectiveMedium_worked_point_strict`, an instance of
 `effectiveMedium_constituent_bounds_strict`. -/
 theorem maxwellGarnett_one_four_half_eq_two :
