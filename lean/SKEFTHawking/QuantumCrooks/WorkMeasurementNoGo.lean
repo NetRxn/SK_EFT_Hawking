@@ -32,10 +32,11 @@ change of the mean energy (`HasRightMean`).
 ## Scope and sources
 
 The no-go theorem is due to M. Perarnau-Llobet, E. Bäumer, K. V. Hovhannisyan, M. Huber and
-A. Acin, Phys. Rev. Lett. 118, 070601 (2017). The equality is due to C. Jarzynski, Phys. Rev. Lett.
-78, 2690 (1997), for classical systems. Both are cited from memory and the proofs do not rely on
-them. The hypotheses of the published no-go theorem have not been compared with the ones used here.
-No novelty is claimed.
+A. Acín, Phys. Rev. Lett. 118, 070601 (2017). The equality is due to C. Jarzynski, Phys. Rev. Lett.
+78, 2690 (1997), for classical systems, and in the version with two energy measurements to
+J. Kurchan, arXiv:cond-mat/0007360 (2000), and H. Tasaki, arXiv:cond-mat/0009244 (2000). All are
+cited from memory and the proofs do not rely on them. The hypotheses of the published no-go theorem
+have not been compared with the ones used here. No novelty is claimed.
 -/
 
 noncomputable section
@@ -66,7 +67,16 @@ def twoPointMean (ρ : Matrix n n ℂ) : ℂ :=
   ∑ i, ρ i i * ((∑ f, transition U i f * (E₁ f - E₀ i) : ℝ) : ℂ)
 
 /-- A measurement with finitely many real outcomes: positive semidefinite effects with sum one. The
-effects do not depend on the measured state. -/
+effects do not depend on the measured state.
+
+What this covers: a measurement with labelled outcomes, followed by any postprocessing, also a
+random one, that assigns to each label one of finitely many work values and does not depend on the
+state. The effects, weighted with the probability of each work value, add up to a `WorkPOVM` with
+the same law. This reduction is a remark and not a theorem here. Outside are postprocessing that
+depends on the state, measurements on several copies, and quasiprobabilities, whose effects are not positive.
+
+For degenerate levels the two-point law it is compared with (`workLaw`) has readings of rank one in
+the chosen basis of `H₀`, not projections on the whole energy level. -/
 structure WorkPOVM (n : Type*) [Fintype n] [DecidableEq n] where
   /-- The possible outcomes. -/
   support : Finset ℝ

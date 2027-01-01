@@ -5,13 +5,14 @@ import Mathlib.Analysis.Complex.HasPrimitives
 # The thermal limit of the correlator at a sonic horizon
 
 `hawkingTemp κ = κ / 2π` is a definition in `Basic.lean`. This file proves that `κ / 2π` is the
-temperature of the sound that reaches a distant detector at late time, when `κ` is the derivative of
-`v - c` at the horizon.
+temperature, at a distant detector at late time, of the part of the sound that runs against the flow
+(`PhononWaveEquation.mover v c (-1)`), when `κ` is the derivative of `v - c` at the horizon.
 
 ## The hypothesis on the state
 
-`W (x, x')` is the correlator of the space derivative of the field at the initial time, without the
-common factor `-1 / 4π` of a massless field. The only hypothesis on it is `ShortDistance W h`: near
+`W (x, x')` is the initial correlator of the space derivative of the part of the field that runs
+against the flow, without its constant factor. For a massless field the factor is `-1 / 4π` for one
+mover, and the whole field has twice that. The only hypothesis on `W` is `ShortDistance W h`: near
 the horizon `h` it has the singularity `1 / (x - x')²` of the ground state. An observer who sees
 nothing special at the horizon finds this for every smooth state. It is an assumption about the
 state and not derived here. `W = 1 / (x - x')² + B` with `B` bounded near the horizon satisfies it
@@ -35,6 +36,10 @@ The thermal function does not occur in any hypothesis.
 * `GradientHorizon`, `GradientHorizon.correlator_tendsto`, `expFlow_thermal`: a horizon whose
   surface gravity is the gradient of `v - c`, the limit for it, and an explicit flow for every
   `κ > 0`.
+* `exists_ray`, `exists_ray_left`: the rays from the neighbourhood of the horizon to the detector
+  exist for every arrival time, since `1 / w` is not integrable at the horizon.
+  `GradientHorizon.exists_start_tendsto` is the limit without a hypothesis on rays, for a state with
+  the short-distance form on the side of the detector only (`ShortDistanceOn`).
 * `mover_solves_outside`, `mover_ray`, `mover_detector`: the waves `PhononWaveEquation.mover` that
   run against the flow solve the wave equation outside the horizon, are constant along the rays, and
   give `detectorCorrelator` its form.
@@ -42,6 +47,11 @@ The thermal function does not occur in any hypothesis.
 The mode version and the Planck occupation are in `HawkingModeRatio`.
 
 ## Scope
+
+The field has two parts, and only the one that runs against the flow is treated. The waves that run
+with the flow also reach the detector. They do not come from the horizon, and nothing is said here
+about them or about correlations between the two parts. So the result is not that the whole signal
+at the detector is thermal.
 
 The wave equation is used at all distances down to zero. A fluid has dispersion at the healing
 length, which changes the rays near the horizon; this is not covered. The wave equation is that of
@@ -74,9 +84,11 @@ def horizonCoord (κ u : ℝ) : ℝ := -Real.exp (-(κ * u)) / κ
 /-- The thermal correlator `κ² / (4 sinh² (κ s / 2))` at time separation `s`. -/
 def thermalCorrelator (κ s : ℝ) : ℝ := κ ^ 2 / (4 * Real.sinh (κ * s / 2) ^ 2)
 
-/-- Correlator of the time derivative of the field at the detector, at the times `u` and `u'`, when
-the wave that arrives at time `u` started at `X u` and `W` is the correlator of the space derivative
-of the field at the start. -/
+/-- Correlator at the detector, at the times `u` and `u'`, of the time derivative of the part of the
+field that runs against the flow. The wave that arrives at time `u` started at `X u`, and `W` is the
+initial correlator of the space derivative of the same part. Its constant factor is left out:
+`-1 / 4π` for one mover of a massless field (the whole field has twice that). The part that runs
+with the flow is not included. -/
 def detectorCorrelator (X : ℝ → ℝ) (W : ℝ → ℝ → ℝ) (u u' : ℝ) : ℝ :=
   deriv X u * deriv X u' * W (X u) (X u')
 
@@ -84,6 +96,37 @@ def detectorCorrelator (X : ℝ → ℝ) (W : ℝ → ℝ → ℝ) (u u' : ℝ) 
 state, `(x - x')² W(x, x') → 1` as `x, x' → h` with `x ≠ x'`. -/
 def ShortDistance (W : ℝ → ℝ → ℝ) (h : ℝ) : Prop :=
   Tendsto (fun p : ℝ × ℝ ↦ (p.1 - p.2) ^ 2 * W p.1 p.2) (𝓝[{p | p.1 ≠ p.2}] (h, h)) (𝓝 1)
+
+/-- The short-distance form for points of `S` only, for instance the points on the side of the
+detector. -/
+def ShortDistanceOn (W : ℝ → ℝ → ℝ) (S : Set ℝ) (h : ℝ) : Prop :=
+  Tendsto (fun p : ℝ × ℝ ↦ (p.1 - p.2) ^ 2 * W p.1 p.2)
+    (𝓝[{p | p.1 ≠ p.2 ∧ p.1 ∈ S ∧ p.2 ∈ S}] (h, h)) (𝓝 1)
+
+/-- The two-sided form implies the form on every set. -/
+theorem ShortDistance.on {W : ℝ → ℝ → ℝ} {h : ℝ} (hW : ShortDistance W h) (S : Set ℝ) :
+    ShortDistanceOn W S h :=
+  hW.mono_left (nhdsWithin_mono _ fun _ hp ↦ hp.1)
+
+/-- A correlator with the short-distance form on `S` agrees on `S` with one that has the two-sided
+form. -/
+private theorem ShortDistanceOn.exists_extension {W : ℝ → ℝ → ℝ} {S : Set ℝ} {h : ℝ}
+    (hW : ShortDistanceOn W S h) :
+    ∃ W' : ℝ → ℝ → ℝ, ShortDistance W' h ∧ ∀ x ∈ S, ∀ x' ∈ S, W' x x' = W x x' := by
+  classical
+  refine ⟨fun x x' ↦ if x ∈ S ∧ x' ∈ S then W x x' else 1 / (x - x') ^ 2, fun V hV ↦ ?_,
+    fun x hx x' hx' ↦ ite_eq_left ⟨hx, hx'⟩⟩
+  have h₁ := eventually_nhdsWithin_iff.mp (hW.eventually hV)
+  refine eventually_nhdsWithin_iff.mpr ?_
+  filter_upwards [h₁] with p hp hne
+  have hne' : p.1 - p.2 ≠ 0 := sub_ne_zero.mpr hne
+  by_cases hS : p.1 ∈ S ∧ p.2 ∈ S
+  · have h₂ := hp ⟨hne, hS⟩
+    simp only [hS, and_self, ite_true]
+    exact h₂
+  · simp only [hS, ite_false]
+    rw [mul_one_div, div_self (pow_ne_zero 2 hne')]
+    exact mem_of_mem_nhds hV
 
 /-- `W = 1 / (x - x')² + B` with `B` bounded near the horizon satisfies `ShortDistance`. -/
 theorem shortDistance_of_bounded {B : ℝ → ℝ → ℝ} {h C : ℝ}
@@ -448,7 +491,12 @@ stationary state, at separations `t ≠ 0`: one function `G`, holomorphic in the
 `0 < Im z < β` and continuous up to its edges away from the two coincidence points `0` and `iβ`, has
 the boundary values `⟨A (0) A (t)⟩ = W (-t)` on the real axis and `⟨A (t) A (0)⟩ = W (t)` on the
 line `Im z = β`. The holomorphic interior is part of the condition, so it is stronger than
-periodicity. The prescription at the coincidence points is not part of it. -/
+periodicity. The prescription at the coincidence points is not part of it.
+
+Limits: boundedness of `G` in the strip, which the usual definition contains, is not required. The
+correlator `thermalCorrelator κ` is even in `t`, so the result below does not test which edge
+carries `W (t)` and which `W (-t)`. Only the two-point function is treated, not the state as a
+whole. -/
 def IsKMS (β : ℝ) (W : ℝ → ℝ) : Prop :=
   ∃ G : ℂ → ℂ, DifferentiableOn ℂ G {z | 0 < z.im ∧ z.im < β} ∧
     ContinuousOn G ({z | 0 ≤ z.im ∧ z.im ≤ β} \ {0, β * Complex.I}) ∧
@@ -1198,9 +1246,80 @@ theorem start_of_rays {w X : ℝ → ℝ} {h b : ℝ} (hb : h < b) (hc : Continu
     rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hXu.1)]
     linarith
 
+/-- **The rays exist.** If `w` is continuous and positive on `(h, b]` and zero at `h` with a
+one-sided derivative there, then for every `u` a ray in `(h, b]` reaches `b` at time `u`: near `h`
+the flow is at most `C (x - h)`, so the travel time from `h` is infinite. -/
+theorem exists_ray {w : ℝ → ℝ} {h b κ : ℝ} (hb : h < b) (hc : ContinuousOn w (Ioc h b))
+    (hpos : ∀ x ∈ Ioc h b, 0 < w x) (h₀ : w h = 0) (hd : HasDerivWithinAt w κ (Ioc h b) h)
+    (u : ℝ) : ∃ x, IsRay w (Ioc h b) u x ∧ x u = b := by
+  obtain ⟨C, hC, hwC⟩ : ∃ C, 0 < C ∧ ∀ x ∈ Ioc h b, w x ≤ C * (x - h) := by
+    have h₁ := (hasDerivWithinAt_iff_isLittleO.mp hd).def one_pos
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.mp h₁
+    obtain ⟨M, hM⟩ := (isCompact_Icc (a := h + ε / 2) (b := b)).exists_bound_of_continuousOn
+      (hc.mono fun x hx ↦ ⟨by linarith [hx.1], hx.2⟩)
+    have hq : 0 ≤ |M| / (ε / 2) := by positivity
+    refine ⟨|κ| + 1 + |M| / (ε / 2), by positivity, fun x hx ↦ ?_⟩
+    have hxh : 0 < x - h := sub_pos.mpr hx.1
+    have e : (|κ| + 1 + |M| / (ε / 2)) * (x - h) =
+        (x - h) * |κ| + (x - h) + |M| / (ε / 2) * (x - h) := by ring
+    have k₁ : (x - h) * κ ≤ (x - h) * |κ| := mul_le_mul_of_nonneg_left (le_abs_self κ) hxh.le
+    have k₂ : 0 ≤ (x - h) * |κ| := by positivity
+    have k₃ : 0 ≤ |M| / (ε / 2) * (x - h) := by positivity
+    rw [e]
+    rcases lt_or_ge x (h + ε / 2) with a | a
+    · have h₂ : ‖w x - w h - (x - h) • κ‖ ≤ 1 * ‖x - h‖ :=
+        hball ⟨by rw [Metric.mem_ball, Real.dist_eq, abs_of_pos hxh]; linarith, hx⟩
+      rw [h₀, sub_zero, smul_eq_mul, one_mul, Real.norm_eq_abs, Real.norm_eq_abs,
+        abs_of_pos hxh] at h₂
+      linarith [(abs_le.mp h₂).2]
+    · have h₂ : w x ≤ |M| := (le_abs_self _).trans ((hM x ⟨a, hx.2⟩).trans (le_abs_self _))
+      have h₃ : |M| ≤ |M| / (ε / 2) * (x - h) := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+        exact mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg M)
+      linarith
+  -- the coordinate `z = log (x - h)`, in which the inverse speed is at least `1 / C`
+  set l := Real.log (b - h) with hl
+  have hexp : Real.exp l = b - h := Real.exp_log (sub_pos.mpr hb)
+  have hm : ∀ z, h + Real.exp (min z l) ∈ Ioc h b := fun z ↦ by
+    have a := Real.exp_pos (min z l)
+    have a' := Real.exp_le_exp.mpr (min_le_right z l)
+    exact ⟨by linarith, by linarith⟩
+  have hp : Continuous fun z ↦ Real.exp (min z l) / w (h + Real.exp (min z l)) :=
+    Continuous.div (by fun_prop) (hc.comp_continuous (by fun_prop) hm) fun z ↦ (hpos _ (hm z)).ne'
+  have hpm : ∀ z, 1 / C ≤ Real.exp (min z l) / w (h + Real.exp (min z l)) := fun z ↦ by
+    have a := hwC _ (hm z)
+    rw [add_sub_cancel_left] at a
+    rw [div_le_div_iff₀ hC (hpos _ (hm z)), one_mul, mul_comm]
+    exact a
+  obtain ⟨φ, hmono, hφl, hφr, hφ⟩ := exists_inverse hp (one_div_pos.mpr hC) hpm l
+  have hP₀ : ∫ y in l..l, Real.exp (min y l) / w (h + Real.exp (min y l)) = 0 :=
+    intervalIntegral.integral_same
+  have hφ₀ : φ 0 = l := by
+    have := hφl l
+    rwa [hP₀] at this
+  have hle : ∀ t ∈ Icc 0 u, φ (t - u) ≤ l := fun t ht ↦ by
+    refine hmono.le_iff_le.mp ?_
+    rw [hP₀, hφr]
+    linarith [ht.2]
+  refine ⟨fun t ↦ h + Real.exp (φ (t - u)), ⟨fun t ht ↦ ?_, fun t ht ↦ ?_⟩, ?_⟩
+  · have := hm (φ (t - u))
+    rwa [min_eq_left (hle t ht)] at this
+  · have h₁ := (((hφ (t - u)).comp t ((hasDerivAt_id' t).sub_const u)).exp).const_add h
+    refine (h₁.congr_deriv ?_).hasDerivWithinAt
+    have h₂ := hpos _ (hm (φ (t - u)))
+    simp only [Function.comp_apply]
+    rw [min_eq_left (hle t ht)] at h₂ ⊢
+    have h₃ := (Real.exp_pos (φ (t - u))).ne'
+    have h₄ := h₂.ne'
+    field_simp
+  · simp only [sub_self, hφ₀, hexp]
+    ring
+
 /-- **The thermal limit for the rays of a flow.** Let `w` be continuous and positive on `(h, b]`,
 zero at `h` with one-sided derivative `κ ≠ 0`, and let `X u` be the starting point of a ray that
 reaches `b` at time `u`. Then the correlator at `b` at fixed separation tends to the thermal one.
+The hypothesis `hray` says what `X` is. It does not restrict the flow, since such rays exist by
+`exists_ray`.
 One derivative of `w` at the horizon is enough here, although the map `φ` of `exists_rayMap` need
 not exist with `φ' 0 ≠ 0` (`logFlow_control`). -/
 theorem correlator_tendsto_thermal_of_rays {w X : ℝ → ℝ} {W : ℝ → ℝ → ℝ} {h b κ s : ℝ}
@@ -1319,8 +1438,10 @@ private theorem logRay {κ : ℝ} (hκ : 0 < κ) : ∃ (L : ℝ → ℝ) (m : �
 /-- **Control: one continuous derivative is not enough for `φ' 0 ≠ 0`.** In the flow `logFlow κ`,
 which satisfies every other hypothesis of `exists_rayMap` (`logFlow_regular`), rays from the
 neighbourhood of the horizon reach `1 / 2` at every time `u ≥ 0`. But a map `φ` with `φ 0 = 0` that
-gives their starting points and is differentiable at `0` has `φ' 0 = 0`. The thermal limit holds for
-this flow all the same (`logFlow_thermal`). -/
+gives their starting points and is differentiable at `0` has `φ' 0 = 0`. Such a `φ` exists: take the
+starting point for `U` in `[-1 / κ, 0)` and `0` for all other `U`; the computation in the proof
+shows that its difference quotient at `0` tends to `0`. This remark is not a separate theorem. The
+thermal limit holds for this flow all the same (`logFlow_thermal`). -/
 theorem logFlow_control {κ : ℝ} (hκ : 0 < κ) :
     (∀ u, 0 ≤ u → ∃ x, IsRay (logFlow κ) (Ioc 0 (1 / 2)) u x ∧ x u = 1 / 2) ∧
       ∀ φ : ℝ → ℝ, φ 0 = 0 → DifferentiableAt ℝ φ 0 →
@@ -1428,13 +1549,34 @@ theorem start_of_rays_left {w X : ℝ → ℝ} {h b : ℝ} (hb : b < h) (hc : Co
   · simpa using hm _ (h₂ u hu)
   · simpa using h₃.neg
 
-/-- **Hawking's result for a sonic horizon.** Let `κ` be the derivative of `v - c` at the horizon,
-let the flow be subsonic from the detector `D` up to the horizon, and let `X u` be the point from
-which the sound that reaches `D` at time `u` started at time `0`. If the initial correlator `W` of
-the derivative of the field has the short-distance form of the ground state at the horizon, the
-correlator at the detector at fixed separation `s ≠ 0` tends at late time to the thermal correlator
-of `κ`, whose temperature is `hawkingTemp κ` by `isKMS_thermalCorrelator_iff`. `expFlow_thermal` is
-an explicit flow. -/
+/-- The version of `exists_ray` for a detector on the side `x < h` of the horizon. -/
+theorem exists_ray_left {w : ℝ → ℝ} {h b κ : ℝ} (hb : b < h) (hc : ContinuousOn w (Ico b h))
+    (hneg : ∀ x ∈ Ico b h, w x < 0) (h₀ : w h = 0) (hd : HasDerivWithinAt w κ (Ico b h) h)
+    (u : ℝ) : ∃ x, IsRay w (Ico b h) u x ∧ x u = b := by
+  have hm : ∀ y ∈ Ioc (-h) (-b), -y ∈ Ico b h := fun y hy ↦
+    ⟨by linarith [hy.2], by linarith [hy.1]⟩
+  have hd' : HasDerivWithinAt (fun y ↦ -w (-y)) κ (Ioc (-h) (-b)) (-h) := by
+    have a : HasDerivWithinAt w κ (Ico b h) (-(-h)) := by rwa [neg_neg]
+    exact (a.comp (-h) (hasDerivAt_neg' (-h)).hasDerivWithinAt hm).fun_neg.congr_deriv (by ring)
+  obtain ⟨x, hx, hxb⟩ := exists_ray (neg_lt_neg hb) (hc.comp (by fun_prop) hm).neg
+    (fun y hy ↦ neg_pos.mpr (hneg _ (hm y hy))) (by simp [h₀]) hd' u
+  refine ⟨fun t ↦ -x t, ⟨fun t ht ↦ hm _ (hx.mem t ht), fun t ht ↦ ?_⟩, by simp [hxb]⟩
+  simpa using (hx.flow t ht).fun_neg
+
+/-- **Hawking's result for a sonic horizon,** for the part of the field that runs against the flow.
+Let `κ` be the derivative of `v - c` at the horizon, let the flow be subsonic from the detector `D`
+up to the horizon, and let `X u` be the point from which the sound that runs against the flow and
+reaches `D` at time `u` started at time `0`. Let `W` be the initial correlator of the space
+derivative of this part of the field, without its constant factor (`-1 / 4π` for one mover of a
+massless field; the whole field has twice that). If `W` has the short-distance form of the ground
+state at the horizon, the correlator of this part at the detector at fixed separation `s ≠ 0` tends
+at late time to the thermal correlator of `κ`, whose temperature is `hawkingTemp κ` by
+`isKMS_thermalCorrelator_iff`. Nothing is said about the waves that run with the flow, which reach
+the detector too.
+
+The hypothesis `hray` says what `X` is. Such rays exist for every `u` by `exists_ray_left`, and
+`GradientHorizon.exists_start_tendsto` is the statement without this hypothesis. `expFlow_thermal`
+is an explicit flow. -/
 theorem GradientHorizon.correlator_tendsto {bg : FluidBackground} (H : GradientHorizon bg)
     {D s : ℝ} (hD : D < H.x_H) (hs : s ≠ 0)
     (hc : ContinuousOn (fun x ↦ bg.velocity x - bg.soundSpeed x) (Ico D H.x_H))
@@ -1450,6 +1592,35 @@ theorem GradientHorizon.correlator_tendsto {bg : FluidBackground} (H : GradientH
     ?_ ?_ h₃ hW
   · filter_upwards [eventually_gt_atTop 0] with u hu using h₁ u hu
   · filter_upwards [eventually_ge_atTop 0] with u hu using ⟨h₂ u hu, (h₂ u hu).2.ne⟩
+
+/-- **The thermal limit without a hypothesis on rays.** For a horizon with gradient `κ` and a flow
+that is continuous and subsonic from the detector `D` up to the horizon, the rays that run against
+the flow and reach `D` exist for every arrival time, with starting points `X u`. For every state
+with the short-distance form on the side of the detector, the correlator of the part of the field
+that runs against the flow tends to the thermal one. -/
+theorem GradientHorizon.exists_start_tendsto {bg : FluidBackground} (H : GradientHorizon bg)
+    {D : ℝ} (hD : D < H.x_H)
+    (hc : ContinuousOn (fun x ↦ bg.velocity x - bg.soundSpeed x) (Ico D H.x_H))
+    (hsub : ∀ x ∈ Ico D H.x_H, bg.velocity x < bg.soundSpeed x) :
+    ∃ X : ℝ → ℝ, (∀ u, 0 ≤ u → ∃ x, IsRay (fun y ↦ bg.velocity y - bg.soundSpeed y)
+        (Ico D H.x_H) u x ∧ x u = D ∧ x 0 = X u) ∧
+      ∀ (W : ℝ → ℝ → ℝ) (s : ℝ), ShortDistanceOn W (Ico D H.x_H) H.x_H → s ≠ 0 →
+        Tendsto (fun u ↦ detectorCorrelator X W u (u - s)) atTop
+          (𝓝 (thermalCorrelator H.surfaceGravity s)) := by
+  have hneg : ∀ x ∈ Ico D H.x_H, bg.velocity x - bg.soundSpeed x < 0 := fun x hx ↦
+    sub_neg.mpr (hsub x hx)
+  choose x hx hxD using exists_ray_left hD hc hneg (sub_eq_zero.mpr H.horizon_condition)
+    H.gradient.hasDerivWithinAt
+  have hray : ∀ u, 0 ≤ u → ∃ y, IsRay (fun y ↦ bg.velocity y - bg.soundSpeed y) (Ico D H.x_H) u y ∧
+      y u = D ∧ y 0 = x u 0 := fun u _ ↦ ⟨x u, hx u, hxD u, rfl⟩
+  refine ⟨fun u ↦ x u 0, hray, fun W s hW hs ↦ ?_⟩
+  obtain ⟨W', hW', e⟩ := hW.exists_extension
+  have hmem := (start_of_rays_left hD hc hneg hray).2.1
+  refine (H.correlator_tendsto hD hs hc hsub hray hW').congr' ?_
+  filter_upwards [eventually_ge_atTop (max 0 s)] with u hu
+  have h₁ := hmem u ((le_max_left _ _).trans hu)
+  have h₂ := hmem (u - s) (sub_nonneg.mpr ((le_max_right _ _).trans hu))
+  rw [detectorCorrelator, detectorCorrelator, e _ h₁ _ h₂]
 
 variable {v c : ℝ → ℝ} {xH : ℝ}
 

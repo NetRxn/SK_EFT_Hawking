@@ -34,13 +34,14 @@ not the same quantity and F-P results may not be transported across.
 
 The trans-Planckian problem: Hawking quanta at late times originated from
 exponentially blue-shifted modes near the horizon, with frequencies far
-above the EFT cutoff Λ ~ 1/ξ. The universality theorem shows that despite
+above the EFT cutoff Λ ~ 1/ξ. The literature cited above finds that despite
 this, the Hawking temperature depends at leading order only on the surface
-gravity κ. In the adopted model the correction is of order (T_H/Λ)².
+gravity κ. No theorem of this file shows it. The file adopts a model in which
+the correction is of order (T_H/Λ)², and derives algebraic consequences.
 
-This is precisely the statement we need for the paper: the dissipative
-correction δ_diss must similarly be computable within the EFT without
-knowing the UV completion (beyond matching conditions).
+Whether the dissipative correction δ_diss can likewise be computed within the
+EFT, without the UV completion (beyond matching conditions), is an assumption
+of the model and not a result of this file.
 
 ## Formalization Approach
 
@@ -220,10 +221,11 @@ noncomputable def effectiveTemp (omega : ℝ) (_kappa : ℝ) (bogo : BogoliubovC
   -omega / Real.log (bogo.beta_sq / bogo.alpha_sq)
 
 /-!
-## The Universality Theorem
+## The adopted form of the effective temperature
 
-This is the main result: the Hawking temperature is universal at leading
-order, with the adopted dispersive correction of order (T_H/Λ)².
+Definitions and algebra for the model in which the temperature is `hawkingTemp κ`
+at leading order, with the adopted dispersive correction of order (T_H/Λ)². That
+the temperature is universal under dispersion is an input here, not a theorem.
 -/
 
 /-- **The definition of `hawkingTemp`**, κ/(2π). It is true by `rfl` and says nothing about a

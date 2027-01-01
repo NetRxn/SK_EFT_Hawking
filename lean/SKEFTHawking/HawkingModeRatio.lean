@@ -241,7 +241,12 @@ open HawkingUniversality StimulatedHawking
 /-- **The Planck occupation.** Let `|α|² - |β|² = 1`, and let `|β|² / |α|²` be the ratio of the
 contents of a wave of frequency `ω > 0` at negative and positive frequencies in `U`, in the limit
 without regulator. Then the occupation is `1 / (exp (2πω/κ) - 1)`, and the effective temperature
-read off from the coefficients is `hawkingTemp κ`. The `example` below has such coefficients. -/
+read off from the coefficients is `hawkingTemp κ`. The `example` below has such coefficients.
+
+The step proved here is algebra. The content is in `tendsto_mode_ratio`, which computes the ratio,
+and in the hypothesis `h`, which identifies `|β|² / |α|²` of the Bogoliubov coefficients with the
+ratio of the contents. That identification is an assumption and is not derived from a quantized
+field. -/
 theorem planck_of_mode_ratio {κ k ω : ℝ} (hκ : 0 < κ) (hk : 0 < k) (hω : 0 < ω)
     (b : BogoliubovCoeffs) (hα : 0 < b.alpha_sq)
     (h : Tendsto (fun ε : ℝ ↦ ‖modeTransform κ ω ε (-k)‖ ^ 2 / ‖modeTransform κ ω ε k‖ ^ 2) (𝓝[>] 0)

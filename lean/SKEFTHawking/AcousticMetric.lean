@@ -414,7 +414,8 @@ theorem gtt_vanishes_at_horizon (bg : FluidBackground) (h : SonicHorizon bg) :
     of a `SonicHorizon`. It is true by `rfl`, and `surfaceGravity` is there a free positive number.
 
     That κ/(2π) is the temperature of the sound that leaves a horizon is proved in
-    `HawkingThermalLimit`: `GradientHorizon.correlator_tendsto`, with κ the derivative of v - c_s
+    `HawkingThermalLimit`, for initial states with the short-distance form of the ground state, and
+    without dispersion: `GradientHorizon.correlator_tendsto`, with κ the derivative of v - c_s
     at the horizon, and `isKMS_thermalCorrelator_iff`. The mode version is
     `HawkingModeRatio.planck_of_mode_ratio`. -/
 theorem hawking_temp_from_surface_gravity (bg : FluidBackground) (h : SonicHorizon bg) :
