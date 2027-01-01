@@ -15,25 +15,28 @@ SymTFTAudit/CrossBridges.lean::chiralCentralCharge_bridges_to_GenerationConstrai
 [Wave 3a.3] CrossBridges/SMMatterAsSymTFTBoundary.lean — THIS MODULE
 ```
 
-## Wave 3a.1 §Q2(b) — the new content vs cosmetic
+## What is and is not proved here
 
-Per Wave 3a.1 §Q2(b):
-> "Cosmetic (renaming): re-stating '8 N_f ≡ 0 mod 24' as 'WittInvariant
-> = 0' is renaming.
->
-> Genuinely new: the equivalence `WittInvariant = 0 ↔ ∃ L,
-> HasLagrangianAlgebra L` (the DMNO content) coupled with
-> `HasLagrangianAlgebra L ↔ B admits a gapped boundary` (Kapustin-
-> Saulina arXiv:1008.0654; Fuchs-Schweigert-Valentino arXiv:1203.4568)
-> is *not* present in `chiralCentralCharge_bridges_to_GenerationConstraint`.
-> The new reframing adds: (i) categorical bulk-boundary structure,
-> (ii) a gapped-boundary-existence statement that interfaces with the
-> SM Lagrangian-algebra boundary, and (iii) the Witt-class language as
-> the unifying object that the η/16 chain and the chiral-central-charge
-> chain both project onto."
+The content is arithmetic: `sm_bulk N_f` is the class of `8 N_f` in
+`ZMod 24`, and it is zero exactly when `3 ∣ N_f`. Calling this class a Witt
+invariant is a name for the residue modulo 24.
 
-This module ships the load-bearing new content as the two cross-bridge
-theorems below.
+The theorem `witt_triviality_iff_has_lagrangian_algebra` does not connect
+this residue with Lagrangian algebras or with gapped boundaries. Both of
+its sides say only that a monoidal category has a braiding. None of the
+following is stated or proved here:
+
+- a monoidal category attached to `N_f`, with `sm_bulk N_f` as an invariant;
+- the theorem of Davydov, Müger, Nikshych and Ostrik (arXiv:1009.2117) on
+  Witt triviality and Lagrangian algebras;
+- the correspondence of gapped boundaries with Lagrangian algebras
+  (Kapustin-Saulina arXiv:1008.0654; Fuchs-Schweigert-Valentino
+  arXiv:1203.4568).
+
+What is proved about gapped boundaries is a necessary condition on modular
+data, `GappedWalls.IsBoundaryVector.central_charge`: a nonzero solution of the
+boundary equations forces `c ∈ 8ℤ`. The value `c = 8 N_f` satisfies it for
+every `N_f`, so that condition does not give the one modulo 24.
 
 ## References
 
@@ -51,15 +54,14 @@ namespace SKEFTHawking.CrossBridges
 
 open SKEFTHawking SKEFTHawking.SymTFT SKEFTHawking.SymTFTAudit
 
-/-! ## §1. The substantive new cross-bridge: Witt-triviality ↔ Lagrangian-algebra-existence -/
+/-! ## §1. Braided ↔ `HasLagrangianAlgebra`, in this namespace -/
 
-/-- **`witt_triviality_iff_has_lagrangian_algebra`** — the DMNO 2010
-substantive cross-bridge, lifted into the project's cross-bridges
-namespace. Under the DMNO tracked Prop, a 3D TQFT bulk is Witt-trivial
-iff it admits a Lagrangian-algebra boundary.
+/-- `SymTFT.witt_triviality_iff_has_lagrangian_algebra` under the same name in this namespace. Both
+sides say that `B` has a braiding. The argument `hDMNO` is the conclusion itself and holds for every
+`B` (`SymTFT.isDMNOBiconditional_holds`).
 
-Anchored on `Phase 6r Wave 1d.1 SymTFT/BulkBoundaryCorrespondence.lean::
-witt_triviality_iff_has_lagrangian_algebra`. -/
+Despite the name, this is not a statement about Witt triviality or gapped boundaries, and not the
+theorem of Davydov, Müger, Nikshych and Ostrik. -/
 theorem witt_triviality_iff_has_lagrangian_algebra
     (B : Type) [CategoryTheory.Category B] [CategoryTheory.MonoidalCategory B]
     (hDMNO : IsDMNOBiconditional B) :
@@ -68,41 +70,21 @@ theorem witt_triviality_iff_has_lagrangian_algebra
 
 /-! ## §2. The Witt-class ↔ chiral-central-charge cross-bridge -/
 
-/-- **`witt_class_bridges_to_chiral_central_charge`** — for an SM-matter
-topological boundary `B` (in the Wave 3a.2 sense), the modular bulk
-Witt invariant equals the chiral central charge mod 24.
-
-For SM with `N_f` generations including right-handed neutrinos (16
-fermions per gen), `chiralCentralCharge = 8 * N_f`. -/
+/-- `sm_bulk N_f` is the class of `8 * N_f` in `ZMod 24`. This unfolds the definition of `sm_bulk`.
+The value `8 * N_f` is the chiral central charge of 16 Weyl fermions per generation (right-handed
+neutrinos included), which is an input and not derived here. -/
 theorem witt_class_bridges_to_chiral_central_charge (N_f : ℕ) :
     sm_bulk N_f = WittInvariant.fromChiralCentralCharge (8 * (N_f : ℤ)) :=
   rfl
 
 /-! ## §3. The composed Wave 3a.3 closure -/
 
-/-- **Wave 3a.3 closure** — the substantive composed theorem
-identifying the SM matter content as a topological boundary condition
-of a SymTFT bulk, with the 3-generation constraint recovered.
+/-- `SymTFT.sm_3gen_via_symtft` at the number `N_f` chosen from the hypothesis `h`.
 
-Combines (transitively, through `sm_3gen_via_symtft_under_boundary_hyp`):
-- `sm_3gen_via_symtft` (the new Wave 3a.3 substantive theorem).
-- `chiralCentralCharge_wittTrivial_iff_three_dvd_N_f` (Phase 6n Wave 1b
-  Stage 5 substrate; called inside `sm_3gen_via_symtft`).
-- `generation_constraint_iff` (Phase 5b substrate; called inside
-  `chiralCentralCharge_wittTrivial_iff_three_dvd_N_f`).
-
-For any substrate that's SM-matter-topological-boundary, the modular
-SymTFT bulk is Witt-trivial at the witness `N_f` iff `3 ∣ N_f`.
-
-**Post-B7 + B9 audit-remediation (2026-05-25)**: prior version `(N_f : ℕ)
-(_h : IsSMMatterTopologicalBoundary (sm_boundary_data N_f))` had an
-unused hypothesis (P5 pattern). Post-B7 (which strengthened
-IsSMMatterTopologicalBoundary to a 2-conjunct with substantive
-`∃ N_f, z16_class = 16·N_f` witness), the substantive content of the
-hypothesis is the SM-witness conjunct itself. The honest form: input a
-substrate `s` that's SM-topological, EXTRACT the witness `N_f` via the
-hypothesis, and conclude with the 3-generation biconditional at THAT
-witness. The hypothesis is now USED. -/
+The number is not determined by `s`. The hypothesis asks for some `N_f` with
+`s.z16_class = 16 * N_f` in `ZMod 16`, where the right side is always zero, so every `N_f` is a
+witness when one is. The statement is the arithmetic fact `24 ∣ 8 * N_f ↔ 3 ∣ N_f` at an arbitrary
+number, and does not recover a generation number from boundary data. -/
 theorem sm_matter_as_symtft_boundary_closure
     (s : Z16AnomalyForcesThetaBar.SubstrateConfig)
     (h : IsSMMatterTopologicalBoundary s) :

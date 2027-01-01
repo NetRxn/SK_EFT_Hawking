@@ -29,8 +29,9 @@ stored states:
 Scope. The noise is a classical mixture of Pauli operators whose law does not depend on
 the state. Not covered: coherent noise, leakage and fault histories that depend on the
 input. That a real recovery schedule acts as such a mixture is an explicit hypothesis
-(`hK` below) in all three cases, not a result; in the last two cases the label is the
-final qubit error of the fault model together with the correction. The distance is taken
+(`hK` below) in all three cases. For one perfect round of measurement and correction it is
+proved in `SyndromeRecovery.lean`. For faulty rounds it stays a hypothesis; there the label
+is the final qubit error of the fault model together with the correction. The distance is taken
 at the physical encoded output; it can differ from the distance after a further recovery
 step.
 
@@ -710,7 +711,8 @@ stored space to the data qubits only: ancillas and measurement records are trace
 hypothesis `hK` says that on every input with a reference `K` acts as the classical Pauli
 mixture given by the law of the residual label, in the numbering `β` of the output basis.
 `storedKraus` satisfies `hK` trivially; for a circuit it must be proved, including that the
-correction is applied and the record discarded. It is not derived here. -/
+correction is applied and the record discarded. `SyndromeRecovery.lean` proves it for one
+perfect round. It is not derived for faulty rounds. -/
 
 section Link
 
