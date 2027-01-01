@@ -511,10 +511,8 @@ theorem bernoulliCramerRate_zero_left (p : ℝ) :
   simp
 
 /-- The Bernoulli Cramér rate function is continuous in the deviation
-    argument — globally on `ℝ`, via the `negMulLog` form (this is the
-    `Continuous I` field demanded by the project LDP-suite predicate;
-    the quotient KL form would NOT extend continuously through the
-    Lean junk values). -/
+    argument, globally on `ℝ`, via the `negMulLog` form. The quotient KL
+    form would not extend continuously through the Lean junk values. -/
 theorem bernoulliCramerRate_continuous (p : ℝ) :
     Continuous (bernoulliCramerRate p) := by
   unfold bernoulliCramerRate
@@ -564,7 +562,9 @@ open MeasureTheory ProbabilityTheory Filter Set in
       `[0, 1]` and `∞` elsewhere.
 
     The last part excludes `p = 0`, where the means are `0` and the rate
-    is `∞` on `(0, 1]`, which `bernoulliCramerRate 0` is not. The
+    is `∞` on `(0, 1]`, which `bernoulliCramerRate 0` is not. For `p = 0`
+    the second part says nothing, because `bernoulliCramerRate 0` is at
+    most zero on `[0, 1]`. The
     complete bipartite 2×2 graph, with `p = 1/4`, is an example for all
     three. -/
 theorem loopCorrection_isCramerIIDUpperBound

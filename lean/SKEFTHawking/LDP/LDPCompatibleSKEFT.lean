@@ -12,8 +12,8 @@ are a constant `c` and measures `μ n` with a large deviation principle `HasLDP`
 rate is `I + c ≥ 0`, and this rate is good (`IsFluctuationFamily`).
 
 The constant is needed. A rate function is nonnegative and vanishes at the typical value, which for
-work is not `0`, so for `β ≠ 0` a differentiable `I` with `I 0 = 0` is not itself a rate function
-(`IsLDPRateFunction.not_exists_rate_eq`).
+work is not `0`, so for `β ≠ 0` a differentiable `I` with `I 0 = 0` and the symmetry
+`I(w) - I(-w) = -β w` is not itself a rate function (`IsLDPRateFunction.not_exists_rate_eq`).
 
 Consequences for members:
 
@@ -35,6 +35,8 @@ member (`ldpCompatibleSKEFT_centered_iff`).
 * G. E. Crooks, Phys. Rev. E 60, 2721 (1999); J. L. Lebowitz and H. Spohn, J. Stat. Phys. 95, 333
   (1999).
 * A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer 1998.
+
+The citations are from memory.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -62,7 +64,8 @@ structure IsFluctuationFamily (β : ℝ) (I : ℝ → ℝ) (c : ℝ) (μ : ℕ �
   isGoodRate : IsGoodRate fun w => ENNReal.ofReal (I w + c)
 
 /-- `I` vanishes at `0` and is, up to an additive constant, the good rate function of probability
-measures on `ℝ` that satisfy the detailed fluctuation relation at `β`. -/
+measures on `ℝ` that satisfy the detailed fluctuation relation at `β`. Here `I` is real-valued, so
+families whose rate is infinite somewhere, such as bounded works, are not covered. -/
 class LDPCompatibleSKEFT (β : ℝ) (I : ℝ → ℝ) : Prop where
   zero_at_zero : I 0 = 0
   exists_family : ∃ (c : ℝ) (μ : ℕ → Measure ℝ), IsFluctuationFamily β I c μ
@@ -137,7 +140,7 @@ instance linearResponseRateFunctionCentered_isLDPCompatibleSKEFT
       fun h => hσ.out.ne' (congr_arg NNReal.toReal h)
     exact ⟨_, h⟩
 
-/-- The same membership as a theorem, under the name used for the closure of the wave. -/
+/-- The same membership as a theorem. -/
 theorem wave_3b_ldp_overall_closure (β σ_sq : ℝ) [Fact (0 < σ_sq)] :
     LDPCompatibleSKEFT β (linearResponseRateFunctionCentered β σ_sq) :=
   inferInstance

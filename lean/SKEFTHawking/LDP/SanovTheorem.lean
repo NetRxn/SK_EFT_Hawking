@@ -40,7 +40,7 @@ of large numbers.
 * A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer 1998,
   Theorem 2.1.10. The lower bound there uses a lower bound on the probability of a type instead.
 
-The result is classical.
+The result is classical. The citations are from memory.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -114,7 +114,8 @@ end freq
 
 variable [Fintype A] [MeasurableSpace A]
 
-/-- The law of the frequencies of the letters in a word of `n` independent letters of law `P`. -/
+/-- The law of the frequencies of the letters in a word of `n` independent letters of law `P`. For
+`n = 0` and a probability measure `P` it is the point mass at the zero vector. -/
 def empiricalLaw (P : Measure A) (n : ℕ) : Measure (A → ℝ) :=
   (Measure.pi fun _ : Fin n => P).map empiricalFreq
 
@@ -206,7 +207,7 @@ theorem relEntropyRate_eq_klDiv [IsProbabilityMeasure P] (hq : q ∈ probVectors
     exact h2 (le_antisymm h3 (hq.1 a))
 
 omit [MeasurableSingletonClass A] in
-/-- The relative entropy rate is good:its level sets are compact. -/
+/-- The relative entropy rate is good: its level sets are compact. -/
 theorem isGoodRate_relEntropyRate (P : Measure A) : IsGoodRate (relEntropyRate P) := by
   intro c
   have hcont : Continuous fun q : A → ℝ =>

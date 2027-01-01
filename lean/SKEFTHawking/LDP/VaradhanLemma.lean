@@ -34,6 +34,8 @@ negative.
 * S. R. S. Varadhan, Comm. Pure Appl. Math. 19, 261 (1966).
 * A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer 1998,
   Theorem 4.3.1 and Lemmas 4.3.4, 4.3.6.
+
+The citations are from memory.
 -/
 
 open MeasureTheory Filter Topology Set
@@ -64,7 +66,8 @@ end scale
 variable {ι X : Type*} [MeasurableSpace X] {l : Filter ι} {ε : ι → ℝ≥0} {μ : ι → Measure X}
   {I : X → ℝ≥0∞} {F : X → ℝ}
 
-/-- The logarithmic Laplace functional `e * log ∫ exp (F / e) dν` at inverse speed `e`. -/
+/-- The logarithmic Laplace functional `e * log ∫ exp (F / e) dν` at inverse speed `e`. For `e = 0`
+and a probability measure `ν` it is zero. -/
 def logLaplace (e : ℝ≥0) (ν : Measure X) (F : X → ℝ) : EReal :=
   ((e : ℝ) : EReal) * ENNReal.log (∫⁻ x, ENNReal.ofReal (Real.exp (F x / e)) ∂ν)
 

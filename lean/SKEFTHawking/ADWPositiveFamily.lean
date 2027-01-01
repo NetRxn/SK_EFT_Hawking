@@ -2,7 +2,7 @@ import SKEFTHawking.ADWDeterminantSquare
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 /-!
-# A positive family of weights for the tetrad lattice action
+# A positive family of quadratic tetrad lattice actions with an added term
 
 The coframes `T (x, μ, A)` of the regulated tetrad action of Diakonov, arXiv:1109.0091v1, are
 commuting fermion bilinears. This module treats actions that are quadratic in them.
@@ -20,7 +20,7 @@ commuting fermion bilinears. This module treats actions that are quadratic in th
 * The curvature term. The Einstein-Cartan part of the action is `½ g₂ ∑ Q T T` with a real
   symmetric `16 × 16` matrix `Q` at each site (`curvatureMatrix`), with antisymmetric
   `4 × 4` blocks, and the norm of `Q` is at most 12 (`curvatureMatrix_norm_le`): three blocks
-  in each row, each of norm at most four. Hence `g₀ + g₂ Q` is positive definite for
+  in each row, each of norm at most four. By the same estimate `g₀ + g₂ Q` is positive definite for
   `g₀ > 12 |g₂|` (`siteCovariance_posDef`).
 * The family. For `g₀ > 12 |g₂|` the action `∑_x (½ g₀ ∑ T² + curvature term)` has a positive
   partition function on every periodic lattice, with the compact link integral included, for
@@ -31,8 +31,8 @@ What is modelled. The term `½ g₀ ∑ T²` is an addition to the original acti
 fermion term in the coframes of each site, and the theorems do not reach the original action,
 since `g₀ > 12 |g₂|` excludes `g₀ = 0`. The cosmological term of the original action, which has
 degree four in the coframes, is absent. The bound 12 is an upper bound and is not claimed to
-be sharp. There is no statement on a phase, on a continuum limit or on fermion doubling. The
-methods are standard linear algebra and Gaussian integration.
+be sharp. There is no statement on a thermodynamic phase, on a continuum limit or on fermion
+doubling. The methods are standard linear algebra and Gaussian integration.
 -/
 
 open scoped BigOperators ComplexOrder MatrixOrder NNReal
@@ -330,8 +330,8 @@ theorem normSq_det_continuous : Continuous fun h : EuclideanSpace ℝ (Auxiliary
     (by fun_prop : Continuous fun h : EuclideanSpace ℝ (Auxiliary L) ↦ h a)).mul continuous_const
 
 /-- **Strict positivity at fixed links.** If the determinant is nonzero for one field, the
-Gaussian integral is positive. The condition holds for the links `phaseLinks L` on every torus
-(`globalMatrix_det_ne_zero`). -/
+Gaussian integral is positive; otherwise it is zero. The condition holds for the links
+`phaseLinks L` on every torus (`globalMatrix_det_ne_zero`). -/
 theorem integral_normSq_det_pos {A : Matrix (Auxiliary L) (Auxiliary L) ℝ} (hA : A.PosDef)
     (hU : ∃ h : Auxiliary L → ℝ, (globalMatrix L U fun a ↦ (h a : ℂ)).det ≠ 0) :
     0 < ∫ h, Complex.normSq (chiralBlock L U h.ofLp).det ∂multivariateGaussian 0 A := by
@@ -511,7 +511,8 @@ theorem trace_gamma_inv (W : Spin4) (C D : Fin 4) :
     simp only [mul_assoc], h5, trace_mul_comm]
   simp only [mul_assoc]
 
-/-- The real `16 × 16` matrix of the curvature term: the term is `½ g₂ ∑ Q_ab T_a T_b`. -/
+/-- The real `16 × 16` matrix of the curvature term. For `Spin(4)` words the coefficients are real
+(`curvatureCoefficient_real`), and the term is `½ g₂ ∑ Q_ab T_a T_b`. -/
 noncomputable def curvatureMatrix (F : Curvature) : Matrix D D ℝ :=
   fun a b ↦ (curvatureCoefficient F a.1 b.1 a.2 b.2).re / 2
 
@@ -916,7 +917,8 @@ theorem family_partition_pos (P : Links L → Site L → Fin 4 → Fin 4 → Spi
 
 /-- **The family with the closed curvature word has a positive partition function** on every
 periodic lattice for `g₀ > 12 |g₂|`. The exponent is the sum over the sites of
-`½ g₀ ∑ T² + S_EC`, evaluated at the coframes. -/
+`½ g₀ ∑ T² + S_EC`, evaluated at the coframes. The term in `g₀` is an addition to the original
+action, and the cosmological term is absent. -/
 theorem closed_family_partition_pos {g0 g2 : ℝ} (hg : 12 * |g2| < g0) :
     0 < ∫ U, berezin L (nilExp (4 * volume L) (∑ x, ((MvPolynomial.aeval (localCoframe L U x)
       (positiveSource (plaquetteClosed L U x) g0 g2) : bilinearAlgebra L) : Grassmann L)))
@@ -927,7 +929,7 @@ theorem closed_family_partition_pos {g0 g2 : ℝ} (hg : 12 * |g2| < g0) :
   simpa only [familyWeight, dirac_closedWord] using h
 
 /-- **The family with the printed curvature word has a positive partition function** under the
-same condition. The printed word is not gauge covariant
+same condition, with the same addition and omission. The printed word is not gauge covariant
 (`FiniteGrassmannLinkSymmetry.plaquettePrinted_not_gauge_covariant`). -/
 theorem printed_family_partition_pos {g0 g2 : ℝ} (hg : 12 * |g2| < g0) :
     0 < ∫ U, berezin L (nilExp (4 * volume L) (∑ x, ((MvPolynomial.aeval (localCoframe L U x)

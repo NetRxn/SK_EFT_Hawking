@@ -1,7 +1,7 @@
 import SKEFTHawking.ADW.FiniteGrassmannLinkSymmetry
 
 /-!
-# The fermion determinant of the tetrad lattice action is a perfect square
+# The fermion determinant of the tetrad lattice action is an absolute square
 
 The regulated tetrad action of Diakonov, arXiv:1109.0091v1, couples a real auxiliary field
 `h (x, μ, A)` linearly to the fermion bilinears `T (x, μ, A)` (`coframe`). The fermion matrix
@@ -30,10 +30,11 @@ What is proved here.
 
 What is not proved here. In the exact auxiliary representation of the original action
 (`original_fixed_link_determinant`) the determinant is multiplied by the polynomial weight
-`fullWeight`, which can be signed or complex. Its sign is not determined here, so these
-theorems do not give a positive measure for the original action. There is no statement on
-a phase, on the cosmological term, on a continuum limit or on fermion doubling. The methods
-are standard linear algebra.
+`fullWeight`. For real couplings it is real but not shown to be nonnegative, and for complex
+couplings it can be complex. Its sign is not determined here, so these theorems do not give a
+positive measure for the original action. There is no statement on a thermodynamic phase, on the
+cosmological term, on a continuum limit or on fermion doubling. The methods are standard linear
+algebra.
 -/
 
 open scoped BigOperators ComplexOrder

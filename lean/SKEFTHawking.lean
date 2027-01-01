@@ -4603,7 +4603,7 @@ import SKEFTHawking.BeliefPropagationPositiveConvergence
 -- fourCycles + loopDensity + bernoulliLoopMgf + loopCorrectionRate
 -- (Cramér/Legendre transform of the Bernoulli loop-presence log-MGF at
 -- zero deviation; closed form -log(1-p) proven via IsLUB) +
--- bernoulliCramerRate KL bridge to SKEFTHawking.LDP.IsCramerIIDUpperBound +
+-- bernoulliCramerRate as the rate in Cramér's theorem for the loop variables +
 -- IsBPConvergenceFavorable + HEADLINE bp_convergence_iff_ldp_rate_zero.
 -- Substantive biconditional combining BP-on-TN substrate (Wave 6w.2) with
 -- the loop-correction rate-function characterization (Tindall-Sels
@@ -5939,6 +5939,10 @@ import SKEFTHawking.TopologicalBand.MultibandLattice
 import SKEFTHawking.TopologicalBand.MultibandChern
 import SKEFTHawking.SymTFT.GradedCenter
 import SKEFTHawking.SymTFT.GradedCenterTensor
+import SKEFTHawking.LDP.SanovTheorem
+import SKEFTHawking.LDP.VaradhanLemma
+import SKEFTHawking.ADWDeterminantSquare
+import SKEFTHawking.ADWPositiveFamily
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
