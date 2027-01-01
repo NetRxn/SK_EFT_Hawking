@@ -8,8 +8,8 @@ An object of the Drinfeld center of the category of `ℤ/2`-graded `k`-modules i
 a half-braiding. Its half-braiding with the module `k` in degree 1 gives an endomorphism of the
 graded module, the action of the generator of `ℤ/2`. `CenterFunctorZ2Equiv.lean` extracts the two
 components of this endomorphism and states that their squares are the identity as two tracked
-hypotheses, `H_CFZ2_sq_e` and `H_CFZ2_sq_a`. Both are true for every commutative ring `k`, and this
-file proves them.
+hypotheses, `H_CFZ2_sq_e` and `H_CFZ2_sq_a`. Both are true for every commutative ring `k` in `Type`,
+and this file proves them.
 
 ## The proof
 
@@ -146,7 +146,7 @@ private lemma ι_braiding (X Y : VecG_Cat k G2) (i j n : Additive G2) (hij : i +
 theorem vecG_braiding_symmetric (X Y : VecG_Cat k G2) :
     (β_ X Y).hom ≫ (β_ Y X).hom = 𝟙 _ := by
   funext n
-  have key: ∀ (p : GradedObject.Monoidal.tensorObj X Y n ⟶ GradedObject.Monoidal.tensorObj Y X n)
+  have key : ∀ (p : GradedObject.Monoidal.tensorObj X Y n ⟶ GradedObject.Monoidal.tensorObj Y X n)
       (q : GradedObject.Monoidal.tensorObj Y X n ⟶ GradedObject.Monoidal.tensorObj X Y n)
       (_ : p = (β_ X Y).hom n) (_ : q = (β_ Y X).hom n), p ≫ q = 𝟙 _ := by
     intro p q hp hq
@@ -184,7 +184,7 @@ theorem braidAction_unique (X : Center (VecG_Cat k G2)) (r : X.1 ⟶ X.1)
   refine (tensorRight (lineGraded k aAdd)).map_injective ?_
   exact (cancel_mono (β_ X.1 (lineGraded k aAdd)).hom).mp ((halfBraiding_line k X).symm.trans h)
 
-/-- The double swap is trivial:this is the content of `H_CFZ2_sq_e` and `H_CFZ2_sq_a` before taking
+/-- The double swap is trivial: this is the content of `H_CFZ2_sq_e` and `H_CFZ2_sq_a` before taking
 components. -/
 theorem halfBraiding_double_swap (X : Center (VecG_Cat k G2)) :
     (X.2.β (lineGraded k aAdd)).hom ≫ (β_ (lineGraded k aAdd) X.1).hom ≫

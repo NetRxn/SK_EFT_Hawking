@@ -22,7 +22,7 @@ the category of its modules.
 
 ## Main results
 
-For every commutative ring `k`:
+For every commutative ring `k` (in `Type`):
 * `centerEquivDouble`: the functor `centerToDouble` is an equivalence from the center to the modules
   over the Drinfeld double of `ℤ/2`. `h_cf2_G2` records this as a proof of the hypothesis
   `H_CF2_center_equivalence` of `CenterFunctor.lean` for the group `ℤ/2`.
@@ -30,7 +30,8 @@ For every commutative ring `k`:
 
 For a field `k`, with `2 ≠ 0` except in the second item:
 * `center_isSplitMono`: every monomorphism of the center splits.
-* `centerAnyon_simple`: the four anyons are simple objects, in every characteristic.
+* `centerAnyon_simple`: the four anyons are simple objects, in every characteristic. In
+  characteristic 2 they are not pairwise distinct (`ToricCodeBulk.centerAnyon_electric_iso_vacuum`).
 * `simple_existsUnique_centerAnyon`: every simple object is isomorphic to exactly one anyon. No
   condition on the dimension is assumed.
 * `exists_isColimit_anyons`: every object is a coproduct of anyons, in any dimension.
@@ -38,6 +39,10 @@ For a field `k`, with `2 ≠ 0` except in the second item:
   anyons, and the anyon `a` occurs as often as the dimension of its sector `anyonSector k X a`.
 
 ## Scope
+
+The condition `2 ≠ 0` cannot be dropped in the splitting: in characteristic 2 the exchange of two
+basis vectors in degree 0 is an involution with an invariant line that has no invariant complement.
+This is a remark and not proved here.
 
 The equivalence `centerEquivDouble` is an equivalence of categories. It is not proved here that it
 is monoidal or braided. The results are for the group `ℤ/2`, not for a general finite group. All of
@@ -344,7 +349,7 @@ private lemma degreeProj_line_e : degreeProj k eAdd (lineGraded k aAdd) = 0 := b
 /-- **Every involution of a graded module is the action of the generator for a half-braiding.** -/
 theorem braidAction_ofInvolution {V : VecG_Cat k G2} (r : V ⟶ V) (hr : r ≫ r = 𝟙 V) :
     braidAction k (ofInvolution r hr) = r := by
-  have h0:= degreeProj_line_e (k := k)
+  have h0 := degreeProj_line_e (k := k)
   have ha : degreeProj k aAdd (lineGraded k aAdd) = 𝟙 _ := by
     rw [← degreeProj_add, h0, zero_add]
   refine braidAction_unique k (ofInvolution r hr) r ((degreeTwist_hom r hr _).trans ?_)
@@ -1094,7 +1099,7 @@ theorem exists_isColimit_of_bases (h2 : (2 : k) ≠ 0) (X : Center (VecG_Cat k G
   · exact fun t m hm => huniq _ _ _ fun j => (hm j).trans (hd t.pt t.inj j).symm
 
 /-- **Every object of the center is a direct sum of anyons** over a field in which `2 ≠ 0`, without
-a condition on the dimension.Instance: `k = ℂ` and any object, for example an infinite-dimensional
+a condition on the dimension. Instance: `k = ℂ` and any object, for example an infinite-dimensional
 graded vector space with the braiding of graded modules. -/
 theorem exists_isColimit_anyons (h2 : (2 : k) ≠ 0) (X : Center (VecG_Cat k G2)) :
     ∃ (J : Type) (f : J → ToricAnyon) (ι : ∀ j, centerAnyon k (f j) ⟶ X),

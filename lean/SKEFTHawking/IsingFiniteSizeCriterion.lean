@@ -23,9 +23,9 @@ in `S` with free boundary. It is a function of finitely many spins.
 * `lt_criticalBeta_of_tanh_sq`, `criticalBeta_two_gt`: the origin with its neighbours as `S` gives a
   lower bound on the critical value.
 
-It is not proved that for every `β` below the critical value there is a set `S` with `phi β S < 1`.
-That is the other half of the theorem of sharpness. Nothing is proved about the magnetisation at the
-critical value.
+For every `β` below the critical value there is a set `S` with `phi β S < 1`. That is the other half
+of the theorem of sharpness, proved in `IsingSharpness.exists_phi_lt_one_iff`. Nothing is proved
+about the magnetisation at the critical value.
 
 The quantity `phi` and the criterion in this form are from Duminil-Copin and Tassion (Commun. Math.
 Phys. 343 (2016) 725). Finite-volume criteria of this kind go back to Simon (Commun. Math. Phys. 77

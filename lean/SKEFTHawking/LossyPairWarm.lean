@@ -6,24 +6,31 @@ import SKEFTHawking.QuantumNetwork.TeleportationChannel
 
 Mode 1 of a two-mode squeezed vacuum with `t = tanh r` exchanges the fraction `δ` of its quanta with
 an environment mode of mean occupation `m`. The channel is pure loss followed by a quantum-limited
-amplifier of gain `1 + δ m`, given by Kraus operators in the Fock basis. This file shows that it is
-the thermal loss channel, computes the partial transpose of the output at every Fock cutoff, and
+amplifier of gain `1 + δ m`, given by Kraus operators in the Fock basis. This decomposition of
+the thermal loss channel is standard and is taken as the definition. The file checks that it acts on
+first and second moments with `X = √(1 - δ)` and `Y = δ (2 m + 1)`. That the channel is Gaussian is
+not proved. The file computes the partial transpose of the output at every Fock cutoff, and
 derives the logarithmic negativity and the separability threshold in Hilbert space.
 
 * `tendsto_trace_lowering_pow`, `tendsto_trace_numberOp`, `tendsto_trace_quadratureSq`: the action
   of the channel on first and second moments, for every input matrix.
 * `ptB_warmPairRaw`: the blocks of the partial transpose are the symmetric powers of `warmGen`.
 * `tendsto_logNegB_warmPair`: the logarithmic negativity converges to `lossyLogNeg r δ m`.
-* `logNegB_warmPair_pos_iff`: it is positive exactly when `δ (1 + m) < 1`, at every cutoff.
-* `warmPairRaw_eq_sum_cohProj`, `isSeparableState_warmPair_iff`: at and above the threshold the
-  state is an explicit finite mixture of products of coherent states, so it is separable.
+* `logNegB_warmPair_pos_iff`: for `r ≠ 0` and every pair of cutoffs at least 2 it is positive
+  exactly when `δ (1 + m) < 1`.
+* `warmPairRaw_eq_sum_cohProj`, `isSeparableState_warmPair_iff`: at and above the threshold
+  each truncated state is a finite mixture of products of coherent states, so it is separable.
 * `twoLossLogNeg_pos_iff`, `exists_pos_le_logNegB_twoLossPair`: loss on both modes.
 
 This is standard Gaussian quantum information (Simon 2000; Vidal and Werner 2002; Weedbrook et al.
 2012) and no novelty is claimed. All states are finite matrices with Fock cutoffs, and the operator
-on the infinite dimensional Fock space is not defined here. For loss on both modes the covariance
-matrix value is not identified with a limit of Hilbert space values; only a positive lower bound,
-uniform in the cutoff, is proved.
+on the infinite dimensional Fock space is not defined here. Separability is
+proved for the squeezed vacuum as input only; that the channel is entanglement breaking for every
+input when `δ (1 + m) ≥ 1` is not proved.
+
+For loss on both modes into the vacuum the covariance matrix value is not identified with a limit of
+Hilbert space values; only a positive lower bound, uniform in the cutoff, is proved. For warm
+environments on both modes only covariance matrices are treated.
 -/
 
 namespace SKEFTHawking.LossyPairWarm
@@ -502,9 +509,10 @@ private theorem warmChannel_conjTranspose (δ m : ℝ) (K : ℕ) {N : ℕ}
 
 /-- **The channel on quadrature variances**: for every input matrix and every quadrature the second
 moment goes to `(1 - δ) V + δ (2 m + 1)` when the output cutoff is removed. Together with
-`tendsto_trace_lowering_pow` at `p = 1` this is the action of the one-mode Gaussian channel with
-`X = √(1 - δ)` and `Y = δ (2 m + 1)` that `LossyPairEntanglement.lossyCov` uses. Input matrices of
-the form `Tr₂ ((1 ⊗ B) ρ)` give the correlations with a second mode. -/
+`tendsto_trace_lowering_pow` at `p = 1` this is the action on first and second moments of the
+one-mode Gaussian channel with `X = √(1 - δ)` and `Y = δ (2 m + 1)` that
+`LossyPairEntanglement.lossyCov` uses. Input matrices of the form `Tr₂ ((1 ⊗ B) ρ)` give the
+correlations with a second mode. -/
 theorem tendsto_trace_quadratureSq {δ m : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) (hm : 0 ≤ m) {N : ℕ}
     (ρ : Matrix (Fin N) (Fin N) ℂ) (θ : ℝ) :
     Tendsto (fun K => (quadratureSq K θ * warmChannel δ m K ρ).trace) atTop
@@ -702,7 +710,7 @@ private theorem posSemidef_symBox {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M.IsSym
       psdSqrt (posSemidef_symPow (s : ℕ) hM ht hd) *
         (psdSqrt (posSemidef_symPow (s : ℕ) hM ht hd))ᴴ := fun s => by
     rw [(psdSqrt_isHermitian _).eq, psdSqrt_mul_self]
-  rw [symBlocks, funext hB,Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_conjTranspose]
+  rw [symBlocks, funext hB, Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_conjTranspose]
   exact Matrix.posSemidef_self_mul_conjTranspose _
 
 /-- Trace of `symBox`, as a real number. -/
@@ -787,7 +795,7 @@ private theorem tendsto_symBoxTrace {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M.IsS
 
 /-- Kraus operators of the thermal loss channel acting on mode 1 of the truncated squeezed vacuum:
 the pure loss gives `LossyPairHilbert.lossyPair`, and the amplifier acts on the result. Mode 1 is
-cut off at `K` after the amplifier, so the trace is below one and tends to one
+cut off at `K` after the amplifier, so the trace is at most one (a remark) and tends to one
 (`tendsto_trace_warmPairRaw`). -/
 def warmPairRaw (r δ m : ℝ) (K N : ℕ) : Matrix (Fin K × Fin N) (Fin K × Fin N) ℂ :=
   ∑ l, (gainKraus (warmGain δ m) K N l ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℂ)) *
@@ -1161,7 +1169,8 @@ private theorem warm_eigenvalues (r : ℝ) {δ m : ℝ} (h0 : 0 ≤ δ) (h1 : δ
 
 /-- The truncated squeezed vacuum after mode 1 has passed the thermal loss channel with lost
 fraction `δ` and environment occupation `m`, normalised to trace one. Mode 1 is cut off at `K`
-and mode 2 at `N`. -/
+and mode 2 at `N`. The cutoff of mode 2 commutes with the channel on mode 1, so this is the
+normalised compression of the output for the pair without cutoff. -/
 def warmPair (r δ m : ℝ) (K N : ℕ) : Matrix (Fin K × Fin N) (Fin K × Fin N) ℂ :=
   (warmPairRaw r δ m K N).trace⁻¹ • warmPairRaw r δ m K N
 
@@ -1780,10 +1789,9 @@ private theorem exists_cholesky {g x y : ℝ} (hg : 0 ≤ g) (hy : 0 ≤ y) (h :
     congr 1
     simp
 
-/-- **Explicit separable decomposition above the threshold.** For `δ (1 + m) ≥ 1` the output of the
+/-- **Separable decomposition above the threshold.** For `δ (1 + m) ≥ 1` the output of the
 thermal loss channel on the squeezed vacuum is, at every pair of cutoffs, a finite mixture with
-nonnegative weights of products of truncated coherent states: the state has a nonnegative Glauber
-representation. -/
+nonnegative weights of products of truncated coherent states. The mixture depends on the cutoffs. -/
 theorem warmPairRaw_eq_sum_cohProj (r : ℝ) {δ m : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) (hm : 0 ≤ m)
     (h : 1 ≤ δ * (1 + m)) (K N : ℕ) :
     ∃ (n : ℕ) (w : Fin n → ℝ) (ψ φ : Fin n → ℂ), (∀ i, 0 ≤ w i) ∧
@@ -2029,8 +2037,9 @@ theorem twoLossLogNeg_zero_right (r δ m₁ m₂ : ℝ) :
   have h : outVar r 0 m₂ = Real.cosh (2 * r) := by unfold outVar; ring
   simp [twoLossLogNeg, lossyLogNeg, twoLossNuMinus, nuMinus, h, twoLossCorr, pairCorr]
 
-/-- **Exact threshold for loss on both modes into warm environments.** In contrast to loss on one
-mode, the squeezing `r` does not drop out unless one of `δ₁ m₁`, `δ₂ m₂` vanishes. -/
+/-- **Exact threshold for loss on both modes into warm environments**, for the covariance matrix. In
+contrast to loss on one mode, the squeezing `r` enters, unless one of `δ₁ m₁`, `δ₂ m₂` vanishes or
+the bracket on the right is at most zero. -/
 theorem twoLossLogNeg_pos_iff {r δ₁ δ₂ m₁ m₂ : ℝ} (h0 : 0 ≤ δ₁) (h1 : δ₁ ≤ 1) (h0' : 0 ≤ δ₂)
     (h1' : δ₂ ≤ 1) (hm₁ : 0 ≤ m₁) (hm₂ : 0 ≤ m₂) :
     0 < twoLossLogNeg r δ₁ δ₂ m₁ m₂ ↔

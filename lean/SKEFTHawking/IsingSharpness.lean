@@ -6,7 +6,7 @@ import SKEFTHawking.IsingFiniteSizeCriterion
 The model is the zero-field Ising model of `IsingOrder`, with weight `exp (β s s')` for each bond
 and `β ≥ 0`. `IsingFiniteSizeCriterion` shows that `phi β S < 1` for one finite set `S` that
 contains the origin gives exponential decay of correlations, and that `β` is then below the critical
-value. Here the converse is proved: below the critical value there is such a set `S`.
+value. Here the converse is proved: for `d ≥ 2`, below the critical value there is such a set `S`.
 
 * `expect_eq_rcMean`: in a finite system of pairs and fields, or any products of spins, the mean of
   a product of spins is a probability in the random cluster representation, where each interaction
@@ -271,7 +271,8 @@ private theorem rcWeight_mul_le [DecidableEq κ] {β : ℝ} (hβ : 0 ≤ β) (C 
 
 open scoped FinsetFamily in
 /-- **Positive association** of the random cluster representation, for `β ≥ 0`: two nondecreasing
-functions of the set of open interactions that are at least zero have nonnegative covariance. -/
+functions of the set of open interactions that are at least zero have nonnegative covariance. The
+sign condition is for convenience: a constant added to `f` or `g` does not change the covariance. -/
 theorem rcMean_mul_le (s : Finset κ) (C : κ → Finset V) {β : ℝ} (hβ : 0 ≤ β) {f g : Finset κ → ℝ}
     (hf0 : 0 ≤ f) (hg0 : 0 ≤ g) (hf : Monotone f) (hg : Monotone g) :
     rcMean s C β f * rcMean s C β g ≤ rcMean s C β fun ω => f ω * g ω := by
@@ -833,7 +834,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 private def sub (Λ B : Finset (ι → ℤ)) : Finset Λ := B.subtype (· ∈ Λ)
 
 omit [DecidableEq ι] in
-private theorem mem_sub{Λ B : Finset (ι → ℤ)} {x : Λ} : x ∈ sub Λ B ↔ x.1 ∈ B := mem_subtype
+private theorem mem_sub {Λ B : Finset (ι → ℤ)} {x : Λ} : x ∈ sub Λ B ↔ x.1 ∈ B := mem_subtype
 
 /-- The ends of a bond that lie in `Λ`. -/
 private def bondSet (Λ : Finset (ι → ℤ)) (b : Bond ι) : Finset Λ :=
@@ -960,7 +961,7 @@ private theorem bondSet_inter {S Λ : Finset (ι → ℤ)} {b : Bond ι} (hb : b
     · exact fun h3 => ⟨Or.inr h3, h3 ▸ h2⟩
 
 omit [DecidableEq ι] in
-private theorem card_sub_singleton{Λ : Finset (ι → ℤ)} {x : ι → ℤ} (hx : x ∈ Λ) :
+private theorem card_sub_singleton {Λ : Finset (ι → ℤ)} {x : ι → ℤ} (hx : x ∈ Λ) :
     (sub Λ {x}).card = 1 :=
   card_eq_one.2 ⟨⟨x, hx⟩, by
     ext y
@@ -994,7 +995,7 @@ private theorem touching_mono {S Λ : Finset (ι → ℤ)} (h : S ⊆ Λ) :
 private theorem inner_eq {S Λ : Finset (ι → ℤ)} (h : S ⊆ Λ) :
     SimonLieb.inner (touching Λ) (bondSet Λ) (sub Λ S) = innerBonds S := by
   ext b
-  rw [SimonLieb.inner,innerBonds, mem_filter, mem_filter]
+  rw [SimonLieb.inner, innerBonds, mem_filter, mem_filter]
   constructor
   · rintro ⟨-, h1, h2⟩
     have h3 : b.1 ∈ S ↔ shift b.1 b.2 1 ∈ S := by
@@ -1222,8 +1223,8 @@ theorem summable_freeTwoPoint_iff_lt_criticalBeta [Nontrivial ι] {β : ℝ} (h�
   (summable_freeTwoPoint_iff hβ).trans (exists_phi_lt_one_iff hβ)
 
 /-- **Exponential decay below the critical value.** For `d ≥ 2` and `0 ≤ β` below the critical value
-the two-point function of the plus state decays exponentially in the distance, with the same
-constants for all pairs of sites. -/
+the two-point function of the plus state is at most a multiple of an exponential in the distance,
+with the same constants for all pairs of sites. -/
 theorem exists_exp_decay_of_lt_criticalBeta [Nontrivial ι] {β : ℝ} (hβ : 0 ≤ β)
     (h : β < criticalBeta ι) : ∃ c > 0, ∃ C : ℝ, ∀ x y : ι → ℤ,
       ∫ τ, spin (τ x) * spin (τ y) ∂(plusState ι β : Measure (Config ι)) ≤
@@ -1260,6 +1261,8 @@ theorem ising_sharpness {d : ℕ} (hd : 2 ≤ d) :
         C * Real.exp (-(c * supNorm (y - x)))) ∧
     ∀ β : ℝ, criticalBeta (Fin d) < β →
       0 < 1 - (Real.exp (2 * criticalBeta (Fin d)) - 1) / (Real.exp (2 * β) - 1) ∧
+        1 - (Real.exp (2 * criticalBeta (Fin d)) - 1) / (Real.exp (2 * β) - 1) ≤
+          spontMag (Fin d) β ∧
         ∀ x y : Fin d → ℤ,
           (1 - (Real.exp (2 * criticalBeta (Fin d)) - 1) / (Real.exp (2 * β) - 1)) ^ 2 ≤
             ∫ τ, spin (τ x) * spin (τ y) ∂(plusState (Fin d) β : Measure (Config (Fin d))) := by
@@ -1267,8 +1270,8 @@ theorem ising_sharpness {d : ℕ} (hd : 2 ≤ d) :
   have hc : 0 ≤ criticalBeta (Fin d) := le_trans (by positivity) criticalBeta_mem_Icc.1
   refine ⟨fun β h0 h => exists_exp_decay_of_lt_criticalBeta h0 h, fun β h => ?_⟩
   have h1 := lower_bound_pos hc h
-  exact ⟨h1, fun x y => (pow_le_pow_left₀ h1.le (spontMag_ge_of_criticalBeta_le h.le) 2).trans
-    (spontMag_sq_le (hc.trans h.le) x y)⟩
+  exact ⟨h1, spontMag_ge_of_criticalBeta_le h.le, fun x y => (pow_le_pow_left₀ h1.le
+    (spontMag_ge_of_criticalBeta_le h.le) 2).trans (spontMag_sq_le (hc.trans h.le) x y)⟩
 
 end Lattice
 
