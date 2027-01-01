@@ -1,19 +1,24 @@
 /-
 Phase 5m Wave 3: Kac-Walton Fusion Algorithm
 
-Computes fusion multiplicities N_{λμ}^ν at level k from Cartan matrix data
-using the Kac-Walton algorithm (affine Weyl group folding of classical
-tensor products).
+Computes fusion multiplicities N_{λμ}^ν at level k with the Kac-Walton
+algorithm (affine Weyl group folding of classical tensor products). No
+S-matrix is used.
 
-Key feature: works generically for ANY simple Lie algebra, determined
-entirely by the Cartan matrix. No S-matrix needed.
+Input: the Cartan matrix, the marks, the comarks and the dual Coxeter number
+(`CartanTypeData`), and the weight diagram of one factor with multiplicities.
+The definitions are written for any such data. That the algorithm returns the
+fusion rules of the affine algebra is the theorem of Kac and Walton and is not
+proved here. What is proved are the evaluations below:
+  - A₁ at levels 1, 2, 3, A₂ at level 1, A₃ at level 1, A₄ at level 1:
+    products with the fundamental weights
+  - G₂ level 1: Fibonacci fusion τ×τ = 1+τ; level 2: (0,1)×(0,1) = (0,0)+(2,0)
+  - B₂ = SO(5) level 1: spinor and vector squared; level 2: (2,0)×(2,0) =
+    (0,0)+(0,1)+(0,2) and (0,1)×(0,1) = (0,0)+(2,0)+(0,2)
+For E₆, E₇, E₈ and F₄ only the Cartan data and the highest root are checked
+(QuantumGroupMeta.lean); no fusion rule of these types is evaluated.
 
-New data verified this module:
-  - SU(4)_1: Z₄ fusion ring (4 objects)
-  - G₂ level 1: Fibonacci fusion τ×τ = 1+τ (golden ratio quantum dim)
-  - SO(5)_1 = B₂ level 1: 3 anyons
-
-All verified by decide. Zero sorry.
+All evaluations by decide. Zero sorry.
 
 References:
   Kac, "Infinite-dimensional Lie Algebras" (1990), Exercise 13.35
@@ -30,11 +35,16 @@ namespace SKEFTHawking.KacWaltonFusion
 
 /-! ## 1. Root System Data from Cartan Matrix -/
 
-/-- Root system data derived from a Cartan matrix.
-    For simply-laced types (ADE): comarks = marks = all 1 (for A_r).
-    For non-simply-laced: comarks differ from marks. -/
+/-- Cartan data of a simple Lie algebra. Row `i` of `cartan` lists the Dynkin
+    labels of the simple root `αᵢ`.
+    For simply-laced types (ADE) the comarks are the marks (all 1 for A_r).
+    For the other types they differ: the marks give the highest root, the
+    comarks give its coroot, the level and h∨. -/
 structure CartanTypeData (r : ℕ) where
   cartan : Matrix (Fin r) (Fin r) ℤ
+  /-- Coefficients of the highest root in the simple roots. -/
+  marks : Fin r → ℕ
+  /-- Coefficients of the coroot of the highest root in the simple coroots. -/
   comarks : Fin r → ℕ
   hDual : ℕ  -- dual Coxeter number h∨ = 1 + Σ comarks
   deriving DecidableEq, Repr
@@ -42,33 +52,38 @@ structure CartanTypeData (r : ℕ) where
 /-- A_1 = SU(2): comarks (1), h∨ = 2. -/
 def dataA1 : CartanTypeData 1 where
   cartan := !![2]
+  marks := ![1]
   comarks := ![1]
   hDual := 2
 
 /-- A_2 = SU(3): comarks (1,1), h∨ = 3. -/
 def dataA2 : CartanTypeData 2 where
   cartan := !![2, -1; -1, 2]
+  marks := ![1, 1]
   comarks := ![1, 1]
   hDual := 3
 
 /-- A_3 = SU(4): comarks (1,1,1), h∨ = 4. -/
 def dataA3 : CartanTypeData 3 where
   cartan := !![2, -1, 0; -1, 2, -1; 0, -1, 2]
+  marks := ![1, 1, 1]
   comarks := ![1, 1, 1]
   hDual := 4
 
-/-- B_2 = SO(5): comarks (1,1), h∨ = 3.
+/-- B_2 = SO(5): marks (2,1), comarks (1,1), h∨ = 3.
     Row `i` lists the Dynkin labels of `αᵢ`, so here α₁ is short and α₂ is long
     (the reverse of Bourbaki's B₂; the order is that of C₂). -/
 def dataB2 : CartanTypeData 2 where
   cartan := !![2, -1; -2, 2]
+  marks := ![2, 1]
   comarks := ![1, 1]
   hDual := 3
 
-/-- G_2: comarks (1,2), h∨ = 4.
+/-- G_2: marks (3,2), comarks (1,2), h∨ = 4.
     Bourbaki: α₁ short, α₂ long. -/
 def dataG2 : CartanTypeData 2 where
   cartan := !![2, -1; -3, 2]
+  marks := ![3, 2]
   comarks := ![1, 2]
   hDual := 4
 
@@ -200,7 +215,7 @@ The affine reflection s_0 acts via:
   [s_0(σ)]_j = σ_j - (Σ_m a_m^∨ σ_m - (k + h^∨)) · θ^ω_j
 
 where θ^ω is the highest root in fundamental-weight basis,
-which for type A_r is computed as θ^ω = aA (marks vector × Cartan).
+computed as θ^ω = aA (marks vector × Cartan).
 
 For our purposes: the highest root in Dynkin labels can be precomputed
 per Cartan type. For A_1 it's (2). For A_n it's (1, 0, …, 0, 1). In the
@@ -208,15 +223,11 @@ node orders of this file it is (2, 0) for B_2 and (0, 1) for G_2, the
 adjoint weight in both cases.
 -/
 
-/-- The comarks times the Cartan matrix. For simply laced types the comarks
-    are the marks, and this is the highest root in Dynkin labels: (2) for A_1,
-    (1, 0, …, 0, 1) for A_n with n ≥ 2. For B_2 and G_2 the comarks differ
-    from the marks, and the value, (0, 1) and (-4, 3), is NOT the highest
-    root, which is (2, 0) and (0, 1). -/
-def highestRoot {r : ℕ} (d : CartanTypeData r) : Fin r → ℤ := by
-  -- Highest root: θ^ω = aA (marks × Cartan). The comarks stand in for the
-  -- marks, which is correct only if all roots have the same length.
-  exact fun j => ∑ i : Fin r, (d.comarks i : ℤ) * d.cartan i j
+/-- The highest root in Dynkin labels, θ_j = Σ_i a_i A_ij with the marks a_i.
+    The marks are needed here: the comarks give a different vector for types
+    with two root lengths. -/
+def highestRoot {r : ℕ} (d : CartanTypeData r) : Fin r → ℤ :=
+  fun j => ∑ i : Fin r, (d.marks i : ℤ) * d.cartan i j
 
 /-- For A_2, highest root = (1, 1). -/
 theorem highestRoot_A2 : highestRoot dataA2 = ![1, 1] := by
@@ -228,11 +239,53 @@ theorem highestRoot_A3 : highestRoot dataA3 = ![1, 0, 1] := by
   funext j
   fin_cases j <;> rfl
 
-/-- Affine reflection s_0 on shifted weight σ = λ + ρ at level k. -/
+/-- Affine reflection s_0 on shifted weight σ = λ + ρ at level k, in the
+    hyperplane of comark level k + h∨: σ - (level σ - (k + h∨)) θ with the
+    highest root θ. The comarks give the level and the marks give θ, so the
+    formula holds for types with two root lengths as well. It is a reflection
+    if θ has comark level 2 (`affineRefl_affineRefl`), which
+    `highestRoot_dominant_comarkLevel_two` in QuantumGroupMeta.lean shows for
+    every entry of the library, including B₂, G₂ and F₄. -/
 def affineRefl {r : ℕ} (d : CartanTypeData r) (k : ℕ)
     (σ : Fin r → ℤ) : Fin r → ℤ :=
   let levelExcess := comarkLevel d σ - (k + d.hDual)
   fun j => σ j - levelExcess * highestRoot d j
+
+/-- If the highest root has comark level 2, then s_0 reflects the comark level
+    in k + h∨. -/
+theorem comarkLevel_affineRefl {r : ℕ} (d : CartanTypeData r)
+    (hθ : comarkLevel d (highestRoot d) = 2) (k : ℕ) (σ : Fin r → ℤ) :
+    comarkLevel d (affineRefl d k σ) = 2 * (k + d.hDual) - comarkLevel d σ := by
+  have h : comarkLevel d (affineRefl d k σ) =
+      comarkLevel d σ - (comarkLevel d σ - (k + d.hDual)) * comarkLevel d (highestRoot d) := by
+    unfold affineRefl
+    simp only [comarkLevel, mul_sub, Finset.sum_sub_distrib]
+    congr 1
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  rw [h, hθ]
+  ring
+
+/-- If the highest root has comark level 2, then s_0 is an involution. For B₂
+    the comarks in place of the marks give the vector (0, 1) of comark level 1,
+    and s_0 is then not an involution (`comarks_affineRefl_not_involutive`). -/
+theorem affineRefl_affineRefl {r : ℕ} (d : CartanTypeData r)
+    (hθ : comarkLevel d (highestRoot d) = 2) (k : ℕ) (σ : Fin r → ℤ) :
+    affineRefl d k (affineRefl d k σ) = σ := by
+  funext j
+  have h := comarkLevel_affineRefl d hθ k σ
+  change affineRefl d k σ j -
+    (comarkLevel d (affineRefl d k σ) - (k + d.hDual)) * highestRoot d j = σ j
+  rw [h]
+  simp only [affineRefl]
+  ring
+
+/-- Control: for B₂ with the comarks in place of the marks, s_0 is not an
+    involution. At level 2 it moves (6, 1) to (6, -1) and then to (6, -1). -/
+theorem comarks_affineRefl_not_involutive :
+    affineRefl { dataB2 with marks := dataB2.comarks } 2
+      (affineRefl { dataB2 with marks := dataB2.comarks } 2 ![6, 1]) ≠ ![6, 1] := by
+  decide
 
 /-! ## 10. Reflection-into-Alcove Procedure
 
@@ -345,7 +398,12 @@ def fusionContrib {r : ℕ} (d : CartanTypeData r) (k : ℕ) (fuel : ℕ)
     if ν' = ν then sign * (m : ℤ) else 0
 
 /-- Total fusion multiplicity N^ν_{λμ}, summed over a given weight diagram
-    of V(λ). -/
+    of V(λ). For types with two root lengths (B₂, G₂, F₄) the reflection s_0
+    uses the highest root from the marks, as it must.
+    The result is the Kac-Walton multiplicity if `wdLambda` is the full weight
+    diagram with multiplicities and if `fuel` is large enough: a weight for
+    which the fuel runs out contributes 0, like a weight on a wall. Evaluated
+    here are A₁ to A₄, and B₂ and G₂ at levels 1 and 2. F₄ is not evaluated. -/
 def fusionMultiplicity {r : ℕ} (d : CartanTypeData r) (k : ℕ) (fuel : ℕ)
     (μ ν : Fin r → ℤ) (wdLambda : List (WeightEntry r)) : ℤ :=
   (wdLambda.map (fusionContrib d k fuel μ ν)).foldl (· + ·) 0
@@ -533,6 +591,103 @@ theorem b2k1_vector_sq_no_vector :
     fusionMultiplicity dataB2 1 100 ![0, 1] ![0, 1] b2_wd_vector = 0 := by
   decide
 
+/-! ### B_2 and G_2 at level 2
+
+In the level 1 products of B₂ and G₂ above the affine reflection is never applied
+(no shifted weight lies beyond the affine wall), so they do not test the highest
+root. The products at level 2 do.
+The adjoint weight diagrams are the roots with multiplicity 1 and the zero
+weight with multiplicity 2, the rank. `adjoint_weight_diagrams_check` compares
+the number of weights with dim g = r (2 + Σ marks) and checks the symmetry under
+the simple reflections.
+
+Independent derivation of the fusion rules:
+- SO(5)_2: the quantum dimensions are 1 for (0,0) and (0,2), 2 for (0,1) and
+  (2,0), √5 for (1,0) and (1,1). The dimension-2 objects are the orbits {±1} (the
+  vector) and {±2} (the adjoint) of charges mod 5. {±2}² has the charges 0 (twice)
+  and ±4 = ∓1, so (2,0)×(2,0) = (0,0) + (0,2) + (0,1); likewise
+  (0,1)×(0,1) = (0,0) + (0,2) + (2,0).
+- G₂ level 2: the quantum dimensions are 1 for (0,0), 2 cos 20° ≈ 1.879 for (0,1),
+  ≈ 2.532 for (2,0), ≈ 2.879 for (1,0), and 1.879² ≈ 3.532 = 1 + 2.532.
+These values are standard and serve as a comparison; they are not proved here. -/
+
+/-- Weight diagram of the adjoint V((2,0)) for B_2: 8 roots and the zero weight
+    with multiplicity 2. -/
+def b2_wd_adj : List (WeightEntry 2) :=
+  [(![2, 0], 1), (![0, 1], 1), (![-2, 2], 1), (![2, -1], 1), (![0, 0], 2),
+   (![-2, 1], 1), (![2, -2], 1), (![0, -1], 1), (![-2, 0], 1)]
+
+/-- Weight diagram of the adjoint V((0,1)) for G_2: 12 roots and the zero weight
+    with multiplicity 2. -/
+def g2_wd_adj : List (WeightEntry 2) :=
+  [(![0, 1], 1), (![3, -1], 1), (![1, 0], 1), (![-1, 1], 1), (![-3, 2], 1),
+   (![2, -1], 1), (![0, 0], 2), (![-2, 1], 1), (![3, -2], 1), (![1, -1], 1),
+   (![-1, 0], 1), (![-3, 1], 1), (![0, -1], 1)]
+
+/-- Check of the two adjoint diagrams: the highest root is the first entry, the
+    multiplicities add up to dim g = r (2 + Σ marks), which is 10 for B₂ and 14
+    for G₂, and the simple reflections permute the entries. -/
+theorem adjoint_weight_diagrams_check :
+    (b2_wd_adj.head? = some (highestRoot dataB2, 1) ∧
+      (b2_wd_adj.map Prod.snd).sum = 2 * (2 + ∑ i, dataB2.marks i) ∧
+      ∀ i, (b2_wd_adj.map fun e => (simpleRefl dataB2.cartan i e.1, e.2)).Perm b2_wd_adj) ∧
+    (g2_wd_adj.head? = some (highestRoot dataG2, 1) ∧
+      (g2_wd_adj.map Prod.snd).sum = 2 * (2 + ∑ i, dataG2.marks i) ∧
+      ∀ i, (g2_wd_adj.map fun e => (simpleRefl dataG2.cartan i e.1, e.2)).Perm g2_wd_adj) := by
+  decide
+
+/-- The weights of the level 2 alcove of B₂. -/
+def b2k2_reps : List (Fin 2 → ℤ) :=
+  [![0, 0], ![1, 0], ![0, 1], ![2, 0], ![1, 1], ![0, 2]]
+
+/-- The weights of the level 2 alcove of G₂. -/
+def g2k2_reps : List (Fin 2 → ℤ) :=
+  [![0, 0], ![1, 0], ![2, 0], ![0, 1]]
+
+/-- `b2k2_reps` is the full level 2 alcove of B₂. -/
+theorem mem_b2k2_reps_iff (wt : Fin 2 → ℤ) :
+    wt ∈ b2k2_reps ↔ inAlcove dataB2 2 wt = true := by
+  simp only [b2k2_reps, inAlcove, comarkLevel, dataB2, List.mem_cons, List.not_mem_nil, or_false,
+    decide_eq_true_eq, Fin.forall_fin_two, Fin.sum_univ_two, funext_iff]
+  simp
+  omega
+
+/-- `g2k2_reps` is the full level 2 alcove of G₂. -/
+theorem mem_g2k2_reps_iff (wt : Fin 2 → ℤ) :
+    wt ∈ g2k2_reps ↔ inAlcove dataG2 2 wt = true := by
+  simp only [g2k2_reps, inAlcove, comarkLevel, dataG2, List.mem_cons, List.not_mem_nil, or_false,
+    decide_eq_true_eq, Fin.forall_fin_two, Fin.sum_univ_two, funext_iff]
+  simp
+  omega
+
+/-- **SO(5) at level 2: (2,0) × (2,0) = (0,0) + (0,1) + (0,2).** The
+    multiplicities for all weights of the alcove, in the order of `b2k2_reps`. -/
+theorem b2k2_adj_sq :
+    b2k2_reps.map (fun ν => fusionMultiplicity dataB2 2 100 ![2, 0] ν b2_wd_adj) =
+      [1, 0, 1, 0, 0, 1] := by
+  decide
+
+/-- **SO(5) at level 2: (0,1) × (0,1) = (0,0) + (2,0) + (0,2).** -/
+theorem b2k2_vector_sq :
+    b2k2_reps.map (fun ν => fusionMultiplicity dataB2 2 100 ![0, 1] ν b2_wd_vector) =
+      [1, 0, 0, 1, 0, 1] := by
+  decide
+
+/-- **G₂ at level 2: (0,1) × (0,1) = (0,0) + (2,0).** The multiplicities for
+    all weights of the alcove, in the order of `g2k2_reps`. -/
+theorem g2k2_adj_sq :
+    g2k2_reps.map (fun ν => fusionMultiplicity dataG2 2 100 ![0, 1] ν g2_wd_adj) =
+      [1, 0, 1, 0] := by
+  decide
+
+/-- Control: with the comarks in place of the marks the product (2,0) × (2,0) of
+    SO(5) at level 2 has the extra term (2,0), against the quantum dimensions. -/
+theorem b2k2_adj_sq_comarks :
+    b2k2_reps.map (fun ν =>
+      fusionMultiplicity { dataB2 with marks := dataB2.comarks } 2 100 ![2, 0] ν b2_wd_adj) =
+      [1, 0, 1, 1, 0, 1] := by
+  decide
+
 /-! ## 14. Algorithmic Weight Diagram Generation
 
 Weight diagrams were previously hardcoded. This section generates them
@@ -653,6 +808,7 @@ def cartanA4 : Matrix (Fin 4) (Fin 4) ℤ :=
 /-- A₄ = SU(5) Cartan type data: comarks all 1, h∨ = 5. -/
 def dataA4 : CartanTypeData 4 where
   cartan := cartanA4
+  marks := ![1, 1, 1, 1]
   comarks := ![1, 1, 1, 1]
   hDual := 5
 
@@ -703,14 +859,16 @@ theorem su5k1_fund_fifth :
 /-! ## 16. Module summary
 
 KacWaltonFusion module:
-- Kac-Walton fusion algorithm, parameterized over arbitrary Cartan types
-- Simple + dot + affine reflections, reflection-into-alcove
+- Kac-Walton fusion algorithm, written for any `CartanTypeData`; the header
+  lists the types, levels and weights for which products are evaluated
+- Simple + dot + affine reflections, reflection-into-alcove; the affine
+  reflection uses the highest root from the marks
 - Weight diagram generation via building-up algorithm (new: Phase 5m W3)
-- Hardcoded WDs for SU(2) fund/adj, SU(3) fund/antifund, G₂ fund,
-  SU(4) fund, B₂ spinor/vector
-- Generated WDs cross-validated against all hardcoded results
-- SU(5)_1 Z₅ fusion ring verified via generated WDs (new: Phase 5m W3)
-- 15+ original fusion theorems + 15 generated-WD theorems, all decide
-- First Kac-Walton + building-up WD implementation in any proof assistant
+- Hardcoded WDs for SU(2) fund/adj, SU(3) fund/antifund, SU(4) fund,
+  G₂ fund/adjoint, B₂ spinor/vector/adjoint
+- Generated WDs give the same multiplicities as the hardcoded ones for the
+  SU(2), SU(3) and SU(4) fundamentals and the B₂ spinor at level 1
+- SU(5)_1: products of the fundamental weights with the fundamental via
+  generated WDs (new: Phase 5m W3)
 -/
 end SKEFTHawking.KacWaltonFusion
