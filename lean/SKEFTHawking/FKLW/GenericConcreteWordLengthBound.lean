@@ -14,9 +14,15 @@ form
 
   `((compile U ε).toWord.length : ℝ) ≤ skLength (skLevel_polylog ε)`
 
-closing the substrate-vs-headline gap (Phase 6x retrospective addendum
-anti-pattern #4) for the four `FreeGroup`-based per-alphabet instances:
-Clifford+T, Read-Rezayi `k=5`, Read-Rezayi `k=7`, trapped-ion lift/shift.
+for the four `FreeGroup`-based per-alphabet instances: Clifford+T,
+Read-Rezayi `k=5`, Read-Rezayi `k=7`, trapped-ion lift/shift.
+
+The hypothesis asks for words of at most `skLengthBaseCase = 100` letters.
+For Clifford+T no base finder of accuracy `2 ε₀` satisfies it; at least 117
+letters are needed (`CliffordTBaseLength.lean`). The usable form for that
+alphabet is the parametric one, `BaseFinder_length_bounded_by N₀` with
+`skApproxC_generic_freeGroup_length_le_skLength_at_baseCase` (section on
+the parametric bound below).
 
 ## Headlines (this file)
 

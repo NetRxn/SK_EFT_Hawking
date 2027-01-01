@@ -9,8 +9,9 @@ words have at most `skLengthBaseCase = 100` letters. This file proves that no su
 exists for the gates `H` and `T`, and gives explicit lower bounds on the base length.
 
 * Upper count. Every word of at most `L` letters in `H`, `T` and their inverses is a normal form of
-  Matsumoto and Amano ("Representation of quantum circuits with Clifford and π/8 gates", 2008) with
-  at most `k = (L + 1) / 2` gates `T`. There are at most `48 (3 · 2 ^ k - 2)` of these in `SU(2)`.
+  Matsumoto and Amano ("Representation of quantum circuits with Clifford and π/8 gates", 2008,
+  arXiv:0806.3834) with at most `k = (L + 1) / 2` gates `T`. There are at most
+  `48 (3 · 2 ^ k - 2)` of these in `SU(2)`.
   Only the existence of the form is proved and used, not its uniqueness.
 * Lower count. An explicit family of `8 N ^ 3` points of `SU(2)` is pairwise at row-sum distance at
   least `1 / (N + 1)`: one quaternion coordinate is at least `1 / 2` in absolute value, the other
@@ -31,7 +32,7 @@ set_option autoImplicit false
 
 namespace SKEFTHawking.FKLW.CliffordTBaseLength
 
-/-! ## 1.The relations between the two gates, and the Clifford group -/
+/-! ## 1. The relations between the two gates, and the Clifford group -/
 
 section Counting
 
@@ -63,7 +64,7 @@ variable {h t : G}
 namespace GateRelations
 
 /-- The Pauli element `x = h⁻¹ t⁴ h` inverts every power of `t` that it passes. -/
-theorem x_zpow(R : GateRelations h t) (n : ℤ) :
+theorem x_zpow (R : GateRelations h t) (n : ℤ) :
     (h⁻¹ * t ^ 4 * h) * t ^ n = t ^ (-n) * (h⁻¹ * t ^ 4 * h) := by
   have h1 : SemiconjBy (h⁻¹ * t ^ 4 * h) t t⁻¹ := R.x_conj
   have h2 := h1.zpow_right n
@@ -71,24 +72,24 @@ theorem x_zpow(R : GateRelations h t) (n : ℤ) :
   exact h2
 
 /-- The square of the Pauli element is `t ^ 8`. -/
-theorem x_sq(R : GateRelations h t) :
+theorem x_sq (R : GateRelations h t) :
     (h⁻¹ * t ^ 4 * h) * (h⁻¹ * t ^ 4 * h) = t ^ 8 := by
   have : (h⁻¹ * t ^ 4 * h) * (h⁻¹ * t ^ 4 * h) = h⁻¹ * t ^ 8 * h := by group
   rw [this, ← R.h_sq]; group
 
 /-- `t ^ 8` commutes with `h`. -/
-theorem h_comm(R : GateRelations h t) : h * t ^ 8 = t ^ 8 * h := by
+theorem h_comm (R : GateRelations h t) : h * t ^ 8 = t ^ 8 * h := by
   rw [← R.h_sq]; group
 
 /-- `h` has order dividing four, so its inverse is its cube. -/
-theorem h_inv(R : GateRelations h t) : h⁻¹ = h * h * h := by
+theorem h_inv (R : GateRelations h t) : h⁻¹ = h * h * h := by
   have h4 : h ^ 4 = 1 := by
     rw [show 4 = 2 * 2 from rfl, pow_mul, R.h_sq, ← pow_mul, R.t_pow]
   rw [inv_eq_iff_mul_eq_one, ← h4]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 /-- The relation `h s h = s⁻¹ h s⁻¹` for `s = t ^ 2`. -/
-theorem h_s_h(R : GateRelations h t) : h * t ^ 2 * h = (t ^ 2)⁻¹ * h * (t ^ 2)⁻¹ := by
+theorem h_s_h (R : GateRelations h t) : h * t ^ 2 * h = (t ^ 2)⁻¹ * h * (t ^ 2)⁻¹ := by
   have h1 : h * t ^ 2 * h = t ^ 8 * (t ^ 2)⁻¹ * h⁻¹ * (t ^ 2)⁻¹ := by
     rw [← R.ht_cube, pow_succ (h * t ^ 2) 2, pow_two (h * t ^ 2)]; group
   have h2 : h⁻¹ = (t ^ 8)⁻¹ * h := by rw [← R.h_sq]; group
@@ -111,17 +112,17 @@ theorem slide_mul (R : GateRelations h t) {a b : G} (ha : a ∈ slideSet h t)
     congr 1; push_cast; ring
 
 /-- Even powers of `t` lie in `slideSet`. -/
-theorem t_slide(h t : G) (n : ℤ) : t ^ (2 * n) ∈ slideSet h t := ⟨n, Or.inl rfl⟩
+theorem t_slide (h t : G) (n : ℤ) : t ^ (2 * n) ∈ slideSet h t := ⟨n, Or.inl rfl⟩
 
 /-- The Pauli element lies in `slideSet`. -/
-theorem x_slide(h t : G) : h⁻¹ * t ^ 4 * h ∈ slideSet h t := ⟨0, Or.inr (by simp)⟩
+theorem x_slide (h t : G) : h⁻¹ * t ^ 4 * h ∈ slideSet h t := ⟨0, Or.inr (by simp)⟩
 
 /-- Three cosets `k`, `h * k`, `t ^ 2 * h * k` with `k ∈ slideSet`. -/
 def cosetForm (h t : G) : Set G :=
   {g | ∃ k ∈ slideSet h t, g = k ∨ g = h * k ∨ g = t ^ 2 * h * k}
 
 /-- The three cosets are stable under left multiplication by `h`. -/
-theorem h_mul_coset(R : GateRelations h t) {f : G} (hf : f ∈ cosetForm h t) :
+theorem h_mul_coset (R : GateRelations h t) {f : G} (hf : f ∈ cosetForm h t) :
     h * f ∈ cosetForm h t := by
   obtain ⟨k, hk, rfl | rfl | rfl⟩ := hf
   · exact ⟨_, hk, Or.inr (Or.inl rfl)⟩
@@ -138,7 +139,7 @@ theorem h_mul_coset(R : GateRelations h t) {f : G} (hf : f ∈ cosetForm h t) :
     rw [h1, R.h_s_h, h2, h3]; group
 
 /-- The three cosets are stable under left multiplication by `t ^ 2`. -/
-theorem s_mul_coset(R : GateRelations h t) {f : G} (hf : f ∈ cosetForm h t) :
+theorem s_mul_coset (R : GateRelations h t) {f : G} (hf : f ∈ cosetForm h t) :
     t ^ 2 * f ∈ cosetForm h t := by
   obtain ⟨k, hk, rfl | rfl | rfl⟩ := hf
   · exact ⟨_, R.slide_mul (t_slide h t 1) hk, Or.inl (by norm_cast)⟩
@@ -172,15 +173,15 @@ theorem clifford_coset (R : GateRelations h t) {c : G} (hc : c ∈ cliffordSubgr
   simpa using (key 1).1 h1
 
 /-- `h` is a Clifford element. -/
-theorem h_mem(h t : G) : h ∈ cliffordSubgroup h t :=
+theorem h_mem (h t : G) : h ∈ cliffordSubgroup h t :=
   Subgroup.subset_closure (Set.mem_insert _ _)
 
 /-- `t ^ 2` is a Clifford element. -/
-theorem s_mem(h t : G) : t ^ 2 ∈ cliffordSubgroup h t :=
+theorem s_mem (h t : G) : t ^ 2 ∈ cliffordSubgroup h t :=
   Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 /-- `slideSet` consists of Clifford elements. -/
-theorem slide_sub{k : G} (hk : k ∈ slideSet h t) : k ∈ cliffordSubgroup h t := by
+theorem slide_sub {k : G} (hk : k ∈ slideSet h t) : k ∈ cliffordSubgroup h t := by
   have hx : h⁻¹ * t ^ 4 * h ∈ cliffordSubgroup h t := by
     have : h⁻¹ * t ^ 4 * h = h⁻¹ * (t ^ 2 * t ^ 2) * h := by group
     rw [this]
@@ -259,20 +260,20 @@ def normalForms (h t : G) : ℕ → Set G
   | k + 1 => syllableForms h t (k + 1) ∪ (fun g => t * g) '' syllableForms h t k
 
 /-- Clifford elements are syllable forms without syllables. -/
-theorem clifford_subset_syllable(k : ℕ) :
+theorem clifford_subset_syllable (k : ℕ) :
     (cliffordSubgroup h t : Set G) ⊆ syllableForms h t k := by
   cases k with
   | zero => exact subset_rfl
   | succ k => exact fun x hx => Or.inl (Or.inl hx)
 
 /-- Syllable forms are normal forms. -/
-theorem syllable_subset_normal(k : ℕ) : syllableForms h t k ⊆ normalForms h t k := by
+theorem syllable_subset_normal (k : ℕ) : syllableForms h t k ⊆ normalForms h t k := by
   cases k with
   | zero => exact subset_rfl
   | succ k => exact Set.subset_union_left
 
 /-- The syllable forms increase with the bound on the number of syllables. -/
-theorem syllable_mono_succ(k : ℕ) : syllableForms h t k ⊆ syllableForms h t (k + 1) := by
+theorem syllable_mono_succ (k : ℕ) : syllableForms h t k ⊆ syllableForms h t (k + 1) := by
   induction k with
   | zero => exact clifford_subset_syllable 1
   | succ k ih =>
@@ -280,7 +281,7 @@ theorem syllable_mono_succ(k : ℕ) : syllableForms h t k ⊆ syllableForms h t 
       (Set.image_mono ih)
 
 /-- The normal forms increase with the bound on the number of gates `t`, one step. -/
-theorem normal_mono_succ(k : ℕ) : normalForms h t k ⊆ normalForms h t (k + 1) := by
+theorem normal_mono_succ (k : ℕ) : normalForms h t k ⊆ normalForms h t (k + 1) := by
   cases k with
   | zero => exact (syllable_mono_succ 0).trans Set.subset_union_left
   | succ k =>
@@ -580,8 +581,8 @@ theorem gateRelations : GateRelations H_SU T_SU := by
         = T_SU⁻¹ * (H_SU⁻¹ * (H_SU * T_SU * H_SU⁻¹ * T_SU ^ 4 * H_SU * T_SU)) := by group
       _ = T_SU⁻¹ * (H_SU⁻¹ * T_SU ^ 4 * H_SU) := by rw [key2]; group
 
-/-- **Upper count for Clifford+T words.** Every word of at most `L` letters evaluates into a fixed
-finite set with at most `48 * (3 * 2 ^ ((L + 1) / 2) - 2)` elements of `SU(2)`. -/
+/-- **Clifford+T words are normal forms.** Every word of at most `L` letters evaluates to a normal
+form with at most `(L + 1) / 2` gates `T`. The number of these forms is bounded in `normal_card`. -/
 theorem word_values_mem {L : ℕ} (w : FreeGroup (Fin 2)) (hw : w.toWord.length ≤ L) :
     ρ_CliffT w ∈ normalForms H_SU T_SU ((L + 1) / 2) := by
   have h1 : ρ_CliffT w = (w.toWord.map (letterVal H_SU T_SU)).prod := by
@@ -609,7 +610,7 @@ noncomputable def quatMat (v : Fin 4 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![⟨v 0, v 1⟩, ⟨-v 2, v 3⟩; ⟨v 2, v 3⟩, ⟨v 0, -v 1⟩]
 
 /-- The matrix of a unit quaternion lies in `SU(2)`. -/
-theorem quatMat_mem{v : Fin 4 → ℝ} (hv : ∑ i, v i ^ 2 = 1) :
+theorem quatMat_mem {v : Fin 4 → ℝ} (hv : ∑ i, v i ^ 2 = 1) :
     quatMat v ∈ specialUnitaryGroup (Fin 2) ℂ := by
   rw [Fin.sum_univ_four] at hv
   rw [mem_specialUnitaryGroup_iff, mem_unitaryGroup_iff]
@@ -653,7 +654,7 @@ abbrev PackIndex (N : ℕ) : Type := Fin 4 × Bool × (Fin 3 → Fin N)
 noncomputable def gridVal {N : ℕ} (m : Fin N) : ℝ := -1 / 2 + ((m : ℝ) + 1) / (N + 1)
 
 /-- Grid values stay one step away from `1/2` in absolute value. -/
-theorem gridVal_abs{N : ℕ} (m : Fin N) : |gridVal m| ≤ 1 / 2 - 1 / ((N : ℝ) + 1) := by
+theorem gridVal_abs {N : ℕ} (m : Fin N) : |gridVal m| ≤ 1 / 2 - 1 / ((N : ℝ) + 1) := by
   have hN : (0 : ℝ) < (N : ℝ) + 1 := by positivity
   have h1 : ((m : ℝ) + 1) ≤ N := by exact_mod_cast m.2
   have h2 : ((m : ℝ) + 1) / (N + 1) ≤ 1 - 1 / ((N : ℝ) + 1) := by
@@ -669,7 +670,7 @@ noncomputable def bigVal {N : ℕ} (g : Fin 3 → Fin N) : ℝ :=
   Real.sqrt (1 - ∑ i, gridVal (g i) ^ 2)
 
 /-- The squares of three grid values add up to at most `3/4`. -/
-theorem gridVal_sq_sum{N : ℕ} (g : Fin 3 → Fin N) : ∑ i, gridVal (g i) ^ 2 ≤ 3 / 4 := by
+theorem gridVal_sq_sum {N : ℕ} (g : Fin 3 → Fin N) : ∑ i, gridVal (g i) ^ 2 ≤ 3 / 4 := by
   have : ∀ i, gridVal (g i) ^ 2 ≤ 1 / 4 := fun i => by
     have h1 := gridVal_abs (g i)
     have h2 : (0 : ℝ) < 1 / ((N : ℝ) + 1) := by positivity
@@ -679,7 +680,7 @@ theorem gridVal_sq_sum{N : ℕ} (g : Fin 3 → Fin N) : ∑ i, gridVal (g i) ^ 2
   linarith [this 0, this 1, this 2]
 
 /-- The large coordinate is at least `1/2`. -/
-theorem half_le_bigVal{N : ℕ} (g : Fin 3 → Fin N) : 1 / 2 ≤ bigVal g := by
+theorem half_le_bigVal {N : ℕ} (g : Fin 3 → Fin N) : 1 / 2 ≤ bigVal g := by
   rw [bigVal]
   apply Real.le_sqrt_of_sq_le
   linarith [gridVal_sq_sum g]
@@ -690,7 +691,7 @@ noncomputable def packVec {N : ℕ} (p : PackIndex N) : Fin 4 → ℝ :=
     (fun i => gridVal (p.2.2 i))
 
 /-- The quaternion of a label has norm one. -/
-theorem packVec_sq{N : ℕ} (p : PackIndex N) : ∑ i, packVec p i ^ 2 = 1 := by
+theorem packVec_sq {N : ℕ} (p : PackIndex N) : ∑ i, packVec p i ^ 2 = 1 := by
   obtain ⟨c, b, g⟩ := p
   rw [Fin.sum_univ_succAbove _ c]
   have h1 : bigVal g ^ 2 = 1 - ∑ i, gridVal (g i) ^ 2 :=
@@ -810,7 +811,10 @@ private theorem nat_length {N₀ : ℝ} {L : ℕ} (hL : N₀ < L + 1)
   exact Nat.lt_succ_iff.1 (by exact_mod_cast h1)
 
 /-- **A Clifford+T base finder that is accurate to `2 ε₀` needs words of at least 117 letters.**
-The hypotheses are those of the parametric length theorems. -/
+The hypotheses are those of the parametric length theorems. The number 117 comes from the grid
+family of this file and is not optimal for the count: comparing the volume `2 π ^ 2` of the unit
+three-sphere with balls of radius `2 ε₀` in the Euclidean distance of quaternions, which contain
+the row-sum balls, would give 123. That volume argument is not formalized here. -/
 theorem cliffordT_base_length_ge {N₀ : ℝ}
     (baseFinder : ↥(specialUnitaryGroup (Fin 2) ℂ) → FreeGroup (Fin 2))
     (h_bf_approx : BaseFinder_approximates_within cliffordTGeneratingSet baseFinder (2 * ε₀))

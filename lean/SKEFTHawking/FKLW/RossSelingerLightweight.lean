@@ -255,7 +255,10 @@ constructive Dawson-Nielsen Solovay-Kitaev compiler at Clifford+T
 The third conjunct is parametric in `cliffordTFiniteCover_maxLength`
 (the actual maximum word length in the finite ε₀-cover Finset). That
 length is existential; `CliffordTBaseLength.lean` proves the lower bound
-123 for it, and no explicit upper bound is given here. Base words from the synthesis of
+123 for it, and no explicit upper bound is given here. A bound with
+numerical constants, from a different net and for `ε ≤ 1/1000` in the
+spectral norm, is `CliffordTNet.cliffordT_word_length` in
+`CliffordTNumericBound.lean`. Base words from the synthesis of
 Ross and Selinger, of length `O(log(1/ε))`, are not formalized here as a
 finder for every target.
 

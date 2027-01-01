@@ -19,12 +19,17 @@ smallest von Neumann entropy of a density operator `ρ` with `traceDist ρ σ �
   `min 1 (s₁ + … + s_k + δ)`. This adds `δ` to the largest eigenvalue and takes it from the smallest
   ones. The smallest entropy is that of the sharpened spectrum (`isLeast_ballEntropies_sharpened`).
 
+The lower end is an explicit function of the spectrum of `σ` and of `δ`. The upper end is explicit
+up to the two levels `a` and `b`, which are only shown to exist. `isGreatest_ballEntropies_qubit` is a
+numerical case: `σ = diag(9/10, 1/10)` and `δ = 1/20` give the levels `17/20` and `3/20`.
+
 The certificate form `entropy_le_cross_add_spread` holds for any full-rank reference state `ω` and
 does not need the levels. The ends lie inside the sharp Fannes-Audenaert window of the library
-(`flattened_le_fannes_window`, `fannes_window_le_sharpened`).
+(`flattened_le_fannes_window`, `log_card_le_fannes_window`, `fannes_window_le_sharpened`).
 
 The results are known: E. P. Hanson and N. Datta, "Maximum and minimum entropy states yielding local
-continuity bounds", J. Math. Phys. 59, 042204 (2018). The proof of the upper end by the inequality
+continuity bounds", J. Math. Phys. 59, 042204 (2018), arXiv:1706.02212. The proof of the
+upper end by the inequality
 `log x ≤ x - 1` and of the lower end by summation by parts is written out here.
 -/
 
@@ -45,9 +50,9 @@ private theorem cfc_const_eq {M : Matrix ι ι ℂ} (hM : M.IsHermitian) (c : �
     rw [smul_one_eq_diagonal]; rfl
   rw [Matrix.IsHermitian.cfc, h, map_smul, map_one]
 
-/-- **A change of state of trace distance `δ` changes an expectation by at most `δ` times the
-spread.** If the eigenvalues of `ω` lie in `[m, M]` and `f` maps them into `[lo, hi]`, then
-`tr (D f(ω)) ≤ tr D₊ (hi - lo)` for a traceless Hermitian `D`. -/
+/-- **A traceless change of state changes an expectation by at most half its trace norm times the
+spread.** If `f` maps the eigenvalues of the Hermitian operator `ω` into `[lo, hi]`, then
+`Re tr (D f(ω)) ≤ ½ ‖D‖₁ (hi - lo)` for every traceless Hermitian `D`. -/
 private theorem re_trace_mul_cfc_le {D ω : Matrix ι ι ℂ} (hD : D.IsHermitian) (hD0 : D.trace = 0)
     (hω : ω.IsHermitian) {f : ℝ → ℝ} {lo hi : ℝ} (hlo : ∀ i, lo ≤ f (hω.eigenvalues i))
     (hhi : ∀ i, f (hω.eigenvalues i) ≤ hi) :
@@ -242,14 +247,14 @@ noncomputable def sharpen (s : ℕ → ℝ) (δ : ℝ) (k : ℕ) : ℝ :=
   sharpenSum s δ (k + 1) - sharpenSum s δ k
 
 /-- The partial sums of `sharpen` are `sharpenSum`. -/
-theorem sum_sharpen(s : ℕ → ℝ) (δ : ℝ) (k : ℕ) :
+theorem sum_sharpen (s : ℕ → ℝ) (δ : ℝ) (k : ℕ) :
     ∑ i ∈ Finset.range k, sharpen s δ i = sharpenSum s δ k := by
   simp only [sharpen]
   have h0 : sharpenSum s δ 0 = 0 := by simp [sharpenSum]
   rw [Finset.sum_range_sub, h0, sub_zero]
 
 /-- The sharpened spectrum is nonnegative. -/
-theorem sharpen_nonneg{s : ℕ → ℝ} {δ : ℝ} (hs : ∀ i, 0 ≤ s i) (hδ : 0 ≤ δ) (k : ℕ) :
+theorem sharpen_nonneg {s : ℕ → ℝ} {δ : ℝ} (hs : ∀ i, 0 ≤ s i) (hδ : 0 ≤ δ) (k : ℕ) :
     0 ≤ sharpen s δ k := by
   rw [sharpen, sharpenSum, sharpenSum, ite_eq_right (Nat.succ_ne_zero k), sub_nonneg]
   by_cases hk : k = 0
@@ -259,7 +264,7 @@ theorem sharpen_nonneg{s : ℕ → ℝ} {δ : ℝ} (hs : ∀ i, 0 ≤ s i) (hδ 
     exact min_le_min le_rfl (by linarith [hs k])
 
 /-- Sharpening keeps the total equal to one. -/
-theorem sharpenSum_total{s : ℕ → ℝ} {δ : ℝ} {N : ℕ} (hδ : 0 ≤ δ)
+theorem sharpenSum_total {s : ℕ → ℝ} {δ : ℝ} {N : ℕ} (hδ : 0 ≤ δ)
     (h1 : ∑ i ∈ Finset.range N, s i = 1) : sharpenSum s δ N = 1 := by
   have hN : N ≠ 0 := by rintro rfl; simp at h1
   rw [sharpenSum, ite_eq_right hN, h1, min_eq_left (by linarith)]
@@ -302,11 +307,11 @@ noncomputable def withSpectrum {σ : Matrix ι ι ℂ} (hσ : σ.IsHermitian) (w
   Unitary.conjStarAlgAut ℂ _ hσ.eigenvectorUnitary (diagonal (RCLike.ofReal ∘ w))
 
 /-- With its own eigenvalues the construction gives back `σ`. -/
-theorem withSpectrum_eigenvalues{σ : Matrix ι ι ℂ} (hσ : σ.IsHermitian) :
+theorem withSpectrum_eigenvalues {σ : Matrix ι ι ℂ} (hσ : σ.IsHermitian) :
     withSpectrum hσ hσ.eigenvalues = σ := hσ.spectral_theorem.symm
 
 /-- Real eigenvalues give a Hermitian operator. -/
-theorem withSpectrum_isHermitian{σ : Matrix ι ι ℂ} (hσ : σ.IsHermitian) (w : ι → ℝ) :
+theorem withSpectrum_isHermitian {σ : Matrix ι ι ℂ} (hσ : σ.IsHermitian) (w : ι → ℝ) :
     (withSpectrum hσ w).IsHermitian := by
   rw [Matrix.IsHermitian, ← Matrix.star_eq_conjTranspose, withSpectrum, ← map_star,
     Matrix.star_eq_conjTranspose, diagonal_conjTranspose]
@@ -332,7 +337,7 @@ theorem sum_eigenvalues_withSpectrum {σ : Matrix ι ι ℂ} (hσ : σ.IsHermiti
   simpa only [Multiset.map_map, Finset.sum_eq_multiset_sum, Function.comp_def] using h2
 
 /-- A probability vector of eigenvalues gives a density operator. -/
-theorem withSpectrum_isDensityOperator{σ : Matrix ι ι ℂ} (hσ : σ.IsHermitian) {w : ι → ℝ}
+theorem withSpectrum_isDensityOperator {σ : Matrix ι ι ℂ} (hσ : σ.IsHermitian) {w : ι → ℝ}
     (h0 : ∀ i, 0 ≤ w i) (h1 : ∑ i, w i = 1) : IsDensityOperator (withSpectrum hσ w) := by
   constructor
   · rw [withSpectrum, Unitary.conjStarAlgAut_apply]
@@ -377,7 +382,8 @@ private theorem spectra_dist {ρ σ : Matrix ι ι ℂ} (hρ : ρ.IsHermitian) (
   linarith
 
 omit [DecidableEq ι] in
-private theorem nonempty_of_density{ρ : Matrix ι ι ℂ} (hρ : IsDensityOperator ρ) : Nonempty ι := by
+private theorem nonempty_of_density {ρ : Matrix ι ι ℂ} (hρ : IsDensityOperator ρ) :
+    Nonempty ι := by
   by_contra h
   rw [not_nonempty_iff] at h
   have := hρ.2
@@ -681,6 +687,17 @@ theorem flattened_le_fannes_window {σ : Matrix ι ι ℂ} (hσ : IsDensityOpera
     (isGreatest_ballEntropies_flattened hσ hab h1 h2).1)).2
   linarith
 
+/-- **The upper end `log d` lies inside the sharp Fannes-Audenaert window**, when the maximally
+mixed state is within `δ` of `σ`. -/
+theorem log_card_le_fannes_window {σ : Matrix ι ι ℂ} (hσ : IsDensityOperator σ) {δ : ℝ}
+    (hd : 2 ≤ Fintype.card ι)
+    (hσδ : traceDist ((((Fintype.card ι : ℝ)⁻¹ : ℝ) : ℂ) • (1 : Matrix ι ι ℂ)) σ ≤ δ)
+    (hδ : δ ≤ 1 - 1 / (Fintype.card ι : ℝ)) :
+    Real.log (Fintype.card ι)
+      ≤ vonNeumannEntropy hσ.1.isHermitian + Real.qaryEntropy (Fintype.card ι) δ := by
+  have h := (abs_le.1 (mem_window hσ hd hδ (isGreatest_ballEntropies_log_card hσ hσδ).1)).2
+  linarith
+
 /-- **The lower end lies inside the sharp Fannes-Audenaert window** of the library. -/
 theorem fannes_window_le_sharpened {σ : Matrix ι ι ℂ} (hσ : IsDensityOperator σ) {δ : ℝ}
     (hδ0 : 0 ≤ δ) (hd : 2 ≤ Fintype.card ι) (hδ : δ ≤ 1 - 1 / (Fintype.card ι : ℝ)) :
@@ -689,5 +706,52 @@ theorem fannes_window_le_sharpened {σ : Matrix ι ι ℂ} (hσ : IsDensityOpera
           Real.negMulLog (sharpen (sortedSpectrum hσ.1.isHermitian) δ k) := by
   have h := (abs_le.1 (mem_window hσ hd hδ (isLeast_ballEntropies_sharpened hσ hδ0).1)).1
   linarith
+
+/-! ## 7. A numerical case -/
+
+/-- A sum over the eigenvalues of a real diagonal matrix is the sum over its entries. -/
+private theorem sum_eigenvalues_diagonal {w : ι → ℝ}
+    (h : (diagonal (RCLike.ofReal ∘ w : ι → ℂ)).IsHermitian) (f : ℝ → ℝ) :
+    ∑ i, f (h.eigenvalues i) = ∑ i, f (w i) := by
+  have hms : Multiset.map h.eigenvalues Finset.univ.val = Multiset.map w Finset.univ.val := by
+    have hofReal : Function.Injective (RCLike.ofReal : ℝ → ℂ) := Complex.ofReal_injective
+    apply Multiset.map_injective hofReal
+    rw [Multiset.map_map, Multiset.map_map, ← h.roots_charpoly_eq_eigenvalues,
+      charpoly_diagonal, Finset.prod_eq_multiset_prod]
+    rw [show (fun i => Polynomial.X - Polynomial.C ((RCLike.ofReal ∘ w : ι → ℂ) i))
+          = (fun a => Polynomial.X - Polynomial.C a) ∘ (RCLike.ofReal ∘ w : ι → ℂ) from rfl,
+      ← Multiset.map_map, Polynomial.roots_multiset_prod_X_sub_C]
+  have h2 := congrArg (fun s => (Multiset.map f s).sum) hms
+  simpa only [Multiset.map_map, Finset.sum_eq_multiset_sum, Function.comp_def] using h2
+
+/-- The qubit state `diag(9/10, 1/10)`. -/
+noncomputable def qubitExample : Matrix (Fin 2) (Fin 2) ℂ :=
+  diagonal (RCLike.ofReal ∘ ![(9 / 10 : ℝ), 1 / 10])
+
+/-- `diag(9/10, 1/10)` is a density operator. -/
+theorem qubitExample_isDensityOperator : IsDensityOperator qubitExample := by
+  constructor
+  · refine Matrix.PosSemidef.diagonal fun i => ?_
+    simp only [Pi.zero_apply, Function.comp_apply]
+    refine Complex.zero_le_real.mpr ?_
+    fin_cases i <;> norm_num
+  · rw [qubitExample, trace_diagonal, Fin.sum_univ_two]
+    norm_num [Function.comp_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+
+/-- **A numerical case of the upper end.** For `σ = diag(9/10, 1/10)` and `δ = 1/20` the levels are
+`a = 17/20` and `b = 3/20`, and the largest entropy in the ball is that of `(17/20, 3/20)`. -/
+theorem isGreatest_ballEntropies_qubit : IsGreatest (ballEntropies qubitExample (1 / 20))
+    (Real.negMulLog (17 / 20) + Real.negMulLog (3 / 20)) := by
+  have hσ := qubitExample_isDensityOperator
+  have hs : ∀ f : ℝ → ℝ, ∑ i, f (hσ.1.isHermitian.eigenvalues i) = f (9 / 10) + f (1 / 10) := by
+    intro f
+    refine (sum_eigenvalues_diagonal (w := ![(9 / 10 : ℝ), 1 / 10]) hσ.1.isHermitian f).trans ?_
+    rw [Fin.sum_univ_two]
+    rfl
+  have h := isGreatest_ballEntropies_flattened hσ (a := 17 / 20) (b := 3 / 20) (δ := 1 / 20)
+    (by norm_num) ((hs fun x => max (x - 17 / 20) 0).trans (by norm_num))
+    ((hs fun x => max (3 / 20 - x) 0).trans (by norm_num))
+  rw [hs fun x => Real.negMulLog (min (17 / 20) (max (3 / 20) x))] at h
+  convert h using 3 <;> norm_num
 
 end SKEFTHawking.QuantumNetwork

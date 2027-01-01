@@ -35,8 +35,9 @@ Results. Every check has weight at most `w`, and `y = (w - 1) (q + 2 √p)`.
   `ToricCode.exists_forall_toric_flaggedFailure_le`: the failure probability tends to zero.
 * `FlaggedStoch.of_iIndepFun`, `flaggedStoch_independentLaw`: independent locations satisfy
   the joint law. Correlated laws that satisfy it are in `FlaggedNoise`.
-* `separate_laws_not_sufficient`, `separate_laws_not_flaggedStoch`: local stochastic flags at rate
-  `q` and local stochastic hidden errors at rate `p` do not give the joint law.
+* `separate_laws_not_flaggedStoch`: local stochastic flags at rate `q` and local stochastic hidden
+  errors at rate `p` do not give the joint law, for `0 < q, p < 1`. The law used for this is in
+  `separate_laws_joint_eq_min`, where both events happen at once with probability `min q p`.
   `separate_laws_break_bound`: then the bound of
   `measure_flaggedFailure_le_div` can fail too, here on five columns with `q = 1/10` and
   `p = 1/10000`. `FlaggedStoch.of_separate`: separate laws at the rates `q²` and `p²` are enough.
@@ -757,7 +758,7 @@ two locations and a law for which the flags are local stochastic at rate `q` and
 errors at rate `p`, and location `0` is flagged and location `1` has a hidden error, both at
 once, with probability `min q p`. Both events are one event here. For rates strictly between `0`
 and `1` this is more than `q p`; see `separate_laws_not_flaggedStoch`. -/
-theorem separate_laws_not_sufficient {q p : ℝ≥0∞} (hq1 : q ≤ 1) (hp1 : p ≤ 1) :
+theorem separate_laws_joint_eq_min {q p : ℝ≥0∞} (hq1 : q ≤ 1) (hp1 : p ≤ 1) :
     ∃ flag hid : Fin 2 → Set Bool,
       LocalStoch (allOrNothing (min q p)) flag q ∧ LocalStoch (allOrNothing (min q p)) hid p ∧
       allOrNothing (min q p) (flag 0 ∩ hid 1) = min q p :=
@@ -767,7 +768,7 @@ theorem separate_laws_not_sufficient {q p : ℝ≥0∞} (hq1 : q ≤ 1) (hp1 : p
     by simp [allOrNothing_true]⟩
 
 /-- **Separate bounds do not give the joint bound.** For rates `0 < q, p < 1` the probability
-`min q p` of `separate_laws_not_sufficient` is larger than `q p`, so that law does not satisfy
+`min q p` of `separate_laws_joint_eq_min` is larger than `q p`, so that law does not satisfy
 `FlaggedStoch` at the rates `q`, `p`. -/
 theorem separate_laws_not_flaggedStoch {q p : ℝ≥0∞} (hq0 : 0 < q) (hq1 : q < 1) (hp0 : 0 < p)
     (hp1 : p < 1) :
@@ -782,7 +783,7 @@ theorem separate_laws_not_flaggedStoch {q p : ℝ≥0∞} (hq0 : 0 < q) (hq1 : q
         _ = q := mul_one q
     · calc q * p < 1 * p := ENNReal.mul_lt_mul_left hp0.ne' hpt hq1
         _ = p := one_mul p
-  obtain ⟨flag, hid, h1, h2, h3⟩ := separate_laws_not_sufficient hq1.le hp1.le
+  obtain ⟨flag, hid, h1, h2, h3⟩ := separate_laws_joint_eq_min hq1.le hp1.le
   refine ⟨hlt, flag, hid, h1, h2, fun h => ?_⟩
   have h4 := h {0} {1} (by simp)
   simp only [mem_singleton, Set.iInter_iInter_eq_left, h3, card_singleton, pow_one] at h4
