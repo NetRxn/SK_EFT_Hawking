@@ -21,12 +21,14 @@ multiplicity, numerator or subtraction. `Π` is dimensionless.
   logarithm is not: at `r = Λ²` it is `-1 / 16π²`. It approximates `Π` for `r ≪ Λ²` only.
 * `hasDerivAt_regulatedBubble`, `regulatedBubble_strictAntiOn`, `regulatedBubble_strictMonoOn`:
   the derivative in `r`, and monotonicity in `r` and in `Λ`.
-* `existsUnique_regulated_zero`, `regulated_zero_bounds`: `1 / u - c Π(r, Λ)` has exactly one
-  positive zero, and its distance from the zero `vestigial_r_e_star` of the logarithmic form.
+* `existsUnique_regulated_zero`, `regulated_zero_eq`, `regulated_zero_bounds`:
+  `1 / u - c Π(r, Λ)` has exactly one positive zero, its exact ratio to the zero
+  `vestigial_r_e_star` of the logarithmic form, and simple bounds on the ratio.
 
-The derivation follows `L1_REGULATED_SCALAR_BUBBLE.md` in
+The integral is textbook material. The derivation follows `L1_REGULATED_SCALAR_BUBBLE.md` in
 `docs/audits/2026-10-17-publication-substance-construction/`. Nothing here derives the propagator,
-the cutoff or the couplings `u` and `c` from a microscopic model. Nothing is said about a full loop
+the cutoff or the couplings `u` and `c` from a microscopic model. Nonzero external momentum and
+unequal masses of the two propagators are not covered. Nothing is said about a full loop
 calculation, a metric channel, Newton's constant or the speed of gravitational waves.
 -/
 
@@ -305,8 +307,37 @@ theorem existsUnique_regulated_zero {u c Λ : ℝ} (hu : 0 < u) (hc : 0 < c) (h�
   refine ⟨r, ⟨ha0.trans_le hr.1, hr'⟩, fun s hs => ?_⟩
   exact hanti.injOn hs.1 (ha0.trans_le hr.1) (hs.2.trans hr'.symm)
 
+/-- **The exact ratio of the two zeros.** If `r` is the zero for the exact integral and
+`x = r / Λ²`, then `r = r* (1 + x) exp (x / (1 + x))`, where `r*` is the zero `vestigial_r_e_star`
+of the logarithmic form. -/
+theorem regulated_zero_eq {u c Λ r : ℝ} (hu : 0 < u) (hc : 0 < c) (hΛ : 0 < Λ) (hr : 0 < r)
+    (h : 1 / u - c * regulatedBubble r Λ = 0) :
+    r = vestigial_r_e_star u c Λ *
+      ((1 + r / Λ ^ 2) * exp (r / Λ ^ 2 / (1 + r / Λ ^ 2))) := by
+  have hpi := pi_pos
+  have hP : regulatedBubble r Λ = 1 / (c * u) := by
+    rw [sub_eq_zero, div_eq_iff hu.ne'] at h
+    rw [eq_div_iff (by positivity)]
+    linarith
+  have h1 := regulatedBubble_sub_bubble_integral hr hΛ
+  have hlog : log (Λ ^ 2 / r) = -log (r / Λ ^ 2) := by rw [← log_inv, inv_div]
+  rw [hP, bubble_integral, hlog] at h1
+  have hx : 0 < r / Λ ^ 2 := by positivity
+  have hr' : r = Λ ^ 2 * (r / Λ ^ 2) := by field_simp
+  rw [vestigial_r_e_star]
+  conv_lhs => rw [hr']
+  generalize r / Λ ^ 2 = x at h1 hx ⊢
+  have h2 : log x = -16 * π ^ 2 / (c * u) - 1 + log (1 + x) + x / (1 + x) := by
+    have h3 : 16 * π ^ 2 * (1 / (16 * π ^ 2)) = 1 := by field_simp
+    linear_combination 16 * π ^ 2 * h1 + (-log x - 1 + log (1 + x) + x / (1 + x)) * h3
+  rw [mul_assoc]
+  congr 1
+  refine (exp_log hx).symm.trans ((congrArg exp h2).trans ?_)
+  rw [exp_add, exp_add, exp_log (by positivity), mul_assoc]
+
 /-- **The zero of the logarithmic form is too small**, by a factor below `exp (2r / Λ²)`, where `r`
-is the zero for the exact integral. The two agree in the limit `r ≪ Λ²`. -/
+is the zero for the exact integral. The two agree in the limit `r ≪ Λ²`. The factor says little
+when `r / Λ²` is not small; `regulated_zero_eq` gives the exact ratio. -/
 theorem regulated_zero_bounds {u c Λ r : ℝ} (hu : 0 < u) (hc : 0 < c) (hΛ : 0 < Λ) (hr : 0 < r)
     (h : 1 / u - c * regulatedBubble r Λ = 0) :
     vestigial_r_e_star u c Λ < r ∧

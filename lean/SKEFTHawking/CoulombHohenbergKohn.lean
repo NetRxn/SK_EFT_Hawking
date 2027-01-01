@@ -944,10 +944,10 @@ theorem exists_isCoulombGroundState_one_electron (m : ℝ) (hm : 0 < m) (R : Spa
   exact ⟨Ψ, ElectronState.isCoulombGroundState_iff_energy.2
     (hΨ.trans (groundStateEnergy_one_electron m hm R hZ).symm)⟩
 
-/-- **The density of a one-electron ground state fixes the nucleus.** Ground states of one electron
-in the fields of two nuclei, the first of positive charge `Z`, have the same density only if
-position and charge agree. The charge `Z'` is not assumed positive. For `Z' > 0` both ground
-states exist, by `exists_isCoulombGroundState_one_electron`. -/
+/-- **The density of a one-electron ground state fixes the nucleus.** Two ground states of
+one electron, in the field of one nucleus each, the first of positive charge `Z`, have the same
+density only if position and charge of the two nuclei agree. The charge `Z'` is not assumed
+positive. For `Z' > 0` both ground states exist, by `exists_isCoulombGroundState_one_electron`. -/
 theorem nucleus_eq_of_one_electron_density {m : ℝ} {hm : 0 < m} {R R' : Space 3} {Z Z' : ℝ}
     (hZ : 0 < Z) {c c' : ℝ} {Ψ Φ : ElectronState 1 m hm}
     (hΨ : Ψ.IsCoulombGroundState c {(R, Z)}) (hΦ : Φ.IsCoulombGroundState c' {(R', Z')})

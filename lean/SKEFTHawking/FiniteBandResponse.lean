@@ -6,9 +6,10 @@ import SKEFTHawking.FiniteBandSpectrum
 The mode of `FiniteBandSpectrum` is coupled with amplitude decay rate `γ` (its energy decays at
 `2γ`) to a bath with a flat band of half width `W`. This file compares its response `g(t)` with the
 exponential decay `exp(-γ|t|)`. The model is that of Friedrichs and of Weisskopf and Wigner
-(attributions given from memory). No novelty is claimed. The elimination of the bath from the
-oscillator-bath model, which leads to the memory equation below, is standard and not formalized
-here.
+(attributions given from memory). No novelty is claimed. This file starts from the memory equation
+below. `OscillatorBath.lean` eliminates a bath of finitely many modes from its equations of motion
+(`IsAmplitude.hasDerivAt_mode`) and bounds the distance of a finite, equally spaced bath from the
+response treated here (`norm_flatBath_sub_exp_le`).
 
 Main results, for all `γ, W > 0`. The condition `γ ≤ W` is not needed, but for `γ/W ≥ π/2` the bound
 says no more than the trivial bound 2. The constant `4/π` is not claimed to be sharp for the
@@ -1085,9 +1086,9 @@ theorem cavityResponse_zero {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) : cavityRes
 
 /-- **The response solves the memory equation of the flat band**:
 `g'(t) = -∫₀ᵗ K(t - s) g(s) ds` with `K(t) = (2γ/π) sin(Wt)/t`. By
-`eq_cavityResponse_of_memory_equation` it is the only solution for `t ≥ 0`. That the cavity
-amplitude of the oscillator-bath model obeys this equation is the standard elimination of the bath,
-which is not formalized here. -/
+`eq_cavityResponse_of_memory_equation` it is the only solution for `t ≥ 0`. For a bath of finitely
+many modes the elimination that leads to an equation of this form is
+`OscillatorBath.IsAmplitude.hasDerivAt_mode` in `OscillatorBath.lean`. -/
 theorem hasDerivAt_cavityResponse {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (cavityResponse γ W)
       (-∫ s in (0 : ℝ)..t, (memoryKernel γ W (t - s) : ℂ) * cavityResponse γ W s) t := by

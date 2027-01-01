@@ -37,24 +37,28 @@ units of `ℏ`. That statement about operators is not formalized.
   number of excitations is conserved.
 * `IsAmplitude.hasDerivAt_mode`: the bath eliminated, with `K(t) = Σ_j |g_j|² exp(-i ω_j t)`.
 * `norm_memory_sub_exp_le`: the **memoryless approximation** for an arbitrary continuous kernel `k`.
-  With `R(t) = Γ - ∫₀ᵗ k` the response differs from `exp(-Γ t)` by at most
-  `∫₀ᵗ |R| · (1 + t ∫₀ᵗ |k|)`.
-* `norm_memory_sub_memory_le`: two kernels within `δ` of each other give responses within
-  `(δ T²/2) exp (C T²)`, where `C` bounds one of the kernels.
+  With `R(t) = Γ - ∫₀ᵗ k`, a response of modulus at most one on `[0, t]` and a rate with `Re Γ ≥ 0`,
+  the response differs from `exp(-Γ t)` by at most `∫₀ᵗ |R| · (1 + t ∫₀ᵗ |k|)`.
+* `norm_memory_sub_memory_le`: two kernels within `δ` of each other on `[0, T]` give responses
+  within `(δ T²/2) exp (C T²)` at `T`, where `C` bounds the second kernel and the first response has
+  modulus at most one on `[0, T]`.
 * `norm_flatBath_sub_exp_le`, `exists_modes_markov`: for `n` equally spaced modes on a band of half
   width `W` the response is within `(4/π) γ/W` of `exp(-γ t)`, up to an explicit error of order
   `1/n` at fixed time. The continuum estimate is the one of `FiniteBandResponse`.
 
-The models are those of Caldeira and Leggett and of Friedrichs, Weisskopf and Wigner (attributions
-given from memory). The rotating-wave part follows sections 2, 4 and 7 of
-`E1_HAMILTONIAN_BATH_MEMORY_MARKOV_ERROR.md` in
+The position-coupled model is that of Ford, Kac and Mazur, J. Math. Phys. 6, 504 (1965), Zwanzig,
+J. Stat. Phys. 9, 215 (1973), and Caldeira and Leggett, Ann. Phys. 149, 374 (1983). The exchange
+model is that of Friedrichs, Weisskopf and Wigner. These attributions are given from memory. The
+rotating-wave part follows sections 2, 4 and 7 of `E1_HAMILTONIAN_BATH_MEMORY_MARKOV_ERROR.md` in
 `docs/audits/2026-10-17-publication-substance-construction/`. That note does not contain the
 position-coupled model.
 
-Not covered: thermal averages and the noise correlations of `F`, operators on Fock space, infinite
-baths as Hamiltonian systems, and bounds for times beyond the recurrence time of a finite bath. A
-finite bath has no decay at late times, so each comparison with friction is a statement at finite
-time.
+Not covered: the existence of motions of the position-coupled model beyond the example `twoBath`,
+the error that the memoryless approximation makes in the trajectory (`abs_friction_error_le` bounds
+the force along the exact motion), thermal averages and the noise correlations of `F`, operators on
+Fock space, infinite baths as Hamiltonian systems, and bounds for times beyond the recurrence time
+of a finite bath. A finite bath has no decay at late times, so each comparison with friction is a
+statement at finite time.
 -/
 
 noncomputable section
@@ -405,7 +409,9 @@ theorem residual_frictionKernel (B : Bath ι) (Γ t : ℝ) : residual Γ B.frict
 /-- **Error of the memoryless approximation.** Replace the memory term by the friction `Γ P(t)/M`.
 If the acceleration `P'/M` is at most `A` on `[0, t]`, the force changes by at most
 `|R(t)| |P(0)/M| + A ∫₀ᵗ |R|` with `R(t) = Γ - ∫₀ᵗ γ`. The bound is useful while both `R(t)` and
-`A ∫₀ᵗ |R|` are small. For a finite bath `∫₀ᵗ |R|` grows without limit at late times. -/
+`A ∫₀ᵗ |R|` are small. For a finite bath `∫₀ᵗ |R|` grows without limit at late times, unless `Γ = 0`
+and all couplings vanish (a remark). The bound is on the force along the exact motion and not on
+the distance between two trajectories. -/
 theorem IsMotion.abs_friction_error_le (h : B.IsMotion M V Q P q p) (hV : ContDiff ℝ 1 V)
     (Γ : ℝ) {A t : ℝ} (ht : 0 ≤ t) (hA : ∀ s ∈ Icc 0 t, |deriv P s / M| ≤ A) :
     |deriv P t - (-deriv V (Q t) - Γ * (P t / M) +
@@ -475,10 +481,10 @@ theorem twoBath_isMotion : twoBath.IsMotion 1 (fun x => 3 * x ^ 2) Real.cos (fun
       simp [twoBath]
   · fin_cases j
     · refine ((Real.hasDerivAt_sin t).const_mul 2).neg.congr_deriv ?_
-      simp [twoBath]
+      change -(2 * Real.cos t) = -(1 * 2 ^ 2 * (2 * Real.cos t)) + 6 * Real.cos t
       ring
     · refine ((Real.hasDerivAt_sin t).const_mul (3 / 2)).neg.congr_deriv ?_
-      simp [twoBath]
+      change -(3 / 2 * Real.cos t) = -(1 * 3 ^ 2 * (3 / 2 * Real.cos t)) + 12 * Real.cos t
       ring
 
 /-! ## The memoryless approximation of a memory equation -/
@@ -512,8 +518,9 @@ lemma IsResponse.continuousOn_rate (hk : Continuous k) (hg : IsResponse k g) :
 /-- **The memoryless approximation, for every continuous kernel.** Let `g` be a response of modulus
 at most one, and let `Γ` be a rate with `Re Γ ≥ 0`. With `R(t) = Γ - ∫₀ᵗ k`,
 `|g(t) - exp(-Γ t)| ≤ ∫₀ᵗ |R| · (1 + t ∫₀ᵗ |k|)`.
-The bound is small when the kernel is short: `∫₀ᵗ k` must settle to `Γ` in a time much shorter
-than `1/|Γ|`. Nothing is assumed on the sign of `k`. -/
+The bound is small when `∫₀ᵗ |R|` is small, that is, when `∫₀ᵗ k` settles to `Γ` in a time much
+shorter than `1/|Γ|`, and `t ∫₀ᵗ |k|` stays bounded. A short kernel alone is not enough. Nothing is
+assumed on the sign of `k`. -/
 theorem norm_memory_sub_exp_le (hk : Continuous k) {Γ : ℂ} (hΓ : 0 ≤ Γ.re) (hg : IsResponse k g)
     {t : ℝ} (ht : 0 ≤ t) (hb : ∀ s ∈ Icc 0 t, ‖g s‖ ≤ 1) :
     ‖g t - Complex.exp (-(Γ * t))‖ ≤
@@ -578,8 +585,11 @@ theorem norm_memory_sub_exp_le (hk : Continuous k) {Γ : ℂ} (hΓ : 0 ≤ Γ.re
       smul_eq_mul, ← hI]
     ring
 
-/-- **Kernels that are close give responses that are close.** If `k₁` and `k₂` differ by at most `δ`
-on `[0, T]` and `|k₂| ≤ C` there, two responses differ at `T` by at most `(δ T²/2) exp (C T²)`. -/
+/-- **Kernels that are close give responses that are close.** If on `[0, T]` the kernels `k₁` and
+`k₂` differ by at most `δ`, `|k₂| ≤ C` and the response `g₁` has modulus at most one, then the
+responses differ at `T` by at most `(δ T²/2) exp (C T²)`. The bound on `g₁` is needed: for
+`k₁ = -δ` and `k₂ = 0` the response `g₁ = cosh (√δ T)` violates the estimate. Because of the
+exponential factor the estimate is useful only for very small `δ` once `C T²` is large. -/
 theorem norm_memory_sub_memory_le {k₁ k₂ g₁ g₂ : ℝ → ℂ} (hk₁ : Continuous k₁)
     (hk₂ : Continuous k₂) (h₁ : IsResponse k₁ g₁) (h₂ : IsResponse k₂ g₂) {δ C T : ℝ}
     (hT : 0 ≤ T) (hb : ∀ s ∈ Icc 0 T, ‖g₁ s‖ ≤ 1) (hδ : ∀ s ∈ Icc 0 T, ‖k₁ s - k₂ s‖ ≤ δ)
@@ -743,14 +753,18 @@ theorem IsAmplitude.excitation_eq (h : IsAmplitude ω₀ ω g a b) (t : ℝ) :
       refine (h.mode t).norm_sq.congr_deriv ?_
       generalize ∑ j, g j * b t j = S
       rw [Complex.inner]
-      simp [Complex.mul_re, Complex.mul_im]
+      simp only [Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.add_re,
+        Complex.add_im, Complex.I_re, Complex.I_im, Complex.conj_re, Complex.conj_im,
+        Complex.ofReal_re, Complex.ofReal_im]
       ring
     have hb : ∀ j ∈ Finset.univ, HasDerivAt (fun t => ‖b t j‖ ^ 2)
         (-(2 * (g j * b t j * conj (a t)).im)) t := by
       intro j _
       refine (h.bath t j).norm_sq.congr_deriv ?_
       rw [Complex.inner]
-      simp [Complex.mul_re, Complex.mul_im]
+      simp only [Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.add_re,
+        Complex.add_im, Complex.I_re, Complex.I_im, Complex.conj_re, Complex.conj_im,
+        Complex.ofReal_re, Complex.ofReal_im]
       ring
     refine (ha.add (HasDerivAt.fun_sum hb)).congr_deriv ?_
     rw [Finset.sum_neg_distrib, ← Finset.mul_sum, Finset.sum_mul, Complex.im_sum, add_neg_cancel]
@@ -887,7 +901,8 @@ open FiniteBand
 /-- The frequencies `ω₀ - W + (2W/n) j`, `j < n`, equally spaced on the band of half width `W`. -/
 def flatFreq (ω₀ W : ℝ) (n : ℕ) (j : Fin n) : ℝ := ω₀ + (-W + 2 * W / n * (j : ℕ))
 
-/-- The couplings `√(2γW/(πn))`, which spread the spectral density `γ/π` over the band. -/
+/-- The couplings `√(2γW/(πn))`, which spread the spectral density `γ/π` over the band. Here `γ` is
+the decay rate of the amplitude; the number of excitations `|a|²` decays at the rate `2γ`. -/
 def flatCoupling (γ W : ℝ) (n : ℕ) (_ : Fin n) : ℂ := ((√(2 * γ * W / (Real.pi * n)) : ℝ) : ℂ)
 
 lemma norm_phase_sub_le (t x y : ℝ) : ‖phase t x - phase t y‖ ≤ |x - y| * |t| := by
@@ -979,7 +994,9 @@ from `exp(-γ t)` by at most `(4/π) γ/W + (2γW² t³/(πn)) exp(2γW t²/π)`
 
 The first term is the error of the memoryless approximation for the continuous band, uniform in time
 (`FiniteBand.norm_cavityResponse_sub_exp_le`). The second is the error of the finite number of
-modes. It is not uniform in time: a finite bath returns the excitation. For positive bath
+modes. It is not uniform in time: a finite bath returns the excitation. Its exponential factor comes
+from a general growth estimate, so the bound needs a very large `n` once `γ W t²` is large; it does
+not say that so many modes are necessary. For positive bath
 frequencies take `W < ω₀`. This is not needed for the estimate. -/
 theorem norm_flatBath_sub_exp_le {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) {n : ℕ} (hn : 0 < n)
     {a : ℝ → ℂ} {b : ℝ → Fin n → ℂ}
@@ -1012,12 +1029,13 @@ theorem norm_flatBath_sub_exp_le {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) {n : �
     (cavityResponse γ W t) ((Real.exp (-(γ * t)) : ℝ) : ℂ)
   linarith
 
-/-- **Enough modes suffice.** For every time `T` and tolerance `ε > 0`, all sufficiently large
-equally spaced baths follow `exp(-γ t)` within `(4/π) γ/W + ε` on `[0, T]`. The motions exist by
-`exists_isAmplitude`. -/
+/-- **Enough modes suffice.** For every time `T` and tolerance `ε > 0` there is a number `N` such
+that for every equally spaced bath of at least `N` modes, every motion that starts with unit
+amplitude and an empty bath follows `exp(-γ t)` within `(4/π) γ/W + ε` on `[0, T]`. Such motions
+exist for every `n` by `exists_isAmplitude`. -/
 theorem exists_modes_markov {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) (ω₀ T : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ N : ℕ, ∀ n ≥ N, ∃ (a : ℝ → ℂ) (b : ℝ → Fin n → ℂ),
-      IsAmplitude ω₀ (flatFreq ω₀ W n) (flatCoupling γ W n) a b ∧ a 0 = 1 ∧ b 0 = 0 ∧
+    ∃ N : ℕ, ∀ n ≥ N, ∀ (a : ℝ → ℂ) (b : ℝ → Fin n → ℂ),
+      IsAmplitude ω₀ (flatFreq ω₀ W n) (flatCoupling γ W n) a b → a 0 = 1 → b 0 = 0 →
         ∀ t ∈ Icc 0 T, ‖Complex.exp (I * (ω₀ * t)) * a t - ((Real.exp (-(γ * t)) : ℝ) : ℂ)‖ ≤
           4 / Real.pi * (γ / W) + ε := by
   have hpi := Real.pi_pos
@@ -1027,10 +1045,8 @@ theorem exists_modes_markov {γ W : ℝ} (hγ : 0 < γ) (hW : 0 < W) (ω₀ T : 
       (2 * γ * W ^ 2 * T ^ 3) |>.mul_const (Real.exp (2 * γ * W / Real.pi * T ^ 2))
     rwa [zero_mul] at h
   obtain ⟨N, hN⟩ := eventually_atTop.1 (hlim.eventually_lt_const hε)
-  refine ⟨N + 1, fun n hn => ?_⟩
-  obtain ⟨a, b, h, ha0, hb0⟩ := exists_isAmplitude ω₀ (flatFreq ω₀ W n) (flatCoupling γ W n) 1 0
+  refine ⟨N + 1, fun n hn a b h ha0 hb0 t ht => ?_⟩
   have hn0 : 0 < n := by omega
-  refine ⟨a, b, h, ha0, hb0, fun t ht => ?_⟩
   refine (norm_flatBath_sub_exp_le hγ hW hn0 h ha0 hb0 ht.1).trans (add_le_add_right ?_ _)
   refine le_trans ?_ (hN n (by omega)).le
   have h0 := ht.1
