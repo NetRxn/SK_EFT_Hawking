@@ -16,9 +16,13 @@ energy `E = F + ∫ v·n`, where `n` is its density and `F = ⟨ψ| T + W |ψ⟩
 the two densities coincide — forcing `E₁ + E₂ < E₁ + E₂`, a contradiction. Hence two potentials
 differing by more than a constant cannot share a ground-state density.
 
-Here the energy decomposition and the strict variational inequalities are the load-bearing physical
-inputs (true for any non-degenerate ground state on the Wave-1 self-adjoint Hamiltonian); the reductio
-itself — the falsifiable content of HK I — is proven unconditionally.
+Here the energy decomposition and the strict variational inequalities are hypotheses. The strict
+inequalities need more than a non-degenerate ground state: the two potentials must have no common
+ground state. `CoulombHohenbergKohn` proves both inputs for `N ≥ 1` electrons in the field of
+finitely many nuclei, without assuming non-degeneracy
+(`ElectronState.coulombGroundEnergy_lt_of_chargeMeasure_ne`), and concludes that the density fixes
+the nuclear charges and their positions (`hohenberg_kohn_coulomb`). There the existence of the
+ground states stays a hypothesis.
 
 Invariants (Phase 6BB): kernel-pure `{propext, Classical.choice, Quot.sound}`; zero `sorry`; no new
 project-local axiom; no `maxHeartbeats`; no `native_decide`.
@@ -49,8 +53,9 @@ strict Rayleigh–Ritz inequality (each ground state strictly beats the other's 
 its own potential). Equivalently: distinct ground-state densities arise from potentials differing by
 more than a constant — the density determines the potential.
 
-`hvar₁`/`hvar₂` are the strict variational bounds (from non-degeneracy + Rayleigh–Ritz); `hn` is the
-shared density. The reductio is unconditional. -/
+`hvar₁`/`hvar₂` are the strict variational bounds, which hold when the two potentials have no common
+ground state; `hn` is the shared density. `CoulombHohenbergKohn` proves the bounds for the
+potentials of finitely many nuclei with different charge measures. -/
 theorem hohenberg_kohn_uniqueness {v₁ v₂ : X → ℝ}
     (g₁ : GroundStateData v₁ μ) (g₂ : GroundStateData v₂ μ) (hn : g₁.n = g₂.n)
     (hvar₁ : g₁.E < g₂.F + ∫ x, v₁ x * g₂.n x ∂μ)
