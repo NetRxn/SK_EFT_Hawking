@@ -347,8 +347,9 @@ theorem memLp_of_memLp_arrivalSum (hL : L ≠ 0) {f : E → ℝ} {p : ℝ≥0∞
     exact (Fin.sum_univ_one fun i => f (u i)).symm
   rwa [he]
 
-/-- **The mean formula for every filter.** If `f` is not integrable, both sides are 0 by Lean's
-convention for divergent integrals, and the formula has no physical content. No measurability is
+/-- **The mean formula for every filter.** If `f` is not integrable, both sides are 0: the integral
+of a non-integrable function is 0 in Lean, and at mean count zero the output vanishes almost surely.
+The formula then has no physical content. No measurability is
 needed, because an integrable output at a positive mean count forces an integrable filter. -/
 theorem integral_arrivalSum_of_any (f : E → ℝ) :
     ∫ ω, arrivalSum f ω ∂(poissonArrivalLaw L ν) = L * ∫ x, f x ∂ν := by
@@ -361,8 +362,8 @@ theorem integral_arrivalSum_of_any (f : E → ℝ) :
       (memLp_of_memLp_arrivalSum hL (memLp_one_iff_integrable.2 h)))
 
 /-- The variance formula for every almost everywhere strongly measurable filter. If `f` is not
-square integrable, both sides are 0 by Lean's conventions (for a positive rate) for infinite second
-moments and divergent integrals, and the formula has no physical content. -/
+square integrable, both sides are 0 (for a positive rate by Lean's conventions for infinite
+moments), and the formula has no physical content. -/
 theorem variance_arrivalSum_of_aestronglyMeasurable {f : E → ℝ} (hf : AEStronglyMeasurable f ν) :
     Var[arrivalSum f; poissonArrivalLaw L ν] = L * ∫ x, f x ^ 2 ∂ν := by
   by_cases h2 : MemLp f 2 ν
@@ -420,7 +421,7 @@ theorem isProbabilityMeasure_windowArrivalLaw {lam T : ℝ} (hT : 0 < T) :
   exact isProbabilityMeasure_poissonArrivalLaw _ _
 
 /-- The mean formula on the window for every filter. If `h` is not integrable on the window, both
-sides are 0 by Lean's conventions, and the formula has no physical content. -/
+sides are 0, as in `integral_arrivalSum_of_any`, and the formula has no physical content. -/
 theorem integral_windowArrivalLaw_of_any {lam T : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T) (h : ℝ → ℝ) :
     ∫ ω, arrivalSum h ω ∂(windowArrivalLaw lam T) = lam * ∫ t in (0:ℝ)..T, h t := by
   have := isProbabilityMeasure_windowTimeLaw hT
@@ -456,7 +457,8 @@ theorem variance_windowArrivalLaw {lam T : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T) 
     Var[arrivalSum h; windowArrivalLaw lam T] = lam * ∫ t in (0:ℝ)..T, h t ^ 2 :=
   variance_windowArrivalLaw_of_aestronglyMeasurable hlam hT hh.aestronglyMeasurable
 
-/-- The same variance in the form `(S₀ / 2) ∫₀ᵀ h²`, with the one-sided density `S₀ = 2 lam`. -/
+/-- A restatement that fixes the one-sided convention: the variance is `(S₀ / 2) ∫₀ᵀ h²` with the
+one-sided density `S₀ = 2 lam`. -/
 theorem variance_windowArrivalLaw_oneSided {lam T : ℝ} (hlam : 0 ≤ lam) (hT : 0 < T)
     {h : ℝ → ℝ} (hh : MemLp h 2 (volume.restrict (Set.Ioc 0 T))) :
     Var[arrivalSum h; windowArrivalLaw lam T] = (2 * lam) / 2 * ∫ t in (0:ℝ)..T, h t ^ 2 := by

@@ -792,7 +792,8 @@ theorem sum_lintegral_klDiv_rare (n : ℕ) :
 
 /-- **An instance of `adaptive_miss_ge_average` where the average is smaller than the largest
 conditional divergence.** In `n + 1` rounds of the rare experiment the bound holds with
-`n (1/8) log 3`, while `adaptive_miss_ge` would need `(n + 1) (1/2) log 3`. -/
+`n (1/8) log 3`. For `n ≥ 1` a bound for every history needs at least `(1/2) log 3` in each round,
+so `adaptive_miss_ge` gives only `(n + 1) (1/2) log 3`. -/
 theorem rare_adaptive_miss_ge (n : ℕ) (δ : Kernel (Record (fun _ => Bool) (n + 1)) Bool)
     [IsMarkovKernel δ]
     (hα : (δ ∘ₘ recordLaw (historyKernel quarter quarter) (n + 1)).real {true} < 1) :

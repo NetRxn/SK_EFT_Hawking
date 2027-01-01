@@ -84,7 +84,8 @@ theorem reverse_binary_le (hW : Measurable W) (hint : Integrable W P_F)
 
 /-- **Dissipation limits every test of the direction.** A test that calls a forward run reversed
 with probability `α < 1` calls a reversed run forward with probability at least
-`exp (-(β (⟨W⟩ - ΔF) + h(α)) / (1 - α))`, with `h` the binary entropy in nats. -/
+`exp (-(β (⟨W⟩ - ΔF) + h(α)) / (1 - α))`, with `h` the binary entropy in nats. The bound on the
+other error in terms of this one needs the dissipated work of the reverse protocol. -/
 theorem reverse_miss_ge (hW : Measurable W) (hint : Integrable W P_F)
     (h : P_F = P_R.withDensity fun ω => ENNReal.ofReal (Real.exp (β * (W ω - ΔF))))
     (δ : Kernel Ω Bool) [IsMarkovKernel δ] (hα : (δ ∘ₘ P_F).real {true} < 1) :
