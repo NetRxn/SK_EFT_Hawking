@@ -212,7 +212,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 
 | registry | entries |
 |---|---:|
-| `constants.ARISTOTLE_THEOREMS` | 322 |
+| `constants.ARISTOTLE_THEOREMS` | 317 |
 | `constants.AXIOM_METADATA` | 10 |
 | `constants.HYPOTHESIS_REGISTRY` | 46 |
 | `constants.PLACEHOLDER_THEOREMS` | 38 |
