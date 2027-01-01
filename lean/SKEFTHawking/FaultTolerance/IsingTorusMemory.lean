@@ -5,7 +5,8 @@ Spins `σ : Site L → ZMod 2` sit on the `L × L` torus (`0` is up, `1` is down
 unequal bond costs the energy `2J`, and single spins flip with rates at most `r` that
 satisfy detailed balance. The bit is the background sign of the spin configuration:
 remove every cluster of domain walls by flipping the spins it encloses, and read the
-sign of the uniform state that remains.
+sign of the uniform state that remains. This is a memory for one classical bit. The quantum
+memory (toric code) is not treated here.
 
 * `sum_subset_binSupp_le`: for `x = exp (-2βJ) ≤ 1` the domain wall contains a given set
   `T` of bonds with probability at most `x ^ |T|`, for every set `T`. Sets `T` that wind
@@ -16,11 +17,13 @@ sign of the uniform state that remains.
   small clusters and on the background sign `d`, the background sign at time `t` is
   wrong with probability at most `2 r t L² ε / (1 - ε)`, where
   `ε = (2L²/ℓ) x (3x)^(ℓ-1) / (1 - 3x)` bounds the thermal weight of states with a
-  cluster of at least `ℓ` bonds. The largest admissible value is `ℓ = L - 1`.
+  cluster of at least `ℓ` bonds. The largest value allowed by this theorem is
+  `ℓ = L - 1`.
 * `exists_forall_ising_memory`: hence the sign survives for times that grow like `b ^ L`
-  for every `b` with `3 x b < 1`.
+  for every `b ≥ 1` with `3 x b < 1`.
 * `heatBath_spec`: a dynamics with all the required properties exists.
-  `heatBath_four_le` evaluates the bound for it on the `4 × 4` torus.
+  `heatBath_six_le` evaluates the bound for it on the `6 × 6` torus, where the start includes
+  states with isolated flipped spins.
 
 The start is thermal within the sector, not a perfect state. The condition `3x < 1`
 comes from counting trails and is sufficient only; it is not the critical point
@@ -396,8 +399,9 @@ theorem two_mul_card_cols_le [NeZero L] {C : Finset (Edge L)} (hC : Undetected s
   simp [restr, heC] at hsum
 
 open Classical in
-/-- The spins enclosed by a small closed set: the configuration of `exists_filling`. For
-other sets the value is zero by convention. -/
+/-- The spins enclosed by a small closed set: the configuration of `exists_filling`. If no such
+configuration exists the value is zero. For a large set that crosses every column the configuration
+is not unique and one is chosen. Only sets with fewer than `L` edges are used. -/
 def filling [NeZero L] (C : Finset (Edge L)) : Spins L :=
   if h : ∃ τ : Spins L, wallVec τ = restr C 1 ∧ ∀ x ∉ cols C, ∀ y, τ (x, y) = 0 then h.choose
   else 0
@@ -417,7 +421,8 @@ def Small [NeZero L] (ℓ : ℕ) (σ : Spins L) : Prop :=
 
 /-- The background sign: the spin at the origin after the spins enclosed by each cluster
 of the domain wall have been flipped. `background_eq` shows that every other site gives
-the same value when all clusters are small. -/
+the same value when all clusters are small. On states with large clusters the value is a
+convention. -/
 def background [NeZero L] (σ : Spins L) : ZMod 2 :=
   σ 0 + ∑ C ∈ clusters starMatrix (wall σ), filling C 0
 
@@ -930,16 +935,17 @@ theorem heatBath_spec (L : ℕ) [NeZero L] (β J : ℝ) {r : ℝ} (hr : 0 ≤ r)
   · rw [heatBath, ite_eq_right h, heatRate]
     exact ite_eq_right fun ⟨s, h'⟩ => hs s h'
 
-/-- **A numerical instance.** On the `4 × 4` torus with `exp (-2βJ) = 1/100` and heat-bath
-rates at most `1`, started from the thermal law conditioned on clusters of fewer than `3`
+/-- **A numerical instance.** On the `6 × 6` torus with `exp (-2βJ) = 1/100` and heat-bath
+rates at most `1`, started from the thermal law conditioned on clusters of fewer than `5`
 edges and background sign `d`, the background sign at time `t` is wrong with probability
-at most `t / 300`. -/
-theorem heatBath_four_le {β J : ℝ} (hx : Real.exp (-(2 * β * J)) = 1 / 100) (d : ZMod 2)
+at most `t / 100000`. A single flipped spin has a cluster of four edges, so such states are part of
+the start. -/
+theorem heatBath_six_le {β J : ℝ} (hx : Real.exp (-(2 * β * J)) = 1 / 100) (d : ZMod 2)
     {t : ℝ} (ht : 0 ≤ t) :
-    ∑ σ with background σ ≠ d, law (heatBath 4 β J 1) (gibbs β J) (sector 4 3 d) t σ ≤
-      t / 300 := by
-  obtain ⟨h1, h2, h3⟩ := heatBath_spec 4 β J zero_le_one
-  refine (ising_wrong_sign_le (L := 4) (ℓ := 3) (by rw [hx]; norm_num) (by norm_num)
+    ∑ σ with background σ ≠ d, law (heatBath 6 β J 1) (gibbs β J) (sector 6 5 d) t σ ≤
+      t / 100000 := by
+  obtain ⟨h1, h2, h3⟩ := heatBath_spec 6 β J zero_le_one
+  refine (ising_wrong_sign_le (L := 6) (ℓ := 5) (by rw [hx]; norm_num) (by norm_num)
     (by norm_num) (by rw [hx]; norm_num [clusterBound]) h1 h2 h3 d ht).trans ?_
   rw [hx]
   norm_num [clusterBound]

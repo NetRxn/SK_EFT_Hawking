@@ -391,7 +391,8 @@ private def bumpField (p : ℝ × ℝ) : Fin 3 → ℝ := ![p.1 * (2 * Real.pi -
 
 /-- The edge version covers fields that are not periodic in the derivatives: `bumpField` is `C²`,
 has no zero and equal values on opposite edges, its slopes at the two edges are `2π` and `-2π`, and
-its number is an integer by the theorem. -/
+its number is an integer by the theorem. (The field does not depend on `y`, so the density and the
+number vanish; this is not proved here.) -/
 example : (∃ n : ℤ, continuumPauliChern bumpField = n) ∧
     (∀ y, deriv (fun x ↦ bumpField (x, y) 0) 0 = 2 * Real.pi) ∧
     (∀ y, deriv (fun x ↦ bumpField (x, y) 0) (2 * Real.pi) = -(2 * Real.pi)) := by

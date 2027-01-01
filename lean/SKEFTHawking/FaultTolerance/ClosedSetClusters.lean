@@ -362,7 +362,8 @@ theorem sum_pow_card_cluster_le (hH : HasEnds H a b) {k : ℕ}
 that contains each connected closed set `T` with probability at most `x ^ |T|`. If all
 degrees are at most `k + 1` and `k x < 1`, then `F ω` contains a connected closed set of
 at least `ℓ ≥ 1` edges with probability at most `(n / ℓ) · x (k x)^(ℓ - 1) / (1 - k x)`,
-where `n` is the number of edges. -/
+where `n` is the number of edges. The hypothesis for the empty set says that the total weight is at
+most one. -/
 theorem sum_exists_cluster_le (hH : HasEnds H a b) {k : ℕ}
     (hdeg : ∀ r, (univ.filter fun e => H r e ≠ 0).card ≤ k + 1) {x : ℝ} (hx : 0 ≤ x)
     (hkx : k * x < 1) {ℓ : ℕ} (hℓ : 1 ≤ ℓ) {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}

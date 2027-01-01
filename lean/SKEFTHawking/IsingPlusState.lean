@@ -22,14 +22,15 @@ bond and `β ≥ 0`. The spontaneous magnetisation `m = spontMag ι β` is that 
 * `tendsto_integral_avgSpin_sq`: in `symState ι β`, the mean of the plus and the minus state, the
   mean square of the average spin in a cube tends to `m²`. In the plus state the average spin tends
   to `m` in mean square (`tendsto_integral_avgSpin_sub_sq`).
-* `existsUnique_iff_no_long_range_order`: so the Gibbs measure is unique if and only if the mean
-  square of the average spin in `symState ι β` tends to zero.
+* `existsUnique_iff_no_long_range_order`: so, in dimension at least one, the Gibbs measure is
+  unique if and only if the mean square of the average spin in `symState ι β` tends to zero.
 * `ising_long_range_order`: for `d ≥ 2` and `β` above the critical value, `symState` is a Gibbs
   measure invariant under translations and the spin flip, with two-point function at least `m² > 0`
   at all distances, and it is not an extreme point.
 
-Nothing is proved about the value of `m` at the critical value, about the rate of convergence, or
-about other Gibbs measures than those named here.
+It is not proved that `m` vanishes at the critical value. Nothing is proved about the rate of
+convergence, or about whether there are extreme Gibbs measures other than the plus and the minus
+state.
 
 The results are classical: Griffiths (J. Math. Phys. 8 (1967) 478) for the inequality, Lebowitz and
 Martin-Löf (Commun. Math. Phys. 25 (1972) 276) for the plus and minus states; see Georgii, *Gibbs
@@ -159,12 +160,14 @@ def boxState (β : ℝ) (Λ : Finset (ι → ℤ)) (η : Config ι) : Probabilit
   ⟨(isingSpec ι β).condDist Λ η, inferInstance⟩
 
 /-- **The plus state**: the limit of the laws in the cubes with plus spins outside. For `β ≥ 0` the
-limit exists, see `tendsto_plusState`. -/
+limit exists, see `tendsto_plusState`. For `β < 0` no convergence is proved and the value is not
+meaningful. -/
 def plusState (ι : Type*) [Fintype ι] [DecidableEq ι] (β : ℝ) : ProbabilityMeasure (Config ι) :=
   Filter.atTop.limUnder fun n => boxState β (cube ι n) fun _ => true
 
 /-- **The minus state**: the limit of the laws in the cubes with minus spins outside. For `β ≥ 0`
-the limit exists, see `tendsto_minusState`. -/
+the limit exists, see `tendsto_minusState`. For `β < 0` no convergence is proved and the value is
+not meaningful. -/
 def minusState (ι : Type*) [Fintype ι] [DecidableEq ι] (β : ℝ) : ProbabilityMeasure (Config ι) :=
   Filter.atTop.limUnder fun n => boxState β (cube ι n) fun _ => false
 
@@ -591,8 +594,8 @@ private theorem continuous_spin_mul (x y : ι → ℤ) :
     Continuous fun τ : Config ι => spin (τ x) * spin (τ y) :=
   (continuous_spin x).mul (continuous_spin y)
 
-/-- **Long-range order.** For `β ≥ 0` the two-point function of the plus state is at least the
-square of the spontaneous magnetisation, for every pair of sites. -/
+/-- **Lower bound for the two-point function.** For `β ≥ 0` the two-point function of the plus
+state is at least the square of the spontaneous magnetisation, for every pair of sites. -/
 theorem spontMag_sq_le {β : ℝ} (hβ : 0 ≤ β) (x y : ι → ℤ) : spontMag ι β ^ 2 ≤
     ∫ τ, spin (τ x) * spin (τ y) ∂(plusState ι β : Measure (Config ι)) := by
   rw [pow_two]
@@ -857,8 +860,9 @@ private theorem integral_avgSpin_sq_symState {β : ℝ} (hβ : 0 ≤ β) (n : �
   rw [integral_avgSpin_sq, integral_avgSpin_sq]
   simp only [integral_spin_mul_symState hβ]
 
-/-- **Long-range order of the average spin.** For `β ≥ 0` the mean square of the average spin in
-every cube, in the symmetric state, is at least the square of the spontaneous magnetisation. -/
+/-- **Lower bound for the mean square of the average spin.** For `β ≥ 0` the mean square of the
+average spin in every cube, in the symmetric state, is at least the square of the spontaneous
+magnetisation. -/
 theorem spontMag_sq_le_integral_avgSpin_sq {β : ℝ} (hβ : 0 ≤ β) (n : ℕ) :
     spontMag ι β ^ 2 ≤ ∫ τ, avgSpin n τ ^ 2 ∂(symState ι β) := by
   rw [integral_avgSpin_sq_symState hβ]
@@ -887,6 +891,18 @@ theorem existsUnique_iff_no_long_range_order [Nonempty ι] {β : ℝ} (hβ : 0 �
   · rwa [h0, zero_pow two_ne_zero] at h
   · exact pow_eq_zero_iff two_ne_zero |>.1 (tendsto_nhds_unique h h0)
 
+/-- If the spontaneous magnetisation is zero, the mean square of the average spin in a cube tends to
+zero in every Gibbs measure, for `β ≥ 0` in dimension at least one. In dimension one this holds for
+every `β ≥ 0` (`spontMag_dim_one`). -/
+theorem tendsto_integral_avgSpin_sq_zero_of_spontMag [Nonempty ι] {β : ℝ} (hβ : 0 ≤ β)
+    (h0 : spontMag ι β = 0) {μ : ProbabilityMeasure (Config ι)}
+    (hμ : IsGibbsMeasure (isingSpec ι β) (μ : Measure (Config ι))) :
+    Filter.Tendsto (fun n => ∫ τ, avgSpin n τ ^ 2 ∂(μ : Measure (Config ι))) Filter.atTop
+      (𝓝 0) := by
+  have h1 := tendsto_integral_avgSpin_sq_plusState (ι := ι) hβ
+  rw [h0, zero_pow two_ne_zero] at h1
+  rwa [((existsUnique_iff_spontMag_eq_zero hβ).2 h0).unique hμ (isGibbsMeasure_plusState hβ)]
+
 /-- **No long-range order below the critical value.** For `d ≥ 2` and `0 ≤ β` below the critical
 value, the mean square of the average spin in a cube tends to zero in every Gibbs measure. (There is
 only one.) -/
@@ -894,11 +910,8 @@ theorem tendsto_integral_avgSpin_sq_zero [Nontrivial ι] {β : ℝ} (hβ : 0 ≤
     (h : β < criticalBeta ι) {μ : ProbabilityMeasure (Config ι)}
     (hμ : IsGibbsMeasure (isingSpec ι β) (μ : Measure (Config ι))) :
     Filter.Tendsto (fun n => ∫ τ, avgSpin n τ ^ 2 ∂(μ : Measure (Config ι))) Filter.atTop
-      (𝓝 0) := by
-  have h0 := spontMag_eq_zero_of_lt_criticalBeta hβ h
-  have h1 := tendsto_integral_avgSpin_sq_plusState (ι := ι) hβ
-  rw [h0, zero_pow two_ne_zero] at h1
-  rwa [((existsUnique_iff_spontMag_eq_zero hβ).2 h0).unique hμ (isGibbsMeasure_plusState hβ)]
+      (𝓝 0) :=
+  tendsto_integral_avgSpin_sq_zero_of_spontMag hβ (spontMag_eq_zero_of_lt_criticalBeta hβ h) hμ
 
 /-- If the spontaneous magnetisation is not zero, the symmetric state is not an extreme point of the
 set of Gibbs measures. -/
@@ -928,6 +941,16 @@ theorem ising_long_range_order {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (h : critical
   exact ⟨hm, ⟨inferInstance, isGibbsMeasure_symState hβ⟩, symState_map_translate hβ,
     symState_map_not hβ, fun x y => (spontMag_sq_le hβ x y).trans_eq
       (integral_spin_mul_symState hβ x y).symm, symState_notMem_extremePoints hβ hm.ne'⟩
+
+/-- **A number.** For `d ≥ 2` and `β ≥ 7/10` the two-point function of the symmetric state is at
+least `1/2500` for every pair of sites. -/
+theorem one_div_le_integral_spin_mul_symState [Nontrivial ι] {β : ℝ} (hβ : 7 / 10 ≤ β)
+    (x y : ι → ℤ) : 1 / 2500 ≤ ∫ τ, spin (τ x) * spin (τ y) ∂(symState ι β) := by
+  have h0 : 0 ≤ β := by linarith
+  have hm := spontMag_ge (ι := ι) hβ
+  rw [integral_spin_mul_symState h0]
+  refine le_trans ?_ (spontMag_sq_le h0 x y)
+  nlinarith
 
 end
 
