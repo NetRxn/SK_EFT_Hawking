@@ -125146,6 +125146,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.GoltermanShamir.substantive_condition_count",
+      "module": "SKEFTHawking.GoltermanShamir",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.GoltermanShamir.tpf_bosonic_exceeds_fock",
       "module": "SKEFTHawking.GoltermanShamir",
       "atlas_kind": "TRUE",
@@ -355591,7 +355600,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 38593,
+    "theorem_nodes": 38594,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -355602,7 +355611,7 @@
     "registered_obstructions": 67,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 639,
-      "TRUE:PROVED": 37954,
+      "TRUE:PROVED": 37955,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
