@@ -298,7 +298,7 @@ def provided(dash) -> set[str]:
 def rendered(dash, dashboard_src) -> dict[str, tuple[int, str]]:
     """{tab: (status_code, html)} for every tab the nav offers.
 
-    One pass, module-scoped: the first request warms the dashboard's mtime-fingerprinted
+    One pass, module-scoped: graph-backed tabs load the dashboard's mtime-fingerprinted
     graph cache and the bundles tab loads its summary, so this is the slow part of the file.
     """
     client = dash.app.test_client()
@@ -538,3 +538,36 @@ def test_the_retired_papers_tab_still_redirects(dash):
     resp = dash.app.test_client().get("/?tab=papers")
     assert resp.status_code == 302
     assert resp.headers["Location"].startswith("/?tab=paper")
+
+
+def test_qi_does_not_load_retired_paper_claims(dash, dashboard_src, monkeypatch):
+    """The retired hidden pane must not put the live QI page behind graph work."""
+    def retired_loader():
+        pytest.fail("the retired Papers pane must not load on a live tab")
+
+    summaries = []
+    compute = dash.compute_summary
+
+    def capture_summary(*args):
+        summary = compute(*args)
+        summaries.append(summary)
+        return summary
+
+    monkeypatch.setattr(dash, "load_paper_claims", retired_loader)
+    monkeypatch.setattr(dash, "compute_summary", capture_summary)
+    client = dash.app.test_client()
+    resp = client.get("/?tab=qi")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    panels = _panel_blocks(dashboard_src)
+    assert "active" in _panel_class(html, panels["qi"])
+    assert "active" not in _panel_class(html, panels["papers"])
+    assert 'id="qi-root"' in html
+    assert len(summaries) == 1
+    summary = summaries[0]
+    assert f'Parameters: {summary["params_human"]}/{summary["params_total"]} human-verified' in html
+    assert f'Lean: {summary["theorems_total"]} thms ({summary["theorems_sorry"]} sorry)' in html
+    redirect = client.get("/?tab=papers&paper=paper1_first_order")
+    assert redirect.status_code == 302
+    assert redirect.headers["Location"] == "/?tab=paper&paper=paper1_first_order"
+    assert len(summaries) == 1  # the redirect still bypasses all main-page loaders

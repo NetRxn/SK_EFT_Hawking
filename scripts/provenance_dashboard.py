@@ -1325,7 +1325,10 @@ def index():
     params = load_parameters()
     formulas = load_formulas()
     theorems = load_lean_theorems()
-    papers = load_paper_claims()
+    # Wave 10g retired this pane: its only URL redirects above. Keep the
+    # hidden template shell/kwarg, but do not build the graph or scan papers
+    # just to render unreachable cards on every other tab (#276).
+    papers = []
     citations = load_citations()
     summary = compute_summary(params, formulas, theorems)
 
