@@ -453,7 +453,7 @@ comparison bridge.
    self-witness with saturated Raychaudhuri inequality).
 
 **Strengthening pre-pass discipline (applied prospectively):**
-1. **Bundle redundancy** — the field `expansion_neg` is redundant when
+1. **Bundle redundancy**: the field `expansion_neg` is redundant when
    `θ₀ < 0`: it follows from the other four
    (`RaychaudhuriBlowup.isRaychaudhuriCurve_of_isFocusing`).
 2. **Quantitative connection** ✓ — comparison is the explicit

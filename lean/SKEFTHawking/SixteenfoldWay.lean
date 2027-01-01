@@ -9,10 +9,15 @@ import SKEFTHawking.KitaevSixteenFold
 /-!
 # The sixteenfold way as a classification of modular data
 
-Modular data with total dimension `∑ d² = 4`, positive dimensions, natural Verlinde numbers and a
-fermion `f`, that is a label of dimension `1` and twist `-1`, are classified up to relabelling by
-one number: the phase `x` of `(S T)³ = x S²`, which is also the normalised Gauss sum. With the
-Frobenius-Schur condition `x¹⁶ = 1`, and each of the sixteen values occurs once.
+Consider modular data with total dimension `∑ d² = 4`, positive dimensions, natural Verlinde numbers
+and a fermion `f`, that is a label of dimension `1` and twist `-1`. Those that satisfy the
+Frobenius-Schur condition are classified up to relabelling by one number: the phase `x` of
+`(S T)³ = x S²`, which is also the normalised Gauss sum. It obeys `x¹⁶ = 1`, and each of the sixteen
+values occurs once.
+
+Without the Frobenius-Schur condition the phase is not enough. The Ising `S`-matrix with the twists
+`(1, 1, -1)` and the toric code both have the phase `1`, and they have three and four labels
+(`phase_one_not_complete`).
 
 * *One further label*, of dimension `√2`. The `S`-matrix is that of Ising and the twists are
   `(1, x, -1)`. The modular relations allow every `|x| = 1`; the Frobenius-Schur condition gives
@@ -28,7 +33,8 @@ Frobenius-Schur condition `x¹⁶ = 1`, and each of the sixteen values occurs on
 * `pointed_isFermionExtension`, `ising_isFermionExtension`: all of them occur.
 * `gauss_sum`: `x = (1/2) ∑ d_a² θ_a`.
 * `related_iff_phase_eq`, `card_classes`: two such data are equal up to relabelling if and only if
-  their phases are equal, and there are exactly sixteen classes.
+  their phases are equal, and there are exactly sixteen classes. Both assume the Frobenius-Schur
+  condition.
 * `existsUnique_kitaev_label`: `x = exp(2πi c/8)` with `c = ν/2` for exactly one `ν` in
   `0, …, 15`.
 
@@ -895,6 +901,21 @@ theorem pointed_indicatorCondition {x : ℂ} {b : Bool} (hb : x ^ 4 = if b then 
         simp [Fin.sum_univ_four, pointedMul, pointedTheta, div_pow, h] <;> norm_num
     · refine hx2.imp (fun h => ?_) fun h => ?_ <;>
         simp [Fin.sum_univ_four, pointedMul, pointedTheta, div_pow, h] <;> norm_num
+
+/-- **The phase is not a complete invariant without the Frobenius-Schur condition.** The Ising
+`S`-matrix with the twists `(1, 1, -1)` and the toric code are both extensions of the fermion with
+the phase `1`. They have three and four labels, so no relabelling relates them. The first one does
+not satisfy the Frobenius-Schur condition. -/
+theorem phase_one_not_complete :
+    IsFermionExtension isingS ![1, 1, -1] 0 1 1 2 ∧
+      IsFermionExtension (pointedS 1) (pointedTheta 1) 0 (pointedConj true) 1 1 ∧
+      IsEmpty (Fin 3 ≃ Fin 4) ∧ ¬ IndicatorCondition isingS ![1, 1, -1] 0 1 := by
+  refine ⟨ising_isFermionExtension norm_one, pointed_isFermionExtension (by simp),
+    ⟨fun e => by simpa using Fintype.card_congr e⟩, fun h => ?_⟩
+  have h1 := h 1 rfl
+  rw [isingS_fsSum one_ne_zero] at h1
+  have h2 := (indicator_sq_iff 1 one_ne_zero).mp h1
+  norm_num at h2
 
 /-! ## Sixteen classes -/
 

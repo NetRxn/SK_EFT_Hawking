@@ -196,15 +196,9 @@ theorem chirality_chain :
 /-! ## 5. Anomaly Cancellation -/
 
 /--
-Z₁₆ anomaly cancellation: n Majorana fermions have anomaly class [n] ∈ ℤ₁₆.
-Anomaly cancellation requires n ≡ 0 (mod 16).
-
-Systems with 16k Majorana fermions can undergo symmetric mass generation (SMG).
-Systems with 16k + r (0 < r < 16) cannot — they must remain gapless or break
-the symmetry.
-
-PROVIDED SOLUTION
-The anomaly class is n mod 16. Cancellation iff n mod 16 = 0, i.e., 16 | n.
+**Placeholder without physical content**: `16` divides `n` if and only if `n % 16 = 0`. No fermion
+and no anomaly occurs in the statement. That `n` Majorana fermions have the anomaly class `n`
+modulo `16`, and that symmetric mass generation needs `16 ∣ n`, are neither assumed nor proved here.
 -/
 theorem z16_anomaly_cancellation :
     ∀ (n : ℤ), 16 ∣ n ↔ n % 16 = 0 := by
@@ -230,18 +224,10 @@ theorem z16_anomaly_additive :
 /-! ## 6. Connection to Drinfeld Double and Gauge Emergence -/
 
 /--
-For finite group G, fermions in Rep(D(G)) correspond to central elements
-z ∈ Z(G) of order 2 with specific cocycle conditions.
-
-This connects our formalized Drinfeld double D(G) (DrinfeldDouble.lean)
-to the Z₁₆ story: the transparent fermion in a super-modular category
-arising from D(G) must satisfy the Z₁₆ constraint.
-
-PROVIDED SOLUTION
-For abelian G, the transparent fermion corresponds to an element
-(z, χ) ∈ G × Ĝ with z of order 2 and χ(z) = -1. The existence of
-such an element is equivalent to 2 | |G|, which is necessary for
-the super-modular structure.
+**Placeholder without content**: the order of `G` is even or it is not even. This is an instance of
+the excluded middle and holds for every group. No Drinfeld double and no fermion occurs in the
+statement. The expected statement, that for abelian `G` the double `D(G)` has a fermion `(z, χ)`
+with `z` of order `2` and `χ(z) = -1` exactly when the order of `G` is even, is not proved here.
 -/
 theorem drinfeld_fermion_condition :
     ∀ (G : Type*) [CommGroup G] [Fintype G],
@@ -303,16 +289,11 @@ theorem categorical_z16_bridge :
   · exact z16_strengthens_mod8
 
 /--
-Connection to existing TPFEvasion.lean: the TPF construction evades the
-GS no-go by using non-compact, not-on-site symmetries. The Z₁₆ framework
-provides the topological classification of WHICH evasions lead to SMG:
-only those with fermion content ≡ 0 (mod 16).
-
-Combined result: TPF evasion is NECESSARY (evade GS) but not SUFFICIENT
-(must also satisfy Z₁₆ anomaly cancellation) for SMG.
+**Placeholder without content**: the statement is `True`. No result that combines `TPFEvasion.lean`
+with a condition modulo `16` is stated or proved here.
 -/
 theorem tpf_z16_combined :
-    True := trivial  -- synthesis: connects to TPFEvasion.lean
+    True := trivial
 
 /-! ## 9. Module Summary -/
 
