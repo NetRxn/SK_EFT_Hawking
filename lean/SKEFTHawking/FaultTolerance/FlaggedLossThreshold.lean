@@ -27,15 +27,17 @@ Results. Every check has weight at most `w`, and `y = (w - 1) (q + 2 √p)`.
 * `measure_lossFailure_le_div`: no hidden errors. The condition is `q < 1 / (w - 1)`.
   `measure_hiddenFailure_le_div`: no flags. The bound is that of
   `measure_decodingFailure_le_of_sqrt_div`, with the condition `p < rowThreshold w`.
-* `measure_repeated_flaggedFailure_le_div`: `T` faulty rounds and a perfect one, with flags on
-  space-time locations, so that measured bits may be lost too. Here `w + 1` replaces `w - 1`.
+* `measure_repeated_flaggedFailure_le_div`: `T` faulty rounds and a perfect one for one check
+  matrix, so for one error type, with flags on space-time locations, so that measured bits may be
+  lost too. Here `w + 1` replaces `w - 1`.
 * `CSSCode.measure_flaggedFailure_le_div`, `ToricCode.toric_measure_flaggedFailure_le_div`:
   both error types. For the toric code the prefactor is `(4/3) L` and `y = 3 (q + 2 √p)`.
   `ToricCode.exists_forall_toric_flaggedFailure_le`: the failure probability tends to zero.
 * `FlaggedStoch.of_iIndepFun`, `flaggedStoch_independentLaw`: independent locations satisfy
   the joint law. Correlated laws that satisfy it are in `FlaggedNoise`.
-* `separate_laws_not_sufficient`: local stochastic flags at rate `q` and local stochastic hidden
-  errors at rate `p` do not give the joint law. `separate_laws_break_bound`: then the bound of
+* `separate_laws_not_sufficient`, `separate_laws_not_flaggedStoch`: local stochastic flags at rate
+  `q` and local stochastic hidden errors at rate `p` do not give the joint law.
+  `separate_laws_break_bound`: then the bound of
   `measure_flaggedFailure_le_div` can fail too, here on five columns with `q = 1/10` and
   `p = 1/10000`. `FlaggedStoch.of_separate`: separate laws at the rates `q²` and `p²` are enough.
 * `ToricCode.flagged_example`: the `3 × 3` torus with independent locations, `q = 1/30` and
@@ -74,7 +76,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {ι : Type*}
 
 /-- **Joint law of flags and hidden errors** at rates `q` and `p`: for disjoint finite sets
 `A` and `B` of locations, the probability that all of `A` is flagged and all of `B` has
-hidden errors is at most `q ^ |A| * p ^ |B|`. -/
+hidden errors is at most `q ^ |A| * p ^ |B|`. The failure bounds of this file hold for every
+choice of Pauli error on the flagged columns; coherent combinations are not modelled. -/
 def FlaggedStoch (μ : Measure Ω) (flag hid : ι → Set Ω) (q p : ℝ≥0∞) : Prop :=
   ∀ A B : Finset ι, Disjoint A B →
     μ ((⋂ i ∈ A, flag i) ∩ ⋂ i ∈ B, hid i) ≤ q ^ A.card * p ^ B.card
@@ -396,8 +399,8 @@ theorem measure_lossFailure_le_div {H : Matrix ρ ι (ZMod 2)}
     (by simpa using FlaggedStoch.of_flag hloc) (by simpa using hq') hA
     fun ω i hi hne => absurd (he ω i hi) hne
 
-/-- **Hidden errors only.** Without flags the bound is that of
-`measure_decodingFailure_le_of_sqrt_div`, here obtained from the one with flags. By
+/-- **Hidden errors only (consistency check).** Without flags the bound with flags gives back the
+bound of `measure_decodingFailure_le_of_sqrt_div`; the statement adds nothing to that theorem. By
 `lt_rowThreshold_iff` the condition is `2 (w - 1) √p < 1`. -/
 theorem measure_hiddenFailure_le_div {H : Matrix ρ ι (ZMod 2)}
     {W : Submodule (ZMod 2) (ι → ZMod 2)} {d w : ℕ} (hw : 2 ≤ w)
@@ -606,7 +609,8 @@ open ProbabilityTheory
 flagged for `X i ∈ F i` and has a hidden error for `X i ∈ G i`. If the states are independent,
 each location is flagged with probability at most `q` and has a hidden error with probability at
 most `p`, the joint law holds. Flag and hidden error at one location may depend on each
-other. A bound `p` on the probability of an error given that there is no flag is sufficient. -/
+other. A bound `p` on the probability of an error given that there is no flag is sufficient when
+hidden errors are counted only on unflagged locations. -/
 theorem FlaggedStoch.of_iIndepFun {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {S : ι → Type*} [∀ i, MeasurableSpace (S i)] {X : ∀ i, Ω → S i} (h : iIndepFun X μ)
     {F G : ∀ i, Set (S i)} (hF : ∀ i, MeasurableSet (F i)) (hG : ∀ i, MeasurableSet (G i))
@@ -748,15 +752,27 @@ theorem localStoch_burst {ι : Type*} [DecidableEq ι] (S : Finset ι) {ε q : �
       rw [h0, measure_empty]
       exact zero_le
 
-/-- **Separate bounds do not give the joint bound.** For all rates `0 < q, p < 1` there are
+/-- **Separate bounds allow a joint probability of `min q p`.** For all rates `q, p ≤ 1` there are
 two locations and a law for which the flags are local stochastic at rate `q` and the hidden
-errors at rate `p`, but location `0` is flagged and location `1` has a hidden error, both at
-once, with probability `min q p > q p`. Both events are one event here. -/
-theorem separate_laws_not_sufficient {q p : ℝ≥0∞} (hq0 : 0 < q) (hq1 : q < 1) (hp0 : 0 < p)
-    (hp1 : p < 1) :
+errors at rate `p`, and location `0` is flagged and location `1` has a hidden error, both at
+once, with probability `min q p`. Both events are one event here. For rates strictly between `0`
+and `1` this is more than `q p`; see `separate_laws_not_flaggedStoch`. -/
+theorem separate_laws_not_sufficient {q p : ℝ≥0∞} (hq1 : q ≤ 1) (hp1 : p ≤ 1) :
     ∃ flag hid : Fin 2 → Set Bool,
       LocalStoch (allOrNothing (min q p)) flag q ∧ LocalStoch (allOrNothing (min q p)) hid p ∧
-      allOrNothing (min q p) (flag 0 ∩ hid 1) = min q p ∧ q * p < min q p ∧
+      allOrNothing (min q p) (flag 0 ∩ hid 1) = min q p :=
+  ⟨fun i => if i ∈ ({0} : Finset (Fin 2)) then {true} else ∅,
+    fun i => if i ∈ ({1} : Finset (Fin 2)) then {true} else ∅,
+    localStoch_burst _ hq1 (by simp), localStoch_burst _ hp1 (by simp),
+    by simp [allOrNothing_true]⟩
+
+/-- **Separate bounds do not give the joint bound.** For rates `0 < q, p < 1` the probability
+`min q p` of `separate_laws_not_sufficient` is larger than `q p`, so that law does not satisfy
+`FlaggedStoch` at the rates `q`, `p`. -/
+theorem separate_laws_not_flaggedStoch {q p : ℝ≥0∞} (hq0 : 0 < q) (hq1 : q < 1) (hp0 : 0 < p)
+    (hp1 : p < 1) :
+    q * p < min q p ∧ ∃ flag hid : Fin 2 → Set Bool,
+      LocalStoch (allOrNothing (min q p)) flag q ∧ LocalStoch (allOrNothing (min q p)) hid p ∧
       ¬FlaggedStoch (allOrNothing (min q p)) flag hid q p := by
   have hlt : q * p < min q p := by
     have hqt := (hq1.trans ENNReal.one_lt_top).ne
@@ -766,15 +782,11 @@ theorem separate_laws_not_sufficient {q p : ℝ≥0∞} (hq0 : 0 < q) (hq1 : q <
         _ = q := mul_one q
     · calc q * p < 1 * p := ENNReal.mul_lt_mul_left hp0.ne' hpt hq1
         _ = p := one_mul p
-  refine ⟨fun i => if i ∈ ({0} : Finset (Fin 2)) then {true} else ∅,
-    fun i => if i ∈ ({1} : Finset (Fin 2)) then {true} else ∅,
-    localStoch_burst _ hq1.le (by simp), localStoch_burst _ hp1.le (by simp), ?_, hlt, ?_⟩
-  · simp [allOrNothing_true]
-  · intro h
-    have h1 := h {0} {1} (by simp)
-    simp only [mem_singleton, Set.iInter_iInter_eq_left, ite_true, Set.inter_self,
-      allOrNothing_true, card_singleton, pow_one] at h1
-    exact h1.not_gt hlt
+  obtain ⟨flag, hid, h1, h2, h3⟩ := separate_laws_not_sufficient hq1.le hp1.le
+  refine ⟨hlt, flag, hid, h1, h2, fun h => ?_⟩
+  have h4 := h {0} {1} (by simp)
+  simp only [mem_singleton, Set.iInter_iInter_eq_left, h3, card_singleton, pow_one] at h4
+  exact h4.not_gt hlt
 
 /-- The checks of neighbouring columns on a line of five columns. -/
 def chainChecks : Matrix (Fin 4) (Fin 5) (ZMod 2) :=
@@ -873,7 +885,8 @@ namespace ToricCode
 /-- **The `3 × 3` torus with independent losses and hidden errors.** Each of the 18 edges is
 flagged with probability `1/30`; if it is not flagged it has a hidden error with probability
 `1/3600`. The errors `eX`, `eZ` vanish on edges without a fault and `eZ` is one on hidden errors;
-on flagged edges both are arbitrary. For all decoders that use the flags, the failure
+`eX` is arbitrary on hidden errors as well, and on flagged edges both are arbitrary. For all
+decoders that use the flags, the failure
 probability is positive and at most `1/25`. This is the bound of
 `toric_measure_flaggedFailure_le_div` at `y = 3 (1/30 + 2/60) = 1/5`. -/
 theorem flagged_example {DX DZ : Finset (Edge 3) → (Site 3 → ZMod 2) → Edge 3 → ZMod 2}

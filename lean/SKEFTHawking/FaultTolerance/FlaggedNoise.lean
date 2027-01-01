@@ -12,14 +12,19 @@ probabilities, without independence.
   the hidden errors alone are local stochastic at rate `p`.
 * `FlaggedStoch.of_isGibbsMeasure`: for a Gibbs measure it is enough that, for every
   configuration of the other sites, one site is flagged with probability at most `q` and has a
-  hidden error with probability at most `p`. `flaggedStoch_pairMeasure` is an instance with
-  infinitely many interacting sites.
+  hidden error with probability at most `p`. `flaggedStoch_pairMeasure` is an instance, with
+  infinitely many interacting sites for infinite `κ`; its rates are too large for a threshold.
 * `flagGas`: a law on the vertices of a finite graph in which a flag and a hidden error at
   neighbouring sites attract each other with strength `J ≥ 0`. For degrees at most `Δ` the joint
   law holds at the rates `q`, `p` with `q / (1 - q) = exp (-hF + Δ J)` and
   `p / (1 - p) = exp (-hH + Δ J)` (`flaggedStoch_flagGas`, `sigmoid_div_one_sub`).
   On two neighbouring sites the correlation is strictly positive for `J > 0`
   (`flagGas_mul_lt_inter`). On larger graphs the sign of the correlation is not proved.
+* `ToricCode.exists_forall_toric_flagGas_failure_le`: the toric code with the gas on its edges.
+  For `3 (q + 2 √p) < 1` the failure probability tends to zero with the size of the torus,
+  uniformly over the graphs with degrees at most `Δ`. `ToricCode.flagGas_example`: the `3 × 3`
+  torus with `hF = 4`, `hH = 8.8`, `J = 0.1` and degrees at most `6`; the failure probability is at
+  most `1/25`. `ToricCode.sharedVertexGraph_degree` gives a graph with all degrees equal to `6`.
 
 Limits. These are classical probability laws of flags and errors, one flag for each column of a
 check matrix. They are not derived from a Hamiltonian or from a device. In a circuit a flag can
@@ -111,12 +116,14 @@ theorem FlaggedStoch.of_isGibbsMeasure {γ : GibbsSpec I S} {μ : Measure (SpinC
     · rw [← hτ j fun h => hiA (h ▸ hj)]; exact hE.1 j hj
     · rw [← hτ j fun h => hiB (h ▸ hj)]; exact hE.2 j hj
 
-/-- **An instance with infinitely many interacting sites.** In the Gibbs measure of independent
-pairs with coupling `K`, call a site flagged if its spin is `true` and let it have a hidden error
-if its spin is `false`. The joint law holds with both rates `exp |K| / (2 cosh K)`, for every
-index set of the pairs. For `K < 0` a flag at one site attracts a hidden error at its partner
-(`InfinitePairs.integral_spin_mul_spin`). The rates are at least `1/2`; see `flaggedStoch_flagGas`
-for rare faults. -/
+/-- **An instance of `FlaggedStoch.of_isGibbsMeasure`, with infinitely many interacting sites for
+infinite `κ`.** In the Gibbs measure of independent pairs with coupling `K`, call a site flagged if
+its spin is `true` and let it have a hidden error if its spin is `false`. The joint law holds with
+both rates `exp |K| / (2 cosh K)`, for every index set `κ` of the pairs. The product of the two
+spins of a pair has mean `tanh K` (`InfinitePairs.integral_spin_mul_spin`), so partners are not
+independent for `K ≠ 0`. Both rates are at least `1/2`, and the threshold theorems need
+`(w - 1) (q + 2 √p) < 1`, so this instance never satisfies their hypothesis. For rare faults see
+`flaggedStoch_flagGas` and `ToricCode.exists_forall_toric_flagGas_failure_le`. -/
 theorem flaggedStoch_pairMeasure (κ : Type*) [DecidableEq κ] (K : ℝ) :
     FlaggedStoch (MarkovSemigroups.InfinitePairs.pairMeasure κ K) (fun x => {σ | σ x = true})
       (fun x => {σ | σ x = false}) (ENNReal.ofReal (Real.exp |K| / (2 * Real.cosh K)))
@@ -389,5 +396,138 @@ theorem flagGas_mul_lt_inter (hJ : 0 < J) :
   linarith
 
 end FlagGas
+
+/-! ## The toric code with the gas on its edges -/
+
+namespace ToricCode
+
+/-- An error that vanishes without a fault is supported on hidden errors outside the flags. -/
+private theorem hidden_of_ne_zero {E : Type*} [Fintype E] {e : (E → ColumnState) → E → ZMod 2}
+    (he : ∀ σ i, σ i = .ok → e σ i = 0) (σ : E → ColumnState) :
+    ∀ i ∉ (univ.filter fun i => σ i = .flagged), e σ i ≠ 0 → σ i = .hidden := fun i hi hne => by
+  have h1 : σ i ≠ .flagged := by simpa using hi
+  have h2 : σ i ≠ .ok := fun h => hne (he σ i h)
+  revert h1 h2
+  generalize σ i = s
+  cases s <;> simp
+
+/-- **Vanishing failure probability with correlated flags and hidden errors.** Let the edges of the
+torus carry the gas `flagGas` with attraction `J ≥ 0` on any graph with degrees at most `Δ`, and let
+`q = sigmoid (-hF + Δ J)` and `p = sigmoid (-hH + Δ J)` satisfy `3 (q + 2 √p) < 1`. For each
+`ε > 0`, every sufficiently large torus fails with probability at most `ε`, uniformly over these
+graphs, the decoders that use the flags, and the errors on flagged edges. -/
+theorem exists_forall_toric_flagGas_failure_le {Δ : ℕ} {hF hH J : ℝ} (hJ : 0 ≤ J)
+    (hy : 3 * (Real.sigmoid (-hF + Δ * J) + 2 * √(Real.sigmoid (-hH + Δ * J))) < 1)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+      ∀ (G : SimpleGraph (Edge L)) [DecidableRel G.Adj], (∀ i, G.degree i ≤ Δ) →
+      ∀ {DX DZ : Finset (Edge L) → (Site L → ZMod 2) → Edge L → ZMod 2},
+        IsFlagDecoder (code L).HZ DX → IsFlagDecoder (code L).HX DZ →
+      ∀ {eX eZ : (Edge L → ColumnState) → Edge L → ZMod 2},
+        (∀ σ i, σ i = .ok → eX σ i = 0) → (∀ σ i, σ i = .ok → eZ σ i = 0) →
+        flagGas G hF hH J {σ | (code L).LogicalFailure (DX {i | σ i = .flagged})
+          (DZ {i | σ i = .flagged}) (eX σ) (eZ σ)} ≤ ENNReal.ofReal ε := by
+  have hq := Real.coe_toNNReal _ (Real.sigmoid_nonneg (-hF + Δ * J))
+  have hp := Real.coe_toNNReal _ (Real.sigmoid_nonneg (-hH + Δ * J))
+  obtain ⟨L₀, h⟩ := exists_forall_toric_flaggedFailure_le
+    (q := (Real.sigmoid (-hF + Δ * J)).toNNReal) (p := (Real.sigmoid (-hH + Δ * J)).toNNReal)
+    (by rw [hq, hp]; exact hy) hε
+  refine ⟨L₀, fun L _ hL G _ hΔ DX DZ hDX hDZ eX eZ hX hZ => ?_⟩
+  exact h L hL hDX hDZ (flaggedStoch_flagGas hJ hΔ)
+    (A := fun σ => univ.filter fun i => σ i = .flagged) (fun σ i hi => (mem_filter.1 hi).2)
+    (hidden_of_ne_zero hX) (hidden_of_ne_zero hZ)
+
+/-- `sigmoid (-x) ≤ 1 / (n + 1)` if `n ≤ exp x`. -/
+private theorem sigmoid_neg_le {x n : ℝ} (hn : 0 ≤ n) (h : n ≤ Real.exp x) :
+    Real.sigmoid (-x) ≤ 1 / (n + 1) := by
+  rw [Real.sigmoid_def, neg_neg, ← one_div]
+  exact one_div_le_one_div_of_le (by linarith) (by linarith)
+
+/-- `n ≤ exp (m / 5)` if `n ^ 5 ≤ 2.718 ^ m`. -/
+private theorem le_exp_div_five {n : ℝ} {m : ℕ} (h : n ^ 5 ≤ (2.718 : ℝ) ^ m) :
+    n ≤ Real.exp (m / 5) := by
+  refine le_of_pow_le_pow_left₀ (n := 5) (by norm_num) (Real.exp_pos _).le (h.trans ?_)
+  rw [← Real.exp_natCast_mul, show ((5 : ℕ) : ℝ) * (m / 5) = m * 1 by push_cast; ring,
+    Real.exp_natCast_mul]
+  exact pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) m
+
+private theorem flag_rate_le : Real.sigmoid (-4 + (6 : ℕ) * 0.1) ≤ 1 / 30 := by
+  have h0 : (29 : ℝ) ^ 5 ≤ (2.718 : ℝ) ^ 17 := by norm_num
+  have h := sigmoid_neg_le (by norm_num) (le_exp_div_five h0)
+  have e1 : (-4 + (6 : ℕ) * 0.1 : ℝ) = -((17 : ℕ) / 5) := by norm_num
+  have e2 : (1 / (29 + 1) : ℝ) = 1 / 30 := by norm_num
+  rwa [e1, ← e2]
+
+private theorem hidden_rate_le : Real.sigmoid (-8.8 + (6 : ℕ) * 0.1) ≤ 1 / 3600 := by
+  have h0 : (3599 : ℝ) ^ 5 ≤ (2.718 : ℝ) ^ 41 := by norm_num
+  have h := sigmoid_neg_le (by norm_num) (le_exp_div_five h0)
+  have e1 : (-8.8 + (6 : ℕ) * 0.1 : ℝ) = -((41 : ℕ) / 5) := by norm_num
+  have e2 : (1 / (3599 + 1) : ℝ) = 1 / 3600 := by norm_num
+  rwa [e1, ← e2]
+
+private theorem ofReal_eq_coe {x : ℝ} {y : ℝ≥0} (h : (y : ℝ) = x) :
+    ENNReal.ofReal x = (y : ℝ≥0∞) := by rw [← h, ENNReal.ofReal_coe_nnreal]
+
+private theorem flaggedStoch_example_rates {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (hG : ∀ i, G.degree i ≤ 6) :
+    FlaggedStoch (flagGas G 4 8.8 0.1) (fun i => {σ | σ i = .flagged})
+      (fun i => {σ | σ i = .hidden}) ((1 / 30 : ℝ≥0) : ℝ≥0∞) ((1 / 3600 : ℝ≥0) : ℝ≥0∞) := by
+  have a1 : ENNReal.ofReal (1 / 30) = ((1 / 30 : ℝ≥0) : ℝ≥0∞) := ofReal_eq_coe (by push_cast; rfl)
+  have a2 : ENNReal.ofReal (1 / 3600) = ((1 / 3600 : ℝ≥0) : ℝ≥0∞) :=
+    ofReal_eq_coe (by push_cast; rfl)
+  have hJ : (0 : ℝ) ≤ 0.1 := by norm_num
+  rw [← a1, ← a2]
+  exact (flaggedStoch_flagGas hJ hG).mono (ENNReal.ofReal_le_ofReal flag_rate_le)
+    (ENNReal.ofReal_le_ofReal hidden_rate_le)
+
+private theorem example_rate_sum :
+    3 * (((1 / 30 : ℝ≥0) : ℝ) + 2 * √((1 / 3600 : ℝ≥0) : ℝ)) = 1 / 5 := by
+  have hsq : √(((1 / 3600 : ℝ≥0) : ℝ)) = 1 / 60 := by
+    rw [show (((1 / 3600 : ℝ≥0) : ℝ)) = (1 / 60) ^ 2 by push_cast; norm_num,
+      Real.sqrt_sq (by norm_num)]
+  rw [hsq]; push_cast; norm_num
+
+/-- The bound for the rates of `flagGas_example` on a torus of any size. -/
+theorem flagGas_rates_le (L : ℕ) [NeZero L] (G : SimpleGraph (Edge L)) [DecidableRel G.Adj]
+    (hG : ∀ i, G.degree i ≤ 6) {DX DZ : Finset (Edge L) → (Site L → ZMod 2) → Edge L → ZMod 2}
+    (hDX : IsFlagDecoder (code L).HZ DX) (hDZ : IsFlagDecoder (code L).HX DZ)
+    {eX eZ : (Edge L → ColumnState) → Edge L → ZMod 2}
+    (hX : ∀ σ i, σ i = .ok → eX σ i = 0) (hZ : ∀ σ i, σ i = .ok → eZ σ i = 0) :
+    flagGas G 4 8.8 0.1 {σ | (code L).LogicalFailure (DX {i | σ i = .flagged})
+      (DZ {i | σ i = .flagged}) (eX σ) (eZ σ)} ≤
+      ENNReal.ofReal (4 / 3 * (L : ℝ) * ((1 / 5) ^ L / (1 - 1 / 5))) := by
+  have h := toric_measure_flaggedFailure_le_div L hDX hDZ (flaggedStoch_example_rates G hG)
+    (by rw [example_rate_sum]; norm_num) (A := fun σ => univ.filter fun i => σ i = .flagged)
+    (fun σ i hi => (mem_filter.1 hi).2) (hidden_of_ne_zero hX) (hidden_of_ne_zero hZ)
+  rwa [example_rate_sum] at h
+
+/-- **A correlated example.** On the `3 × 3` torus let the 18 edges carry the gas with `hF = 4`,
+`hH = 8.8` and attraction `J = 0.1` on any graph with degrees at most `6`. The rates are
+`sigmoid (-3.4) ≤ 1/30` and `sigmoid (-8.2) ≤ 1/3600`. For all decoders that use the flags the
+failure probability is at most `1/25`. -/
+theorem flagGas_example (G : SimpleGraph (Edge 3)) [DecidableRel G.Adj]
+    (hG : ∀ i, G.degree i ≤ 6) {DX DZ : Finset (Edge 3) → (Site 3 → ZMod 2) → Edge 3 → ZMod 2}
+    (hDX : IsFlagDecoder (code 3).HZ DX) (hDZ : IsFlagDecoder (code 3).HX DZ)
+    {eX eZ : (Edge 3 → ColumnState) → Edge 3 → ZMod 2}
+    (hX : ∀ σ i, σ i = .ok → eX σ i = 0) (hZ : ∀ σ i, σ i = .ok → eZ σ i = 0) :
+    flagGas G 4 8.8 0.1 {σ | (code 3).LogicalFailure (DX {i | σ i = .flagged})
+      (DZ {i | σ i = .flagged}) (eX σ) (eZ σ)} ≤ ENNReal.ofReal (1 / 25) := by
+  exact (flagGas_rates_le 3 G hG hDX hDZ hX hZ).trans_eq (congrArg ENNReal.ofReal (by norm_num))
+
+/-- Two different edges of the `3 × 3` torus are neighbours if they share a vertex. -/
+def sharedVertexGraph : SimpleGraph (Edge 3) where
+  Adj i j := i ≠ j ∧ ∃ s : Site 3, starMatrix s i ≠ 0 ∧ starMatrix s j ≠ 0
+  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.imp fun _ hs => hs.symm⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+instance : DecidableRel sharedVertexGraph.Adj := fun i j =>
+  inferInstanceAs (Decidable (i ≠ j ∧ ∃ s : Site 3, starMatrix s i ≠ 0 ∧ starMatrix s j ≠ 0))
+
+/-- Every edge has six neighbours, so `flagGas_example` applies to an interacting gas. -/
+theorem sharedVertexGraph_degree (i : Edge 3) : sharedVertexGraph.degree i = 6 := by
+  revert i
+  decide
+
+end ToricCode
 
 end SKEFTHawking.FaultTolerance
