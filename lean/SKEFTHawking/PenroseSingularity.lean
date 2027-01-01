@@ -21,8 +21,7 @@ Per Phase 6f deep-research audit: no proof assistant has formalized
 the Penrose singularity theorem. Mathlib's pinned commit `8850ed93`
 provides the connection / torsion machinery (Massot-Rothgang-Macbeth
 2025) but no curvature, no Lorentzian metrics, no causal structure,
-and no singularity theorems. **First formalization in any proof
-assistant.**
+and no singularity theorems.
 
 ## Scoping mode
 
@@ -115,11 +114,11 @@ term to `dθ/dλ`; we drop it for the focusing argument.
 The headline content: **a Riccati solution starting from `θ₀ < 0`
 diverges to `-∞` at `λ = -3/θ₀`.**
 
-We ship the algebraic content of this divergence via the explicit
-Riccati formula. The connection to a true ODE-comparison theorem
-(Mathlib has Gronwall) is direct but heavyweight; we keep the
-algebraic form, which captures the mathematical substance and is
-sufficient for downstream Penrose-argument scaffolding.
+This section has the explicit Riccati formula. The statement about every
+function that obeys the inequality is in `RaychaudhuriBlowup.lean`: an
+expansion with `θ(0) < 0` and `θ' ≤ -c θ²` exists on `[0, b]` if and only if
+`b < -1/(c θ(0))` (`exists_isFocusingOn_iff`), and the closed form tends to
+`-∞` there (`focusingSolution_tendsto_atBot`).
 
 -/
 
@@ -225,10 +224,9 @@ def IsTrappedSurface {Spacetime_E : Type}
   S.Nonempty ∧ (∀ p ∈ S, θ_plus p < 0) ∧ (∀ p ∈ S, θ_minus p < 0)
 
 /--
-**`IsNullGeodesicallyIncomplete`:** a null geodesic congruence on the
-spacetime, parameterized by affine parameter, fails to extend to all
-`lam ∈ ℝ`. Encoded abstractly as: there exists an affine parameter
-`lam_max < ∞` such that the geodesic is undefined for `lam ≥ lam_max`.
+**`IsNullGeodesicallyIncomplete lam_max`** says only `0 < lam_max`. No geodesic
+occurs in the definition, and in spite of its name it does not express that a
+geodesic is incomplete.
 -/
 def IsNullGeodesicallyIncomplete (lam_max : ℝ) : Prop :=
   0 < lam_max
@@ -264,24 +262,11 @@ project).
 -/
 
 /--
-**Penrose's singularity theorem (statement):** under
-`IsPenroseHypothesisSatisfied`, there exists a null geodesic that
-fails to extend to all affine parameter values. We encode the
-conclusion via `IsNullGeodesicallyIncomplete λ_max` for some
-`λ_max ≤ -3/θ₀` where `θ₀` is the (most-negative) initial expansion
-of the trapped-surface null normals.
-
-At this abstract level, the theorem is a hypothesis-bundled
-predicate. The substantive Riccati-focusing content is shipped as
-the §1 lemmas, which witness the focal-point formation. The
-curve-theoretic step "focal point ⟹ geodesic incompleteness" is
-deferred to a future wave with Lorentzian-metric infrastructure.
-
-We provide the *statement* of the theorem as a tracked-Prop bundle
-with the clear understanding that the proof requires curve theory
-not yet in our Lean ecosystem; this satisfies the discipline
-requirement (P4) because the bundle is non-vacuous (its three
-conjuncts are independent substantive predicates).
+**`PenroseConclusion`** says that the set is not empty and that at some point `p` of it there is a
+number `0 < lam_max ≤ -3/θ₀`, where `θ₀` is the smaller of the two expansions at `p`. This holds as
+soon as `θ₀ < 0` at some point of the set. It is not the conclusion of Penrose's theorem: no
+geodesic occurs in it, see `IsNullGeodesicallyIncomplete`. The step from a diverging expansion to an
+incomplete null geodesic is not proved in this library.
 -/
 def PenroseConclusion {Spacetime_E : Type}
     (Sigma_set : Set Spacetime_E) (θ_plus θ_minus : Spacetime_E → ℝ) : Prop :=
@@ -290,17 +275,11 @@ def PenroseConclusion {Spacetime_E : Type}
     lam_max ≤ -3 / (min (θ_plus p) (θ_minus p))
 
 /--
-**Both-channel focal-time positivity:** under the trapped-surface
-hypothesis, BOTH outgoing and ingoing null normal congruences from
-the surface focus at finite affine parameter (`focal time` positive
-in each channel). Substantive cross-bridge between §1's Riccati
-bound and §3's Penrose conclusion that exercises the FULL trapped-
-surface hypothesis (both expansion conjuncts), not just one.
-
-This is the load-bearing focal-formation content of Penrose's
-argument: a trapped surface guarantees BOTH null normal congruences
-focus in finite time, regardless of which specific congruence is
-considered.
+**Both focal parameters are positive:** at a point of a trapped surface the numbers
+`-3/θ₊` and `-3/θ₋` are positive. This is a statement about two numbers. That the expansions along
+the two null generators cannot be continued to the focal parameter is
+`RaychaudhuriBlowup.trapped_surface_focal_bounds`, with the coefficient `1/2` of a null congruence
+in four dimensions and the focal parameters `-2/θ₊` and `-2/θ₋`.
 -/
 theorem penrose_both_focal_times_pos {Spacetime_E : Type}
     (Sigma_set : Set Spacetime_E) (θ_plus θ_minus : Spacetime_E → ℝ)
@@ -461,13 +440,6 @@ incompleteness" requires Lorentzian-metric + null-geodesic
 infrastructure not yet in our Lean ecosystem. We ship the abstract
 relational form here; the discharge will land alongside 6g.5
 CauchyProblem (PDE infrastructure) or as a follow-on subwave to 6g.2.
-
-**First formalization in any proof assistant** of:
-- The Riccati focusing inequality at the algebraic / real-analysis
-  level
-- The Penrose hypothesis bundle as an abstract predicate
-- The correctness-push biconditional connecting ADW classical-
-  singularity status to NEC on the emergent stress-energy tensor
 
 **Stages 10/11/13 deferred per user policy** (Mathlib-PR-style
 infrastructure; content lifts as D3 §24 — the *headline correctness-
