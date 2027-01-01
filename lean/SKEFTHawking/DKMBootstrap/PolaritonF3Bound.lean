@@ -10,12 +10,15 @@ pump/state/modal/reservoir/dephasing-to-growth, transport and uniqueness
 remain BUILD; the distinct actual BEC growth task also remains required.
 
 DrivenKerrTail.lean treats one model in which the growth predicate is proved
-and not assumed. For a single driven Kerr mode with one-photon loss, the nested
-commutators of the annihilation operator with the undriven Kerr Hamiltonian, in
-the seminorm of a stationary state and in units of a chosen rate, satisfy
-IsBoundedByPolaritonPumpScale at n_max = (2|F|/gamma)^2, which is the proved
-bound on the mean occupation (kerr_commutator_isBounded). That module does not
-derive the chosen rate, the drive or the loss rate from a device, and it does not
+and not assumed, for a rescaled annihilation operator. Take a single driven Kerr
+mode with one-photon loss, commutators with the undriven Kerr Hamiltonian, and
+the seminorm of a stationary state. The nested commutators of
+a / commutatorConst(R), with R = (2|F|/gamma)^2, satisfy
+IsBoundedByPolaritonPumpScale at n_max = R (kerr_commutator_isBounded). R is the
+proved bound on the mean occupation. Both the normalisation and the rate
+2(|Delta|+|U|)/sqrt(R) are chosen to give the growth constant sqrt(R); another
+rate gives another n_max. For a itself the predicate fails in general. That module
+does not derive the rate, the drive or the loss rate from a device, and it does not
 bound commutators in the operator norm or with the driven Hamiltonian. -/
 import SKEFTHawking.DKMBootstrap.HorizonTransportBootstrap
 
@@ -30,7 +33,10 @@ noncomputable def polaritonOperatorGrowthScale (n_max : ℝ) : ℝ :=
   Real.sqrt n_max
 
 /-- The full HasOperatorGrowthBound premise at the adopted scalar and reference1. It is a
-premise in this file. DrivenKerrTail.lean proves it for one model of a driven Kerr mode. -/
+premise in this file. DrivenKerrTail.lean proves it in one model of a driven Kerr mode for the
+nested commutators of `a / commutatorConst(R)`, `R = (2|F|/γ)²`, at `n_max = R`. Both the
+normalisation and the rate `2(|Δ|+|U|)/√R` are chosen there to give the growth constant `√R`;
+another rate gives another `n_max`. -/
 def IsBoundedByPolaritonPumpScale (commutatorNorm : ℕ → ℝ) (n_max : ℝ) : Prop :=
   HasOperatorGrowthBound commutatorNorm (polaritonOperatorGrowthScale n_max) 1
 

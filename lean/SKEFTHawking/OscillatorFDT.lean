@@ -39,7 +39,8 @@ part of the line weight of the response function.
 
 The fluctuation-dissipation relation is a conclusion here and is not assumed. The response of the
 oscillator without a cutoff is defined by the sum over levels and is the uniform limit of the
-responses of the cut-off systems. The driven dynamics is constructed at a finite cutoff only.
+responses of the cut-off systems (`tendstoUniformly_response`). The driven dynamics is constructed
+at a finite cutoff and for a constant force; for a general force the solutions are a hypothesis.
 There is no bath, no linewidth and no electrical port in this file.
 -/
 
@@ -378,6 +379,13 @@ theorem raisingMean_gap {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) (M : ℕ) :
   rw [h3]
   field_simp
   ring
+
+/-- The mean `⟨a a†⟩` is positive at every cutoff `M ≥ 1`. The lines of the cut-off oscillator at
+`± Ω` are therefore not zero. -/
+theorem raisingMean_pos {r : ℝ} (hr0 : 0 < r) (hr : r < 1) (hM : 1 ≤ M) : 0 < raisingMean r M := by
+  refine Finset.sum_pos (fun n _ => mul_pos (by positivity) ?_) ⟨0, Finset.mem_range.2 hM⟩
+  exact div_pos (mul_pos (sub_pos.2 hr) (pow_pos hr0 n))
+    (sub_pos.2 (pow_lt_one₀ hr0.le hr (by omega)))
 
 /-- The mean commutator `⟨[a, a†]⟩` is one minus `M + 1` times the weight of the top level. -/
 theorem commutatorMean_eq {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) (M : ℕ) :
@@ -719,7 +727,9 @@ theorem exists_driven_family (ℏ : ℝ) (H X ρ₀ : Matrix d d ℂ) :
 
 /-- **The response function of the oscillator is its linear response.** For the cut-off oscillator
 that starts in its thermal state and is driven by the force `a f(t)`, the derivative of `⟨X(t)⟩` in
-`a` at `a = 0` is `∫₀ᵗ f(s) χ(t - s) ds` with `χ = response`. -/
+`a` at `a = 0` is `∫₀ᵗ f(s) χ(t - s) ds` with `χ = response`. The driven states are constructed at a
+finite cutoff and for a constant force (`exists_driven_family`); for a general force the solutions
+`ρ` are a hypothesis. -/
 theorem oscillator_linear_response {ℏ m Ω β : ℝ} (hℏ : 0 < ℏ) (hΩ : 0 < Ω) (hβ : 0 < β) (M : ℕ)
     {f : ℝ → ℝ} (hf : Continuous f) {ρ : ℝ → ℝ → Matrix (Fin (M + 1)) (Fin (M + 1)) ℂ}
     (hi : ∀ a, ρ a 0 = FiniteGibbsClock.gibbs (oscHamiltonian ℏ Ω M) β)
@@ -1216,30 +1226,75 @@ theorem norm_fullResponse_sub_le (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (h
       (m * Ω) * Real.sin (Ω * t) by ring, abs_mul, abs_of_nonneg (by positivity)]
   exact mul_le_of_le_one_right (by positivity) (Real.abs_sin_le_one _)
 
-/-- **Lines of the noise and of the response without a cutoff**, at `ω = Ω`. In `S` and `Im χ` the
-coefficients of the delta function are `(π ℏ / (2 m Ω)) coth (β ℏ Ω / 2)` and `π / (2 m Ω)`. -/
-theorem hasLineWeight_full (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (hβ : 0 < β) :
-    HasLineWeight (fullSymCorrelation ℏ m Ω β) Ω
-      ((Real.pi * ℏ / (4 * m * Ω) *
-        (Real.cosh (β * ℏ * Ω / 2) / Real.sinh (β * ℏ * Ω / 2)) : ℝ) : ℂ) ∧
-      HasLineWeight (fullResponse ℏ m Ω β) Ω (((Real.pi / (2 * m * Ω) : ℝ) : ℂ) * Complex.I) := by
+/-- **The correlations at the cutoff `M` tend to the correlation without a cutoff**, uniformly in
+the time. -/
+theorem tendstoUniformly_correlation (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (hβ : 0 < β) :
+    TendstoUniformly (fun M => correlation ℏ m Ω β M) (fullCorrelation ℏ m Ω β) atTop := by
+  have hr0 := (boltzmannFactor_pos ℏ Ω β).le
+  have hr := boltzmannFactor_lt_one hℏ hΩ hβ
+  have h := ((tendsto_raisingMean hr0 hr).const_sub
+    (1 / (1 - boltzmannFactor ℏ Ω β))).const_mul
+      (zeroPointSq ℏ m Ω * (1 + boltzmannFactor ℏ Ω β))
+  rw [sub_self, mul_zero] at h
+  refine Metric.tendstoUniformly_iff.2 fun ε hε => ?_
+  filter_upwards [h.eventually_lt_const hε] with M hM t
+  rw [raisingMean_gap hr0 hr] at hM
+  rw [dist_eq_norm]
+  exact (norm_fullCorrelation_sub_le hℏ hm hΩ hβ M t).trans_lt hM
+
+/-- **The response functions at the cutoff `M` tend to the response without a cutoff**, uniformly
+in the time. -/
+theorem tendstoUniformly_response (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (hβ : 0 < β) :
+    TendstoUniformly (fun M => response ℏ m Ω β M) (fullResponse ℏ m Ω β) atTop := by
+  have hr0 := (boltzmannFactor_pos ℏ Ω β).le
+  have hr := boltzmannFactor_lt_one hℏ hΩ hβ
+  have h := (((tendsto_raisingMean hr0 hr).const_mul
+    (1 - boltzmannFactor ℏ Ω β)).const_sub 1).div_const (m * Ω)
+  rw [mul_one_div_cancel (sub_pos.2 hr).ne', sub_self, zero_div] at h
+  refine Metric.tendstoUniformly_iff.2 fun ε hε => ?_
+  filter_upwards [h.eventually_lt_const hε] with M hM t
+  rw [commutatorMean_eq hr0 hr, sub_sub_cancel] at hM
+  rw [dist_eq_norm]
+  exact (norm_fullResponse_sub_le hℏ hm hΩ hβ M t).trans_lt hM
+
+/-- At every time the correlation and the response at the cutoff `M` tend to those without a
+cutoff. -/
+theorem tendsto_correlation_response (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (hβ : 0 < β)
+    (t : ℝ) :
+    Tendsto (fun M => correlation ℏ m Ω β M t) atTop (𝓝 (fullCorrelation ℏ m Ω β t)) ∧
+      Tendsto (fun M => response ℏ m Ω β M t) atTop (𝓝 (fullResponse ℏ m Ω β t)) :=
+  ⟨(tendstoUniformly_correlation hℏ hm hΩ hβ).tendsto_at t,
+    (tendstoUniformly_response hℏ hm hΩ hβ).tendsto_at t⟩
+
+/-- **Lines of the noise and of the response without a cutoff**, at every frequency `ω`. They lie
+at `± Ω`. At `Ω` the coefficients of the delta function in `S` and `Im χ` are
+`(π ℏ / (2 m Ω)) coth (β ℏ Ω / 2)` and `π / (2 m Ω)`; at `-Ω` the first is the same and the second
+has the opposite sign. -/
+theorem hasLineWeight_full (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (hβ : 0 < β) (ω : ℝ) :
+    HasLineWeight (fullSymCorrelation ℏ m Ω β) ω
+      ((if ω = Ω ∨ ω = -Ω then Real.pi * ℏ / (4 * m * Ω) *
+        (Real.cosh (β * ℏ * Ω / 2) / Real.sinh (β * ℏ * Ω / 2)) else 0 : ℝ) : ℂ) ∧
+      HasLineWeight (fullResponse ℏ m Ω β) ω
+        (((if ω = Ω then Real.pi / (2 * m * Ω) else
+          if ω = -Ω then -(Real.pi / (2 * m * Ω)) else 0 : ℝ) : ℂ) * Complex.I) := by
   constructor
   · have h := hasLineWeight_cos (ℏ / (2 * m * Ω) *
-      (Real.cosh (β * ℏ * Ω / 2) / Real.sinh (β * ℏ * Ω / 2))) hΩ Ω
-    rw [ite_eq_left (Or.inl rfl)] at h
-    rw [show fullSymCorrelation ℏ m Ω β = _ from funext (fullSymCorrelation_eq hℏ hm hΩ hβ)]
-    convert h using 2
-    ring
-  · have h := hasLineWeight_sin (1 / (m * Ω)) hΩ Ω
-    rw [ite_eq_left rfl] at h
+      (Real.cosh (β * ℏ * Ω / 2) / Real.sinh (β * ℏ * Ω / 2))) hΩ ω
+    rw [show fullSymCorrelation ℏ m Ω β = _ from funext (fullSymCorrelation_eq hℏ hm hΩ hβ),
+      show Real.pi * ℏ / (4 * m * Ω) *
+        (Real.cosh (β * ℏ * Ω / 2) / Real.sinh (β * ℏ * Ω / 2)) = Real.pi * (ℏ / (2 * m * Ω) *
+          (Real.cosh (β * ℏ * Ω / 2) / Real.sinh (β * ℏ * Ω / 2))) / 2 by ring]
+    exact h
+  · have h := hasLineWeight_sin (1 / (m * Ω)) hΩ ω
     rw [show fullResponse ℏ m Ω β = fun t : ℝ => ((1 / (m * Ω) * Real.sin (Ω * t) : ℝ) : ℂ) from
-      funext fun t => by rw [fullResponse_eq hℏ hm hΩ hβ]; congr 1; ring]
-    convert h using 3
-    ring
+      funext fun t => by rw [fullResponse_eq hℏ hm hΩ hβ]; congr 1; ring,
+      show Real.pi / (2 * m * Ω) = Real.pi * (1 / (m * Ω)) / 2 by ring]
+    exact h
 
 /-- **Fluctuation-dissipation theorem for the oscillator** without a cutoff: the line weights
 satisfy `S = ℏ coth (β ℏ ω / 2) Im χ` at every frequency, where `S = 2 Re s` is the weight of the
-noise and `Im x` the weight of `Im χ`. `hasLineWeight_full` gives the weights at `Ω`, which are not zero. -/
+noise and `Im x` the weight of `Im χ`. `hasLineWeight_full` gives the weights at every frequency.
+They are not zero at `± Ω`. -/
 theorem full_fluctuation_dissipation (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (hβ : 0 < β) (ω : ℝ)
     {s x : ℂ} (hs : HasLineWeight (fullSymCorrelation ℏ m Ω β) ω s)
     (hx : HasLineWeight (fullResponse ℏ m Ω β) ω x) :

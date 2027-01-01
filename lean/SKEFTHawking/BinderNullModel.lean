@@ -326,9 +326,9 @@ theorem scalarBinder_eq_two_thirds_sub {m : Ω → ℝ} (hm : MemLp (fun ω => m
 /-- **When the scalar cumulant tends to the ordered value.** Along any family of systems and for any
 statistic with finite fourth moment and nonzero second moment, the scalar cumulant tends to `2/3`
 exactly when `Var(m²) / ⟨m²⟩²` tends to zero. This fits a statistic without a bound, such as a
-metric that keeps its trace. Its second moment is positive without order, so the limit `2/3` is no
-evidence of order for it. The averages of `occupation_average_scalarBinder_tendsto` are a case
-without order. -/
+metric that keeps its trace: its mean is nonzero without order, so its relative fluctuations can
+vanish without order, and the limit `2/3` is no evidence of order for it. The averages of
+`occupation_average_scalarBinder_tendsto` are a case without order. -/
 theorem scalarBinder_tendsto_two_thirds_iff {α : Type*} {l : Filter α} {X : α → Type*}
     [∀ a, MeasurableSpace (X a)] {P : ∀ a, Measure (X a)} [∀ a, IsProbabilityMeasure (P a)]
     {m : ∀ a, X a → ℝ} (hm : ∀ a, MemLp (fun x => m a x ^ 2) 2 (P a))

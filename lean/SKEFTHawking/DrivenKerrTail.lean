@@ -2,6 +2,7 @@ import SKEFTHawking.LindbladCPSemigroup
 import SKEFTHawking.LossyPairWarm
 import SKEFTHawking.QuantumNetwork.DiamondNormAttainment
 import SKEFTHawking.DKMBootstrap.PolaritonF3Bound
+import Mathlib.Probability.Distributions.Poisson.Basic
 
 /-!
 # Occupation of a driven lossy mode with any number-diagonal nonlinearity
@@ -32,8 +33,13 @@ recursion of the Poisson law of mean `R`, as an inequality.
 * `exists_truncated_stationary`, `exists_stationary_densityArray`: stationary states exist for
   every `f`, at every cutoff and on the whole ladder, so the bounds are not empty.
 * `coherentArray_attains`: for `f = 0` a coherent state has exactly the Poisson populations.
-* `kerr_commutator_isBounded`: nested commutators of `a` with the Kerr Hamiltonian satisfy the
-  factorial growth predicate of `PolaritonF3Bound.lean` in the seminorm of a stationary state.
+* `kerr_commutator_seminorm_le`: in the seminorm of a stationary state the `k`-th nested commutator
+  of `a` with the Kerr Hamiltonian, in units of any rate `ν`, is at most
+  `C k! (2 (|Δ| + |U|) / ν)^k` with `C = commutatorConst R`.
+* `kerr_commutator_isBounded`: the nested commutators of `a / commutatorConst R` satisfy the
+  predicate `IsBoundedByPolaritonPumpScale` of `PolaritonF3Bound.lean` at `n_max = R`. Both the
+  normalisation and the rate `2 (|Δ| + |U|) / √R` are chosen to give the growth constant `√R`;
+  another rate gives another `n_max`.
 
 On the whole ladder a state is an array of matrix elements, and stationary means that every
 matrix element of the master equation vanishes. Each of these equations has finitely many terms.
@@ -177,6 +183,12 @@ private theorem core_succ_le {γ : ℝ} {f : ℕ → ℝ} {F : ℂ} {ρ : Matrix
 /-- The Poisson probability `e^{-R} R^n / n!`. -/
 def poissonWeight (R : ℝ) (n : ℕ) : ℝ := Real.exp (-R) * (R ^ n / n.factorial)
 
+/-- For `R ≥ 0` these are the probabilities of Mathlib's Poisson distribution with rate `R`. -/
+theorem poissonWeight_eq_poissonMeasure {R : ℝ} (hR : 0 ≤ R) (n : ℕ) :
+    poissonWeight R n = (ProbabilityTheory.poissonMeasure R.toNNReal).real {n} := by
+  rw [ProbabilityTheory.poissonMeasure_real_singleton, Real.coe_toNNReal R hR, poissonWeight,
+    mul_div_assoc]
+
 /-- Poisson probabilities are nonnegative. -/
 theorem poissonWeight_nonneg {R : ℝ} (hR : 0 ≤ R) (n : ℕ) : 0 ≤ poissonWeight R n := by
   unfold poissonWeight
@@ -205,7 +217,7 @@ theorem hasSum_poissonWeight (R : ℝ) : HasSum (poissonWeight R) 1 := by
 /-- Probabilities that satisfy the Poisson recursion as an inequality have a decreasing
 likelihood ratio to the Poisson law. -/
 private theorem cross_le {p : ℕ → ℝ} {R : ℝ} (hR : 0 ≤ R)
-    (h : ∀ n : ℕ, ((n : ℝ) + 1) * p (n + 1) ≤ R * p n){i j : ℕ} (hij : i ≤ j) :
+    (h : ∀ n : ℕ, ((n : ℝ) + 1) * p (n + 1) ≤ R * p n) {i j : ℕ} (hij : i ≤ j) :
     p j * poissonWeight R i ≤ p i * poissonWeight R j := by
   induction j, hij using Nat.le_induction with
   | base => exact le_rfl
@@ -230,7 +242,7 @@ private theorem hasSum_prod {a b : ℕ → ℝ} {A B : ℝ} (ha : HasSum a A) (h
 /-- **Poisson domination.** Let the probabilities `p n` satisfy `(n + 1) p (n + 1) ≤ R p n`. Then
 the mean of every nondecreasing function is at most its mean in the Poisson law of mean `R`. -/
 theorem tsum_le_poisson {p : ℕ → ℝ} {R : ℝ} (hR : 0 ≤ R) (hp : ∀ n, 0 ≤ p n) (h1 : HasSum p 1)
-    (h : ∀ n : ℕ, ((n : ℝ) + 1) * p (n + 1) ≤ R * p n){g : ℕ → ℝ} (hg : Monotone g)
+    (h : ∀ n : ℕ, ((n : ℝ) + 1) * p (n + 1) ≤ R * p n) {g : ℕ → ℝ} (hg : Monotone g)
     (hs : Summable fun n => g n * poissonWeight R n) :
     (Summable fun n => g n * p n) ∧ ∑' n, g n * p n ≤ ∑' n, g n * poissonWeight R n := by
   have hq := hasSum_poissonWeight R
@@ -353,6 +365,15 @@ theorem succ_mul_occupation_le (hγ : 0 < γ) (hρ : ρ.PosSemidef)
     ((n : ℝ) + 1) * (ρ (n + 1) (n + 1)).re ≤ pumpScale γ F * (ρ n n).re :=
   core_succ_le hγ (nearPositive hρ) (fun n => by rw [h]; simp) n
 
+/-- **Without drive** all populations above the level `0` vanish in a positive stationary array. -/
+theorem occupation_eq_zero_of_no_drive (hγ : 0 < γ) (hρ : ρ.PosSemidef)
+    (h : arrayGenerator γ f 0 ρ = 0) (n : ℕ) : (ρ (n + 1) (n + 1)).re = 0 := by
+  have h1 := succ_mul_occupation_le hγ hρ h n
+  have h2 : pumpScale γ 0 = 0 := by simp [pumpScale]
+  rw [h2, zero_mul] at h1
+  have h3 := diag_re_nonneg hρ (n + 1)
+  nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) n) h3]
+
 private theorem core_tail {p : ℕ → ℝ} {R : ℝ} (hR : 0 ≤ R) (hp : ∀ n, 0 ≤ p n)
     (h1 : HasSum p 1) (h : ∀ n : ℕ, ((n : ℝ) + 1) * p (n + 1) ≤ R * p n) {m : ℕ} (hm : R ≤ m) :
     ∑' n, (if m ≤ n then 1 else 0) * p n ≤ Real.exp (-R) * (Real.exp 1 * R / m) ^ m := by
@@ -417,7 +438,8 @@ theorem stationary_exp_le (hγ : 0 < γ) (hρ : IsDensityArray ρ)
 
 /-- **Tail of the occupation.** In a stationary state `P(N ≥ m) ≤ e^{-R} (e R / m)^m` for
 `m ≥ R = (2 |F| / γ)²`. For `0 < R` the right side is `exp (-m log (m / R) + m - R)`. Without drive
-it vanishes for `m ≥ 1`, and the state is the vacuum. -/
+it vanishes for `m ≥ 1`, so all populations above `0` vanish
+(`occupation_eq_zero_of_no_drive`). -/
 theorem stationary_tail_le (hγ : 0 < γ) (hρ : IsDensityArray ρ)
     (h : arrayGenerator γ f F ρ = 0) {m : ℕ} (hm : pumpScale γ F ≤ m) :
     ∑' n, (if m ≤ n then 1 else 0) * (ρ n n).re ≤
@@ -1356,14 +1378,95 @@ private theorem factorial_two_mul_le (k : ℕ) :
     _ ≤ _ := mul_le_mul_of_nonneg_right h3 (by positivity)
 
 /-- **Kerr commutators in a stationary state.** Let `R = (2 |F| / γ)²`. In every stationary state of
-the cut-off Kerr mode, the nested commutators of `a / commutatorConst R` with the undriven Kerr
-Hamiltonian, in units of the rate `ν = 2 (|Δ| + |U|) / √R`, have seminorms at most `k! √R ^ k`. This
-is the predicate `IsBoundedByPolaritonPumpScale` at `n_max = R`.
+the cut-off Kerr mode, the `k`-th nested commutator of `a` with the undriven Kerr Hamiltonian, in
+units of any rate `ν > 0`, has seminorm at most `C k! (2 (|Δ| + |U|) / ν)^k` with
+`C = commutatorConst R`. The bound does not depend on the cutoff.
 
-The reference rate `ν` and the normalization are chosen so that the growth constant is `√R`.
-They are not derived from a device. The Hamiltonian in the commutators has no drive and no loss,
-and the seminorm is that of the state, not the operator norm, in which the commutators grow with
-the cutoff. -/
+The Hamiltonian in the commutators has no drive and no loss, and the seminorm is that of the state,
+not the operator norm, in which the commutators grow with the cutoff. -/
+theorem kerr_commutator_seminorm_le (hγ : 0 < γ) {Δ U : ℝ}
+    {ρ : Matrix (Fin (L + 1)) (Fin (L + 1)) ℂ} (hρ : IsDensityOperator ρ)
+    (h : truncatedGenerator γ (kerrLevel Δ U) F L ρ = 0) {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
+    stateSeminorm ρ ((levelCommutator (kerrLevel Δ U) ν L)^[k] (lowering (L + 1))) ≤
+      commutatorConst (pumpScale γ F) * k.factorial * (2 * (|Δ| + |U|) / ν) ^ k := by
+  have hR : 0 ≤ pumpScale γ F := pumpScale_nonneg γ F
+  have hq := hasSum_mul_exp_poisson (pumpScale γ F)
+  have hg : Monotone fun n : ℕ => (n : ℝ) * Real.exp n := fun a b hab => by
+    have h1 : (a : ℝ) ≤ b := Nat.cast_le.2 hab
+    exact mul_le_mul h1 (Real.exp_le_exp.2 h1) (Real.exp_pos _).le (by positivity)
+  have hE := truncated_sum_le_poisson hγ hρ h hg hq.summable
+  rw [hq.tsum_eq] at hE
+  generalize pumpScale γ F = R at *
+  have hC : 0 ≤ commutatorConst R := Real.sqrt_nonneg _
+  have hC2 : commutatorConst R ^ 2 = R * Real.exp 1 * Real.exp (R * (Real.exp 1 - 1)) :=
+    Real.sq_sqrt (by positivity)
+  set b := |Δ| + |U| with hb
+  have hb0 : 0 ≤ b := by positivity
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rw [stateSeminorm_sq_commutator hρ.1, mul_pow, mul_pow, hC2]
+  calc
+    _ ≤ ∑ i : Fin (L + 1), (k.factorial : ℝ) ^ 2 * ((2 * b / ν) ^ k) ^ 2 *
+          ((i : ℝ) * Real.exp i * (ρ i i).re) := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      have hp := diag_re_nonneg hρ.1 i
+      by_cases hi : (i : ℕ) = 0
+      · simp [hi]
+      have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hi
+      have hc : (((i : ℕ) - 1 : ℕ) : ℝ) = i - 1 := by
+        rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.2 hi), Nat.cast_one]
+      have hgap : |kerrLevel Δ U i - kerrLevel Δ U (i - 1)| ≤ b * i := by
+        have : kerrLevel Δ U i - kerrLevel Δ U (i - 1) = Δ + U * (i - 1) := by
+          rw [kerrLevel, kerrLevel, hc]
+          ring
+        rw [this]
+        refine (abs_add_le _ _).trans ?_
+        rw [abs_mul, abs_of_nonneg (sub_nonneg.2 hi1)]
+        nlinarith [abs_nonneg Δ, abs_nonneg U]
+      have h1 : ((kerrLevel Δ U i - kerrLevel Δ U (i - 1)) / ν) ^ (2 * k) ≤
+          (b / ν * i) ^ (2 * k) := by
+        rw [pow_mul, pow_mul]
+        refine pow_le_pow_left₀ (sq_nonneg _) ?_ k
+        rw [← sq_abs, abs_div, abs_of_pos hν]
+        refine pow_le_pow_left₀ (by positivity) ?_ 2
+        rw [div_mul_eq_mul_div]
+        exact div_le_div_of_nonneg_right hgap hν.le
+      have h2 : ((i : ℝ)) ^ (2 * k) ≤ (2 * k).factorial * Real.exp i := by
+        have := Real.pow_div_factorial_le_exp (i : ℝ) (by positivity) (2 * k)
+        exact ((div_le_iff₀ (by positivity)).1 this).trans_eq (mul_comm _ _)
+      have h3 : (b / ν * i) ^ (2 * k) ≤
+          (k.factorial : ℝ) ^ 2 * ((2 * b / ν) ^ k) ^ 2 * Real.exp i := by
+        have h4 : (b / ν) ^ (2 * k) * 4 ^ k = ((2 * b / ν) ^ k) ^ 2 := by
+          rw [pow_mul, ← mul_pow, ← pow_mul, mul_comm k 2, pow_mul]
+          congr 1
+          ring
+        calc
+          _ = (b / ν) ^ (2 * k) * (i : ℝ) ^ (2 * k) := mul_pow _ _ _
+          _ ≤ (b / ν) ^ (2 * k) * (4 ^ k * (k.factorial : ℝ) ^ 2 * Real.exp i) := by
+            refine mul_le_mul_of_nonneg_left (h2.trans ?_) (by positivity)
+            exact mul_le_mul_of_nonneg_right (factorial_two_mul_le k) (Real.exp_pos _).le
+          _ = (b / ν) ^ (2 * k) * 4 ^ k * ((k.factorial : ℝ) ^ 2 * Real.exp i) := by ring
+          _ = _ := by rw [h4]; ring
+      calc
+        _ ≤ (i : ℝ) * ((k.factorial : ℝ) ^ 2 * ((2 * b / ν) ^ k) ^ 2 * Real.exp i) *
+            (ρ i i).re :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (h1.trans h3) (by positivity)) hp
+        _ = _ := by ring
+    _ = (k.factorial : ℝ) ^ 2 * ((2 * b / ν) ^ k) ^ 2 *
+          ∑ i : Fin (L + 1), (i : ℝ) * Real.exp i * (ρ i i).re := by rw [Finset.mul_sum]
+    _ ≤ (k.factorial : ℝ) ^ 2 * ((2 * b / ν) ^ k) ^ 2 *
+          (R * Real.exp 1 * Real.exp (R * (Real.exp 1 - 1))) :=
+        mul_le_mul_of_nonneg_left hE (by positivity)
+    _ = _ := by ring
+
+/-- **The growth predicate for the rescaled annihilation operator.** Let `R = (2 |F| / γ)²`. In
+every stationary state of the cut-off Kerr mode the nested commutators of `a / commutatorConst R`
+with the undriven Kerr Hamiltonian, in units of the rate `ν = 2 (|Δ| + |U|) / √R`, have seminorms at
+most `k! √R ^ k`. This is the predicate `IsBoundedByPolaritonPumpScale` at `n_max = R`.
+
+It is `kerr_commutator_seminorm_le` at one rate. Both the normalisation and the rate are chosen to
+give the growth constant `√R`; another rate gives another `n_max`. They are not derived from a
+device. -/
 theorem kerr_commutator_isBounded (hγ : 0 < γ) (hF : F ≠ 0) {Δ U : ℝ} (hb : 0 < |Δ| + |U|)
     {ρ : Matrix (Fin (L + 1)) (Fin (L + 1)) ℂ} (hρ : IsDensityOperator ρ)
     (h : truncatedGenerator γ (kerrLevel Δ U) F L ρ = 0) :
@@ -1375,73 +1478,13 @@ theorem kerr_commutator_isBounded (hγ : 0 < γ) (hF : F ≠ 0) {Δ U : ℝ} (hb
     have := norm_pos_iff.2 hF
     unfold pumpScale
     positivity
-  have hq := hasSum_mul_exp_poisson (pumpScale γ F)
-  have hg : Monotone fun n : ℕ => (n : ℝ) * Real.exp n := fun a b hab => by
-    have h1 : (a : ℝ) ≤ b := Nat.cast_le.2 hab
-    exact mul_le_mul h1 (Real.exp_le_exp.2 h1) (Real.exp_pos _).le (by positivity)
-  have hE := truncated_sum_le_poisson hγ hρ h hg hq.summable
-  rw [hq.tsum_eq] at hE
-  generalize pumpScale γ F = R at *
-  have hC : 0 < commutatorConst R := Real.sqrt_pos.2 (by positivity)
-  have hC2 : commutatorConst R ^ 2 = R * Real.exp 1 * Real.exp (R * (Real.exp 1 - 1)) :=
-    Real.sq_sqrt (by positivity)
-  have hs : √R ^ 2 = R := Real.sq_sqrt hR.le
-  have hs0 : 0 < √R := Real.sqrt_pos.2 hR
+  have hs0 : 0 < √(pumpScale γ F) := Real.sqrt_pos.2 hR
+  have hC : 0 < commutatorConst (pumpScale γ F) := Real.sqrt_pos.2 (by positivity)
   intro k
   rw [mul_one, DKMBootstrap.polaritonOperatorGrowthScale, div_le_iff₀ hC]
-  refine le_of_sq_le_sq ?_ (by positivity)
-  rw [stateSeminorm_sq_commutator hρ.1, mul_pow, mul_pow, hC2]
-  calc
-    _ ≤ ∑ i : Fin (L + 1), (k.factorial : ℝ) ^ 2 * (√R ^ k) ^ 2 *
-          ((i : ℝ) * Real.exp i * (ρ i i).re) := by
-      refine Finset.sum_le_sum fun i _ => ?_
-      have hp := diag_re_nonneg hρ.1 i
-      by_cases hi : (i : ℕ) = 0
-      · simp [hi]
-      have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hi
-      have hc : (((i : ℕ) - 1 : ℕ) : ℝ) = i - 1 := by
-        rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.2 hi), Nat.cast_one]
-      have hgap : |kerrLevel Δ U i - kerrLevel Δ U (i - 1)| ≤ (|Δ| + |U|) * i := by
-        have : kerrLevel Δ U i - kerrLevel Δ U (i - 1) = Δ + U * (i - 1) := by
-          rw [kerrLevel, kerrLevel, hc]
-          ring
-        rw [this]
-        refine (abs_add_le _ _).trans ?_
-        rw [abs_mul, abs_of_nonneg (sub_nonneg.2 hi1)]
-        nlinarith [abs_nonneg Δ, abs_nonneg U]
-      have h1 : ((kerrLevel Δ U i - kerrLevel Δ U (i - 1)) /
-          (2 * (|Δ| + |U|) / √R)) ^ (2 * k) ≤ (√R / 2 * i) ^ (2 * k) := by
-        rw [pow_mul, pow_mul]
-        refine pow_le_pow_left₀ (sq_nonneg _) ?_ k
-        rw [← sq_abs, abs_div, abs_of_pos (show 0 < 2 * (|Δ| + |U|) / √R by positivity)]
-        refine pow_le_pow_left₀ (by positivity) ?_ 2
-        rw [div_le_iff₀ (by positivity)]
-        refine hgap.trans_eq ?_
-        field_simp
-      have h2 : ((i : ℝ)) ^ (2 * k) ≤ (2 * k).factorial * Real.exp i := by
-        have := Real.pow_div_factorial_le_exp (i : ℝ) (by positivity) (2 * k)
-        exact ((div_le_iff₀ (by positivity)).1 this).trans_eq (mul_comm _ _)
-      have h3 : (√R / 2 * i) ^ (2 * k) ≤
-          (k.factorial : ℝ) ^ 2 * (√R ^ k) ^ 2 * Real.exp i := by
-        have h4 : (√R / 2) ^ (2 * k) * 4 ^ k = (√R ^ k) ^ 2 := by
-          rw [pow_mul, div_pow, ← mul_pow, ← pow_mul, mul_comm k 2, pow_mul]
-          congr 1
-          ring
-        calc
-          _ = (√R / 2) ^ (2 * k) * (i : ℝ) ^ (2 * k) := mul_pow _ _ _
-          _ ≤ (√R / 2) ^ (2 * k) * (4 ^ k * (k.factorial : ℝ) ^ 2 * Real.exp i) := by
-            refine mul_le_mul_of_nonneg_left (h2.trans ?_) (by positivity)
-            exact mul_le_mul_of_nonneg_right (factorial_two_mul_le k) (Real.exp_pos _).le
-          _ = (√R / 2) ^ (2 * k) * 4 ^ k * ((k.factorial : ℝ) ^ 2 * Real.exp i) := by ring
-          _ = _ := by rw [h4]; ring
-      calc
-        _ ≤ (i : ℝ) * ((k.factorial : ℝ) ^ 2 * (√R ^ k) ^ 2 * Real.exp i) * (ρ i i).re :=
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_left (h1.trans h3) (by positivity)) hp
-        _ = _ := by ring
-    _ = (k.factorial : ℝ) ^ 2 * (√R ^ k) ^ 2 *
-          ∑ i : Fin (L + 1), (i : ℝ) * Real.exp i * (ρ i i).re := by rw [Finset.mul_sum]
-    _ ≤ _ := mul_le_mul_of_nonneg_left hE (by positivity)
+  refine (kerr_commutator_seminorm_le hγ hρ h (by positivity) k).trans_eq ?_
+  rw [div_div_cancel₀ (by positivity)]
+  ring
 
 end
 
