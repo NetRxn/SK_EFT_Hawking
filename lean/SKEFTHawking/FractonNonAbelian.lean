@@ -15,10 +15,11 @@ theory is incompatible with a Yang-Mills algebra.
 The theorem is in `GaugeClosure.lean`. The transformations
 `δ_α A = D α + ⁅A, α⁆` close with parameters that do not depend on `A` if and
 only if `D` is a derivation (`GaugeClosure.closes_iff_derivation`, for a Lie
-algebra with a nonzero double bracket). So `∂ᵢ` closes, and
-`δ A_ij = ∂ᵢ∂ⱼ α + ⁅A_ij, α⁆` does not (`GaugeClosure.symmetricTensor_not_closes`).
-With at least two variables the tensor transformation closes only for an abelian
-algebra (`GaugeClosure.symmetricTensor_closes_iff`).
+algebra with a nonzero double bracket). So `∂ᵢ` closes, and in characteristic
+zero `δ A_ij = ∂ᵢ∂ⱼ α + ⁅A_ij, α⁆` does not
+(`GaugeClosure.symmetricTensor_not_closes`). With at least two variables, over a
+field with `2 ≠ 0`, the tensor transformation closes only for an abelian algebra
+(`GaugeClosure.symmetricTensor_closes_iff`).
 
 The theorem covers only this transformation, with parameters that do not depend
 on A and no other fields. Theories with further fields, field-dependent

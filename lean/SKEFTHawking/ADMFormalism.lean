@@ -387,8 +387,8 @@ slices, `m(r) = r v² / 2` satisfies `m' = 4π r² ρ`
 (`StationaryRadialMass.constraint_iff`) and equals `M` for
 `v = -√(2M/r)` (`StationaryRadialMass.schwarzschild`). That is a
 quasi-local mass. The ADM integral over the spatial metric vanishes on
-those slices, because the metric is exactly flat and `K` falls off only as
-`r^(-3/2)`.
+those slices, because that metric is exactly flat. It is not the mass
+there, since `K` falls off only as `r^(-3/2)`.
 -/
 def schwarzschildADMMass (M : ℝ) : ℝ := M
 
@@ -397,8 +397,8 @@ def schwarzschildADMMass (M : ℝ) : ℝ := M
 the definitions `schwarzschildADMMass M := M` and
 `schwarzschildHorizonRadius M := 2M`. It says nothing about a mass
 measured at infinity. The relation `r = 2 m` between a horizon radius and
-the mass read from the vacuum constraint is
-`FlowMetricGravity.vacuum_horizon`.
+the mass `m = x₀ v(x₀)² / 2` read at any point `x₀` of a connected vacuum
+region is `FlowMetricGravity.vacuum_horizon`.
 -/
 theorem schwarzschild_adm_mass_eq_half_horizon_radius (M : ℝ) :
     schwarzschildADMMass M

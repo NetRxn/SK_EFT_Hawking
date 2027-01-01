@@ -512,6 +512,30 @@ theorem area_monotoneOn_of_raychaudhuri {k : Π x : M, TangentSpace I x}
   exact area_monotoneOn_of_complete hc
     (isGeneratorOn_of_raychaudhuri h_R h_HSO h_shear_nonneg h_R_kk_nonneg hγ hθ hA0 hA hA')
 
+/-- **Area theorem from a Raychaudhuri pair.** The version of `area_monotoneOn_of_raychaudhuri` with
+the identity and the sign conditions on all of `M`, in the form of `IsRaychaudhuriPair`. The
+focusing inequality along the curve is `RaychaudhuriEquation.raychaudhuri_focusing_ineq`. Instance:
+`openingCone_isRaychaudhuriPair`. -/
+theorem area_monotoneOn_of_raychaudhuriPair {k : Π x : M, TangentSpace I x}
+    {θ shear_sq twist_sq R_kk : M → ℝ} {n : ℕ} {γ : ℝ → M} {A : ℝ → ℝ} (hn : 1 < n)
+    (h_R : IsRaychaudhuriPair k θ shear_sq twist_sq R_kk n) (h_HSO : ∀ x, twist_sq x = 0)
+    (h_shear_nonneg : ∀ x, 0 ≤ shear_sq x) (h_R_kk_nonneg : ∀ x, 0 ≤ R_kk x)
+    (hγ : ∀ t ∈ Ioi (0 : ℝ), IsMIntegralCurveAt γ k t)
+    (hθ : ∀ t ∈ Ioi (0 : ℝ), MDifferentiableAt I 𝓘(ℝ, ℝ) θ (γ t))
+    (hA0 : ∀ t ∈ Ici (0 : ℝ), 0 ≤ A t) (hA : ContinuousOn A (Ici 0))
+    (hA' : ∀ t ∈ Ioi (0 : ℝ), HasDerivAt A (θ (γ t) * A t) t) : MonotoneOn A (Ici 0) := by
+  have hc : (0 : ℝ) < 1 / ((n : ℝ) - 1) := by
+    have : (1 : ℝ) < n := by exact_mod_cast hn
+    exact one_div_pos.mpr (by linarith)
+  rw [← interior_Ici] at hγ hθ hA'
+  refine area_monotoneOn_of_complete (θ := θ ∘ γ) hc ⟨hA0, hA, hA', fun t ht =>
+    (hasDerivAt_comp_integralCurve (hγ t ht) (hθ t ht)).differentiableAt, fun t ht => ?_⟩
+  rw [(hasDerivAt_comp_integralCurve (hγ t ht) (hθ t ht)).deriv]
+  have h := raychaudhuri_focusing_ineq h_R h_HSO h_shear_nonneg h_R_kk_nonneg (γ t)
+  refine h.trans (le_of_eq ?_)
+  simp only [Function.comp_apply]
+  ring
+
 /-- **Shrinking along a complete null generator with `R_kk ≥ -ε`.** For affine parameters
 `0 ≤ x ≤ y`, `A(y) ≥ A(x) exp(-√(ε (n - 1)) (y - x))`. The coefficient `1 / (n - 1)` of
 `IsRaychaudhuriPair` is not sharp for a null congruence in `n` dimensions, which has `n - 2`

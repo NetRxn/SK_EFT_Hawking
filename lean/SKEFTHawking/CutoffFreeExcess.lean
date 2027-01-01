@@ -26,8 +26,8 @@ fields alone, and no choice of cutoff lowers it.
 (`regulatedVacuumEnergy_sharpCutoff`), so the product with both couplings taken from that one
 action is `9 / (4 N_f)`. For a smooth weight `w(s)` in place of the sharp cutoff the product
 depends on the shape of `w`, and `9 / (4 N_f)` is its minimum over weights with `0 ≤ w ≤ 1`
-(`regulated_product_ge`). Weights that change sign, such as subtractions with several
-regulator masses, are outside that class.
+(`regulated_product_ge`). Weights that leave `[0, 1]`, as some subtractions with several
+regulator masses do, are outside that class.
 -/
 
 noncomputable section
@@ -138,7 +138,10 @@ theorem lambdaEmerg_far_exceeds_observed {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 <
 
 /-- **Excess for at most 48 Dirac fields**, twice the 24 of three Standard Model generations
 with right-handed neutrinos: a factor above `10¹²²` at every cutoff that reproduces the observed
-Newton constant. -/
+Newton constant. This factor belongs to the prefactor `a_0 Λ⁴` of `lambdaEmergMicroscopic`. With the
+vacuum term of the sharp proper-time cutoff, which is a quarter of that, the factor is a quarter of
+this one, about `4 × 10¹²¹` for 48 fields; `regulated_excess_standard_content` gives `10¹²¹` for
+every weight between zero and one. -/
 theorem lambdaEmerg_excess_standard_content {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f)
     (hG : G_N_from_a2 Λ N_f = newtonObservedGeV) (hmax : N_f ≤ 48) :
     (10 : ℝ) ^ (122 : ℕ) * lambdaObservedGeV4 < lambdaEmergMicroscopic Λ N_f := by
@@ -244,13 +247,42 @@ theorem regulated_product_sharpCutoff {Λ N_f : ℝ} (hΛ : Λ ≠ 0) (hN : N_f 
     div_mul_eq_mul_div, lambdaEmerg_mul_G_N_sq hΛ hN]
   field_simp
 
-/-- Among weights between zero and one with a given second inverse moment, the third inverse
-moment is smallest for the sharp cutoff. -/
+/-- The inverse moments of the sharp cutoff from the second on converge. -/
+theorem sharpCutoff_integrableOn {n : ℕ} (hn : 1 < n) {Λ : ℝ} (hΛ : Λ ≠ 0) :
+    IntegrableOn (fun s ↦ sharpCutoff Λ s * (s ^ n)⁻¹) (Ioi 0) := by
+  have hc : 0 < 1 / Λ ^ 2 := by positivity
+  have he : (fun s ↦ sharpCutoff Λ s * (s ^ n)⁻¹) =
+      (Ioi (1 / Λ ^ 2)).indicator fun s ↦ (s ^ n)⁻¹ := by
+    funext s
+    unfold sharpCutoff
+    by_cases h : s ∈ Ioi (1 / Λ ^ 2)
+    · rw [indicator_of_mem h, indicator_of_mem h, Pi.one_apply, one_mul]
+    · rw [indicator_of_notMem h, indicator_of_notMem h, zero_mul]
+  rw [he]
+  exact ((integrable_indicator_iff measurableSet_Ioi).mpr (tail_integrable hn hc)).integrableOn
+
+/-- **The sharp cutoff satisfies all hypotheses on the weight in `regulated_product_ge`**, so with
+`regulated_product_sharpCutoff` the bound there is attained inside its own class. -/
+theorem sharpCutoff_admissible {Λ : ℝ} (hΛ : Λ ≠ 0) :
+    (∀ s > 0, 0 ≤ sharpCutoff Λ s) ∧ (∀ s > 0, sharpCutoff Λ s ≤ 1) ∧
+      IntegrableOn (fun s ↦ sharpCutoff Λ s * (s ^ 3)⁻¹) (Ioi 0) ∧
+      0 < inverseMoment 2 (sharpCutoff Λ) := by
+  refine ⟨fun s _ ↦ indicator_nonneg (fun _ _ ↦ zero_le_one) s,
+    fun s _ ↦ indicator_le_self' (fun _ _ ↦ zero_le_one) s,
+    sharpCutoff_integrableOn (by norm_num) hΛ, ?_⟩
+  rw [moment_sharp 2 hΛ, tail_two (by positivity)]
+  positivity
+
+/-- Among weights between zero and one with a given positive second inverse moment, the third
+inverse moment is smallest for the sharp cutoff. A positive second moment includes that its integral
+converges, since a divergent one has the value zero here. -/
 theorem inverseMoment_three_ge {w : ℝ → ℝ} (h0 : ∀ s > 0, 0 ≤ w s) (h1 : ∀ s > 0, w s ≤ 1)
-    (hi2 : IntegrableOn (fun s ↦ w s * (s ^ 2)⁻¹) (Ioi 0))
     (hi3 : IntegrableOn (fun s ↦ w s * (s ^ 3)⁻¹) (Ioi 0))
     (hm : 0 < inverseMoment 2 w) :
     inverseMoment 2 w ^ 2 / 2 ≤ inverseMoment 3 w := by
+  have hi2 : IntegrableOn (fun s ↦ w s * (s ^ 2)⁻¹) (Ioi 0) := by
+    by_contra h
+    exact hm.ne' (integral_undef h)
   set M := inverseMoment 2 w with hM
   have hc : 0 < M⁻¹ := inv_pos.mpr hm
   let k : ℝ → ℝ := fun s ↦ (s ^ 3)⁻¹ - M * (s ^ 2)⁻¹
@@ -299,14 +331,13 @@ theorem inverseMoment_three_ge {w : ℝ → ℝ} (h0 : ∀ s > 0, 0 ≤ w s) (h1
 /-- **No regulator in the class does better than the sharp cutoff.** For any proper-time weight
 `0 ≤ w ≤ 1` with finite moments that induces a finite Newton constant, the vacuum energy density
 times the square of that constant is at least `9 / (4 N_f)`. Equality holds for the sharp cutoff
-by `regulated_product_sharpCutoff`. -/
+by `regulated_product_sharpCutoff`, and that weight is in the class by `sharpCutoff_admissible`. -/
 theorem regulated_product_ge {w : ℝ → ℝ} {N_f : ℝ} (hN : 0 < N_f)
     (h0 : ∀ s > 0, 0 ≤ w s) (h1 : ∀ s > 0, w s ≤ 1)
-    (hi2 : IntegrableOn (fun s ↦ w s * (s ^ 2)⁻¹) (Ioi 0))
     (hi3 : IntegrableOn (fun s ↦ w s * (s ^ 3)⁻¹) (Ioi 0))
     (hm : 0 < inverseMoment 2 w) :
     9 / (4 * N_f) ≤ regulatedVacuumEnergy w N_f * regulatedNewton w N_f ^ 2 := by
-  have h := inverseMoment_three_ge h0 h1 hi2 hi3 hm
+  have h := inverseMoment_three_ge h0 h1 hi3 hm
   have he : regulatedVacuumEnergy w N_f * regulatedNewton w N_f ^ 2 =
       9 / (4 * N_f) * (inverseMoment 3 w / (inverseMoment 2 w ^ 2 / 2)) := by
     unfold regulatedVacuumEnergy regulatedNewton a0_dirac a2_R_coefficient fourPiSqInv fourPiSq
@@ -315,6 +346,32 @@ theorem regulated_product_ge {w : ℝ → ℝ} {N_f : ℝ} (hN : 0 < N_f)
     ring
   rw [he]
   exact le_mul_of_one_le_right (by positivity) ((one_le_div (by positivity)).mpr h)
+
+/-- **Excess for at most 48 Dirac fields and every weight between zero and one.** If one proper-time
+weight `w` gives both couplings and the induced Newton constant is the observed one, the vacuum
+energy density is more than `10¹²¹` times the observed one. The sharp cutoff
+(`sharpCutoff_admissible`) with `Λ² = 6π / (N_f G)` is an instance. -/
+theorem regulated_excess_standard_content {w : ℝ → ℝ} {N_f : ℝ} (hN : 0 < N_f)
+    (h0 : ∀ s > 0, 0 ≤ w s) (h1 : ∀ s > 0, w s ≤ 1)
+    (hi3 : IntegrableOn (fun s ↦ w s * (s ^ 3)⁻¹) (Ioi 0))
+    (hG : regulatedNewton w N_f = newtonObservedGeV) (hmax : N_f ≤ 48) :
+    (10 : ℝ) ^ (121 : ℕ) * lambdaObservedGeV4 < regulatedVacuumEnergy w N_f := by
+  have hG0 : 0 < newtonObservedGeV := by unfold newtonObservedGeV; positivity
+  have hm0 : 0 ≤ inverseMoment 2 w := setIntegral_nonneg measurableSet_Ioi fun s hs ↦
+    mul_nonneg (h0 s hs) (inv_nonneg.mpr (sq_nonneg s))
+  have hm : 0 < inverseMoment 2 w := by
+    refine hm0.lt_of_ne fun h ↦ hG0.ne ?_
+    rw [← hG, regulatedNewton, ← h]
+    simp
+  have h := regulated_product_ge hN h0 h1 hi3 hm
+  rw [hG] at h
+  have h48 : 9 / (4 * 48) ≤ 9 / (4 * N_f) := by gcongr
+  have hV := h48.trans h
+  generalize regulatedVacuumEnergy w N_f = V at hV ⊢
+  unfold newtonObservedGeV at hV
+  unfold lambdaObservedGeV4
+  norm_num at hV ⊢
+  linarith
 
 end SKEFTHawking.CutoffFreeExcess
 

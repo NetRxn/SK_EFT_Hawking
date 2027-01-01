@@ -17,8 +17,8 @@ factor `r²`, `Kottler.oriented_iff` identifies the nonaffinity of `∂t` with `
 * `lambda_iff_speed_on`, `vacuum_iff_const_on`: the constraint on an open connected set of positive
   radii, for instance the exterior of a body, where `v` need not extend inwards.
 * `vacuum_horizon`: in such a vacuum region an inward sonic radius has `r = 2m` and surface gravity
-  `1/(4m)`, with `m` the mass `r v²/2` read from the constraint. The flow is not assumed to be the
-  Schwarzschild one.
+  `1/(4m)`, with `m` the mass `x₀ v(x₀)²/2` read at any point `x₀` of the region. The flow is not
+  assumed to be the Schwarzschild one.
 
 The statements are local, at points off the polar axis, where the chart is regular. No event
 horizon, temperature or mass at infinity is derived.
@@ -35,7 +35,9 @@ open ExactSolutions L3StationaryNozzle SphericalStationaryHorizon StationaryRadi
 variable {q : Axis → ℝ} {κ r : ℝ}
 
 /-- **Schwarzschild flow.** For `v = −√(2M/r)` with `M > 0`, the chart centred at `r > 0` has a
-horizon with generator `∂t` and nonaffinity `κ` exactly when `r = 2M` and `κ = 1/(4M)`. -/
+horizon with generator `∂t` and nonaffinity `κ` exactly when `r = 2M` and `κ = 1/(4M)`. The same
+flow is the case `Λ = 0` of `Kottler.generator_iff`, which states the condition through the lapse
+`1 - 2M/r` and its derivative. -/
 theorem schwarzschild_horizon_iff {M : ℝ} (hM : 0 < M) (hr : 0 < r)
     (hz : q axialAxis = 0) (hs : Real.sin (q transverseAxis) ≠ 0) :
     HorizonAt (fun z ↦ r + z) (fun z ↦ -√(2 * M / (r + z))) q κ ↔
@@ -130,31 +132,30 @@ theorem vacuum_iff_const_on (hS : IsOpen S) (hS' : IsPreconnected S) (h0 : S ⊆
     field_simp
 
 /-- **Vacuum fixes the horizon data.** Let the vacuum constraint hold for the flow `v` on an open
-connected set `S` of positive radii, and let `v = −1` at some `r ∈ S`. With `m = r v(r)²/2` the
-flow is `v² = 2m/x` on `S`, the radius is `2m`, and the nonaffinity of `∂t` is `1/(4m)`. The flow
+connected set `S` of positive radii, and let `v = −1` at some `r ∈ S`. Read the mass
+`m = x₀ v(x₀)²/2` at any point `x₀ ∈ S`, for instance far from `r`. Then the flow is `v² = 2m/x` on
+`S`, the sonic radius is `2m`, and the nonaffinity of `∂t` there is `1/(4m)`. The flow
 `v = −√(2M/x)` on any such `S` containing `2M` is an instance. -/
 theorem vacuum_horizon (hS : IsOpen S) (hS' : IsPreconnected S) (h0 : S ⊆ Ioi 0)
     (hv : ∀ x ∈ S, DifferentiableAt ℝ v x) (hvac : ∀ x ∈ S, residual v x 0 = 0)
-    (hr : r ∈ S) (hsonic : v r = -1)
+    {x₀ : ℝ} (hx₀ : x₀ ∈ S) (hr : r ∈ S) (hsonic : v r = -1)
     (hz : q axialAxis = 0) (hs : Real.sin (q transverseAxis) ≠ 0) :
-    (∀ x ∈ S, v x ^ 2 = 2 * mass v r / x) ∧
-      r = schwarzschildHorizonRadius (mass v r) ∧
-      HorizonAt (fun z ↦ r + z) (fun z ↦ v (r + z)) q (schwarzschildKappa (mass v r)) := by
+    (∀ x ∈ S, v x ^ 2 = 2 * mass v x₀ / x) ∧ r = 2 * mass v x₀ ∧
+      HorizonAt (fun z ↦ r + z) (fun z ↦ v (r + z)) q (1 / (4 * mass v x₀)) := by
   have hr0 : 0 < r := h0 hr
   have hu : v r ^ 2 = 1 := by rw [hsonic]; norm_num
-  have hm : mass v r = r / 2 := by rw [mass, hu, mul_one]
   obtain ⟨C, hC⟩ := (vacuum_iff_const_on hS hS' h0 hv).mp hvac
-  refine ⟨fun x hx ↦ ?_, ?_, ?_⟩
-  · have hx0 : x ≠ 0 := (h0 hx).ne'
-    have h1 := (hC x hx).trans (hC r hr).symm
+  have hmC : 2 * mass v x₀ = C := by
+    rw [← hC x₀ hx₀]
     unfold mass
-    rw [eq_div_iff hx0]
-    linarith
-  · rw [hm, schwarzschildHorizonRadius]
     ring
+  have hrC : r = C := by rw [← hC r hr, hu, mul_one]
+  refine ⟨fun x hx ↦ ?_, hrC.trans hmC.symm, ?_⟩
+  · have hx0 : x ≠ 0 := (h0 hx).ne'
+    rw [eq_div_iff hx0, hmC, ← hC x hx, mul_comm]
   · have hl := sonic_law hr0 (hv r hr) hu (hvac r hr)
-    have hκ : schwarzschildKappa (mass v r) = deriv v r := by
-      rw [hm, schwarzschildKappa, div_eq_iff (by positivity)]
+    have hκ : 1 / (4 * mass v x₀) = deriv v r := by
+      rw [show 4 * mass v x₀ = 2 * r by linarith, div_eq_iff (by positivity)]
       rw [hsonic] at hl
       linarith
     simpa only [one_mul] using (Kottler.oriented_iff (σ := 1) hr0 (hv r hr) (by norm_num)

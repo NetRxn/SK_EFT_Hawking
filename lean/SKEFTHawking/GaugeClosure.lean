@@ -32,9 +32,10 @@ The commutator of two such transformations is (`gaugeCommutator_eq`)
 * `closes_of_abelian` and `closes_of_surjective`: a hypothesis on `𝔤` is needed. If `𝔤` is abelian,
   every `D` closes. If all double brackets vanish, every surjective `D` closes, whether or not it
   is a derivation.
-* `pderiv_closes`, `secondOrder_not_closes`: on polynomials, `∂ᵢ` closes for every `𝔤`, and
-  `∂ᵢ ∂ⱼ` does not if some double bracket is nonzero, for instance for `sl(2)`.
-  `secondOrder_linear_failure` gives the failure on linear functions.
+* `pderiv_closes`, `secondOrder_not_closes`: on polynomials, `∂ᵢ` closes for every `𝔤`, and in
+  characteristic zero `∂ᵢ ∂ⱼ` does not if some double bracket is nonzero, for instance for `sl(2)`.
+  In characteristic 2 the operator `∂ᵢ ∂ᵢ` is a derivation. `secondOrder_linear_failure` gives
+  the failure on linear functions.
 * `secondOrder_closes_iff`: on polynomials in characteristic zero, a single operator `∂ᵢ ∂ⱼ` closes
   if and only if all double brackets of `𝔤` vanish. The Heisenberg algebra is not abelian
   (`heisenberg_class_two`) and closes for each single `∂ᵢ ∂ⱼ` (`secondOrder_closes_heisenberg`), so
@@ -43,8 +44,8 @@ The commutator of two such transformations is (`gaugeCommutator_eq`)
 * `symmetricTensor_closes_iff`: for the tensor field `δ A_ij = ∂ᵢ ∂ⱼ α + ⁅A_ij, α⁆` with at least
   two variables, one parameter must serve all components, and this is possible if and only if `𝔤` is
   abelian (for `2 ≠ 0` in `K`). The Heisenberg algebra does not close here.
-* `symmetricTensor_not_closes`: for any positive number of variables, including one, the tensor
-  field does not close if some double bracket of `𝔤` is nonzero.
+* `symmetricTensor_not_closes`: in characteristic zero, for any positive number of variables,
+  including one, the tensor field does not close if some double bracket of `𝔤` is nonzero.
 
 ## Scope
 
@@ -373,12 +374,11 @@ theorem pderiv_closes (i : σ) :
 
 /-- **The vector field closes.** For `δ A_i = ∂ᵢ α + ⁅A_i, α⁆` the commutator has the parameter
 `⁅α, β⁆` for all components at once, for every Lie algebra. -/
-theorem vector_closes (α β : MvPolynomial σ K ⊗[K] 𝔤) :
-    ∃ γ : MvPolynomial σ K ⊗[K] 𝔤, ∀ (A : σ → MvPolynomial σ K ⊗[K] 𝔤) (i : σ),
-      gaugeCommutator (pderiv i : Derivation K (MvPolynomial σ K) _).toLinearMap α β (A i) =
-        gaugeVar (pderiv i : Derivation K (MvPolynomial σ K) _).toLinearMap γ (A i) :=
-  ⟨⁅α, β⁆, fun A i => gaugeCommutator_of_leibniz (fun f g => by
-    simp only [Derivation.coeFn_coe, Derivation.leibniz, smul_eq_mul]; ring) α β (A i)⟩
+theorem vector_closes (α β : MvPolynomial σ K ⊗[K] 𝔤) (A : σ → MvPolynomial σ K ⊗[K] 𝔤) (i : σ) :
+    gaugeCommutator (pderiv i : Derivation K (MvPolynomial σ K) _).toLinearMap α β (A i) =
+      gaugeVar (pderiv i : Derivation K (MvPolynomial σ K) _).toLinearMap ⁅α, β⁆ (A i) :=
+  gaugeCommutator_of_leibniz (fun f g => by
+    simp only [Derivation.coeFn_coe, Derivation.leibniz, smul_eq_mul]; ring) α β (A i)
 
 /-- **Failure on linear functions.** For `α = xᵢ ⊗ x` and `β = xⱼ ⊗ y` the commutator misses the
 transformation with parameter `⁅α, β⁆` by the constant `⁅x, y⁆`, or by `2 ⁅x, y⁆` if `i = j`. -/
@@ -554,16 +554,6 @@ theorem symmetricTensor_not_closes [CharZero K] [Nonempty σ]
   obtain ⟨γ, hγ⟩ := h α β
   exact ⟨γ, fun A => hγ (fun _ _ => A) (fun _ _ => rfl) i i⟩
 
-/-- Partial derivatives of polynomials commute. -/
-private lemma pderiv_comm_apply (i j : σ) (p : MvPolynomial σ K) :
-    pderiv i (pderiv j p) = pderiv j (pderiv i p) := by
-  classical
-  have h : ⁅(pderiv i : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)), pderiv j⁆ = 0 :=
-    MvPolynomial.derivation_ext fun k => by
-      refine (Derivation.commutator_apply ..).trans ?_
-      simp [pderiv_X, Pi.single_apply, apply_ite]
-  exact sub_eq_zero.mp ((Derivation.commutator_apply ..).symm.trans (DFunLike.congr_fun h p))
-
 /-- **The tensor field closes only for an abelian algebra.** Let there be two different variables
 and let `2 ≠ 0` in `K`. For `δ_α A_ij = ∂ᵢ ∂ⱼ α + ⁅A_ij, α⁆` on symmetric fields, with one parameter
 `γ` for all components, the commutator is always a transformation if and only if `𝔤` is abelian.
@@ -582,7 +572,7 @@ theorem symmetricTensor_closes_iff (h2 : (2 : K) ≠ 0) {i j : σ} (hij : i ≠ 
     by_contra! h'
     obtain ⟨x, y, hxy⟩ := h'
     obtain ⟨γ, hγ⟩ := h (X i ⊗ₜ x) ((X j ^ 2) ⊗ₜ y)
-    have h3 := tensor_obstruction (d := pderiv i) (e := pderiv j) (pderiv_comm_apply i j)
+    have h3 := tensor_obstruction (d := pderiv i) (e := pderiv j) (MvPolynomial.pderiv_comm i j)
       (pderiv_X_of_ne hij) hxy (hγ (fun _ _ => 0) (fun _ _ => rfl) i j)
       (hγ (fun _ _ => 0) (fun _ _ => rfl) j j)
     have h5 : pderiv j (2 : MvPolynomial σ K) = 0 := by
