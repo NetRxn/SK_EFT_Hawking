@@ -1,19 +1,15 @@
 /-
 # Phase 6r Wave 1b.2 — Drinfeld center as SymTFT bulk
 
-Substantive lemma: the Drinfeld center `Z(C) = Center C` of a monoidal
-category `C` is a 3D TQFT in the predicate-substrate sense. This is the
-load-bearing KOZ realization (arXiv:2209.11062): the SymTFT for a
-`d`-dim QFT with symmetry category `𝒮` is the `(d+1)`-dim TFT obtained
-by gauging `𝒮`; for `d+1 = 3` the topological defects form the Drinfeld
-center `𝒵(𝒮)`.
+The Drinfeld center `Z(C) = Center C` of a monoidal category `C` satisfies
+`Is3DTQFT`, which says that it has a braiding. The braiding is Mathlib's
+`braidedCategoryCenter`, and the theorems of this file restate its
+existence.
 
-The substantive content is:
-
-> For any monoidal category `C`, the Drinfeld center `Center C` realizes
-> a 3D TQFT bulk in the predicate-substrate sense; it has a canonical
-> `BraidedCategory` instance (Mathlib `braidedCategoryCenter`) and the
-> bulk-boundary pair `(Center C, C)` satisfies `IsBulkBoundary`.
+Background, not proved here (Kaidi-Ohmori-Zheng arXiv:2209.11062): the
+SymTFT for a `d`-dim QFT with symmetry category `𝒮` is the `(d+1)`-dim TFT
+obtained by gauging `𝒮`; for `d+1 = 3` the topological defects form the
+Drinfeld center `𝒵(𝒮)`, and `𝒮` itself gives a gapped boundary.
 
 ## References
 
@@ -21,7 +17,8 @@ The substantive content is:
   arXiv:2209.11062, Commun. Math. Phys. 404 (2023) 1021.
 - Mathlib4 `Mathlib.CategoryTheory.Monoidal.Center` —
   `instance braidedCategoryCenter : BraidedCategory (Center C)` (L347).
-- `SymTFTAudit/DrinfeldCenter.lean` — Witt-equivalence-via-Drinfeld-center.
+- `SymTFTAudit/DrinfeldCenter.lean`: equivalence of Drinfeld centers, which is
+  not Witt equivalence.
 -/
 import SKEFTHawking.SymTFT.Basic
 import SKEFTHawking.SymTFT.BulkTQFT
@@ -61,11 +58,8 @@ Per FMT (arXiv:2209.07471), in the slab/sandwich construction the
 symmetry boundary recovers `C` as its boundary fusion category. The
 canonical bulk-boundary pair is `(Center C, C)`. -/
 
-/-- The symmetry-physical-boundary slab is realized by taking both
-boundaries to be `C` itself. **Post-B1 audit-remediation**: previously
-this composed `drinfeldCenter_isBulkBoundary` (now deleted as P5 alias);
-refactored to use `drinfeldCenter_is3DTQFT` directly since IsSymTFTSlab
-post-B1 reduces to `Is3DTQFT B`. -/
+/-- `IsSymTFTSlab (Center C) C C`. The predicate does not use its two boundary arguments, so this
+says only that `Center C` has a braiding. -/
 theorem drinfeldCenter_isSymTFTSlab :
     IsSymTFTSlab (Center C) C C :=
   drinfeldCenter_is3DTQFT C
@@ -82,22 +76,20 @@ def drinfeldCenter_topologicalBoundary : TopologicalBoundary (Center C) where
 
 /-! ## §4. Cross-bridge to SymTFTAudit/DrinfeldCenter.lean
 
-The existing `SymTFTAudit/DrinfeldCenter.lean` ships
-`WittEquivalentMTC C D := Nonempty (Center C ≌ Center D)` — the Witt-
-equivalence-via-Drinfeld-center predicate. Wave 1b.2's
-`drinfeldCenter_is3DTQFT` consumes the same `Center C` machinery;
-downstream consumers (Wave 1d.1) compose the two to state the
-substantive bulk-boundary correspondence.
+`SymTFTAudit/DrinfeldCenter.lean` defines
+`CenterEquivalentMTC C D := Nonempty (Center C ≌ Center D)` (old name
+`WittEquivalentMTC`): the two centers are equivalent as plain categories.
+This is not Witt equivalence, which compares braided categories. No
+theorem here or in `SymTFT/BulkBoundaryCorrespondence.lean` combines that
+relation with `drinfeldCenter_is3DTQFT`, and no bulk-boundary
+correspondence is proved.
 
-The Drinfeld center `Center C` is a 3D TQFT (in the predicate-substrate
-sense `Is3DTQFT`), and is the canonical SymTFT bulk for which `C` itself
-is the corresponding topological boundary.
+That `C` is a gapped boundary of the theory with bulk `Center C` is
+background. In this library it is data (`drinfeldCenter_topologicalBoundary`)
+together with the statement that the bulk is braided. -/
 
-**Phase 6r-prime A2 audit-remediation (2026-05-25)**: removed the
-predicate `IsBoundarySymTFTCorrespondence` (P5 alias for `Is3DTQFT` per
-audit); this theorem now states the underlying substantive `Is3DTQFT`
-form directly. -/
-
+/-- `Center C` has a braiding. The same statement as `drinfeldCenter_is3DTQFT`; the suffix
+`as_bulk` adds nothing. -/
 theorem drinfeldCenter_is3DTQFT_as_bulk :
     Is3DTQFT (Center C) :=
   drinfeldCenter_is3DTQFT C

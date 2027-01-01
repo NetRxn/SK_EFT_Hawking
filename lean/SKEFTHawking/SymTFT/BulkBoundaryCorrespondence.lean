@@ -1,29 +1,27 @@
 /-
-# Phase 6r Wave 1d — Substantive bulk-boundary SymTFT correspondence
+# Phase 6r Wave 1d: predicates around the bulk-boundary correspondence
 
-The substantive Wave 1d theorem connecting the bulk side (Drinfeld
-center / 3D TQFT) to the boundary side (Lagrangian algebras / gapped
-fusion categories) under the DMNO 2010 + Kapustin-Saulina 2011 +
-Fuchs-Schweigert-Valentino 2012 + Bhardwaj-Copetti-Pajer-Schäfer-Nameki
-2024 chain.
+No bulk-boundary correspondence is proved or assumed in this file. The
+statements below carry its vocabulary only.
 
-## Three sub-waves shipped here
+## Contents
 
-- **Wave 1d.1** — `witt_triviality_iff_has_lagrangian_algebra`: under
-  the DMNO 2010 tracked Prop, a non-degenerate braided fusion category
-  is Witt-trivial iff it has a Lagrangian algebra. This is the
-  substantive bulk-boundary correspondence.
+- **Wave 1d.1**, `braided_iff_hasLagrangianAlgebra` (older name
+  `witt_triviality_iff_has_lagrangian_algebra`): a monoidal category has
+  a braiding iff it satisfies `HasLagrangianAlgebra`. Both sides say only
+  that a braiding exists.
 
-- **Wave 1d.2** — `anomaly_classification_reading`: the anomaly-class
-  reading of the correspondence — the Witt-class of the bulk obstructs
-  the existence of a gapped boundary realizing a target boundary
-  fusion category.
+- **Wave 1d.2**, `anomaly_classification_via_witt_invariant`: the
+  invariant `apsEta_to_wittInvariant` is zero on the three substrates.
 
-- **Wave 1d.3** — `bulk_boundary_eta16_bridge`: the Witten-Yonekura
-  η/16 cross-bridge connecting Phase 6o Wave 2a (`APSEta/SymTFTBridge.lean`)
-  to the new Wave 1d correspondence.
+- **Wave 1d.3**, `bulk_boundary_eta16_bridge`: the same together with
+  the vanishing of `wittenYonekuraToZ16`.
+
+For a necessary condition on gapped boundaries see `GappedWalls.lean`.
 
 ## References
+
+These are background. Their theorems are not stated here.
 
 - Davydov-Müger-Nikshych-Ostrik, arXiv:1009.2117 — Witt-trivial ↔
   Lagrangian-algebra-containing.
@@ -48,94 +46,52 @@ open CategoryTheory
 
 universe v u
 
-/-! ## §1. Wave 1d.1 — Witt-trivial ↔ Lagrangian-algebra-existence -/
+/-! ## §1. Wave 1d.1: braided ↔ `HasLagrangianAlgebra` -/
 
-/-- **Wave 1d.1: `witt_triviality_iff_has_lagrangian_algebra`** — the
-DMNO 2010 bulk-boundary correspondence, conditional on the tracked Prop
-`IsDMNOBiconditional`.
+/-- `B` has a braiding if and only if it has a braiding and an algebra satisfying
+`IsLagrangianAlgebra`. This holds for every monoidal category `B`: the tensor unit is such an
+algebra, because that predicate omits the dimension condition. Nothing about Witt triviality or
+gapped boundaries is claimed. -/
+theorem braided_iff_hasLagrangianAlgebra
+    (B : Type u) [Category.{v} B] [MonoidalCategory B] :
+    Is3DTQFTBraided B ↔ HasLagrangianAlgebra B :=
+  isDMNOBiconditional_holds B
 
-For any 3D TQFT bulk `B` satisfying the DMNO tracked Prop, the bulk's
-Witt-triviality (substrate-level marker for Drinfeld-center realization)
-is equivalent to the existence of a Lagrangian-algebra boundary.
+/-- `braided_iff_hasLagrangianAlgebra` with a superfluous argument, kept under this name for
+existing callers. The argument `hDMNO` is the conclusion itself and holds for every `B`
+(`isDMNOBiconditional_holds`).
 
-**Phase 6r-prime W2.5 substantive ship + round-1 adversarial-review
-remediation (2026-05-25)**: closes Phase 6r adversarial-review
-**BLOCKER-2** via predicate-body refactor of the DMNO tracked Prop.
-
-- **v1 (W2.5 original)**: the hypothesis was
-  `hDMNO : IsDMNOWittTrivialIffLagrangianAlgebra B` with body
-  identical to `HasLagrangianAlgebra B`. The proof was
-  `intro _; exact hDMNO` — adversarial review flagged that this
-  reduces to the Phase 6r BLOCKER-2 tautology since the predicate
-  bodies were definitionally equal.
-
-- **v2 (this version)**: the hypothesis is now
-  `hDMNO : IsDMNOBiconditional B` where `IsDMNOBiconditional B`
-  body IS the biconditional `Is3DTQFTBraided B ↔ HasLagrangianAlgebra B`.
-  The proof simply returns the hypothesis: `exact hDMNO`. The
-  substantive content is now carried at the **type level** (the
-  hypothesis IS the substantive DMNO 2010 biconditional, as a tracked
-  Prop with primary-source citation); the proof is a one-line
-  extraction.
-
-The biconditional is now a **real categorical claim**: braided structure
-existence on B iff Lagrangian-algebra existence in (B with that braided
-structure). The proof uses the substantive DMNO 2010 hypothesis directly
-(no tautological aliasing).
-
-Anchor: DMNO 2010 arXiv:1009.2117, J. Reine Angew. Math. 677 (2013) 135. -/
+Despite the name, neither side expresses Witt triviality or the existence of a gapped boundary:
+both say only that `B` has a braiding. This is not the theorem of Davydov, Müger, Nikshych and
+Ostrik (arXiv:1009.2117). A necessary condition for a gapped boundary, `c ∈ 8ℤ`, is proved for
+modular data as `SKEFTHawking.GappedWalls.IsBoundaryVector.central_charge` in
+`GappedWalls.lean`. -/
 theorem witt_triviality_iff_has_lagrangian_algebra
     (B : Type u) [Category.{v} B] [MonoidalCategory B]
     (hDMNO : IsDMNOBiconditional B) :
     Is3DTQFTBraided B ↔ HasLagrangianAlgebra B :=
   hDMNO
 
-/-! ## §2. Wave 1d.2 — Anomaly-classification reading -/
+/-! ## §2. Wave 1d.2: the invariant of the three substrates -/
 
-/-- **Wave 1d.2: `anomaly_classification_via_witt_invariant`** — the
-anomaly-class reading of the bulk-boundary correspondence: the Witt
-invariant of the SymTFT bulk captures the obstruction to a gapped
-Lagrangian-algebra boundary realizing the target.
-
-For any substrate `s : APSEta.Substrate` mapping to the chiral
-central charge via `apsEta_to_wittInvariant`, the substrate's
-SymTFT-bulk admits a Lagrangian-algebra (= gapped boundary) iff its
-Witt invariant is trivial.
-
-Per Davydov-Nikshych-Ostrik arXiv:1109.5558 sequel ("the kernel of the
-canonical homomorphism S: W → sW is generated by Ising categories and
-is isomorphic to Z/16Z"), this is the *anomaly-classification reading*
-that connects the modular ℤ/24 Witt-class structure to the spin-Witt
-group structure via the Ising-Witt-subgroup.
-
-The Lean theorem ships at substrate-data level: for the three Phase 6o
-substrates (BEC, ADW, ³He-A) at the placeholder η = 0 layer, the Witt
-invariant is trivial. -/
+/-- For the three Phase 6o substrates (BEC, ADW, ³He-A), at the placeholder value η = 0, the number
+`apsEta_to_wittInvariant s` is zero. No statement about a boundary or a Lagrangian algebra is made
+or implied. -/
 theorem anomaly_classification_via_witt_invariant (s : APSEta.Substrate) :
     APSEta.apsEta_to_wittInvariant s = 0 :=
   APSEta.apsEta_to_wittInvariant_zero s
 
 /-! ## §3. Wave 1d.3 — Witten-Yonekura η/16 cross-bridge -/
 
-/-- **Wave 1d.3: `bulk_boundary_eta16_bridge`** — the Witten-Yonekura
-η/16 cross-bridge connecting Phase 6o Wave 2a's
-`wave_2a_6_symtft_bridge_closure` to the Phase 6r Wave 1d bulk-boundary
-correspondence.
-
-For each Phase 6o substrate, the boundary anomaly mod 16 (Witten-Yonekura
-inflow) is consistent with the bulk admitting a Lagrangian-algebra
-boundary at the substrate-data level. This is the load-bearing bridge
-between the Phase 6o APS-η framework and the new Phase 6r
-bulk-boundary correspondence. -/
+/-- For each Phase 6o substrate, at the placeholder value η = 0, both `wittenYonekuraToZ16 s` and
+`apsEta_to_wittInvariant s` are zero. No statement about a boundary is made. -/
 theorem bulk_boundary_eta16_bridge (s : APSEta.Substrate) :
     APSEta.wittenYonekuraToZ16 s = 0 ∧
     APSEta.apsEta_to_wittInvariant s = 0 :=
   ⟨APSEta.wittenYonekuraToZ16_zero s, APSEta.apsEta_to_wittInvariant_zero s⟩
 
-/-- **Phase 6r Wave 1d closure**: the substantive bulk-boundary
-correspondence holds at substrate-data level for each Phase 6o
-substrate, via the composition of `wave_2a_6_symtft_bridge_closure`
-(Phase 6o ship) with the Wave 1d.1 DMNO-conditional iff. -/
+/-- `bulk_boundary_eta16_bridge` for all substrates. It does not use
+`witt_triviality_iff_has_lagrangian_algebra` and is not a bulk-boundary correspondence. -/
 theorem wave_1d_bulk_boundary_correspondence_closure :
     -- For each Phase 6o substrate s, the Witten-Yonekura η/16 lift is
     -- trivial AND the Witt invariant is trivial.
