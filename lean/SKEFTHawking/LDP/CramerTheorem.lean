@@ -213,7 +213,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : ℕ → 
 within `δ` of `x` with probability at least
 `exp (-n (t x - cgf t + |t| δ)) (1 - cgf'' t / (n δ²))`. The tilted measure has density
 `exp (t S - cgf_S t)` for the sum `S`; under it `S` has mean `n x` and variance `n cgf'' t`, so
-Chebyshev's inequality applies. -/
+Chebyshev's inequality applies. The bound says something only if `n δ² > cgf'' t`. -/
 theorem cramer_ball_ge [IsProbabilityMeasure μ] (hind : iIndepFun X μ)
     (hme : ∀ i, Measurable (X i)) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
     (hexp : ∀ t, Integrable (fun ω => exp (t * X 0 ω)) μ) {t x δ : ℝ} (hδ : 0 < δ)

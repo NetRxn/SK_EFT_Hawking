@@ -437,8 +437,9 @@ private theorem field_corner {P : ℝ × ℝ → Matrix ι ι ℂ}
 fine grid.** Let `P` be a `C¹` field of Hermitian projections that agrees on opposite edges of the
 chart. There is an `n₀` such that on every grid with `n ≥ n₀` and for every choice of orthonormal
 frames `A(k)` at the grid points all overlap determinants `det (A(k)ᴴ A(k'))` of neighbours are
-nonzero, and the lattice number of their phases is the Chern number of `P`. Frames exist by
-`exists_isGridFrame`. -/
+nonzero, and the lattice number of their phases is the Chern number of `P`. The statement does not
+assume that `P` is Hermitian; a frame exists at a grid point only if `P` is Hermitian there, and for
+Hermitian `P` frames exist by `exists_isGridFrame`. -/
 theorem projectionChern_eq_latticeChern {P : ℝ × ℝ → Matrix ι ι ℂ} (hP : ContDiff ℝ 1 P)
     (hi : ∀ x, P x * P x = P x) (hx : ∀ r, P (2 * Real.pi, r) = P (0, r))
     (hy : ∀ r, P (r, 2 * Real.pi) = P (r, 0)) :
@@ -875,8 +876,8 @@ theorem exists_int_eq_filledBandChern {H : ℝ × ℝ → Matrix ι ι ℂ} (hH 
     (fun _ ↦ fermiProjection_mul_self _ _) (fun r ↦ by simp only [hx]) fun r ↦ by simp only [hy]
 
 /-- **The Chern number of the filled bands changes only if the gap closes.** If a `C¹` family
-`H (t, k)` of Hermitian matrices agrees on opposite edges and `μ` stays in the gap for all
-`t ∈ [0, 1]`, the filled bands at `t = 0` and `t = 1` have the same Chern number. -/
+`H (t, k)` of Hermitian matrices agrees on opposite edges and the fixed level `μ` stays in the gap
+for all `t ∈ [0, 1]`, the filled bands at `t = 0` and `t = 1` have the same Chern number. -/
 theorem filledBandChern_eq_of_gapped {H : ℝ × ℝ × ℝ → Matrix ι ι ℂ} (hH : ContDiff ℝ 1 H)
     (hh : ∀ q, (H q).IsHermitian) {μ : ℝ}
     (hg : ∀ t ∈ Icc (0 : ℝ) 1, ∀ k, μ ∉ spectrum ℝ (H (t, k)))

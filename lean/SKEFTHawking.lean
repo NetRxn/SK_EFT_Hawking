@@ -5933,6 +5933,12 @@ import SKEFTHawking.LossyPairWarm
 import SKEFTHawking.SymTFT.CenterBraidSquare
 import SKEFTHawking.SymTFT.ToricCodeCenterClassification
 import SKEFTHawking.QuantumNetwork.PauliChain
+import SKEFTHawking.LDP.CramerTheorem
+import SKEFTHawking.LDP.MeasuredWorkSymmetry
+import SKEFTHawking.TopologicalBand.MultibandLattice
+import SKEFTHawking.TopologicalBand.MultibandChern
+import SKEFTHawking.SymTFT.GradedCenter
+import SKEFTHawking.SymTFT.GradedCenterTensor
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

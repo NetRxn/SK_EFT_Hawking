@@ -8,9 +8,9 @@ file compares the integral of `tr (P [∂₁P, ∂₂P])` over the chart `[0, 2�
 cells of a grid.
 
 For three projections `p, a, b` let `D(p, a, b) = det (1 - p + p a b p)` (`triangleMatrix`). The
-flux of a cell with the corners `P₀₀, P₁₀, P₁₁, P₀₁` is the logarithm of
-`D(P₀₀, P₁₀, P₁₁) / D(P₀₀, P₀₁, P₁₁)` (`gridLog`). Both paths from `P₀₀` to `P₁₁` close through the
-same diagonal, so the diagonal cancels and no frame is needed.
+flux of a cell with the corners `P₀₀, P₁₀, P₁₁, P₀₁` is the difference of the principal logarithms
+of `D(P₀₀, P₁₀, P₁₁)` and `D(P₀₀, P₀₁, P₁₁)` (`gridLog`). Each determinant belongs to a closed path,
+so no frame is needed. Both paths close through the same diagonal, which cancels.
 
 * `exists_grid_sum_gridLog`: the sum of the fluxes converges to the integral. The reason is the
   exact identity `p a b p - p = p (-(a - p)² - (b - p)² + (a - p)(b - p)) p` for idempotents. It
@@ -23,7 +23,8 @@ same diagonal, so the diagonal cancels and no frame is needed.
 Together they give the integrality of the Chern number in `MultibandChern`. The norm on matrices is
 the operator norm; all norms on a finite matrix space define the same `C¹` fields.
 
-The lattice construction is that of T. Fukui, Y. Hatsugai, H. Suzuki, J. Phys. Soc. Jpn. 74 (2005)
+The flux is a frame-free form of the plaquette flux of T. Fukui, Y. Hatsugai, H. Suzuki, J. Phys.
+Soc. Jpn. 74 (2005)
 1674. No novelty is claimed.
 -/
 
@@ -151,7 +152,8 @@ private theorem triple_eq {R : Type*} [Ring R] {p a b : R} (hp : p * p = p) (ha 
 `p → a → b → p`: it is `p a b p` on the range of `p` and the identity on the kernel. -/
 def triangleMatrix (p a b : Matrix ι ι ℂ) : Matrix ι ι ℂ := 1 - p + p * a * b * p
 
-/-- The logarithm of the determinant of the path `p → a → c` over that of `p → b → c`. -/
+/-- The difference of the principal logarithms of the determinants of the paths `p → a → c` and
+`p → b → c`. -/
 def cellLog (p a c b : Matrix ι ι ℂ) : ℂ :=
   Complex.log (triangleMatrix p a c).det - Complex.log (triangleMatrix p b c).det
 
@@ -324,7 +326,7 @@ private theorem eventually_det_ne_zero (hP : ContDiff ℝ 1 P) (hi : ∀ x, P x 
   exact h.eventually (hc.continuousAt.eventually_ne (by simp))
 
 omit [DecidableEq ι] in
-private theorem trace_quad(hi : ∀ x, P x * P x = P x) (v w : ℝ × ℝ) (q : ℝ × (ℝ × ℝ)) :
+private theorem trace_quad (hi : ∀ x, P x * P x = P x) (v w : ℝ × ℝ) (q : ℝ × (ℝ × ℝ)) :
     trace (quad P v w q) = trace (P q.2 * (-(incr P v q * incr P v q) -
       incr P w q * incr P w q + incr P v q * incr P w q)) := by
   rw [quad, trace_mul_comm, ← mul_assoc, hi]

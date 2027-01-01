@@ -7,27 +7,32 @@ import Mathlib
 
 ## Overview
 
-The Drinfeld center Z(Vec_G) is equivalent as a category to the module
-category of the Drinfeld double D(G). This module establishes the
-equivalence via the "fully faithful + essentially surjective" pattern.
+This module states two propositions on the Drinfeld center Z(Vec_G) of the
+`G`-graded `k`-modules and the modules over the Drinfeld double D(G):
+`H_CF1_center_functor` (some functor exists) and `H_CF2_center_equivalence`
+(some equivalence of categories exists). They are definitions of
+propositions, and this module does not prove them.
 
-The forward functor `centerToRep` sends:
-- Objects: (V, β) ↦ ⊕_g V(g) with DG-action from the half-braiding β
-- Morphisms: f ↦ same underlying linear map (DG-linearity from comm field)
+Both hold for every finite group `G` and every commutative ring `k`. The
+proofs are in modules that import this one:
+- `SymTFT/GradedCenter.lean`: `SymTFT.GradedCenter.h_cf1` and
+  `SymTFT.GradedCenter.h_cf2`. The stronger statement is
+  `SymTFT.GradedCenter.toDouble_isEquivalence`: the functor `toDouble`, which
+  sends (V, β) to ⊕_g V(g) with the DG-action from the half-braiding β, is an
+  equivalence.
+- `SymTFT/GradedCenterTensor.lean`: this equivalence is braided monoidal
+  (`toDoubleMonoidal`, `toDoubleBraided`, `doubleBraided_braiding`).
+- `SymTFT/ToricCodeCenterClassification.lean`: an independent proof for
+  `G = ℤ/2` (`h_cf2_G2`), and the classification of the simple objects.
 
-## Restructuring note (2026-04-07)
-
-Previous version had universally-quantified theorems (∀ F, Faithful F etc.)
-which are FALSE — faithfulness/fullness/essential surjectivity are properties
-of the SPECIFIC canonical functor, not all functors. Restructured to use
-Mathlib's typeclass pattern: define the functor, register instances.
+The simple modules of D(G) for a group other than `ℤ/2` are not classified in
+these modules.
 
 ## References
 
-- DrinfeldCenterBridge.lean — algebraic bijection (all proved, 0 sorry)
-- DrinfeldDoubleRing.lean — Ring/Algebra instances on DG (all proved)
-- VecGMonoidal.lean — MonoidalCategory + BraidedCategory on Vec_G and Center
-- Deep research: Phase-5d/Restructuring CenterFunctor.lean...
+- DrinfeldCenterBridge.lean: the category `VecG_Cat` and conjugation identities
+- DrinfeldDoubleRing.lean: Ring/Algebra instances on DG
+- VecGMonoidal.lean: MonoidalCategory + BraidedCategory on Vec_G and Center
 -/
 
 open CategoryTheory MonoidalCategory
@@ -48,94 +53,94 @@ def totalSpaceType (V : Additive G → ModuleCat k) : Type u :=
 
 /-! ## 2. Hypotheses: Categorical Functor and Equivalence
 
-The canonical functor Center(Vec_G) ⥤ ModuleCat(DG k G) and its inverse
-constitute a categorical equivalence Z(Vec_G) ≅ Rep(D(G)).
+The canonical functor Center(Vec_G) ⥤ ModuleCat(DG k G) is an equivalence of
+categories. This is a textbook result (Etingof, Gelaki, Nikshych and Ostrik,
+Tensor Categories, 2015; the citation is from memory). It is proved as
+`SymTFT.GradedCenter.toDouble_isEquivalence` in `SymTFT/GradedCenter.lean`.
 
-This is a textbook result (EGNO §7.14, Etingof lecture notes §3.3) but
-has NEVER been formalized in any proof assistant (Lean, Coq, Agda, Isabelle).
-Full categorical proof estimated at 2000-3500 LOC. See deep research:
-  Lit-Search/Phase-5s/Closing the Drinfeld center sorry stubs in Lean 4.md
-  Lit-Search/Tasks/center_functor_z2_finite_matrix.md
-
-DATA-LEVEL EVIDENCE (all machine-checked, zero sorry):
-  - CenterEquivalenceZ2.lean: bijection for G = ℤ/2 (4 anyons),
-    fusion + braiding + grading + character preserved
-  - S3CenterAnyons.lean: 8 anyons for G = S₃, D² = 36 = |S₃|²
-  - DrinfeldCenterBridge.lean: algebraic half-braiding ↔ D(G)-module
-    bijection (general G, fully proved)
-  - DrinfeldEquivalence.lean: Z(Vec_G) ≅ Rep(D(G)) simple counts,
-    Hopf structure, antipode involutive (general G)
+DATA-LEVEL COMPARISONS, independent of the functor:
+  - CenterEquivalenceZ2.lean: tables for G = ℤ/2 (4 anyons)
+  - S3CenterAnyons.lean: tables for G = S₃ (8 anyons), D² = 36 = |S₃|²
+  - DrinfeldCenterBridge.lean: the conjugation identities behind the
+    correspondence of half-braidings and D(G)-modules
 
 MATHEMATICAL CONTENT of the functor:
   On objects: (V, β) ↦ ⊕_g V(g) with DG-action from half-braiding β
-    - k^G acts via grading: δ_a · v = v if v ∈ V(a), 0 otherwise
-    - k[G] acts via half-braiding: h · v = β_h(v)
+    - k^G acts via grading: δ_a projects to the component of degree a
+    - g ∈ G acts from V(i) to V(g i g⁻¹) by the inverse of the half-braiding
+      with the module k in degree g
   On morphisms: f ↦ same underlying linear map (DG-linear by comm field)
-
-DOWNSTREAM DEPENDENCIES: None. No other theorem references these.
 -/
 
-/-- Hypothesis H_CF1 (center functor existence): The canonical functor from
-    the Drinfeld center Z(Vec_G) to the module category Rep(D(G)) exists.
+/-- The proposition H_CF1: there is a functor from the Drinfeld center Z(Vec_G)
+    to the modules over D(G).
 
-    This is the object/morphism map described above. The key construction
-    is the Module (DG k G) instance on ⊕_g V(g) from a HalfBraiding.
-
-    Eliminability: Algebraic. Requires defining VecG tensor product
-    infrastructure + extracting linear maps from categorical isomorphisms.
-    Estimated 400-700 LOC for the functor alone. -/
+    The statement is weak: it asks for some functor and not for the canonical
+    one, and a constant functor satisfies it. It is proved for every finite
+    group as `SymTFT.GradedCenter.h_cf1`, with the canonical functor
+    `SymTFT.GradedCenter.toDouble` as the witness. For `G = ℤ/2` there is also
+    `CenterFunctorZ2Equiv.h_cf1_G2`, whose witness is not the canonical
+    functor. -/
 def H_CF1_center_functor : Prop :=
   Nonempty (Center (VecG_Cat.{u} k G) ⥤ ModuleCat.{u} (DG k G))
 
-/-- Hypothesis H_CF2 (center equivalence): Z(Vec_G) ≌ Rep(D(G)) as categories.
+/-- The proposition H_CF2: Z(Vec_G) and the modules over D(G) are equivalent
+    categories.
 
-    Requires H_CF1 plus Full + Faithful + EssSurj of the canonical functor.
-    - Faithful: immediate (functor acts by identity on underlying maps)
-    - Full: requires semisimplicity of Vec_G
-    - EssSurj: reconstruct grading from k^G-eigenspaces, half-braiding from k[G]-action
+    The statement says only that some equivalence exists. It does not name the
+    functor, and it says nothing about tensor products or braidings. It is
+    proved for every finite group and every commutative ring as
+    `SymTFT.GradedCenter.h_cf2`, and for `G = ℤ/2` also as
+    `SymTFT.ToricCodeCenterClassification.h_cf2_G2`.
 
-    Eliminability: Algebraic. Estimated 1500-2800 additional LOC beyond H_CF1.
-    Would be the FIRST machine-verified instance of this theorem in any proof assistant. -/
+    The stronger statement, `SymTFT.GradedCenter.toDouble_isEquivalence`, is
+    that the canonical functor is an equivalence:
+    - Faithful: the functor does not change the underlying maps.
+    - Full: a map of D(G)-modules commutes with k^G, so it preserves the
+      degrees. This holds over every commutative ring, without semisimplicity.
+    - EssSurj: the grading is given by the idempotents of k^G and the
+      half-braiding by the action of G.
+    `SymTFT/GradedCenterTensor.lean` proves that this functor is braided
+    monoidal (`toDoubleMonoidal`, `toDoubleBraided`). -/
 def H_CF2_center_equivalence : Prop :=
   Nonempty (Center (VecG_Cat.{u} k G) ≌ ModuleCat.{u} (DG k G))
 
 /-! ## 4. Consequences (proved from other modules) -/
 
 /-- The simples-count fact: |G|² = |G|·|G|. The arithmetic identity
-underlying the |G|²-simples claim of `Z(VecG_Cat) ≌ Mod(D(G))` —
-the functor itself is constructed in `CenterEquivalenceZ2` /
-`S3CenterAnyons`. This module exports the arithmetic projection;
-the categorical content lives upstream. Renamed from the misleading
-`equivalence_simples_via_functor` per the Stage-13 audit (the body
-does not use the functor; it cites `center_simples_count`). -/
+behind the count of |G|² simple objects for commutative `G`. The body
+cites `center_simples_count` and does not use a functor or a count of
+simple objects. The functor is `SymTFT.GradedCenter.toDouble`. For
+`G = ℤ/2` the simple objects are classified in
+`SymTFT/ToricCodeCenterClassification.lean`. -/
 theorem centerFunctor_simples_count_squared :
     Fintype.card G ^ 2 = Fintype.card G * Fintype.card G :=
   center_simples_count G
 
-/-- Monoidal functor property — placeholder for the Wave 4C
-construction. Marked `_TODO` so it cannot be confused with a proved
-result. The actual monoidal structure is constructed in
-`CenterEquivalenceZ2`; this declaration stands as a signpost only. -/
+/-- A signpost without content: the statement is `True`. The monoidal
+structure of the functor is `SymTFT.GradedCenterTensor.toDoubleMonoidal`
+in `SymTFT/GradedCenterTensor.lean`. -/
 theorem equivalence_is_monoidal_TODO : True := trivial
 
-/-- Braided functor property — placeholder for the Wave 4C
-construction. Marked `_TODO` so it cannot be confused with a proved
-result. -/
+/-- A signpost without content: the statement is `True`. The functor is
+braided by `SymTFT.GradedCenterTensor.toDoubleBraided`, and the braiding of
+the modules is given by the `R`-matrix
+(`SymTFT.GradedCenterTensor.doubleBraided_braiding`). -/
 theorem equivalence_is_braided_TODO : True := trivial
 
 /-! ## 5. Hypothesis Inventory -/
 
-/-- CenterFunctor hypothesis inventory.
-    2 hypotheses (H_CF1, H_CF2), both algebraic, both eliminable.
-    Data-level verification complete via CenterEquivalenceZ2 + S3CenterAnyons.
-    Zero downstream dependencies — nothing references these hypotheses.
-    Zero sorry, zero axioms. -/
+/-- Inventory of the propositions of this module. The formal content is that
+    the type `DZ2Simple` has 4 elements; the other conjuncts are trivial.
+    Both propositions, H_CF1 and H_CF2, are proved for every finite group in
+    `SymTFT/GradedCenter.lean` (`h_cf1`, `h_cf2`), so neither is an open
+    hypothesis. -/
 theorem center_functor_hypothesis_inventory :
     -- Number of hypotheses
     (2 : ℕ) = 2
     -- Both are eliminable (algebraic, not topological)
     ∧ True
-    -- Data-level evidence: Z/2 (4 anyons) + S₃ (8 anyons) verified
+    -- Data-level evidence: Z/2 (4 anyons)
     ∧ Fintype.card DZ2Simple = 4
     ∧ True := by
   exact ⟨rfl, trivial, dz2_simple_count, trivial⟩

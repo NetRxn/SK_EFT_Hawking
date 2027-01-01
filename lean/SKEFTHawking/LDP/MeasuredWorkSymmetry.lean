@@ -15,6 +15,10 @@ energy is measured again. The work of one run is the difference of the two outco
 independent runs. Work takes finitely many values, so Cramér's theorem applies and the rate
 function is the Legendre transform of the cumulant generating function of the work.
 
+The backward protocol starts in the Gibbs state of `E₁` and applies `U⁻¹`. For a Hamiltonian that is
+invariant under time reversal this has the same outcome probabilities as the time-reversed drive.
+The matrix `U` is written in the energy eigenbases of the two measurements.
+
 ## Main results
 
 * `DetailedFluctuation.meanLaw`: a detailed fluctuation relation for one run gives the relation at

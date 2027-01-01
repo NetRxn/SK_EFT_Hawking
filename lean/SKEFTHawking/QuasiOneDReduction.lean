@@ -5,9 +5,11 @@ Formalizes the algebraic content of the quasi-1D approximation for the
 graphene de Laval nozzle Hawking radiation.  The PDE-analysis content
 (smooth profile existence, ω_max derivation from subluminal dispersion,
 Coutant-Parentani spectral robustness) is captured as two tracked `Prop`
-hypotheses pending future formalization — matching the precedent set by
-`CenterFunctor.lean` (`H_CF1_center_functor`, `H_CF2_center_equivalence`)
-and `CenterFunctorZ2Equiv.lean` (`H_CFZ2_sq_e`, `H_CFZ2_sq_a`).
+hypotheses pending future formalization. (The propositions
+`H_CF1_center_functor` and `H_CF2_center_equivalence` of
+`CenterFunctor.lean`, and `H_CFZ2_sq_e` and `H_CFZ2_sq_a` of
+`CenterFunctorZ2Equiv.lean`, have the same form but are proved, in
+`SymTFT/GradedCenter.lean` and `SymTFT/CenterBraidSquare.lean`.)
 
 ## Main results
 
