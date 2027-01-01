@@ -1,5 +1,5 @@
 import SKEFTHawking.MarkovSemigroups.Dobrushin.Concentration
-import SKEFTHawking.ClassicalIsingDecay
+import SKEFTHawking.IsingInfluence
 
 /-!
 # Error bars for the time average of a heat-bath run
@@ -8,13 +8,14 @@ A run of the exact heat bath updates `n` sites with a finite spin space, one at 
 fixed order. At each update the new spin is drawn from the single-site conditional law given the
 current configuration. Let the influence matrix `C` have row sums and column sums at most `c < 1`,
 and let `f` move by at most `δ i` when only the spin at `i` changes. Let `F` be the average of `f`
-over the ends of `T` sweeps. From every starting configuration
+over the ends of `T ≥ 1` sweeps. From every starting configuration, for `t ≥ 0`,
 
 * `P(|F - E F| ≥ t) ≤ 2 exp(-2 t² T (1 - c)² / ∑ δ i ^ 2)` (`sweepAverage_concentration`),
 * `|E F - ∫ f dμ| ≤ (∑ δ i) c / (T (1 - c))` for a Gibbs measure `μ` (`sweepAverage_bias_le`).
 
 `sweepAverage_gibbs_error` puts the two together, and `ising_magnetization_error` is the case of the
-magnetization of the Ising model.
+magnetization of the Ising model, inside the window `Δ tanh K < 1`. `ising_magnetization_run_bounds`
+gives numbers for graphs of the size of the 64 by 64 torus.
 
 The proof treats the record of all drawn values as one random element. Its law `recordLaw` is an
 iterated finite kernel, and `recordLaw_singleton` gives the product formula. The value written at
@@ -25,7 +26,8 @@ the forward influence matrix `A` with `A v u ≤ C (s v) (s u)`, strictly lower 
   update.
 * Columns of `A` sum to at most `c` if no site reads a written value twice before it is replaced
   (`ReadOnce`). A fixed order has this property (`readOnce_sweepOrder`). An order that changes
-  between sweeps can break it, see `column_sum_changing_order`.
+  between sweeps can break it, see `column_sum_changing_order` and
+  `changing_order_exceeds_column_bound`.
 
 Changing the value written at `u`, with the past fixed, moves the conditional mean of an observable
 by at most `r u`, where `r = d + Aᵀ r` (`conditional_range`, `writeRange_eq`). The horizon is finite
@@ -58,8 +60,8 @@ variable {I : Type*}
 /-- Time `u` is the last update of the site `s u` strictly before time `v`. -/
 def LastWrite (s : ℕ → I) (u v : ℕ) : Prop := u < v ∧ ∀ w, u < w → w < v → s w ≠ s u
 
-/-- Between two updates of one site after time `u`, the site updated at `u` is updated again. Then
-no other site reads the value written at `u` twice. -/
+/-- If a site is updated at two times after `u`, the site `s u` is updated again after `u` and
+before the second of them. Then no update site reads the value written at `u` twice. -/
 def ReadOnce (s : ℕ → I) : Prop :=
   ∀ u v v', u < v → v < v' → s v = s v' → ∃ w, u < w ∧ w < v' ∧ s w = s u
 
@@ -74,6 +76,7 @@ theorem forwardInfluence_eq_zero (C : I → I → ℝ) (s : ℕ → I) (N : ℕ)
     forwardInfluence C s N v u = 0 :=
   ite_eq_right fun hl ↦ absurd hl.1 (not_lt.2 h)
 
+/-- The forward influence matrix has nonnegative entries if `C` has. -/
 theorem forwardInfluence_nonneg (C : I → I → ℝ) (hC : ∀ x y, 0 ≤ C x y) (s : ℕ → I) (N : ℕ)
     (v u : Fin N) : 0 ≤ forwardInfluence C s N v u := by
   unfold forwardInfluence
@@ -167,6 +170,20 @@ theorem column_sum_changing_order (C : Fin 2 → Fin 2 → ℝ) :
   rw [ite_eq_left (h 1 (by decide)), ite_eq_left (h 2 (by decide)), ite_eq_left (h 3 (by decide))]
   simp
   ring
+
+/-- The matrix with rows `(0, 1/2)` and `(1/2, 0)` has row and column sums `1/2`, but for the
+changing order of `column_sum_changing_order` a column of its forward influence matrix sums to one.
+So the conclusion of `forwardInfluence_col` is false there with `c = 1/2`. Only this step of the
+proof fails for such an order; the tail bound itself is not refuted. -/
+theorem changing_order_exceeds_column_bound :
+    let C : Fin 2 → Fin 2 → ℝ := ![![0, 1 / 2], ![1 / 2, 0]]
+    (∀ x, ∑ y, C x y ≤ 1 / 2) ∧ (∀ y, ∑ x, C x y ≤ 1 / 2) ∧
+      ∑ v, forwardInfluence C (fun t ↦ if t = 0 ∨ t = 3 then 0 else 1) 4 v 0 = 1 := by
+  refine ⟨fun x ↦ ?_, fun y ↦ ?_, ?_⟩
+  · fin_cases x <;> simp
+  · fin_cases y <;> simp
+  · rw [column_sum_changing_order]
+    simp
 
 /-! ### The sensitivity recursion -/
 
@@ -274,37 +291,14 @@ variable {α β : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonC
 lemma abs_integral_sub_le_tvDist (μ ν : Measure α) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (g : α → ℝ) (R : ℝ) (hg : ∀ v v', |g v - g v'| ≤ R) :
     |∫ v, g v ∂μ - ∫ v, g v ∂ν| ≤ R * tvDist μ ν := by
-  have one_side (g : α → ℝ) (hg : ∀ v v', |g v - g v'| ≤ R) :
-      ∫ v, g v ∂μ - ∫ v, g v ∂ν ≤ R * tvDist μ ν := by
-    classical
-    have : Nonempty α := nonempty_of_isProbabilityMeasure μ
-    obtain ⟨v₀, hv₀⟩ := Finite.exists_min g
-    have hR : 0 ≤ R := (abs_nonneg _).trans (hg v₀ v₀)
-    have hsum (ρ : Measure α) [IsProbabilityMeasure ρ] : ∑ v, ρ.real {v} = 1 := by
-      rw [sum_measureReal_singleton, Finset.coe_univ, probReal_univ]
-    set A : Finset α := Finset.univ.filter fun v ↦ ν.real {v} ≤ μ.real {v}
-    calc
-      _ = ∑ v, (μ.real {v} - ν.real {v}) * (g v - g v₀) := by
-        rw [integral_fintype Integrable.of_finite, integral_fintype Integrable.of_finite]
-        simp only [smul_eq_mul, sub_mul, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum]
-        ring
-      _ ≤ ∑ v ∈ A, (μ.real {v} - ν.real {v}) * R := by
-        rw [Finset.sum_filter]
-        refine Finset.sum_le_sum fun v _ ↦ ?_
-        split_ifs with h
-        · exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans (hg v v₀)) (sub_nonneg.2 h)
-        · exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 (not_le.1 h).le)
-            (sub_nonneg.2 (hv₀ v))
-      _ = R * (μ.real A - ν.real A) := by
-        rw [← Finset.sum_mul, Finset.sum_sub_distrib, sum_measureReal_singleton,
-          sum_measureReal_singleton, mul_comm]
-      _ ≤ _ := mul_le_mul_of_nonneg_left ((le_abs_self _).trans
-          (abs_toReal_sub_le_tvDist μ ν A (Set.toFinite _).measurableSet)) hR
-  refine abs_sub_le_iff.2 ⟨one_side g hg, ?_⟩
-  have h := one_side (fun v ↦ -g v) fun v v' ↦ by
-    rw [← abs_neg]; convert hg v v' using 2; ring
-  rw [integral_neg, integral_neg] at h
-  linarith
+  have : Nonempty α := nonempty_of_isProbabilityMeasure μ
+  obtain ⟨v₀, hv₀⟩ := Finite.exists_min g
+  have h := tv_integral_bound μ ν (fun v ↦ g v - g v₀) (measurable_of_finite _) R
+    ((abs_nonneg _).trans (hg v₀ v₀)) Integrable.of_finite Integrable.of_finite
+    (fun v ↦ sub_nonneg.2 (hv₀ v)) (fun v ↦ (le_abs_self _).trans (hg v v₀)) (tvDist μ ν)
+    (tvDist_nonneg _ _) (abs_toReal_sub_le_tvDist μ ν)
+  simpa only [integral_sub Integrable.of_finite Integrable.of_finite, integral_const,
+    probReal_univ, one_smul, sub_sub_sub_cancel_right] using h
 
 variable [Fintype β] [MeasurableSpace β] [MeasurableSingletonClass β]
 
@@ -487,7 +481,8 @@ variable {I S : Type*} [DecidableEq I] [Fintype I] [MeasurableSpace S] (γ : Gib
 
 /-- **Forward influence.** Two records that agree except for the value written at `u` give
 heat-bath laws at time `v` whose total variation distance is at most the entry `(v, u)` of the
-forward influence matrix. -/
+forward influence matrix. This explains the matrix; the proof of `record_concentration` does not use
+it. -/
 theorem tvDist_siteLaw_le_forwardInfluence (s : ℕ → I) (σ : SpinConfig I S) {N : ℕ}
     (u v : Fin N) (w w' : Fin N → S) (h : ∀ t, t ≠ u → w t = w' t) :
     tvDist (siteLaw γ (s v) (stateAt s 0 σ w v)) (siteLaw γ (s v) (stateAt s 0 σ w' v)) ≤
@@ -617,7 +612,9 @@ theorem conditional_range (s : ℕ → I) (d : ℕ → ℝ) (hd : ∀ t, 0 ≤ d
   rw [writeRange_first]
   exact first_value_range γ s N m d hd (start_sensitivity γ s d hd N (m + 1)) F hF σ v v'
 
-/-- Exponential moments of an observable of the record, from any starting configuration. -/
+/-- Exponential moments of an observable `F` of the record. From any starting configuration
+`E exp(a (F - E F)) ≤ exp(a² ∑ r u ^ 2 / 8)`, where the sum runs over the updates and `r` is
+`writeRange`. -/
 theorem record_exp_moment_le (s : ℕ → I) (d : ℕ → ℝ) (hd : ∀ t, 0 ≤ d t) (a : ℝ) (N : ℕ) :
     ∀ (m : ℕ) (F : (Fin N → S) → ℝ), SiteOscillationBound F (fun t ↦ d (m + t)) →
       ∀ σ : SpinConfig I S,
@@ -1045,104 +1042,156 @@ section Ising
 
 open TensorGibbs ClassicalIsing
 
+/-- Turning one of `n` spins over moves the magnetization per site by at most `2 / n`. -/
+lemma magnetization_oscillation {I : Type*} [Fintype I] (n : ℕ) :
+    SiteOscillationBound (fun τ : I → Bool ↦ (∑ x, spin (τ x)) / n) fun _ ↦ 2 / n := by
+  intro i τ τ' h
+  dsimp only
+  rw [← sub_div, ← Finset.sum_sub_distrib, Finset.sum_eq_single i
+    (fun x _ hx ↦ by rw [h x hx, sub_self]) (fun hi ↦ absurd (Finset.mem_univ _) hi), abs_div,
+    Nat.abs_cast]
+  refine div_le_div_of_nonneg_right ((abs_sub _ _).trans ?_) (Nat.cast_nonneg _)
+  rw [abs_spin, abs_spin]
+  norm_num
+
+section Run
+
+variable {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} [NeZero n] (e : Fin n ≃ I)
+  (G : SimpleGraph I) [DecidableRel G.Adj]
+
+omit [DecidableEq I] in
+include e in
+private lemma sum_oscillation : ∑ _i : I, (2 : ℝ) / n = 2 := by
+  have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne n)
+  rw [Finset.sum_const, Finset.card_univ, ← Fintype.card_congr e, Fintype.card_fin, nsmul_eq_mul]
+  field_simp
+
+omit [DecidableEq I] in
+include e in
+private lemma sum_oscillation_sq : ∑ _i : I, ((2 : ℝ) / n) ^ 2 = 4 / n := by
+  have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne n)
+  rw [Finset.sum_const, Finset.card_univ, ← Fintype.card_congr e, Fintype.card_fin, nsmul_eq_mul]
+  field_simp
+  norm_num
+
 /-- **Magnetization of a heat-bath run of the Ising model.** The graph has degrees at most `Δ` and
-the coupling satisfies `α = Δ (1 - exp(-4 K)) < 1`. The magnetization per site, averaged over `T`
-sweeps in a fixed order from any starting configuration, misses its Gibbs mean by
-`t + 2 α / (T (1 - α))` with probability at most `2 exp(-t² T n (1 - α)² / 2)`, where `n` is the
-number of sites. -/
-theorem ising_magnetization_error {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} [NeZero n]
-    (e : Fin n ≃ I) (G : SimpleGraph I) [DecidableRel G.Adj] (Δ : ℕ) (hΔ : ∀ x, G.degree x ≤ Δ)
-    (K : ℝ) (hK : 0 ≤ K) (hwin : isingAlpha Δ K < 1) (σ : I → Bool) {T : ℕ} (hT : 0 < T) (t : ℝ)
-    (ht : 0 ≤ t) :
+the coupling satisfies `α = Δ tanh K < 1`. The magnetization per site, averaged over `T` sweeps in a
+fixed order from any starting configuration, misses its Gibbs mean by `t + 2 α / (T (1 - α))` or
+more with probability at most `2 exp(-t² T n (1 - α)² / 2)`, where `n` is the number of sites. The
+influence bounds are `ising_influence_row` and `ising_influence_col`. -/
+theorem ising_magnetization_error (Δ : ℕ) (hΔ : ∀ x, G.degree x ≤ Δ) (K : ℝ) (hK : 0 ≤ K)
+    (hwin : Δ * Real.tanh K < 1) (σ : I → Bool) {T : ℕ} (hT : 0 < T) (t : ℝ) (ht : 0 ≤ t) :
     (recordLaw (tensorGibbsSpec G.Adj (isingWeight K)) (sweepOrder e) (T * n) 0 σ).real
-        {w | t + 2 * isingAlpha Δ K / (T * (1 - isingAlpha Δ K)) ≤
+        {w | t + 2 * (Δ * Real.tanh K) / (T * (1 - Δ * Real.tanh K)) ≤
           |sweepAverage e (fun τ ↦ (∑ x, spin (τ x)) / n) σ w -
             ∫ τ, (∑ x, spin (τ x)) / n ∂isingMeasure G K|} ≤
-      2 * Real.exp (-t ^ 2 * T * n * (1 - isingAlpha Δ K) ^ 2 / 2) := by
-  have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne n)
-  have hcard : (Finset.univ : Finset I).card = n := by
-    rw [Finset.card_univ, ← Fintype.card_congr e, Fintype.card_fin]
-  have hα : (Δ : ℝ) * influenceBoundTensor (isingWeight K) ≤ isingAlpha Δ K :=
-    mul_le_mul_of_nonneg_left (isingWeight_influence_le K hK) (Nat.cast_nonneg _)
-  have hα₀ : 0 ≤ isingAlpha Δ K :=
-    (mul_nonneg (Nat.cast_nonneg _) (influenceBoundTensor_nonneg _)).trans hα
-  have hdeg (x : I) : (Finset.univ.filter fun y ↦ G.Adj x y ∨ G.Adj y x).card ≤ Δ := by
-    refine le_trans (le_of_eq ?_) (hΔ x)
-    rw [← G.card_neighborFinset_eq_degree x]
-    congr 1
-    ext y
-    simp [G.adj_comm y x]
-  let D := tensorGibbsSpec_dobrushin_condition G.Adj (isingWeight K) Δ hdeg (hα.trans_lt hwin)
-  have hrow (x : I) :
-      ∑ y, influenceCoeff (tensorGibbsSpec G.Adj (isingWeight K)) x y ≤ isingAlpha Δ K := by
-    have h := D.row_bound x
-    rw [tsum_fintype] at h
-    exact h.trans hα
-  have hcol (y : I) :
-      ∑ x, influenceCoeff (tensorGibbsSpec G.Adj (isingWeight K)) x y ≤ isingAlpha Δ K := by
-    have h := D.column_bound y
-    rw [tsum_fintype] at h
-    exact h.trans hα
-  have hf : SiteOscillationBound (fun τ : I → Bool ↦ (∑ x, spin (τ x)) / n) fun _ ↦ 2 / n := by
-    intro i τ τ' h
-    dsimp only
-    rw [← sub_div, ← Finset.sum_sub_distrib, Finset.sum_eq_single i
-      (fun x _ hx ↦ by rw [h x hx, sub_self]) (fun hi ↦ absurd (Finset.mem_univ _) hi), abs_div,
-      Nat.abs_cast]
-    refine div_le_div_of_nonneg_right ((abs_sub _ _).trans ?_) (Nat.cast_nonneg _)
-    rw [abs_spin, abs_spin]
-    norm_num
-  have h := sweepAverage_gibbs_error e _ _ hα₀ hwin hrow hcol _ _ hf (isingMeasure G K)
-    (gibbsMeasure_isGibbs G.Adj (isingWeight K)) σ hT t ht
-  have h₁ : ∑ _i : I, (2 : ℝ) / n = 2 := by
-    rw [Finset.sum_const, hcard, nsmul_eq_mul]; field_simp
-  have h₂ : -2 * t ^ 2 * T * (1 - isingAlpha Δ K) ^ 2 / ∑ _i : I, ((2 : ℝ) / n) ^ 2 =
-      -t ^ 2 * T * n * (1 - isingAlpha Δ K) ^ 2 / 2 := by
-    rw [Finset.sum_const, hcard, nsmul_eq_mul]; field_simp
-  rwa [h₁, h₂] at h
+      2 * Real.exp (-t ^ 2 * T * n * (1 - Δ * Real.tanh K) ^ 2 / 2) := by
+  have h := sweepAverage_gibbs_error e _ _
+    (mul_nonneg (Nat.cast_nonneg _) (BeliefPropagation.Ising.tanh_nonneg hK)) hwin
+    (ising_influence_row G hΔ hK) (ising_influence_col G hΔ hK) _ _ (magnetization_oscillation n)
+    (isingMeasure G K) (gibbsMeasure_isGibbs G.Adj (isingWeight K)) σ hT t ht
+  have h₂ : -2 * t ^ 2 * T * (1 - Δ * Real.tanh K) ^ 2 / (4 / n) =
+      -t ^ 2 * T * n * (1 - Δ * Real.tanh K) ^ 2 / 2 := by
+    rw [div_div_eq_mul_div]; ring
+  rwa [sum_oscillation e, sum_oscillation_sq e, h₂] at h
 
-/-- For two coupled Ising spins the influence of one on the other is positive at every `K > 0`. -/
-theorem ising_pair_influence_pos (K : ℝ) (hK : 0 < K) :
-    0 < influenceCoeff (tensorGibbsSpec (⊤ : SimpleGraph (Fin 2)).Adj (isingWeight K)) 0 1 := by
-  have hpairs : adjPairsTouching (⊤ : SimpleGraph (Fin 2)).Adj {0} = {(0, 1), (1, 0)} := by
-    decide
-  have hagree (b : Bool) : agreeing {(0 : Fin 2)} ![true, b] = {![true, b], ![false, b]} := by
-    revert b; decide
-  have hw (a b : Bool) : condWeight (⊤ : SimpleGraph (Fin 2)).Adj (isingWeight K) {0} ![a, b] =
-      Real.exp (K * (spin a * spin b)) := by
-    rw [condWeight, hpairs, Finset.prod_pair (by decide)]
-    simp only [isingWeight, Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [← Real.exp_add]
-    congr 1; ring
-  have hval (b : Bool) : ((tensorGibbsSpec (⊤ : SimpleGraph (Fin 2)).Adj (isingWeight K)).condDist
-      {0} ![true, b] ((fun τ : Fin 2 → Bool ↦ τ 0) ⁻¹' {true})).toReal =
-      Real.exp (K * spin b) / (Real.exp (K * spin b) + Real.exp (-(K * spin b))) := by
-    change (condMeasure _ _ _ _ _).toReal = _
-    have hne : ![true, b] ≠ ![false, b] := fun h ↦ Bool.noConfusion (congrFun h 0)
-    rw [condMeasure_toReal _ _ _ _ _ (Set.toFinite _).measurableSet, condZ, hagree,
-      Finset.sum_pair hne, Finset.sum_pair hne, hw, hw]
-    cases b <;> simp [spin, div_eq_inv_mul]
-  have h := condDist_lipschitz_at_site_cylinder
-    (tensorGibbsSpec (⊤ : SimpleGraph (Fin 2)).Adj (isingWeight K)) 0 1 ![true, true]
-    ![true, false] (fun z hz ↦ by fin_cases z <;> simp_all) {true} (measurableSet_singleton _)
-  rw [hval, hval] at h
-  refine lt_of_lt_of_le (abs_pos.2 (ne_of_gt ?_)) h
-  have h₁ := Real.exp_pos K
-  have h₂ := Real.exp_pos (-K)
-  have h₃ : Real.exp (-K) < Real.exp K := Real.exp_lt_exp.2 (by linarith)
-  simp only [spin, ite_true, mul_one, mul_neg, neg_neg, Bool.false_eq_true, ite_false]
-  rw [add_comm (Real.exp (-K)), ← sub_div]
-  exact div_pos (sub_pos.2 h₃) (by positivity)
+/-- **Numbers for a run.** Take a graph with degrees at most four and `n ≥ 4096` sites, such as the
+64 by 64 torus, a coupling `0 ≤ K ≤ 1/10` and `T ≥ 1000` sweeps in a fixed order from any starting
+configuration. The mean of the time-averaged magnetization per site is within `1/750 < 0.0014` of
+the Gibbs mean. The time average deviates from its own mean by `0.00224` or more with probability at
+most `0.05`. The older window constant `isingAlpha 4 K` exceeds one at `K = 1/10`, see
+`ising_window_four`. -/
+theorem ising_magnetization_run_bounds (hn : 4096 ≤ n) (hG : ∀ x, G.degree x ≤ 4) {K : ℝ}
+    (hK : 0 ≤ K) (hK' : K ≤ 1 / 10) (σ : I → Bool) {T : ℕ} (hT : 1000 ≤ T) :
+    let P := recordLaw (tensorGibbsSpec G.Adj (isingWeight K)) (sweepOrder e) (T * n) 0 σ
+    let F := sweepAverage e (fun τ ↦ (∑ x, spin (τ x)) / n) σ (T := T)
+    |∫ w, F w ∂P - ∫ τ, (∑ x, spin (τ x)) / n ∂isingMeasure G K| ≤ 1 / 750 ∧
+      P.real {w | 0.00224 ≤ |F w - ∫ w', F w' ∂P|} ≤ 0.05 := by
+  intro P F
+  have hα : ((4 : ℕ) : ℝ) * Real.tanh K ≤ 2 / 5 := by
+    have := (le_abs_self _).trans (BeliefPropagation.Ising.abs_tanh_sub_tanh_le K 0)
+    rw [Real.tanh_zero, sub_zero, sub_zero, abs_of_nonneg hK] at this
+    push_cast
+    linarith
+  have hrow (x : I) := (ising_influence_row G hG hK x).trans hα
+  have hcol (y : I) := (ising_influence_col G hG hK y).trans hα
+  have hn' : (4096 : ℝ) ≤ n := by exact_mod_cast hn
+  have hT' : (1000 : ℝ) ≤ T := by exact_mod_cast hT
+  constructor
+  · have h := sweepAverage_bias_le e _ (2 / 5) (by norm_num) (by norm_num) hrow _ _
+      (magnetization_oscillation n) (isingMeasure G K)
+      (gibbsMeasure_isGibbs G.Adj (isingWeight K)) σ (show 0 < T by omega)
+    rw [sum_oscillation e] at h
+    refine h.trans ?_
+    rw [div_le_div_iff₀ (by linarith) (by norm_num)]
+    linarith
+  · have h := sweepAverage_concentration e _ (2 / 5) (by norm_num) (by norm_num) hrow hcol _ _
+      (magnetization_oscillation n) σ T 0.00224 (by norm_num)
+    rw [sum_oscillation_sq e, div_div_eq_mul_div] at h
+    refine h.trans ?_
+    have hnT : (1000 : ℝ) * 4096 ≤ T * n := mul_le_mul hT' hn' (by norm_num) (by linarith)
+    have hx : -2 * (0.00224 : ℝ) ^ 2 * T * (1 - 2 / 5) ^ 2 * n / 4 ≤ -(369 / 100) := by
+      linarith
+    have he : 40 ≤ Real.exp (369 / 100) := by
+      refine le_trans ?_ (Real.sum_le_exp_of_nonneg (by norm_num) 14)
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have h40 : Real.exp (-(369 / 100)) ≤ 1 / 40 := by
+      rw [Real.exp_neg, one_div]
+      exact inv_anti₀ (by norm_num) he
+    linarith [(Real.exp_le_exp.2 hx).trans h40]
 
-/-- The hypotheses of `ising_magnetization_error` hold for two coupled spins at every `K > 0`, with
-a nonzero influence matrix. So the error bar is not a statement about independent spins only. -/
-theorem ising_pair_window (K : ℝ) (hK : 0 < K) :
-    (∀ x, (⊤ : SimpleGraph (Fin 2)).degree x ≤ 1) ∧ isingAlpha 1 K < 1 ∧
-      0 < influenceCoeff (tensorGibbsSpec (⊤ : SimpleGraph (Fin 2)).Adj (isingWeight K)) 0 1 := by
-  refine ⟨fun x ↦ by simp, ?_, ising_pair_influence_pos K hK⟩
-  have := Real.exp_pos (-4 * K)
-  rw [isingAlpha, Nat.cast_one, one_mul]
+/-- For the runs of `ising_magnetization_run_bounds` the time-averaged magnetization per site misses
+the Gibbs mean by `0.0036` or more with probability at most `0.05`. -/
+theorem ising_magnetization_run_gibbs (hn : 4096 ≤ n) (hG : ∀ x, G.degree x ≤ 4) {K : ℝ}
+    (hK : 0 ≤ K) (hK' : K ≤ 1 / 10) (σ : I → Bool) {T : ℕ} (hT : 1000 ≤ T) :
+    (recordLaw (tensorGibbsSpec G.Adj (isingWeight K)) (sweepOrder e) (T * n) 0 σ).real
+        {w | 0.0036 ≤ |sweepAverage e (fun τ ↦ (∑ x, spin (τ x)) / n) σ w -
+          ∫ τ, (∑ x, spin (τ x)) / n ∂isingMeasure G K|} ≤ 0.05 := by
+  obtain ⟨hb, hd⟩ := ising_magnetization_run_bounds e G hn hG hK hK' σ hT
+  refine (measureReal_mono fun w hw ↦ ?_).trans hd
+  rw [Set.mem_ofPred_eq] at hw ⊢
+  have := hw.trans (_root_.abs_sub_le _ (∫ w', sweepAverage e (fun τ ↦ (∑ x, spin (τ x)) / n) σ w'
+    ∂recordLaw (tensorGibbsSpec G.Adj (isingWeight K)) (sweepOrder e) (T * n) 0 σ) _)
+  norm_num at this hb ⊢
   linarith
+
+end Run
+
+/-- The 64 by 64 torus at `K = 1/10` meets the hypotheses of `ising_magnetization_run_gibbs`. -/
+example [DecidableRel (SimpleGraph.cycleGraph 64 □ SimpleGraph.cycleGraph 64).Adj]
+    (σ : Fin 64 × Fin 64 → Bool) {T : ℕ} (hT : 1000 ≤ T) :
+    (recordLaw (tensorGibbsSpec (SimpleGraph.cycleGraph 64 □ SimpleGraph.cycleGraph 64).Adj
+      (isingWeight (1 / 10))) (sweepOrder finProdFinEquiv.symm) (T * (64 * 64)) 0 σ).real
+        {w | 0.0036 ≤ |sweepAverage finProdFinEquiv.symm
+          (fun τ ↦ (∑ x, spin (τ x)) / (64 * 64 : ℕ)) σ w - ∫ τ, (∑ x, spin (τ x)) / (64 * 64 : ℕ)
+            ∂isingMeasure (SimpleGraph.cycleGraph 64 □ SimpleGraph.cycleGraph 64) (1 / 10)|} ≤
+      0.05 :=
+  ising_magnetization_run_gibbs (n := 64 * 64) finProdFinEquiv.symm _ (by norm_num)
+    (fun x ↦ by
+      rw [SimpleGraph.degree_boxProd, SimpleGraph.cycleGraph_degree_three_le,
+        SimpleGraph.cycleGraph_degree_three_le])
+    (by norm_num) le_rfl σ hT
+
+/-- For two coupled Ising spins the influence of one on the other is `tanh K`. It is positive at
+every `K > 0`, so the error bars are not statements about independent spins only. -/
+theorem ising_pair_influence_eq {K : ℝ} (hK : 0 ≤ K) :
+    influenceCoeff (tensorGibbsSpec (⊤ : SimpleGraph (Fin 2)).Adj (isingWeight K)) 0 1 =
+      Real.tanh K := by
+  rw [ising_influence_eq _ hK (by simp)]
+  simp
+
+/-- `ising_magnetization_error` for two coupled spins, the complete graph on `Fin 2`. Here
+`α = tanh K`, so the window is open at every `K ≥ 0`. -/
+example (K : ℝ) (hK : 0 ≤ K) (σ : Fin 2 → Bool) {T : ℕ} (hT : 0 < T) (t : ℝ) (ht : 0 ≤ t) :
+    (recordLaw (tensorGibbsSpec (⊤ : SimpleGraph (Fin 2)).Adj (isingWeight K))
+      (sweepOrder (Equiv.refl (Fin 2))) (T * 2) 0 σ).real
+        {w | t + 2 * Real.tanh K / (T * (1 - Real.tanh K)) ≤
+          |sweepAverage (Equiv.refl (Fin 2)) (fun τ ↦ (∑ x, spin (τ x)) / (2 : ℕ)) σ w -
+            ∫ τ : Fin 2 → Bool, (∑ x, spin (τ x)) / (2 : ℕ) ∂isingMeasure ⊤ K|} ≤
+      2 * Real.exp (-t ^ 2 * T * (2 : ℕ) * (1 - Real.tanh K) ^ 2 / 2) := by
+  have h := ising_magnetization_error (Equiv.refl (Fin 2)) ⊤ 1 (fun x ↦ by simp) K hK
+    (by simpa using Real.tanh_lt_one K) σ hT t ht
+  simpa only [Nat.cast_one, one_mul] using h
 
 end Ising
 
