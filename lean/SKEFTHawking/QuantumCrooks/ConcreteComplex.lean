@@ -20,18 +20,18 @@ parallel `Matrix (Fin 2) (Fin 2) ℂ` substrate, generalizing to:
     via `Matrix.trace`.
   - Numerical equalities at ℂ level for the canonical ρ_+ / ρ_diag.
   - The `disagreement_witness_complex` theorem.
-  - The `perarnau_llobet_no_go_complex` substantive quantum no-go
-    theorem in the ℂ setting (specialization of the parametric framework
-    to ℂ-valued matrices).
+  - `perarnau_arithmetic_check_complex`: the parametric statement at the
+    two computed values. It compares -1/2 with 1/2 and contains no
+    measurement.
   - σ_y example: an alternative final Hamiltonian with purely imaginary
     off-diagonal entries (genuinely complex-valued example).
   - Cross-bridge to the ℝ form `Concrete.lean` via complex-cast: the ℂ
     averages on the ℝ-valued ρ_+/ρ_diag agree with the ℝ averages.
 
-The ℂ form makes the no-go theorem applicable to GENUINELY quantum
-states (with complex coherences) rather than only the special-case
-real-valued substrate. This closes the Wave 2b Stage 2-3 extension
-target listed in `docs/roadmaps/Phase6n_Roadmap.md` Wave 2b §next-up.
+The no-go theorem itself, for complex matrices of any finite dimension, is
+`WorkMeasurement.exists_iff_commute` in
+`QuantumCrooks/WorkMeasurementNoGo.lean`. The Hamiltonians of this file are
+its example `WorkMeasurement.qubit_noGo`.
 
 References:
 - Perarnau-Llobet et al., PRL 118, 070601 (2017),
@@ -181,17 +181,16 @@ theorem trueAverage_ℂ_agrees_with_ℝ :
 
 /-! ## Specialization to the parametric framework (ℂ form). -/
 
-/-- ℂ form of the substantive `firstMoment` functional. Returns the
-`tpmAverage_perarnau_ℂ ρ_plus_ℂ` real value -1/2 cast to ℝ via the
-real part (since the ℂ value is real). -/
+/-- The constant function -1/2, the real part of `tpmAverage_perarnau_ℂ ρ_plus_ℂ`. It does
+not depend on the distribution, so it is not a first moment. -/
 noncomputable def perarnau_firstMoment_ℂ : WorkDistribution → ℝ :=
   fun _ => (tpmAverage_perarnau_ℂ ρ_plus_ℂ).re
 
-/-- ℂ form of the substantive `trueAverage` functional. -/
+/-- The constant function 1/2, the real part of `trueAverage_perarnau_ℂ ρ_plus_ℂ`. -/
 noncomputable def perarnau_trueAverage_ℂ : ℝ → ℝ :=
   fun _ => (trueAverage_perarnau_ℂ ρ_plus_ℂ).re
 
-/-- ℂ form of the substantive `canonicalTPM` functional. -/
+/-- The zero distribution at every β. It has no mass and is not the two-point law. -/
 noncomputable def perarnau_canonicalTPM_ℂ : ℝ → WorkDistribution :=
   fun _ => WorkDistribution.zero
 
@@ -204,29 +203,24 @@ theorem perarnau_h_disagree_ℂ :
   rw [trueAverage_ρ_plus_ℂ, tpmAverage_ρ_plus_ℂ]
   norm_num
 
-/-! ## The substantive ℂ-valued quantum no-go theorem. -/
+/-! ## The parametric statement at these values. -/
 
 /--
-**The Perarnau-Llobet no-go theorem (ℂ form).**
+**Arithmetic check, not a no-go theorem.**
 
-ℂ-valued specialization of the parametric no-go theorem: no measurement
-scheme can simultaneously reproduce the true average energy change of
-the ℂ-valued canonical Perarnau-Llobet 2-level protocol AND recover the
-TPM-derived distribution.
-
-Substantive Stage 2-3 ℂ-extension specialization. The load-bearing
-physics content is encoded in:
-
-  - `perarnau_trueAverage_ℂ`: returns +1/2 (= Re[Tr[H_f·ρ_+] − Tr[H_i·ρ_+]]).
-  - `perarnau_firstMoment_ℂ ∘ perarnau_canonicalTPM_ℂ`: returns −1/2.
-  - `perarnau_h_disagree_ℂ`: proves they differ.
-
-The parametric no-go yields the substantive impossibility on ℂ-valued
-matrices. **MCP-proven without Aristotle**, parallel to the ℝ form. -/
-theorem perarnau_llobet_no_go_complex :
+`perarnau_llobet_no_go_parametric` at the constant functions
+`perarnau_firstMoment_ℂ = -1/2` and `perarnau_trueAverage_ℂ = 1/2`. The
+first condition reads `-1/2 = 1/2` for every `MS` and fails alone. The
+statement about measurements is `WorkMeasurement.exists_iff_commute`, with
+the Hamiltonians of this file as the example
+`WorkMeasurement.qubit_noGo`. -/
+theorem perarnau_arithmetic_check_complex :
     ¬ ∃ MS : MeasurementScheme,
       ReproducesAverageEnergy MS perarnau_firstMoment_ℂ perarnau_trueAverage_ℂ ∧
       RecoversTPMOnDiagonal MS perarnau_canonicalTPM_ℂ :=
   perarnau_llobet_no_go_parametric perarnau_h_disagree_ℂ
+
+@[deprecated perarnau_arithmetic_check_complex (since := "2027-01-01")]
+alias perarnau_llobet_no_go_complex := perarnau_arithmetic_check_complex
 
 end SKEFTHawking.QuantumCrooks

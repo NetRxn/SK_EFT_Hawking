@@ -31,16 +31,15 @@ at the cleaner Mathlib-natural level: the underlying index type can be
      functionals reduce to the 2-level versions.
   6. `perarnau_llobet_disagreement_higher_dim` — disagreement-witness
      theorem in the embedded space.
-  7. `perarnau_llobet_no_go_higher_dim` — substantive ℂ-form quantum
-     no-go theorem for any extra index type T.
+  7. `perarnau_arithmetic_check_embedded`: the parametric statement at
+     the two computed values. It compares -1/2 with 1/2 and contains no
+     measurement.
 
-**Substantive content.** The 2-level Perarnau-Llobet counterexample is
-*not* peculiar to two levels; it survives embedding into any larger
-Hilbert space via block-diagonal extension. The no-go theorem applies
-to any quantum system whose state space contains a 2-level subsystem
-on which the canonical PL substrate is defined.
-
-**MCP-driven, zero Aristotle escalation, zero new sorry.**
+**Scope.** Items 1 to 6 say that the two averages of the 2-level example
+do not change under the block embedding. The no-go theorem does not need
+an embedding: `WorkMeasurement.exists_iff_commute` in
+`QuantumCrooks/WorkMeasurementNoGo.lean` holds in every finite dimension,
+for every unitary and all levels.
 
 References:
 - Perarnau-Llobet et al., PRL 118, 070601 (2017)
@@ -207,16 +206,17 @@ theorem perarnau_llobet_disagreement_higher_dim :
 
 /-! ## Specialization to the parametric framework. -/
 
-/-- ℂ-real-part `firstMoment` functional in the embedded setting. Returns
-the real part of the embedded TPM-average on ρ_plus_embedded. -/
+/-- The constant function -1/2, the real part of the embedded TPM-average on
+ρ_plus_embedded. It does not depend on the distribution. -/
 noncomputable def perarnau_firstMoment_embedded : WorkDistribution → ℝ :=
   fun _ => (tpmAverage_embedded (T := T) ρ_plus_embedded).re
 
-/-- ℂ-real-part `trueAverage` functional in the embedded setting. -/
+/-- The constant function 1/2, the real part of the embedded true average on
+ρ_plus_embedded. -/
 noncomputable def perarnau_trueAverage_embedded : ℝ → ℝ :=
   fun _ => (trueAverage_embedded (T := T) ρ_plus_embedded).re
 
-/-- ℂ-form `canonicalTPM` functional in the embedded setting. -/
+/-- The zero distribution at every β. It has no mass and is not the two-point law. -/
 noncomputable def perarnau_canonicalTPM_embedded : ℝ → WorkDistribution :=
   fun _ => WorkDistribution.zero
 
@@ -233,44 +233,35 @@ theorem perarnau_h_disagree_embedded :
       trueAverage_ρ_plus_ℂ, tpmAverage_ρ_plus_ℂ]
   norm_num
 
-/-! ## The substantive higher-dimensional ℂ-form quantum no-go theorem. -/
+/-! ## The parametric statement at these values. -/
 
 /--
-**The Perarnau-Llobet no-go theorem (higher-dimensional ℂ form).**
+**Arithmetic check, not a no-go theorem.**
 
-For ANY extra index type T : Type* with [Fintype T] [DecidableEq T],
-no measurement scheme on the larger Hilbert space `Sum (Fin 2) T` can
-simultaneously reproduce the true average energy change of the embedded
-canonical Perarnau-Llobet 2-level protocol AND recover the TPM-derived
-distribution.
-
-**Substantive content:** the 2-level Perarnau-Llobet no-go is *not*
-peculiar to two-dimensional Hilbert spaces. It survives embedding into
-any larger system via block-diagonal extension. The no-go applies
-universally to quantum systems containing a 2-level subsystem on which
-the canonical PL substrate is defined.
-
-**MCP-proven without Aristotle, parallel to the ℝ form (Session 6) and
-ℂ form (Session 10).** This closes the Wave 2b "further ℂ generalization"
-target listed in `docs/roadmaps/Phase6n_Roadmap.md` recommended-next-up #8.
--/
-theorem perarnau_llobet_no_go_higher_dim :
+`perarnau_llobet_no_go_parametric` at the constant functions
+`perarnau_firstMoment_embedded = -1/2` and
+`perarnau_trueAverage_embedded = 1/2`. The first condition reads
+`-1/2 = 1/2` for every `MS` and fails alone, whatever `T` is. The statement
+about measurements, in every finite dimension, is
+`WorkMeasurement.exists_iff_commute`. -/
+theorem perarnau_arithmetic_check_embedded :
     ¬ ∃ MS : MeasurementScheme,
       ReproducesAverageEnergy MS (perarnau_firstMoment_embedded (T := T))
         (perarnau_trueAverage_embedded (T := T)) ∧
       RecoversTPMOnDiagonal MS perarnau_canonicalTPM_embedded :=
   perarnau_llobet_no_go_parametric (perarnau_h_disagree_embedded (T := T))
 
+@[deprecated perarnau_arithmetic_check_embedded (since := "2027-01-01")]
+alias perarnau_llobet_no_go_higher_dim := perarnau_arithmetic_check_embedded
+
 /--
-**Closure summary theorem (Session 13 higher-dim ℂ Wave 2b).**
+**Summary of the embedding.** Four facts:
 
-Bundles the four substantive load-bearing facts:
-
-  1. `embedTwoBlock` block-embedding identity (trace + multiplication
-     compatibility).
-  2. The disagreement witness in the embedded space.
-  3. The substantive higher-dimensional ℂ no-go theorem.
-  4. The reduction of embedded averages to 2-level averages.
+  1. The block embedding keeps the trace.
+  2. The true and the TPM average of the embedded state differ.
+  3. `perarnau_arithmetic_check_embedded`, which follows from the two
+     values alone and is not a statement about measurements.
+  4. The embedded true average is the 2-level one.
 -/
 theorem wave_2b_higher_dim_closure :
     (∀ A : Matrix (Fin 2) (Fin 2) ℂ,
@@ -284,6 +275,6 @@ theorem wave_2b_higher_dim_closure :
     (trueAverage_embedded (T := T) ρ_plus_embedded =
       trueAverage_perarnau_ℂ ρ_plus_ℂ) :=
   ⟨embedTwoBlock_trace_eq, perarnau_llobet_disagreement_higher_dim,
-   perarnau_llobet_no_go_higher_dim, trueAverage_embedded_ρ_plus_eq⟩
+   perarnau_arithmetic_check_embedded, trueAverage_embedded_ρ_plus_eq⟩
 
 end SKEFTHawking.QuantumCrooks
