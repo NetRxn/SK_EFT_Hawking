@@ -14,8 +14,11 @@ every `j`, and traceless if `Σ_i h_ii = 0`.
 * `coeff_eq_zero_of_degree_lt_three`: if `h` is also traceless, it has no terms of degree `2`.
 * `eq_zero_of_isHomogeneous_le_one`, `eq_zero_of_isHomogeneous_le_two`: the homogeneous forms.
 * `transverseQuadratic`: `|k|² δ_ij - k_i k_j` is symmetric, transverse and not zero, so the trace
-  condition is needed at degree `2`. If `2 = 0` it is traceless as well
-  (`transverseQuadratic_trace_eq_zero_of_two_eq_zero`), so the hypothesis `2 ≠ 0` is needed too.
+  condition is needed at degree `2`.
+* The hypothesis `2 ≠ 0` is needed at degree `1` and at degree `2`. If `2 = 0`, the tensor
+  `transverseLinear` with zero diagonal and `h₁₂ = k₃`, `h₁₃ = k₂`, `h₂₃ = k₁` is symmetric,
+  transverse, traceless and not zero (`exists_isHomogeneous_one_of_two_eq_zero`), and
+  `transverseQuadratic` is traceless as well (`transverseQuadratic_trace_eq_zero_of_two_eq_zero`).
 * `ttCubic`: a nonzero symmetric, transverse and traceless example of degree `3`, odd under
   `k ↦ -k`. So degree `3` is optimal.
 * `exists_abs_eval_le_cube`: over `ℝ`, every entry of a symmetric transverse traceless polynomial
@@ -246,7 +249,8 @@ theorem transverseQuadratic_trace : (transverseQuadratic R).trace = 2 * ∑ l, X
   ring
 
 /-- **The hypothesis `2 ≠ 0` is needed at degree two.** If `2 = 0` in `R`, then
-`transverseQuadratic` is also traceless, and it is not zero (`transverseQuadratic_ne_zero`). -/
+`transverseQuadratic` is also traceless, and it is not zero (`transverseQuadratic_ne_zero`). At
+degree one the hypothesis is needed as well, see `transverseLinear`. -/
 theorem transverseQuadratic_trace_eq_zero_of_two_eq_zero (h2 : (2 : R) = 0) :
     (transverseQuadratic R).trace = 0 := by
   have h : (2 : MvPolynomial (Fin 3) R) = 0 := by
@@ -258,6 +262,67 @@ theorem transverseQuadratic_ne_zero [Nontrivial R] : transverseQuadratic R ≠ 0
   intro h
   have h1 := congrArg (eval ![0, 1, 0]) (congrFun (congrFun h 0) 0)
   simp [transverseQuadratic, Fin.sum_univ_three] at h1
+
+/-- The tensor of degree one with zero diagonal and `h₁₂ = k₃`, `h₁₃ = k₂`, `h₂₃ = k₁`. It is
+transverse exactly when `2 = 0` (`transverseLinear_transverse_iff`). -/
+noncomputable def transverseLinear : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) R) :=
+  !![0, X 2, X 1; X 2, 0, X 0; X 1, X 0, 0]
+
+/-- The entries of `transverseLinear` have degree one. -/
+theorem transverseLinear_isHomogeneous (i j : Fin 3) :
+    (transverseLinear R i j).IsHomogeneous 1 := by
+  have hX : ∀ l : Fin 3, (X l : MvPolynomial (Fin 3) R).IsHomogeneous 1 := isHomogeneous_X R
+  have h0 : (0 : MvPolynomial (Fin 3) R).IsHomogeneous 1 := isHomogeneous_zero _ _ _
+  fin_cases i <;> fin_cases j <;> first | exact h0 | exact hX _
+
+/-- `transverseLinear` is symmetric. -/
+theorem transverseLinear_isSymm : (transverseLinear R).IsSymm := by
+  refine Matrix.IsSymm.ext fun i j => ?_
+  fin_cases i <;> fin_cases j <;> rfl
+
+/-- The diagonal of `transverseLinear` is zero, so its trace is zero. -/
+theorem transverseLinear_trace : (transverseLinear R).trace = 0 := by
+  simp [Matrix.trace_fin_three, transverseLinear]
+
+/-- `transverseLinear` is not zero. -/
+theorem transverseLinear_ne_zero [Nontrivial R] : transverseLinear R ≠ 0 := by
+  intro h
+  have h1 := congrArg (eval ![0, 0, 1]) (congrFun (congrFun h 0) 1)
+  simp [transverseLinear] at h1
+
+/-- The divergence of `transverseLinear` is `2 k₂ k₃`, `2 k₁ k₃`, `2 k₁ k₂`, so it vanishes exactly
+when `2 = 0` in `R`. -/
+theorem transverseLinear_transverse_iff :
+    (∀ j, ∑ i, X i * transverseLinear R i j = 0) ↔ (2 : R) = 0 := by
+  constructor
+  · intro h
+    have h1 := congrArg (eval ![0, 1, 1]) (h 0)
+    simp [transverseLinear, Fin.sum_univ_three] at h1
+    linear_combination h1
+  · intro h2 j
+    have h : (2 : MvPolynomial (Fin 3) R) = 0 := by
+      rw [← map_ofNat (C : R →+* MvPolynomial (Fin 3) R) 2, h2, map_zero]
+    fin_cases j <;> simp [transverseLinear, Fin.sum_univ_three]
+    · linear_combination (X 1 * X 2) * h
+    · linear_combination (X 0 * X 2) * h
+    · linear_combination (X 0 * X 1) * h
+
+/-- **The hypothesis `2 ≠ 0` is needed at degree one.** Over a field with `2 = 0` there is a nonzero
+homogeneous tensor of degree one that is symmetric, transverse and traceless. So the hypothesis
+cannot be dropped from `coeff_eq_zero_of_degree_lt_two` or `eq_zero_of_isHomogeneous_le_one`. -/
+theorem exists_isHomogeneous_one_of_two_eq_zero {K : Type*} [Field K] (h2 : (2 : K) = 0) :
+    ∃ h : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) K),
+      (∀ i j, (h i j).IsHomogeneous 1) ∧ h.IsSymm ∧ (∀ j, ∑ i, X i * h i j = 0) ∧
+        h.trace = 0 ∧ h ≠ 0 :=
+  ⟨transverseLinear K, transverseLinear_isHomogeneous K, transverseLinear_isSymm K,
+    (transverseLinear_transverse_iff K).2 h2, transverseLinear_trace K, transverseLinear_ne_zero K⟩
+
+/-- The field with two elements is a concrete case of
+`exists_isHomogeneous_one_of_two_eq_zero`. -/
+example : ∃ h : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) (ZMod 2)),
+    (∀ i j, (h i j).IsHomogeneous 1) ∧ h.IsSymm ∧ (∀ j, ∑ i, X i * h i j = 0) ∧
+      h.trace = 0 ∧ h ≠ 0 :=
+  exists_isHomogeneous_one_of_two_eq_zero rfl
 
 /-- The vector `u = e₃ × k`. -/
 noncomputable def axialVector : Fin 3 → MvPolynomial (Fin 3) R := ![-X 1, X 0, 0]

@@ -81,6 +81,12 @@ theorem centerPhase_norm_one (Z : CenterZN) :
           Complex.ofReal_re, Complex.ofReal_im, Complex.normSq]
   rw [h_re, Real.exp_zero]
 
+/-- ζ_N is not one for `N ≥ 2`, because it is a primitive N-th root of unity.
+    So the center action moves every nonzero Polyakov loop. -/
+theorem centerPhase_ne_one (Z : CenterZN) : centerPhase Z ≠ 1 := by
+  have h2 := Z.N_ge_two
+  exact (Complex.isPrimitiveRoot_exp Z.N (by omega)).ne_one (by omega)
+
 /-- Concrete computation: the Z_2 center phase is exactly −1.
 
     Substantive: ζ_2 = exp(2πi/2) = exp(πi) = −1. This is the SU(2) center
@@ -104,9 +110,9 @@ theorem centerPhase_Z2_eq_neg_one : centerPhase Z2 = -1 := by
     the confining/deconfining phase.
 
     `P` is not the average of the loop in a finite periodic volume. That average
-    is zero at every coupling, in both phases; for the SU(2) Wilson law see
-    `LatticeGauge.PolyakovMean.integral_polyakov_eq_zero`. Three standard readings
-    of `P` can separate the phases:
+    is zero at every coupling; for the SU(2) Wilson law see
+    `LatticeGauge.PolyakovMean.integral_polyakov_eq_zero`. Away from phase
+    coexistence, three standard readings of `P` can separate the phases:
     (i) through the correlator of two loops at growing distance, with the volume
     sent to infinity first, whose limit is `|P|²`;
     (ii) the average in a small field that breaks the center symmetry, with the
@@ -142,13 +148,12 @@ theorem confining_invariant_under_center_action (Z : CenterZN) (P : PolyakovLoop
   rw [h]
   ring
 
-/-- Non-zero Polyakov loops are NOT center-invariant (when ζ_N ≠ 1).
+/-- Non-zero Polyakov loops are not center-invariant, for every `N ≥ 2`.
 
-    Substantive: shows that the converse of the above is conditional on
-    ζ_N ≠ 1. The proof is conditional on a hypothesis `h_phase_ne` —
-    we expose it explicitly rather than burying it in an axiom. -/
+    The proof uses `centerPhase_ne_one`: a nonzero number is fixed by
+    multiplication with ζ_N only if ζ_N = 1. -/
 theorem nonzero_breaks_center_invariance (Z : CenterZN) (P : PolyakovLoop)
-    (h_phase_ne : centerPhase Z ≠ 1) (h_nonzero : P ≠ 0) :
+    (h_nonzero : P ≠ 0) :
     centerAction Z P ≠ P := by
   unfold centerAction
   intro h_eq
@@ -157,26 +162,25 @@ theorem nonzero_breaks_center_invariance (Z : CenterZN) (P : PolyakovLoop)
     have : centerPhase Z * P - P = 0 := by rw [h_eq]; ring
     linear_combination this
   rcases mul_eq_zero.mp h_factor with h | h
-  · exact h_phase_ne (sub_eq_zero.mp h)
+  · exact centerPhase_ne_one Z (sub_eq_zero.mp h)
   · exact h_nonzero h
 
-/-- The biconditional: confining ⟺ center-invariant (when ζ_N ≠ 1).
+/-- The biconditional: `P = 0` ⟺ `P` is center-invariant, for every `N ≥ 2`.
 
-    Substantive: this is the *load-bearing* physics statement that the
-    Polyakov-loop value characterizes the confining/deconfining phase
-    via center-symmetry invariance. Consolidates `confining_invariant_…`
-    (forward) and `nonzero_breaks_center_invariance` (contrapositive of
-    backward) into a single biconditional, so downstream proofs invoke
-    the unified statement rather than reconstruct it from two halves. -/
-theorem confining_iff_center_invariant (Z : CenterZN) (P : PolyakovLoop)
-    (h_phase_ne : centerPhase Z ≠ 1) :
+    This is an algebraic statement about the value `P`: zero is the only
+    complex number fixed by multiplication with ζ_N ≠ 1. It reads as a
+    criterion for the confining phase only for the infinite-volume
+    quantities listed at `PolyakovLoop`. It combines
+    `confining_invariant_under_center_action` (forward) and
+    `nonzero_breaks_center_invariance` (backward, by contraposition). -/
+theorem confining_iff_center_invariant (Z : CenterZN) (P : PolyakovLoop) :
     Confining P ↔ centerAction Z P = P := by
   constructor
   · exact confining_invariant_under_center_action Z P
   · intro h_inv
     by_contra h_nonconf
     unfold Confining at h_nonconf
-    exact nonzero_breaks_center_invariance Z P h_phase_ne h_nonconf h_inv
+    exact nonzero_breaks_center_invariance Z P h_nonconf h_inv
 
 /-! ## §3. Order-parameter formulation -/
 
@@ -392,7 +396,7 @@ theorem su3k1_fusion_card_matches_z3_order :
     using the load-bearing `centerPhase_Z2_eq_neg_one`. Replaces a
     prior identity-function-wrapper theorem
     `center_action_nontrivial_on_unit_polyakov` whose proof body was
-    literally `exact h_phase_ne` after unfolding (and which was
+    literally its own hypothesis after unfolding (and which was
     itself a special case of `nonzero_breaks_center_invariance`). -/
 theorem centerAction_Z2_unit_eq_neg_one :
     centerAction Z2 (1 : PolyakovLoop) = -1 := by
@@ -407,10 +411,10 @@ theorem centerAction_Z2_unit_eq_neg_one :
 CenterSymmetryConfinement module summary (post-ruthless-review):
   §1 Center Z_N: structure with N ≥ 2; concrete Z_2, Z_3; ζ_N = exp(2πi/N);
      centerPhase_pow_N (root of unity), centerPhase_norm_one (modulus),
-     centerPhase_Z2_eq_neg_one (concrete SU(2) center)
+     centerPhase_ne_one (ζ_N ≠ 1); centerPhase_Z2_eq_neg_one (concrete SU(2) center)
   §2 Polyakov loop: confining ⟺ P = 0; center action by ζ_N;
      confining_invariant_under_center_action; nonzero_breaks_center_invariance;
-     confining_iff_center_invariant (load-bearing biconditional)
+     confining_iff_center_invariant (algebraic biconditional, for N ≥ 2)
   §3 Order parameter: confining_iff_magnitude_zero (qualitative ↔ quantitative);
      deconfining_implies_magnitude_positive
   §4 Svetitsky-Yaffe: SU(2) → Ising, SU(3) → 3-state Potts;
@@ -431,7 +435,7 @@ Ruthless review pass produced 6 strengthenings (first pass: 3, second pass: 3):
   (c) added ising_nu_gt_potts_nu (direct comparison; deletes the
       somewhat-arbitrary 0.6 threshold from being load-bearing)
   (d) replaced center_action_nontrivial_on_unit_polyakov (identity-function
-      wrapper whose body was `exact h_phase_ne` after unfolding, AND a
+      wrapper whose body was its own hypothesis after unfolding, AND a
       redundant special case of nonzero_breaks_center_invariance) with
       centerAction_Z2_unit_eq_neg_one (concrete equality computation
       using centerPhase_Z2_eq_neg_one). Caught by SECOND ruthless review

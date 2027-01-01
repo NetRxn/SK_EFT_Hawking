@@ -261,6 +261,18 @@ example : (∃ k : ℝ, StripDispersion 1 (3 / 5) 1 (9 / 10) k) ∧
     ¬ ∃ k : ℝ, StripDispersion 1 0 1 (9 / 10) k :=
   (moving_not_static_iff one_ne_zero (by norm_num) 1 (9 / 10)).mpr (by norm_num)
 
+/-- A supersonic window: for `c = 1`, `v = 2`, `q = 1` the frequency `ω = 1/2` lies in the window
+of `moving_not_static_iff`. -/
+example : (∃ k : ℝ, StripDispersion 1 2 1 (1 / 2) k) ∧ ¬ ∃ k : ℝ, StripDispersion 1 0 1 (1 / 2) k :=
+  (moving_not_static_iff one_ne_zero (by norm_num) 1 (1 / 2)).mpr (by norm_num)
+
+/-- The same supersonic parameters satisfy the conditions of `window_nonempty_iff`, and `ω = 1/2`
+is an explicit element of the window. -/
+example : ((2 : ℝ) ≠ 0 ∧ (1 : ℝ) ≠ 0) ∧
+    ((1 : ℝ) ^ 2 - 2 ^ 2) * 1 ^ 2 ≤ (1 / 2) ^ 2 ∧ (1 / 2 : ℝ) ^ 2 < 1 ^ 2 * 1 ^ 2 :=
+  ⟨(window_nonempty_iff one_ne_zero 2 1).mp ⟨1 / 2, by norm_num, by norm_num⟩,
+    by norm_num, by norm_num⟩
+
 /-- The parabolic profile attains a zero least speed at `c = 1`, `u = 1 / √(6/5)`. -/
 example : IsLeast {V : ℝ | ∫ y, (V - 1 / √(6 / 5) * parabola y) ^ 2 ∂unitSection = 1 ^ 2} 0 :=
   (parabola_isLeast_zero_iff zero_le_one _).mpr rfl
