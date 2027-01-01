@@ -2,8 +2,7 @@ import SKEFTHawking.ExceptionalPoint
 import SKEFTHawking.PauliMatrices
 
 /-!
-# A square-root splitting at an exceptional point does not raise the information per input
-carried by the surviving state above the lossless maximum `4 t² ‖V‖²`
+# An exceptional point does not lift the information per input above `4 t² ‖V‖²`
 
 **The sensor.** Take the matrix `ptBloch 1` at its exceptional point, remove the gain by
 subtracting `i`, and add a perturbation `θ σ_z`:
@@ -32,6 +31,10 @@ The bound does not contain the spectrum of `H(θ)`. It holds at the exceptional 
 
 **Scope.**
 
+* `4 t² ‖V‖²` is an upper bound, not in general the lossless maximum. For `G = 0` and `H₀ = 0`
+  the largest value over the inputs is `t² (λmax - λmin)²`, where `λmin` and `λmax` are the ends
+  of the spectrum of `V` (standard, not proved here). The two agree only if `λmin = -λmax`, as
+  for `V = σ_z`.
 * Passive systems only (`G ≥ 0`). With real gain, amplifier noise must be added; that case is
   not covered.
 * The parameter enters as `θV` with `V` self-adjoint. Sensing a loss rate, driven sensors and
@@ -256,7 +259,8 @@ theorem norm_propagator_sub_le {H₀ G V : E →L[ℂ] E} (hH : IsSelfAdjoint H�
       ≤ t * ‖V‖ * |θ' - θ| := by
   rw [propagator_eq, propagator_eq]
   refine (norm_exp_smul_sub_exp_smul_le_of_dissipative
-    (re_inner_lossyHamiltonian_le hH hG hV θ) (re_inner_lossyHamiltonian_le hH hG hV θ') ht).trans_eq ?_
+    (re_inner_lossyHamiltonian_le hH hG hV θ) (re_inner_lossyHamiltonian_le hH hG hV θ')
+    ht).trans_eq ?_
   have h : (-I) • lossyHamiltonian H₀ G V θ' - (-I) • lossyHamiltonian H₀ G V θ
       = (-I * ((θ' - θ : ℝ) : ℂ)) • V := by
     unfold lossyHamiltonian
