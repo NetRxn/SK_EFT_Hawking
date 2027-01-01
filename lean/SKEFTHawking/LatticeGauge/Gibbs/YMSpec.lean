@@ -14,12 +14,12 @@ Encodes the (unfixed) Wilson lattice gauge theory as a
 spin space = compact gauge group G.
 
 This bridges the lgt-specific definitions (GaugeConnection, Wilson
-action) to the abstract Dobrushin uniqueness machinery, enabling
-the d ≥ 3 mass gap proof.
+action) to the abstract Dobrushin covariance bounds, which give decay
+of correlations at strong coupling on a finite lattice.
 
 Note: The measure uses the full product Haar on all links (no gauge
-fixing applied to the Gibbs spec itself). Dobrushin's uniqueness
-works directly for the unfixed measure at strong coupling. Gauge
+fixing applied to the Gibbs spec itself). Dobrushin's condition can be
+checked directly for the unfixed measure at strong coupling. Gauge
 invariance of the action ensures gauge-invariant observables have
 well-defined expectations.
 

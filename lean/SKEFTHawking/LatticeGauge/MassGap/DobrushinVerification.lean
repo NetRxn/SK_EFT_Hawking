@@ -9,9 +9,9 @@ See `docs/references/lattice-gauge-dobrushin/README.md`.
 
 # Dobrushin Condition Verification for Yang-Mills at Strong Coupling
 
-Verifies that the gauge-fixed Yang-Mills lattice model satisfies
-Dobrushin's uniqueness condition when the coupling β is sufficiently
-small, establishing the mass gap in d ≥ 3 dimensions.
+Bounds the number `dobrushinAlpha`, used as a Dobrushin column-sum
+bound, below 1 when the coupling β is sufficiently small. This file
+proves no decay of correlations and no mass gap.
 
 ## Architecture
 
@@ -180,28 +180,24 @@ theorem dobrushin_sufficient (d : ℕ) (hd : 2 ≤ d) (hn : 1 ≤ n)
         rw [lt_div_iff₀ h4nN_pos] at hβ_small
         linarith [mul_comm β (4 * ↑n * ↑(maxNeighbors d))]
 
-/-! ## Main result: Dobrushin uniqueness for YM at strong coupling
+/-! ## Main result: the numerical column-sum bound
 
-Combining the influence bound with the interaction geometry gives
-Dobrushin's condition. By the Dobrushin uniqueness theorem
-(markov-semigroups/Dobrushin/Uniqueness.lean), this implies:
-1. Unique Gibbs measure for the gauge-fixed lattice model
-2. Exponential correlation decay with rate
-     m ≥ -log(dobrushinAlpha) > 0
-3. Mass gap for the original Yang-Mills theory (gauge invariance
-   transfers the result from gauge-fixed to full theory) -/
+Combining the influence bound with the interaction geometry bounds the
+column sum `dobrushinAlpha` below 1. The theorem below states this
+numerical bound and that the powers of `dobrushinAlpha` decay
+exponentially. By itself it proves no decay of correlations and no mass
+gap. The decay theorems are in `LatticeGauge/UnitaryStrongCouplingDecay.lean`. -/
 
-/-- The Yang-Mills model satisfies Dobrushin's condition at strong coupling.
+/-- The Dobrushin column-sum bound is below 1 at strong coupling.
 
 For β < 1/(4n · 8(d-1)) = 1/(32n(d-1)), the Dobrushin column sum is < 1.
-Combined with `dobrushin_uniqueness` from markov-semigroups, this gives
-unique Gibbs measure + exponential correlation decay = mass gap. -/
+This is a statement about the number `dobrushinAlpha` only. -/
 theorem ym_satisfies_dobrushin (d : ℕ) (hd : 2 ≤ d) (hn : 1 ≤ n)
     (β : ℝ) (hβ : 0 ≤ β)
     (hβ_small : β < 1 / (4 * ↑n * ↑(maxNeighbors d))) :
     -- Dobrushin column sum < 1
     dobrushinAlpha n d β < 1 ∧
-    -- Mass gap: ∃ positive decay rate
+    -- The powers of the column sum decay at a positive rate
     ∃ m : ℝ, 0 < m ∧ ∀ (k : ℕ), (dobrushinAlpha n d β) ^ k ≤ exp (-m * k) := by
   constructor
   · exact dobrushin_sufficient n d hd hn β hβ hβ_small
