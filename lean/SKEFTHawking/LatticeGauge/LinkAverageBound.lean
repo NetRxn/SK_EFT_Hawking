@@ -17,8 +17,9 @@ Since `E[u²] ≥ ρ(x)²`, this gives
 In the finite anisotropic Wilson law of `CoarseWilson`, for `βv ≥ 0` and `L ≥ 2`, a vertical link
 lies in four vertical faces, and its conditional law given all other links has this form with
 `x ≤ 8 βv`. Averaging one whole link in each time layer replaces the factor
-`bias (16 βv) = tanh (8 βv)` of `CoarseWilson.height_bound` by `m(8 βv)`, which is smaller when
-`βv > 0`.
+`bias (16 βv) = tanh (8 βv)` of `CoarseWilson.height_bound` by `m(8 βv)` (`height_bound'`), which is
+smaller when `βv > 0` (`linkBound_pow_lt_bias_pow`). Explicitly, a loop of height `n` has mean at
+most `(1 - 3 / (16 βv + 3)) ^ n` in absolute value (`height_bound_rational`).
 
 Scope. This gives a stronger form of one ingredient of `CoarseWilson.area_law`. That theorem and
 its `rate` are not changed here, and it remains conditional on its transmission hypothesis. The
@@ -45,7 +46,8 @@ local notation "M₂" => Matrix (Fin 2) (Fin 2) ℂ
 
 /-! ## Haar measure and coordinates -/
 
-instance su2Haar_isHaar : su2Haar.IsHaarMeasure := by unfold su2Haar; infer_instance
+/-- `su2Haar` is a Haar measure. Local, so that importing this file adds no global instance. -/
+local instance su2Haar_isHaar: su2Haar.IsHaarMeasure := by unfold su2Haar; infer_instance
 
 private theorem eq_haar (μ : Measure SU2) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] :
     μ = su2Haar := by
@@ -55,7 +57,8 @@ private theorem eq_haar (μ : Measure SU2) [IsProbabilityMeasure μ] [μ.IsMulLe
   have hs : μ.haarScalarFactor su2Haar = 1 := by exact_mod_cast hm.symm
   rw [h, hs, one_smul]
 
-instance su2Haar_rightInvariant : su2Haar.IsMulRightInvariant := ⟨fun g ↦ by
+/-- `su2Haar` is invariant under right translations. -/
+local instance su2Haar_rightInvariant: su2Haar.IsMulRightInvariant := ⟨fun g ↦ by
   have hg : Measurable fun U : SU2 ↦ U * g := measurable_mul_const g
   have : IsProbabilityMeasure (su2Haar.map fun U ↦ U * g) :=
     ⟨by rw [Measure.map_apply hg .univ, Set.preimage_univ, measure_univ]⟩
@@ -66,7 +69,8 @@ instance su2Haar_rightInvariant : su2Haar.IsMulRightInvariant := ⟨fun g ↦ by
     rw [this, ← Measure.map_map hg (measurable_const_mul h), map_mul_left_eq_self]⟩
   exact eq_haar _⟩
 
-instance su2Haar_invInvariant : su2Haar.IsInvInvariant := ⟨by
+/-- `su2Haar` is invariant under inversion. -/
+local instance su2Haar_invInvariant: su2Haar.IsInvInvariant := ⟨by
   change su2Haar.map (fun U ↦ U⁻¹) = su2Haar
   have hi : Measurable fun U : SU2 ↦ U⁻¹ := measurable_inv
   have : IsProbabilityMeasure (su2Haar.map fun U ↦ U⁻¹) :=
@@ -737,6 +741,40 @@ theorem linkBound_lt_bias {βv : ℝ} (hv : 0 < βv) :
   rw [Real.tanh_eq, bias, show 16 * βv = 8 * βv + 8 * βv by ring, Real.exp_add, Real.exp_neg]
   have := Real.exp_pos (8 * βv)
   field_simp
+
+/-- **The new height bound is never larger than the old one,** `tanh (8 βv) ^ n`. -/
+theorem linkBound_pow_le_bias_pow {βv : ℝ} (hv : 0 ≤ βv) (n : ℕ) :
+    linkBound (8 * βv) ^ n ≤ bias (16 * βv) ^ n := by
+  refine pow_le_pow_left₀ (linkBound_nonneg (by positivity)) ?_ n
+  rcases hv.eq_or_lt with rfl | hv'
+  · simp [linkBound, bias]
+  · exact (linkBound_lt_bias hv').le
+
+/-- **The new height bound is strictly smaller than the old one** for `βv > 0` and height at least
+one. -/
+theorem linkBound_pow_lt_bias_pow {βv : ℝ} (hv : 0 < βv) (hn : n ≠ 0) :
+    linkBound (8 * βv) ^ n < bias (16 * βv) ^ n :=
+  pow_lt_pow_left₀ (linkBound_lt_bias hv) (linkBound_nonneg (by positivity)) hn
+
+/-- **`CoarseWilson.height_bound` with strict inequality:** for `βv > 0` and height at least one
+the loop mean lies strictly below `bias (16 βv) ^ n`. -/
+theorem abs_integral_loop_lt_bias_pow (βh : ℝ) {βv : ℝ} (hv : 0 < βv) (o : FinLatticeSites 3 L)
+    {R : ℕ} (hr : 0 < R) (hR : 2 * R ≤ L) (hn : n ≤ L) (hn0 : n ≠ 0) :
+    |∫ H, loop o R n H ∂gaugeLaw L βh βv| < bias (16 * βv) ^ n :=
+  (height_bound' βh hv.le o hr hR hn).trans_lt (linkBound_pow_lt_bias_pow hv hn0)
+
+/-- **Explicit decay in the height:** the loop mean is at most `(1 - 3 / (16 βv + 3)) ^ n`. The gap
+`3 / (16 βv + 3)` closes like `1 / βv`, while the gap `1 - tanh (8 βv)` of
+`CoarseWilson.height_bound` closes exponentially fast in `βv`. Like `height_bound'` this is decay
+in the height only and no evidence for the area law. -/
+theorem height_bound_rational (βh : ℝ) {βv : ℝ} (hv : 0 ≤ βv) (o : FinLatticeSites 3 L)
+    {R : ℕ} (hr : 0 < R) (hR : 2 * R ≤ L) (hn : n ≤ L) :
+    |∫ H, loop o R n H ∂gaugeLaw L βh βv| ≤ (1 - 3 / (16 * βv + 3)) ^ n := by
+  have hx : 0 ≤ 8 * βv := by positivity
+  refine (height_bound' βh hv o hr hR hn).trans (pow_le_pow_left₀ (linkBound_nonneg hx) ?_ n)
+  refine (linkBound_le hx).trans_eq ?_
+  field_simp
+  ring
 
 end Layer
 
