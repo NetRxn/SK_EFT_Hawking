@@ -45,8 +45,9 @@ above is the case `p = q = ρ`; `IsAxialSolution.isotropic` passes to it with `x
 **What is not covered.** This is the core step of the Carter-Robinson theorem and not the no-hair
 theorem. The reduction of the vacuum Einstein equations to this system is not derived. That `S` is
 bounded near the axis and the horizon and tends to zero at infinity are hypotheses of
-`exteriorSolution_unique`; that regular asymptotically flat solutions satisfy them is not proved
-here.
+`exteriorSolution_unique`. They are expected for two regular, asymptotically flat solutions with the
+same mass and angular momentum, and this is not proved here. With different angular momenta the
+values of `Y` on the axis differ, and `S` is unbounded there.
 
 **Credit.** The mathematics is classical: B. Carter, Phys. Rev. Lett. 26, 331 (1971);
 D. C. Robinson, Phys. Rev. Lett. 34, 905 (1975); P. O. Mazur, J. Phys. A 15, 3173 (1982). These
@@ -521,9 +522,10 @@ private theorem continuousOn_sigmaDist (h₁ : IsAxialSolution p q X₁ Xu₁ Xv
 
 /-- **Uniqueness when `S` tends to zero at the edge.** Two solutions on an open set, bounded or not,
 coincide if for every `ε > 0` the function `S` is at most `ε` outside a compact subset. For black
-holes this is a strong condition: regularity bounds `S` near the axis and the horizon but does not
-make it tend to zero there, see `schwarzschild_pair_decay_needed`. `exteriorSolution_unique` needs
-only the bound. -/
+holes this is a strong condition. For two solutions with the same angular momentum, that is, the
+same values of `Y` on the axis, regularity is expected to bound `S` near the axis and the horizon,
+but not to make it tend to zero there, see `schwarzschild_pair_decay_needed`.
+`exteriorSolution_unique` needs only the bound. -/
 theorem axialSolution_unique (hΩ : IsOpen Ω) (hp : ∀ z ∈ Ω, 0 < p z) (hq : ∀ z ∈ Ω, 0 < q z)
     (hpc : ContinuousOn p Ω) (hpuc : ContinuousOn pu Ω)
     (hpu : ∀ z ∈ Ω, HasDerivAt (fun s => p (s, z.2)) (pu z) z.1)
@@ -1153,9 +1155,9 @@ theorem exterior_maximum_principle {S Su Sv : ℝ × ℝ → ℝ} {B : ℝ}
 
 /-- **Uniqueness on the exterior from a bound near the axis and the horizon and decay at infinity.**
 Two solutions on the whole exterior coincide if the function `S` of the pair is bounded there and
-tends to zero as `x → ∞`, uniformly in `c`. Both conditions are hypotheses. That regular
-asymptotically flat solutions satisfy them is not proved here. The condition at infinity cannot be
-dropped, see `schwarzschild_pair_decay_needed`. -/
+tends to zero as `x → ∞`, uniformly in `c`. Both conditions are hypotheses. They are expected for
+regular, asymptotically flat solutions with the same mass and angular momentum, and this is not
+proved here. The condition at infinity cannot be dropped, see `schwarzschild_pair_decay_needed`. -/
 theorem exteriorSolution_unique {X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ X₂ Xu₂ Xv₂ Y₂ Yu₂ Yv₂ : ℝ × ℝ → ℝ}
     (h₁ : IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2)
       X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ kerrExterior)

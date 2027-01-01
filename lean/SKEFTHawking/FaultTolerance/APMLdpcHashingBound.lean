@@ -7,8 +7,10 @@ noise is depolarizing with the total error probability `p`: each of `X`, `Y`, `Z
 
 * `hashing p = 1 - H₂(p) - p log₂ 3`, the hashing rate. Random codes reach every smaller rate
   (cited there, not proved).
-* `ceiling p = 1 - H₂(p)`. For `p ≤ 1/2` no code exceeds it asymptotically (cited there, not
-  proved). Staying below it is a necessary condition and says nothing about success.
+* `ceiling p = 1 - H₂(p)`. For `p ≤ 1/2` no code exceeds it asymptotically. For
+  generating entanglement this is `depolarizing_rate_le_ceiling` in
+  `QuantumNetwork/EntanglementEntropyCeiling.lean`; the step from a code to entanglement is not
+  formalized. Staying below it is a necessary condition and says nothing about success.
 
 Results.
 

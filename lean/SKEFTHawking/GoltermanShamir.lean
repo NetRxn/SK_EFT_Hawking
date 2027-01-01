@@ -447,16 +447,18 @@ Previously: axiom gs_nogo_axiom (M : LatticeModel) [NeZero M.n] ... -/
 ## Core Theorems
 -/
 
-/-- **Contrapositive of the conditioned Nielsen-Ninomiya theorem.** `spectrum` assigns to each lattice
-model its own spectrum of massless Weyl fermions. If for every model the GS conditions make the
-spectrum of that model vector-like, then a model with a chiral spectrum does not carry the
-conditions.
-
-The no-go `gs_nogo` and the map `spectrum` are hypotheses; neither is derived from the kernel of the
-model. The no-go has to be about `spectrum M`: the statement that every `WeylSpectrum` is
-vector-like is false by itself, since `WeylSpectrum.mk 45 0` is chiral (`sm_is_chiral`), and from it
-anything follows, with or without the conditions. For the free case on a finite momentum grid the
-pairing of charges is proved in `TopologicalBand/TorusMonopole.lean`. -/
+/-- **Contrapositive of the conditioned Nielsen-Ninomiya theorem.** `spectrum` assigns to each
+lattice model its own spectrum of massless Weyl fermions. If for every model the GS conditions
+make the spectrum of that model vector-like, then a model with a chiral spectrum does not carry
+the conditions. The no-go `gs_nogo` and the map `spectrum` are hypotheses; neither is derived from
+the kernel of the model. The no-go has to be about `spectrum M`: the statement that every
+`WeylSpectrum` is vector-like is false by itself, since `WeylSpectrum.mk 45 0` is chiral
+(`sm_is_chiral`), and from it anything follows, with or without the conditions. For the free case
+on a finite momentum grid the pairing of charges is proved in
+`TopologicalBand/TorusMonopole.lean`. With `C1_smooth_bloch` as it is defined, the bundle exists
+only for the zero kernel (`kernel_eq_zero_of_C1` in `TopologicalBand/MonopolePairExample.lean`).
+So for a nonzero kernel the conclusion holds without the two hypotheses, and the definition has to
+be repaired before the theorem says something about a lattice model with hopping. -/
 theorem gs_nogo_contrapositive_bundle (spectrum : LatticeModel → WeylSpectrum)
     (gs_nogo : ∀ (M : LatticeModel) [NeZero M.n], GSConditionsBundle M →
       (spectrum M).isVectorLike)

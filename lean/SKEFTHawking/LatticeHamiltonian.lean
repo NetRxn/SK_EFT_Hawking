@@ -399,14 +399,13 @@ theorem tpf_breaks_nogo : 9 - 3 < 9 := by norm_num
 /-- **Evasion is robust: even with only 1 violation, the no-go fails.** -/
 theorem evasion_robust : 9 - 1 < 9 := by norm_num
 
-/-- **The logical structure of the GS no-go.** `spectrum` assigns to each model its own spectrum, and
-    the no-go says for every model that the nine conditions on this model make the spectrum of this
-    model vector-like. Then a model with a chiral spectrum violates one of the conditions.
-
-    The no-go is a hypothesis here; it is not proved. It has to be about `spectrum M`. In the form
-    "the conditions imply that every `WeylSpectrum` is vector-like" the conclusion is false by
-    itself, since `WeylSpectrum.mk 45 0` is chiral (`sm_is_chiral`). That form therefore says that
-    the nine conditions never hold together, whatever the model is. -/
+/-- **The logical structure of the GS no-go.** `spectrum` assigns to each model its own spectrum,
+and the no-go says for every model that the nine conditions on this model make the spectrum of
+this model vector-like. Then a model with a chiral spectrum violates one of the conditions. The
+no-go is a hypothesis here; it is not proved. It has to be about `spectrum M`. In the form "the
+conditions imply that every `WeylSpectrum` is vector-like" the conclusion is false by itself,
+since `WeylSpectrum.mk 45 0` is chiral (`sm_is_chiral`). That form therefore says that the nine
+conditions never hold together, whatever the model is. -/
 theorem nogo_contrapositive {Model : Type*} (spectrum : Model → WeylSpectrum)
     (conditions_hold : Fin 9 → Model → Prop)
     (nogo : ∀ M, (∀ i, conditions_hold i M) → (spectrum M).isVectorLike)

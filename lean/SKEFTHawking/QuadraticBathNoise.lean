@@ -21,7 +21,7 @@ stability `B² < A² + η²`:
 * `response_eq`: the retarded response to `+V X` is `χ(ω) = 2 N (A - B)/D(ω)`.
 * `spectrum_sub_neg`: `S(ω) - S(-ω) = -2 ℏ Im χ(ω)`, independent of `n`.
 * `symSpectrum_eq`: `(S(ω) + S(-ω))/2 = ℏ² γ N (2 n + 1) (x² + η² + E²)/|D(ω)|²`.
-* `not_thermal_noise`: no temperature gives the relation
+* `not_thermal_noise`: no positive temperature gives the relation
   `S_sym = -ℏ coth (β ℏ ω/2) Im χ` of `OscillatorFDT` at all frequencies.
 
 How the operators are treated. `d` and `d†` are two elements of a complex algebra with
@@ -759,14 +759,13 @@ private lemma not_thermal_of_le (hcc : d * d' - d' * d = 1) (hφ : P.IsStationar
   have hr := mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hℏ.le hc) hi
   linarith
 
-/-- **The noise is not thermal.** There is no inverse temperature `β` for which the noise and the
-response satisfy the fluctuation-dissipation relation
-`S_sym(ω) = ℏ coth (β ℏ ω/2) (-Im χ(ω))` at all frequencies `ω > 0`, whatever the occupation of the
-bath is. For the closed oscillator in equilibrium the relation holds
-(`OscillatorFDT.full_fluctuation_dissipation`). For `E = A - B > 0` the reason is the white bath:
-the ratio of noise and response grows with the frequency, and the argument uses high frequencies,
-where a white bath is an idealization. For `E < 0` the response has the wrong sign at every
-frequency, and for `E = 0` it vanishes while the noise does not. -/
+/-- **The noise is not thermal.** There is no inverse temperature `β > 0` for which the noise and
+the response satisfy the fluctuation-dissipation relation `S_sym(ω) = ℏ coth (β ℏ ω/2) (-Im χ(ω))`
+at all frequencies `ω > 0`, whatever the occupation of the bath is. For the closed oscillator in
+equilibrium the relation holds (`OscillatorFDT.full_fluctuation_dissipation`). For `E = A - B > 0`
+the reason is the white bath: the ratio of noise and response grows with the frequency, and the
+argument uses high frequencies, where a white bath is an idealization. For `E < 0` the response
+has the wrong sign at every frequency, and for `E = 0` it vanishes while the noise does not. -/
 theorem not_thermal_noise (hcc : d * d' - d' * d = 1) (hφ : P.IsStationaryMean d d' φ)
     (h : P.Stable) : ¬ ∃ β > 0, ∀ ω > 0, P.symSpectrum d d' φ ω =
       ((P.ℏ * (Real.cosh (β * P.ℏ * ω / 2) / Real.sinh (β * P.ℏ * ω / 2)) *
