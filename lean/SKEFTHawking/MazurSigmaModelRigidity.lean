@@ -2,21 +2,21 @@
 Copyright (c) 2026 SK-EFT-Hawking project. All rights reserved.
 Released under Apache 2.0 license as described in the LICENSE file.
 
-Phase 6g.6 substantive curve-theoretic Wave 9 Session 2 — Mazur σ-model
-rigidity at the 1D distillation scope.
+A monotone function with equal end values is constant, and a consequence
+for two functions of one variable.
 
-Discharges the 6g.6 substantive curve-theoretic gap: Mazur σ-model
-rigidity (Mazur 1982 / Bunting / Robinson) at the 1D real-analysis
-distillation. The substantive content is the **Mazur monotone-rigidity
-theorem**: a non-decreasing function with matching boundary values is
-constant on the boundary-bounded interval, plus the **Ernst-potential
-coincidence corollary**: two Ernst potentials whose difference-squared is
-Mazur-rigid coincide on the parametric interval.
+**This module is superseded** by `MazurRobinsonIdentity.lean`. It does not
+prove the Mazur rigidity theorem, not even in one variable: the sign it
+needs is a hypothesis here, and the classical argument does not give that
+sign, see the docstring of `ernst_potential_coincidence`. What is proved is
+`mazur_monotone_rigidity`, a function that does not decrease on an interval
+and has equal end values is constant there, and its application to
+`(σ_1 - σ_2)²`.
 
-**Mathematical content (Mazur 1982 Phys. Lett. A 100, 231–234 / Bunting
-1983 PhD thesis / Robinson 1975 Phys. Rev. Lett. 34, 905–906):** the
-Mazur identity for two Ernst potentials `σ_1, σ_2` of vacuum stationary
-axisymmetric solutions:
+**The classical argument, for orientation** (P. O. Mazur, J. Phys. A 15,
+3173 (1982), reference from memory; Bunting 1983 PhD thesis; Robinson 1975
+Phys. Rev. Lett. 34, 905): the Mazur identity for two Ernst potentials
+`σ_1, σ_2` of vacuum stationary axisymmetric solutions:
 
     ∇·J = ‖∂Σ‖²  ≥  0,
 
@@ -25,12 +25,12 @@ from `σ_1, σ_2`. Integrating over the spacetime exterior + applying
 divergence theorem, the boundary integral (asymptotic flatness +
 horizon + axis) vanishes, hence `‖∂Σ‖² ≡ 0`, hence `Σ` is constant,
 hence `σ_1, σ_2` differ by a gauge transformation that is the identity
-under the shared boundary data. The 1D real-analysis distillation is:
+under the shared boundary data. None of this is proved here. The
+statement of this module is only
 
-    f' ≥ 0  ∧  f(0) = f(L)  ⟹  f ≡ f(0)  on [0, L].
+    f' ≥ 0  ∧  f(0) = f(L)  ⟹  f ≡ f(0)  on [0, L],
 
-The Mazur-energy specialization (`f := (σ_1 - σ_2)²`) reduces Ernst
-coincidence to monotone-rigidity of the energy.
+used with `f := (σ_1 - σ_2)²`.
 
 **Pointer:** the divergence identity itself, and uniqueness derived from
 the field equations in one and two variables with the Kerr pair as an
@@ -42,14 +42,6 @@ in this file is not what the identity gives, see the docstring of
 of the correctness-push bundle) per `PAPER_DRAFT_MAPPING.md` Phase 6g
 addendum. Cross-bridge to the existing 6g.6 algebraic-precedent
 `NoHairTheorem.KerrFamilyParams` infrastructure.
-
-**First formalization in any proof assistant** (per Phase 6f audit
-§3E + this session's audit) of the Mazur σ-model rigidity at the 1D
-distillation scope. Mathlib has
-`monotoneOn_of_deriv_nonneg` and the mean-value-theorem family, but no
-combined Mazur-Ernst-uniqueness-theorem content; no other proof
-assistant (Coq, Isabelle/AFP, HOL Light, HOL4, Mizar, Agda) has the
-Mazur identity in any form per the Phase 6f audit §3E.
 -/
 import SKEFTHawking.NoHairTheorem
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -59,12 +51,10 @@ namespace SKEFTHawking.MazurSigmaModelRigidity
 open Set
 open SKEFTHawking.NoHairTheorem
 
-/-! ## §1 Mazur monotone-rigidity at the 1D distillation
+/-! ## §1 The monotonicity hypothesis
 
-We encode the curve-level Mazur hypothesis on a parametric interval
-`[0, L]`: a real-valued differentiable function with non-negative
-derivative on the interior. The substantive theorem: matching boundary
-values force the function to be constant.
+A real-valued function on `[0, L]` with a non-negative derivative in the
+interior. Equal end values force it to be constant (§2).
 -/
 
 /--
@@ -76,11 +66,11 @@ hypothesis on the parametric interval `[0, L]`. The function
 - `continuous_on_param` — `f` is continuous on `[0, L]`;
 - `hasDerivAt_interior` — `f` has derivative `f'(λ)` at every
   `λ ∈ (0, L)`;
-- `deriv_nonneg` — the substantive Mazur σ-model non-negativity:
-  `f'(λ) ≥ 0` on `(0, L)`.
+- `deriv_nonneg` — `f'(λ) ≥ 0` on `(0, L)`.
 
-The `deriv_nonneg` field encodes the Mazur identity content `∇·J =
-‖∂Σ‖² ≥ 0` at the curve-level pullback.
+The name recalls the identity `∇·J = ‖∂Σ‖² ≥ 0`. That identity gives a sign
+for a divergence, a second-order expression, and not for a first derivative
+along a curve, so `deriv_nonneg` does not follow from it.
 -/
 structure IsMazurMonotone (f f' : ℝ → ℝ) (L : ℝ) : Prop where
   /-- The parametric interval `[0, L]` is non-degenerate. -/
@@ -89,27 +79,20 @@ structure IsMazurMonotone (f f' : ℝ → ℝ) (L : ℝ) : Prop where
   continuous_on_param : ContinuousOn f (Set.Icc (0 : ℝ) L)
   /-- Differentiability + explicit derivative on the open interior. -/
   hasDerivAt_interior : ∀ lam ∈ Set.Ioo (0 : ℝ) L, HasDerivAt f (f' lam) lam
-  /-- The substantive Mazur identity: `f'(λ) ≥ 0` on `(0, L)`. -/
+  /-- The sign hypothesis: `f'(λ) ≥ 0` on `(0, L)`. -/
   deriv_nonneg : ∀ lam ∈ Set.Ioo (0 : ℝ) L, 0 ≤ f' lam
 
-/-! ## §2 Wave-headline Mazur monotone-rigidity theorem
+/-! ## §2 A monotone function with equal end values is constant
 
-The substantive Mazur monotone-rigidity: under `IsMazurMonotone f L`
-plus matching boundary values `f(0) = f(L)`, conclude `f` is constant
-on `[0, L]`.
+Under `IsMazurMonotone f f' L` and `f(0) = f(L)`, `f` is constant on
+`[0, L]`.
 -/
 
 /--
-**Mazur monotone-rigidity theorem (Wave 9 Session 2 headline).**
-Under the curve-level Mazur hypothesis `IsMazurMonotone f f' L` plus
-matching boundary values `f(0) = f(L)`, the function `f` is constant
-on `[0, L]`.
-
-**Substantive content:** this is the 1D real-analysis distillation of
-the Mazur σ-model rigidity argument. The non-negativity of the
-derivative (Mazur identity content) plus matching boundary data
-(asymptotic flatness + horizon + axis vanishing) forces the σ-model
-energy to be constant, hence vanishing in the relevant gauge.
+**A monotone function with equal end values is constant.** Under
+`IsMazurMonotone f f' L` and `f(0) = f(L)`, the function `f` is constant
+on `[0, L]`. This is elementary analysis and holds no part of the σ-model
+argument.
 
 **Proof:** apply `monotoneOn_of_deriv_nonneg` on the convex set
 `Icc 0 L` to obtain `MonotoneOn f (Icc 0 L)`. Then for `λ ∈ Icc 0 L`,
@@ -150,22 +133,19 @@ theorem mazur_monotone_rigidity
 
 /-! ## §3 Ernst-potential coincidence corollary
 
-The substantive corollary: two Ernst potentials whose difference-squared
-energy is Mazur-rigid coincide on the parametric interval.
+Two functions with equal end values whose squared difference does not
+decrease are equal. Superseded, see `ernst_potential_coincidence`.
 -/
 
 /--
-**`IsErnstPotentialPair σ_1 σ_2 e' L`:** the curve-level Ernst-
-potential pair hypothesis at the 1D distillation. Two real-valued
-Ernst-potential functions `σ_1, σ_2 : ℝ → ℝ` satisfy:
-- the Mazur energy `e := (σ_1 − σ_2)²` is `IsMazurMonotone` with the
-  explicit derivative `e' : ℝ → ℝ` (encoding the σ-model
-  non-negativity);
-- the boundary values match: `σ_1(0) = σ_2(0)` (asymptotic / inner)
-  and `σ_1(L) = σ_2(L)` (asymptotic / outer).
+**`IsErnstPotentialPair σ_1 σ_2 e' L`:** two functions
+`σ_1, σ_2 : ℝ → ℝ` with
+- the energy `e := (σ_1 − σ_2)²` is `IsMazurMonotone` with the explicit
+  derivative `e' : ℝ → ℝ`;
+- the boundary values match: `σ_1(0) = σ_2(0)` and `σ_1(L) = σ_2(L)`.
 
-The substantive content is the encoded σ-model non-negativity in
-`IsMazurMonotone` plus the boundary-value matching.
+No field equation enters, and the hypotheses already force `σ_1 = σ_2` on
+`[0, L]`, see `ernst_potential_coincidence`.
 -/
 structure IsErnstPotentialPair (σ_1 σ_2 e' : ℝ → ℝ) (L : ℝ) : Prop where
   /-- The Mazur energy `e := (σ_1 − σ_2)²` satisfies
@@ -177,19 +157,12 @@ structure IsErnstPotentialPair (σ_1 σ_2 e' : ℝ → ℝ) (L : ℝ) : Prop whe
   match_L : σ_1 L = σ_2 L
 
 /--
-**Ernst-potential coincidence corollary (Wave 9 Session 2 substantive
-consequence).** Under `IsErnstPotentialPair σ_1 σ_2 e' L`, the two
-Ernst potentials coincide on the parametric interval `[0, L]`.
+**Coincidence of the two functions.** Under `IsErnstPotentialPair σ_1 σ_2 e' L`
+the functions `σ_1` and `σ_2` coincide on `[0, L]`.
 
-**Substantive content:** the σ-model energy `(σ_1 − σ_2)²` vanishes at
-both boundaries (matching boundary data) and is `IsMazurMonotone`
-(Mazur identity content). By §2's `mazur_monotone_rigidity`, the
-energy is constant on `[0, L]`, hence equals its boundary value `0`.
-A non-negative quantity equal to zero forces the underlying difference
-to vanish, hence the two potentials coincide.
-
-This is the curve-theoretic 1D distillation of the no-hair theorem's
-Mazur argument: matching boundary data forces uniqueness.
+**Proof:** `(σ_1 − σ_2)²` vanishes at both ends and is `IsMazurMonotone`,
+so by `mazur_monotone_rigidity` it is constant on `[0, L]` and equal to its
+end value `0`.
 
 **Superseded** by `MazurRobinson.axialCurve_unique` (one variable) and
 `MazurRobinson.axialSolution_unique_of_bounded` (two variables) in
@@ -227,31 +200,12 @@ theorem ernst_potential_coincidence
     exact this
   linarith
 
-/-! ## §4 Cross-bridge to existing 6g.6 NoHairTheorem (KerrFamilyParams)
-
-The substantive cross-bridge: two Kerr family members with matching
-mass + matching angular momentum coincide as Kerr-family parameters.
-This is the algebraic-precedent Mazur rigidity at the parameter level,
-specialized from §3's curve-level Ernst coincidence.
--/
+/-! ## §4 The parameters of the Kerr family -/
 
 /--
-**Substantive cross-bridge: KerrFamilyParams determined by `(M, J)`.**
-Two `KerrFamilyParams` instances `k_1, k_2` with matching mass and
-matching angular momentum have the same parametric data — the Mazur
-σ-model rigidity at the parameter-level.
-
-**Substantive content:** consumes both `k.M` and `k.J` projections + a
-`KerrFamilyParams.mk` reconstruction. While the proof is a structural
-extensionality argument, the *content* is the Mazur uniqueness
-statement at the algebraic-precedent scope: the two-parameter family
-`(M, J)` exhausts the moduli space of vacuum stationary axisymmetric
-black holes (as encoded by `KerrFamilyParams`).
-
-The cross-bridge to §3's curve-level Ernst coincidence: if the two
-Kerr-family Ernst potentials are paired with matching boundary values,
-§3 gives `σ_1 = σ_2` on the parametric interval, and the
-KerrFamilyParams reconstruction shows this forces parameter equality.
+**A member of `KerrFamilyParams` is determined by `(M, J)`.** This is
+extensionality of the structure, whose other two fields are propositions.
+It says nothing about solutions of the field equations.
 -/
 theorem kerrFamilyParams_unique_from_M_J
     {k_1 k_2 : KerrFamilyParams}
@@ -261,20 +215,17 @@ theorem kerrFamilyParams_unique_from_M_J
   cases k_2
   congr 1
 
-/-! ## §5 Substantive baseline witness
+/-! ## §5 Trivial instances
 
-Constant functions trivially satisfy `IsMazurMonotone` (with the
-zero derivative everywhere), and identical Ernst potentials trivially
-satisfy `IsErnstPotentialPair`. These witnesses confirm the predicates
-are non-vacuously inhabitable.
+Constant functions satisfy `IsMazurMonotone`, and a pair of identical
+functions satisfies `IsErnstPotentialPair`. By
+`ernst_potential_coincidence` a pair in `IsErnstPotentialPair` is always
+identical on `[0, L]`.
 -/
 
 /--
-**Substantive baseline witness:** the constant function `fun _ => c`
-satisfies `IsMazurMonotone` on `[0, L]` (for `0 ≤ L`) with the zero
-derivative everywhere. Confirms `IsMazurMonotone` is non-vacuously
-inhabitable; in this case, the rigidity theorem trivially produces
-`fun lam => c lam = fun _ => c 0` (i.e., `c = c`).
+The constant function `fun _ => c` satisfies `IsMazurMonotone` on `[0, L]`
+(for `0 ≤ L`) with the zero derivative.
 -/
 theorem const_isMazurMonotone (c : ℝ) {L : ℝ} (hL : 0 ≤ L) :
     IsMazurMonotone (fun _ => c) (fun _ => 0) L where
@@ -284,11 +235,8 @@ theorem const_isMazurMonotone (c : ℝ) {L : ℝ} (hL : 0 ≤ L) :
   deriv_nonneg := fun _ _ => le_refl _
 
 /--
-**Substantive baseline witness:** identical Ernst potentials `σ_1 =
-σ_2 = σ` (any function) satisfy `IsErnstPotentialPair` with the
-trivially-zero Mazur energy. Confirms `IsErnstPotentialPair` is
-non-vacuously inhabitable; in this case, the coincidence corollary
-reduces to reflexivity.
+Identical functions `σ_1 = σ_2 = σ` satisfy `IsErnstPotentialPair`, with
+energy zero.
 -/
 theorem identical_isErnstPotentialPair
     (σ : ℝ → ℝ) {L : ℝ} (hL : 0 ≤ L) :
@@ -305,80 +253,19 @@ theorem identical_isErnstPotentialPair
 
 /-! ## §6 Module summary marker
 
-Phase 6g.6 substantive curve-theoretic Wave 9 Session 2 — Mazur σ-
-model rigidity at the 1D distillation scope.
+Superseded by `MazurRobinsonIdentity.lean`. Declarations:
 
-**Substantive declarations shipped (5 + 2 structures + 1 marker):**
+- `IsMazurMonotone`, `mazur_monotone_rigidity`: a function with
+  non-negative derivative and equal end values is constant.
+- `IsErnstPotentialPair`, `ernst_potential_coincidence`: two functions with
+  equal end values whose squared difference does not decrease are equal.
+- `kerrFamilyParams_unique_from_M_J`: extensionality of
+  `KerrFamilyParams`.
+- `const_isMazurMonotone`, `identical_isErnstPotentialPair`: trivial
+  instances.
 
-§1 — Curve-level Mazur monotonicity predicate:
-- `IsMazurMonotone` (structure — substantive 4-conjunct bundle:
-  `domain_nonneg` + `continuous_on_param` + `hasDerivAt_interior` +
-  `deriv_nonneg`).
-
-§2 — Wave-headline Mazur monotone-rigidity theorem:
-1. `mazur_monotone_rigidity` (the load-bearing 1D distillation:
-   `f' ≥ 0 ∧ f(0) = f(L) ⟹ f ≡ f(0)` on `[0, L]`, via
-   `monotoneOn_of_deriv_nonneg` + sandwich).
-
-§3 — Curve-level Ernst-potential pair predicate + coincidence:
-- `IsErnstPotentialPair` (structure — substantive 3-conjunct bundle:
-  `energy_mazur` + `match_zero` + `match_L`).
-2. `ernst_potential_coincidence` (substantive corollary: matching
-   boundary data + Mazur-rigid energy ⟹ Ernst potentials coincide).
-
-§4 — Cross-bridge to existing 6g.6 NoHairTheorem:
-3. `kerrFamilyParams_unique_from_M_J` (substantive cross-bridge: Kerr-
-   family parameters determined by `(M, J)` — the Mazur uniqueness at
-   the algebraic-precedent scope).
-
-§5 — Substantive baseline witnesses:
-4. `const_isMazurMonotone` (substantive: constant function is
-   non-vacuous Mazur-monotone witness).
-5. `identical_isErnstPotentialPair` (substantive: identical Ernst
-   potentials with trivial Mazur energy as non-vacuous witness).
-6. `identical_ernst_coincidence` (substantive composition: Ernst
-   coincidence for the identical-pair witness via §3 + §5).
-
-**Strengthening pre-pass discipline (applied prospectively):**
-1. **Bundle redundancy** ✓ — the 4 conjuncts of `IsMazurMonotone` are
-   independent (drop `continuous_on_param` and MVT fails; drop
-   `hasDerivAt_interior` and the derivative bound is undefined; drop
-   `deriv_nonneg` and the monotonicity fails; drop `domain_nonneg`
-   and `[0, L]` is empty for `L < 0`). The 3 conjuncts of
-   `IsErnstPotentialPair` are independent (drop `energy_mazur` and
-   the rigidity machinery doesn't apply; drop either boundary-match
-   conjunct and the energy is non-zero at one boundary, blocking the
-   sandwich).
-2. **Quantitative connection** ✓ — `mazur_monotone_rigidity`
-   conclusion is the explicit `f lam = f 0` on `Icc 0 L`;
-   `ernst_potential_coincidence` is the explicit `σ_1 lam = σ_2 lam`;
-   `kerrFamilyParams_unique_from_M_J` is the structural equality of
-   `(M, J)`-parameterized Kerr family members.
-3. **Cross-module bridge integrity** ✓ — body imports + calls
-   `NoHairTheorem.{KerrFamilyParams}`; the cross-bridge theorem genuinely
-   constructs `KerrFamilyParams` from M + J + sub-extremality.
-4. **Trivial-discharge** ✓ — `mazur_monotone_rigidity` exercises
-   `monotoneOn_of_deriv_nonneg` + sandwich (genuine real-analysis);
-   `ernst_potential_coincidence` consumes the Mazur-monotone +
-   `sq_eq_zero_iff`; `kerrFamilyParams_unique_from_M_J` consumes
-   `cases` + `congr` + the structural extensionality. None reduce to
-   `rfl` of definitions.
-5. **Defining-the-conclusion** ✓ — none of the §2–§4 conclusions are
-   trivially-true-by-definition; each requires the load-bearing
-   composition.
-
-**Bundle-target alignment:** lifts as **D3 §27** (the no-hair section
-of the correctness-push bundle) per `PAPER_DRAFT_MAPPING.md` Phase 6g
-addendum.
-
-**Stages 10/11/13 deferred per user policy** (Mathlib-PR-style
-infrastructure; content lifts as D3 §27).
-
-**First formalization in any proof assistant** (per Phase 6f audit
-§3E + this session's audit) of the Mazur σ-model rigidity at the 1D
-distillation scope. Mathlib has `monotoneOn_of_deriv_nonneg` but no
-combined Mazur-Ernst-uniqueness content; no other proof assistant has
-the chain in any form per the Phase 6f audit §3E.
+**Bundle-target alignment:** D3 §27 (the no-hair section) per
+`PAPER_DRAFT_MAPPING.md` Phase 6g addendum.
 -/
 theorem _phase6g_w9_session2_module_summary_marker : True := trivial
 

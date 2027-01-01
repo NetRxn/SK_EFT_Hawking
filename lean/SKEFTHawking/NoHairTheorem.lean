@@ -21,9 +21,6 @@ parameters: a vacuum BH is uniquely determined by the externally
 observable quantities `(M, J)`. (Charged extensions add `Q`; we
 restrict to vacuum here per roadmap O.5 default.)
 
-Per Phase 6f deep-research audit: no proof assistant has formalized
-the no-hair theorem. **First formalization in any proof assistant.**
-
 ## Scoping mode
 
 Same algebraic / abstract-relation level as 6g.1-6g.4. The Kerr
@@ -348,7 +345,7 @@ Phase 6g Wave 6 — No-Hair Theorem (Vacuum Stationary Axisymmetric).
 
 §5 — Module marker.
 
-**First formalization in any proof assistant** of:
+This module states:
 - The Kerr-family parameter structure with sub-extremality invariant
 - The Schwarzschild = `J = 0` specialization as a substantive
   algebraic construction

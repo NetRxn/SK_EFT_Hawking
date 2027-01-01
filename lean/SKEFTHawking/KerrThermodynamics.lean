@@ -24,7 +24,8 @@ are not derived from the metric, and the constancy of `κ` over the horizon is n
 * `merger_mass_ge`: if the final area is at least the sum of the initial areas, then
   `√(m₁² + m₂²) ≤ M_f`. At most half of the mass is radiated for any masses and spins
   (`merger_half`), attained for equal extremal holes (`merger_half_attained`), and at most the
-  fraction `1 - 1/√2` without spin (`merger_no_spin`). The area inequality is a hypothesis.
+  fraction `1 - 1/√2` without spin (`merger_no_spin`, `merger_no_spin_attained`). The
+  area inequality is a hypothesis.
 * `surfaceGravity_eq_zero_iff` and `area_extremal`: `κ = 0` exactly at `J² = M⁴`, where
   `A = 8πM² > 0`.
 * `hasDerivAt_surfaceGravity` and its sign: at fixed `J` the surface gravity falls with `M` for
@@ -180,7 +181,7 @@ theorem irreducibleMass_sq (M J : ℝ) : irreducibleMass M J ^ 2 = (M ^ 2 + root
   field_simp
   ring
 
-/-- `m > 0` for `M ≠ 0`. -/
+/-- `m > 0` for every member of the family. -/
 theorem irreducibleMass_pos (k : KerrFamilyParams) : 0 < irreducibleMass k.M k.J := by
   have hM := k.hM_pos
   have hs := root_nonneg k.M k.J
@@ -269,7 +270,8 @@ one hole of mass `M` without rotation. -/
 theorem merger_half_attained {M : ℝ} (hM : 0 < M) :
     ∃ k kf : KerrFamilyParams, k.M = M ∧ area k.M k.J + area k.M k.J = area kf.M kf.J ∧
       kf.M = (k.M + k.M) / 2 := by
-  refine ⟨⟨M, M ^ 2, hM, by ring_nf; rfl⟩, KerrFamilyParams.schwarzschildAsKerr hM, rfl, ?_, ?_⟩
+  refine ⟨⟨M, M ^ 2, hM, (by ring : (M ^ 2) ^ 2 = M ^ 4).le⟩,
+    KerrFamilyParams.schwarzschildAsKerr hM, rfl, ?_, ?_⟩
   · have h : root M (M ^ 2) = 0 := by
       rw [root, show M ^ 4 - (M ^ 2) ^ 2 = 0 by ring, Real.sqrt_zero]
     change area M (M ^ 2) + area M (M ^ 2) = area M 0
@@ -291,6 +293,23 @@ theorem merger_no_spin (k₁ k₂ kf : KerrFamilyParams) (h₁ : k₁.J = 0) (h�
   refine (sq_le_sq₀ hs.le (by positivity)).1 ?_
   rw [mul_pow, Real.sq_sqrt zero_le_two]
   nlinarith [sq_nonneg (k₁.M - k₂.M)]
+
+/-- **The bound of `merger_no_spin` is attained**: two holes without rotation of the same mass `M`
+have the total area of one hole without rotation of mass `√2 M`. -/
+theorem merger_no_spin_attained {M : ℝ} (hM : 0 < M) :
+    ∃ k kf : KerrFamilyParams, k.M = M ∧ k.J = 0 ∧
+      area k.M k.J + area k.M k.J = area kf.M kf.J ∧ 1 - kf.M / (k.M + k.M) = 1 - 1 / √2 := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+  have h0 : (0 : ℝ) < √2 := by positivity
+  refine ⟨KerrFamilyParams.schwarzschildAsKerr hM,
+    KerrFamilyParams.schwarzschildAsKerr (mul_pos h0 hM), rfl, rfl, ?_, ?_⟩
+  · change area M 0 + area M 0 = area (√2 * M) 0
+    rw [area, area, root_zero, root_zero, mul_pow, h2]
+    ring
+  · change 1 - √2 * M / (M + M) = 1 - 1 / √2
+    congr 1
+    field_simp
+    linarith
 
 /-! ## Zero surface gravity -/
 
@@ -337,7 +356,7 @@ theorem hasDerivAt_surfaceGravity {M J : ℝ} (hM : 0 < M) (hsub : J ^ 2 < M ^ 4
   push_cast
   ring
 
-/-- `∂κ/∂M` and `(2√3 - 3) M⁴ - J²` have opposite signs: they agree up to positive factors. -/
+/-- `∂κ/∂M` is a negative multiple of `(2√3 - 3) M⁴ - J²`. -/
 private lemma turning_factor {M J : ℝ} (hM : 0 < M) (hsub : J ^ 2 < M ^ 4) :
     ∃ P > 0, deriv (fun M => surfaceGravity M J) M = -P * ((2 * √3 - 3) * M ^ 4 - J ^ 2) := by
   have hs := root_pos hsub
@@ -378,7 +397,9 @@ theorem deriv_surfaceGravity_eq_zero_iff {M J : ℝ} (hM : 0 < M) (hsub : J ^ 2 
   rw [h, mul_eq_zero, or_iff_right (neg_ne_zero.2 hP.ne'), sub_eq_zero, eq_comm]
 
 /-- The heat capacity at fixed `J`, `C_J = (∂T/∂M)⁻¹` with `T = κ/2π`. By the first law
-`dM = T dS` at fixed `J`, with `S = A/4`. -/
+`dM = T dS` at fixed `J`, with `S = A/4`. At the turning point `∂T/∂M = 0` and the physical heat
+capacity diverges, with opposite signs on the two sides; the inverse of zero is zero in Lean, so
+`heatCapacity` has the value `0` there, which has no physical meaning. -/
 def heatCapacity (M J : ℝ) : ℝ := (deriv (fun M => surfaceGravity M J / (2 * π)) M)⁻¹
 
 /-- Without rotation `C = -8πM²`. -/

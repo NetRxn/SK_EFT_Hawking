@@ -32,6 +32,9 @@ divided by `2 X₁³ X₂³`, so `S` obeys a maximum principle.
   components in Boyer-Lindquist coordinates. `kerr_unique_of_bounded` is the uniqueness theorem with
   Kerr as one solution, and `kerr_members_differ` has two Kerr members that solve the same system on
   the same region and differ, so the boundary condition cannot be dropped.
+* `exteriorSolution_unique`: on the whole exterior two solutions coincide if `S` is bounded and
+  tends to zero at infinity. No limit of `S` at the axis or the horizon is assumed.
+  `schwarzschild_pair_decay_needed` shows that a bound alone is not enough.
 
 **Two weights.** In the coordinates `x = (r - M)/σ`, `c = cos θ` with `σ² = M² - a²` the system has
 weight `x² - 1` in the `x` direction and `1 - c²` in the `c` direction, and these do not depend on
@@ -40,9 +43,10 @@ above is the case `p = q = ρ`; `IsAxialSolution.isotropic` passes to it with `x
 `c = cos θ` and `ρ = sinh μ sin θ`.
 
 **What is not covered.** This is the core step of the Carter-Robinson theorem and not the no-hair
-theorem. The reduction of the vacuum Einstein equations to this system is not derived. The
-behaviour of `S` on the axis, at the horizon and at infinity, which has to come from regularity and
-asymptotic flatness, is not proved: it is the hypothesis `hbd` of `axialSolution_unique`.
+theorem. The reduction of the vacuum Einstein equations to this system is not derived. That `S` is
+bounded near the axis and the horizon and tends to zero at infinity are hypotheses of
+`exteriorSolution_unique`; that regular asymptotically flat solutions satisfy them is not proved
+here.
 
 **Credit.** The mathematics is classical: B. Carter, Phys. Rev. Lett. 26, 331 (1971);
 D. C. Robinson, Phys. Rev. Lett. 34, 905 (1975); P. O. Mazur, J. Phys. A 15, 3173 (1982). These
@@ -59,8 +63,17 @@ noncomputable section
 /-! ## The function `S` and the four squares -/
 
 /-- Robinson's function `S = ((x₁ - x₂)² + (y₁ - y₂)²) / (2 x₁ x₂)`. It is `cosh d - 1` for the
-distance `d` of the two points in the hyperbolic half plane. -/
+distance `d` of the two points in the hyperbolic half plane, see `sigmaDist_eq_cosh_dist`. -/
 def sigmaDist (x₁ y₁ x₂ y₂ : ℝ) : ℝ := ((x₁ - x₂) ^ 2 + (y₁ - y₂) ^ 2) / (2 * x₁ * x₂)
+
+/-- `S = cosh d - 1` with the hyperbolic distance `d` of the upper half plane, where `X` is the
+imaginary part and `Y` the real part of a point. -/
+theorem sigmaDist_eq_cosh_dist (z w : UpperHalfPlane) :
+    sigmaDist z.im z.re w.im w.re = Real.cosh (dist z w) - 1 := by
+  rw [UpperHalfPlane.cosh_dist, add_sub_cancel_left, sigmaDist, Complex.dist_eq,
+    Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.sub_re, Complex.sub_im, UpperHalfPlane.coe_re, UpperHalfPlane.coe_im]
+  ring
 
 /-- The derivative of `sigmaDist` along velocities `(a₁, b₁)` and `(a₂, b₂)`, see
 `hasDerivAt_sigmaDist`. -/
@@ -291,12 +304,15 @@ theorem exp_isAxialCurve (L : ℝ) :
       ring),
     fun t _ => (hasDerivAt_const t (0 : ℝ)).congr_deriv (by ring)⟩
 
-/-- **Both ends are needed in `axialCurve_unique`.** The half circle and the vertical line start at
-the same point and differ at every later time. -/
+/-- **Both ends are needed in `axialCurve_unique`.** The half circle and the vertical line are
+solutions on every interval `[0, L]`, start at the same point and differ at every later time. -/
 theorem axialCurve_second_endpoint_needed :
-    (1 / Real.cosh 0 = Real.exp 0 ∧ Real.sinh 0 / Real.cosh 0 = 0) ∧
+    (∀ L, IsAxialCurve (fun t => 1 / Real.cosh t) (fun t => -Real.sinh t / Real.cosh t ^ 2)
+        (fun t => Real.sinh t / Real.cosh t) (fun t => 1 / Real.cosh t ^ 2) L ∧
+      IsAxialCurve Real.exp Real.exp (fun _ => 0) (fun _ => 0) L) ∧
+      (1 / Real.cosh 0 = Real.exp 0 ∧ Real.sinh 0 / Real.cosh 0 = 0) ∧
       ∀ t, 0 < t → 1 / Real.cosh t < Real.exp t := by
-  refine ⟨by simp, fun t ht => ?_⟩
+  refine ⟨fun L => ⟨semicircle_isAxialCurve L, exp_isAxialCurve L⟩, by simp, fun t ht => ?_⟩
   have h1 : 1 < Real.cosh t := Real.one_lt_cosh.2 ht.ne'
   exact ((div_lt_one (by linarith)).2 h1).trans (Real.one_lt_exp_iff.2 ht)
 
@@ -475,10 +491,39 @@ theorem div_flux_sigmaDist (h₁ : IsAxialSolution p q X₁ Xu₁ Xv₁ Y₁ Yu�
   simp only [Prod.mk.eta, sigmaDistDeriv]
   ring
 
+private theorem div_flux_sigmaDist_nonneg (h₁ : IsAxialSolution p q X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ Ω)
+    (h₂ : IsAxialSolution p q X₂ Xu₂ Xv₂ Y₂ Yu₂ Yv₂ Ω) {z : ℝ × ℝ} (hz : z ∈ Ω) (hpz : 0 < p z)
+    (hqz : 0 < q z) :
+    ∃ A B,
+      HasDerivAt (fun s => p (s, z.2) * sigmaDistDeriv (X₁ (s, z.2)) (Y₁ (s, z.2))
+        (X₂ (s, z.2)) (Y₂ (s, z.2)) (Xu₁ (s, z.2)) (Yu₁ (s, z.2)) (Xu₂ (s, z.2))
+        (Yu₂ (s, z.2))) A z.1 ∧
+      HasDerivAt (fun t => q (z.1, t) * sigmaDistDeriv (X₁ (z.1, t)) (Y₁ (z.1, t))
+        (X₂ (z.1, t)) (Y₂ (z.1, t)) (Xv₁ (z.1, t)) (Yv₁ (z.1, t)) (Xv₂ (z.1, t))
+        (Yv₂ (z.1, t))) B z.2 ∧ 0 ≤ A + B := by
+  obtain ⟨A, B, hA, hB, hAB⟩ := div_flux_sigmaDist h₁ h₂ hz
+  refine ⟨A, B, hA, hB, ?_⟩
+  rw [hAB]
+  have := h₁.pos z hz
+  have := h₂.pos z hz
+  have := fourSquares_nonneg (X₁ z) (Y₁ z) (X₂ z) (Y₂ z) (Xu₁ z) (Yu₁ z) (Xu₂ z) (Yu₂ z)
+  have := fourSquares_nonneg (X₁ z) (Y₁ z) (X₂ z) (Y₂ z) (Xv₁ z) (Yv₁ z) (Xv₂ z) (Yv₂ z)
+  positivity
+
+private theorem continuousOn_sigmaDist (h₁ : IsAxialSolution p q X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ Ω)
+    (h₂ : IsAxialSolution p q X₂ Xu₂ Xv₂ Y₂ Yu₂ Yv₂ Ω)
+    (cX₁ : ContinuousOn X₁ Ω) (cY₁ : ContinuousOn Y₁ Ω)
+    (cX₂ : ContinuousOn X₂ Ω) (cY₂ : ContinuousOn Y₂ Ω) :
+    ContinuousOn (fun z => sigmaDist (X₁ z) (Y₁ z) (X₂ z) (Y₂ z)) Ω :=
+  ContinuousOn.div (((cX₁.sub cX₂).pow 2).add ((cY₁.sub cY₂).pow 2))
+    ((continuousOn_const.mul cX₁).mul cX₂) fun z hz =>
+      mul_ne_zero (mul_ne_zero two_ne_zero (h₁.pos z hz).ne') (h₂.pos z hz).ne'
+
 /-- **Uniqueness when `S` tends to zero at the edge.** Two solutions on an open set, bounded or not,
 coincide if for every `ε > 0` the function `S` is at most `ε` outside a compact subset. For black
-holes `hbd` is what regularity on the axis and at the horizon and asymptotic flatness have to
-supply; that is not proved here. -/
+holes this is a strong condition: regularity bounds `S` near the axis and the horizon but does not
+make it tend to zero there, see `schwarzschild_pair_decay_needed`. `exteriorSolution_unique` needs
+only the bound. -/
 theorem axialSolution_unique (hΩ : IsOpen Ω) (hp : ∀ z ∈ Ω, 0 < p z) (hq : ∀ z ∈ Ω, 0 < q z)
     (hpc : ContinuousOn p Ω) (hpuc : ContinuousOn pu Ω)
     (hpu : ∀ z ∈ Ω, HasDerivAt (fun s => p (s, z.2)) (pu z) z.1)
@@ -494,25 +539,12 @@ theorem axialSolution_unique (hΩ : IsOpen Ω) (hp : ∀ z ∈ Ω, 0 < p z) (hq 
     (S := fun z => sigmaDist (X₁ z) (Y₁ z) (X₂ z) (Y₂ z))
     (Su := fun z => sigmaDistDeriv (X₁ z) (Y₁ z) (X₂ z) (Y₂ z) (Xu₁ z) (Yu₁ z) (Xu₂ z) (Yu₂ z))
     (Sv := fun z => sigmaDistDeriv (X₁ z) (Y₁ z) (X₂ z) (Y₂ z) (Xv₁ z) (Yv₁ z) (Xv₂ z) (Yv₂ z))
-    (ContinuousOn.div (((cX₁.sub cX₂).pow 2).add ((cY₁.sub cY₂).pow 2))
-      ((continuousOn_const.mul cX₁).mul cX₂) fun z hz =>
-        mul_ne_zero (mul_ne_zero two_ne_zero (h₁.pos z hz).ne') (h₂.pos z hz).ne')
+    (continuousOn_sigmaDist h₁ h₂ cX₁ cY₁ cX₂ cY₂)
     (fun z hz => hasDerivAt_sigmaDist (h₁.pos z hz).ne' (h₂.pos z hz).ne'
       (h₁.derivXu z hz) (h₁.derivYu z hz) (h₂.derivXu z hz) (h₂.derivYu z hz))
     (fun z hz => hasDerivAt_sigmaDist (h₁.pos z hz).ne' (h₂.pos z hz).ne'
       (h₁.derivXv z hz) (h₁.derivYv z hz) (h₂.derivXv z hz) (h₂.derivYv z hz))
-    (fun z hz => by
-      obtain ⟨A, B, hA, hB, hAB⟩ := div_flux_sigmaDist h₁ h₂ hz
-      refine ⟨A, B, hA, hB, ?_⟩
-      rw [hAB]
-      have := h₁.pos z hz
-      have := h₂.pos z hz
-      have := hp z hz
-      have := hq z hz
-      have := fourSquares_nonneg (X₁ z) (Y₁ z) (X₂ z) (Y₂ z) (Xu₁ z) (Yu₁ z) (Xu₂ z) (Yu₂ z)
-      have := fourSquares_nonneg (X₁ z) (Y₁ z) (X₂ z) (Y₂ z) (Xv₁ z) (Yv₁ z) (Xv₂ z) (Yv₂ z)
-      positivity)
-    hbd z hz
+    (fun z hz => div_flux_sigmaDist_nonneg h₁ h₂ hz (hp z hz) (hq z hz)) hbd z hz
   exact (sigmaDist_eq_zero_iff (h₁.pos z hz) (h₂.pos z hz) _ _).1
     (le_antisymm hle (sigmaDist_nonneg (h₁.pos z hz) (h₂.pos z hz) _ _))
 
@@ -980,6 +1012,211 @@ theorem kerr_members_differ :
     nlinarith
 
 end Kerr
+
+/-! ## Uniqueness on the whole exterior -/
+
+/-- **Maximum principle on the exterior with a bound at the axis and the horizon and decay at
+infinity.** A function `S` with `∂ₓ((x² - 1) ∂ₓS) + ∂_c((1 - c²) ∂_c S) ≥ 0` on the exterior that is
+bounded there and tends to zero as `x → ∞`, uniformly in `c`, is at most zero. Nothing is assumed
+about the limit of `S` at the axis or at the horizon. Proof: the barrier
+`h = -(1/2) log ((x² - 1)(1 - c²))` solves the equation with zero on the right and tends to `+∞`
+there, so `weak_maximum_principle` applies to `S - ε - δ (h + log R)` on `x < R`; then `δ → 0` and
+`ε → 0`. -/
+theorem exterior_maximum_principle {S Su Sv : ℝ × ℝ → ℝ} {B : ℝ}
+    (hS : ContinuousOn S kerrExterior)
+    (hSu : ∀ z ∈ kerrExterior, HasDerivAt (fun s => S (s, z.2)) (Su z) z.1)
+    (hSv : ∀ z ∈ kerrExterior, HasDerivAt (fun t => S (z.1, t)) (Sv z) z.2)
+    (hdiv : ∀ z ∈ kerrExterior, ∃ A B, HasDerivAt (fun s => (s ^ 2 - 1) * Su (s, z.2)) A z.1 ∧
+      HasDerivAt (fun t => (1 - t ^ 2) * Sv (z.1, t)) B z.2 ∧ 0 ≤ A + B)
+    (hB : ∀ z ∈ kerrExterior, S z ≤ B)
+    (hinf : ∀ ε > 0, ∃ R, ∀ z ∈ kerrExterior, R ≤ z.1 → S z ≤ ε) :
+    ∀ z ∈ kerrExterior, S z ≤ 0 := by
+  intro z₀ hz₀
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  rw [zero_add]
+  obtain ⟨R₀, hR₀⟩ := hinf ε hε
+  set R := max (max R₀ 1) z₀.1 + 1 with hR
+  have hR₀R : R₀ ≤ R - 1 := by
+    rw [hR, add_sub_cancel_right]; exact (le_max_left _ _).trans (le_max_left _ _)
+  have h1R : 1 ≤ R - 1 := by
+    rw [hR, add_sub_cancel_right]; exact (le_max_right _ _).trans (le_max_left _ _)
+  have hz₀R : z₀.1 < R := by
+    have : z₀.1 ≤ R - 1 := by rw [hR, add_sub_cancel_right]; exact le_max_right _ _
+    linarith
+  have hlogR : 0 ≤ Real.log R := Real.log_nonneg (by linarith)
+  set w : ℝ × ℝ → ℝ := fun z => (z.1 ^ 2 - 1) * (1 - z.2 ^ 2) with hw
+  have hx : ∀ z ∈ kerrExterior, 0 < z.1 ^ 2 - 1 := fun z hz => by
+    have h1 : (1 : ℝ) < z.1 := hz.1
+    nlinarith
+  have hc : ∀ z ∈ kerrExterior, 0 < 1 - z.2 ^ 2 := fun z hz => by
+    have h1 : -1 < z.2 ∧ z.2 < 1 := hz.2
+    nlinarith
+  have hwpos : ∀ z ∈ kerrExterior, 0 < w z := fun z hz => mul_pos (hx z hz) (hc z hz)
+  have hwc : Continuous w := by fun_prop
+  set b : ℝ × ℝ → ℝ := fun z => Real.log R - Real.log (w z) / 2 with hb
+  have hb0 : ∀ z ∈ kerrExterior, z.1 < R → 0 ≤ b z := fun z hz hzR => by
+    have h1 : (1 : ℝ) < z.1 := hz.1
+    have h2 : w z ≤ R ^ 2 := by
+      have := hx z hz
+      simp only [hw]
+      nlinarith [sq_nonneg z.2]
+    have h3 := Real.log_le_log (hwpos z hz) h2
+    rw [Real.log_pow] at h3
+    simp only [hb]
+    push_cast at h3
+    linarith
+  set Ω : Set (ℝ × ℝ) := Ioo 1 R ×ˢ Ioo (-1) 1 with hΩdef
+  have hΩ : IsOpen Ω := isOpen_Ioo.prod isOpen_Ioo
+  have hsub : Ω ⊆ kerrExterior := fun z hz => ⟨hz.1.1, hz.2⟩
+  have key : ∀ δ > 0, S z₀ ≤ ε + δ * b z₀ := by
+    intro δ hδ
+    have hmain := weak_maximum_principle (p := fun z => z.1 ^ 2 - 1) (q := fun z => 1 - z.2 ^ 2)
+      (pu := fun z => 2 * z.1) (S := fun z => S z - ε - δ * b z)
+      (Su := fun z => Su z + δ * (z.1 / (z.1 ^ 2 - 1)))
+      (Sv := fun z => Sv z - δ * (z.2 / (1 - z.2 ^ 2))) hΩ (fun z hz => hx z (hsub hz))
+      (fun z hz => hc z (hsub hz)) (by fun_prop) (by fun_prop)
+      (fun z _ => by simpa using (hasDerivAt_pow 2 z.1).sub_const 1) ?_ ?_ ?_ ?_ ?_ z₀
+      ⟨⟨hz₀.1, hz₀R⟩, hz₀.2⟩
+    · linarith
+    · refine ((hS.mono hsub).sub continuousOn_const).sub (continuousOn_const.mul ?_)
+      exact continuousOn_const.sub
+        ((hwc.continuousOn.log fun z hz => (hwpos z (hsub hz)).ne').div_const 2)
+    · intro z hz
+      have h1 := hx z (hsub hz)
+      have h2 := hc z (hsub hz)
+      have hl := ((((hasDerivAt_pow 2 z.1).sub_const 1).mul_const (1 - z.2 ^ 2)).log
+        (mul_pos h1 h2).ne').div_const 2
+      refine (((hSu z (hsub hz)).sub_const ε).fun_sub
+        ((hl.const_sub (Real.log R)).const_mul δ)).congr_deriv ?_
+      field_simp
+      push_cast
+      ring
+    · intro z hz
+      have h1 := hx z (hsub hz)
+      have h2 := hc z (hsub hz)
+      have hl := ((((hasDerivAt_pow 2 z.2).const_sub 1).const_mul (z.1 ^ 2 - 1)).log
+        (mul_pos h1 h2).ne').div_const 2
+      refine (((hSv z (hsub hz)).sub_const ε).fun_sub
+        ((hl.const_sub (Real.log R)).const_mul δ)).congr_deriv ?_
+      field_simp
+      push_cast
+      ring
+    · intro z hz
+      obtain ⟨A, B, hA, hB, hAB⟩ := hdiv z (hsub hz)
+      refine ⟨A + δ, B - δ, ?_, ?_, by linarith⟩
+      · refine (hA.fun_add ((hasDerivAt_id' z.1).const_mul δ)).congr_deriv (by ring)
+          |>.congr_of_eventuallyEq ?_
+        filter_upwards [lt_mem_nhds (show (1 : ℝ) < z.1 from hz.1.1)] with s hs
+        have : s ^ 2 - 1 ≠ 0 := by nlinarith
+        field_simp
+      · refine (hB.fun_sub ((hasDerivAt_id' z.2).const_mul δ)).congr_deriv (by ring)
+          |>.congr_of_eventuallyEq ?_
+        filter_upwards [Ioo_mem_nhds hz.2.1 hz.2.2] with t ht
+        have : 1 - t ^ 2 ≠ 0 := by nlinarith [ht.1, ht.2]
+        field_simp
+    · intro ε' hε'
+      set η := Real.exp (-(2 * (|B| / δ))) with hη
+      have hη0 : 0 < η := Real.exp_pos _
+      refine ⟨(Icc 1 (R - 1) ×ˢ Icc (-1) 1) ∩ w ⁻¹' Ici η, ?_, ?_, ?_⟩
+      · rintro z ⟨⟨⟨h1, h2⟩, h3, h4⟩, h5⟩
+        have h5' : 0 < (z.1 ^ 2 - 1) * (1 - z.2 ^ 2) := hη0.trans_le h5
+        have h6 : 0 ≤ z.1 ^ 2 - 1 := by nlinarith
+        have h7 : 0 ≤ 1 - z.2 ^ 2 := by nlinarith
+        refine ⟨⟨lt_of_le_of_ne h1 ?_, by linarith⟩, lt_of_le_of_ne h3 ?_, lt_of_le_of_ne h4 ?_⟩
+        · intro h; rw [← h] at h5'; norm_num at h5'
+        · intro h; rw [← h] at h5'; norm_num at h5'
+        · intro h; rw [h] at h5'; norm_num at h5'
+      · exact (isCompact_Icc.prod isCompact_Icc).inter_right (isClosed_Ici.preimage hwc)
+      · rintro z ⟨hz, hzK⟩
+        have hzE := hsub hz
+        have hbz := mul_nonneg hδ.le (hb0 z hzE hz.1.2)
+        by_cases hzR : z.1 ≤ R - 1
+        · have hwη : w z < η := by
+            by_contra! h
+            exact hzK ⟨⟨⟨hz.1.1.le, hzR⟩, hz.2.1.le, hz.2.2.le⟩, h⟩
+          have h1 := Real.log_lt_log (hwpos z hzE) hwη
+          rw [hη, Real.log_exp] at h1
+          have h2 : |B| / δ ≤ b z := by simp only [hb]; linarith
+          have h3 : |B| ≤ δ * b z := by rwa [div_le_iff₀' hδ] at h2
+          have h4 := hB z hzE
+          have h5 := le_abs_self B
+          linarith
+        · have h4 := hR₀ z hzE (by linarith)
+          linarith
+  refine le_of_forall_pos_le_add fun ε' hε' => ?_
+  have hb1 : 0 < b z₀ + 1 := by have := hb0 z₀ hz₀ hz₀R; linarith
+  have h := key (ε' / (b z₀ + 1)) (div_pos hε' hb1)
+  have h2 : ε' / (b z₀ + 1) * b z₀ ≤ ε' := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ hb1]
+    nlinarith
+  linarith
+
+/-- **Uniqueness on the exterior from a bound near the axis and the horizon and decay at infinity.**
+Two solutions on the whole exterior coincide if the function `S` of the pair is bounded there and
+tends to zero as `x → ∞`, uniformly in `c`. Both conditions are hypotheses. That regular
+asymptotically flat solutions satisfy them is not proved here. The condition at infinity cannot be
+dropped, see `schwarzschild_pair_decay_needed`. -/
+theorem exteriorSolution_unique {X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ X₂ Xu₂ Xv₂ Y₂ Yu₂ Yv₂ : ℝ × ℝ → ℝ}
+    (h₁ : IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2)
+      X₁ Xu₁ Xv₁ Y₁ Yu₁ Yv₁ kerrExterior)
+    (h₂ : IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2)
+      X₂ Xu₂ Xv₂ Y₂ Yu₂ Yv₂ kerrExterior)
+    (cX₁ : ContinuousOn X₁ kerrExterior) (cY₁ : ContinuousOn Y₁ kerrExterior)
+    (cX₂ : ContinuousOn X₂ kerrExterior) (cY₂ : ContinuousOn Y₂ kerrExterior) {B : ℝ}
+    (hB : ∀ z ∈ kerrExterior, sigmaDist (X₁ z) (Y₁ z) (X₂ z) (Y₂ z) ≤ B)
+    (hinf : ∀ ε > 0, ∃ R, ∀ z ∈ kerrExterior, R ≤ z.1 →
+      sigmaDist (X₁ z) (Y₁ z) (X₂ z) (Y₂ z) ≤ ε) :
+    EqOn X₁ X₂ kerrExterior ∧ EqOn Y₁ Y₂ kerrExterior := by
+  have key : ∀ z ∈ kerrExterior, X₁ z = X₂ z ∧ Y₁ z = Y₂ z := by
+    intro z hz
+    have hle := exterior_maximum_principle
+      (S := fun z => sigmaDist (X₁ z) (Y₁ z) (X₂ z) (Y₂ z))
+      (continuousOn_sigmaDist h₁ h₂ cX₁ cY₁ cX₂ cY₂)
+      (fun z hz => hasDerivAt_sigmaDist (h₁.pos z hz).ne' (h₂.pos z hz).ne'
+        (h₁.derivXu z hz) (h₁.derivYu z hz) (h₂.derivXu z hz) (h₂.derivYu z hz))
+      (fun z hz => hasDerivAt_sigmaDist (h₁.pos z hz).ne' (h₂.pos z hz).ne'
+        (h₁.derivXv z hz) (h₁.derivYv z hz) (h₂.derivXv z hz) (h₂.derivYv z hz))
+      (fun z hz => div_flux_sigmaDist_nonneg h₁ h₂ hz
+        (by have h1 : (1 : ℝ) < z.1 := hz.1
+            nlinarith)
+        (by have h1 : -1 < z.2 ∧ z.2 < 1 := hz.2
+            nlinarith)) hB hinf z hz
+    exact (sigmaDist_eq_zero_iff (h₁.pos z hz) (h₂.pos z hz) _ _).1
+      (le_antisymm hle (sigmaDist_nonneg (h₁.pos z hz) (h₂.pos z hz) _ _))
+  exact ⟨fun z hz => (key z hz).1, fun z hz => (key z hz).2⟩
+
+/-- **Decay at infinity is needed in `exteriorSolution_unique`.** The black holes without rotation
+of mass `1` and `11/10` solve the same system on the whole exterior, and the function `S` of the
+pair has the constant value `441/24200`, about `0.0182`, up to the axis and the horizon. It is
+bounded and not zero, so the two differ everywhere. -/
+theorem schwarzschild_pair_decay_needed :
+    (∀ M : ℝ, M = 1 ∨ M = 11 / 10 →
+      IsAxialSolution (fun z => z.1 ^ 2 - 1) (fun z => 1 - z.2 ^ 2)
+        (fun z => kerrX M 0 (M + M * z.1) z.2) (fun z => M * kerrXr M 0 (M + M * z.1) z.2)
+        (fun z => kerrXc M 0 (M + M * z.1) z.2)
+        (fun z => kerrY M 0 (M + M * z.1) z.2) (fun z => M * kerrYr M 0 (M + M * z.1) z.2)
+        (fun z => kerrYc M 0 (M + M * z.1) z.2) kerrExterior) ∧
+      ∀ z ∈ kerrExterior,
+        sigmaDist (kerrX 1 0 (1 + 1 * z.1) z.2) (kerrY 1 0 (1 + 1 * z.1) z.2)
+          (kerrX (11 / 10) 0 (11 / 10 + 11 / 10 * z.1) z.2)
+          (kerrY (11 / 10) 0 (11 / 10 + 11 / 10 * z.1) z.2) = 441 / 24200 := by
+  constructor
+  · rintro M (rfl | rfl) <;>
+      exact kerr_isAxialSolution (by norm_num) (by norm_num) (by norm_num) subset_rfl
+  · intro z hz
+    have h1 : (1 : ℝ) < z.1 := hz.1
+    have h2 : -1 < z.2 ∧ z.2 < 1 := hz.2
+    have h3 : 1 - z.2 ^ 2 ≠ 0 := by nlinarith
+    have h4 : 1 + z.1 ≠ 0 := by linarith
+    have e : ∀ M : ℝ, kerrX M 0 (M + M * z.1) z.2 = M ^ 2 * ((1 - z.2 ^ 2) * (1 + z.1) ^ 2) ∧
+        kerrY M 0 (M + M * z.1) z.2 = 0 := fun M => by
+      constructor <;> simp [kerrX, kerrY]
+      ring
+    rw [(e 1).1, (e 1).2, (e (11 / 10)).1, (e (11 / 10)).2, sigmaDist]
+    have h5 : (1 - z.2 ^ 2) * (1 + z.1) ^ 2 ≠ 0 := mul_ne_zero h3 (pow_ne_zero 2 h4)
+    generalize (1 - z.2 ^ 2) * (1 + z.1) ^ 2 = t at h5
+    field_simp
+    ring
 
 /-! ## The same equations with one weight -/
 

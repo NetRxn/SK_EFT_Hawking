@@ -1032,7 +1032,8 @@ private theorem isSeparable_of_bellPairs {w : Fin 4 → ℝ} (hw : ∀ k, 0 ≤ 
 
 /-- **A Bell-diagonal state in which no weight exceeds `1/2` is separable.** Sort the weights as
 `q₀ ≤ q₁ ≤ q₂ ≤ q₃`. The state is a mixture of equal mixtures of two Bell states: the smallest
-weight is paired with the largest, and the three remaining weights satisfy the triangle inequality. -/
+weight is paired with the largest, and the three remaining weights satisfy the triangle
+inequality. -/
 theorem isSeparable_bellDiagState {p : Fin 4 → ℝ} (h0 : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1)
     (hmax : ∀ i, p i ≤ 1 / 2) {σ : MState (Fin 2 × Fin 2)} (hσ : σ.m = bellDiagState p) :
     σ.IsSeparable := by
