@@ -60,6 +60,8 @@ that F-symbols need). 6 entries reduce to 4 distinct values:
 complex conjugation via Galois automorphism; S-matrix unitarity with
 conjugate-transpose; F-symbols (which require Q(ζ₁₅, √φ), a non-cyclotomic
 extension — see deep research doc for the Kronecker-Weber obstruction).
+After evaluation in `ℂ` at `ζ = exp(2πi/15)`, `S² = C` and unitarity are proved in
+`SU3k2ModularData.lean` (`suS_sq`, `suS_mul_conjTranspose`).
 
 ## References
 
