@@ -8,7 +8,7 @@ import SKEFTHawking.BlochBundle
 The library proves `1 - √F(ρ, σ) ≤ D(ρ, σ)` for all density operators
 (`one_sub_sqrtFidelity_le_traceDist`), where `√F = sqrtFidelity` is the root fidelity
 `tr √(√ρ σ √ρ)` and `F = fidelity` is its square. Since `0 ≤ √F ≤ 1`, the inequality
-`1 - F ≤ D` is stronger. It holds in two cases and fails in general.
+`1 - F ≤ D` is stronger. It is proved here in two cases and fails in general for two mixed states.
 
 * One state is pure, in any dimension: `F(ρ, |ψ⟩⟨ψ|) = ⟨ψ|ρ|ψ⟩` (`fidelity_vecMulVec`) and the
   projector on `ψ` is a test for the trace distance (`one_sub_fidelity_le_traceDist_of_pure`).

@@ -26,12 +26,29 @@ nonzero support elements is linearly independent
 ## Transfer to Pauli channels
 
 The `N`-qubit Pauli strings up to phases form the group `(ZMod 2) ^ (2 N)`. A Pauli channel is a
-probability law on this group, the composition of Pauli channels is the convolution of the laws,
-and the diamond distance to the identity (half the diamond norm of the difference) is the weight
-`ε` outside the identity string; see `diamondDist_pauliStringKraus` in `PauliStringDiamond` for the
-distance formula. So the bounds above are bounds on the distance of a composition of Pauli channels
-from the identity in terms of the distances of the steps. The statements in this file are about
-laws on `G` only, and the transfer itself is not formalized here.
+probability law on this group, the composition of Pauli channels is the convolution of the laws
+(`krausMap_pauliStringKraus_comp` in `PauliChain.lean`), and the diamond distance to the identity
+(half the diamond norm of the difference) is the weight `ε` outside the identity string
+(`diamondDistGen_pauliChain_eq` in `PauliChain.lean`). The statements in this file are about laws on
+`G` only.
+
+`PauliChain.lean` already has, for chains of Pauli channels, the two-step bounds
+(`pauliError_conv_mem_Icc`), the upper bound (`diamondDistGen_pauliChain_le`) and the lower bound
+when all `ε_j ≤ 1/2` (`le_diamondDistGen_pauliChain`), and the same two product bounds for Clifford
+circuits with Pauli noise (`diamondDistGen_noisyCircuit_le`, `le_diamondDistGen_noisyCircuit`). New
+here compared with that file are the lower bound with at most two large errors, the exact criterion
+for attaining the upper bound, the bound on the number of steps by the dimension, and the setting of
+general finite commutative groups.
+
+`PauliSpreadChannel.lean` identifies the two settings (`pauliBitLaw_pauliChainLaw`) and transfers
+the new statements to channels:
+
+* at most two large errors: `le_diamondDistGen_pauliChain_of_countP_le_two` and, for Clifford
+  circuits, `le_diamondDistGen_noisyCircuit_of_countP_le_two`;
+* attainment by `2 N` steps: `diamondDistGen_singleQubitXZ_chain`;
+* at most `2 N` steps: `length_le_of_diamondDistGen_pauliChain_eq` and
+  `length_le_of_diamondDistGen_noisyCircuit_eq`;
+* the exact criterion: `diamondDistGen_pauliChain_eq_iff`.
 
 The facts are elementary and no novelty is claimed.
 -/
@@ -292,7 +309,10 @@ private theorem lawError_sumLaw_eq_iff_tuple {p : ι → G → ℝ} (hp : ∀ j 
 
 /-- **When the upper bound is attained.** If every step is zero with positive probability, then
 `ε(sumLaw p) = 1 - ∏ (1 - ε_j)` holds exactly when no nonempty set `S` of steps and choice of
-nonzero elements `g j` of positive weight for `j ∈ S` satisfy `∑ j ∈ S, g j = 0`. -/
+nonzero elements `g j` of positive weight for `j ∈ S` satisfy `∑ j ∈ S, g j = 0`. The hypothesis
+`0 < p j 0` is needed only for the direction from left to right: on the Pauli labels of one qubit,
+the three steps certain `X`, certain `X`, certain `Z` attain the bound (both sides are `1`) although
+`X + X = 0`. -/
 theorem lawError_sumLaw_eq_iff {p : ι → G → ℝ} (hp : ∀ j u, 0 ≤ p j u) (h0 : ∀ j, 0 < p j 0) :
     lawError (sumLaw p) = 1 - ∏ j, (1 - lawError (p j))
       ↔ ∀ (S : Finset ι) (g : ι → G), S.Nonempty → (∀ j ∈ S, g j ≠ 0 ∧ 0 < p j (g j)) →
