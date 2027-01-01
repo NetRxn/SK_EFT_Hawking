@@ -15,8 +15,8 @@ of `forceCorrelation`. The product state of the modes is not constructed. With
 `|g_j|² = c_j² ℏ/(2 m_j ω_j)`:
 
 * `hasLineWeight_forceCorrelation`: the spectral lines. At `ω > 0` the bath takes up the energy
-  `ℏ ω` with the weight `|g|² (n + 1)` (emission of a phonon), at `-ω` it gives it up with the
-  weight `|g|² n` (absorption).
+  `ℏ ω` with the weight `π |g|² (n + 1)` (emission of a phonon), at `-ω` it gives it up with the
+  weight `π |g|² n` (absorption).
 * `detailed_balance`: **absorption is `e^{-β ℏ ω}` times emission**, at every frequency.
 * `noise_eq_coth`: the sum of the two weights is `coth (β ℏ ω/2)` times their difference, and the
   difference does not depend on the temperature.
@@ -30,7 +30,7 @@ form factor `F(k) = ∫ w(z) e^{i k z} dz` give `|g_k|² = ℏ D² |k| |F(k)|²/
 * `one_sub_norm_sq_charFun_le`: `0 ≤ 1 - |F(k)|² ≤ k² σ²` with the variance `σ²` of `w`.
 * `abs_cumulativeWeight_sub_le`: **the power law at finite `L`.** The total `|g|²` of the modes up
   to the frequency `ω` is `ℏ D² ω²/(4π ρ A u³)` up to the relative error `2π u/(ω L) + (σ ω/u)²`.
-  The spectral density is therefore linear in the frequency (Ohmic).
+  For `ω ≪ u/σ` and `L → ∞` the spectral density is therefore linear in the frequency (Ohmic).
 * `tendsto_cumulativeWeight`: as `L → ∞` the total weight tends to `∫₀^ω J` with
   `J(Ω) = ℏ D² Ω |F(Ω/u)|²/(2π ρ A u³)`.
 * `abs_noise_ratio_sub_one_le`: `π J(ω) coth (β ℏ ω/2)` is the constant `D² k_B T/(ρ A u³)` up to
@@ -41,7 +41,9 @@ The derivation follows sections 1 to 3 of `E1_ACOUSTIC_PHONON_BATH.md` in
 Stepanov et al., Nat. Commun. 10, 3869 (2019), supplementary note 8. Not covered: nonzero in-plane
 momentum `q`, where the spectral density starts at `ω = u |q|` with an inverse square root and is
 not a power law; several phonon branches and anisotropy; the response of the driven system to this
-noise. The relation between noise and response holds for the bath in equilibrium only.
+noise; the retarded response of the bath, its dispersive part, and the identification of the
+difference of the two weights with the dissipative part of that response. The relation between the
+noise and the commutator spectrum (`noise_eq_coth`) holds for the bath in equilibrium only.
 -/
 
 noncomputable section
@@ -53,21 +55,6 @@ open OscillatorFDT OscillatorBath
 open Complex (I)
 
 /-! ## Lines of a finite sum of exponentials -/
-
-private lemma transform_line {x : ℝ} {z : ℂ} (hz : 0 < z.im) :
-    IntegrableOn (fun t : ℝ => Complex.exp (-(I * (x * t))) * Complex.exp (I * z * t)) (Ioi 0) ∧
-    ∫ t in Ioi (0 : ℝ), Complex.exp (-(I * (x * t))) * Complex.exp (I * z * t) = I / (z - x) := by
-  have hre : (I * (z - x)).re < 0 := by simpa using hz
-  have he : (fun t : ℝ => Complex.exp (-(I * (x * t))) * Complex.exp (I * z * t)) =
-      fun t : ℝ => Complex.exp (I * (z - x) * t) := by
-    funext t
-    rw [← Complex.exp_add]
-    congr 1
-    ring
-  rw [he, integral_exp_mul_complex_Ioi hre]
-  refine ⟨integrableOn_exp_mul_complex_Ioi hre 0, ?_⟩
-  rw [Complex.ofReal_zero, mul_zero, Complex.exp_zero, neg_div, one_div, mul_inv, Complex.inv_I]
-  ring
 
 private lemma tendsto_line (c : ℂ) (x ω : ℝ) :
     Tendsto (fun η : ℝ => (Real.pi * η : ℂ) * (c * (I / (ω + η * I - x)))) (𝓝[>] 0)
@@ -121,9 +108,6 @@ private lemma hasLineWeight_sum_of {κ : Type*} [Fintype κ] {c p : κ → ℂ} 
     split_ifs with h3
     · exact (h1 j h3).symm
     · exact (h2 j h3).symm] at h
-
-private lemma lineWeight_unique {g : ℝ → ℂ} {ω : ℝ} {w w' : ℂ} (h : HasLineWeight g ω w)
-    (h' : HasLineWeight g ω w') : w = w' := tendsto_nhds_unique h h'
 
 /-! ## The force of a finite bath in equilibrium -/
 
@@ -255,7 +239,7 @@ theorem detailed_balance (hℏ : 0 < ℏ) (hβ : 0 < β) {ω : ℝ} {w w' : ℂ}
       (hw' : HasLineWeight (forceCorrelation B ℏ β) (-ω) w') :
       w' = (Real.exp (-(β * ℏ * ω)) : ℝ) * w := by
     obtain ⟨h1, h2⟩ := hasLineWeight_forceCorrelation B hℏ hβ hω
-    rw [lineWeight_unique hw h1, lineWeight_unique hw' h2, ← Complex.ofReal_mul]
+    rw [hw.unique h1, hw'.unique h2, ← Complex.ofReal_mul]
     congr 1
     linear_combination Real.pi * lineDensity B ℏ ω * occupation_detailed hℏ hβ hω
   rcases lt_trichotomy ω 0 with h | h | h
@@ -267,11 +251,13 @@ theorem detailed_balance (hℏ : 0 < ℏ) (hβ : 0 < β) {ω : ℝ} {w w' : ℂ}
       show -(β * ℏ * ω) + -(β * ℏ * -ω) = 0 by ring, Real.exp_zero, Complex.ofReal_one, one_mul]
   · subst h
     rw [neg_zero] at hw'
-    rw [lineWeight_unique hw' hw, mul_zero, neg_zero, Real.exp_zero, Complex.ofReal_one, one_mul]
+    rw [hw'.unique hw, mul_zero, neg_zero, Real.exp_zero, Complex.ofReal_one, one_mul]
   · exact key h hw hw'
 
-/-- **Noise and response of the bath.** The difference of the line weights at `ω` and `-ω` is `π J`,
-independent of the temperature, and their sum is `coth (β ℏ ω/2)` times the difference. -/
+/-- **Noise and commutator spectrum.** The difference of the line weights at `ω` and `-ω` is `π J`,
+independent of the temperature, and their sum is `coth (β ℏ ω/2)` times the difference. The
+difference is the spectrum of the commutator of the force. It is not identified here with the
+dissipative part of a response function. -/
 theorem noise_eq_coth (hℏ : 0 < ℏ) (hβ : 0 < β) {ω : ℝ} (hω : 0 < ω) {w w' : ℂ}
     (hw : HasLineWeight (forceCorrelation B ℏ β) ω w)
     (hw' : HasLineWeight (forceCorrelation B ℏ β) (-ω) w') :
@@ -279,7 +265,7 @@ theorem noise_eq_coth (hℏ : 0 < ℏ) (hβ : 0 < β) {ω : ℝ} (hω : 0 < ω) 
       w + w' = (Real.cosh (β * ℏ * ω / 2) / Real.sinh (β * ℏ * ω / 2) : ℝ) * (w - w') := by
   obtain ⟨h1, h2⟩ := hasLineWeight_forceCorrelation B hℏ hβ hω
   have hd : w - w' = (Real.pi * lineDensity B ℏ ω : ℝ) := by
-    rw [lineWeight_unique hw h1, lineWeight_unique hw' h2, ← Complex.ofReal_sub]
+    rw [hw.unique h1, hw'.unique h2, ← Complex.ofReal_sub]
     congr 1
     ring
   refine ⟨hd, ?_⟩
@@ -299,7 +285,7 @@ theorem noise_eq_coth (hℏ : 0 < ℏ) (hβ : 0 < β) {ω : ℝ} (hω : 0 < ω) 
     rw [h3] at h6 ⊢
     generalize 1 / (Real.exp (β * ℏ * ω / 2) * Real.exp (β * ℏ * ω / 2) - 1) = n at h6 ⊢
     linear_combination n * Real.exp (β * ℏ * ω / 2) * h5 - Real.exp (-(β * ℏ * ω / 2)) * h6
-  rw [hd, hc, lineWeight_unique hw h1, lineWeight_unique hw' h2, ← Complex.ofReal_add,
+  rw [hd, hc, hw.unique h1, hw'.unique h2, ← Complex.ofReal_add,
     ← Complex.ofReal_mul]
   congr 1
   ring
@@ -383,7 +369,15 @@ def wavevector (L : ℝ) (j : ℕ) : ℝ := 2 * Real.pi * (j + 1) / L
 /-- **The phonons of a slab of length `L`** with zero in-plane momentum: for each `j < N` two modes
 of the frequency `u k_j` with `k_j = 2π (j + 1)/L`, of the mass `ρ A L` and the coupling
 `D k_j |F(k_j)|`. By `couplingSq_bath` this is `|g|² = ℏ D² k |F(k)|²/(2 ρ A L u)`. The uniform mode
-`k = 0` does not couple and is left out. -/
+`k = 0` does not couple and is left out.
+
+Why `|F(k)|` and two oscillators for each `k`: the travelling waves `k` and `-k` have the same
+frequency and couplings proportional to `F(k)` and `F(-k) = F(k)*`, whose phases can be absorbed in
+the phonon operators. In real form the pair consists of a sine and a cosine mode with the
+couplings `√2 D k Re F(k)` and `√2 D k Im F(k)` up to signs. The correlation of the force contains
+only the sum of the squares of the couplings at one frequency, `2 (D k |F(k)|)²`, and it is divided
+here equally between two oscillators. This reduction is part of the model and is not derived in
+this file. -/
 def bath (hL : 0 < L) (N : ℕ) : Bath (Fin N × Fin 2) where
   mass := fun _ => S.ρ * S.A * L
   freq := fun j => S.u * wavevector L j.1

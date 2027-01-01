@@ -27,14 +27,19 @@ flow. Assumed signs: `ℏ, m, U, γ_R, n₀ > 0` and `U_R, γ₀, γ_in ≥ 0`.
 * `waves_decay_iff`: the criterion at one momentum for every stationary state at rest.
 * `stable_iff`: **on the compensated branch `Δ = (U + U_R γ_in/γ_R) n₀` at rest, all waves decay if
   and only if `U_R γ_in n₀ < Γ (U n₀ + ℏ (Γ/2 + γ_R))`**, `Γ = γ₀ + γ_in`.
-* `not_stable_of_slope_neg`: a negative slope of the intensity relation is unstable.
+* `exists_growing_wave_of_slope_neg`, `not_stable_of_slope_neg`: at a negative slope of the
+  intensity relation some plane wave grows at every sufficiently small nonzero momentum.
 * `exists_wave_gap`: the waves at small momentum keep a distance from zero frequency, from
   `LossyDensityMode.exists_pole_free_disk`.
 
 The derivation follows `E1_DYNAMIC_DARK_RESERVOIR.md` in
 `docs/audits/2026-10-17-publication-substance-construction/`. Not covered: the decay of solutions
 that are not plane waves, stability with flow, the nonlinear dynamics, the noise of the reservoir
-and inhomogeneous states. The density is a mean-field density, and no rate is taken from a device.
+and inhomogeneous states; the explicit solution of the reservoir equation with its memory and the
+initial transient; the static, fast and frozen limits of the reservoir; the uniform error bounds for
+the frozen and the adiabatic response; the endpoints of the interval of unstable momenta and the
+oscillatory character of the instability above the threshold of `stable_iff`. The density is a
+mean-field density, and no rate is taken from a device.
 -/
 
 noncomputable section
@@ -171,8 +176,8 @@ private lemma hasDerivAt_normSq (φ : ℂ) :
     ((hasDerivAt_pow 2 (0 : ℝ)).const_mul (Complex.normSq φ))).congr_deriv ?_
   simp
 
-/-- **Linearisation of the field equation** about the stationary state, for an arbitrary
-perturbation `φ` of the field and `ρ` of the reservoir. -/
+/-- **Linearisation of the field equation** about the stationary state: the directional derivative
+in every direction, for a perturbation `φ` of the field and `ρ` of the reservoir. -/
 theorem hasDerivAt_fieldForce (F φ : ℂ) (ρ : ℝ) :
     HasDerivAt (fun s : ℝ => P.fieldForce F (((√P.n₀ : ℝ) : ℂ) + s * φ) (P.R₀ + s * ρ))
       (P.linField φ ρ) 0 := by
@@ -198,7 +203,8 @@ theorem hasDerivAt_fieldForce (F φ : ℂ) (ρ : ℝ) :
   rw [h4]
   linear_combination (P.U * (φ + conj φ)) * P.sqrt_sq'
 
-/-- **Linearisation of the reservoir equation** about the stationary state. -/
+/-- **Linearisation of the reservoir equation** about the stationary state: the directional
+derivative in every direction. -/
 theorem hasDerivAt_reservoirRate (φ : ℂ) (ρ : ℝ) :
     HasDerivAt (fun s : ℝ => P.reservoirRate (((√P.n₀ : ℝ) : ℂ) + s * φ) (P.R₀ + s * ρ))
       (P.linReservoir φ ρ) 0 := by
@@ -210,7 +216,9 @@ theorem hasDerivAt_reservoirRate (φ : ℂ) (ρ : ℝ) :
 
 /-- **The linearised equations** for a perturbation `φ` of the field and `ρ` of the reservoir, under
 a small real potential `V`:
-`i ℏ ∂ₜφ = -(ℏ²/2m) ∂ₓ²φ - i ℏ v ∂ₓφ + linField φ ρ + √n₀ V` and `∂ₜρ = linReservoir φ ρ`. -/
+`i ℏ ∂ₜφ = -(ℏ²/2m) ∂ₓ²φ - i ℏ v ∂ₓφ + linField φ ρ + √n₀ V` and `∂ₜρ = linReservoir φ ρ`.
+The derivatives are values of `deriv`, which is zero where a function is not differentiable. The
+structure is used for plane waves, which are differentiable. -/
 structure IsPerturbation (V : ℝ → ℝ → ℝ) (φ : ℝ → ℝ → ℂ) (ρ : ℝ → ℝ → ℝ) : Prop where
   field : ∀ t x, I * P.ℏ * deriv (fun s => φ s x) t =
     -((P.ℏ ^ 2 / (2 * P.m) : ℝ) * deriv (fun y => deriv (fun z => φ t z) y) x) -
@@ -563,6 +571,23 @@ private lemma exists_real_root (b c d : ℝ) : ∃ x : ℝ, x ^ 3 + b * x ^ 2 + 
       linarith, by linarith⟩)
   exact ⟨x, hx⟩
 
+/-- A real cubic polynomial with a negative constant term has a positive root. -/
+private lemma exists_pos_root (b c : ℝ) {d : ℝ} (hd : d < 0) :
+    ∃ x : ℝ, 0 < x ∧ x ^ 3 + b * x ^ 2 + c * x + d = 0 := by
+  have hlim : Tendsto (fun x : ℝ => x ^ 3 + b * x ^ 2 + c * x + d) atTop atTop := by
+    have h1 : Tendsto (fun x : ℝ => x * (x * (x + b) + c) + d) atTop atTop :=
+      tendsto_atTop_add_const_right _ _ (tendsto_id.atTop_mul_atTop₀
+        (tendsto_atTop_add_const_right _ _ (tendsto_id.atTop_mul_atTop₀
+          (tendsto_atTop_add_const_right _ _ tendsto_id))))
+    exact h1.congr fun x => by ring
+  obtain ⟨y, hy0, hy⟩ := ((eventually_ge_atTop (0 : ℝ)).and (hlim.eventually_ge_atTop 0)).exists
+  obtain ⟨x, hx, hx0⟩ := intermediate_value_Icc hy0
+    (by fun_prop : ContinuousOn (fun x : ℝ => x ^ 3 + b * x ^ 2 + c * x + d) (Set.Icc 0 y))
+    (show (0 : ℝ) ∈ _ from ⟨by simpa using hd.le, hy⟩)
+  refine ⟨x, hx.1.lt_of_ne fun h => ?_, hx0⟩
+  rw [← h] at hx0
+  exact hd.ne (by simpa using hx0)
+
 /-- **Criterion of Routh and Hurwitz in degree three.** All complex roots of the real polynomial
 `ζ³ + b ζ² + c ζ + d` have a negative real part if and only if `b > 0`, `d > 0` and `d < b c`. -/
 theorem cubic_roots_neg_iff (b c d : ℝ) :
@@ -664,6 +689,15 @@ lemma wavesDecay_iff_charPoly {q : ℝ} (hq : q ≠ 0) :
   · intro h ζ u w r hne hm
     exact h ζ (P.exists_isMode_iff.1 ⟨u, w, r, hne, (P.isPerturbation_wave_iff hq).1 hm⟩)
 
+/-- At rest the characteristic polynomial is a real cubic polynomial. -/
+private lemma charPoly_of_rest (hv : P.v = 0) (q : ℝ) (ζ : ℂ) :
+    P.charPoly q ζ = ζ ^ 3 + ((2 * P.damping + P.γR : ℝ) : ℂ) * ζ ^ 2 +
+      ((P.damping ^ 2 + P.freqSq q + 2 * P.damping * P.γR : ℝ) : ℂ) * ζ +
+        ((P.γR * (P.damping ^ 2 + P.freqSq q) + P.feedbackTerm q : ℝ) : ℂ) := by
+  rw [charPoly, drivenCubic, ← freqSq, ← feedbackTerm, hv]
+  push_cast
+  ring
+
 /-- **The criterion at one momentum**, for every stationary state at rest, on the compensated branch
 or not. With `a = Γ/2` all waves of momentum `q` decay if and only if the three inequalities hold.
 The second is the static condition; the third limits the feedback of the reservoir. -/
@@ -674,13 +708,7 @@ theorem waves_decay_iff (hv : P.v = 0) {q : ℝ} (hq : q ≠ 0) :
   have ha := P.damping_nonneg
   have hg := P.γR_pos
   rw [P.wavesDecay_iff_charPoly hq]
-  have e (ζ : ℂ) : P.charPoly q ζ = ζ ^ 3 + ((2 * P.damping + P.γR : ℝ) : ℂ) * ζ ^ 2 +
-      ((P.damping ^ 2 + P.freqSq q + 2 * P.damping * P.γR : ℝ) : ℂ) * ζ +
-        ((P.γR * (P.damping ^ 2 + P.freqSq q) + P.feedbackTerm q : ℝ) : ℂ) := by
-    rw [charPoly, drivenCubic, ← freqSq, ← feedbackTerm, hv]
-    push_cast
-    ring
-  simp only [e]
+  simp only [P.charPoly_of_rest hv]
   rw [cubic_roots_neg_iff]
   constructor
   · rintro ⟨-, h1, h2⟩
@@ -688,15 +716,22 @@ theorem waves_decay_iff (hv : P.v = 0) {q : ℝ} (hq : q ≠ 0) :
   · rintro ⟨h1, h2⟩
     exact ⟨by positivity, h1, by linarith⟩
 
-/-- **Stability of the compensated branch at rest.** Let `Δ = U_eff n₀`, `v = 0` and let the loss
-rate `Γ = γ₀ + γ_in` be positive. All plane waves of nonzero momentum decay if and only if
+/-- **Stability of the compensated branch at rest.** Let `Δ = U_eff n₀`, `v = 0` and
+`Γ = γ₀ + γ_in`. All plane waves of nonzero momentum decay if and only if
 `U_R γ_in n₀ < Γ (U n₀ + ℏ (Γ/2 + γ_R))`. At and above the threshold the wave with the kinetic
-energy `ℏ (Γ/2 + γ_R)` does not decay, although at zero momentum all modes decay
-(`charPoly_compensated_zero`). -/
-theorem stable_iff (hv : P.v = 0) (hΔ : P.Δ = P.Ueff * P.n₀) (hΓ : 0 < P.γ₀ + P.γin) :
+energy `ℏ (Γ/2 + γ_R)` does not decay, although for `Γ > 0` all modes decay at zero momentum
+(`charPoly_compensated_zero`). Without loss, `Γ = 0`, both sides are false. -/
+theorem stable_iff (hv : P.v = 0) (hΔ : P.Δ = P.Ueff * P.n₀) :
     (∀ q : ℝ, q ≠ 0 → P.WavesDecay q) ↔
       P.UR * P.γin * P.n₀ <
         (P.γ₀ + P.γin) * (P.U * P.n₀ + P.ℏ * ((P.γ₀ + P.γin) / 2 + P.γR)) := by
+  rcases (add_nonneg P.γ₀_nonneg P.γin_nonneg).eq_or_lt with hΓ0 | hΓ
+  · have hin : P.γin = 0 := by linarith [P.γ₀_nonneg, P.γin_nonneg]
+    have hd : P.damping = 0 := by rw [damping, ← hΓ0, zero_div]
+    refine iff_of_false (fun h => ?_) (by rw [← hΓ0, hin]; simp)
+    have h1 := ((P.waves_decay_iff hv one_ne_zero).1 (h 1 one_ne_zero)).2
+    rw [feedbackTerm, feedback, hin, hd] at h1
+    simp at h1
   have hℏ := P.ℏ_pos
   have hm := P.m_pos
   have hg := P.γR_pos
@@ -768,11 +803,12 @@ theorem hasDerivAt_intensity : HasDerivAt P.intensity
   field_simp
   ring
 
-/-- **A negative slope is unstable.** If the intensity relation falls with the density at `n₀`, then
-at every sufficiently small nonzero momentum some plane wave does not decay. The converse fails:
-`stable_iff` has unstable states with a positive slope. -/
-theorem not_stable_of_slope_neg (hv : P.v = 0) (h : deriv P.intensity P.n₀ < 0) :
-    ∀ᶠ q in 𝓝[≠] (0 : ℝ), ¬ P.WavesDecay q := by
+/-- **At a negative slope some wave grows.** If the intensity relation falls with the density at
+`n₀`, then at every sufficiently small nonzero momentum some plane wave solves the linearised
+equations and grows in time. Its growth rate `x` is real. -/
+theorem exists_growing_wave_of_slope_neg (hv : P.v = 0) (h : deriv P.intensity P.n₀ < 0) :
+    ∀ᶠ q in 𝓝[≠] (0 : ℝ), ∃ x : ℝ, 0 < x ∧ ∃ u w r : ℂ, (u, w, r) ≠ 0 ∧
+      P.IsPerturbation (realWave 0 q x) (wave u w q x) (realWave r q x) := by
   have hg := P.γR_pos
   have hℏ := P.ℏ_pos
   rw [P.hasDerivAt_intensity.deriv] at h
@@ -784,8 +820,22 @@ theorem not_stable_of_slope_neg (hv : P.v = 0) (h : deriv P.intensity P.n₀ < 0
     unfold freqSq feedbackTerm energyS energyE kinetic
     fun_prop
   filter_upwards [((hc.tendsto 0).eventually_lt_const h0).filter_mono nhdsWithin_le_nhds,
-    self_mem_nhdsWithin] with q h1 hq h2
-  exact h1.not_gt ((P.waves_decay_iff hv hq).1 h2).1
+    self_mem_nhdsWithin] with q h1 hq
+  obtain ⟨x, hx, hx0⟩ := exists_pos_root (2 * P.damping + P.γR)
+    (P.damping ^ 2 + P.freqSq q + 2 * P.damping * P.γR) h1
+  obtain ⟨u, w, r, hne, hm⟩ := P.exists_isMode_iff.2
+    ((P.charPoly_of_rest hv q x).trans (by exact_mod_cast hx0))
+  exact ⟨x, hx, u, w, r, hne, (P.isPerturbation_wave_iff hq).2 hm⟩
+
+/-- **A negative slope is unstable.** If the intensity relation falls with the density at `n₀`, then
+at every sufficiently small nonzero momentum the plane waves do not all decay; by
+`exists_growing_wave_of_slope_neg` one of them grows. The converse fails: `stable_iff` has unstable
+states with a positive slope. -/
+theorem not_stable_of_slope_neg (hv : P.v = 0) (h : deriv P.intensity P.n₀ < 0) :
+    ∀ᶠ q in 𝓝[≠] (0 : ℝ), ¬ P.WavesDecay q := by
+  filter_upwards [P.exists_growing_wave_of_slope_neg hv h] with q hq hdecay
+  obtain ⟨x, hx, u, w, r, hne, hm⟩ := hq
+  exact hx.not_gt (by simpa using hdecay x u w r hne hm)
 
 /-! ### The gap at small momentum -/
 
@@ -848,7 +898,7 @@ of `exampleParams` the state of density `n` is stable if and only if `n < 1/6`. 
 `U_R γ_in/(U γ_R)` is 10 at every density, so it does not decide the stability. -/
 theorem exampleParams_stable_iff (n : ℝ) (hn : 0 < n) :
     (∀ q : ℝ, q ≠ 0 → (exampleParams n hn).WavesDecay q) ↔ n < 1 / 6 := by
-  rw [stable_iff _ rfl (by simp only [exampleParams, Ueff]; norm_num) (by norm_num [exampleParams])]
+  rw [stable_iff _ rfl (by simp only [exampleParams, Ueff]; norm_num)]
   simp only [exampleParams]
   constructor <;> intro h <;> linarith
 

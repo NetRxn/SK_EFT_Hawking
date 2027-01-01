@@ -14,7 +14,9 @@ same distance of `ω` from zero.
 ## A density with a uniform loss rate and a relaxing current
 
 `∂ₜ n + ∂ₓ j = -Γ n`, `τ ∂ₜ j + j = -D ∂ₓ n` on a line. For `Γ = 0` the plane waves have the
-denominator `D k² - τ ω² - i ω` of the retarded diffusion model of CHHK (arXiv:2509.18255).
+denominator `D k² - τ ω² - i ω` of the retarded diffusion model of CHHK (arXiv:2509.18255). A
+current that relaxes in this way is the model of C. Cattaneo (1948), and the density then obeys a
+telegraph equation. This source is given from memory and was not checked.
 
 * `IsLossyDensity.lossyFactor_eq_zero`, `exists_planeWave_iff`: the exact dispersion relation
   `(ζ + Γ)(1 + τ ζ) + D k² = 0`.
@@ -34,14 +36,16 @@ definitions.
 
 * `condensateMargin_le`, `norm_condensateResponse_le`: an explicit disk without poles, and the bound
   on the response there, for every flow velocity.
-* `gapped_iff_loss`: **a disk around `ζ = 0` that no pole enters at small nonzero momentum exists if
-  and only if `a > 0`.** So the loss is the cause.
+* `gapped_iff_loss`: **for a reservoir that relaxes at a rate `g > 0`, a disk around `ζ = 0` that no
+  pole enters at small nonzero momentum exists if and only if `a > 0`.** So at fixed `g > 0` the
+  loss decides.
 * `re_eq_zero_of_lossless`: without loss and feedback the poles that return to zero are undamped
-  sound waves of the condensate. The diffusion pole does not return in this model; it returns in the
-  first model.
+  Bogoliubov waves of the condensate (sound at small `q` for `B > 0`). The diffusion pole does not
+  return in this model; it returns in the first model.
 * `tendsto_dkm_ray`, `tendsto_condensateResponse_ray`, `not_eventually_eq_dkm`: on the curves
-  `ω = c k²` the spectral function of the diffusion model tends to `χ D c/(c² + D²) > 0` and the
-  response of the condensate tends to zero. So they are not proportional near `k = 0`.
+  `ω = c k²` the spectral function of the diffusion model tends to `χ D c/(c² + D²)`, which is
+  positive for `c > 0`, and the response of the condensate tends to zero. So they are not
+  proportional near `k = 0`.
 
 The source of the second part is `E1_DKM_DIFFUSION_OBSTRUCTION.md` in
 `docs/audits/2026-10-17-publication-substance-construction/`, whose disk of radius `min(a, g)/2` is
@@ -49,7 +53,8 @@ extended here to every radius below `min(a, g)`. The equations there are those o
 (arXiv:2311.01392), appendix B.
 
 Not covered: the branch that is not compensated, a bound on the distance from a diffusion model on a
-band away from `k = 0`, and inhomogeneous states. Nothing is said about stability at larger momenta.
+band away from `k = 0`, the exclusion of exact equality with the diffusion model on an open set of
+`(ω, k)`, and inhomogeneous states. Nothing is said about stability at larger momenta.
 -/
 
 noncomputable section
@@ -333,8 +338,9 @@ section Condensate
 
 variable {ℏ m n₀ B C a g r : ℝ}
 
-/-- At zero momentum the poles are `-g` and, twice, `-a`. So the distance of the poles from zero
-tends to at most `min(a, g)`, the limit of the radii in `condensateMargin_le`. -/
+/-- At zero momentum the poles are `-g` and, twice, `-a`. By continuity of the roots the distance of
+the poles from zero tends to `min(a, g)` as `q → 0` (not proved here), the limit of the radii in
+`condensateMargin_le`. -/
 theorem condensateCubic_zero (ℏ m B C a g v : ℝ) (ζ : ℂ) :
     condensateCubic ℏ m B C a g v 0 ζ = (ζ + g) * (ζ + a) ^ 2 := by
   simp [condensateCubic, drivenCubic, kinetic]
@@ -438,9 +444,10 @@ theorem gapped_iff_loss (hm : 0 ≤ m) (hB : 0 ≤ B) (hC : 0 ≤ C) (ha : 0 ≤
       hB hC (by linarith) (by linarith)
     exact ⟨_, hr, κ, hκ, fun q _ hq => h v q hq⟩
 
-/-- **The lossless poles are sound waves.** For `a = 0` and no feedback every pole other than `-g`
-is purely imaginary in `ζ`, that is, the frequency is real and the wave is undamped. So the poles
-that return to zero with the loss removed are not diffusion poles. -/
+/-- **The lossless poles are undamped Bogoliubov waves** (sound at small `q` for `B > 0`). For
+`a = 0` and no feedback every pole other than `-g` is purely imaginary in `ζ`, that is, the
+frequency is real and the wave is undamped. So the poles that return to zero with the loss removed
+are not diffusion poles. -/
 theorem re_eq_zero_of_lossless (hm : 0 ≤ m) (hB : 0 ≤ B) {v q : ℝ} {ζ : ℂ} (hζ : ζ ≠ -g)
     (h : condensateCubic ℏ m B 0 0 g v q ζ = 0) : ζ.re = 0 := by
   have hk : 0 ≤ kinetic ℏ m q := by unfold kinetic; positivity
