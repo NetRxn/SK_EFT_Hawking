@@ -13,9 +13,11 @@ each type, `D` layers of CNOTs and `s = max 1 (w/2)`, below `p₀ = 1/(2ek)²` o
 error type is decoded wrongly with probability at most
 `(N/k) (p/p₀)^(⌈d/s⌉/2) / (1 - (p/p₀)^(1/2))`. Here `N` is the number of
 elementary faults, `T` times the number in one round, and `k` depends on `w`,
-`c` and `D` only (`circuitDegree`). For fixed `p < p₀` the failure probability of a family of codes
-tends to zero when `w`, `c` and `D` are bounded and `d` grows faster than
-`log N`.
+`c` and `D` only (`circuitDegree`). For `d ≥ 1` the bound holds with a further factor
+`1/⌈d/s⌉` (`RoundCircuit.measure_circuit_failure_le_div`,
+`CSSCode.measure_circuit_failure_le_div`). For fixed `p < p₀` the failure
+probability of a family of codes tends to zero when `w`, `c` and `D` are bounded
+and `d` grows faster than `log N`.
 
 Reasons for the two constants. One fault can leave an error of weight `s`, so
 `⌈d/s⌉` faults may suffice for a logical error; no special gate order is assumed
@@ -422,6 +424,35 @@ theorem degree_faultMatrix_le {w c : ℕ} (hw : 1 ≤ w) (hc : 1 ≤ c)
 
 /-! ### Threshold for one error type -/
 
+/-- The fault distance as a lower bound `⌈d/s⌉`, for the operators seen by the fault matrix. -/
+private theorem le_card_of_undetected {W : Submodule (ZMod 2) (ι → ZMod 2)} {d w : ℕ}
+    (hSW : CSSCode.rowSpace C.S ≤ W) (horth : ∀ v ∈ W, C.H *ᵥ v = 0)
+    (hS : ∀ r, (univ.filter fun i => C.S r i ≠ 0).card ≤ w)
+    (hd : ∀ v : ι → ZMod 2, C.H *ᵥ v = 0 → v ∉ W → d ≤ (binSupp v).card)
+    (g : Fin T × C.Fault → ZMod 2) (hg : C.faultMatrix T *ᵥ g = 0)
+    (hgW : g ∉ W.comap (total ∘ₗ C.circuitHistory T)) :
+    (d + max 1 (w / 2) - 1) / max 1 (w / 2) ≤ (binSupp g).card := by
+  have hs : 0 < max 1 (w / 2) := lt_max_of_lt_left one_pos
+  have h1 : C.qubitError g (Fin.last T) ∉ W := by
+    rw [← total_circuitHistory]; exact hgW
+  have h2 := C.le_mul_card_of_undetected hSW horth hS hd hg h1
+  refine Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hs).2 ?_)
+  rw [Nat.succ_mul, mul_comm]
+  omega
+
+/-- The wrong outcomes, written with the fault matrix. -/
+private theorem failure_set_eq {W : Submodule (ZMod 2) (ι → ZMod 2)}
+    {Dec : (Fin (T + 1) → ρ → ZMod 2) → Fin T × C.Fault → ZMod 2}
+    {D' : (Fin (T + 1) × ρ → ZMod 2) → Fin T × C.Fault → ZMod 2}
+    (hDD' : ∀ f, D' (C.faultMatrix T *ᵥ f) = Dec (C.measured f)) {Ω' : Type*}
+    (f : Ω' → Fin T × C.Fault → ZMod 2) :
+    {ω | C.qubitError (f ω) (Fin.last T) +
+        C.qubitError (Dec (C.measured (f ω))) (Fin.last T) ∉ W} =
+      {ω | f ω + D' (C.faultMatrix T *ᵥ f ω) ∉ W.comap (total ∘ₗ C.circuitHistory T)} := by
+  ext ω
+  simp only [Set.mem_ofPred_eq, Submodule.mem_comap, LinearMap.comp_apply, map_add, hDD',
+    total_circuitHistory]
+
 /-- **Threshold under circuit faults, one error type.** Let checks have weight at
 most `w`, qubits lie in at most `c` checks of each type, and nontrivial
 zero-syndrome operators have weight at least `d`. If the elementary faults of
@@ -450,26 +481,43 @@ theorem measure_circuit_failure_le {W : Submodule (ZMod 2) (ι → ZMod 2)} {d w
           (1 - √(p / clusterThreshold (circuitDegree w c D))))) := by
   classical
   obtain ⟨D', hD', hDD'⟩ := C.exists_decoder_of_faults hDec
-  have hs : 0 < max 1 (w / 2) := lt_max_of_lt_left one_pos
-  have hmain := measure_decodingFailure_le (H := C.faultMatrix T)
-    (W := W.comap (total ∘ₗ C.circuitHistory T)) (one_le_circuitDegree hw hc D)
-    (C.degree_faultMatrix_le hw hc hS hSc hH hHc)
-    (d := (d + max 1 (w / 2) - 1) / max 1 (w / 2)) (fun g hg hgW => by
-      have h1 : C.qubitError g (Fin.last T) ∉ W := by
-        rw [← total_circuitHistory]; exact hgW
-      have h2 := C.le_mul_card_of_undetected hSW horth hS hd hg h1
-      refine Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hs).2 ?_)
-      rw [Nat.succ_mul, mul_comm]
-      omega)
+  have hmain := measure_decodingFailure_le (H := C.faultMatrix T) (one_le_circuitDegree hw hc D)
+    (C.degree_faultMatrix_le hw hc hS hSc hH hHc) (C.le_card_of_undetected hSW horth hS hd)
     hD' hloc hp hf
-  have hcard : Fintype.card (Fin T × C.Fault) = T * Fintype.card C.Fault := by
-    rw [Fintype.card_prod, Fintype.card_fin]
-  rw [hcard] at hmain
-  refine le_trans (le_of_eq ?_) hmain
-  congr 1
-  ext ω
-  simp only [Set.mem_ofPred_eq, Submodule.mem_comap, LinearMap.comp_apply, map_add, hDD',
-    total_circuitHistory]
+  rwa [Fintype.card_prod, Fintype.card_fin, ← C.failure_set_eq hDD'] at hmain
+
+/-- **Threshold under circuit faults, one error type, with the factor `1/⌈d/s⌉`.** Under the
+hypotheses of `RoundCircuit.measure_circuit_failure_le` and for `d ≥ 1`, the correction leaves a
+nontrivial operator with probability at most
+`(N/(⌈d/s⌉ k)) (p/p₀)^(⌈d/s⌉/2) / (1 - (p/p₀)^(1/2))`. The factor is `1/⌈d/s⌉` and not `1/d`
+because the sets that are counted consist of faults, and `⌈d/s⌉` is the bound for the number of
+faults in an undetected nontrivial set. -/
+theorem measure_circuit_failure_le_div {W : Submodule (ZMod 2) (ι → ZMod 2)} {d w c : ℕ}
+    (hd1 : 1 ≤ d) (hw : 1 ≤ w) (hc : 1 ≤ c)
+    (hSW : CSSCode.rowSpace C.S ≤ W) (horth : ∀ v ∈ W, C.H *ᵥ v = 0)
+    (hS : ∀ r, (univ.filter fun i => C.S r i ≠ 0).card ≤ w)
+    (hSc : ∀ i, (univ.filter fun r => C.S r i ≠ 0).card ≤ c)
+    (hH : ∀ r, (univ.filter fun i => C.H r i ≠ 0).card ≤ w)
+    (hHc : ∀ i, (univ.filter fun r => C.H r i ≠ 0).card ≤ c)
+    (hd : ∀ v : ι → ZMod 2, C.H *ᵥ v = 0 → v ∉ W → d ≤ (binSupp v).card)
+    {Dec : (Fin (T + 1) → ρ → ZMod 2) → Fin T × C.Fault → ZMod 2} (hDec : C.IsMinFaultDecoder Dec)
+    {μ : Measure Ω} {fail : Fin T × C.Fault → Set Ω} {p : ℝ≥0} (hloc : LocalStoch μ fail p)
+    (hp : (p : ℝ) < clusterThreshold (circuitDegree w c D))
+    {f : Ω → Fin T × C.Fault → ZMod 2} (hf : ∀ ω y, f ω y ≠ 0 → ω ∈ fail y) :
+    μ {ω | C.qubitError (f ω) (Fin.last T) +
+        C.qubitError (Dec (C.measured (f ω))) (Fin.last T) ∉ W} ≤
+      ENNReal.ofReal ((T * Fintype.card C.Fault : ℕ) /
+          (((d + max 1 (w / 2) - 1) / max 1 (w / 2) : ℕ) * circuitDegree w c D) *
+        (√(p / clusterThreshold (circuitDegree w c D)) ^
+            ((d + max 1 (w / 2) - 1) / max 1 (w / 2)) /
+          (1 - √(p / clusterThreshold (circuitDegree w c D))))) := by
+  classical
+  obtain ⟨D', hD', hDD'⟩ := C.exists_decoder_of_faults hDec
+  have hmain := measure_decodingFailure_le_div (H := C.faultMatrix T)
+    (Nat.div_pos (by omega) (lt_max_of_lt_left one_pos)) (one_le_circuitDegree hw hc D)
+    (C.degree_faultMatrix_le hw hc hS hSc hH hHc) (C.le_card_of_undetected hSW horth hS hd)
+    hD' hloc hp hf
+  rwa [Fintype.card_prod, Fintype.card_fin, ← C.failure_set_eq hDD'] at hmain
 
 omit [DecidableEq ι] in
 private theorem card_support_le {α : Type*} [Fintype α] (M : Matrix α ι (ZMod 2)) {w : ℕ}
@@ -549,6 +597,35 @@ def CircuitFailure (Q : CSSCode ρ ρ' ι) {τX : ρ → ι → Fin D} {τZ : ρ
     (Q.zRound τX τZ).qubitError fZ (Fin.last T) + (Q.zRound τX τZ).qubitError
       (DZ ((Q.zRound τX τZ).measured fZ)) (Fin.last T) ∉ rowSpace Q.HZ
 
+omit [DecidableEq ι] [DecidableEq ρ] [DecidableEq ρ'] in
+/-- The bounds for the two error types add up. Both are at most `T N / κ q`, where `N` bounds the
+number of elementary faults of one round. -/
+private theorem measure_union_le_of_faults (Q : CSSCode ρ ρ' ι) {w : ℕ}
+    (hrowX : ∀ r, (univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
+    (hrowZ : ∀ r, (univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
+    (τX : ρ → ι → Fin D) (τZ : ρ' → ι → Fin D) {μ : Measure Ω} {A B : Set Ω} {κ q : ℝ}
+    (hκ : 0 ≤ κ) (hq0 : 0 ≤ q)
+    (h1 : μ A ≤ ENNReal.ofReal ((T * Fintype.card (Q.xRound τX τZ).Fault : ℕ) / κ * q))
+    (h2 : μ B ≤ ENNReal.ofReal ((T * Fintype.card (Q.zRound τX τZ).Fault : ℕ) / κ * q)) :
+    μ (A ∪ B) ≤
+      ENNReal.ofReal (2 * T * ((D + 1) * (Fintype.card ι + Fintype.card ρ + Fintype.card ρ') +
+          (Fintype.card ρ + Fintype.card ρ') * w) / κ * q) := by
+  set N : ℕ := (D + 1) * (Fintype.card ι + Fintype.card ρ + Fintype.card ρ') +
+    (Fintype.card ρ + Fintype.card ρ') * w with hN
+  have hN1 : Fintype.card (Q.xRound τX τZ).Fault ≤ N :=
+    (Q.xRound τX τZ).card_fault_le hrowX hrowZ
+  have hN2 : Fintype.card (Q.zRound τX τZ).Fault ≤ N :=
+    ((Q.zRound τX τZ).card_fault_le hrowZ hrowX).trans_eq (by rw [hN]; ring)
+  have hbound : ∀ m : ℕ, m ≤ N → ENNReal.ofReal ((T * m : ℕ) / κ * q) ≤
+      ENNReal.ofReal ((T * N : ℕ) / κ * q) := fun m hm => by
+    refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ hq0)
+    gcongr
+  refine (measure_union_le _ _).trans
+    ((add_le_add (h1.trans (hbound _ hN1)) (h2.trans (hbound _ hN2))).trans_eq ?_)
+  rw [← ENNReal.ofReal_add (mul_nonneg (by positivity) hq0) (mul_nonneg (by positivity) hq0)]
+  congr 1
+  rw [hN]; push_cast; ring
+
 /-- **Threshold for CSS codes of bounded degree under circuit faults.** Checks
 have weight at most `w`, qubits lie in at most `c` checks of each type, and each
 of `T` rounds uses one ancilla per check and `D` layers of CNOTs. No condition on
@@ -586,30 +663,52 @@ theorem measure_circuit_failure_le (Q : CSSCode ρ ρ' ι) {d w c : ℕ}
     (fun v hv => Q.HZ_mulVec_eq_zero hv) hrowX hcolX hrowZ hcolZ hd.1 hDX hlocX hp hfX
   have h2 := (Q.zRound τX τZ).measure_circuit_failure_le hw hc le_rfl
     (fun v hv => Q.HX_mulVec_eq_zero hv) hrowZ hcolZ hrowX hcolX hd.2 hDZ hlocZ hp hfZ
-  have hk := RoundCircuit.one_le_circuitDegree hw hc D
-  have hk' : (0 : ℝ) < RoundCircuit.circuitDegree w c D := by exact_mod_cast hk
   have hx1 : √((p : ℝ) / clusterThreshold (RoundCircuit.circuitDegree w c D)) < 1 := by
-    rw [Real.sqrt_lt' one_pos, one_pow, div_lt_one (clusterThreshold_pos hk)]; exact hp
-  set q : ℝ := √(p / clusterThreshold (RoundCircuit.circuitDegree w c D)) ^
-      ((d + max 1 (w / 2) - 1) / max 1 (w / 2)) /
-    (1 - √(p / clusterThreshold (RoundCircuit.circuitDegree w c D))) with hq
-  have hq0 : 0 ≤ q := div_nonneg (by positivity) (by linarith)
-  set N : ℕ := (D + 1) * (Fintype.card ι + Fintype.card ρ + Fintype.card ρ') +
-    (Fintype.card ρ + Fintype.card ρ') * w with hN
-  have hN1 : Fintype.card (Q.xRound τX τZ).Fault ≤ N :=
-    (Q.xRound τX τZ).card_fault_le hrowX hrowZ
-  have hN2 : Fintype.card (Q.zRound τX τZ).Fault ≤ N :=
-    ((Q.zRound τX τZ).card_fault_le hrowZ hrowX).trans_eq (by rw [hN]; ring)
-  have hbound : ∀ m : ℕ, m ≤ N → ENNReal.ofReal ((T * m : ℕ) /
-      RoundCircuit.circuitDegree w c D * q) ≤
-        ENNReal.ofReal ((T * N : ℕ) / RoundCircuit.circuitDegree w c D * q) := fun m hm => by
-    refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ hq0)
-    gcongr
-  refine (measure_union_le _ _).trans
-    ((add_le_add (h1.trans (hbound _ hN1)) (h2.trans (hbound _ hN2))).trans_eq ?_)
-  rw [← ENNReal.ofReal_add (mul_nonneg (by positivity) hq0) (mul_nonneg (by positivity) hq0)]
-  congr 1
-  rw [hN]; push_cast; ring
+    rw [Real.sqrt_lt' one_pos, one_pow,
+      div_lt_one (clusterThreshold_pos (RoundCircuit.one_le_circuitDegree hw hc D))]
+    exact hp
+  exact Q.measure_union_le_of_faults hrowX hrowZ τX τZ (by positivity)
+    (div_nonneg (by positivity) (by linarith)) h1 h2
+
+/-- **Threshold for CSS codes of bounded degree under circuit faults, with the factor
+`1/⌈d/s⌉`.** Under the hypotheses of `CSSCode.measure_circuit_failure_le` and for `d ≥ 1`,
+minimum-fault decoding of the two types fails with probability at most
+`(2TN/(⌈d/s⌉ k)) (p/p₀)^(⌈d/s⌉/2) / (1 - (p/p₀)^(1/2))`, where `s = max 1 (w/2)` and
+`N = (D+1)(n + |ρ| + |ρ'|) + (|ρ| + |ρ'|) w`. -/
+theorem measure_circuit_failure_le_div (Q : CSSCode ρ ρ' ι) {d w c : ℕ}
+    (hd1 : 1 ≤ d) (hd : Q.DistanceAtLeast d) (hw : 1 ≤ w) (hc : 1 ≤ c)
+    (hrowX : ∀ r, (univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
+    (hcolX : ∀ i, (univ.filter fun r => Q.HX r i ≠ 0).card ≤ c)
+    (hrowZ : ∀ r, (univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
+    (hcolZ : ∀ i, (univ.filter fun r => Q.HZ r i ≠ 0).card ≤ c)
+    {τX : ρ → ι → Fin D} {τZ : ρ' → ι → Fin D}
+    {DX : (Fin (T + 1) → ρ' → ZMod 2) → Fin T × (Q.xRound τX τZ).Fault → ZMod 2}
+    (hDX : (Q.xRound τX τZ).IsMinFaultDecoder DX)
+    {DZ : (Fin (T + 1) → ρ → ZMod 2) → Fin T × (Q.zRound τX τZ).Fault → ZMod 2}
+    (hDZ : (Q.zRound τX τZ).IsMinFaultDecoder DZ)
+    {μ : Measure Ω} {p : ℝ≥0}
+    (hp : (p : ℝ) < clusterThreshold (RoundCircuit.circuitDegree w c D))
+    {failX : Fin T × (Q.xRound τX τZ).Fault → Set Ω} (hlocX : LocalStoch μ failX p)
+    {failZ : Fin T × (Q.zRound τX τZ).Fault → Set Ω} (hlocZ : LocalStoch μ failZ p)
+    {fX : Ω → Fin T × (Q.xRound τX τZ).Fault → ZMod 2} (hfX : ∀ ω y, fX ω y ≠ 0 → ω ∈ failX y)
+    {fZ : Ω → Fin T × (Q.zRound τX τZ).Fault → ZMod 2} (hfZ : ∀ ω y, fZ ω y ≠ 0 → ω ∈ failZ y) :
+    μ {ω | Q.CircuitFailure DX DZ (fX ω) (fZ ω)} ≤
+      ENNReal.ofReal (2 * T * ((D + 1) * (Fintype.card ι + Fintype.card ρ + Fintype.card ρ') +
+          (Fintype.card ρ + Fintype.card ρ') * w) /
+          (((d + max 1 (w / 2) - 1) / max 1 (w / 2) : ℕ) * RoundCircuit.circuitDegree w c D) *
+        (√(p / clusterThreshold (RoundCircuit.circuitDegree w c D)) ^
+            ((d + max 1 (w / 2) - 1) / max 1 (w / 2)) /
+          (1 - √(p / clusterThreshold (RoundCircuit.circuitDegree w c D))))) := by
+  have h1 := (Q.xRound τX τZ).measure_circuit_failure_le_div hd1 hw hc le_rfl
+    (fun v hv => Q.HZ_mulVec_eq_zero hv) hrowX hcolX hrowZ hcolZ hd.1 hDX hlocX hp hfX
+  have h2 := (Q.zRound τX τZ).measure_circuit_failure_le_div hd1 hw hc le_rfl
+    (fun v hv => Q.HX_mulVec_eq_zero hv) hrowZ hcolZ hrowX hcolX hd.2 hDZ hlocZ hp hfZ
+  have hx1 : √((p : ℝ) / clusterThreshold (RoundCircuit.circuitDegree w c D)) < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow,
+      div_lt_one (clusterThreshold_pos (RoundCircuit.one_le_circuitDegree hw hc D))]
+    exact hp
+  exact Q.measure_union_le_of_faults hrowX hrowZ τX τZ (by positivity)
+    (div_nonneg (by positivity) (by linarith)) h1 h2
 
 end CSSCode
 
@@ -653,6 +752,80 @@ theorem toric_measure_circuit_failure_le (L : ℕ) [NeZero L] {D T : ℕ}
   have h3 : (L + max 1 (4 / 2) - 1) / max 1 (4 / 2) = (L + 1) / 2 := by norm_num
   rw [h1, h2, h3]
   congr 2; push_cast; ring
+
+/-- **Toric code under circuit faults, prefactor linear in `L`.** Under the hypotheses of
+`toric_measure_circuit_failure_le` the outcome is wrong with probability at most
+`(16T(D+3)L/k) (p/p₀)^(⌈L/2⌉/2) / (1 - (p/p₀)^(1/2))`. -/
+theorem toric_measure_circuit_failure_le_div (L : ℕ) [NeZero L] {D T : ℕ}
+    {τX τZ : Site L → Edge L → Fin D}
+    {DX : (Fin (T + 1) → Site L → ZMod 2) → Fin T × ((code L).xRound τX τZ).Fault → ZMod 2}
+    (hDX : ((code L).xRound τX τZ).IsMinFaultDecoder DX)
+    {DZ : (Fin (T + 1) → Site L → ZMod 2) → Fin T × ((code L).zRound τX τZ).Fault → ZMod 2}
+    (hDZ : ((code L).zRound τX τZ).IsMinFaultDecoder DZ)
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {p : ℝ≥0}
+    (hp : (p : ℝ) < clusterThreshold (RoundCircuit.circuitDegree 4 2 D))
+    {failX : Fin T × ((code L).xRound τX τZ).Fault → Set Ω} (hlocX : LocalStoch μ failX p)
+    {failZ : Fin T × ((code L).zRound τX τZ).Fault → Set Ω} (hlocZ : LocalStoch μ failZ p)
+    {fX : Ω → Fin T × ((code L).xRound τX τZ).Fault → ZMod 2}
+    (hfX : ∀ ω y, fX ω y ≠ 0 → ω ∈ failX y)
+    {fZ : Ω → Fin T × ((code L).zRound τX τZ).Fault → ZMod 2}
+    (hfZ : ∀ ω y, fZ ω y ≠ 0 → ω ∈ failZ y) :
+    μ {ω | (code L).CircuitFailure DX DZ (fX ω) (fZ ω)} ≤
+      ENNReal.ofReal (16 * T * (D + 3) * L / RoundCircuit.circuitDegree 4 2 D *
+        (√(p / clusterThreshold (RoundCircuit.circuitDegree 4 2 D)) ^ ((L + 1) / 2) /
+          (1 - √(p / clusterThreshold (RoundCircuit.circuitDegree 4 2 D))))) := by
+  refine ((code L).measure_circuit_failure_le_div (d := L) (w := 4) (c := 2) (NeZero.pos L)
+    (distanceAtLeast L) (by norm_num) (by norm_num) starMatrix_row_card starMatrix_col_card
+    faceMatrix_row_card faceMatrix_col_card hDX hDZ hp hlocX hlocZ hfX hfZ).trans
+      (ENNReal.ofReal_le_ofReal ?_)
+  have h1 : (Fintype.card (Edge L) : ℝ) = 2 * (L : ℝ) ^ 2 := by
+    rw [Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_bool]
+    push_cast; ring
+  have h2 : (Fintype.card (Site L) : ℝ) = (L : ℝ) ^ 2 := by
+    rw [Fintype.card_prod, ZMod.card]
+    push_cast; ring
+  have h3 : (L + max 1 (4 / 2) - 1) / max 1 (4 / 2) = (L + 1) / 2 := by norm_num
+  have hk := RoundCircuit.one_le_circuitDegree (w := 4) (c := 2) (by norm_num) (by norm_num) D
+  have hk' : (0 : ℝ) < RoundCircuit.circuitDegree 4 2 D := by exact_mod_cast hk
+  have hx1 : √((p : ℝ) / clusterThreshold (RoundCircuit.circuitDegree 4 2 D)) < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow, div_lt_one (clusterThreshold_pos hk)]; exact hp
+  have hL : 0 < L := NeZero.pos L
+  have hm : (0 : ℝ) < ((L + 1) / 2 : ℕ) := by
+    exact_mod_cast Nat.div_pos (by omega : 2 ≤ L + 1) two_pos
+  have hLm : (L : ℝ) ≤ 2 * ((L + 1) / 2 : ℕ) := by
+    exact_mod_cast (by omega : L ≤ 2 * ((L + 1) / 2))
+  rw [h1, h2, h3]
+  refine mul_le_mul_of_nonneg_right ?_ (div_nonneg (by positivity) (by linarith))
+  rw [div_le_div_iff₀ (mul_pos hm hk') hk']
+  calc _ = 8 * T * (D + 3) * L * RoundCircuit.circuitDegree 4 2 D * (L : ℝ) := by
+        push_cast; ring
+    _ ≤ 8 * T * (D + 3) * L * RoundCircuit.circuitDegree 4 2 D *
+        (2 * ((L + 1) / 2 : ℕ)) := by gcongr
+    _ = _ := by ring
+
+/-- `CSSCode.measure_failure_le_div` for the toric code with one perfect round: the prefactor is
+`(4/5) L` where `toric_measure_failure_le` has `(4/5) L²`. -/
+example (L : ℕ) [NeZero L] {DX DZ : (Site L → ZMod 2) → Edge L → ZMod 2}
+    (hDX : IsMinWeightDecoder (code L).HZ DX) (hDZ : IsMinWeightDecoder (code L).HX DZ)
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {fail : Edge L → Set Ω} {p : ℝ≥0}
+    (hloc : LocalStoch μ fail p) (hp : (p : ℝ) < clusterThreshold 5)
+    {eX eZ : Ω → Edge L → ZMod 2} (heX : ∀ ω i, eX ω i ≠ 0 → ω ∈ fail i)
+    (heZ : ∀ ω i, eZ ω i ≠ 0 → ω ∈ fail i) :
+    μ {ω | (code L).LogicalFailure DX DZ (eX ω) (eZ ω)} ≤
+      ENNReal.ofReal (4 / 5 * L *
+        (((p : ℝ) / clusterThreshold 5) ^ ((L : ℝ) / 2) / (1 - √(p / clusterThreshold 5)))) := by
+  refine ((code L).measure_failure_le_div (d := L) (w := 4) (c := 2) (k := 5) (NeZero.pos L)
+    (distanceAtLeast L) (by norm_num) (by norm_num) starMatrix_row_card starMatrix_col_card
+    faceMatrix_row_card faceMatrix_col_card hDX hDZ hloc hp heX heZ).trans_eq ?_
+  have hcard : (Fintype.card (Edge L) : ℝ) = 2 * (L : ℝ) ^ 2 := by
+    rw [Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_bool]
+    push_cast; ring
+  have hL : (L : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne L
+  rw [hcard]
+  congr 2
+  push_cast
+  field_simp
+  norm_num
 
 section Schedule
 

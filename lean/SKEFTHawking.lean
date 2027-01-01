@@ -5849,6 +5849,7 @@ import SKEFTHawking.MarkovSemigroups.Dobrushin.SingleSiteUpdate
 import SKEFTHawking.MarkovSemigroups.Dobrushin.FiniteDependence
 import SKEFTHawking.MarkovSemigroups.Dobrushin.UniquenessTheorem
 import SKEFTHawking.MarkovSemigroups.Dobrushin.InfinitePairs
+import SKEFTHawking.MarkovSemigroups.Dobrushin.FiniteRangeUniqueness
 import SKEFTHawking.SupertranslationBound
 import SKEFTHawking.EvenUnimodularRanks
 import SKEFTHawking.A1ExtLowDegrees
@@ -5857,6 +5858,31 @@ import SKEFTHawking.A1ExtAllDegrees
 import SKEFTHawking.SpinZ4Homotopy
 import SKEFTHawking.SpinZ4Resolution
 import SKEFTHawking.SpinZ4Ext
+import SKEFTHawking.ConicalSurfaceCoefficient
+import SKEFTHawking.DKMBootstrap.SumRuleThermometer
+import SKEFTHawking.Detection.PoissonArrivalSource
+import SKEFTHawking.Detection.RelativeEntropyTest
+import SKEFTHawking.EvenUnimodularTheta
+import SKEFTHawking.ExceptionalPointPrecision
+import SKEFTHawking.FaultTolerance.CorrelatedNoise
+import SKEFTHawking.FaultTolerance.EncodedPauliDistance
+import SKEFTHawking.FaultTolerance.ToricRowWeightExample
+import SKEFTHawking.FaultTolerance.WitnessCount
+import SKEFTHawking.FinitePeriodicComposite
+import SKEFTHawking.IsingInfluence
+import SKEFTHawking.KramersNoiseFloor
+import SKEFTHawking.LatticeCharacterGrowth
+import SKEFTHawking.LatticeGauge.LinkAverageBound
+import SKEFTHawking.MarkovSemigroups.Dobrushin.Concentration
+import SKEFTHawking.MarkovSemigroups.Dobrushin.HeatBathConcentration
+import SKEFTHawking.QuantumCrooks.DissipationRecord
+import SKEFTHawking.QuantumCrooks.NoisyWork
+import SKEFTHawking.QuantumNetwork.CompiledRotationDistance
+import SKEFTHawking.QuantumNetwork.CorrelationRankWitness
+import SKEFTHawking.SU3k2ModularData
+import SKEFTHawking.SphereHeatTrace
+import SKEFTHawking.ShearedChannelCutoff
+import SKEFTHawking.TransverseTracelessDegree
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

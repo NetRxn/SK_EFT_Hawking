@@ -26,6 +26,11 @@ published theorem count by one.)
 `voigtModulus` and `reussModulus` genuinely *are* the Voigt and Reuss averages; it is the *bracket*
 that is not formalized.
 
+For a scalar coefficient (permittivity or conductivity) the bracket is proved on finite periodic
+grids: `wiener_bounds` in `FinitePeriodicComposite.lean` puts the effective quadratic form between
+`reussModulus εh εi f` and `voigtModulus εh εi f`. The elastic case, for a bulk or shear modulus,
+is open here.
+
 The Reuss ≤ Voigt gap is exactly `f(1−f)(M₁−M₂)²/((1−f)M₂+fM₁) ≥ 0` (an AM–HM inequality).
 
 ## Wave-3 headline

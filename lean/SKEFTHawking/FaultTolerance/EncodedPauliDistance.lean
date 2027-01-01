@@ -887,7 +887,7 @@ mixture of the residuals, the half diamond distance between `K` and ideal storag
 `(2n/(d(w-1))) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`, for code distance at least `d ≥ 1`: the
 bound of `CSSCode.measure_failure_le_rowWeight_div`. Here `p` is the rate of "`X` or `Z`" on a
 qubit: one event `fail i` covers both types of error on qubit `i`. -/
-theorem stored_state_error_le_rowWeight [Fintype ρ] [Fintype ρ'] (Q : CSSCode ρ ρ' ι) {d w : ℕ}
+theorem stored_state_error_le_rowWeight (Q : CSSCode ρ ρ' ι) {d w : ℕ}
     (hd : Q.DistanceAtLeast d) (hd1 : 1 ≤ d) (hw : 2 ≤ w)
     (hrowX : ∀ r, (Finset.univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
     (hrowZ : ∀ r, (Finset.univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)

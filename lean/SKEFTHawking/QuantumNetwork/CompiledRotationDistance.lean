@@ -11,11 +11,13 @@ applying the word, and discarding (or resetting) the ancillas. All distances are
 the stabilized distance in the normalization `½‖·‖_◇`, which is at most `1` between channels.
 
 * `rectDiamondDist_phaseDampKraus` : for `Φ_z`, which keeps the populations of a qubit and
-  multiplies the coherence `ρ₁₀` by `z`, the distance between `Φ_z` and `Φ_w` is `|z - w|/2`.
+  multiplies the coherence `ρ₁₀` by `z`, the distance between `Φ_z` and `Φ_w` is `|z - w|/2`, for
+  `z, w` in the closed unit disc.
   `rectDiamondDist_phaseDampKraus_phaseGate` is the case of a unitary second channel.
 * `stabOut_compiledKraus_eq_phaseDampKraus` : if a three-qubit word fixes `|0,00⟩` and maps
   `|1,00⟩` to `|1⟩ ⊗ |v⟩`, then discarding the ancillas leaves exactly `Φ_{v₀₀}`.
-* `exists_word_rectDiamondDist_le` : for the word of `Gate3.kmm_z_rotation_word` the distance is
+* `exists_word_rectDiamondDist_le` : there is a word (the proof uses that of
+  `Gate3.kmm_z_rotation_word`) for which the distance is
   `|v₀₀ - e^{iφ}|/2`, at most `1/(√2 2ᵏ)`, at length at most `16800 k + 270`.
   `exists_word_rectDiamondDist_le_eps` is the same in terms of the target error `ε`.
 * `rectDiamondDist_discardKraus_le` : for any isometry into system and ancilla with block `A` on
@@ -23,9 +25,11 @@ the stabilized distance in the normalization `½‖·‖_◇`, which is at most 
   unitary `U` is at most `‖A - U‖ + ‖L‖²/2`.
 
 Scope. The statements are for a compiler that discards or resets its ancillas after each rotation.
+Applying a word means applying its matrix.
 If the ancillas must come back clean, the relevant statement is the coherent one,
 `Gate3.kmm_z_rotation_operational`, which bounds the squared vector error by order `2⁻ᵏ`, hence the
-error by order `2^(-k/2)`. The results are for one rotation, not for a circuit.
+error by order `2^(-k/2)`. That is a separate existence statement about its own word, and it is not
+connected to the statements here. The results are for one rotation, not for a circuit.
 That an incoherent error enters quadratically in the leakage amplitude is well known.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
@@ -203,7 +207,8 @@ private theorem rectDiamondDist_of_coherence {m₁ m₂ : ℕ}
     rwa [hone, mul_one] at hle
 
 /-- **Exact distance between two phase-damping channels:** `|z - w|/2` in the normalization
-`½‖·‖_◇`, for all `z, w` in the closed unit disc. -/
+`½‖·‖_◇`, for all `z, w` in the closed unit disc. The channel `dephasingKraus γ` is
+`Φ_{1 - 2γ}`, and `diamondDist_dephasing_eq` is the case `w = 1`. -/
 theorem rectDiamondDist_phaseDampKraus {z w : ℂ} (hz : ‖z‖ ≤ 1) (hw : ‖w‖ ≤ 1) :
     rectDiamondDist (phaseDampKraus z) (phaseDampKraus w) = ‖z - w‖ / 2 :=
   rectDiamondDist_of_coherence (stabOut_phaseDampKraus hz) (stabOut_phaseDampKraus hw)
@@ -258,7 +263,8 @@ open scoped Matrix.Norms.L2Operator in
 `L = leakageBlock V` on the others. The channel after discarding the ancilla is
 `ρ ↦ A ρ Aᴴ + ∑ⱼ Lⱼ ρ Lⱼᴴ`, and its distance from conjugation by a unitary `U` is at most
 `‖A - U‖ + ‖L‖²/2`, in the operator norm and the normalization `½‖·‖_◇`. This is for a compiler
-that discards or resets the ancilla; it is not a bound on the coherent error. -/
+that discards or resets the ancilla; it is not a bound on the coherent error. For a compiled
+`z`-rotation the exact value above is smaller by a factor between 2 and 4. -/
 theorem rectDiamondDist_discardKraus_le {n a : ℕ} {V : Matrix (Fin n × Fin (a + 1)) (Fin n) ℂ}
     (hV : Vᴴ * V = 1) {U : Matrix (Fin n) (Fin n) ℂ} (hU : U ∈ Matrix.unitaryGroup (Fin n) ℂ) :
     rectDiamondDist (discardKraus V) (unitaryKraus U)
@@ -429,7 +435,7 @@ theorem rectDiamondDist_compiledKraus_phaseGate {u : ℂ} (hu : ‖u‖ = 1) :
 end Word
 
 /-- **Error of the compiled z-rotation with discarded ancillas.** For every angle `φ` and every `k`
-there is a three-qubit Clifford+T word of length at most `16800 k + 270` (the word of
+there is a three-qubit Clifford+T word of length at most `16800 k + 270` (the proof uses the word of
 `Gate3.kmm_z_rotation_word`) such that preparing the two ancillas in `|00⟩`, applying the word and
 discarding the ancillas is at stabilized distance exactly `|z - e^{iφ}|/2` from the rotation
 `diag(1, e^{iφ})`, with `z` the amplitude of `|1,00⟩` in the image of `|1,00⟩`, and this is at most

@@ -100,7 +100,9 @@ theorem kronecker_modular_rel {A D : Matrix m m ℂ} {B E : Matrix n n ℂ} {a b
 /-- **Modular data with a charge conjugation.** `S` is the `S`-matrix, `θ` the diagonal of `T`, `v`
 the vacuum, `C` the charge conjugation and `z` a phase. `θ` may contain a common factor: `θ v = 1`
 is not required, and changing the factor changes `z` (`IsModularData.smul_twist`). The fusion rules
-are not part of the definition. These are necessary conditions, not a realizability statement. -/
+are not part of the definition. These are necessary conditions, not a realizability statement:
+integrality and nonnegativity of the Verlinde sums and the sign of `S` are not imposed. For example
+`-S` with phase `-z` also satisfies the relations. -/
 structure IsModularData (S : Matrix m m ℂ) (θ : m → ℂ) (v : m) (C : Equiv.Perm m) (z : ℂ) :
     Prop where
   /-- `Sᵀ = S`. -/
@@ -282,7 +284,7 @@ theorem zetaThree_sum : ω ^ 2 + ω + 1 = 0 := by
   linear_combination h
 
 /-- The complex conjugate of `ω` is `ω²`. -/
-theorem star_zetaThree :star ω = ω ^ 2 := by
+theorem star_zetaThree : star ω = ω ^ 2 := by
   have h : star ω * ω = 1 := by
     rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq,
       zetaThree_isPrimitiveRoot.norm'_eq_one (by norm_num)]
@@ -306,7 +308,7 @@ noncomputable def z3Theta : Fin 3 → ℂ := ![1, ω ^ 2, ω ^ 2]
 def z3Fusion (x y z : Fin 3) : ℕ := if x + y = z then 1 else 0
 
 /-- The `S`-matrix of the `ℤ/3` factor is symmetric. -/
-theorem z3S_transpose :z3Sᵀ = z3S := by
+theorem z3S_transpose : z3Sᵀ = z3S := by
   ext x y
   simp only [z3S, Matrix.transpose_apply, Matrix.of_apply]
   congr 2; ring
@@ -332,7 +334,7 @@ theorem star_z3S (x y : Fin 3) :
   congr 2; ring
 
 /-- The `S`-matrix of the `ℤ/3` factor is unitary. -/
-theorem z3S_mul_conjTranspose :z3S * z3Sᴴ = 1 := by
+theorem z3S_mul_conjTranspose : z3S * z3Sᴴ = 1 := by
   ext x y
   have h : (z3S * z3Sᴴ) x y
       = (1 + ω ^ (2 * (x : ℕ) + 4 * (y : ℕ)) + ω ^ (2 * (2 * (x : ℕ) + 4 * (y : ℕ)))) / 3 := by
@@ -647,7 +649,7 @@ private theorem star_fibV :
   simp [neg_div, Complex.conj_ofNat]
 
 /-- The nontrivial twist of the Fibonacci factor is `ζ⁹ = exp(6πi/5)`. -/
-theorem fibThetaBar_one :fibThetaBar 1 = ζ ^ 9 := by
+theorem fibThetaBar_one : fibThetaBar 1 = ζ ^ 9 := by
   change star (SelfDualModularData.fibV ^ 8) = _
   rw [star_pow, star_fibV, zetaFifteen, ← Complex.exp_natCast_mul, ← Complex.exp_natCast_mul,
     Complex.exp_eq_exp_iff_exists_int]
@@ -706,7 +708,7 @@ theorem suS_isModularData : IsModularData suS suTdiag 0 suConj 1 := by
   exact h
 
 /-- `S` is symmetric. -/
-theorem suS_transpose :suSᵀ = suS := suS_isModularData.symm
+theorem suS_transpose : suSᵀ = suS := suS_isModularData.symm
 
 /-- **`S` is unitary.** -/
 theorem suS_mul_conjTranspose : suS * suSᴴ = 1 := suS_isModularData.unitary

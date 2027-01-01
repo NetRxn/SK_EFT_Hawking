@@ -24,8 +24,9 @@ them. There are at most `n (ek)^m / k` such sets and at most `2^m` choices of
 the half.
 
 The union bound over these sets is `LocalStoch.measure_le_of_count_div`, which counts
-every set once and so gains a factor `1/d`. The theorems here use the weaker
-`LocalStoch.measure_le_of_count`; `RowWeightThreshold` has statements with the factor.
+every set once and so gains a factor `1/d`. For `d ≥ 1` the two bounds above hold with
+this factor (`measure_decodingFailure_le_div`, `CSSCode.measure_failure_le_div`); the
+versions without it also cover `d = 0`.
 
 `localStoch_of_iIndepSet`: independent failures of probability at most `p` are
 an instance of the noise model.
@@ -269,6 +270,35 @@ theorem measure_decodingFailure_le {H : Matrix ρ ι (ZMod 2)} [DecidableRel (qu
   obtain ⟨K, hcut, hne, hdK, hhalf⟩ := exists_cluster hd hD hω
   exact ⟨K, binSupp (e ω), hcut, hne, hdK, hhalf, fun i hi => he ω i (mem_binSupp.1 hi)⟩
 
+/-- **Threshold for one check matrix, with the factor `1/d`.** Under the hypotheses of
+`measure_decodingFailure_le` and for `d ≥ 1`, minimum-weight decoding leaves a residual
+outside `W` with probability at most `(n/(dk)) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`. -/
+theorem measure_decodingFailure_le_div {H : Matrix ρ ι (ZMod 2)}
+    [DecidableRel (qubitGraph H).Adj]
+    {W : Submodule (ZMod 2) (ι → ZMod 2)} {d k : ℕ} (hd1 : 1 ≤ d) (hk : 1 ≤ k)
+    (hdeg : ∀ i, (qubitGraph H).degree i ≤ k + 1)
+    (hd : ∀ c : ι → ZMod 2, H *ᵥ c = 0 → c ∉ W → d ≤ (binSupp c).card)
+    {D : (ρ → ZMod 2) → ι → ZMod 2} (hD : IsMinWeightDecoder H D)
+    {μ : Measure Ω} {fail : ι → Set Ω} {p : ℝ≥0} (hloc : LocalStoch μ fail p)
+    (hp : (p : ℝ) < clusterThreshold k)
+    {e : Ω → ι → ZMod 2} (he : ∀ ω i, e ω i ≠ 0 → ω ∈ fail i) :
+    μ {ω | e ω + D (H *ᵥ e ω) ∉ W} ≤
+      ENNReal.ofReal (Fintype.card ι / (d * k) * (√(p / clusterThreshold k) ^ d /
+        (1 - √(p / clusterThreshold k)))) := by
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hx : √(p / clusterThreshold k) = 2 * (Real.exp 1 * k) * √(p : ℝ) := by
+    rw [sqrt_div_clusterThreshold]; ring
+  have hx1 : √(p / clusterThreshold k) < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow, div_lt_one (clusterThreshold_pos hk)]; exact hp
+  rw [hx] at hx1 ⊢
+  refine hloc.measure_le_of_count_div (P := NoCut (qubitGraph H))
+    (N := fun m => (m * k + 1).choose (m - 1)) (by linarith)
+    (one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one) hk1)
+    (fun m hm => mul_choose_le_exp_pow hk hm) (fun v m => card_noCut_le _ hdeg v) hx1 hd1
+    fun ω hω => ?_
+  obtain ⟨K, hcut, -, hdK, hhalf⟩ := exists_cluster hd hD hω
+  exact ⟨K, binSupp (e ω), hcut, hdK, hhalf, fun i hi => he ω i (mem_binSupp.1 hi)⟩
+
 /-- The bound in the form `(p / p₀)^(d/2)`. -/
 theorem sqrt_div_pow_eq_rpow {k : ℕ} (hk : 1 ≤ k) (p : ℝ≥0) (d : ℕ) :
     √(p / clusterThreshold k) ^ d = ((p : ℝ) / clusterThreshold k) ^ ((d : ℝ) / 2) := by
@@ -332,6 +362,41 @@ theorem measure_failure_le [Fintype ρ] [Fintype ρ'] (Q : CSSCode ρ ρ' ι) {d
     rw [Real.sqrt_lt' one_pos, one_pow, div_lt_one (clusterThreshold_pos hk)]; exact hp
   refine (measure_union_le _ _).trans ((add_le_add h1 h2).trans_eq ?_)
   have hnn : 0 ≤ (Fintype.card ι : ℝ) / k *
+      (√((p : ℝ) / clusterThreshold k) ^ d /
+        (1 - √((p : ℝ) / clusterThreshold k))) :=
+    mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))
+  rw [← ENNReal.ofReal_add hnn hnn, ← sqrt_div_pow_eq_rpow hk]
+  congr 1; ring
+
+/-- **Threshold for CSS codes of bounded degree, with the factor `1/d`.** Under the
+hypotheses of `CSSCode.measure_failure_le` and for `d ≥ 1`, separate minimum-weight
+decoding of the two types fails with probability at most
+`(2n/(dk)) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`. -/
+theorem measure_failure_le_div [Fintype ρ] [Fintype ρ'] (Q : CSSCode ρ ρ' ι) {d w c k : ℕ}
+    (hd1 : 1 ≤ d) (hd : Q.DistanceAtLeast d) (hk : 1 ≤ k) (hwc : c * (w - 1) ≤ k + 1)
+    (hrowX : ∀ r, (univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
+    (hcolX : ∀ i, (univ.filter fun r => Q.HX r i ≠ 0).card ≤ c)
+    (hrowZ : ∀ r, (univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
+    (hcolZ : ∀ i, (univ.filter fun r => Q.HZ r i ≠ 0).card ≤ c)
+    {DX : (ρ' → ZMod 2) → ι → ZMod 2} (hDX : IsMinWeightDecoder Q.HZ DX)
+    {DZ : (ρ → ZMod 2) → ι → ZMod 2} (hDZ : IsMinWeightDecoder Q.HX DZ)
+    {μ : Measure Ω} {fail : ι → Set Ω} {p : ℝ≥0} (hloc : LocalStoch μ fail p)
+    (hp : (p : ℝ) < clusterThreshold k)
+    {eX eZ : Ω → ι → ZMod 2} (heX : ∀ ω i, eX ω i ≠ 0 → ω ∈ fail i)
+    (heZ : ∀ ω i, eZ ω i ≠ 0 → ω ∈ fail i) :
+    μ {ω | Q.LogicalFailure DX DZ (eX ω) (eZ ω)} ≤
+      ENNReal.ofReal (2 * Fintype.card ι / (d * k) *
+        (((p : ℝ) / clusterThreshold k) ^ ((d : ℝ) / 2) /
+          (1 - √(p / clusterThreshold k)))) := by
+  classical
+  have h1 := measure_decodingFailure_le_div hd1 hk
+    (fun i => (degree_qubitGraph_le hrowZ hcolZ i).trans hwc) hd.1 hDX hloc hp heX
+  have h2 := measure_decodingFailure_le_div hd1 hk
+    (fun i => (degree_qubitGraph_le hrowX hcolX i).trans hwc) hd.2 hDZ hloc hp heZ
+  have hx1 : √((p : ℝ) / clusterThreshold k) < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow, div_lt_one (clusterThreshold_pos hk)]; exact hp
+  refine (measure_union_le _ _).trans ((add_le_add h1 h2).trans_eq ?_)
+  have hnn : 0 ≤ (Fintype.card ι : ℝ) / (d * k) *
       (√((p : ℝ) / clusterThreshold k) ^ d /
         (1 - √((p : ℝ) / clusterThreshold k))) :=
     mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))

@@ -2,7 +2,7 @@ import SKEFTHawking.ExceptionalPoint
 import SKEFTHawking.PauliMatrices
 
 /-!
-# An exceptional point does not lift the information per input above `4 t² ‖V‖²`
+# An exceptional point does not lift the information per input above `t² (M - m)²`
 
 **The sensor.** Take the matrix `ptBloch 1` at its exceptional point, remove the gain by
 subtracting `i`, and add a perturbation `θ σ_z`:
@@ -25,23 +25,42 @@ information about `θ` of the normalized output. Then
 * `P F ≤ 4 t² ‖V‖²` (`normSq_mul_pureStateQFI_le`), and also
   `P F + (∂P)² / P ≤ 4 t² ‖V‖²` (`normSq_mul_pureStateQFI_add_le`).
 
-The bound does not contain the spectrum of `H(θ)`. It holds at the exceptional point
-(`epSensor_precision_le`: `P F ≤ 4t²`), and `G = 0`, `H₀ = 0`, `V = σ_z` attains it
+**Shifts of `V`.** Replacing `V` by `V - c`, with `c` real, multiplies the output by the phase
+`exp(i t c θ)` (`outputState_sub_smul_one`). This changes neither `P` nor `F`
+(`norm_outputState_sub_smul_one`, `pureStateQFI_outputState_sub_smul_one`). Hence
+
+* `P F ≤ 4 t² ‖V - c‖²` for every real `c` (`normSq_mul_pureStateQFI_le_sub`);
+* `P F ≤ t² (M - m)²` if the spectrum of `V` lies in `[m, M]`
+  (`normSq_mul_pureStateQFI_le_width`);
+* both bounds also hold for `P F + (∂P)² / P` (`normSq_mul_pureStateQFI_add_le_sub`,
+  `normSq_mul_pureStateQFI_add_le_width`).
+
+**The lossless maximum.** For `G = 0` and `H₀ = 0`, `F` is `4 t²` times the variance of `V` in
+the input (`lossless_normSq_mul_pureStateQFI`), and its largest value over the inputs is
+`t² (M - m)²` when `m` and `M` are the ends of the spectrum and eigenvalues
+(`isGreatest_lossless_precision`; in finite dimension they always are eigenvalues,
+`isGreatest_lossless_precision_of_finiteDimensional`). For `V = diag(0, 1)` the maximum is `t²`
+(`isGreatest_precision_zero_one`), a quarter of `4 t² ‖V‖²`.
+
+The bounds do not contain the spectrum of `H(θ)`. They hold at the exceptional point
+(`epSensor_precision_le`: `P F ≤ 4t²`), and `G = 0`, `H₀ = 0`, `V = σ_z` attains this value
 (`precision_attained`).
 
 **Scope.**
 
-* `4 t² ‖V‖²` is an upper bound, not in general the lossless maximum. For `G = 0` and `H₀ = 0`
-  the largest value over the inputs is `t² (λmax - λmin)²`, where `λmin` and `λmax` are the ends
-  of the spectrum of `V` (standard, not proved here). The two agree only if `λmin = -λmax`, as
-  for `V = σ_z`.
+* `4 t² ‖V‖²` is the lossless maximum only if the ends of the spectrum satisfy `m = -M`, as for
+  `V = σ_z`; otherwise `t² (M - m)²` is smaller. With loss, or with `H₀ ≠ 0`, `t² (M - m)²` is an
+  upper bound, and no input is claimed to attain it.
+* If an end of the spectrum is not an eigenvalue, which can happen only in infinite dimension,
+  `t² (M - m)²` is proved as an upper bound only.
 * Passive systems only (`G ≥ 0`). With real gain, amplifier noise must be added; that case is
   not covered.
 * The parameter enters as `θV` with `V` self-adjoint. Sensing a loss rate, driven sensors and
   inputs that depend on `θ` are not covered.
 * `P F` is the information in the surviving outputs per input. The information in whether the
   input survived (the `θ`-dependence of `P`) is not counted. Its part `(∂P)² / P` is included in
-  `normSq_mul_pureStateQFI_add_le`; its other part `(∂P)² / (1 - P)` is not.
+  `normSq_mul_pureStateQFI_add_le` and `normSq_mul_pureStateQFI_add_le_width`; its other part
+  `(∂P)² / (1 - P)` is not.
 * The comparison is at equal numbers of inputs and equal times. It is not a statement about
   detector noise or other technical noise.
 * Pure input states, one input at a time.
@@ -66,6 +85,7 @@ perturbation `θ σ_z`. -/
 noncomputable def epSensor (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   ptBloch 1 - I • (1 : Matrix (Fin 2) (Fin 2) ℂ) + (θ : ℂ) • σ_z
 
+/-- The entries of the sensor matrix. -/
 theorem epSensor_eq (θ : ℝ) : epSensor θ = !![(θ : ℂ), 1; 1, -2 * I - θ] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [epSensor, ptBloch, σ_z]
@@ -168,6 +188,7 @@ input was not lost. -/
 noncomputable def outputState (H₀ G V : E →L[ℂ] E) (ψ : E) (t θ : ℝ) : E :=
   propagator (lossyHamiltonian H₀ G V θ) t ψ
 
+/-- The propagator as the semigroup `exp(tA)` with generator `A = -iH`. -/
 theorem propagator_eq (H : E →L[ℂ] E) (t : ℝ) :
     propagator H t = NormedSpace.exp (t • ((-I) • H)) := by
   rw [propagator, ← Complex.coe_smul, smul_smul]
@@ -331,6 +352,41 @@ theorem hasDerivAt_outputState_zero_zero (V : E →L[ℂ] E) (ψ : E) (t θ : �
   rw [hlin]
   exact h2.congr_of_eventuallyEq (Eventually.of_forall hlin)
 
+/-- **A shift of `V` is a phase.** Replacing `V` by `V - c` multiplies the output by
+`exp(i t c θ)`, with or without loss. -/
+theorem outputState_sub_smul_one (H₀ G V : E →L[ℂ] E) (ψ : E) (t c θ : ℝ) :
+    outputState H₀ G (V - (c : ℂ) • 1) ψ t θ
+      = Complex.exp (((t * c * θ : ℝ) : ℂ) * I) • outputState H₀ G V ψ t θ := by
+  have h : (-(I * (t : ℂ))) • lossyHamiltonian H₀ G (V - (c : ℂ) • 1) θ
+      = algebraMap ℂ (E →L[ℂ] E) (((t * c * θ : ℝ) : ℂ) * I)
+        + (-(I * (t : ℂ))) • lossyHamiltonian H₀ G V θ := by
+    rw [Algebra.algebraMap_eq_smul_one]
+    unfold lossyHamiltonian
+    push_cast
+    module
+  let _ : NormedAlgebra ℚ (E →L[ℂ] E) := NormedAlgebra.restrictScalars ℚ ℂ (E →L[ℂ] E)
+  rw [outputState, outputState, propagator, propagator, h,
+    NormedSpace.exp_add_of_commute (Algebra.commutes _ _), ← NormedSpace.algebraMap_exp_comm,
+    ← Complex.exp_eq_exp_ℂ, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
+  rfl
+
+/-- If the spectrum of a self-adjoint `V` lies in `[m, M]`, then `V` is within `(M - m)/2` of the
+multiple `(m + M)/2` of the identity. -/
+theorem norm_sub_midpoint_le [Nontrivial E] {V : E →L[ℂ] E} (hV : IsSelfAdjoint V) {m M : ℝ}
+    (h : spectrum ℝ V ⊆ Set.Icc m M) :
+    ‖V - (((m + M) / 2 : ℝ) : ℂ) • (1 : E →L[ℂ] E)‖ ≤ (M - m) / 2 := by
+  have hcfc : cfc (fun x : ℝ => x - (m + M) / 2) V
+      = V - (((m + M) / 2 : ℝ) : ℂ) • (1 : E →L[ℂ] E) := by
+    rw [cfc_sub (fun x : ℝ => x) (fun _ => (m + M) / 2) V, cfc_id' ℝ V, cfc_const _ V,
+      Algebra.algebraMap_eq_smul_one, Complex.coe_smul]
+  obtain ⟨x, hx⟩ := ContinuousFunctionalCalculus.spectrum_nonempty (R := ℝ) V hV
+  have hmM := (h hx).1.trans (h hx).2
+  rw [← hcfc]
+  refine norm_cfc_le (by linarith) fun y hy => ?_
+  have hy' := h hy
+  rw [Real.norm_eq_abs, abs_le]
+  constructor <;> linarith [hy'.1, hy'.2]
+
 end Evolution
 
 /-! ### Quantum Fisher information of the surviving state -/
@@ -444,6 +500,243 @@ theorem normSq_mul_pureStateQFI_add_le [CompleteSpace E] {H₀ G V : E →L[ℂ]
   calc _ ≤ 4 * (t * ‖V‖) ^ 2 := by gcongr
     _ = _ := by ring
 
+/-! ### Shifts of `V`: the bound by the width of the spectrum -/
+
+/-- **The Fisher information does not see a phase.** Multiplying a curve of unit vectors by
+`exp(iα)`, with a real `α` that may depend on the parameter, does not change it. -/
+theorem pureStateQFI_phase_smul {n : ℝ → E} {α : ℝ → ℝ} {θ : ℝ} (hn : DifferentiableAt ℝ n θ)
+    (hα : DifferentiableAt ℝ α θ) (h1 : ‖n θ‖ = 1) :
+    pureStateQFI (fun s => Complex.exp ((α s : ℂ) * I) • n s) θ = pureStateQFI n θ := by
+  have hu1 : ‖Complex.exp ((α θ : ℂ) * I)‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+  have he := (hα.hasDerivAt.ofReal_comp.mul_const I).cexp
+  have hd : HasDerivAt (fun s => Complex.exp ((α s : ℂ) * I) • n s)
+      (Complex.exp ((α θ : ℂ) * I) • (deriv n θ + (((deriv α θ : ℝ) : ℂ) * I) • n θ)) θ := by
+    refine (he.smul hn.hasDerivAt).congr_deriv ?_
+    rw [smul_add, smul_smul]
+  rw [pureStateQFI, pureStateQFI, hd.deriv]
+  set u := Complex.exp ((α θ : ℂ) * I)
+  set n' := deriv n θ
+  set κ := deriv α θ
+  set a := inner ℂ (n θ) n' with ha
+  have hself : inner ℂ (n θ) (n θ) = (1 : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K, h1]; simp
+  have h2 : ‖u • (n' + ((κ : ℂ) * I) • n θ)‖ ^ 2 = ‖n'‖ ^ 2 + 2 * κ * a.im + κ ^ 2 := by
+    rw [norm_smul, hu1, one_mul, @norm_add_sq ℂ, inner_smul_right, ← inner_conj_symm n' (n θ),
+      ← ha, norm_smul, h1, norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs]
+    simp
+    ring
+  have h3 : ‖inner ℂ (u • n θ) (u • (n' + ((κ : ℂ) * I) • n θ))‖ ^ 2
+      = ‖a‖ ^ 2 + 2 * κ * a.im + κ ^ 2 := by
+    rw [inner_smul_left, inner_smul_right, inner_add_right, inner_smul_right, hself, ← ha,
+      norm_mul, norm_mul, RCLike.norm_conj, hu1, one_mul, one_mul, ← Complex.normSq_eq_norm_sq,
+      ← Complex.normSq_eq_norm_sq, Complex.normSq_apply, Complex.normSq_apply]
+    simp
+    ring
+  rw [h2, h3]
+  ring
+
+/-- Replacing `V` by `V - c` does not change the survival probability. -/
+theorem norm_outputState_sub_smul_one [CompleteSpace E] (H₀ G V : E →L[ℂ] E) (ψ : E)
+    (t c θ : ℝ) :
+    ‖outputState H₀ G (V - (c : ℂ) • 1) ψ t θ‖ = ‖outputState H₀ G V ψ t θ‖ := by
+  rw [outputState_sub_smul_one, norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
+
+/-- **Replacing `V` by `V - c` does not change the Fisher information** of the normalized
+output. -/
+theorem pureStateQFI_outputState_sub_smul_one [CompleteSpace E] (H₀ G V : E →L[ℂ] E) {ψ : E}
+    (hψ : ψ ≠ 0) (t c θ : ℝ) :
+    pureStateQFI (normalizedState (outputState H₀ G (V - (c : ℂ) • 1) ψ t)) θ
+      = pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ := by
+  have h : normalizedState (outputState H₀ G (V - (c : ℂ) • 1) ψ t) = fun s =>
+      Complex.exp (((t * c * s : ℝ) : ℂ) * I) • normalizedState (outputState H₀ G V ψ t) s := by
+    funext s
+    rw [normalizedState, norm_outputState_sub_smul_one, outputState_sub_smul_one, smul_comm]
+    rfl
+  have h0 := outputState_ne_zero H₀ G V hψ t θ
+  have hN : ‖outputState H₀ G V ψ t θ‖ ≠ 0 := norm_ne_zero_iff.2 h0
+  have hd := differentiableAt_outputState H₀ G V ψ t θ
+  have hr : DifferentiableAt ℝ (fun s => ‖outputState H₀ G V ψ t s‖⁻¹) θ := (hd.norm ℂ h0).inv hN
+  have hn : DifferentiableAt ℝ (normalizedState (outputState H₀ G V ψ t)) θ :=
+    (hr.hasDerivAt.ofReal_comp.smul hd.hasDerivAt).differentiableAt
+  rw [h]
+  refine pureStateQFI_phase_smul (α := fun s => t * c * s) hn (by fun_prop) ?_
+  rw [normalizedState, norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hN]
+
+/-- `V - c` is self-adjoint for real `c`. -/
+theorem isSelfAdjoint_sub_smul_one [CompleteSpace E] {V : E →L[ℂ] E} (hV : IsSelfAdjoint V)
+    (c : ℝ) : IsSelfAdjoint (V - (c : ℂ) • (1 : E →L[ℂ] E)) :=
+  hV.sub (IsSelfAdjoint.smul (Complex.conj_ofReal c) (IsSelfAdjoint.one _))
+
+/-- **The information per input is at most `4t²‖V - c‖²` for every real `c`**, with or without
+loss. `normSq_mul_pureStateQFI_le` is the case `c = 0`. -/
+theorem normSq_mul_pureStateQFI_le_sub [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
+    (hH : IsSelfAdjoint H₀) (hG : G.IsPositive) (hV : IsSelfAdjoint V) {ψ : E} (hψ : ‖ψ‖ = 1)
+    {t : ℝ} (ht : 0 ≤ t) (c θ : ℝ) :
+    ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
+      ≤ 4 * t ^ 2 * ‖V - (c : ℂ) • (1 : E →L[ℂ] E)‖ ^ 2 := by
+  have h0 : ψ ≠ 0 := fun h => by simp [h] at hψ
+  have h := normSq_mul_pureStateQFI_le hH hG (isSelfAdjoint_sub_smul_one hV c) hψ ht θ
+  rwa [norm_outputState_sub_smul_one, pureStateQFI_outputState_sub_smul_one H₀ G V h0] at h
+
+/-- The same bound with the term `(∂P)² / P` added to `P F`. The same shift works because the
+survival probability `P` does not depend on the phase either.
+`normSq_mul_pureStateQFI_add_le` is the case `c = 0`. -/
+theorem normSq_mul_pureStateQFI_add_le_sub [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
+    (hH : IsSelfAdjoint H₀) (hG : G.IsPositive) (hV : IsSelfAdjoint V) {ψ : E} (hψ : ‖ψ‖ = 1)
+    {t : ℝ} (ht : 0 ≤ t) (c θ : ℝ) :
+    ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
+        + deriv (fun θ => ‖outputState H₀ G V ψ t θ‖ ^ 2) θ ^ 2 / ‖outputState H₀ G V ψ t θ‖ ^ 2
+      ≤ 4 * t ^ 2 * ‖V - (c : ℂ) • (1 : E →L[ℂ] E)‖ ^ 2 := by
+  have h0 : ψ ≠ 0 := fun h => by simp [h] at hψ
+  have h := normSq_mul_pureStateQFI_add_le hH hG (isSelfAdjoint_sub_smul_one hV c) hψ ht θ
+  simp only [norm_outputState_sub_smul_one] at h
+  rwa [pureStateQFI_outputState_sub_smul_one H₀ G V h0] at h
+
+/-- **The information per input is at most `t² (M - m)²`** if the spectrum of `V` lies in
+`[m, M]`, with or without loss. Without loss and with `H₀ = 0` this is the largest value over
+the inputs when `m` and `M` are eigenvalues (`isGreatest_lossless_precision`). -/
+theorem normSq_mul_pureStateQFI_le_width [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
+    (hH : IsSelfAdjoint H₀) (hG : G.IsPositive) (hV : IsSelfAdjoint V) {m M : ℝ}
+    (hspec : spectrum ℝ V ⊆ Set.Icc m M) {ψ : E} (hψ : ‖ψ‖ = 1) {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
+    ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
+      ≤ t ^ 2 * (M - m) ^ 2 := by
+  have : Nontrivial E := ⟨ψ, 0, fun h => by simp [h] at hψ⟩
+  refine (normSq_mul_pureStateQFI_le_sub hH hG hV hψ ht ((m + M) / 2) θ).trans ?_
+  calc _ ≤ 4 * t ^ 2 * ((M - m) / 2) ^ 2 := by gcongr; exact norm_sub_midpoint_le hV hspec
+    _ = _ := by ring
+
+/-- The same bound with the term `(∂P)² / P` added to `P F`. -/
+theorem normSq_mul_pureStateQFI_add_le_width [CompleteSpace E] {H₀ G V : E →L[ℂ] E}
+    (hH : IsSelfAdjoint H₀) (hG : G.IsPositive) (hV : IsSelfAdjoint V) {m M : ℝ}
+    (hspec : spectrum ℝ V ⊆ Set.Icc m M) {ψ : E} (hψ : ‖ψ‖ = 1) {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
+    ‖outputState H₀ G V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState H₀ G V ψ t)) θ
+        + deriv (fun θ => ‖outputState H₀ G V ψ t θ‖ ^ 2) θ ^ 2 / ‖outputState H₀ G V ψ t θ‖ ^ 2
+      ≤ t ^ 2 * (M - m) ^ 2 := by
+  have : Nontrivial E := ⟨ψ, 0, fun h => by simp [h] at hψ⟩
+  refine (normSq_mul_pureStateQFI_add_le_sub hH hG hV hψ ht ((m + M) / 2) θ).trans ?_
+  calc _ ≤ 4 * t ^ 2 * ((M - m) / 2) ^ 2 := by gcongr; exact norm_sub_midpoint_le hV hspec
+    _ = _ := by ring
+
+/-! ### The lossless maximum -/
+
+/-- **Without loss and with `H₀ = 0` the information is `4t²` times the variance of `V`** in the
+input state, at every `θ`. -/
+theorem lossless_normSq_mul_pureStateQFI [CompleteSpace E] {V : E →L[ℂ] E}
+    (hV : IsSelfAdjoint V) {ψ : E} (hψ : ‖ψ‖ = 1) (t θ : ℝ) :
+    ‖outputState 0 0 V ψ t θ‖ ^ 2 * pureStateQFI (normalizedState (outputState 0 0 V ψ t)) θ
+      = 4 * t ^ 2 * (‖V ψ‖ ^ 2 - ‖inner ℂ ψ (V ψ)‖ ^ 2) := by
+  have h0 : ψ ≠ 0 := fun h => by simp [h] at hψ
+  let _ : NormedAlgebra ℚ (E →L[ℂ] E) := NormedAlgebra.restrictScalars ℚ ℂ (E →L[ℂ] E)
+  set A := (((-(t * θ) : ℝ) : ℂ) * I) • V with hA
+  have hskew : A ∈ skewAdjoint (E →L[ℂ] E) := by
+    rw [skewAdjoint.mem_iff, hA, star_smul, hV.star_eq, ← neg_smul]
+    congr 1
+    simp
+  have hU : NormedSpace.exp A ∈ unitary (E →L[ℂ] E) :=
+    NormedSpace.exp_mem_unitary_of_mem_skewAdjoint hskew
+  have hφ : outputState 0 0 V ψ t θ = NormedSpace.exp A ψ := outputState_zero_zero V ψ t θ
+  have hcomm : V (NormedSpace.exp A ψ) = NormedSpace.exp A (V ψ) := by
+    have h : Commute V (NormedSpace.exp A) := ((Commute.refl V).smul_right _).exp_right
+    exact congrArg (fun B : E →L[ℂ] E => B ψ) h
+  rw [normSq_mul_pureStateQFI (hasDerivAt_outputState_zero_zero V ψ t θ)
+    (outputState_ne_zero 0 0 V h0 t θ), hφ, hcomm, inner_smul_right, norm_smul, norm_mul,
+    ContinuousLinearMap.norm_map_of_mem_unitary hU, ContinuousLinearMap.norm_map_of_mem_unitary hU,
+    ContinuousLinearMap.inner_map_map_of_mem_unitary hU, hψ]
+  simp only [norm_neg, norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs, one_mul,
+    mul_pow, sq_abs]
+  ring
+
+/-- **The lossless maximum.** Let the spectrum of `V` lie in `[m, M]` and let `m` and `M` be
+eigenvalues. Without loss and with `H₀ = 0` the largest information per input over all unit
+vectors is `t² (M - m)²`, at every `θ`. For `m < M` the input `(e + f)/√2` attains it, where `e`
+and `f` are unit eigenvectors for `m` and `M`. -/
+theorem isGreatest_lossless_precision [CompleteSpace E] {V : E →L[ℂ] E} (hV : IsSelfAdjoint V)
+    {m M : ℝ} (hspec : spectrum ℝ V ⊆ Set.Icc m M) {e f : E} (he : ‖e‖ = 1) (hf : ‖f‖ = 1)
+    (hVe : V e = (m : ℂ) • e) (hVf : V f = (M : ℂ) • f) (t θ : ℝ) :
+    IsGreatest ((fun ψ => ‖outputState 0 0 V ψ t θ‖ ^ 2 *
+      pureStateQFI (normalizedState (outputState 0 0 V ψ t)) θ) '' Metric.sphere 0 1)
+      (t ^ 2 * (M - m) ^ 2) := by
+  have hee : inner ℂ e e = (1 : ℂ) := by rw [inner_self_eq_norm_sq_to_K, he]; simp
+  have hff : inner ℂ f f = (1 : ℂ) := by rw [inner_self_eq_norm_sq_to_K, hf]; simp
+  constructor
+  · by_cases hmM : m = M
+    · refine ⟨e, by simpa using he, ?_⟩
+      simp only
+      rw [lossless_normSq_mul_pureStateQFI hV he, hVe, inner_smul_right, hee, norm_smul, he, hmM]
+      simp
+    · have hef : inner ℂ e f = (0 : ℂ) := by
+        have h : inner ℂ (V e) f = inner ℂ e (V f) := hV.isSymmetric e f
+        rw [hVe, hVf, inner_smul_left, inner_smul_right, Complex.conj_ofReal] at h
+        have h2 : ((m : ℂ) - M) * inner ℂ e f = 0 := by linear_combination h
+        refine (mul_eq_zero.1 h2).resolve_left (sub_ne_zero.2 ?_)
+        exact_mod_cast hmM
+      have hfe : inner ℂ f e = (0 : ℂ) := by rw [← inner_conj_symm, hef, map_zero]
+      have hs : ‖((√2 : ℝ) : ℂ)⁻¹‖ ^ 2 = 1 / 2 := by
+        rw [norm_inv, Complex.norm_real, inv_pow, Real.norm_eq_abs, sq_abs,
+          Real.sq_sqrt (by norm_num)]
+        norm_num
+      have hnorm : ∀ a b : ℝ, ‖((√2 : ℝ) : ℂ)⁻¹ • ((a : ℂ) • e + (b : ℂ) • f)‖ ^ 2
+          = (a ^ 2 + b ^ 2) / 2 := fun a b => by
+        rw [norm_smul, mul_pow, hs, @norm_add_sq ℂ, inner_smul_left, inner_smul_right, hef,
+          norm_smul, norm_smul, he, hf]
+        simp
+        ring
+      have hψ : ‖((√2 : ℝ) : ℂ)⁻¹ • (e + f)‖ = 1 := by
+        have h := hnorm 1 1
+        simp only [Complex.ofReal_one, one_smul] at h
+        exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 (h.trans (by norm_num))
+      refine ⟨((√2 : ℝ) : ℂ)⁻¹ • (e + f), by simpa using hψ, ?_⟩
+      simp only
+      have hVψ : V (((√2 : ℝ) : ℂ)⁻¹ • (e + f))
+          = ((√2 : ℝ) : ℂ)⁻¹ • ((m : ℂ) • e + (M : ℂ) • f) := by
+        rw [map_smul, map_add, hVe, hVf]
+      have hin : ‖inner ℂ (((√2 : ℝ) : ℂ)⁻¹ • (e + f))
+          (((√2 : ℝ) : ℂ)⁻¹ • ((m : ℂ) • e + (M : ℂ) • f))‖ = |m + M| / 2 := by
+        rw [inner_smul_left, inner_smul_right, inner_add_left, inner_add_right, inner_add_right]
+        simp only [inner_smul_right, hee, hff, hef, hfe, mul_zero, mul_one, add_zero, zero_add]
+        rw [← mul_assoc, norm_mul, norm_mul, RCLike.norm_conj, ← sq, hs, ← Complex.ofReal_add,
+          Complex.norm_real, Real.norm_eq_abs]
+        ring
+      rw [lossless_normSq_mul_pureStateQFI hV hψ, hVψ, hnorm, hin, div_pow, sq_abs]
+      ring
+  · rintro _ ⟨ψ, hψ, rfl⟩
+    have hψ' : ‖ψ‖ = 1 := by simpa using hψ
+    have h := normSq_mul_pureStateQFI_le_width (IsSelfAdjoint.zero _)
+      ContinuousLinearMap.isPositive_zero hV hspec hψ' (abs_nonneg t) θ
+    simp only
+    rw [lossless_normSq_mul_pureStateQFI hV hψ'] at h ⊢
+    simpa only [sq_abs] using h
+
+/-- **The lossless maximum in finite dimension** is `t² (λmax - λmin)²`, where `λmin` and `λmax`
+are the smallest and the largest point of the spectrum of `V`. -/
+theorem isGreatest_lossless_precision_of_finiteDimensional [FiniteDimensional ℂ E]
+    [CompleteSpace E] {V : E →L[ℂ] E} (hV : IsSelfAdjoint V) {m M : ℝ}
+    (hm : IsLeast (spectrum ℝ V) m) (hM : IsGreatest (spectrum ℝ V) M) (t θ : ℝ) :
+    IsGreatest ((fun ψ => ‖outputState 0 0 V ψ t θ‖ ^ 2 *
+      pureStateQFI (normalizedState (outputState 0 0 V ψ t)) θ) '' Metric.sphere 0 1)
+      (t ^ 2 * (M - m) ^ 2) := by
+  have key : ∀ r ∈ spectrum ℝ V, ∃ e : E, ‖e‖ = 1 ∧ V e = (r : ℂ) • e := fun r hr => by
+    have hinj : ¬ Function.Injective (algebraMap ℝ (E →L[ℂ] E) r - V) := fun hinj =>
+      hr (ContinuousLinearMap.isUnit_iff_bijective.2
+        ⟨hinj, LinearMap.surjective_of_injective
+          (f := (algebraMap ℝ (E →L[ℂ] E) r - V).toLinearMap) hinj⟩)
+    obtain ⟨x, hx, hx0⟩ : ∃ x, (algebraMap ℝ (E →L[ℂ] E) r - V) x = 0 ∧ x ≠ 0 := by
+      by_contra hcon
+      push Not at hcon
+      exact hinj ((injective_iff_map_eq_zero _).2 hcon)
+    have hVx : V x = (r : ℂ) • x := by
+      rw [Algebra.algebraMap_eq_smul_one] at hx
+      have h : r • x - V x = 0 := hx
+      rw [Complex.coe_smul]
+      exact (sub_eq_zero.1 h).symm
+    refine ⟨((‖x‖⁻¹ : ℝ) : ℂ) • x, ?_, ?_⟩
+    · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm,
+        inv_mul_cancel₀ (norm_ne_zero_iff.2 hx0)]
+    · rw [map_smul, hVx, smul_comm]
+  obtain ⟨e, he, hVe⟩ := key m hm.1
+  obtain ⟨f, hf, hVf⟩ := key M hM.1
+  exact isGreatest_lossless_precision hV (fun r hr => ⟨hm.2 hr, hM.2 hr⟩) he hf hVe hVf t θ
+
 end Fisher
 
 /-! ### The exceptional point, and a control that attains the bound -/
@@ -455,15 +748,18 @@ noncomputable def toOp (M : Matrix (Fin 2) (Fin 2) ℂ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) M
 
+/-- A Hermitian matrix gives a self-adjoint operator. -/
 theorem isSelfAdjoint_toOp {M : Matrix (Fin 2) (Fin 2) ℂ} (hM : M.IsHermitian) :
     IsSelfAdjoint (toOp M) :=
   (map_star (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) M).symm.trans (congrArg _ hM)
 
+/-- `σ_z = diag(1, -1)`. -/
 theorem σ_z_eq_diagonal : σ_z = Matrix.diagonal ![(1 : ℂ), -1] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [σ_z]
 
 open scoped Matrix.Norms.L2Operator in
+/-- The operator norm of `σ_z` is `1`. -/
 theorem norm_toOp_σ_z : ‖toOp σ_z‖ = 1 := by
   have h : ‖toOp σ_z‖ = ‖σ_z‖ := rfl
   rw [h, σ_z_eq_diagonal, Matrix.l2_opNorm_diagonal]
@@ -471,6 +767,7 @@ theorem norm_toOp_σ_z : ‖toOp σ_z‖ = 1 := by
   · fin_cases i <;> simp
   · simpa using norm_le_pi_norm (![(1 : ℂ), -1]) 0
 
+/-- The loss operator `diag(0, 2)` of the sensor is positive. -/
 theorem isPositive_loss : (toOp (Matrix.diagonal ![0, 2])).IsPositive := by
   have h : (Matrix.diagonal ![(0 : ℂ), 2]).IsHermitian := by
     ext i j
@@ -500,11 +797,13 @@ theorem epSensor_precision_le {ψ : EuclideanSpace ℂ (Fin 2)} (hψ : ‖ψ‖ 
 /-- The input `(1, 1)/√2`. -/
 noncomputable def plusState : EuclideanSpace ℂ (Fin 2) := WithLp.toLp 2 fun _ => ((√2 : ℝ) : ℂ)⁻¹
 
+/-- The input `(1, 1)/√2` is a unit vector. -/
 theorem norm_plusState : ‖plusState‖ = 1 := by
   rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one]
   simp [plusState]
 
 open scoped Matrix.Norms.L2Operator in
+/-- `exp(a σ_z) = diag(exp a, exp(-a))`. -/
 theorem exp_smul_toOp_σ_z (a : ℂ) :
     NormedSpace.exp (a • toOp σ_z) = toOp (Matrix.diagonal ![Complex.exp a, Complex.exp (-a)]) := by
   have hc : Continuous (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) :=
@@ -568,6 +867,83 @@ theorem precision_attained (t θ : ℝ) :
   rw [normSq_mul_pureStateQFI hd (norm_ne_zero_iff.1 (by rw [hn1]; exact one_ne_zero)), hdn, hin,
     norm_toOp_σ_z]
   simp
+
+/-! ### A spectrum that is not symmetric about zero -/
+
+/-- `diag(0, 1)` is self-adjoint. -/
+theorem isSelfAdjoint_toOp_zero_one : IsSelfAdjoint (toOp (Matrix.diagonal ![0, 1])) := by
+  refine isSelfAdjoint_toOp ?_
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+/-- The spectrum of `diag(0, 1)` lies in `[0, 1]`, since `diag(0, 1)` is a projection. -/
+theorem spectrum_toOp_zero_one_subset :
+    spectrum ℝ (toOp (Matrix.diagonal ![0, 1])) ⊆ Set.Icc 0 1 := by
+  have h : IsIdempotentElem (toOp (Matrix.diagonal ![0, 1])) := by
+    rw [IsIdempotentElem, toOp, ← map_mul, Matrix.diagonal_mul_diagonal]
+    congr 2
+    funext i
+    fin_cases i <;> simp
+  refine (h.spectrum_subset ℝ).trans ?_
+  rintro x (rfl | rfl) <;> simp
+
+open scoped Matrix.Norms.L2Operator in
+/-- The norm of `diag(0, 1)` is `1`, so `4t²‖V‖² = 4t²` for `V = diag(0, 1)`. -/
+theorem norm_toOp_zero_one : ‖toOp (Matrix.diagonal ![0, 1])‖ = 1 := by
+  have h : ‖toOp (Matrix.diagonal ![0, 1])‖ = ‖Matrix.diagonal ![(0 : ℂ), 1]‖ := rfl
+  rw [h, Matrix.l2_opNorm_diagonal]
+  refine le_antisymm ((pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => ?_) ?_
+  · fin_cases i <;> simp
+  · simpa using norm_le_pi_norm (![(0 : ℂ), 1]) 1
+
+/-- **For `V = diag(0, 1)`, `G = 0` and `H₀ = 0` the largest information per input is `t²`**, a
+quarter of `4t²‖V‖² = 4t²` (`norm_toOp_zero_one`). -/
+theorem isGreatest_precision_zero_one (t θ : ℝ) :
+    IsGreatest ((fun ψ => ‖outputState 0 0 (toOp (Matrix.diagonal ![0, 1])) ψ t θ‖ ^ 2 *
+      pureStateQFI (normalizedState (outputState 0 0 (toOp (Matrix.diagonal ![0, 1])) ψ t)) θ) ''
+        Metric.sphere 0 1) (t ^ 2) := by
+  have h := isGreatest_lossless_precision isSelfAdjoint_toOp_zero_one
+    spectrum_toOp_zero_one_subset (e := EuclideanSpace.single 0 1)
+    (f := EuclideanSpace.single 1 1) (by simp) (by simp)
+    (by ext i; fin_cases i <;> simp [toOp, Matrix.mulVec_diagonal])
+    (by ext i; fin_cases i <;> simp [toOp, Matrix.mulVec_diagonal]) t θ
+  simpa using h
+
+/-- The input `(1, 1)/√2` attains the maximum `t²` of `isGreatest_precision_zero_one`. -/
+theorem precision_attained_zero_one (t θ : ℝ) :
+    ‖outputState 0 0 (toOp (Matrix.diagonal ![0, 1])) plusState t θ‖ ^ 2 *
+        pureStateQFI
+          (normalizedState (outputState 0 0 (toOp (Matrix.diagonal ![0, 1])) plusState t)) θ
+      = t ^ 2 := by
+  have hs : ‖((√2 : ℝ) : ℂ)⁻¹‖ ^ 2 = 1 / 2 := by
+    rw [norm_inv, Complex.norm_real, inv_pow, Real.norm_eq_abs, sq_abs, Real.sq_sqrt (by norm_num)]
+    norm_num
+  have hV : toOp (Matrix.diagonal ![0, 1]) plusState
+      = WithLp.toLp 2 ![0, ((√2 : ℝ) : ℂ)⁻¹] := by
+    ext i
+    fin_cases i <;> simp [toOp, plusState]
+  have h1 : ‖toOp (Matrix.diagonal ![0, 1]) plusState‖ ^ 2 = 1 / 2 := by
+    rw [hV, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, hs]
+    norm_num
+  have h2 : ‖inner ℂ plusState (toOp (Matrix.diagonal ![0, 1]) plusState)‖ = 1 / 2 := by
+    rw [hV, PiLp.inner_apply, Fin.sum_univ_two]
+    simp only [plusState, Matrix.cons_val_zero, Matrix.cons_val_one, RCLike.inner_apply, zero_mul,
+      zero_add, norm_mul, RCLike.norm_conj]
+    rw [← sq, hs]
+  rw [lossless_normSq_mul_pureStateQFI isSelfAdjoint_toOp_zero_one norm_plusState, h1, h2]
+  ring
+
+/-- An instance with loss: `H₀ = σ_x`, `G = diag(0, 2)` and `V = diag(0, 1)`. The bound is `t²`,
+also with the term `(∂P)² / P`. -/
+example {ψ : EuclideanSpace ℂ (Fin 2)} (hψ : ‖ψ‖ = 1) {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) :
+    let φ := outputState (toOp σ_x) (toOp (Matrix.diagonal ![0, 2]))
+      (toOp (Matrix.diagonal ![0, 1])) ψ t
+    ‖φ θ‖ ^ 2 * pureStateQFI (normalizedState φ) θ
+      + deriv (fun θ => ‖φ θ‖ ^ 2) θ ^ 2 / ‖φ θ‖ ^ 2 ≤ t ^ 2 := by
+  have h := normSq_mul_pureStateQFI_add_le_width (isSelfAdjoint_toOp σ_x_hermitian)
+    isPositive_loss isSelfAdjoint_toOp_zero_one spectrum_toOp_zero_one_subset hψ ht θ
+  simpa using h
 
 end TwoLevel
 

@@ -111,7 +111,9 @@ more noise rates; it does not compare the true thresholds of any codes. -/
 
 /-- **Comparison of the two rates.** `rowThreshold w` exceeds `clusterThreshold k`
 exactly when `w - 1 < e k`. The hypothesis `2 ≤ w` is needed: at `w = 1` the
-right-hand side holds, but `rowThreshold 1 = 0` by the convention `1 / 0 = 0`. -/
+right-hand side holds, but `rowThreshold 1 = 0` by the convention `1 / 0 = 0`. If
+some row has `w` nonzero entries and every qubit has degree at most `k + 1`, then
+`w - 1 ≤ k + 1 < e k`, so for `k ≥ 1` the comparison fails only when `w` is not attained. -/
 theorem clusterThreshold_lt_rowThreshold_iff {w k : ℕ} (hw : 2 ≤ w) (hk : 1 ≤ k) :
     clusterThreshold k < rowThreshold w ↔ (w : ℝ) - 1 < Real.exp 1 * k := by
   have hw' : (2 : ℝ) ≤ w := by exact_mod_cast hw
