@@ -1,11 +1,12 @@
 import Mathlib
 
 /-!
-# Phase 6o Wave 3b.LDP-α.1: a regularity predicate for a pair of functions
+# A regularity predicate for a pair of functions
 
 `IsCramerIIDUpperBound mgf I` says that `I` and `mgf` are continuous, `I 0 = 0` and `mgf 0 ≤ 1`. It
 contains no random variable and no bound on a probability, and it does not say that `I` is the
-Legendre transform of `log mgf`. The name is kept because other modules use it.
+Legendre transform of `log mgf`. No other module uses it. The name is
+kept because a paper draft cites it.
 
 The predicate neither implies nor follows from Cramér's theorem:
 
