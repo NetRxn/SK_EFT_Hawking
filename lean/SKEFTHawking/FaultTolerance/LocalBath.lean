@@ -7,14 +7,18 @@ jumps resolve only the checks that see a flip of this qubit.
 * `CSSCode.localProjector`: the projector on a pattern `a` of outcomes of the checks that see the
   flip `k` (`X` or `Z` on one qubit). It is the product of `(1 ± S) / 2` over these checks
   (`CSSCode.localProjector_eq_prod`). It and the jump operators commute with all Pauli operators
-  outside `CSSCode.localRegion` (`CSSCode.localProjector_commute`, `CSSCode.localJump_commute`).
-  In the four-dimensional toric code this region has at most `21` qubits for every size
-  (`FourDToric.card_localRegion_le`).
+  outside `CSSCode.localRegion` (`CSSCode.localProjector_commute`, `CSSCode.localJump_commute`,
+  `CSSCode.daviesJump_commute`). In the four-dimensional toric code this region has at most `21`
+  qubits for every size (`FourDToric.card_localRegion_le`).
 * `CSSCode.bohrFrequency`: the energy that the flip costs, a function of the local pattern
   (`CSSCode.syndromeEnergy_flip`).
 * `CSSCode.localJump`: one jump operator for each flip and local pattern. `CSSCode.daviesJump`:
   one for each flip and Bohr frequency. The latter are eigenoperators of the commutator with the
-  code Hamiltonian (`CSSCode.daviesJump_commutator`).
+  code Hamiltonian (`CSSCode.daviesJump_commutator`), and for unit rates they add up to the flip
+  (`CSSCode.sum_daviesJump_one`).
+* `CSSCode.heatBathSpectrum_bohrFrequency`, `CSSCode.propagator_daviesJump_heatBath`: the heat bath
+  of this file has the rates of the heat bath in `JointBath` and gives the same process on mixtures
+  of Pauli errors on an encoded state.
 * `CSSCode.propagator_localJump`, `CSSCode.propagator_daviesJump`: on mixtures of Pauli errors on
   an encoded state both give the same evolution, the classical flip process with the local rates.
   Each such error has a definite syndrome, so products of different patterns vanish.
@@ -34,7 +38,9 @@ clusters only. The measurement and the corrections at the end are perfect.
 
 The form of the generator is due to Davies, Commun. Math. Phys. 39, 91 (1974). Its use for the
 four-dimensional toric code is due to Alicki, Horodecki, Horodecki and Horodecki, Open Syst. Inf.
-Dyn. 17, 1 (2010). Nothing here is claimed as new.
+Dyn. 17, 1 (2010). They prove that the four-dimensional toric code is thermally stable under such a
+generator. The theorems here are a version of that known result with explicit constants, for a start
+within a sector and one final recovery. Nothing here is claimed as new.
 -/
 
 import SKEFTHawking.FaultTolerance.JointBath
@@ -377,21 +383,46 @@ theorem daviesJump_eq (Q : CSSCode ρ ρ' ι) (J : ℝ) (γ : ι ⊕ ι → ℝ 
   exact ⟨fun h => ⟨Subtype.ext ((congrArg (Q.bohrFrequency J k) h).trans (mem_filter.1 ha).2), h⟩,
     fun h => h.2⟩
 
+private theorem flip_mul_localProjector_commute (Q : CSSCode ρ ρ' ι) (k : ι ⊕ ι)
+    (a : Q.LocalPattern k) {e : PauliLabel ι}
+    (he : ∀ j ∈ Q.localRegion k, e.1 j = 0 ∧ e.2 j = 0) :
+    Commute (pauliXZ (flipLabel k) * Q.localProjector k a) (pauliXZ e) := by
+  have h1 : Commute (pauliXZ (flipLabel k)) (pauliXZ e) := by
+    unfold Commute SemiconjBy
+    obtain ⟨h2, h3⟩ := he (flipQubit k) (mem_insert_self _ _)
+    have h4 : (flipLabel k).2 ⬝ᵥ e.1 = 0 ∧ e.2 ⬝ᵥ (flipLabel k).1 = 0 := by
+      rcases k with i | i <;> simp_all [flipLabel, flipQubit]
+    rw [pauliXZ_mul, pauliXZ_mul, h4.1, h4.2, add_comm e]
+  exact h1.mul_left (Q.localProjector_commute k a he)
+
 /-- **Support of the local jump operators.** They commute with every Pauli operator on the qubits
 outside `localRegion`. -/
 theorem localJump_commute (Q : CSSCode ρ ρ' ι) (g : ∀ k, Q.LocalPattern k → ℝ)
     (p : Σ k, Q.LocalPattern k) {e : PauliLabel ι}
     (he : ∀ j ∈ Q.localRegion p.1, e.1 j = 0 ∧ e.2 j = 0) :
-    Commute (Q.localJump g p) (pauliXZ e) := by
-  have h1 : Commute (pauliXZ (flipLabel p.1)) (pauliXZ e) := by
-    unfold Commute SemiconjBy
-    obtain ⟨h2, h3⟩ := he (flipQubit p.1) (mem_insert_self _ _)
-    have h4 : (flipLabel p.1).2 ⬝ᵥ e.1 = 0 ∧ e.2 ⬝ᵥ (flipLabel p.1).1 = 0 := by
-      obtain ⟨i | i, a⟩ := p <;> simp_all [flipLabel, flipQubit]
-    rw [pauliXZ_mul, pauliXZ_mul, h4.1, h4.2, add_comm e]
-  exact (h1.mul_left (Q.localProjector_commute p.1 p.2 he)).smul_left _
+    Commute (Q.localJump g p) (pauliXZ e) :=
+  (Q.flip_mul_localProjector_commute p.1 p.2 he).smul_left _
+
+/-- **Support of the Davies jump operators.** They commute with every Pauli operator on the qubits
+outside `localRegion`, as the local jump operators do. -/
+theorem daviesJump_commute (Q : CSSCode ρ ρ' ι) (J : ℝ) (γ : ι ⊕ ι → ℝ → ℝ)
+    (p : Σ k, {ω // ω ∈ Q.bohrFrequencies J k}) {e : PauliLabel ι}
+    (he : ∀ j ∈ Q.localRegion p.1, e.1 j = 0 ∧ e.2 j = 0) :
+    Commute (Q.daviesJump J γ p) (pauliXZ e) :=
+  (Commute.sum_left _ _ _ fun a _ => Q.flip_mul_localProjector_commute p.1 a he).smul_left _
 
 variable [∀ k, Fintype (S k)] {lab : ∀ k, Syndrome ρ ρ' → S k} {g : ∀ k, S k → ℝ}
+
+/-- **The Davies jump operators add up to the coupling.** For unit rates the sum over the Bohr
+frequencies of the flip `k` is the Pauli operator of this flip. Together with
+`daviesJump_commutator` these are the two defining properties of the Davies operators `A(ω)` of a
+coupling `S`, which are `[H, A(ω)] = ω A(ω)` and `Σ_ω A(ω) = S`. -/
+theorem sum_daviesJump_one (Q : CSSCode ρ ρ' ι) (J : ℝ) (k : ι ⊕ ι) :
+    ∑ ω, Q.daviesJump J (fun _ _ => 1) ⟨k, ω⟩ = pauliXZ (flipLabel k) := by
+  simp only [daviesJump_eq, labelJump, Real.sqrt_one, Complex.ofReal_one, one_smul,
+    outcomeProjector]
+  rw [← Matrix.mul_sum, sum_fiberwise univ (Q.bohrLabel J k) Q.syndromeProjector,
+    Q.sum_syndromeProjector, Matrix.mul_one]
 
 /-- The total decay operator: each syndrome decays with the sum of the rates of its flips. -/
 theorem sum_labelJump_sq (Q : CSSCode ρ ρ' ι) (hg : ∀ k s, 0 ≤ g k s) :
@@ -558,20 +589,17 @@ section Thermal
 variable {ι ρ ρ' : Type*} [Fintype ι] [DecidableEq ι] [Fintype ρ] [DecidableEq ρ] [Fintype ρ']
   [DecidableEq ρ']
 
-private theorem bitSign_eq_ofReal_spin (c : ZMod 2) : bitSign c = (spin c : ℂ) := by
-  unfold bitSign spin; split <;> simp
-
 /-- The projector on a syndrome belongs to one eigenvalue of the code Hamiltonian. -/
 theorem codeHamiltonian_mul_syndromeProjector (Q : CSSCode ρ ρ' ι) (J : ℝ) (σ : Syndrome ρ ρ') :
     Q.codeHamiltonian J * Q.syndromeProjector σ =
       (syndromeEnergy J σ : ℂ) • Q.syndromeProjector σ := by
   have hZ : ∀ c, pauliXZ (0, Q.HZ c) * Q.syndromeProjector σ =
       (spin (σ.1 c) : ℂ) • Q.syndromeProjector σ := fun c => by
-    rw [← bitSign_eq_ofReal_spin]
+    rw [← bitSign_eq_spin]
     exact Q.pauliXZ_checkVec_mul_syndromeProjector (.inl c) σ
   have hX : ∀ c, pauliXZ (Q.HX c, 0) * Q.syndromeProjector σ =
       (spin (σ.2 c) : ℂ) • Q.syndromeProjector σ := fun c => by
-    rw [← bitSign_eq_ofReal_spin]
+    rw [← bitSign_eq_spin]
     exact Q.pauliXZ_checkVec_mul_syndromeProjector (.inr c) σ
   rw [codeHamiltonian, Matrix.smul_mul, Matrix.add_mul, Matrix.sum_mul, Matrix.sum_mul]
   simp only [hZ, hX]
@@ -617,7 +645,9 @@ theorem localJump_commutator (Q : CSSCode ρ ρ' ι) (J : ℝ) (g : ∀ k, Q.Loc
     Q.commutator_flip J p.1 _ fun σ hσ => congrArg _ (mem_filter.1 hσ).2, smul_comm]
 
 /-- **The Davies jump operators are eigenoperators of the commutator with the code
-Hamiltonian**, with the eigenvalue `ω`. This is the defining property of the Davies form. -/
+Hamiltonian**, with the eigenvalue `ω`. This and the sum `sum_daviesJump_one` are the two defining
+properties of the Davies form. Here `ω` is the energy that the flip costs; many texts use the
+opposite sign. -/
 theorem daviesJump_commutator (Q : CSSCode ρ ρ' ι) (J : ℝ) (γ : ι ⊕ ι → ℝ → ℝ)
     (p : Σ k, {ω // ω ∈ Q.bohrFrequencies J k}) :
     Q.codeHamiltonian J * Q.daviesJump J γ p - Q.daviesJump J γ p * Q.codeHamiltonian J =
@@ -636,7 +666,7 @@ private theorem exp_mul_of_mul_eq {q m : Type*} [Fintype q] [DecidableEq q] {M :
       simpa [Matrix.mul_apply, mulVec, dotProduct] using h2) ()
   have h2 := congrFun h1 i
   rw [Matrix.exp_diagonal] at h2
-  simpa [Matrix.mul_apply, mulVec, dotProduct, Pi.coe_exp,← Real.exp_eq_exp_ℝ] using h2
+  simpa [Matrix.mul_apply, mulVec, dotProduct, Pi.coe_exp, ← Real.exp_eq_exp_ℝ] using h2
 
 /-- **The Boltzmann operator** `e^{-βH}` in terms of the syndromes. -/
 theorem exp_codeHamiltonian (Q : CSSCode ρ ρ' ι) (β J : ℝ) :
@@ -771,7 +801,8 @@ theorem propagator_localJump_thermalState (Q : CSSCode ρ ρ' ι) {β J : ℝ}
   ring
 
 /-- **The thermal state is stationary for the Davies generator**, if the rates satisfy the KMS
-condition `γ k ω = e^{-βω} γ k (-ω)`. -/
+condition `γ k ω = e^{-βω} γ k (-ω)`. Here `ω` is the energy that the flip costs; many texts use
+the opposite sign. -/
 theorem propagator_daviesJump_thermalState (Q : CSSCode ρ ρ' ι) {β J : ℝ} {γ : ι ⊕ ι → ℝ → ℝ}
     (hγ : ∀ k ω, 0 ≤ γ k ω) (hKMS : ∀ k ω, γ k ω = Real.exp (-(β * ω)) * γ k (-ω)) (t : ℝ) :
     lindbladPropagatorAction (Q.codeHamiltonian J) (Q.daviesJump J γ) t (Q.thermalState β J) =
@@ -811,12 +842,6 @@ end Thermal
 end CSSCode
 
 /-! ### The classical flip process -/
-
-private theorem law_zero {A : Type*} [Fintype A] [DecidableEq A] (Q : Matrix A A ℝ) (π : A → ℝ)
-    (G : Finset A) (x : A) : law Q π G 0 x = (if x ∈ G then π x else 0) / ∑ x ∈ G, π x := by
-  rw [law, zero_smul, NormedSpace.exp_zero]
-  congr 1
-  simp [Matrix.one_apply]
 
 namespace ThermalChecks
 
@@ -996,6 +1021,88 @@ theorem heatBathSpectrum_spec (β : ℝ) {r : ℝ} (hr : 0 ≤ r) (ω : ℝ) :
   field_simp
   ring
 
+/-- The heat-bath rate of `JointBath` in terms of the energy that the flip costs, which is `2J` for
+each additional violated check. -/
+theorem ThermalChecks.syndromeRate_eq {ι ρ : Type*} [Fintype ι] [DecidableEq ι] [Fintype ρ]
+    (H : Matrix ρ ι (ZMod 2)) (β J r : ℝ) (i : ι) (s : ρ → ZMod 2) :
+    syndromeRate H β J r i s = heatBathSpectrum β r
+      (2 * J * ((binSupp (s + H *ᵥ Pi.single i 1)).card - (binSupp s).card)) := by
+  set m := (binSupp s).card
+  set m' := (binSupp (s + H *ᵥ Pi.single i 1)).card
+  have h : Real.exp (-(2 * β * J)) ^ m = Real.exp (-(2 * β * J)) ^ m' *
+      Real.exp (β * (2 * J * ((m' : ℝ) - m))) := by
+    rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul, ← Real.exp_add]
+    congr 1
+    ring
+  have h1 := (pow_pos (Real.exp_pos (-(2 * β * J))) m').ne'
+  change r * Real.exp (-(2 * β * J)) ^ m' /
+    (Real.exp (-(2 * β * J)) ^ m + Real.exp (-(2 * β * J)) ^ m') = _
+  rw [heatBathSpectrum, h, show ∀ x y : ℝ, x * y + x = x * (1 + y) from fun x y => by ring,
+    mul_comm r, mul_div_mul_left _ _ h1]
+
+namespace CSSCode
+
+variable {ι ρ ρ' : Type*} [Fintype ι] [DecidableEq ι] [Fintype ρ] [DecidableEq ρ] [Fintype ρ']
+  [DecidableEq ρ']
+
+private theorem sum_spin_eq (s : ρ → ZMod 2) :
+    ∑ c, spin (s c) = Fintype.card ρ - 2 * ((binSupp s).card : ℝ) := by
+  have h := ThermalChecks.energy_eq (1 : Matrix ρ ρ (ZMod 2)) (-1) s
+  rw [ThermalChecks.energy, Matrix.one_mulVec] at h
+  linarith
+
+/-- **The local and the nonlocal heat bath have the same rates.** The rate `r / (1 + e^{βω})` at
+the Bohr frequency of the local pattern is the rate `heatBathRate`, which `JointBath` defines from
+the numbers of violated checks before and after the flip. -/
+theorem heatBathSpectrum_bohrFrequency (Q : CSSCode ρ ρ' ι) (β J r : ℝ) (k : ι ⊕ ι)
+    (σ : Syndrome ρ ρ') :
+    heatBathSpectrum β r (Q.bohrFrequency J k (Q.localPattern k σ)) =
+      Q.heatBathRate β J r k σ := by
+  have hE : ∀ τ : Syndrome ρ ρ', syndromeEnergy J τ =
+      -J * (Fintype.card ρ' - 2 * ((binSupp τ.1).card : ℝ)) +
+        -J * (Fintype.card ρ - 2 * ((binSupp τ.2).card : ℝ)) := fun τ => by
+    rw [syndromeEnergy, sum_spin_eq, sum_spin_eq]
+  rw [← syndromeEnergy_flip, hE, hE]
+  rcases k with i | i
+  · have h1 : (σ + Q.syndromeOf (flipLabel (.inl i))).2 = σ.2 := by
+      simp [syndromeOf, flipLabel]
+    have h2 : (σ + Q.syndromeOf (flipLabel (.inl i))).1 = σ.1 + Q.HZ *ᵥ Pi.single i 1 := rfl
+    rw [h1, h2]
+    refine Eq.trans ?_ (ThermalChecks.syndromeRate_eq Q.HZ β J r i σ.1).symm
+    congr 1
+    ring
+  · have h1 : (σ + Q.syndromeOf (flipLabel (.inr i))).1 = σ.1 := by
+      simp [syndromeOf, flipLabel]
+    have h2 : (σ + Q.syndromeOf (flipLabel (.inr i))).2 = σ.2 + Q.HX *ᵥ Pi.single i 1 := rfl
+    rw [h1, h2]
+    refine Eq.trans ?_ (ThermalChecks.syndromeRate_eq Q.HX β J r i σ.2).symm
+    congr 1
+    ring
+
+variable {n : ℕ} {V : Matrix (Bits ι) (Fin n) ℂ} {α : Type*} [Fintype α] [DecidableEq α]
+
+/-- **The local and the nonlocal heat bath give the same process** on mixtures of Pauli errors on
+an encoded state: the Davies generator with the rates `r / (1 + e^{βω})` and the generator of
+`JointBath`, whose jump operators resolve the full syndrome. Nothing is claimed for other
+states. -/
+theorem propagator_daviesJump_heatBath (Q : CSSCode ρ ρ' ι) (β J : ℝ) {r : ℝ} (hr : 0 ≤ r)
+    (hV : IsCodeIsometry (rowSpace Q.HX) (rowSpace Q.HZ) V) (w : PauliLabel ι → ℝ)
+    (τ : Matrix (Fin n × α) (Fin n × α) ℂ) (t : ℝ) :
+    lindbladPropagatorAction (Q.codeHamiltonian J ⊗ₖ (1 : Matrix α α ℂ))
+        (fun p => Q.daviesJump J (fun _ => heatBathSpectrum β r) p ⊗ₖ (1 : Matrix α α ℂ)) t
+        (recoveredState w V τ) =
+      lindbladPropagatorAction (Q.codeHamiltonian J ⊗ₖ (1 : Matrix α α ℂ))
+        (fun p => Q.bathJump (Q.heatBathRate β J r) p ⊗ₖ (1 : Matrix α α ℂ)) t
+        (recoveredState w V τ) := by
+  have h0 : ∀ ω, 0 ≤ heatBathSpectrum β r ω := fun ω => (heatBathSpectrum_spec β hr ω).1
+  have h : (fun k σ => heatBathSpectrum β r (Q.bohrFrequency J k (Q.localPattern k σ))) =
+      Q.heatBathRate β J r :=
+    funext fun k => funext fun σ => Q.heatBathSpectrum_bohrFrequency β J r k σ
+  rw [Q.propagator_daviesJump (fun _ ω => h0 ω) hV, Q.propagator_localJump (fun _ _ => h0 _) J hV,
+    Q.propagator_recoveredState (fun k σ => by rw [← h]; exact h0 _) J hV, h]
+
+end CSSCode
+
 /-! ### The four-dimensional toric code -/
 
 namespace FourDToric
@@ -1102,12 +1209,12 @@ private theorem traceDist_localBath_le_rectDiamondDist {β J : ℝ} {ℓ : ℕ} 
     ← (code L).stabOut_recoveredStorageKraus num decode decodeZ hV hw]
   exact (le_ancillaDiamondDist _ _ hτ).trans (ancillaDiamondDist_le_rectDiamondDist _ _)
 
-/-- **Six qubits under a local quantum master equation.** Each bath acts on one qubit and its
+/-- **Six qubits under a local quantum master equation.** Each bath couples to one qubit and its
 jump operators resolve only the checks that see its flips. The rates `g k a` depend on the local
 pattern `a`, lie between `0` and `r` and satisfy the KMS condition. Encode a state that is
-entangled with any finite reference, start with thermal Pauli errors within the trivial sector,
-let the Lindblad equation with the code Hamiltonian act for the time `t`, measure all checks once
-and correct. For `x = exp (-2βJ)`, `7x < 1`, `1 ≤ ℓ < L` and `ε = clusterBound L ℓ x < 1` the
+entangled with any finite reference. Start with thermal Pauli errors conditioned on clusters of
+fewer than `ℓ` violated checks and on the trivial class. Let the Lindblad equation with the code
+Hamiltonian act for the time `t`, measure all checks once and correct. For `x = exp (-2βJ)`, `7x < 1`, `1 ≤ ℓ < L` and `ε = clusterBound L ℓ x < 1` the
 trace distance to the ideal encoded state is at most `768 r t L⁴ ε / (1 - ε)`. -/
 theorem traceDist_localBath_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β * J)) < 1) {ℓ : ℕ}
     (hℓ : 1 ≤ ℓ) (hℓL : ℓ < L) (hε : clusterBound L ℓ (Real.exp (-(2 * β * J))) < 1)
@@ -1140,7 +1247,9 @@ theorem storedOutput_daviesJump {β J : ℝ} {γ : Face L ⊕ Face L → ℝ →
 
 /-- **Six qubits under the Davies generator.** The bound of `traceDist_localBath_le` for one jump
 operator per flip and Bohr frequency `ω`, with rates `γ k ω` between `0` and `r` that satisfy the
-KMS condition `γ k ω = e^{-βω} γ k (-ω)`. Here `ω` is the energy that the flip costs. -/
+KMS condition `γ k ω = e^{-βω} γ k (-ω)`. Each bath couples to one qubit. The start carries thermal
+Pauli errors conditioned on clusters of fewer than `ℓ` violated checks and on the trivial class.
+Here `ω` is the energy that the flip costs; many texts use the opposite sign. -/
 theorem traceDist_daviesBath_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β * J)) < 1) {ℓ : ℕ}
     (hℓ : 1 ≤ ℓ) (hℓL : ℓ < L) (hε : clusterBound L ℓ (Real.exp (-(2 * β * J))) < 1)
     {r : ℝ} {γ : Face L ⊕ Face L → ℝ → ℝ} (hγ : ∀ k ω, 0 ≤ γ k ω) (hr : ∀ k ω, γ k ω ≤ r)
@@ -1181,7 +1290,12 @@ theorem traceDist_daviesBath_ten_le {β J : ℝ} (hx : Real.exp (-(2 * β * J)) 
 `ln 7 < 2βJ`. There is a growth factor `b > 1` such that for each `δ > 0`, on every sufficiently
 large torus, every encoded input with every finite reference is within trace distance `δ` of ideal
 storage at all times `t` with `r t ≤ b ^ L`. This holds for all local rates between `0` and `r`
-that satisfy the KMS condition. -/
+that satisfy the KMS condition.
+
+The start is not the perfect code state: the encoded state carries thermal Pauli errors conditioned
+on clusters of fewer than `L - 1` violated checks and on the trivial class (`sectorThermal`). At
+time `t` all checks are measured once, perfectly, and corrected. `L₀` does not depend on `r`, the
+rates, `t`, `V` or the input. -/
 theorem exists_exponential_localBath_storage {β J : ℝ} (hT : Real.log 7 < 2 * β * J) :
     ∃ b : ℝ, 1 < b ∧ ∀ {δ : ℝ}, 0 < δ → ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
       ∀ {r : ℝ} {g : ∀ k, (code L).LocalPattern k → ℝ}, (∀ k a, 0 ≤ g k a) → (∀ k a, g k a ≤ r) →
@@ -1208,8 +1322,14 @@ theorem exists_exponential_localBath_storage {β J : ℝ} (hT : Real.log 7 < 2 *
 
 /-- **Exponential storage time under the Davies generator.** The statement of
 `exists_exponential_localBath_storage` for one jump operator per flip and Bohr frequency, with any
-rates `γ k ω` between `0` and `r` that satisfy the KMS condition `γ k ω = e^{-βω} γ k (-ω)`. By
-`heatBathSpectrum_spec` the heat bath is an example. -/
+rates `γ k ω` between `0` and `r` that satisfy the KMS condition `γ k ω = e^{-βω} γ k (-ω)`. Here
+`ω` is the energy that the flip costs; many texts use the opposite sign. By `heatBathSpectrum_spec`
+the heat bath is an example.
+
+The start is not the perfect code state: the encoded state carries thermal Pauli errors conditioned
+on clusters of fewer than `L - 1` violated checks and on the trivial class (`sectorThermal`). At
+time `t` all checks are measured once, perfectly, and corrected. `L₀` does not depend on `r`, the
+rates, `t`, `V` or the input. -/
 theorem exists_exponential_daviesBath_storage {β J : ℝ} (hT : Real.log 7 < 2 * β * J) :
     ∃ b : ℝ, 1 < b ∧ ∀ {δ : ℝ}, 0 < δ → ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
       ∀ {r : ℝ} {γ : Face L ⊕ Face L → ℝ → ℝ}, (∀ k ω, 0 ≤ γ k ω) → (∀ k ω, γ k ω ≤ r) →

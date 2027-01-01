@@ -28,10 +28,10 @@ factor of degree one vanish because `b_a` has the marginals `b_v`.
   formula for the correlation coefficient.
 * `bethe_le_partition`: in an attractive pairwise model `Z_B ≤ Z` at every positive fixed point in
   which the means of all variables have the same sign, zero included.
-* `abs_partition_div_sub_one_le`: if all joint moments within one factor are at most `κ` in absolute
-  value, and each variable has mean zero or at most two factors, then
-  `|Z / Z_B - 1| ≤ ∑ C, κ ^ |C|`. `theta_exceeds_bound` shows that the condition on the variables
-  cannot be dropped.
+* `abs_partition_div_sub_one_le`: if all joint moments of at least two spins within one factor are
+  at most `κ` in absolute value, and each variable has mean zero or at most two factors, then
+  `|Z / Z_B - 1| ≤ ∑ C, κ ^ |C|`, with `|C|` the number of factors used (`loopSize`).
+  `theta_exceeds_bound` shows that the condition on the variables cannot be dropped.
 * `triangle_loop_expansion`, `triangle_attractive`: the binary triangle with numbers.
 
 ## Scope
@@ -130,7 +130,7 @@ theorem spinMoment_flip (p : Bool → ℝ) (k : ℕ) :
     spinMoment (fun x => p (!x)) k = (-1) ^ k * spinMoment p k := by
   have h0 : spinMean (fun x => p (!x)) = -spinMean p := by
     simp [spinMean, spin]
-  have h: ∀ x, normSpin (fun x => p (!x)) x = -normSpin p (!x) := fun x => by
+  have h : ∀ x, normSpin (fun x => p (!x)) x = -normSpin p (!x) := fun x => by
     rw [normSpin, normSpin, h0, neg_sq, ← neg_div]
     congr 1
     cases x <;> simp [spin] <;> ring
@@ -640,7 +640,8 @@ theorem scopeMoment_pair (hf : ∀ a y, 0 < f a y) (hm : PosOn m) (h : IsScaledF
 
 /-! ## Attractive models -/
 
-/-- Log-supermodular factors. For a factor `exp (J x_u x_v + h_u x_u + h_v x_v)` this is `0 ≤ J`. -/
+/-- Log-supermodular factors. For a factor `exp (J x_u x_v + h_u x_u + h_v x_v)` this is `0 ≤ J`
+(a remark, not proved here). -/
 def IsAttractive (f : α → (ν → Bool) → ℝ) : Prop :=
   ∀ a y z, f a y * f a z ≤ f a (y ⊔ z) * f a (y ⊓ z)
 
@@ -998,13 +999,15 @@ theorem thetaMessages_fixed : IsScaledFixedPoint thetaMessages thetaWeight := by
 
 /-- **The condition on the means is needed.** For two variables joined by three factors, every edge
 correlation is `1/2` at the fixed point `thetaMessages`, so the sum over the four generalised loops
-is `3 (1/2)^2 + (1/2)^3 = 7/8`, but the relative error of the Bethe value is `7857/5184 > 1`. -/
+is `3 (1/2)^2 + (1/2)^3 = 7/8`, but the relative error of the Bethe value is `97/64 > 1`. -/
 theorem theta_exceeds_bound (background : Fin 2 → Bool) :
     (∀ a, scopeMoment (normVariableBelief thetaMessages)
       (normFactorBelief thetaMessages thetaWeight a) {0, 1} = 1 / 2) ∧
     ∑ C ∈ generalizedLoops theta, (1 / 2 : ℝ) ^ loopSize C = 7 / 8 ∧
     partition thetaWeight /
-      Real.exp (logZBLocal thetaMessages thetaWeight background) - 1 = 7857 / 5184 := by
+      Real.exp (logZBLocal thetaMessages thetaWeight background) - 1 = 97 / 64 ∧
+    ∑ C ∈ generalizedLoops theta, (1 / 2 : ℝ) ^ loopSize C <
+      |partition thetaWeight / Real.exp (logZBLocal thetaMessages thetaWeight background) - 1| := by
   have hinc : ∀ v, incidentFactors theta v = univ := by decide
   have hsc : ∀ a, factorScope theta a = univ := by decide
   have hVZ : ∀ v, variableZ thetaMessages v = 9 := fun v => by
@@ -1017,13 +1020,8 @@ theorem theta_exceeds_bound (background : Fin 2 → Bool) :
   have hmean : ∀ v, spinMean (normVariableBelief thetaMessages v) = 7 / 9 := fun v => by
     simp only [spinMean, normVariableBelief, hVZ]
     simp [variableBelief, hinc, thetaMessages, spin]; norm_num
-  refine ⟨fun a => ?_, ?_, ?_⟩
-  · rw [scopeMoment_pair thetaWeight_pos thetaMessages_posOn thetaMessages_fixed (by decide)
-      (by rfl) (by rfl), hmean, hmean, Real.mul_self_sqrt (by norm_num), sum_pair_bool]
-    simp only [normFactorBelief, hFZ]
-    simp [factorBelief, theta, thetaMessages, thetaWeight, spin]
-    norm_num
-  · have h3 : ∀ C : Fin 3 → Finset (Fin 2), loopSize C ≤ 3 := fun C =>
+  have hsum : ∑ C ∈ generalizedLoops theta, (1 / 2 : ℝ) ^ loopSize C = 7 / 8 := by
+    have h3 : ∀ C : Fin 3 → Finset (Fin 2), loopSize C ≤ 3 := fun C =>
       (card_le_univ _).trans (by simp)
     have hN : ∑ C ∈ generalizedLoops theta, 2 ^ (3 - loopSize C) = 7 := by decide +kernel
     have e : ∀ C : Fin 3 → Finset (Fin 2),
@@ -1033,7 +1031,9 @@ theorem theta_exceeds_bound (background : Fin 2 → Bool) :
       interval_cases loopSize C <;> norm_num
     rw [sum_congr rfl fun C _ => e C, ← sum_div, ← Nat.cast_sum, hN]
     norm_num
-  · have hB : Real.exp (logZBLocal thetaMessages thetaWeight background) = 81 := by
+  have hratio : partition thetaWeight /
+      Real.exp (logZBLocal thetaMessages thetaWeight background) - 1 = 97 / 64 := by
+    have hB : Real.exp (logZBLocal thetaMessages thetaWeight background) = 81 := by
       have h1 := exp_logZB_eq thetaWeight_pos thetaWeight_scopeLocal thetaMessages_posOn background
       rw [exp_logZB_eq_prod thetaWeight_pos thetaMessages_posOn] at h1
       simp [hVZ, hFZ, hEZ, hinc, hsc, extensionMultiplicity] at h1
@@ -1042,6 +1042,14 @@ theorem theta_exceeds_bound (background : Fin 2 → Bool) :
       unfold partition; congr!
     rw [hB, hZ, sum_pair_bool]
     simp [jointWeight, thetaWeight]
+    norm_num
+  refine ⟨fun a => ?_, hsum, hratio, ?_⟩
+  · rw [scopeMoment_pair thetaWeight_pos thetaMessages_posOn thetaMessages_fixed (by decide)
+      (by rfl) (by rfl), hmean, hmean, Real.mul_self_sqrt (by norm_num), sum_pair_bool]
+    simp only [normFactorBelief, hFZ]
+    simp [factorBelief, theta, thetaMessages, thetaWeight, spin]
+    norm_num
+  · rw [hsum, hratio]
     norm_num
 
 end examples

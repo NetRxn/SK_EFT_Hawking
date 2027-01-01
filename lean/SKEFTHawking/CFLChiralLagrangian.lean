@@ -19,8 +19,9 @@ What is proved about the ℤ_3 phase:
 Hirono and Tanizaki find an emergent ℤ_3 TWO-form symmetry in the CFL
 phase, whose charged objects are the vortex world sheets. They conclude
 that it cannot be spontaneously broken, so the CFL phase has no
-topological order and quark-hadron continuity stays consistent. No
-higher-form symmetry is formalized in this module.
+topological order and quark-hadron continuity stays consistent. The
+conclusion is debated: Cherman, Sen and Yaffe (arXiv:1808.04827) argue for
+a phase boundary. No higher-form symmetry is formalized in this module.
 
 Cross-bridges:
   - W1 (CenterSymmetryConfinement): `ω = centerPhase Z3`
@@ -82,9 +83,11 @@ theorem isCFLPhase_iff_magnitude_pos (Φ : CFLDiquark) :
 /-- The phase `ω = exp(2πi/3)`. It is the color holonomy of a minimal CFL
     vortex up to orientation: see `cfl_minimal_vortex_holonomy`, and
     `cfl_holonomy_cube_root` for the derivation that only powers of `ω`
-    occur. It also generates the emergent ℤ_3 two-form symmetry of
-    Hirono and Tanizaki (PRL 122, 212001, 2019), which is not formalized
-    here. -/
+    occur. It is also the phase by which the generator of the emergent ℤ_3
+    two-form symmetry of Hirono and Tanizaki (PRL 122, 212001, 2019) acts,
+    which is not formalized here. The physical condensate is a color
+    antitriplet, so a quark in the fundamental representation sees the
+    conjugate holonomy. -/
 noncomputable def emergentZ3Phase : ℂ := cexp (2 * π * I / 3)
 
 /-- Multiplication of a CFL diquark by the phase: Φ → ω · Φ. -/

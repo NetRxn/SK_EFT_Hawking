@@ -254,20 +254,13 @@ import SKEFTHawking.SymTFTAudit.CrossBridges
 -- a multi-year community project; this project-local form captures the
 -- chiral-central-charge piece load-bearing for the Schellekens chain.
 import SKEFTHawking.SymTFTAudit.WittClass
--- Phase 6n Wave 1b Stage 5.8 (Session 15, 2026-05-05): Witt-equivalence-via-
--- Drinfeld-center predicate. Lifts the Davydov-Müger-Nikshych-Ostrik 2010
--- (arXiv:1009.2117) categorical characterization of Witt equivalence to
--- Lean substrate using Mathlib's `CategoryTheory.Center`. Establishes
--- `WittEquivalentMTC` as an equivalence relation (refl/symm/trans inherited
--- from Mathlib's Equivalence apparatus) and ships the cross-bridge to
--- integer-level `WittEquivalent` / `WittClass.mk` under a Prop-level
--- central-charge-preservation hypothesis (no new axiom). First step toward
--- the full Witt group of MTCs (continuations: braided equivalence in 5.9,
--- Deligne tensor product as group operation in 5.10, DMNO theorem on
--- pseudo-unitary subclass in 5.11).
+-- Equivalence of Drinfeld centers as a relation on monoidal categories. It is
+-- not Witt equivalence: see the module header.
+import SKEFTHawking.GappedWalls
+import SKEFTHawking.ModularDataStack
 import SKEFTHawking.SymTFTAudit.DrinfeldCenter
--- Phase 6n Wave 1b.5.11 (Session 17, 2026-05-05): pseudo-unitary substrate +
--- DMNO 2010 Theorem 5.2 discharge restricted to the pseudo-unitary subclass.
+-- Pseudo-unitary predicates. They do not mention the category, and no theorem
+-- of Davydov, Müger, Nikshych and Ostrik is proved here.
 -- `IsPseudoUnitary` predicate at category level + concrete trivial witness;
 -- `S² = I` substantive consequence of unitarity + symmetry; restricted
 -- hypothesis schema `CentralChargePreservesDrinfeldCenter_pseudoUnitary` with
@@ -738,6 +731,7 @@ import SKEFTHawking.SU3k2FSymbols
 import SKEFTHawking.QuantumGroupGeneric
 import SKEFTHawking.TemperleyLieb
 import SKEFTHawking.JonesWenzl
+import SKEFTHawking.JonesWenzlLevels
 import SKEFTHawking.SurgeryPresentation
 import SKEFTHawking.WRTInvariant
 import SKEFTHawking.QuantumGroupHopf
@@ -1897,6 +1891,7 @@ import SKEFTHawking.BBN
 import SKEFTHawking.CosmologicalPerturbations
 import SKEFTHawking.CenterSymmetryConfinement
 import SKEFTHawking.ChiralSSB_QCD
+import SKEFTHawking.CenterVortexHolonomy
 import SKEFTHawking.CFLChiralLagrangian
 import SKEFTHawking.StrongCPTopologicalDE
 import SKEFTHawking.Z16AnomalyForcesThetaBar
@@ -4165,6 +4160,7 @@ import SKEFTHawking.QuantumNetwork.SecretKeyRate
 import SKEFTHawking.QuantumNetwork.MultipartiteComparison
 -- Phase 6AC (2026-06-01): Horodecki teleportation fidelity (Haar value = tracked hypothesis).
 import SKEFTHawking.QuantumNetwork.Teleportation
+import SKEFTHawking.QuantumNetwork.TeleportationChannel
 -- Bucket 3.1 (2026-06-01): Haar–Pauli integral discharged → teleportation unconditional.
 import SKEFTHawking.QuantumNetwork.HaarPauli
 -- Bucket 3.2 (2026-06-01): W1′ Tier-1 anchors (linear-optics BSM bound + physics link rate).
@@ -4618,6 +4614,7 @@ import SKEFTHawking.BeliefPropagationPositiveOscillation
 import SKEFTHawking.BeliefPropagationCertified
 import SKEFTHawking.BeliefPropagationCertifiedUpdate
 import SKEFTHawking.BetheStationary
+import SKEFTHawking.LoopExpansion
 import SKEFTHawking.PartitionFromMarginals
 
 -- Phase 6w Wave 6w.4 substrate (Antão-Sun-Fumega-Lado, PRL 136, 156601
@@ -5881,6 +5878,13 @@ import SKEFTHawking.FaultTolerance.CSSTwoPhases
 import SKEFTHawking.FaultTolerance.ToricTwoPhases
 import SKEFTHawking.FaultTolerance.ClosedSetClusters
 import SKEFTHawking.FaultTolerance.IsingTorusMemory
+import SKEFTHawking.FaultTolerance.FourDToricCode
+import SKEFTHawking.FaultTolerance.FourDToricMemory
+import SKEFTHawking.FaultTolerance.FourDToricStoredState
+import SKEFTHawking.FaultTolerance.PassiveMemoryLimits
+import SKEFTHawking.FaultTolerance.SyndromeRecovery
+import SKEFTHawking.FaultTolerance.JointBath
+import SKEFTHawking.FaultTolerance.LocalBath
 import SKEFTHawking.FinitePeriodicComposite
 import SKEFTHawking.IsingInfluence
 import SKEFTHawking.IsingContour
@@ -5894,6 +5898,8 @@ import SKEFTHawking.TopologicalBand.ChernInteger
 import SKEFTHawking.TopologicalBand.GapClosingCharge
 import SKEFTHawking.KramersNoiseFloor
 import SKEFTHawking.LatticeCharacterGrowth
+import SKEFTHawking.PolarContour
+import SKEFTHawking.CharacterAsymptotics
 import SKEFTHawking.LatticeGauge.LinkAverageBound
 import SKEFTHawking.LatticeGauge.PolyakovMean
 import SKEFTHawking.LatticeGauge.ElitzurBound

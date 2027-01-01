@@ -279,7 +279,7 @@ At temperatures well below the crossover the dilute instanton gas does not apply
 flavours with `z = m_u / m_d`, leading order chiral perturbation theory gives
 (Di Vecchia and Veneziano 1980; Grilli di Cortona et al. 2016)
 
-    V(θ) = -m_π² f_π² √(1 - 4z/(1+z)² sin²(θ/2)).
+    V(θ) = -m_π² f_π² √(1 - 4z/(1+z)² sin²(θ/2)),   f_π ≈ 92 MeV.
 
 This potential and the cosine with the same curvature agree to second order at `θ = 0`, up to an
 additive constant. Away from `θ = 0` they differ. These are standard facts. -/
@@ -307,18 +307,18 @@ theorem chiralRadicand_eq {z : ℝ} (hz : 0 < z) (θ : ℝ) :
   ring
 
 /-- The radicand is nonnegative, so the square root in the potential is not truncated. -/
-theorem chiralRadicand_nonneg{z : ℝ} (hz : 0 < z) (θ : ℝ) : 0 ≤ chiralRadicand z θ := by
+theorem chiralRadicand_nonneg {z : ℝ} (hz : 0 < z) (θ : ℝ) : 0 ≤ chiralRadicand z θ := by
   rw [chiralRadicand_eq hz]
   positivity
 
 /-- The radicand is at most `1`, its value at `θ = 0`. -/
-theorem chiralRadicand_le_one{z : ℝ} (hz : 0 < z) (θ : ℝ) : chiralRadicand z θ ≤ 1 := by
+theorem chiralRadicand_le_one {z : ℝ} (hz : 0 < z) (θ : ℝ) : chiralRadicand z θ ≤ 1 := by
   have : 0 ≤ 4 * z / (1 + z) ^ 2 * Real.sin (θ / 2) ^ 2 := by positivity
   rw [chiralRadicand]
   linarith
 
 /-- The radicand is `1` at `θ = 0`. -/
-theorem chiralRadicand_zero(z : ℝ) : chiralRadicand z 0 = 1 := by
+theorem chiralRadicand_zero (z : ℝ) : chiralRadicand z 0 = 1 := by
   simp [chiralRadicand]
 
 /-- The value at `θ = 0` is `-m_π² f_π²`. The cosine form has `-χ` there; the additive constant
@@ -335,7 +335,7 @@ theorem chiralThetaPotential_zero_le (m_pi f_pi : ℝ) {z : ℝ} (hz : 0 < z) (�
   nlinarith [mul_nonneg (sq_nonneg m_pi) (sq_nonneg f_pi)]
 
 /-- **All global minima of the low-temperature potential lie in `2πℤ`.** -/
-theorem chiralThetaPotential_eq_zero_iff {m_pi f_pi z : ℝ} (hm : m_pi ≠ 0) (hf : f_pi ≠ 0)
+theorem chiralThetaPotential_eq_min_iff {m_pi f_pi z : ℝ} (hm : m_pi ≠ 0) (hf : f_pi ≠ 0)
     (hz : 0 < z) (θ : ℝ) :
     chiralThetaPotential m_pi f_pi z θ = chiralThetaPotential m_pi f_pi z 0 ↔
       ∃ n : ℤ, θ = 2 * π * n := by
@@ -369,7 +369,7 @@ theorem chiralThetaPotential_le_pi (m_pi f_pi : ℝ) {z : ℝ} (hz : 0 < z) (θ 
   nlinarith [mul_nonneg (sq_nonneg m_pi) (sq_nonneg f_pi)]
 
 /-- The derivative of the radicand in `θ`. -/
-theorem hasDerivAt_chiralRadicand(z θ : ℝ) :
+theorem hasDerivAt_chiralRadicand (z θ : ℝ) :
     HasDerivAt (chiralRadicand z) (-(2 * (z / (1 + z) ^ 2) * Real.sin θ)) θ := by
   have h1 : HasDerivAt (fun t : ℝ => t / 2) (1 / 2) θ := (hasDerivAt_id θ).div_const 2
   have h2 := ((h1.sin.pow 2).const_mul (4 * z / (1 + z) ^ 2)).const_sub 1
@@ -487,7 +487,7 @@ theorem chiralThetaPotential_one (m_pi f_pi θ : ℝ) :
   ring
 
 /-- **For equal quark masses the low-temperature potential has a corner at `θ = π`.** The cosine is
-smooth there, and for unequal masses so is the chiral potential
+differentiable there, and for unequal masses so is the chiral potential
 (`differentiable_chiralThetaPotential`). -/
 theorem not_differentiableAt_chiralThetaPotential_one_pi {m_pi f_pi : ℝ} (hm : m_pi ≠ 0)
     (hf : f_pi ≠ 0) :

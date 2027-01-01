@@ -37,8 +37,8 @@ The identity and the bounds are standard: self-reducibility goes back to Jerrum,
 Vazirani (1986), and its use with correlation decay to Weitz (2006). No novelty is claimed. The
 bound for belief propagation counts all vertices with the full degree bound, so it grows linearly
 in the number of vertices. It concerns the estimate built from `n` pinned models, not the Bethe
-value of a single fixed point. The loop expansion of `Z` around one fixed point, and a bound on it,
-are not proved here.
+value of a single fixed point. For the loop expansion of `Z` around one fixed point, and a bound on
+it, see `LoopExpansion`.
 -/
 
 namespace SKEFTHawking.BeliefPropagation.PartitionFromMarginals
