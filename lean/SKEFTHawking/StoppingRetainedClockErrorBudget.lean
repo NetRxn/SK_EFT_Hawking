@@ -1,8 +1,13 @@
 import SKEFTHawking.StoppingRetainedClockInstrument
 import SKEFTHawking.QuantumNetwork.FiniteInstrumentBranchContraction
 import SKEFTHawking.QuantumNetwork.UnitaryDiamond
+import SKEFTHawking.MisalignedMeasurement
 
-/-! Additive branch-state error budgets for record-dependent stopping and clock perturbations. -/
+/-! Additive branch-state error budgets for record-dependent stopping and clock perturbations.
+
+The allowance `clockProjectorAllowance` comes from the operator norms of the projector drifts. The
+sharper `clockExactAllowance` is the exact worst-case error `2 √(1 - cos⁴(ω (t - t') / 2))` of one
+mistimed clock measurement. Each budget is given for both. -/
 
 noncomputable section
 open Matrix
@@ -358,5 +363,276 @@ theorem StoppingSchedule.shiftedClock_leaf_error_le_projectorBudget (ω ℏ E β
     (S.localErrorBound_projectorAllowance ω ℏ E β A shift) hX hY
 
 end ProjectorDrift
+
+section ExactAllowance
+
+open MisalignedMeasurement
+
+/-- The exact worst-case error of one clock measurement made at time `t` instead of `t'`. The hand
+turns at rate `ω`, so the measured axis is off by the Bloch angle `ω (t - t')`. -/
+def clockExactAllowance (ω t t' : ℝ) : ℝ := misalignedError (ω * (t - t') / 2)
+
+/-- The hand doublet as a two-dimensional sector of the three-level clock. -/
+private def handEmbedding : Matrix Level (Fin 2) ℂ :=
+  Matrix.of fun i j => Sum.elim (fun k => if k = j then 1 else 0) (fun _ => 0) i
+
+private def handComplement (a : Fin 3) : Mat := if a = 2 then spectator else 0
+
+private def handAxis (θ : ℝ) : Fin 3 → ℝ := ![-Real.cos θ, -Real.sin θ, 0]
+
+private theorem handEmbedding_corner (X : Matrix (Fin 2) (Fin 2) ℂ) :
+    handEmbedding * X * handEmbeddingᴴ = corner X := by
+  ext i j
+  cases i <;> cases j <;>
+    simp [handEmbedding, corner, Matrix.mul_apply, Matrix.conjTranspose_apply]
+
+private theorem hand_isSector : IsSector handEmbedding handComplement where
+  isometry := by
+    ext i j
+    simp [handEmbedding, Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_sum_type,
+      Matrix.one_apply, eq_comm]
+  range_zero a := by
+    ext i j
+    cases j <;> by_cases ha : a = 2 <;>
+      simp [handEmbedding, handComplement, ha, spectator, Matrix.mul_apply,
+        Matrix.conjTranspose_apply, Fintype.sum_sum_type]
+  support_zero a := by
+    ext i j
+    cases i <;> by_cases ha : a = 2 <;>
+      simp [handEmbedding, handComplement, ha, spectator, Matrix.mul_apply,
+        Fintype.sum_sum_type]
+  complete := by
+    have h1 := handEmbedding_corner 1
+    rw [Matrix.mul_one] at h1
+    have h2 : ∑ a, (handComplement a)ᴴ * handComplement a = spectator := by
+      simp [handComplement, spectator_adjoint, spectator_mul_self]
+    rw [h1, h2]
+    ext i j
+    cases i <;> cases j <;> simp [corner, spectator, Matrix.one_apply]
+
+private theorem handAxis_dot (x y : ℝ) :
+    handAxis x ⬝ᵥ handAxis y = Real.cos (x - y) := by
+  simp [handAxis, dotProduct, Fin.sum_univ_three, Real.cos_sub]
+
+private theorem exp_phase (ω ℏ t : ℝ) (hℏ : ℏ ≠ 0) :
+    Complex.exp (Complex.I * ((t : ℂ) / (ℏ : ℂ)) * ((ℏ : ℂ) * (ω : ℂ))) =
+      (Real.cos (ω * t) : ℂ) + (Real.sin (ω * t) : ℂ) * Complex.I := by
+  have h : Complex.I * ((t : ℂ) / (ℏ : ℂ)) * ((ℏ : ℂ) * (ω : ℂ)) =
+      ((ω * t : ℝ) : ℂ) * Complex.I := by
+    have := Complex.ofReal_ne_zero.mpr hℏ
+    push_cast
+    field_simp
+  rw [h, Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin]
+
+private theorem exp_neg_phase (ω ℏ t : ℝ) (hℏ : ℏ ≠ 0) :
+    Complex.exp (-(Complex.I * ((t : ℂ) / (ℏ : ℂ)) * ((ℏ : ℂ) * (ω : ℂ)))) =
+      (Real.cos (ω * t) : ℂ) - (Real.sin (ω * t) : ℂ) * Complex.I := by
+  have h := exp_phase (-ω) ℏ t hℏ
+  rw [neg_mul, Real.cos_neg, Real.sin_neg, Complex.ofReal_neg, Complex.ofReal_neg, mul_neg,
+    mul_neg, neg_mul, ← sub_eq_add_neg] at h
+  exact h
+
+private theorem evolvedProjector_eq_sectorReadout (ω ℏ E t : ℝ) (hℏ : ℏ ≠ 0) (a : Fin 3) :
+    evolvedProjector ω ℏ E t a =
+      sectorReadout handEmbedding handComplement 0 1 (blochProjector (handAxis (ω * t))) a := by
+  let e : Level → ℂ := Sum.elim (![0, ((ℏ * ω : ℝ) : ℂ)] : Fin 2 → ℂ) (fun _ => E)
+  rw [sectorReadout, handEmbedding_corner]
+  have hev (X : Mat) (i j : Level) : heisenberg (hamiltonian ω ℏ E) ℏ t X i j =
+      conjugate (Matrix.diagonal e) (Complex.I * ((t : ℂ) / (ℏ : ℂ))) X i j := rfl
+  ext i j
+  refine Fin.lastCases ?_ (fun b => ?_) a
+  · rw [evolvedProjector, outcomeProjector, Fin.lastCases_last, hev, diagonal_conjugate_entry]
+    have h0 : axisOutcome 0 1 (blochProjector (handAxis (ω * t))) (Fin.last 2) = 0 := by
+      simp [axisOutcome, Fin.ext_iff]
+    have h2 : handComplement (Fin.last 2) = spectator := by
+      simp [handComplement]
+    rw [h0, h2]
+    cases i <;> cases j <;> simp [spectator, corner, e]
+  · rw [evolvedProjector, outcomeProjector, Fin.lastCases_castSucc, hev,
+      diagonal_conjugate_entry]
+    have h2 : handComplement b.castSucc = 0 := by
+      fin_cases b <;> simp [handComplement, Fin.ext_iff]
+    rw [h2, add_zero]
+    cases i with
+    | inl i =>
+      cases j with
+      | inl j =>
+        fin_cases b <;> fin_cases i <;> fin_cases j <;>
+          simp [e, event, corner, QuantumNetwork.FiniteClockHandReadout.Q, axisOutcome,
+            blochProjector, handAxis, exp_phase ω ℏ t hℏ, exp_neg_phase ω ℏ t hℏ] <;> ring
+      | inr j => simp [event, corner]
+    | inr i => cases j <;> simp [event, corner]
+
+private theorem handAxis_overlap (ω t t' : ℝ) :
+    (blochProjector (handAxis (ω * t)) * blochProjector (handAxis (ω * t'))).trace =
+      ((Real.cos (ω * (t - t') / 2) ^ 2 : ℝ) : ℂ) :=
+  blochProjector_overlap (by rw [handAxis_dot]; congr 1; ring)
+
+private theorem handAxis_isAxis (θ : ℝ) : IsAxisProjector (blochProjector (handAxis θ)) :=
+  blochProjector_isAxis (by rw [handAxis_dot, sub_self, Real.cos_zero])
+
+private theorem clock_branchError_eq (ω ℏ E t t' : ℝ) (hℏ : ℏ ≠ 0) (A : Type u)
+    [Fintype A] [DecidableEq A] (Y : Matrix (Level × A) (Level × A) ℂ) :
+    (∑ a, QuantumNetwork.traceNorm (((clockInstrument ω ℏ E t).lift A).branch a Y -
+      ((clockInstrument ω ℏ E t').lift A).branch a Y)) =
+    branchError
+      (sectorReadout handEmbedding handComplement 0 1 (blochProjector (handAxis (ω * t))))
+      (sectorReadout handEmbedding handComplement 0 1 (blochProjector (handAxis (ω * t')))) Y := by
+  unfold branchError
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [clockInstrument_lift_branch_sandwich, clockInstrument_lift_branch_sandwich,
+    evolvedProjector_eq_sectorReadout ω ℏ E t hℏ, evolvedProjector_eq_sectorReadout ω ℏ E t' hℏ]
+
+/-- One clock measurement at time `t` instead of `t'` changes the joint branch states by at most
+the exact allowance, for any finite auxiliary system. -/
+theorem clockInstrument_lift_localError_le_exact (ω ℏ E t t' : ℝ) (hℏ : ℏ ≠ 0) (A : Type u)
+    [Fintype A] [DecidableEq A] {Y : Matrix (Level × A) (Level × A) ℂ} (hY : Y.PosSemidef) :
+    (∑ a, QuantumNetwork.traceNorm (((clockInstrument ω ℏ E t).lift A).branch a Y -
+      ((clockInstrument ω ℏ E t').lift A).branch a Y)) ≤
+      clockExactAllowance ω t t' * Y.trace.re := by
+  rw [clock_branchError_eq ω ℏ E t t' hℏ]
+  exact branchError_le hand_isSector (by decide) (handAxis_isAxis _) (handAxis_isAxis _)
+    (handAxis_overlap ω t t') hY
+
+/-- The exact allowance is the largest error of one mistimed clock measurement over all joint
+states with a nonempty finite auxiliary system, so it cannot be improved. -/
+theorem clockInstrument_lift_localError_isGreatest (ω ℏ E t t' : ℝ) (hℏ : ℏ ≠ 0) (A : Type u)
+    [Fintype A] [DecidableEq A] [Nonempty A] :
+    IsGreatest {e : ℝ | ∃ Y : Matrix (Level × A) (Level × A) ℂ, IsDensityOperator Y ∧
+      (∑ a, QuantumNetwork.traceNorm (((clockInstrument ω ℏ E t).lift A).branch a Y -
+        ((clockInstrument ω ℏ E t').lift A).branch a Y)) = e} (clockExactAllowance ω t t') := by
+  simp_rw [clock_branchError_eq ω ℏ E t t' hℏ]
+  exact branchError_isGreatest hand_isSector (by decide) (handAxis_isAxis _) (handAxis_isAxis _)
+    (handAxis_overlap ω t t')
+
+/-- The exact allowance never exceeds the allowance computed from the projector drifts. -/
+theorem clockExactAllowance_le_projectorAllowance (ω ℏ E t t' : ℝ) (hℏ : ℏ ≠ 0) :
+    clockExactAllowance ω t t' ≤ clockProjectorAllowance ω ℏ E t t' := by
+  obtain ⟨Y, hY, he⟩ := (clockInstrument_lift_localError_isGreatest ω ℏ E t t' hℏ Unit).1
+  have h := clockInstrument_lift_localError_le ω ℏ E t t' Unit hY.1
+  rwa [he, hY.2, Complex.one_re, mul_one] at h
+
+/-- The exact allowance grows at most linearly in the timing error, with slope `√2 |ω|`. The
+projector allowance has slope `2 |ω|`. -/
+theorem clockExactAllowance_le_time (ω t t' : ℝ) :
+    clockExactAllowance ω t t' ≤ Real.sqrt 2 * |ω| * |t - t'| := by
+  refine (misalignedError_le_abs _).trans_eq ?_
+  rw [abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  ring
+
+/-- The exact allowance at each prefix, from the two actual clock times. -/
+def StoppingSchedule.exactAllowance (ω ℏ β : ℝ) :
+    (S : StoppingSchedule) → (List (Fin 3) → ℝ) → S.Allowances
+  | .done, _ => ()
+  | .measure s next, shift =>
+    ⟨clockExactAllowance ω (-β * ℏ * (s + shift [])) (-β * ℏ * s),
+      fun a => (next a).exactAllowance ω ℏ β (fun pre => shift (a :: pre))⟩
+
+/-- Every decision of the shifted clock stays within its exact allowance. -/
+theorem StoppingSchedule.localErrorBound_exactAllowance (ω ℏ E β : ℝ) (A : Type u)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) :
+    S.LocalErrorBound (S.clockPolicy ω ℏ E β A shift) (S.clockPolicy ω ℏ E β A (fun _ => 0))
+      (S.exactAllowance ω ℏ β shift) := by
+  induction S generalizing shift with
+  | done => trivial
+  | measure s next ih =>
+    refine ⟨?_, fun a => ih a (fun pre => shift (a :: pre))⟩
+    intro X hX
+    simpa only [StoppingSchedule.clockPolicy, StoppingSchedule.exactAllowance, add_zero] using
+      clockInstrument_lift_localError_le_exact ω ℏ E (-β * ℏ * (s + shift [])) (-β * ℏ * s) hℏ A hX
+
+/-- The terminal branch-state error is bounded by the budget of exact allowances. -/
+theorem StoppingSchedule.shiftedClock_leaf_error_le_exactBudget (ω ℏ E β : ℝ) (A : Type u)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef) :
+    (∑ r : S.Record, QuantumNetwork.traceNorm
+      (S.leafState (S.clockPolicy ω ℏ E β A shift) r X -
+        ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y)) ≤
+      QuantumNetwork.traceNorm (X - Y) +
+        S.weightedBudget (S.exactAllowance ω ℏ β shift)
+          (S.clockPolicy ω ℏ E β A (fun _ => 0)) Y :=
+  S.shiftedClock_leaf_error_le ω ℏ E β A shift _
+    (S.localErrorBound_exactAllowance ω ℏ E β A hℏ shift) hX hY
+
+/-- The budget of exact allowances never exceeds the projector budget, for any reference
+instruments and any positive input. -/
+theorem StoppingSchedule.exactBudget_le_projectorBudget (ω ℏ E β : ℝ) (hℏ : ℏ ≠ 0)
+    (S : StoppingSchedule) (shift : List (Fin 3) → ℝ) (Q : S.Instruments ι)
+    {Y : Matrix ι ι ℂ} (hY : Y.PosSemidef) :
+    S.weightedBudget (S.exactAllowance ω ℏ β shift) Q Y ≤
+      S.weightedBudget (S.projectorAllowance ω ℏ E β shift) Q Y := by
+  induction S generalizing shift Y with
+  | done => exact le_rfl
+  | measure s next ih =>
+    exact add_le_add
+      (mul_le_mul_of_nonneg_right (clockExactAllowance_le_projectorAllowance ω ℏ E _ _ hℏ)
+        (Complex.le_def.mp hY.trace_nonneg).1)
+      (Finset.sum_le_sum fun a _ =>
+        ih a (fun pre => shift (a :: pre)) (Q.2 a) (Q.1.branch_posSemidef a hY))
+
+/-- A constant that dominates the exact error for every modular shift up to `δ` is a uniform
+per-decision allowance. -/
+theorem StoppingSchedule.localErrorBound_uniform_of_exact (ω ℏ E β : ℝ) (A : Type u)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ) (ε : ℝ)
+    (hε : ∀ x, |x| ≤ δ → misalignedError (ω * (β * ℏ) * x / 2) ≤ ε) :
+    S.LocalErrorBound (S.clockPolicy ω ℏ E β A shift) (S.clockPolicy ω ℏ E β A (fun _ => 0))
+      (S.uniformAllowance ε) := by
+  induction S generalizing shift with
+  | done => trivial
+  | measure s next ih =>
+    refine ⟨?_, fun a => ih a (fun pre => shift (a :: pre)) (fun pre => hshift (a :: pre))⟩
+    intro X hX
+    simp only [StoppingSchedule.clockPolicy, StoppingSchedule.uniformAllowance, add_zero]
+    refine (clockInstrument_lift_localError_le_exact ω ℏ E _ _ hℏ A hX).trans
+      (mul_le_mul_of_nonneg_right ?_ (Complex.le_def.mp hX.trace_nonneg).1)
+    refine le_trans (le_of_eq ?_) (hε (-shift []) (by rw [abs_neg]; exact hshift []))
+    rw [clockExactAllowance]
+    congr 1
+    ring
+
+/-- Bounded modular shifts give a terminal error with slope `√2 |ω| |β ℏ| δ` per measurement,
+multiplied by the nominal mean duration. The projector allowance gives slope
+`2 |ω| |β ℏ| δ`. -/
+theorem StoppingSchedule.shiftedClock_leaf_error_le_sharpTimeBound (ω ℏ E β : ℝ) (A : Type u)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef) :
+    (∑ r : S.Record, QuantumNetwork.traceNorm
+      (S.leafState (S.clockPolicy ω ℏ E β A shift) r X -
+        ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y)) ≤
+      QuantumNetwork.traceNorm (X - Y) + (Real.sqrt 2 * |ω| * |β * ℏ| * δ) *
+        ∑ b : Fin (S.height + 1), (b.val : ℝ) *
+          ((S.durationInstrument ω ℏ E β).lift A).weight b Y := by
+  refine S.shiftedClock_leaf_error_le_meanDuration ω ℏ E β A shift _
+    (S.localErrorBound_uniform_of_exact ω ℏ E β A hℏ shift δ hshift _ fun x hx => ?_) hX hY
+  refine (misalignedError_le_abs _).trans ?_
+  rw [abs_div, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  calc
+    _ = Real.sqrt 2 * |ω| * |β * ℏ| * |x| := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hx (by positivity)
+
+/-- While the hand error stays within half a turn, `|ω| |β ℏ| δ ≤ π`, the exact error of the
+largest shift is a uniform allowance for every decision. -/
+theorem StoppingSchedule.shiftedClock_leaf_error_le_exactTimeBound (ω ℏ E β : ℝ) (A : Type u)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    (hturn : |ω| * |β * ℏ| * δ ≤ Real.pi)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef) :
+    (∑ r : S.Record, QuantumNetwork.traceNorm
+      (S.leafState (S.clockPolicy ω ℏ E β A shift) r X -
+        ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y)) ≤
+      QuantumNetwork.traceNorm (X - Y) + misalignedError (|ω| * |β * ℏ| * δ / 2) *
+        ∑ b : Fin (S.height + 1), (b.val : ℝ) *
+          ((S.durationInstrument ω ℏ E β).lift A).weight b Y := by
+  refine S.shiftedClock_leaf_error_le_meanDuration ω ℏ E β A shift _
+    (S.localErrorBound_uniform_of_exact ω ℏ E β A hℏ shift δ hshift _ fun x hx => ?_) hX hY
+  refine misalignedError_mono ?_ (by linarith)
+  rw [abs_div, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hx (by positivity)) (by norm_num)
+
+end ExactAllowance
 
 end SKEFTHawking.FinitePositiveKernel.BlockConditionalExpectation.ProperClock

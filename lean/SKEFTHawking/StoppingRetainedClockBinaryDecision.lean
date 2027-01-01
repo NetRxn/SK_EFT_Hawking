@@ -143,6 +143,38 @@ theorem StoppingSchedule.shiftedClock_binary_success_optimal (ω ℏ E β : ℝ)
     Complex.ofReal_im, zero_mul, sub_zero, ← Finset.mul_sum, S.sum_leafState_trace,
     htX, htY, mul_one, add_sub_cancel]
 
+/-- Any bound on the terminal branch-state error limits the improvement over the prior-only
+decision. -/
+private theorem StoppingSchedule.binary_success_le_of_leaf_error
+    (ω ℏ E β : ℝ) (A : Type*) [Fintype A] [DecidableEq A] (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htX : X.trace.re = 1) (htY : Y.trace.re = 1)
+    (p : ℝ) (hlo : 0 ≤ p) (hhi : p ≤ 1)
+    (F : S.Record → Matrix (Level × A) (Level × A) ℂ)
+    (hF : ∀ r, (F r).PosSemidef) (hI : ∀ r, (1 - F r).PosSemidef) {B : ℝ}
+    (he : (∑ r : S.Record, QuantumNetwork.traceNorm
+      (S.leafState (S.clockPolicy ω ℏ E β A shift) r X -
+        ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y)) ≤ B) :
+    finite_binary_success
+      (fun r => (p : ℂ) • S.leafState (S.clockPolicy ω ℏ E β A shift) r X)
+      (fun r => ((1 - p : ℝ) : ℂ) •
+        ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y) F ≤
+      max p (1 - p) + min p (1 - p) * B / 2 := by
+  let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
+  let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
+  have hQ (r : S.Record) :
+      Q r = S.leafState (S.clockPolicy ω ℏ E β A (fun _ => 0)) r Y :=
+    (S.zero_clockPolicy_leafState ω ℏ E β A r Y).symm
+  have hp : (∑ r, (P r).trace.re) = 1 := by
+    simp only [P, S.sum_leafState_trace, htX]
+  have hq : (∑ r, (Q r).trace.re) = 1 := by
+    simp only [hQ, S.sum_leafState_trace, htY]
+  refine (finite_binary_success_le_prior_guess_add P Q (fun r => S.leafState_posSemidef _ r hX)
+    (fun r => hQ r ▸ S.leafState_posSemidef _ r hY) hp hq p hlo hhi F hF hI).trans ?_
+  have hmin : 0 ≤ min p (1-p) := le_min hlo (sub_nonneg.mpr hhi)
+  exact add_le_add_right (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left he hmin)
+    (by norm_num : (0 : ℝ) ≤ 2)) (max p (1 - p))
 
 /-- The physical time-shift budget limits the improvement over the
 prior-only decision for the actual stopped-clock outputs. -/
@@ -162,21 +194,55 @@ theorem StoppingSchedule.shiftedClock_binary_success_le_prior_guess_add
       max p (1 - p) + min p (1 - p) *
         (QuantumNetwork.traceNorm (X - Y) + (2 * |ω| * |β * ℏ| * δ) *
           ∑ b : Fin (S.height + 1), (b.val : ℝ) *
-            ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 := by
-  intro P Q
-  have hQ (r : S.Record) :
-      Q r = S.leafState (S.clockPolicy ω ℏ E β A (fun _ => 0)) r Y :=
-    (S.zero_clockPolicy_leafState ω ℏ E β A r Y).symm
-  have hp : (∑ r, (P r).trace.re) = 1 := by
-    simp only [P, S.sum_leafState_trace, htX]
-  have hq : (∑ r, (Q r).trace.re) = 1 := by
-    simp only [hQ, S.sum_leafState_trace, htY]
-  refine (finite_binary_success_le_prior_guess_add P Q (fun r => S.leafState_posSemidef _ r hX)
-    (fun r => hQ r ▸ S.leafState_posSemidef _ r hY) hp hq p hlo hhi F hF hI).trans ?_
-  have he := S.shiftedClock_leaf_error_le_timeBound ω ℏ E β A hℏ shift δ hshift hX hY
-  have hmin : 0 ≤ min p (1-p) := le_min hlo (sub_nonneg.mpr hhi)
-  exact add_le_add_right (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left he hmin)
-    (by norm_num : (0 : ℝ) ≤ 2)) (max p (1 - p))
+            ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 :=
+  S.binary_success_le_of_leaf_error ω ℏ E β A shift hX hY htX htY p hlo hhi F hF hI
+    (S.shiftedClock_leaf_error_le_timeBound ω ℏ E β A hℏ shift δ hshift hX hY)
+
+/-- The prior-only decision bound with the sharper slope `√2 |ω| |β ℏ| δ` per measurement in
+place of `2 |ω| |β ℏ| δ`. -/
+theorem StoppingSchedule.shiftedClock_binary_success_le_prior_guess_add_sharp
+    (ω ℏ E β : ℝ) (A : Type*) [Fintype A] [DecidableEq A]
+    (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htX : X.trace.re = 1) (htY : Y.trace.re = 1)
+    (p : ℝ) (hlo : 0 ≤ p) (hhi : p ≤ 1)
+    (F : S.Record → Matrix (Level × A) (Level × A) ℂ)
+    (hF : ∀ r, (F r).PosSemidef) (hI : ∀ r, (1 - F r).PosSemidef) :
+    let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
+    let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
+    finite_binary_success (fun r => (p : ℂ) • P r)
+      (fun r => ((1 - p : ℝ) : ℂ) • Q r) F ≤
+      max p (1 - p) + min p (1 - p) *
+        (QuantumNetwork.traceNorm (X - Y) + (Real.sqrt 2 * |ω| * |β * ℏ| * δ) *
+          ∑ b : Fin (S.height + 1), (b.val : ℝ) *
+            ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 :=
+  S.binary_success_le_of_leaf_error ω ℏ E β A shift hX hY htX htY p hlo hhi F hF hI
+    (S.shiftedClock_leaf_error_le_sharpTimeBound ω ℏ E β A hℏ shift δ hshift hX hY)
+
+/-- The prior-only decision bound with the exact error of one measurement at the largest shift,
+valid while the hand error stays within half a turn. -/
+theorem StoppingSchedule.shiftedClock_binary_success_le_prior_guess_add_exact
+    (ω ℏ E β : ℝ) (A : Type*) [Fintype A] [DecidableEq A]
+    (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    (hturn : |ω| * |β * ℏ| * δ ≤ Real.pi)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htX : X.trace.re = 1) (htY : Y.trace.re = 1)
+    (p : ℝ) (hlo : 0 ≤ p) (hhi : p ≤ 1)
+    (F : S.Record → Matrix (Level × A) (Level × A) ℂ)
+    (hF : ∀ r, (F r).PosSemidef) (hI : ∀ r, (1 - F r).PosSemidef) :
+    let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
+    let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
+    finite_binary_success (fun r => (p : ℂ) • P r)
+      (fun r => ((1 - p : ℝ) : ℂ) • Q r) F ≤
+      max p (1 - p) + min p (1 - p) *
+        (QuantumNetwork.traceNorm (X - Y) +
+          MisalignedMeasurement.misalignedError (|ω| * |β * ℏ| * δ / 2) *
+          ∑ b : Fin (S.height + 1), (b.val : ℝ) *
+            ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 2 :=
+  S.binary_success_le_of_leaf_error ω ℏ E β A shift hX hY htX htY p hlo hhi F hF hI
+    (S.shiftedClock_leaf_error_le_exactTimeBound ω ℏ E β A hℏ shift δ hshift hturn hX hY)
 
 /-- Equal-prior discrimination advantage is controlled by the time-shift budget. -/
 theorem StoppingSchedule.shiftedClock_equalPrior_success_le (ω ℏ E β : ℝ) (A : Type*)
@@ -194,6 +260,28 @@ theorem StoppingSchedule.shiftedClock_equalPrior_success_le (ω ℏ E β : ℝ) 
       1 / 2 + (QuantumNetwork.traceNorm (X - Y) + (2 * |ω| * |β * ℏ| * δ) *
         ∑ b : Fin (S.height + 1), (b.val : ℝ) * ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 4 := by
   have h := S.shiftedClock_binary_success_le_prior_guess_add ω ℏ E β A hℏ shift δ hshift
+    hX hY htX htY (1 / 2) (by norm_num) (by norm_num) F hF hI
+  have hhalf : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
+  simp only [hhalf, max_self, min_self] at h
+  convert h using 1; ring
+
+/-- Equal-prior discrimination with the slope `√2 |ω| |β ℏ| δ` per measurement. -/
+theorem StoppingSchedule.shiftedClock_equalPrior_success_le_sharp (ω ℏ E β : ℝ) (A : Type*)
+    [Fintype A] [DecidableEq A] (hℏ : ℏ ≠ 0) (S : StoppingSchedule)
+    (shift : List (Fin 3) → ℝ) (δ : ℝ) (hshift : ∀ r, |shift r| ≤ δ)
+    {X Y : Matrix (Level × A) (Level × A) ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef)
+    (htX : X.trace.re = 1) (htY : Y.trace.re = 1)
+    (F : S.Record → Matrix (Level × A) (Level × A) ℂ)
+    (hF : ∀ r, (F r).PosSemidef) (hI : ∀ r, (1 - F r).PosSemidef) :
+    let P (r : S.Record) := S.leafState (S.clockPolicy ω ℏ E β A shift) r X
+    let Q (r : S.Record) := ((S.instrument ω ℏ E β).lift A).branch (S.recordEquiv r) Y
+    finite_binary_success
+      (fun r => (((1 / 2 : ℝ) : ℂ)) • P r)
+      (fun r => (((1 / 2 : ℝ) : ℂ)) • Q r) F ≤
+      1 / 2 + (QuantumNetwork.traceNorm (X - Y) + (Real.sqrt 2 * |ω| * |β * ℏ| * δ) *
+        ∑ b : Fin (S.height + 1), (b.val : ℝ) *
+          ((S.durationInstrument ω ℏ E β).lift A).weight b Y) / 4 := by
+  have h := S.shiftedClock_binary_success_le_prior_guess_add_sharp ω ℏ E β A hℏ shift δ hshift
     hX hY htX htY (1 / 2) (by norm_num) (by norm_num) F hF hI
   have hhalf : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
   simp only [hhalf, max_self, min_self] at h
