@@ -32,6 +32,12 @@ under the shared boundary data. The 1D real-analysis distillation is:
 The Mazur-energy specialization (`f := (σ_1 - σ_2)²`) reduces Ernst
 coincidence to monotone-rigidity of the energy.
 
+**Pointer:** the divergence identity itself, and uniqueness derived from
+the field equations in one and two variables with the Kerr pair as an
+instance, are in `MazurRobinsonIdentity.lean`. The monotonicity assumed
+in this file is not what the identity gives, see the docstring of
+`ernst_potential_coincidence`.
+
 **Bundle-target alignment:** lifts as **D3 §27** (the no-hair section
 of the correctness-push bundle) per `PAPER_DRAFT_MAPPING.md` Phase 6g
 addendum. Cross-bridge to the existing 6g.6 algebraic-precedent
@@ -184,6 +190,17 @@ to vanish, hence the two potentials coincide.
 
 This is the curve-theoretic 1D distillation of the no-hair theorem's
 Mazur argument: matching boundary data forces uniqueness.
+
+**Superseded** by `MazurRobinson.axialCurve_unique` (one variable) and
+`MazurRobinson.axialSolution_unique_of_bounded` (two variables) in
+`MazurRobinsonIdentity.lean`. The hypotheses here already force the
+conclusion: `(σ_1 − σ_2)²` is non-negative, vanishes at both ends and is
+assumed not to decrease, so it is zero, and no pair with `σ_1 ≠ σ_2` on
+`[0, L]` satisfies `IsErnstPotentialPair`. No field equation enters. The
+classical argument gives a sign for a second-order operator applied to
+Robinson's function `S`, not for the first derivative of the squared
+difference; the theorems named above prove that sign from the field
+equations.
 -/
 theorem ernst_potential_coincidence
     {σ_1 σ_2 e' : ℝ → ℝ} {L : ℝ}

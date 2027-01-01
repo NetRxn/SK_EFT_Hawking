@@ -40,6 +40,16 @@ black-hole-uniqueness theorem) requires Lorentzian-metric +
 Bel-Robinson energy + elliptic-regularity infrastructure not yet in
 Mathlib. We ship the abstract-predicate form here.
 
+Two later modules build on the family defined here.
+`MazurRobinsonIdentity.lean` proves the core step of the Carter-Robinson
+argument: the divergence identity, a maximum principle and uniqueness for
+the axial Killing system, with the Kerr pair as a solution. It does not
+prove the no-hair theorem: the reduction of the vacuum equations to that
+system and the behaviour on the axis, at the horizon and at infinity are
+open. `KerrThermodynamics.lean` has the area, surface gravity and angular
+velocity of the family, with the first law, the Smarr relation and the
+irreducible mass.
+
 ## Anti-pattern audit (per project preemptive-strengthening discipline)
 
 1. **No P1 ∃-absorption:** the Kerr family is parameterized
@@ -120,6 +130,10 @@ Fields:
 
 The `J^2 ≤ M^4` form is equivalent to `|J| ≤ M^2` for `M > 0` and is
 the form most amenable to `nlinarith` proofs.
+
+Area, surface gravity and angular velocity as functions of `(M, J)` are in
+`KerrThermodynamics.lean`. The norm and twist potential of the axial Killing
+vector, and the field equations they solve, are in `MazurRobinsonIdentity.lean`.
 -/
 structure KerrFamilyParams where
   M : ℝ
