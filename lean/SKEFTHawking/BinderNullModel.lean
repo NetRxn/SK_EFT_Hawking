@@ -15,6 +15,9 @@ of the Python function `vestigial_phase_indicator` (in `src/core/formulas.py`).
 * `scalarBinder_tendsto_two_thirds`: for a bounded nonnegative statistic whose mean stays away from
   zero and whose variance tends to zero, the same cumulant tends to `2/3`, the ordered value.
   `occupation_average_scalarBinder_tendsto`: averages of independent occupation numbers do this.
+* `scalarBinder_eq_two_thirds_sub`, `scalarBinder_tendsto_two_thirds_iff`: without a bound on the
+  statistic, the cumulant is `2/3 - Var(m²) / (3 ⟨m²⟩²)`, so it tends to `2/3` exactly when the
+  relative fluctuation of `m²` vanishes.
 * `normalizedBinder_gaussian`, `normalizedBinder_ordered`: the vector cumulant divided by its
   ordered value is `0` without order and `1` with full order, for every number of components.
 * `gaussian_called_ordered`, `vectorBinder_lt_disordered_threshold`: what the thresholds do to the
@@ -176,9 +179,13 @@ theorem gaussian_scalarBinder [Nonempty ι] {v : ℝ≥0} (hv : v ≠ 0) :
   field_simp
   ring
 
-/-- **The offset between tetrad and metric without any order.** Sixteen independent Gaussian tetrad
-components give `5/8`, and nine independent Gaussian components, as many as a traceless symmetric
-`4 × 4` tensor has, give `16/27`. The difference `7/216` comes from the number of components. -/
+/-- **The offset between sixteen and nine components without any order.** Sixteen independent
+Gaussian tetrad components give `5/8`, and nine independent Gaussian components, as many as a
+traceless symmetric `4 × 4` tensor has, give `16/27`. The difference `7/216` comes from the number
+of components. The traceless part of `EᵀE` is quadratic in `E` and is not of this form on a finite
+lattice; these values are for the Gaussian model. A metric that keeps its trace has a nonzero mean
+without order. If its relative fluctuations vanish with the volume, its scalar cumulant tends to
+`2/3` (`scalarBinder_tendsto_two_thirds_iff`), which is above the tetrad value `5/8`. -/
 theorem gaussian_scalarBinder_tetrad_metric {v w : ℝ≥0} (hv : v ≠ 0) (hw : w ≠ 0) :
     scalarBinder (gaussianVector (Fin 4 × Fin 4) v) length = 5 / 8 ∧
       scalarBinder (gaussianVector (Fin 9) w) length = 16 / 27 := by
@@ -240,10 +247,10 @@ theorem vectorBinder_le {m : Ω → ℝ} {d : ℝ} (hd : 0 < d)
   gcongr
 
 /-- **With the vector cumulants, every state is called disordered.** For more than eight components
-the vector cumulant of any statistic, ordered or not, is below `1/5`. The function
-`vestigial_phase_indicator` in `src/core/formulas.py` calls a cumulant below `0.2` disordered and
-one above `0.4` ordered, so for the tetrad (`d = 16`) and the traceless metric (`d = 9`) it answers
-`pre_geometric` whatever the state is. -/
+the vector cumulant of any statistic with finite fourth moment and nonzero second moment, ordered
+or not, is below `1/5`. The function `vestigial_phase_indicator` in `src/core/formulas.py` calls a
+cumulant below `0.2` disordered and one above `0.4` ordered, so with the factors for `d = 16` and
+`d = 9` components it answers `pre_geometric` for every such statistic. -/
 theorem vectorBinder_lt_disordered_threshold {m : Ω → ℝ} {d : ℝ} (hd : 8 < d)
     (hm : MemLp (fun ω => m ω ^ 2) 2 μ) (h0 : ∫ ω, m ω ^ 2 ∂μ ≠ 0) :
     vectorBinder d μ m < 1 / 5 := by
@@ -255,8 +262,8 @@ end Normalized
 
 /-- **With the scalar cumulant, a disordered vector is called ordered.** For three or more
 independent Gaussian components the scalar cumulant of the length is above `2/5`, the value above
-which `vestigial_phase_indicator` in `src/core/formulas.py` calls a cumulant ordered. For a
-disordered tetrad and nine disordered metric components that function answers `tetrad_ordered`. -/
+which `vestigial_phase_indicator` in `src/core/formulas.py` calls a cumulant ordered. For sixteen
+and nine independent Gaussian components that function answers `tetrad_ordered`. -/
 theorem gaussian_called_ordered (hd : 3 ≤ Fintype.card ι) {v : ℝ≥0} (hv : v ≠ 0) :
     2 / 5 < scalarBinder (gaussianVector ι v) length := by
   have : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
@@ -264,10 +271,12 @@ theorem gaussian_called_ordered (hd : 3 ≤ Fintype.card ι) {v : ℝ≥0} (hv :
   rw [gaussian_scalarBinder hv, div_lt_div_iff₀ (by norm_num) (by linarith)]
   linarith
 
-/-- The four values for the tetrad (`d = 16`) and the traceless metric (`d = 9`), compared with the
-thresholds `1/5` and `2/5` of `vestigial_phase_indicator` in `src/core/formulas.py`: both disordered
-scalar values are above `2/5`, both fully ordered vector values are below `1/5`. Here `m₂` is any
-nonzero second moment. -/
+/-- The four values for sixteen independent Gaussian components, as for a tetrad, and for nine
+independent Gaussian components, compared with the thresholds `1/5` and `2/5` of
+`vestigial_phase_indicator` in `src/core/formulas.py`: both disordered scalar values are above
+`2/5`, both fully ordered vector values are below `1/5`. Here `m₂` is any nonzero second moment. The
+traceless part of `EᵀE` is quadratic in `E` and is not of this form on a finite lattice; these
+values are for the Gaussian model. -/
 theorem classifier_values {v w : ℝ≥0} (hv : v ≠ 0) (hw : w ≠ 0) {m₂ : ℝ} (hm : m₂ ≠ 0) :
     2 / 5 < scalarBinder (gaussianVector (Fin 4 × Fin 4) v) length ∧
       2 / 5 < scalarBinder (gaussianVector (Fin 9) w) length ∧
@@ -301,6 +310,45 @@ theorem gaussian_connected_correlator [Nonempty ι] {v : ℝ≥0} (hv : v ≠ 0)
 section Averages
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+/-- **The scalar cumulant measures the relative fluctuation of `m²`**:
+`U = 2/3 - Var(m²) / (3 ⟨m²⟩²)`, for every statistic with finite fourth moment and nonzero second
+moment. No bound on the statistic is assumed. -/
+theorem scalarBinder_eq_two_thirds_sub {m : Ω → ℝ} (hm : MemLp (fun ω => m ω ^ 2) 2 μ)
+    (h0 : ∫ ω, m ω ^ 2 ∂μ ≠ 0) :
+    scalarBinder μ m = 2 / 3 - Var[fun ω => m ω ^ 2; μ] / (3 * (∫ ω, m ω ^ 2 ∂μ) ^ 2) := by
+  have h4 : ∫ ω, ((fun ω => m ω ^ 2) ^ 2) ω ∂μ = ∫ ω, m ω ^ 4 ∂μ :=
+    integral_congr_ae (Eventually.of_forall fun ω => by simp [← pow_mul])
+  rw [variance_eq_sub hm, h4, scalarBinder, binderCumulant]
+  field_simp
+  ring
+
+/-- **When the scalar cumulant tends to the ordered value.** Along any family of systems and for any
+statistic with finite fourth moment and nonzero second moment, the scalar cumulant tends to `2/3`
+exactly when `Var(m²) / ⟨m²⟩²` tends to zero. This fits a statistic without a bound, such as a
+metric that keeps its trace. Its second moment is positive without order, so the limit `2/3` is no
+evidence of order for it. The averages of `occupation_average_scalarBinder_tendsto` are a case
+without order. -/
+theorem scalarBinder_tendsto_two_thirds_iff {α : Type*} {l : Filter α} {X : α → Type*}
+    [∀ a, MeasurableSpace (X a)] {P : ∀ a, Measure (X a)} [∀ a, IsProbabilityMeasure (P a)]
+    {m : ∀ a, X a → ℝ} (hm : ∀ a, MemLp (fun x => m a x ^ 2) 2 (P a))
+    (h0 : ∀ a, ∫ x, m a x ^ 2 ∂P a ≠ 0) :
+    Tendsto (fun a => scalarBinder (P a) (m a)) l (𝓝 (2 / 3)) ↔
+      Tendsto (fun a => Var[fun x => m a x ^ 2; P a] / (∫ x, m a x ^ 2 ∂P a) ^ 2) l (𝓝 0) := by
+  have h (a : α) : scalarBinder (P a) (m a) =
+      2 / 3 - Var[fun x => m a x ^ 2; P a] / (∫ x, m a x ^ 2 ∂P a) ^ 2 / 3 := by
+    rw [scalarBinder_eq_two_thirds_sub (hm a) (h0 a), div_div, mul_comm (3 : ℝ)]
+  constructor
+  · intro ht
+    have h1 := (ht.const_sub (2 / 3)).mul_const 3
+    rw [sub_self, zero_mul] at h1
+    refine h1.congr fun a => ?_
+    rw [h a]
+    ring
+  · intro ht
+    have h1 := (ht.div_const 3).const_sub (2 / 3)
+    rw [zero_div, sub_zero] at h1
+    exact h1.congr fun a => (h a).symm
 
 /-- **Explicit bound for a statistic with small variance.** If `0 ≤ m ≤ B` and the mean of `m` is
 positive, the scalar cumulant lies within `4 B² Var(m) / (3 ⟨m⟩⁴)` below `2/3`. -/
@@ -360,9 +408,11 @@ theorem scalarBinder_near_two_thirds {m : Ω → ℝ} {B : ℝ} (hm : AEMeasurab
 /-- **A bounded nonnegative statistic with small fluctuations looks ordered.** Along any family of
 systems, if `0 ≤ m ≤ B`, the mean of `m` stays above some `c > 0` and its variance tends to zero,
 then the scalar cumulant tends to `2/3`, the value for full order, whatever the systems are. So the
-cumulant of such an average, for example of occupation numbers, carries no information on symmetry
-breaking: averages of this kind are not order parameters for it. The bound `B` cannot be dropped,
-see `unbounded_statistic`. -/
+value `2/3` is no evidence of order for such a statistic. If the mean stays above `c` at every
+coupling, as for an average of occupation numbers, the limit is the same at every coupling where
+the variance vanishes, and the cumulant does not separate phases there. The bound `B` cannot be
+dropped, see `unbounded_statistic`. For a statistic without a bound, see
+`scalarBinder_tendsto_two_thirds_iff`. -/
 theorem scalarBinder_tendsto_two_thirds {α : Type*} {l : Filter α} {X : α → Type*}
     [∀ a, MeasurableSpace (X a)] {P : ∀ a, Measure (X a)} [∀ a, IsProbabilityMeasure (P a)]
     {m : ∀ a, X a → ℝ} {B c : ℝ} (hc : 0 < c) (hm : ∀ a, AEMeasurable (m a) (P a))

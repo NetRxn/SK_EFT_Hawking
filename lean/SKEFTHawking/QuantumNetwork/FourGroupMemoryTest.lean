@@ -20,7 +20,8 @@ state is needed.
 * `reset_gap_le_budget`, `six_group_reject_imp_four_group_reject`: the six-group budget is never
   smaller, and on the same data the four-group test rejects whenever the six-group test does.
 * `four_group_false_positive`, `four_group_power`: error probabilities at finite sample size.
-* `three_axis_gap_le`: arbitrary qubit reset states, compared along three axes.
+* `three_axis_gap_le`: arbitrary qubit reset states, compared along three axes. This bound is for
+  exact means only, and no finite-sample test is proved for it.
 
 What is tested is the conjunction of two assumptions: both histories see the same readout, and both
 see the same continuation. A rejection does not say which of them fails. The statements are about
@@ -78,12 +79,12 @@ theorem common_channel_gap_le_reset_gap {k : ℕ} (a b : ℝ) {r₀ r₁ : ℝ}
   rw [readout_sub_readout, readout_sub_readout, abs_mul, abs_mul]
   exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
 
-/-- The channel that does nothing, as a family with one Kraus operator. -/
-def idKraus : Fin 1 → Matrix (Fin 2) (Fin 2) ℂ := fun _ => 1
+/-- The channel that does nothing, as a family with one Kraus operator: `idKrausPad` of
+`NamedChannels.lean` without padding. -/
+noncomputable def idKraus : Fin 1 → Matrix (Fin 2) (Fin 2) ℂ := idKrausPad 0 2
 
 /-- The channel that does nothing is a normalized Kraus channel. -/
-theorem isKrausChannel_idKraus : IsKrausChannel idKraus := by
-  simp [IsKrausChannel, idKraus]
+theorem isKrausChannel_idKraus : IsKrausChannel idKraus := isKrausChannel_idKrausPad 0 2
 
 /-- **The bound is attained**: if nothing happens between the reset and the readout, the final
 means are the reset means. So no smaller bound in terms of the two reset means holds for all common
@@ -95,10 +96,15 @@ theorem identity_channel_gap_eq_reset_gap (a b r₀ r₁ : ℝ) :
         nullMeans a b r₀ r₁ idKraus binaryOneEffect 2| := by
   have h (r : ℝ) : binaryOutcomeProb binaryOneEffect (krausMap idKraus (binaryDiagonalState r))
       = r := by
-    rw [show krausMap idKraus (binaryDiagonalState r) = binaryDiagonalState r by
-      simp [krausMap, idKraus], binaryOneEffect_probability]
+    rw [show krausMap idKraus (binaryDiagonalState r) = binaryDiagonalState r from
+      krausMap_idKrausPad 0 2 _, binaryOneEffect_probability]
   change |readout a b _ - readout a b _| = |readout a b r₁ - readout a b r₀|
   rw [h, h]
+
+/-- A readout with `a + b = 1` gives the mean `a` for every population `x`. -/
+theorem readout_of_add_eq_one {a b : ℝ} (hab : a + b = 1) (x : ℝ) : readout a b x = a := by
+  unfold readout
+  linear_combination (-x) * hab
 
 /-- **A readout with `a + b = 1` is blind**: all four means equal `a`, whatever the states, the
 channel and the measurement are. The bound then reads `0 ≤ 0`, it holds, and the test cannot detect
@@ -106,24 +112,43 @@ anything. -/
 theorem blind_readout {k : ℕ} {a b : ℝ} (hab : a + b = 1) (r₀ r₁ : ℝ)
     (K : Fin k → Matrix (Fin 2) (Fin 2) ℂ) (E : Matrix (Fin 2) (Fin 2) ℂ) :
     nullMeans a b r₀ r₁ K E 2 = a ∧ nullMeans a b r₀ r₁ K E 3 = a ∧
-      nullMeans a b r₀ r₁ K E 4 = a ∧ nullMeans a b r₀ r₁ K E 5 = a := by
-  have h (x : ℝ) : readout a b x = a := by
-    unfold readout
-    linear_combination (-x) * hab
-  exact ⟨h _, h _, h _, h _⟩
+      nullMeans a b r₀ r₁ K E 4 = a ∧ nullMeans a b r₀ r₁ K E 5 = a :=
+  ⟨readout_of_add_eq_one hab _, readout_of_add_eq_one hab _, readout_of_add_eq_one hab _,
+    readout_of_add_eq_one hab _⟩
 
 /-! ## Comparison with the six-group budget -/
 
-/-- **The six-group budget is never smaller than the reset gap.** For all estimates `f` that are
-within `s` of the six means, the budget of `BinaryMemoryCalibration.physical_budget` is at least the
-exact reset gap. The proof applies `physical_budget` to the channel that does nothing. -/
-theorem reset_gap_le_budget {a b r₀ r₁ : ℝ} (ha : a ∈ Set.Icc (0 : ℝ) 1)
+/-- **The six-group budget is never smaller than the reset gap.** For all estimates `f` of the
+calibration and reset means (groups 0 to 3) that are within `s` of them, the budget of
+`BinaryMemoryCalibration.physical_budget` is at least the exact reset gap. The two final groups do
+not enter, so the matrices `K` and `E` are arbitrary. The proof applies `physical_budget` to the
+channel that does nothing. -/
+theorem reset_gap_le_budget {k : ℕ} {a b r₀ r₁ : ℝ} (ha : a ∈ Set.Icc (0 : ℝ) 1)
     (hb : b ∈ Set.Icc (0 : ℝ) 1) (hr₀ : r₀ ∈ Set.Icc (0 : ℝ) 1) (hr₁ : r₁ ∈ Set.Icc (0 : ℝ) 1)
-    {f s : Fin 6 → ℝ}
-    (hc : ∀ i, |f i - nullMeans a b r₀ r₁ idKraus binaryOneEffect i| ≤ s i) :
+    (K : Fin k → Matrix (Fin 2) (Fin 2) ℂ) (E : Matrix (Fin 2) (Fin 2) ℂ) {f s : Fin 6 → ℝ}
+    (hc : ∀ i : Fin 6, (i : ℕ) < 4 → |f i - nullMeans a b r₀ r₁ K E i| ≤ s i) :
     |readout a b r₁ - readout a b r₀| ≤ budget f s := by
-  have h := physical_budget ha hb hr₀ hr₁ isKrausChannel_idKraus binaryOneEffect_isBinaryPOVM f s hc
-  rw [abs_sub_comm, identity_channel_gap_eq_reset_gap] at h
+  have hsame : ∀ i : Fin 6, (i : ℕ) < 4 → nullMeans a b r₀ r₁ K E i =
+      nullMeans a b r₀ r₁ idKraus binaryOneEffect i := by
+    intro i hi
+    have : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
+    rcases this with rfl | rfl | rfl | rfl <;> simp [nullMeans]
+  -- exact values in the two final groups, which the budget does not use
+  let f' : Fin 6 → ℝ := fun i =>
+    if (i : ℕ) < 4 then f i else nullMeans a b r₀ r₁ idKraus binaryOneEffect i
+  let s' : Fin 6 → ℝ := fun i => if (i : ℕ) < 4 then s i else 0
+  have hc' : ∀ i, |f' i - nullMeans a b r₀ r₁ idKraus binaryOneEffect i| ≤ s' i := by
+    intro i
+    by_cases hi : (i : ℕ) < 4
+    · simp only [f', s', ite_eq_left hi]
+      rw [← hsame i hi]
+      exact hc i hi
+    · simp only [f', s', ite_eq_right hi]
+      rw [sub_self, abs_zero]
+  have hbudget : budget f' s' = budget f s := by simp [budget, f', s']
+  have h := physical_budget ha hb hr₀ hr₁ isKrausChannel_idKraus binaryOneEffect_isBinaryPOVM
+    f' s' hc'
+  rw [hbudget, abs_sub_comm, identity_channel_gap_eq_reset_gap] at h
   exact h
 
 /-- **On the same data the four-group test rejects whenever the six-group test does.** Here `f` are
@@ -319,41 +344,71 @@ theorem six_group_rejection_le_four_group {n : Fin 6 → ℕ} {q s : Fin 6 → �
   exact six_group_reject_imp_four_group_reject hω hs hr
 
 /-- The retained-environment model of `BinaryMemoryCalibration` is detected by the four-group test
-with probability at least `253/256`, and there is a law of binary trials with its means. So the
-four-group test is not one that never rejects. -/
+with probability at least `127/128`, and there is a law of binary trials with its means. So the
+four-group test is not one that never rejects. The exponent of each of the four tails is `-10`. -/
 theorem model_four_group_witness :
     ∃ ν : Measure ((Σ i, Fin (modelSizes i)) → Bool), IsProbabilityMeasure ν ∧
       ∃ T : ∀ i, BoundedTrials ν (modelSizes i) (modelMeans i),
-        (253 / 256 : ℝ) ≤ ν.real
+        (127 / 128 : ℝ) ≤ ν.real
           (fourGroupRejection (fun i => T (fourIndex i)) (fun i => modelRadii (fourIndex i))) := by
   obtain ⟨ν, hν, T, _, _⟩ := model_binary_witness
-  exact ⟨ν, hν, T, (model_power T).trans
-    (six_group_rejection_le_four_group T fun i => (model_design.2.1 i).le)⟩
+  refine ⟨ν, hν, T, ?_⟩
+  have h := four_group_power (fun i => T (fourIndex i)) (s := fun i => modelRadii (fourIndex i))
+    (fun i => model_design.2.1 _) (by
+      rw [model_means_exact]
+      change |(131 / 1024 : ℝ) - 1 / 256| + 2 * (1 / 128 + 1 / 128 + 1 / 64 + 1 / 64) <
+        |643 / 2048 - 1 / 256|
+      norm_num [abs_of_pos])
+  have hsum : ∑ i : Fin 4, 2 * Real.exp (-2 * (modelSizes (fourIndex i) : ℝ) *
+      modelRadii (fourIndex i) ^ 2) ≤ ∑ _i : Fin 4, 2 / (2 : ℝ) ^ 10 :=
+    Finset.sum_le_sum fun i _ => by
+      simpa only [neg_mul] using exp_tail_dyadic 10 (by
+        exact_mod_cast model_design.2.2.1 (fourIndex i))
+  have hval : ∑ _i : Fin 4, 2 / (2 : ℝ) ^ 10 = 1 / 128 := by norm_num
+  linarith
+
+/-- For all group sizes and all means in the unit interval there is a law of binary trials for
+four independent groups. -/
+theorem exists_four_trials {n : Fin 4 → ℕ} (hn : ∀ i, 0 < n i) {q : Fin 4 → ℝ}
+    (hq : ∀ i, q i ∈ Set.Icc (0 : ℝ) 1) :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (ν : Measure Ω), IsProbabilityMeasure ν ∧
+      Nonempty (∀ i, BoundedTrials ν (n i) (q i)) := by
+  -- the first two of the six groups of `sixTrials` are not used
+  let N : Fin 6 → ℕ := ![1, 1, n 0, n 1, n 2, n 3]
+  let p : Fin 6 → unitInterval := ![0, 0, ⟨q 0, hq 0⟩, ⟨q 1, hq 1⟩, ⟨q 2, hq 2⟩, ⟨q 3, hq 3⟩]
+  have hN : ∀ i, 0 < N i := by
+    intro i
+    fin_cases i
+    · exact one_pos
+    · exact one_pos
+    · exact hn 0
+    · exact hn 1
+    · exact hn 2
+    · exact hn 3
+  exact ⟨(Σ i, Fin (N i)) → Bool, inferInstance, sixLaw N p, inferInstance, ⟨fun
+    | 0 => sixTrials N hN p 2
+    | 1 => sixTrials N hN p 3
+    | 2 => sixTrials N hN p 4
+    | 3 => sixTrials N hN p 5⟩⟩
 
 /-- **The hypotheses of `four_group_false_positive` can be met** for every choice of the physical
-parameters and of the group sizes: there is a law of binary trials with the null means. -/
+parameters and of the four group sizes: there is a law of binary trials with the null means. -/
 theorem exists_null_trials {k : ℕ} {a b r₀ r₁ : ℝ}
     {K : Fin k → Matrix (Fin 2) (Fin 2) ℂ} {E : Matrix (Fin 2) (Fin 2) ℂ}
     (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb : b ∈ Set.Icc (0 : ℝ) 1)
     (hr₀ : r₀ ∈ Set.Icc (0 : ℝ) 1) (hr₁ : r₁ ∈ Set.Icc (0 : ℝ) 1)
-    (hK : IsKrausChannel K) (hE : IsBinaryPOVM E) {n : Fin 6 → ℕ} (hn : ∀ i, 0 < n i) :
-    ∃ ν : Measure ((Σ i, Fin (n i)) → Bool), IsProbabilityMeasure ν ∧
-      Nonempty (∀ i : Fin 4, BoundedTrials ν (n (fourIndex i))
-        (nullMeans a b r₀ r₁ K E (fourIndex i))) := by
-  have hp : ∀ i, nullMeans a b r₀ r₁ K E i ∈ Set.Icc (0 : ℝ) 1 := by
-    have h (r : ℝ) (hr : r ∈ Set.Icc (0 : ℝ) 1) := readout_mem ha hb
-      (binaryOutcomeProb_mem_Icc hE
-        (krausMap_isDensityOperator hK (binaryDiagonalState_density hr)))
-    intro i
-    fin_cases i
-    · exact ha
-    · exact hb
-    · exact readout_mem ha hb hr₀
-    · exact readout_mem ha hb hr₁
-    · exact h r₀ hr₀
-    · exact h r₁ hr₁
-  exact ⟨sixLaw n fun i => ⟨_, hp i⟩, inferInstance,
-    ⟨fun i => sixTrials n hn (fun i => ⟨_, hp i⟩) (fourIndex i)⟩⟩
+    (hK : IsKrausChannel K) (hE : IsBinaryPOVM E) {n : Fin 4 → ℕ} (hn : ∀ i, 0 < n i) :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (ν : Measure Ω), IsProbabilityMeasure ν ∧
+      Nonempty (∀ i, BoundedTrials ν (n i) (nullMeans a b r₀ r₁ K E (fourIndex i))) := by
+  have h (r : ℝ) (hr : r ∈ Set.Icc (0 : ℝ) 1) := readout_mem ha hb
+    (binaryOutcomeProb_mem_Icc hE
+      (krausMap_isDensityOperator hK (binaryDiagonalState_density hr)))
+  refine exists_four_trials hn fun i => ?_
+  fin_cases i
+  · exact readout_mem ha hb hr₀
+  · exact readout_mem ha hb hr₁
+  · exact h r₀ hr₀
+  · exact h r₁ hr₁
 
 /-- First row of the table, `a = b = 1/50` and `r₀ = r₁ = 1/100`, with a memory effect of five
 percentage points in the last group. The six-group budget `87/625` is larger than the effect, and
@@ -372,6 +427,22 @@ theorem row_one_power
   simp only [hx, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
   norm_num at h he ⊢
   linarith
+
+/-- **The trials of `row_one_power` exist**, and the effect in them is smaller than the six-group
+budget: the last mean exceeds the others by `1/20`, which is below the budget `87/625` of the first
+row of `budget_reset_gap_table`, and the four-group test detects it with probability at least
+`127/128`. -/
+theorem exists_row_one_power :
+    (199 / 2500 - 37 / 1250 : ℝ) = 1 / 20 ∧ (1 / 20 : ℝ) < 87 / 625 ∧
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (ν : Measure Ω), IsProbabilityMeasure ν ∧
+        ∃ T : ∀ i, BoundedTrials ν 200000 ((![37 / 1250, 37 / 1250, 37 / 1250, 199 / 2500] :
+          Fin 4 → ℝ) i),
+          (127 / 128 : ℝ) ≤ ν.real (fourGroupRejection T fun _ => 1 / 200) := by
+  refine ⟨by norm_num, by norm_num, ?_⟩
+  obtain ⟨Ω, hΩ, ν, hν, ⟨T⟩⟩ := exists_four_trials (n := fun _ => 200000) (fun _ => by norm_num)
+    (q := ![37 / 1250, 37 / 1250, 37 / 1250, 199 / 2500]) fun i => by
+      fin_cases i <;> norm_num
+  exact ⟨Ω, hΩ, ν, hν, T, row_one_power T⟩
 
 end Sampling
 
@@ -410,12 +481,13 @@ theorem axis_probability {i : Fin 3} {R : Matrix (Fin 2) (Fin 2) ℂ} (hR : IsAx
     simp [blochState, blochPauli, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;>
     ring
 
-/-- **Three-axis version, for arbitrary qubit reset states.** Measure the difference of the two
-reset states along three axes, each with an ideal rotation `R i` before the same readout. If one
-common channel `K` and one binary measurement `E` continue both histories, the final gap is at most
-the Euclidean length of the three observed differences. The reset states need not be diagonal, and
-the readout errors need not be known. That the three rotations are ideal is an assumption: an error
-of a rotation changes the observed differences and is not covered. -/
+/-- **Three-axis bound for exact means, for arbitrary qubit reset states.** Take the difference of
+the means of the two reset states along three axes, each with an ideal rotation `R i` before the
+same readout. If one common channel `K` and one binary measurement `E` continue both histories, the
+final gap is at most the Euclidean length of the three differences. The reset states need not be
+diagonal, and the readout errors need not be known. All quantities are exact means: no test for
+finite samples is proved for this version. That the three rotations are ideal is an assumption: an
+error of a rotation changes the differences and is not covered. -/
 theorem three_axis_gap_le {k : ℕ} (a b : ℝ) {ρ₀ ρ₁ E : Matrix (Fin 2) (Fin 2) ℂ}
     {K : Fin k → Matrix (Fin 2) (Fin 2) ℂ} {R : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ}
     (h₀ : IsDensityOperator ρ₀) (h₁ : IsDensityOperator ρ₁) (hR : ∀ i, IsAxisRotation i (R i))
