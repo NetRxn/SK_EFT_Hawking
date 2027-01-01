@@ -92,13 +92,26 @@ theorem autocovariance_zero_nonneg (n : ℕ) (x : Fin n → ℝ) (hn : n ≥ 1) 
   tau_int(W) = 1/2 + Sum_{t=1}^{W} C(t)/C(0)
 
 Assumes C(0) > 0 (non-constant data).
+
+The value depends on the window. Summed over every lag up to n - 1 the same expression is zero for
+any non-constant data (`AutocorrelationWindow.normalizedAutocorr_full_sum`), and at the last
+admissible window W = n - 2 it is at most 1/2 in absolute value
+(`AutocorrelationWindow.abs_intAutocorrTime_last_window_le`). It can be negative
+(`AutocorrelationWindow.intAutocorrTime_three_point`). The triangular window of
+`AutocorrelationWindow.bartlettAutocorrTime` is always positive for non-constant data.
 -/
 noncomputable def intAutocorrTime (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n) : ℝ :=
   let C0 := autocovariance n x 0 (by omega)
   1 / 2 + ∑ t : Fin W, autocovariance n x (t.val + 1) (by omega) / C0
 
-/-- **Effective sample size.** N_eff = N / (2 * tau_int). -/
+/-- **Effective sample size.** N_eff = N / (2 * tau_int).
+
+This is a definition in terms of the estimate `intAutocorrTime`, not a statement about the error of
+a mean. It is negative when that estimate is
+(`AutocorrelationWindow.effectiveSampleSize_three_point`). The theorem relating the variance of a
+mean to the correlations of the underlying random variables is
+`CorrelatedMean.StationarySequence.variance_sampleMean`. -/
 noncomputable def effectiveSampleSize (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n) : ℝ :=
   n / (2 * intAutocorrTime n x W hW)
@@ -113,8 +126,12 @@ theorem intAutocorrTime_uncorrelated (n : ℕ) (x : Fin n → ℝ)
   -- By definition of intAutocorrTime, we have:
   simp [intAutocorrTime, huncorr]
 
-/-
+/--
 **For non-negatively correlated data, tau_int >= 1/2.**
+
+The hypothesis concerns the lags 1, ..., W only. It cannot hold at all lags up to n - 1
+(`AutocorrelationWindow.exists_autocovariance_neg`). At W = n - 2 it forces C(t) = 0 for every
+1 <= t <= W (`AutocorrelationWindow.autocovariance_eq_zero_of_nonneg_last_window`).
 -/
 theorem intAutocorrTime_ge_half (n : ℕ) (x : Fin n → ℝ)
     (W : ℕ) (hW : W + 1 < n)
@@ -135,7 +152,7 @@ VerifiedJackknife module: first formally verified statistical estimators.
   - tau_int = 1/2 for uncorrelated data PROVED
   - tau_int >= 1/2 for non-negatively correlated data PROVED
   - effectiveSampleSize: defined
-  - Zero axioms, 1 sorry (jackknife zero iff constant)
+  - Zero project axioms, no unfinished proofs
   - Pure finite arithmetic — no measure theory or probability
 -/
 end SKEFTHawking
