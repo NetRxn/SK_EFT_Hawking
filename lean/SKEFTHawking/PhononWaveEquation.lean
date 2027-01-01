@@ -435,9 +435,9 @@ private theorem eomOperator_smul (A : ℝ → Coeff) (k : ℝ) (π : Spacetime1D
 current `J = W ρ v`, continuous `v` and `c`, and differentiable impedance `Z = W ρ / c`, the
 covariant wave equation of the 1+1 acoustic metric and the fluid equation have the same solutions
 exactly when `Z` is constant. Here "solution" means that the operator vanishes at every point, and
-no regularity of `π` is assumed. The constant current gives `v` one sign on the whole line, so one of
-`v + c` and `v - c` has no zero, and the one-way wave with that velocity decides the question. A
-`FluidBackground` is the case `W = 1`, and `transonic_control` is one with nonconstant `Z`. -/
+no regularity of `π` is assumed. The constant current gives `v` one sign on the whole line, so one
+of `v + c` and `v - c` has no zero, and the one-way wave with that velocity decides the question.
+A `FluidBackground` is the case `W = 1`, and `transonic_control` is one with nonconstant `Z`. -/
 theorem same_solutions_iff {J : ℝ} (hW : ∀ x, 0 < W x) (hρ : ∀ x, 0 < ρ x) (hc₀ : ∀ x, 0 < c x)
     (hJ : ∀ x, W x * ρ x * v x = J) (hv : Continuous v) (hc : Continuous c)
     (hZ : Differentiable ℝ fun x ↦ impedance (W x) (ρ x) (c x)) :
