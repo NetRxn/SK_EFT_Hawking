@@ -418,33 +418,30 @@ example : ∃ _ : Fin 9, ¬ latticeChern 4 4 (slice weylLinks (0 + 1)) =
     (fun _ M => latticeChern 4 4 (slice M.1 (M.2 + 1)) = latticeChern 4 4 (slice M.1 M.2))
     (fun M h => layerCharges_isVectorLike M (h 0)) (weylLinks, 0) layerCharges_weylLinks_isChiral
 
-/-- The condition `C1_smooth_bloch`, as it is defined, holds for the zero kernel only:
-`TranslationInvariant` asks for a constant kernel, and a constant kernel of finite range is zero. -/
-theorem kernel_eq_zero_of_C1 {M : LatticeModel} (h : C1_smooth_bloch M) : M.kernel = 0 := by
-  obtain ⟨R, hR⟩ := h.2
-  funext x
-  have h1 := h.1 x (fun i => (R + 1 : ℤ) - x i)
-  have h2 : x + (fun i => (R + 1 : ℤ) - x i) = fun _ => (R + 1 : ℤ) := by
-    funext i
-    simp
-  rw [← h1, h2]
-  exact hR _ ⟨⟨0, M.d_pos⟩, by omega⟩
-
-private def constantModel : LatticeModel := ⟨1, one_pos, 1, one_pos, fun _ => 1⟩
+/-- Hopping with the same amplitude between all sites of the line. The kernel is not zero and
+translation invariant, and it has no finite range. -/
+private def constantModel : LatticeModel := ⟨1, one_pos, 1, one_pos, fun _ _ => 1⟩
 
 private instance : NeZero constantModel.n := ⟨one_ne_zero⟩
 
+private theorem not_C1_constantModel : ¬ C1_smooth_bloch constantModel := by
+  rintro ⟨-, R, hR⟩
+  exact one_ne_zero (α := Matrix (Fin 1) (Fin 1) ℂ) (hR (fun _ => R + 1) ⟨⟨0, one_pos⟩, by omega⟩)
+
 open Classical in
 /-- `gs_nogo_contrapositive_bundle` applied to an assignment of spectra for which the no-go is
-proved and a model with a chiral spectrum. -/
-example : IsEmpty (GSConditionsBundle constantModel) := by
-  refine gs_nogo_contrapositive_bundle
-    (fun M => if M.kernel = 0 then ⟨0, 0⟩ else ⟨1, 0⟩) (fun M _ h => ?_) constantModel ?_
-  · rw [ite_eq_left (kernel_eq_zero_of_C1 h.c1)]
+proved and a model with a chiral spectrum. The assignment gives no Weyl fermions to the models with
+C1 and one left-handed Weyl fermion to the others. The model has a nonzero kernel; a nonzero kernel
+alone does not exclude the conditions, since they hold for `hoppingModel`. -/
+example : IsEmpty (GSConditionsBundle constantModel) ∧ constantModel.kernel ≠ 0 ∧
+    Nonempty (GSConditionsBundle hoppingModel) ∧ hoppingModel.kernel ≠ 0 := by
+  refine ⟨gs_nogo_contrapositive_bundle
+    (fun M => if C1_smooth_bloch M then ⟨0, 0⟩ else ⟨1, 0⟩) (fun M _ h => ?_) constantModel ?_,
+    fun h => one_ne_zero (α := Matrix (Fin 1) (Fin 1) ℂ) (congrFun (congrFun h 0) 0),
+    hoppingModel_bundle, hoppingModel_kernel_ne_zero⟩
+  · rw [ite_eq_left h.c1]
     rfl
-  · have h : constantModel.kernel ≠ 0 := fun h =>
-      one_ne_zero (α := Matrix (Fin 1) (Fin 1) ℂ) (congrFun h 0)
-    rw [ite_eq_right h]
+  · rw [ite_eq_right not_C1_constantModel]
     exact one_ne_zero
 
 end Controls

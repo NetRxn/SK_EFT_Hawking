@@ -7,6 +7,7 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Algebra.Order.Round
+import Mathlib.Analysis.Fourier.AddCircle
 
 import SKEFTHawking.Basic
 
@@ -24,8 +25,11 @@ chirality wall formalization (Waves 3B and 3C).
 
 - `BrillouinZone d`: the d-dimensional torus T^d = (ℝ/2πℤ)^d
 - `LatticeHamiltonianData`: spatial dimension + band count
-- `TranslationInvariant`: H(x,y) = H(x-y)
-- `FiniteRange`: ∃ R, ∀ x with |x_i| > R, H(x) = 0
+- `TranslationInvariant`: H(x+a, y+a) = H(x, y) for a kernel of two positions
+- `reducedKernel`: the function H(x, 0) of one position
+- `FiniteRange`: ∃ R, ∀ x with |x_i| > R, the reduced kernel vanishes at x
+- `FiniteRangeKernel`: ∃ R, ∀ x, y with |x_i - y_i| > R, H(x, y) = 0
+- `blochHamiltonian`: the Fourier transform of the reduced kernel
 - `GSExplicitCondition`: the 6 explicit GS conditions (C1-C6)
 - `GSImplicitCondition`: the 3 implicit GS assumptions (I1-I3)
 - `TPFViolation`: the 3 GS conditions violated by TPF
@@ -38,9 +42,11 @@ chirality wall formalization (Waves 3B and 3C).
 - `tpf_evasion_sufficient`: TPF violates ≥ 1 → escapes no-go
 - `rotor_hilbert_not_finite_dim`: ℓ²(ℤ) is not finite-dimensional
 - `round_not_continuous_at_half`: round is discontinuous at 1/2
-- `bloch_hermitian_has_real_eigenvalues`: H(k) Hermitian → real spectrum
-- `finite_range_implies_smooth_bloch`: finite range → H(k) is smooth on T^d
-- `translation_invariant_commutes`: [T_a, H] = 0 for translation-invariant H
+- `translationInvariant_iff`: translation invariance ↔ H(x, y) is the reduced kernel at x - y
+- `finite_range_bloch_is_finite_sum`: finite range → H(k) is a finite sum over one cube
+- `contDiff_blochHamiltonian`: finite range → H(k) is smooth in real momenta
+- `isHermitian_blochHamiltonian`: Hermitian kernel → H(k) Hermitian
+- `kernel_latticeWave`: the kernel maps a plane wave to the plane wave with amplitude H(k) u
 
 ## References
 
@@ -188,20 +194,48 @@ structure LatticeHamiltonianData where
   n : ℕ
   n_pos : 0 < n
 
-/-- Translation invariance: the Hamiltonian depends only on coordinate differences. -/
-def TranslationInvariant (d n : ℕ) (H : (Fin d → ℤ) → Matrix (Fin n) (Fin n) ℂ) : Prop :=
-  ∀ (x a : Fin d → ℤ), H (x + a) = H x
+/-- The type of the kernels `H x y` of two positions, with values in the `n × n` matrices. The value
+`H x y` is the amplitude from the site `y` to the site `x`. -/
+abbrev Kernel (d n : ℕ) : Type :=
+  (Fin d → ℤ) → (Fin d → ℤ) → Matrix (Fin n) (Fin n) ℂ
 
-/-- Finite range: the position-space kernel has compact support. -/
+/-- Translation invariance: a common shift of both positions does not change the kernel. -/
+def TranslationInvariant (d n : ℕ) (H : Kernel d n) : Prop :=
+  ∀ x y a : Fin d → ℤ, H (x + a) (y + a) = H x y
+
+/-- The reduced kernel `H x 0`, a function of one position. -/
+def reducedKernel {d n : ℕ} (H : Kernel d n) : (Fin d → ℤ) → Matrix (Fin n) (Fin n) ℂ :=
+  fun x => H x 0
+
+/-- **A kernel is translation invariant exactly when it is a function of the difference of the
+positions**, and this function is the reduced kernel. -/
+theorem translationInvariant_iff {d n : ℕ} {H : Kernel d n} :
+    TranslationInvariant d n H ↔ ∀ x y, H x y = reducedKernel H (x - y) := by
+  constructor
+  · intro h x y
+    have h1 := h (x - y) 0 y
+    rwa [sub_add_cancel, zero_add] at h1
+  · intro h x y a
+    rw [h, h x y, add_sub_add_right_eq_sub]
+
+/-- Finite range of a function of one position, such as the reduced kernel: it vanishes outside a
+cube. -/
 def FiniteRange (d n : ℕ) (H : (Fin d → ℤ) → Matrix (Fin n) (Fin n) ℂ) : Prop :=
   ∃ R : ℕ, ∀ x : Fin d → ℤ, (∃ i : Fin d, R < (x i).natAbs) → H x = 0
 
-/-- Translation invariance at zero shift is trivial. -/
-theorem translation_invariant_zero_shift {d n : ℕ}
-    {H : (Fin d → ℤ) → Matrix (Fin n) (Fin n) ℂ}
-    (hti : TranslationInvariant d n H) :
-    ∀ x, H (x + 0) = H x := by
-  intro x; exact hti x 0
+/-- Finite range of a kernel of two positions: it vanishes when the positions differ by more than
+`R` in some direction. -/
+def FiniteRangeKernel (d n : ℕ) (H : Kernel d n) : Prop :=
+  ∃ R : ℕ, ∀ x y : Fin d → ℤ, (∃ i : Fin d, R < (x i - y i).natAbs) → H x y = 0
+
+/-- For a translation-invariant kernel, finite range can be read off the reduced kernel. -/
+theorem finiteRangeKernel_iff {d n : ℕ} {H : Kernel d n} (hti : TranslationInvariant d n H) :
+    FiniteRangeKernel d n H ↔ FiniteRange d n (reducedKernel H) := by
+  constructor
+  · rintro ⟨R, hR⟩
+    exact ⟨R, fun x ⟨i, hi⟩ => hR x 0 ⟨i, by simpa using hi⟩⟩
+  · rintro ⟨R, hR⟩
+    exact ⟨R, fun x y hxy => (translationInvariant_iff.1 hti x y).trans (hR (x - y) hxy)⟩
 
 /-- Finite-range Hamiltonians vanish outside the interaction cube. -/
 theorem finite_range_vanishes_outside {d n : ℕ}
@@ -211,46 +245,140 @@ theorem finite_range_vanishes_outside {d n : ℕ}
     H x = 0 :=
   Classical.choose_spec hfr x hx
 
-/-
-PROBLEM
-**Translation invariance is equivalent to commuting with all lattice translations.**
-    If H(x+a) = H(x) for all x, a, then H commutes with the shift operator T_a.
-    This is the momentum-space statement: H(k) is well-defined on the BZ.
+/-- Two common shifts, one after the other, do not change a translation-invariant kernel. -/
+theorem translation_invariant_double_shift {d n : ℕ} {H : Kernel d n}
+    (hti : TranslationInvariant d n H) (x y a b : Fin d → ℤ) :
+    H (x + a + b) (y + a + b) = H x y :=
+  (hti (x + a) (y + a) b).trans (hti x y a)
 
-PROVIDED SOLUTION
-TranslationInvariant says H (x + a) = H x for all x, a.
-    Commutativity of shifts: H(x + a + b) = H(x + b) = H(x) by applying
-    the TI property twice. The double shift a, b is the same as shift (a+b).
-
-Apply hti twice: H(x + a + b) = H(x + a) by hti (x+a) b, then H(x + a) = H(x) by hti x a.
+/-!
+## The Bloch Hamiltonian of a kernel
 -/
-theorem translation_invariant_double_shift {d n : ℕ}
-    {H : (Fin d → ℤ) → Matrix (Fin n) (Fin n) ℂ}
-    (hti : TranslationInvariant d n H) :
-    ∀ (x a b : Fin d → ℤ), H (x + a + b) = H x := by
-  intros x u v; have := hti x u; have := hti ( x + u ) v; simp_all +decide [ add_assoc ] ;
 
-/-
-PROBLEM
-**Finite range + translation invariance implies the Bloch Hamiltonian
-    H(k) = Σ_x H(x) e^{ik·x} is a finite (trigonometric polynomial) sum.**
+/-- The lattice plane wave `exp (i k · x)` at the site `x` with the momentum `k`. -/
+noncomputable def latticeWave {d : ℕ} (k : BrillouinZone d) (x : Fin d → ℤ) : ℂ :=
+  ∏ i, AddCircle.fourier (x i) (k i)
 
-    Since H(x) = 0 for |x_i| > R, the sum over ℤ^d reduces to the finite
-    cube [-R,R]^d, making H(k) a trigonometric polynomial on T^d.
-    Trigonometric polynomials are smooth (C^∞), so C¹ follows a fortiori.
+/-- The point of the Brillouin zone with the given real momenta. -/
+noncomputable def momentum {d : ℕ} (κ : Fin d → ℝ) : BrillouinZone d :=
+  fun i => (κ i : AddCircle (2 * Real.pi))
 
-PROVIDED SOLUTION
-The Fourier sum H(k) = Σ_{x ∈ [-R,R]^d} H(x) e^{ik·x} is finite by FiniteRange.
-    Finite sums of smooth functions (exponentials) are smooth.
-    Smooth implies C¹ (GS condition C1 requires C¹ on the BZ).
+/-- In real momenta the lattice plane wave is `exp (i κ · x)`. -/
+theorem latticeWave_momentum {d : ℕ} (κ : Fin d → ℝ) (x : Fin d → ℤ) :
+    latticeWave (momentum κ) x = Complex.exp (Complex.I * ∑ i, (x i : ℂ) * (κ i : ℂ)) := by
+  rw [Finset.mul_sum, Complex.exp_sum]
+  refine Finset.prod_congr rfl fun i _ => (AddCircle.fourier_coe_apply).trans ?_
+  have h : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
+  congr 1
+  push_cast
+  field_simp
 
-This is exactly the definition of FiniteRange. Just use hfr directly - exact hfr or obtain ⟨R, hR⟩ := hfr; exact ⟨R, hR⟩.
--/
-theorem finite_range_bloch_is_finite_sum {d n : ℕ}
-    {H : (Fin d → ℤ) → Matrix (Fin n) (Fin n) ℂ}
-    (hfr : FiniteRange d n H) :
-    ∃ R : ℕ, ∀ x : Fin d → ℤ, (∃ i, R < (x i).natAbs) → H x = 0 := by
-  exact hfr
+/-- The plane wave at a sum of sites is the product of the plane waves. -/
+theorem latticeWave_add {d : ℕ} (k : BrillouinZone d) (x y : Fin d → ℤ) :
+    latticeWave k (x + y) = latticeWave k x * latticeWave k y :=
+  (Finset.prod_congr rfl fun _ _ => AddCircle.fourier_add).trans Finset.prod_mul_distrib
+
+/-- The plane wave at the opposite site is the complex conjugate. -/
+theorem latticeWave_neg {d : ℕ} (k : BrillouinZone d) (x : Fin d → ℤ) :
+    latticeWave k (-x) = starRingEnd ℂ (latticeWave k x) :=
+  (Finset.prod_congr rfl fun _ _ => AddCircle.fourier_neg).trans (map_prod _ _ _).symm
+
+/-- **The Bloch Hamiltonian** `H(k) = ∑ₓ exp (-i k · x) H x 0`, the Fourier transform of the reduced
+kernel. The sum is finite for a kernel of finite range (`finite_range_bloch_is_finite_sum`); when
+infinitely many terms are not zero, this definition gives zero. -/
+noncomputable def blochHamiltonian {d n : ℕ} (H : Kernel d n) (k : BrillouinZone d) :
+    Matrix (Fin n) (Fin n) ℂ :=
+  ∑ᶠ x, latticeWave k (-x) • reducedKernel H x
+
+/-- The sites in the cube of half width `R`. -/
+private def cube (d R : ℕ) : Finset (Fin d → ℤ) :=
+  Fintype.piFinset fun _ => Finset.Icc (-(R : ℤ)) R
+
+private theorem mem_cube_of_ne_zero {d n R : ℕ} {h : (Fin d → ℤ) → Matrix (Fin n) (Fin n) ℂ}
+    (hR : ∀ x : Fin d → ℤ, (∃ i : Fin d, R < (x i).natAbs) → h x = 0) {x : Fin d → ℤ}
+    (hx : h x ≠ 0) : x ∈ cube d R := by
+  rw [cube, Fintype.mem_piFinset]
+  intro i
+  have h1 : ¬ R < (x i).natAbs := fun h2 => hx (hR x ⟨i, h2⟩)
+  rw [Finset.mem_Icc]
+  omega
+
+/-- **For a kernel of finite range the Bloch Hamiltonian is a finite sum**, a trigonometric
+polynomial with one cube of sites for all momenta. -/
+theorem finite_range_bloch_is_finite_sum {d n : ℕ} {H : Kernel d n}
+    (hfr : FiniteRange d n (reducedKernel H)) :
+    ∃ R : ℕ, ∀ k : BrillouinZone d, blochHamiltonian H k =
+      ∑ x ∈ Fintype.piFinset fun _ : Fin d => Finset.Icc (-(R : ℤ)) R,
+        latticeWave k (-x) • reducedKernel H x := by
+  obtain ⟨R, hR⟩ := hfr
+  refine ⟨R, fun k => finsum_eq_sum_of_support_subset _ fun x hx => ?_⟩
+  exact mem_cube_of_ne_zero hR fun h => hx (by simp [h])
+
+/-- The Bloch Hamiltonian of a kernel of finite range is continuous on the Brillouin zone. -/
+theorem continuous_blochHamiltonian {d n : ℕ} {H : Kernel d n}
+    (hfr : FiniteRange d n (reducedKernel H)) : Continuous (blochHamiltonian H) := by
+  obtain ⟨R, hR⟩ := finite_range_bloch_is_finite_sum hfr
+  rw [funext hR]
+  refine continuous_finsetSum _ fun x _ => ?_
+  have h : Continuous fun k : BrillouinZone d => latticeWave k (-x) :=
+    continuous_finsetProd _ fun i _ =>
+      (AddCircle.fourier (-x i)).continuous.comp (continuous_apply i)
+  exact h.smul continuous_const
+
+/-- **The Bloch Hamiltonian of a kernel of finite range is smooth** as a function of real momenta.
+This is the condition C1 of Golterman and Shamir, who ask for one continuous derivative. -/
+theorem contDiff_blochHamiltonian {d n : ℕ} {H : Kernel d n}
+    (hfr : FiniteRange d n (reducedKernel H)) (r : ℕ) (a b : Fin n) :
+    ContDiff ℝ r fun κ : Fin d → ℝ => blochHamiltonian H (momentum κ) a b := by
+  obtain ⟨R, hR⟩ := finite_range_bloch_is_finite_sum hfr
+  simp only [hR, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, latticeWave_momentum]
+  refine ContDiff.sum fun x _ => ContDiff.mul (ContDiff.cexp ?_) contDiff_const
+  refine contDiff_const.mul (ContDiff.sum fun i _ => contDiff_const.mul ?_)
+  exact Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ (fun _ : Fin d => ℝ) i)
+
+/-- The Bloch Hamiltonian of a Hermitian translation-invariant kernel of finite range is
+Hermitian. -/
+theorem isHermitian_blochHamiltonian {d n : ℕ} {H : Kernel d n}
+    (hti : TranslationInvariant d n H) (hfr : FiniteRange d n (reducedKernel H))
+    (hH : ∀ x y, (H x y)ᴴ = H y x) (k : BrillouinZone d) : (blochHamiltonian H k).IsHermitian := by
+  obtain ⟨R, hR⟩ := finite_range_bloch_is_finite_sum hfr
+  rw [Matrix.IsHermitian, hR, Matrix.conjTranspose_sum]
+  refine Finset.sum_nbij' (fun x => -x) (fun x => -x) ?_ ?_ ?_ ?_ ?_
+  · intro x hx
+    simp only [Fintype.mem_piFinset, Finset.mem_Icc, Pi.neg_apply] at hx ⊢
+    exact fun i => ⟨by linarith [(hx i).2], by linarith [(hx i).1]⟩
+  · intro x hx
+    simp only [Fintype.mem_piFinset, Finset.mem_Icc, Pi.neg_apply] at hx ⊢
+    exact fun i => ⟨by linarith [(hx i).2], by linarith [(hx i).1]⟩
+  · exact fun x _ => neg_neg x
+  · exact fun x _ => neg_neg x
+  · intro x _
+    have h1 : reducedKernel H (-x) = (reducedKernel H x)ᴴ := by
+      change H (-x) 0 = (H x 0)ᴴ
+      rw [hH, translationInvariant_iff.1 hti 0 x, zero_sub]
+      rfl
+    rw [Matrix.conjTranspose_smul, h1, latticeWave_neg k (-x)]
+    rfl
+
+/-- **Plane waves diagonalise the kernel.** The kernel maps the plane wave `exp (i k · y) u` to the
+plane wave with the amplitude `H(k) u`. So the Bloch Hamiltonian is the one of the lattice model and
+not an independent matrix function. -/
+theorem kernel_latticeWave {d n : ℕ} {H : Kernel d n} (hti : TranslationInvariant d n H)
+    (hfr : FiniteRange d n (reducedKernel H)) (k : BrillouinZone d) (u : Fin n → ℂ)
+    (x : Fin d → ℤ) :
+    ∑ᶠ y, latticeWave k y • (H x y *ᵥ u) = latticeWave k x • (blochHamiltonian H k *ᵥ u) := by
+  obtain ⟨R, hR⟩ := id hfr
+  have hb : blochHamiltonian H k = ∑ z ∈ cube d R, latticeWave k (-z) • reducedKernel H z :=
+    finsum_eq_sum_of_support_subset _ fun z hz => mem_cube_of_ne_zero hR fun h => hz (by simp [h])
+  rw [← finsum_comp_equiv (Equiv.subLeft x),
+    finsum_eq_sum_of_support_subset (s := cube d R) _ ?_, hb, Matrix.sum_mulVec, Finset.smul_sum]
+  · refine Finset.sum_congr rfl fun z _ => ?_
+    rw [Equiv.subLeft_apply, translationInvariant_iff.1 hti x (x - z), sub_sub_cancel,
+      sub_eq_add_neg, latticeWave_add, Matrix.smul_mulVec, smul_smul]
+  · intro z hz
+    refine mem_cube_of_ne_zero hR fun h => hz ?_
+    change latticeWave k (x - z) • (H x (x - z) *ᵥ u) = 0
+    rw [translationInvariant_iff.1 hti x (x - z), sub_sub_cancel, h, Matrix.zero_mulVec, smul_zero]
 
 /-!
 ## Vector-Like Spectrum
@@ -399,9 +527,9 @@ theorem tpf_breaks_nogo : 9 - 3 < 9 := by norm_num
 /-- **Evasion is robust: even with only 1 violation, the no-go fails.** -/
 theorem evasion_robust : 9 - 1 < 9 := by norm_num
 
-/-- **The logical structure of the GS no-go.** `spectrum` assigns to each model its own spectrum, and
-    the no-go says for every model that the nine conditions on this model make the spectrum of this
-    model vector-like. Then a model with a chiral spectrum violates one of the conditions.
+/-- **The logical structure of the GS no-go.** `spectrum` assigns to each model its own spectrum,
+    and the no-go says for every model that the nine conditions on this model make the spectrum
+    of this model vector-like. Then a model with a chiral spectrum violates one of the conditions.
 
     The no-go is a hypothesis here; it is not proved. It has to be about `spectrum M`. In the form
     "the conditions imply that every `WeylSpectrum` is vector-like" the conclusion is false by
