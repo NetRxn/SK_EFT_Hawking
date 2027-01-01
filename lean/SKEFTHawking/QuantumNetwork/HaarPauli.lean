@@ -1,18 +1,21 @@
-import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import SKEFTHawking.QuantumNetwork.Teleportation
 
 /-!
-# The Haar–Pauli quadratic integral, discharged (Phase 6AD / Bucket 3.1)
+# The Haar–Pauli quadratic integral (Phase 6AD / Bucket 3.1)
 
-This module proves the analytic value that Phase 6AC `Teleportation.lean` carried as
-the tracked hypothesis `HaarPauliConstant`:
+This module proves the value
 
-`∫_{S²} (⟨ψ|σ_k|ψ⟩)² dμ = 1/3`,
+`∫_{S²} (⟨ψ|σ_z|ψ⟩)² dμ = 1/3`,
 
-the single real-analysis step of the Horodecki teleportation-fidelity proof
-(PRA 60, 1888 (1999) §III, step 4; exact-formulas DR §4b). With it the Horodecki
-theorems become **unconditional** (no hypothesis, no axiom).
+which is the weight `1/3` in the expression `teleportAvgFidelity F = F + (1 - F) / 3` of
+`Teleportation.lean`. It is the integral that occurs in the derivation of the qubit teleportation
+fidelity by M. Horodecki, P. Horodecki and R. Horodecki, Phys. Rev. A 60, 1888 (1999).
+
+The last three theorems are algebra about the expression `F + (1 - F) c` with this integral as
+`c`. No state or protocol occurs in them. The theorem about the teleportation protocol, for every
+two-qubit density matrix, is `teleportFidelity_qubit` in `TeleportationChannel.lean`, which does
+not use the Bloch integral of this file.
 
 We work in the Bloch picture (consistent with the substrate's real-parameter
 discipline — no density matrices). For the Bloch-parameterized pure qubit
@@ -20,7 +23,7 @@ discipline — no density matrices). For the Bloch-parameterized pure qubit
 `z`-coordinate `⟨ψ|σ_z|ψ⟩ = cos θ` (`pauliExpZ_blochKet`), so the Haar (uniform
 solid-angle) average of its square is the normalized spherical integral
 `(1/4π)∫₀^{2π}∫₀^π cos²θ · sin θ \,dθ\,dφ = 1/3` (`haarPauliBlochAverage_eq`).
-By the isotropy of the sphere the same value holds for `k = x, y`.
+By the isotropy of the sphere the same value holds for `σ_x` and `σ_y`; only `σ_z` is proved here.
 
 Invariants: kernel-pure, zero sorry, zero project-local axioms, no `maxHeartbeats`.
 -/
@@ -87,8 +90,7 @@ noncomputable def haarPauliBlochAverage : ℝ :=
   (1 / (4 * Real.pi)) * ∫ _φ in (0:ℝ)..(2 * Real.pi),
     ∫ θ in (0:ℝ)..π, (Real.cos θ) ^ 2 * Real.sin θ
 
-/-- **The Haar–Pauli quadratic integral equals `1/3`.** Discharges the Phase-6AC
-tracked hypothesis: the `1/3` in Horodecki's `(2F+1)/3` is now a proven value. -/
+/-- **The average of `cos² θ` over the sphere equals `1/3`.** -/
 theorem haarPauliBlochAverage_eq : haarPauliBlochAverage = 1 / 3 := by
   unfold haarPauliBlochAverage
   rw [cosSq_mul_sin_integral, intervalIntegral.integral_const, smul_eq_mul]
@@ -103,39 +105,39 @@ noncomputable def haarPauliZSqAverage : ℝ :=
   (1 / (4 * Real.pi)) * ∫ φ in (0:ℝ)..(2 * Real.pi),
     ∫ θ in (0:ℝ)..π, ((pauliExpZ (blochKet θ φ)).re) ^ 2 * Real.sin θ
 
-/-- **The Haar–Pauli quadratic integral `∫_{S²}(⟨ψ|σ_z|ψ⟩)² dμ = 1/3`** — fully
-discharged: the spinor expectation reduces to the Bloch `z`-coordinate
-(`pauliExpZ_blochKet`) and the resulting spherical integral is `1/3`
-(`haarPauliBlochAverage_eq`). This is the analytic step the Phase-6AC teleportation
-module carried as the tracked hypothesis `HaarPauliConstant`. -/
+/-- **The Haar–Pauli quadratic integral `∫_{S²}(⟨ψ|σ_z|ψ⟩)² dμ = 1/3`.** The spinor
+expectation reduces to the Bloch `z`-coordinate (`pauliExpZ_blochKet`) and the resulting
+spherical integral is `1/3` (`haarPauliBlochAverage_eq`). -/
 theorem haarPauliZSqAverage_eq : haarPauliZSqAverage = 1 / 3 := by
   have h : haarPauliZSqAverage = haarPauliBlochAverage := by
     unfold haarPauliZSqAverage haarPauliBlochAverage
     simp_rw [pauliExpZ_blochKet, Complex.ofReal_re]
   rw [h, haarPauliBlochAverage_eq]
 
-/-- **The Phase-6AC Haar tracked hypothesis, discharged:** the constant equals the
-proven Haar–Pauli integral value. -/
-theorem haarPauliConstant_haarPauliZSqAverage : HaarPauliConstant haarPauliZSqAverage :=
-  haarPauliZSqAverage_eq
+/-- The weight `1/3` in `teleportAvgFidelity` is the Haar–Pauli integral. -/
+theorem teleportAvgFidelity_eq_haarPauliZSqAverage (F : ℝ) :
+    teleportAvgFidelity F = F + (1 - F) * haarPauliZSqAverage := by
+  rw [haarPauliZSqAverage_eq, teleportAvgFidelity]; ring
 
-/-- **Unconditional Horodecki teleportation fidelity** `f_avg = (2F+1)/3` — the Haar
-value is now a proven theorem, not a hypothesis and not an axiom. -/
+/-- The expression `F + (1 - F) c` with the Haar–Pauli integral as `c` is `(2F + 1)/3`. This is
+algebra for a real number `F`. That the average fidelity of the teleportation protocol has this
+value for `F = ⟨Φ|ρ|Φ⟩` is `teleportFidelity_qubit` in `TeleportationChannel.lean`. -/
 theorem teleportAvgFidelity_horodecki_unconditional (F : ℝ) :
-    teleportAvgFidelity F haarPauliZSqAverage = (2 * F + 1) / 3 :=
-  teleportAvgFidelity_horodecki F haarPauliConstant_haarPauliZSqAverage
+    F + (1 - F) * haarPauliZSqAverage = (2 * F + 1) / 3 := by
+  rw [← teleportAvgFidelity_eq_haarPauliZSqAverage, teleportAvgFidelity_horodecki]
 
-/-- **Unconditional entanglement-utility threshold** `f_avg > 2/3 ↔ F > 1/2`
-(Horodecki / Massar–Popescu). -/
+/-- The expression with the Haar–Pauli integral exceeds `2/3` iff `F > 1/2`. The statement about the
+protocol is `teleportFidelity_qubit_gt_iff` in `TeleportationChannel.lean`. -/
 theorem teleport_beats_classical_iff_unconditional (F : ℝ) :
-    2 / 3 < teleportAvgFidelity F haarPauliZSqAverage ↔ 1 / 2 < F :=
-  teleport_beats_classical_iff F haarPauliConstant_haarPauliZSqAverage
+    2 / 3 < F + (1 - F) * haarPauliZSqAverage ↔ 1 / 2 < F := by
+  rw [← teleportAvgFidelity_eq_haarPauliZSqAverage, teleport_beats_classical_iff]
 
-/-- **Unconditional chain teleportation usefulness:** the `k`-link Werner end-to-end
-state teleports above the classical bound iff the `k`-fold Werner parameter exceeds `1/3`. -/
+/-- The expression with the Haar–Pauli integral, at the end-to-end fidelity of `k` Werner links,
+exceeds `2/3` iff the `k`-th power of the Werner parameter exceeds `1/3`. The statement about the
+protocol is `teleportFidelity_repeaterChain_gt_iff` in `TeleportationChannel.lean`. -/
 theorem teleport_useful_over_chain_unconditional (F : ℝ) (k : ℕ) :
-    2 / 3 < teleportAvgFidelity (endToEndFidelity F k) haarPauliZSqAverage
-      ↔ 1 / 3 < (wernerParam F) ^ k :=
-  teleport_useful_over_chain F k haarPauliConstant_haarPauliZSqAverage
+    2 / 3 < endToEndFidelity F k + (1 - endToEndFidelity F k) * haarPauliZSqAverage
+      ↔ 1 / 3 < (wernerParam F) ^ k := by
+  rw [← teleportAvgFidelity_eq_haarPauliZSqAverage, teleport_useful_over_chain]
 
 end SKEFTHawking.QuantumNetwork

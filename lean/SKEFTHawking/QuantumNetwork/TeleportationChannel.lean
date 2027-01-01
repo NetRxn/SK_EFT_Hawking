@@ -1,5 +1,6 @@
 import SKEFTHawking.QuantumNetwork.ErrorBasisDiamond
 import SKEFTHawking.QuantumNetwork.HaarPauli
+import SKEFTHawking.QuantumNetwork.QutritWeyl
 import SKEFTHawking.QuantumNetwork.RBCertificate
 
 /-!
@@ -11,7 +12,8 @@ The standard teleportation protocol in dimension `d ≥ 1`, with an arbitrary sh
 1. Alice measures the input and her half in the orthonormal basis `Φ_k = (U_k ⊗ 1) Φ`, where
    `Φ = d^{-1/2} ∑ᵢ |ii⟩` and `U_k` is a complete orthogonal family of `d²` unitaries
    (`IsCompleteUnitaryBasis`). The shift and clock matrices give such a family for every `d`
-   (`clockShift_isCompleteUnitaryBasis`), the Pauli matrices for `d = 2`
+   (`clockShift_isCompleteUnitaryBasis`; for `d = 3` they are the Weyl operators of
+   `QutritWeyl.lean`, `clockShift_three`), the Pauli matrices for `d = 2`
    (`pauliUEB_isCompleteUnitaryBasis`).
 2. Bob applies `U_k` for the outcome `k`. With this order of the two systems the correction is `U_k`
    itself: for `ρ = ΦΦ†` Bob holds `U_k† σ U_k / d²` before the correction.
@@ -22,11 +24,13 @@ Results, for every density matrix `ρ` and with `F = ⟨Φ|ρ|Φ⟩` (`maxEntang
 * `teleportMap_isChannel`: the protocol is a channel in Kraus form;
 * `entanglementFidelity_teleport`: its entanglement fidelity is `F`;
 * `teleportFidelity_eq`: the fidelity averaged over pure inputs is `(d F + 1) / (d + 1)`;
-* `teleportFidelity_qubit`: for `d = 2` this is `teleportAvgFidelity F (1/3)`;
+* `teleportFidelity_qubit`: for `d = 2` this is `teleportAvgFidelity F`;
 * `teleportMap_eq_id_iff`: the protocol is the identity channel iff `ρ = ΦΦ†`;
 * `teleportFidelity_le_of_isSeparableState`: a separable state gives at most `2 / (d + 1)`, and
   `exists_isSeparableState_teleportFidelity_eq` shows that the value is attained;
-* `teleportFidelity_isotropicState`, `teleportFidelity_repeaterChain`: isotropic (Werner) states.
+* `teleportFidelity_gt_iff`: the protocol exceeds this classical value iff `F > 1/d`;
+* `teleportFidelity_isotropicState`, `teleportFidelity_repeaterChain`,
+  `teleportFidelity_repeaterChain_gt_iff`: isotropic (Werner) states.
 
 No twirling of `ρ` is used. `F` is the overlap with the fixed state `Φ`, and the theorems describe
 this fixed protocol. That no protocol with local operations does better than the maximal overlap
@@ -258,13 +262,13 @@ theorem teleportOp_apply (U : κ → Matrix (Fin d) (Fin d) ℂ)
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 /-- The trace of a Kraus operator does not depend on the outcome:
-`tr K_kj = d^{-1/2} ∑_b S_j(b, b)`. -/
-theorem trace_teleportOp [Fintype κ] [DecidableEq κ] {U : κ → Matrix (Fin d) (Fin d) ℂ}
-    (hU : IsCompleteUnitaryBasis U) (S : Matrix (Fin d × Fin d) ι ℂ) (k : κ) (j : ι) :
+`tr K_kj = d^{-1/2} ∑_b S_j(b, b)`. Only the unitarity of `U_k` is used. -/
+theorem trace_teleportOp {U : κ → Matrix (Fin d) (Fin d) ℂ} {k : κ} (hU : (U k)ᴴ * U k = 1)
+    (S : Matrix (Fin d × Fin d) ι ℂ) (j : ι) :
     (teleportOp U S (k, j)).trace = ((Real.sqrt d : ℝ) : ℂ)⁻¹ * ∑ b, S (b, b) j := by
   have hu : ∀ b c, ∑ x, star (U k x b) * U k x c = if b = c then (1 : ℂ) else 0 := by
     intro b c
-    have h := congrFun (congrFun (hU.unitary k) b) c
+    have h := congrFun (congrFun hU b) c
     simpa [Matrix.mul_apply, Matrix.one_apply] using h
   simp only [Matrix.trace, Matrix.diag_apply, teleportOp_apply, ← Finset.mul_sum]
   congr 1
@@ -364,8 +368,8 @@ theorem entanglementFidelity_teleportKraus [Fintype κ] [DecidableEq κ] [NeZero
   have h2 : ∀ q : κ × ι, Complex.normSq (teleportOp U S q).trace =
       (d : ℝ)⁻¹ * Complex.normSq (∑ b, S (b, b) q.2) := by
     rintro ⟨k, j⟩
-    rw [trace_teleportOp hU, Complex.normSq_mul, Complex.normSq_inv, Complex.normSq_ofReal,
-      Real.mul_self_sqrt (Nat.cast_nonneg d)]
+    rw [trace_teleportOp (hU.unitary k), Complex.normSq_mul, Complex.normSq_inv,
+      Complex.normSq_ofReal, Real.mul_self_sqrt (Nat.cast_nonneg d)]
   rw [entanglementFidelity, h1, maxEntangledOverlap, trace_maxEntangled_mul_self,
     Complex.ofReal_re]
   simp only [h2, Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, hU.card_eq,
@@ -457,13 +461,23 @@ theorem teleportFidelity_eq [Fintype κ] [DecidableEq κ] [NeZero d]
   rw [teleportFidelity_eq_avgGateFidelity h, avgGateFidelity_eq K hK,
     entanglementFidelity_teleport hU hρ.1 h]
 
+/-- **Threshold in dimension `d`.** The protocol exceeds `2 / (d + 1)`, the best value with a
+separable shared state (`teleportFidelity_le_of_isSeparableState`), iff `⟨Φ|ρ|Φ⟩ > 1/d`. -/
+theorem teleportFidelity_gt_iff [Fintype κ] [DecidableEq κ] [NeZero d]
+    {U : κ → Matrix (Fin d) (Fin d) ℂ} (hU : IsCompleteUnitaryBasis U)
+    {ρ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hρ : IsDensityOperator ρ) :
+    2 / ((d : ℝ) + 1) < teleportFidelity U ρ ↔ 1 / (d : ℝ) < maxEntangledOverlap ρ := by
+  have hd : (0 : ℝ) < d := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne d))
+  rw [teleportFidelity_eq hU hρ, div_lt_div_iff_of_pos_right (by positivity), div_lt_iff₀ hd]
+  constructor <;> intro h <;> linarith
+
 /-- **The qubit formula is a theorem about the protocol.** For `d = 2` the average fidelity is
-`teleportAvgFidelity F (1/3) = (2F + 1)/3` with `F = ⟨Φ|ρ|Φ⟩`, for every two-qubit state `ρ`. -/
+`teleportAvgFidelity F = (2F + 1)/3` with `F = ⟨Φ|ρ|Φ⟩`, for every two-qubit state `ρ`. -/
 theorem teleportFidelity_qubit [Fintype κ] [DecidableEq κ]
     {U : κ → Matrix (Fin 2) (Fin 2) ℂ} (hU : IsCompleteUnitaryBasis U)
     {ρ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ} (hρ : IsDensityOperator ρ) :
-    teleportFidelity U ρ = teleportAvgFidelity (maxEntangledOverlap ρ) (1 / 3) := by
-  rw [teleportFidelity_eq hU hρ, teleportAvgFidelity_horodecki _ rfl]
+    teleportFidelity U ρ = teleportAvgFidelity (maxEntangledOverlap ρ) := by
+  rw [teleportFidelity_eq hU hρ, teleportAvgFidelity_horodecki]
   norm_num
 
 /-- For qubits the protocol beats the classical value `2/3` iff `⟨Φ|ρ|Φ⟩ > 1/2`. -/
@@ -471,7 +485,7 @@ theorem teleportFidelity_qubit_gt_iff [Fintype κ] [DecidableEq κ]
     {U : κ → Matrix (Fin 2) (Fin 2) ℂ} (hU : IsCompleteUnitaryBasis U)
     {ρ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ} (hρ : IsDensityOperator ρ) :
     2 / 3 < teleportFidelity U ρ ↔ 1 / 2 < maxEntangledOverlap ρ := by
-  rw [teleportFidelity_qubit hU hρ, teleport_beats_classical_iff _ rfl]
+  rw [teleportFidelity_qubit hU hρ, teleport_beats_classical_iff]
 
 /-! ## Perfect teleportation -/
 
@@ -735,15 +749,19 @@ theorem teleportFidelity_isotropicState [Fintype κ] [DecidableEq κ] [NeZero d]
   field_simp
   ring
 
-/-- The skeleton formula for the repeater chain, as a statement about the protocol: with the qubit
-isotropic state of parameter `w^k`, where `w = wernerParam F`, the overlap is `endToEndFidelity F k`
-and the average fidelity is `teleportAvgFidelity (endToEndFidelity F k) (1/3)`. The hypotheses say
-that the link state of fidelity `F` has `0 ≤ w ≤ 1`. -/
+/-- The formula for the repeater chain, as a statement about the protocol: with the qubit isotropic
+state of parameter `w^k`, where `w = wernerParam F`, the overlap is `endToEndFidelity F k` and the
+average fidelity is `teleportAvgFidelity (endToEndFidelity F k)`. The hypotheses say that the link
+state of fidelity `F` has `0 ≤ w ≤ 1`.
+
+The isotropic state with parameter `w^k` is taken as given. That swapping `k` links yields it is not
+proved here. `RepeaterChain.lean` uses the singlet as target state, which equals `Φ` up to a local
+unitary. -/
 theorem teleportFidelity_repeaterChain [Fintype κ] [DecidableEq κ]
     {U : κ → Matrix (Fin 2) (Fin 2) ℂ} (hU : IsCompleteUnitaryBasis U) {F : ℝ}
     (h0 : 1 / 4 ≤ F) (h1 : F ≤ 1) (k : ℕ) :
     teleportFidelity U (isotropicState 2 (wernerParam F ^ k)) =
-      teleportAvgFidelity (endToEndFidelity F k) (1 / 3) := by
+      teleportAvgFidelity (endToEndFidelity F k) := by
   have hw0 : 0 ≤ wernerParam F := by unfold wernerParam; linarith
   have hw1 : wernerParam F ≤ 1 := by unfold wernerParam; linarith
   rw [teleportFidelity_qubit hU
@@ -753,6 +771,16 @@ theorem teleportFidelity_repeaterChain [Fintype κ] [DecidableEq κ]
   unfold endToEndFidelity
   push_cast
   ring
+
+/-- With the isotropic state of parameter `w^k`, `w = wernerParam F`, the protocol exceeds the
+classical value `2/3` iff `w^k > 1/3`. As in `teleportFidelity_repeaterChain` the state is taken as
+given. -/
+theorem teleportFidelity_repeaterChain_gt_iff [Fintype κ] [DecidableEq κ]
+    {U : κ → Matrix (Fin 2) (Fin 2) ℂ} (hU : IsCompleteUnitaryBasis U) {F : ℝ}
+    (h0 : 1 / 4 ≤ F) (h1 : F ≤ 1) (k : ℕ) :
+    2 / 3 < teleportFidelity U (isotropicState 2 (wernerParam F ^ k)) ↔
+      1 / 3 < wernerParam F ^ k := by
+  rw [teleportFidelity_repeaterChain hU h0 h1, teleport_useful_over_chain]
 
 /-! ## Examples of measurement bases -/
 
@@ -772,6 +800,11 @@ noncomputable def clockShift (d : ℕ) [NeZero d] (q : Fin d × Fin d) :
     Matrix (Fin d) (Fin d) ℂ :=
   fun i j => if i = j + q.1 then
     Complex.exp (2 * Real.pi * Complex.I / d) ^ ((q.2 : ℕ) * (j : ℕ)) else 0
+
+/-- For `d = 3` the shift and clock matrices are the Weyl operators of `QutritWeyl.lean`. -/
+theorem clockShift_three (a b : Fin 3) : clockShift 3 (a, b) = weylOp a b := by
+  ext i j
+  simp [clockShift, weylOp, omega3]
 
 private theorem clock_phase_sum (d : ℕ) [NeZero d] (b b' : Fin d) :
     ∑ x : Fin d, star (Complex.exp (2 * Real.pi * Complex.I / d) ^ ((b : ℕ) * (x : ℕ))) *

@@ -8,7 +8,7 @@ Provides:
 4. E₆/E₇/E₈ level 1 alcove structure verified
 5. Generic theorems applied to named generators without re-proof
 6. Consistency of the marks and comarks with the node order of the Cartan matrix, for every entry;
-   the highest root is dominant with comark level 2
+   the highest root is dominant with comark level 2, and the affine reflection is an involution
 7. Central charges and spins at level 1 for the pairs E₇/SU(2), E₆/SU(3), F₄/G₂
 
 Zero sorry.
@@ -259,8 +259,8 @@ theorem IsHighestRootData.comarkLevel_highestRoot {r : ℕ} {d : CartanTypeData 
 
 open KacWaltonFusion in
 /-- **For every `CartanTypeData` entry of the library the highest root is dominant and has comark
-level 2.** By `KacWaltonFusion.affineRefl_affineRefl` the affine reflection is then an involution
-for every entry and every level. -/
+level 2.** The affine reflection is then an involution for every entry and every level
+(`affineRefl_involutive_all`). -/
 theorem highestRoot_dominant_comarkLevel_two :
     let P {r : ℕ} (d : CartanTypeData r) : Prop :=
       (∀ j, 0 ≤ highestRoot d j) ∧ comarkLevel d (highestRoot d) = 2
@@ -277,6 +277,23 @@ theorem highestRoot_dominant_comarkLevel_two :
     ⟨e7.highestRoot_nonneg, e7.comarkLevel_highestRoot⟩,
     ⟨e8.highestRoot_nonneg, e8.comarkLevel_highestRoot⟩,
     ⟨f4.highestRoot_nonneg, f4.comarkLevel_highestRoot⟩⟩
+
+open KacWaltonFusion in
+/-- **The affine reflection is an involution for every `CartanTypeData` entry of the library**, at
+every level and for every weight. `KacWaltonFusion.comarks_affineRefl_not_involutive` is the control
+with the comarks of B₂ in place of its marks. -/
+theorem affineRefl_involutive_all (k : ℕ) :
+    Function.Involutive (affineRefl dataA1 k) ∧ Function.Involutive (affineRefl dataA2 k) ∧
+    Function.Involutive (affineRefl dataA3 k) ∧ Function.Involutive (affineRefl dataA4 k) ∧
+    Function.Involutive (affineRefl dataB2 k) ∧ Function.Involutive (affineRefl dataG2 k) ∧
+    Function.Involutive (affineRefl dataE6 k) ∧ Function.Involutive (affineRefl dataE7 k) ∧
+    Function.Involutive (affineRefl dataE8 k) ∧ Function.Involutive (affineRefl dataF4 k) := by
+  obtain ⟨a1, a2, a3, a4, b2, g2, e6, e7, e8, f4⟩ := highestRoot_dominant_comarkLevel_two
+  exact ⟨affineRefl_affineRefl _ a1.2 k, affineRefl_affineRefl _ a2.2 k,
+    affineRefl_affineRefl _ a3.2 k, affineRefl_affineRefl _ a4.2 k,
+    affineRefl_affineRefl _ b2.2 k, affineRefl_affineRefl _ g2.2 k,
+    affineRefl_affineRefl _ e6.2 k, affineRefl_affineRefl _ e7.2 k,
+    affineRefl_affineRefl _ e8.2 k, affineRefl_affineRefl _ f4.2 k⟩
 
 open KacWaltonFusion in
 /-- The highest root of the entries with two root lengths: `(2,0)` for B₂, `(0,1)` for G₂ and
@@ -506,9 +523,9 @@ theorem e7_su2_level_one_values :
     affinePrimarySpin dataE7 .simplyLaced 1 ![0, 0, 0, 0, 0, 0, 1] = 3 / 4 ∧
     affinePrimarySpin dataA1 .simplyLaced 1 ![1] = 1 / 4 := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [sugawaraCentralCharge,dataE7, Fin.sum_univ_succ]
+  · simp [sugawaraCentralCharge, dataE7, Fin.sum_univ_succ]
     norm_num
-  · simp [sugawaraCentralCharge,dataA1]
+  · simp [sugawaraCentralCharge, dataA1]
     norm_num
   · rw [affinePrimarySpin_eq _ _ _ _
       !![4, 4, 6, 8, 6, 4, 2;
@@ -533,9 +550,9 @@ theorem e6_su3_level_one_values :
     affinePrimarySpin dataE6 .simplyLaced 1 ![1, 0, 0, 0, 0, 0] = 2 / 3 ∧
     affinePrimarySpin dataA2 .simplyLaced 1 ![1, 0] = 1 / 3 := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [sugawaraCentralCharge,dataE6, Fin.sum_univ_succ]
+  · simp [sugawaraCentralCharge, dataE6, Fin.sum_univ_succ]
     norm_num
-  · simp [sugawaraCentralCharge,dataA2]
+  · simp [sugawaraCentralCharge, dataA2]
     norm_num
   · rw [affinePrimarySpin_eq _ _ _ _
       !![4, 3, 5, 6, 4, 2;
@@ -596,7 +613,7 @@ theorem mirror_partners_level_one :
   obtain ⟨c1, c2, c3, c4⟩ := f4_g2_level_one_values
   rw [a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4]
   refine ⟨?_, ?_⟩
-  · simp [sugawaraCentralCharge,dataE8, Fin.sum_univ_succ]
+  · simp [sugawaraCentralCharge, dataE8, Fin.sum_univ_succ]
     norm_num
   · norm_num
 
