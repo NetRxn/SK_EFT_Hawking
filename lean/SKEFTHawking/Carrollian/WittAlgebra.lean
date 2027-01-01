@@ -12,8 +12,10 @@ and bracket `[Lₘ, Lₙ] = (m − n) L_{m+n}` extended bilinearly. Mathlib nami
 upstreaming (Mathlib v4.29.1 has `LieAlgebra.Extension` but no named Witt/Virasoro/BMS —
 re-verified in-tree). **Jacobi is the real content** (pure index algebra, no analysis).
 
-The **Virasoro 2-cocycle** `c(Lₘ, Lₙ) = δ_{m+n,0}·(m³ − m)/12` (the unique — up to coboundary —
-central extension of `W` to the Virasoro algebra) is built as a bilinear form (`wittCocycle`) with:
+The **Virasoro 2-cocycle** `c(Lₘ, Lₙ) = δ_{m+n,0}·(m³ − m)/12` (every 2-cocycle is a multiple of it
+plus a coboundary, and it is not itself a coboundary: `wittCocycle_eq_class_smul_add` and
+`wittCocycle_not_coboundary` in `VirasoroCocycle.lean`) is built as a bilinear form
+(`wittCocycle`) with:
 its Chevalley–Eilenberg 2-cocycle identity proved both on the basis (`cocycle_isCocycle`, the
 load-bearing index algebra) and **unconditionally for all elements** (`wittCocycleAux_isCocycle`),
 plus the alternating property for all elements (`wittCocycleAux_self`) and antisymmetry
@@ -50,7 +52,8 @@ namespace WittAlgebra
 instance : AddCommGroup WittAlgebra := inferInstanceAs (AddCommGroup (ℤ →₀ ℝ))
 instance : Module ℝ WittAlgebra := inferInstanceAs (Module ℝ (ℤ →₀ ℝ))
 
-/-- The basis vector field `Lₙ` (the mode `−t^{n+1} d/dt`). -/
+/-- The basis vector field `Lₙ` (the mode `−t^{n+1} d/dt`, which is `i e^{inθ} d/dθ` for
+`t = e^{iθ}`; see `wittField_lie` in `VirasoroCocycle.lean`). -/
 def L (n : ℤ) : WittAlgebra := Finsupp.single n 1
 
 /-! ## §2. The bracket -/

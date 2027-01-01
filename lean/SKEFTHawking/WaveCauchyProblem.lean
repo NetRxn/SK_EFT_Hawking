@@ -23,7 +23,8 @@ import SKEFTHawking.WaveEquation1D
 * `WaveProblemWellPosed c` states existence, uniqueness and continuous dependence together, in the
   sense of Hadamard. The dependence is on the values of the data in the supremum norm; derivatives
   of the solutions are not controlled. `waveProblemWellPosed_iff`: it holds if and only if
-  `c ≠ 0`. For `c = 0` existence fails: the solution would be `φ + t ψ`, which is not `C²` for every `ψ` of class `C¹`.
+  `c ≠ 0`. For `c = 0` existence fails: the solution would be `φ + t ψ`, which is not `C²` for every
+  `ψ` of class `C¹`.
 
 The formula and the argument along the characteristics `x ± c t` are due to d'Alembert (1747, from
 memory). The result concerns this linear equation with constant speed on a flat line. It says

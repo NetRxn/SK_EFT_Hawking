@@ -230,10 +230,13 @@ with `c_LR` the total Virasoro central charge of the boundary CFT realising
 the MTC (per dossier §3.2.1) and `c'_1` the non-universal Affleck–Ludwig
 boundary-entropy + UV-regulator constant.
 
-The Prop is non-vacuous: the substantive `(c_LR/3) log(L/ε)` log-coefficient
-saturation behaviour (Wave 2 §6 below) requires the Bisognano–Wichmann form
-to apply, which is not derivable from MTC data alone — it requires the
-boundary CFT inputs bundled here. -/
+The single field assumes this closed form of `S_A`. None of the listed inputs occurs in
+the statement: there is no state, algebra or modular Hamiltonian in it. The logarithmic bound alone
+does not need this hypothesis. `EntropicCTheorem.entropy_le_log_bound` derives it from strong
+subadditivity on causal diamonds and continuity, without the constant `−γ`. In Kitaev and Preskill
+that constant belongs to a disc in two dimensions, where the leading term is proportional to the
+length of the boundary; its combination here with the logarithm of an interval is part of the
+assumption. -/
 structure CHEntropyHypotheses
     (S_A : HorizonMTCBC → ℝ → ℝ → ℝ) (c_LR c'_1 : ℝ) : Prop where
   takes_HLW_form : ∀ (H : HorizonMTCBC) (L ε : ℝ), 0 < ε → ε < L →

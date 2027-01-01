@@ -1,23 +1,26 @@
 /-
 Copyright (c) 2026 John Roehm. All rights reserved.
 
-# Phase 6x Track T-B.5.1 — Read-Rezayi `SU(2)_5` generating set
+# Phase 6x Track T-B.5.1: the generating set {Hadamard, rotation by π/7}
 
-Instantiates the `GeneratingSet` abstraction (Phase 6u Wave 1) at the
-Read-Rezayi `SU(2)_5` universal-anyon model, the next universal level
-above Fibonacci (`SU(2)_3`). This is Track T-B.5's deliverable for
-sub-wave T-B.5.1; downstream sub-waves T-B.5.{2..5} consume this
-`GeneratingSet` instance directly.
+Instantiates the `GeneratingSet` abstraction (Phase 6u Wave 1) with the
+Hadamard matrix and the phase gate `diag(e^{-iπ/14}, e^{iπ/14})`.
+
+**These are not braid generators of `SU(2)_5`, despite the names.** No
+nonzero multiples of the two matrices satisfy the braid relation
+(`hadamard_T_RR5_not_braid` in `SU2kBraidDensity.lean`), and the Hadamard
+matrix is the recoupling matrix of three spin-1/2 anyons only at level 2
+(`level_eq_two_of_smul_recoupling`). The density theorems about this set are
+statements about {Hadamard, phase gate}. The braid representation of
+`SU(2)_k` and its density, for `k = 5` and every other level `k ≥ 3` except 4
+and 8, are in `SU2kBraidDensity.lean` (`braidRep`, `denseRange_braidRep`).
 
 ## Headline definitions
 
-  * `T_RR5_mat : Matrix (Fin 2) (Fin 2) ℂ` — the "level-5" phase rotation
-    `T_RR5 := diag(e^{-iπ/14}, e^{iπ/14})`. The exponent `π/14 = π/(2·(k+2))`
-    with `k = 5` matches the spin-1/2 braid-eigenvalue phase scale at
-    `SU(2)_5` (see Read–Rezayi 1999, arXiv:cond-mat/9809384; trace
-    quantities involve `2·cos(πj/(k+2)) = 2·cos(πj/7)` for `j` coprime
-    to 7, which is the algebraic-integer obstruction anchor consumed
-    by Track T-B.5.2 in `ReadRezayiK5InfiniteOrder.lean`).
+  * `T_RR5_mat : Matrix (Fin 2) (Fin 2) ℂ`: the phase gate
+    `T_RR5 := diag(e^{-iπ/14}, e^{iπ/14})`. Only the number `14 = 2·(k+2)` is
+    taken from level `k = 5`. The braid generator at that level, scaled to
+    determinant one, is `diag(-i e^{-iπ/7}, i e^{iπ/7})`.
 
   * `T_RR5 : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)` — bundled SU(2)
     version with membership proof.
@@ -32,15 +35,13 @@ sub-wave T-B.5.1; downstream sub-waves T-B.5.{2..5} consume this
 ## Reuse from Phase 6u Track T-S
 
 `σ_5_1 := H_SU` (the SU(2)-corrected Hadamard from
-`CliffordTGeneratingSet.lean`) is reused verbatim. The Hadamard is
-level-independent — it is the universal SU(2) rotation that mixes the
-two computational-basis components. Only `σ_5_2 := T_RR5` is freshly
-defined here, with the level-5-specific phase `π/14`.
+`CliffordTGeneratingSet.lean`) is reused verbatim. It is not the recoupling
+matrix of `SU(2)_5`, whose diagonal entry is `1/(2 cos(π/7))`, about 0.555,
+in place of `1/√2`. Only the gate `T_RR5` is defined here.
 
 ## Read–Rezayi reference
 
-For the SU(2)_k universal-anyon model and its braid-group
-representation:
+For the states that the names refer to:
 
   N. Read and E. Rezayi, *Phys. Rev. B* **59** (1999), 8084;
   arXiv:cond-mat/9809384.
@@ -75,22 +76,19 @@ open SKEFTHawking.FKLW
 
 /-! ## 1. The level-5 phase gate `T_RR5` as a matrix
 
-The Read–Rezayi `SU(2)_5` instance uses the SU(2)-corrected Hadamard
-`H_SU` (already shipped in `CliffordTGeneratingSet.lean`) as the
-first generator, and a level-5 phase rotation
-`T_RR5 := diag(e^{-iπ/14}, e^{iπ/14})` as the second generator.
+The set uses the SU(2)-corrected Hadamard `H_SU` (already in
+`CliffordTGeneratingSet.lean`) as the first generator, and the phase gate
+`T_RR5 := diag(e^{-iπ/14}, e^{iπ/14})` as the second generator. These are
+not braid generators (see the header).
 
-The choice of `π/14` matches the `SU(2)_5` braid phase scale
-`π/(2(k+2))` for `k = 5`, which gives `k + 2 = 7` in the denominator.
 The Niven obstruction in Track T-B.5.2 then runs against
 `cos(2·(π/14)) = cos(π/7)`, whose minimal polynomial `8x³ − 4x² − 4x + 1`
 is not monic over ℤ (the leading coefficient is 8, not 1), so `cos(π/7)`
 is not an algebraic integer. -/
 
-/-- **Level-5 phase gate matrix** `T_RR5 := diag(e^{-iπ/14}, e^{iπ/14})`.
+/-- **Phase gate matrix** `T_RR5 := diag(e^{-iπ/14}, e^{iπ/14})`.
 
-The exponent `π/14 = π/(2·(k+2))` with `k = 5` is the Read–Rezayi
-`SU(2)_5` braid-eigenvalue phase scale. Multiplying the diagonal
+This is not a braid generator of `SU(2)_5` (see the header). Multiplying the diagonal
 entries gives `det = 1`, so `T_RR5 ∈ SU(2)` directly (no extra global
 phase needed, in contrast to `T_SU` for Clifford+T which required
 multiplying by `e^{-iπ/8}` to land in SU(2)). -/
@@ -150,8 +148,8 @@ theorem T_RR5_mat_mem_specialUnitaryGroup :
 /-! ## 3. SU(2)-bundled level-5 phase gate
 
 The bundled element `T_RR5 : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)`
-is the second generator of Read–Rezayi `SU(2)_5`. The first generator
-is `H_SU` (level-independent Hadamard, reused from Clifford+T). -/
+is the second generator of the set. The first generator is `H_SU` (the
+Hadamard matrix, reused from Clifford+T). -/
 
 /-- **The SU(2)-bundled level-5 phase gate**. -/
 noncomputable def T_RR5 : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ) :=
@@ -166,7 +164,8 @@ noncomputable def readRezayiK5GenFn :
   | ⟨0, _⟩ => H_SU
   | ⟨1, _⟩ => T_RR5
 
-/-- **The `SU(2)_5` representation**: free-group lift of `readRezayiK5GenFn`.
+/-- **The free-group representation** of the pair `H_SU`, `T_RR5`. It is not a representation of
+the braid group.
 
 `ρ_RR5 (FreeGroup.of i)` returns `H_SU` for `i = 0`, `T_RR5` for
 `i = 1`, and extends to all of `FreeGroup (Fin 2)` by the free-group
@@ -224,7 +223,8 @@ theorem readRezayiK5Gens_generate :
   rw [h_eq]
   exact FreeGroup.closure_range_of (Fin 2)
 
-/-- **The Read–Rezayi `SU(2)_5` generating-set instance**.
+/-- **The generating set {Hadamard, phase gate `T_RR5`}**, which is not a set of `SU(2)_5` braid
+generators (see the header).
 
 Phase 6x Track T-B.5.1's deliverable. Provides the `GeneratingSet`
 substrate for all subsequent Track T-B.5 work (closure-density witness,
