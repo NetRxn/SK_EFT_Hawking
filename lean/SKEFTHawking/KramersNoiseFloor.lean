@@ -12,7 +12,8 @@ This module sharpens `SKEFTHawking.FiniteLeadKramers` in three ways.
 * Pairing needs the square-minus-one symmetry on one lead only, if the device antiunitary also
   commutes with the width matrix `WR * WRᴴ` of the other lead. With that symmetry on the left
   lead, left-to-right transmission is paired, and right-to-left transmission is paired exactly
-  when the right lead has an even number of channels.
+  when the right lead has an even number of channels. The paired noise floor holds for any number
+  of right channels.
 
 The physical reading has the same limits as in `SKEFTHawking.FiniteLeadKramers`: independent
 electrons, elastic scattering, zero temperature, transmission independent of energy, and two
@@ -217,15 +218,19 @@ theorem transmissionPaired_leftToRight_iff_of_left {S : Matrix (L ⊕ R) (L ⊕ 
   refine transmissionPaired_gram_iff hr ?_
   rw [gram_unitary_mul hV, ← leftLead_flux_identity hS, add_sub_cancel_right]
 
-/-- Pairing of right-to-left transmission from the left reflection block. If that block is
-antisymmetric after some unitary is applied on the outgoing side, the right-to-left transmission
-eigenvalues are paired exactly when both leads have an even number of channels. No symmetry of
-the right lead is assumed. -/
-theorem transmissionPaired_rightToLeft_iff_of_left {S : Matrix (L ⊕ R) (L ⊕ R) ℂ}
+/-- The two Gram matrices of a rectangular matrix have the same number of eigenvalues equal to any
+nonzero real number. -/
+theorem card_eigenvalues_gram_comm (t : Matrix L R ℂ) {x : ℝ} (hx : x ≠ 0) :
+    #{i | (isHermitian_conjTranspose_mul_self t).eigenvalues i = x} =
+      #{i | (isHermitian_conjTranspose_mul_self tᴴ).eigenvalues i = x} := by
+  rw [card_eigenvalues_eq_finrank, card_eigenvalues_eq_finrank,
+    finrank_eigenspace_gram_comm _ (Complex.ofReal_ne_zero.mpr hx), conjTranspose_conjTranspose]
+
+private theorem exists_antisymm_flux {S : Matrix (L ⊕ R) (L ⊕ R) ℂ}
     (hS : Sᴴ * S = 1) {V : Matrix L L ℂ} (hV : V ∈ unitaryGroup L ℂ)
     (hr : (V * S.toBlocks₁₁)ᵀ = -(V * S.toBlocks₁₁)) :
-    TransmissionPaired (isHermitian_conjTranspose_mul_self S.toBlocks₁₂).eigenvalues ↔
-      Even (Fintype.card L) ∧ Even (Fintype.card R) := by
+    ∃ A : Matrix L L ℂ, Aᵀ = -A ∧ (S.toBlocks₁₂ᴴ)ᴴ * S.toBlocks₁₂ᴴ = 1 - Aᴴ * A := by
+  refine ⟨Vᵀ * S.toBlocks₁₁ᴴ, ?_⟩
   have hVt : (V * S.toBlocks₁₁)ᴴ * V = S.toBlocks₁₁ᴴ := by
     rw [conjTranspose_mul, Matrix.mul_assoc, ← star_eq_conjTranspose V,
       mem_unitaryGroup_iff'.mp hV, Matrix.mul_one]
@@ -246,12 +251,20 @@ theorem transmissionPaired_rightToLeft_iff_of_left {S : Matrix (L ⊕ R) (L ⊕ 
     rw [h1, h2] at h
     rw [gram_unitary_mul hVT]
     exact eq_sub_of_add_eq h
+  exact ⟨hA, hflux⟩
+
+/-- Pairing of right-to-left transmission from the left reflection block. If that block is
+antisymmetric after some unitary is applied on the outgoing side, the right-to-left transmission
+eigenvalues are paired exactly when both leads have an even number of channels. No symmetry of
+the right lead is assumed. -/
+theorem transmissionPaired_rightToLeft_iff_of_left {S : Matrix (L ⊕ R) (L ⊕ R) ℂ}
+    (hS : Sᴴ * S = 1) {V : Matrix L L ℂ} (hV : V ∈ unitaryGroup L ℂ)
+    (hr : (V * S.toBlocks₁₁)ᵀ = -(V * S.toBlocks₁₁)) :
+    TransmissionPaired (isHermitian_conjTranspose_mul_self S.toBlocks₁₂).eigenvalues ↔
+      Even (Fintype.card L) ∧ Even (Fintype.card R) := by
+  obtain ⟨A, hA, hflux⟩ := exists_antisymm_flux hS hV hr
   have hL := transmissionPaired_gram_iff hA hflux
-  have hcomm (x : ℝ) (hx : x ≠ 0) :
-      #{i | (isHermitian_conjTranspose_mul_self S.toBlocks₁₂).eigenvalues i = x} =
-        #{i | (isHermitian_conjTranspose_mul_self S.toBlocks₁₂ᴴ).eigenvalues i = x} := by
-    rw [card_eigenvalues_eq_finrank, card_eigenvalues_eq_finrank,
-      finrank_eigenspace_gram_comm _ (Complex.ofReal_ne_zero.mpr hx), conjTranspose_conjTranspose]
+  have hcomm (x : ℝ) (hx : x ≠ 0) := card_eigenvalues_gram_comm S.toBlocks₁₂ hx
   constructor
   · intro h
     refine ⟨hL.mp ((transmissionPaired_iff_even_card _).mpr fun x ↦ ?_), h.even_card⟩
@@ -270,6 +283,58 @@ theorem transmissionPaired_rightToLeft_iff_of_left {S : Matrix (L ⊕ R) (L ⊕ 
     · rw [hx]
       exact even_card_fiber_of_others _ 0 hcR h
     · exact h x hx
+
+private theorem sum_eq_of_fibers {ι κ : Type*} [Fintype ι] [Fintype κ] {T : ι → ℝ} {U : κ → ℝ}
+    (h : ∀ x ≠ 0, #{i | T i = x} = #{j | U j = x}) (f : ℝ → ℝ) (hf : f 0 = 0) :
+    ∑ i, f (T i) = ∑ j, f (U j) := by
+  classical
+  let s := univ.image T ∪ univ.image U
+  have hT : ∑ i, f (T i) = ∑ x ∈ s, #{i | T i = x} • f x := by
+    rw [← sum_fiberwise_of_maps_to (t := s) (g := T)
+      fun i _ ↦ mem_union_left _ (mem_image_of_mem T (mem_univ i))]
+    refine sum_congr rfl fun x _ ↦ ?_
+    rw [← sum_const]
+    exact sum_congr rfl fun i hi ↦ by rw [(mem_filter.mp hi).2]
+  have hU : ∑ j, f (U j) = ∑ x ∈ s, #{j | U j = x} • f x := by
+    rw [← sum_fiberwise_of_maps_to (t := s) (g := U)
+      fun j _ ↦ mem_union_right _ (mem_image_of_mem U (mem_univ j))]
+    refine sum_congr rfl fun x _ ↦ ?_
+    rw [← sum_const]
+    exact sum_congr rfl fun j hj ↦ by rw [(mem_filter.mp hj).2]
+  rw [hT, hU]
+  refine sum_congr rfl fun x _ ↦ ?_
+  rcases eq_or_ne x 0 with rfl | hx
+  · rw [hf, smul_zero, smul_zero]
+  · rw [h x hx]
+
+/-- The paired floor only needs a paired list with the same nonzero values. Zero entries may occur
+any number of times, so the list `T` itself need not be paired and its length may be odd. -/
+theorem partitionNoise_lower_of_paired_nonzero {ι κ : Type*} [Fintype ι] [Fintype κ] {T : ι → ℝ}
+    {U : κ → ℝ} (hU : TransmissionPaired U) (h : ∀ x ≠ 0, #{i | T i = x} = #{j | U j = x})
+    (hT : ∀ i, T i ∈ Set.Icc (0 : ℝ) 1) :
+    2 * partitionFloor ((∑ i, T i) / 2) ≤ partitionNoise T ∧
+      (partitionNoise T = 2 * partitionFloor ((∑ i, T i) / 2) ↔
+        {i | T i ∈ Set.Ioo (0 : ℝ) 1}.ncard ≤ 2) := by
+  classical
+  have hU1 (j : κ) : U j ∈ Set.Icc (0 : ℝ) 1 := by
+    by_cases hj : U j = 0
+    · simp [hj]
+    · have hp : 0 < #{i | T i = U j} := by
+        rw [h _ hj]
+        exact card_pos.mpr ⟨j, by simp⟩
+      obtain ⟨i, hi⟩ := card_pos.mp hp
+      exact (mem_filter.mp hi).2 ▸ hT i
+  have hs : ∑ i, T i = ∑ j, U j := sum_eq_of_fibers h (fun x ↦ x) rfl
+  have hn : partitionNoise T = partitionNoise U :=
+    sum_eq_of_fibers h (fun x ↦ x * (1 - x)) (by simp)
+  have hc : {i | T i ∈ Set.Ioo (0 : ℝ) 1}.ncard = {j | U j ∈ Set.Ioo (0 : ℝ) 1}.ncard := by
+    have h1 := sum_eq_of_fibers h (fun x ↦ if x ∈ Set.Ioo (0 : ℝ) 1 then 1 else 0) (by simp)
+    rw [sum_boole, sum_boole] at h1
+    rw [Set.ncard_eq_toFinset_card', Set.ncard_eq_toFinset_card', Set.toFinset_ofPred,
+      Set.toFinset_ofPred]
+    exact_mod_cast h1
+  rw [hs, hn, hc]
+  exact ⟨partitionNoise_paired_lower hU hU1, partitionNoise_paired_lower_eq_iff hU hU1⟩
 
 end Reflection
 
@@ -420,13 +485,13 @@ theorem LeftLeadTimeReversal.transmissionPaired_rightToLeft_iff
     (map_star_mem_unitaryGroup h.left_unitary) (h.reflection_antisymm hH E 0)).trans
       (and_iff_right (even_card_of_mul_conj_eq_neg VL one_pos (by simpa using h.left_sq)))
 
-/-- The paired noise floor under time reversal on the left lead and an even number `n` of right
+/-- The paired noise floor under time reversal on the left lead, for any number `n` of right
 channels. This has the conclusion of `finiteLead_partitionNoise_paired_lower` without an
-antiunitary on the right lead. Evenness of `n` is used by this proof; an odd right lead only adds a
-zero transmission, which should not change the floor. The physical reading has the same
-assumptions. -/
+antiunitary on the right lead. For odd `n` the right-to-left transmissions are not paired
+(`LeftLeadTimeReversal.transmissionPaired_rightToLeft_iff`), but their nonzero values are, and a
+zero transmission does not change the floor. The physical reading has the same assumptions. -/
 theorem finiteLead_partitionNoise_paired_lower_of_left {n : ℕ} {WR : Matrix D (Fin n) ℂ}
-    (h : LeftLeadTimeReversal H WL WR VD VL) (hn : Even n) (hH : H.IsHermitian) (E : ℝ)
+    (h : LeftLeadTimeReversal H WL WR VD VL) (hH : H.IsHermitian) (E : ℝ)
     (hinv : IsUnit (leadRetardedArg H (fromCols WL WR) E 0).det) :
     let W := fromCols WL WR
     let S := leadScattering H W E 0
@@ -441,10 +506,13 @@ theorem finiteLead_partitionNoise_paired_lower_of_left {n : ℕ} {WR : Matrix D 
   have hg : ∑ i, T i = g := by
     simpa only [channelConductance, one_mul] using
       finiteLead_channelConductance_eq_transmission H WL WR E 0 1
-  have hp : TransmissionPaired T :=
-    (h.transmissionPaired_rightToLeft_iff hH E hinv).mpr (by simpa using hn)
+  obtain ⟨A, hA, hflux⟩ := exists_antisymm_flux hS (map_star_mem_unitaryGroup h.left_unitary)
+    (h.reflection_antisymm hH E 0)
+  have hp := (transmissionPaired_gram_iff hA hflux).mpr
+    (even_card_of_mul_conj_eq_neg VL one_pos (by simpa using h.left_sq))
   rw [← hg]
-  exact ⟨partitionNoise_paired_lower hp ht, partitionNoise_paired_lower_eq_iff hp ht⟩
+  exact partitionNoise_lower_of_paired_nonzero hp
+    (fun x hx ↦ card_eigenvalues_gram_comm S.toBlocks₁₂ hx) ht
 
 end LeftLead
 
@@ -498,5 +566,18 @@ theorem leftLeadTimeReversal_odd_right :
   refine ⟨h, fun VR hVR ↦ h3 ?_, hinv, h.transmissionPaired_leftToRight isHermitian_one 0 hinv,
     fun hp ↦ h3 ((h.transmissionPaired_rightToLeft_iff isHermitian_one 0 hinv).mp hp)⟩
   exact even_card_of_mul_conj_eq_neg VR one_pos (by simpa using hVR.right_sq)
+
+/-- The paired floor holds for the three right channels of `leftLeadTimeReversal_odd_right`, where
+the right-to-left transmissions are not paired. -/
+example :
+    let I₂ : Matrix (Fin 2) (Fin 2) ℂ := 1
+    let WR : Matrix (Fin 2) (Fin 3) ℂ := !![1, 0, 0; 0, 1, 0]
+    let W := fromCols I₂ WR
+    let T := (isHermitian_conjTranspose_mul_self
+      (leadScattering I₂ W 0 0).toBlocks₁₂).eigenvalues
+    2 * partitionFloor (transmissionReal (I₂ * I₂ᴴ) (WR * WRᴴ) (leadRetardedGreen I₂ W 0 0) / 2) ≤
+      partitionNoise T :=
+  (finiteLead_partitionNoise_paired_lower_of_left leftLeadTimeReversal_odd_right.1
+    isHermitian_one 0 leftLeadTimeReversal_odd_right.2.2.1).1
 
 end SKEFTHawking.NEGF

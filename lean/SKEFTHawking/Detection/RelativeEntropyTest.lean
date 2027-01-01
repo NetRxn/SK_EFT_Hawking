@@ -270,6 +270,22 @@ theorem klDiv_poisson (Nb : ℝ≥0) {Na : ℝ≥0} (ha : 0 < Na) :
     integral_sub (integrable_const _) (hint.mul_const _), integral_mul_const, hmean]
   simp
 
+/-- **The opposite order is infinite without background.** For a signal mean `Na > 0` and zero
+background the divergence with the signal law first is `∞`, because counts that the background never
+gives have positive probability under the signal. With the null law first it is `Na`
+(`klDiv_poisson`), so the order matters. -/
+theorem klDiv_poisson_zero_right {Na : ℝ≥0} (ha : 0 < Na) :
+    klDiv (poissonMeasure Na) (poissonMeasure 0) = ∞ := by
+  refine klDiv_of_not_ac fun h => ?_
+  have h0 : poissonMeasure 0 {1} = 0 := by
+    rw [← measureReal_eq_zero_iff, poissonMeasure_real_singleton]
+    simp
+  have h1 := (measureReal_eq_zero_iff).2 (h h0)
+  rw [poissonMeasure_real_singleton] at h1
+  have ha' : (0 : ℝ) < Na := NNReal.coe_pos.2 ha
+  have : 0 < Real.exp (-(Na : ℝ)) * (Na : ℝ) ^ 1 / (1).factorial := by positivity
+  exact this.ne' h1
+
 /-- The divergence of two Gaussian laws with the same variance `v ≠ 0` is `(m₀ - m₁)² / (2 v)`. -/
 theorem klDiv_gaussian (m₀ m₁ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     klDiv (gaussianReal m₀ v) (gaussianReal m₁ v) = ENNReal.ofReal ((m₀ - m₁) ^ 2 / (2 * v)) := by
@@ -805,6 +821,37 @@ theorem rare_adaptive_miss_ge (n : ℕ) (δ : Kernel (Record (fun _ => Bool) (n 
   have h := adaptive_miss_ge_average (historyKernel quarter quarter) rareSignal (n + 1)
     (sum_lintegral_klDiv_rare n).le δ hα
   rwa [Real.coe_toNNReal _ (by positivity)] at h
+
+/-- The test that accepts when the last outcome is `true`. -/
+noncomputable def lastTest (n : ℕ) : Kernel (Record (fun _ => Bool) (n + 1)) Bool :=
+  Kernel.deterministic (fun r : Record (fun _ => Bool) n × Bool => r.2) measurable_snd
+
+instance (n : ℕ) : IsMarkovKernel (lastTest n) :=
+  Kernel.isMarkovKernel_deterministic _
+
+/-- **The hypothesis of `rare_adaptive_miss_ge` is not vacuous.** After any number `n + 1 ≥ 1` of
+rounds of the rare experiment `lastTest` has false-alarm probability `1/4`. -/
+theorem rare_lastTest (n : ℕ) :
+    (lastTest n ∘ₘ recordLaw (historyKernel quarter quarter) (n + 1)).real {true} = 1 / 4 := by
+  have e : lastTest n ∘ₘ recordLaw (historyKernel quarter quarter) (n + 1) =
+      (recordLaw (historyKernel quarter quarter) n ⊗ₘ historyKernel quarter quarter n).map
+        Prod.snd := Measure.deterministic_comp_eq_map measurable_snd
+  have hq : ∀ r : Record (fun _ => Bool) n,
+      historyKernel quarter quarter n r {true} = ENNReal.ofReal (1 / 4) := fun r => by
+    rw [historyKernel_apply, ite_self, ← ENNReal.ofReal_toReal (measure_ne_top _ _),
+      ← measureReal_def, bernoulliMeasure_real_apply_singleton_left _ (by decide)]
+    rfl
+  rw [e, measureReal_def, Measure.map_apply measurable_snd (measurableSet_singleton _),
+    Measure.compProd_apply (measurable_snd (measurableSet_singleton _))]
+  refine (congrArg ENNReal.toReal ((lintegral_congr hq).trans (by simp))).trans
+    (ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 4))
+
+/-- The bound of `rare_adaptive_miss_ge` for `lastTest`. -/
+example (n : ℕ) :
+    Real.exp (-(n * (1 / 8 * Real.log 3) + Real.binEntropy (1 / 4)) / (1 - 1 / 4)) ≤
+      (lastTest n ∘ₘ recordLaw rareSignal (n + 1)).real {false} := by
+  have h := rare_adaptive_miss_ge n (lastTest n) (by rw [rare_lastTest]; norm_num)
+  rwa [rare_lastTest] at h
 
 /-- **Finiteness of the divergence cannot be dropped.** For the two point masses on `Bool` the laws
 are mutually singular, the divergence is `∞`, and accepting on `true` never errs. The inequality

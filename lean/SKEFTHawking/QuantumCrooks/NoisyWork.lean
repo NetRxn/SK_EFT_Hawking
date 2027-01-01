@@ -268,6 +268,12 @@ theorem average_ge_of_diag {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K
     deltaF E₀ E₁ β ≤ average K E₀ E₁ β := by
   simpa [efficacy_eq_one_of_diag E₁ β h] using average_ge E₀ E₁ β hK hβ
 
+/-- If the diagonal of `Φ(1)` is one and `β < 0`, the bound of the unitary case is reversed. -/
+theorem average_le_of_diag {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K)
+    (h : ∀ f, krausMap K 1 f f = 1) (hβ : β < 0) :
+    average K E₀ E₁ β ≤ deltaF E₀ E₁ β := by
+  simpa [efficacy_eq_one_of_diag E₁ β h] using average_le E₀ E₁ β hK hβ
+
 /-- For a unital channel `g = 1` at all final energies and every `β`. -/
 theorem efficacy_eq_one_of_unital {K : Fin m → Matrix n n ℂ} (h : krausMap K 1 = 1) :
     efficacy K E₁ β = 1 :=
@@ -401,6 +407,11 @@ example (E₀ E₁ : Fin 2 → ℝ) (hβ : 0 < β) :
   average_ge_of_diag E₀ E₁ β plusReset_control.1
     (fun f => by rw [plusReset_control.2.1]; fin_cases f <;> rfl) hβ
 
+/-- `average_le_of_diag` covers the same channel at `β = -1`. -/
+example (E₀ E₁ : Fin 2 → ℝ) : average plusResetKraus E₀ E₁ (-1) ≤ deltaF E₀ E₁ (-1) :=
+  average_le_of_diag E₀ E₁ (-1) plusReset_control.1
+    (fun f => by rw [plusReset_control.2.1]; fin_cases f <;> rfl) (by norm_num)
+
 /-! ## Amplitude damping -/
 
 /-- Amplitude damping, which moves population from level `1` to level `0`, is not unital:
@@ -463,6 +474,35 @@ theorem efficacy_ampDampKraus_eq_one_iff {γ : ℝ} (h0 : 0 ≤ γ) (h1 : γ ≤
   rw [efficacy_ampDampKraus β h0 h1, add_eq_left, mul_eq_zero, Real.tanh_eq_sinh_div_cosh,
     div_eq_zero_iff, Real.sinh_eq_zero, or_iff_left (Real.cosh_pos _).ne',
     div_eq_zero_iff, or_iff_left (two_ne_zero (α := ℝ))]
+
+/-- **Control: the correction is needed.** Full amplitude damping (`γ = 1`) at `β = 1` with the
+energies `0, 1` before and after has `ΔF = 0` and `⟨W⟩ = -1 / (1 + e) < 0`. So
+`average_ge_of_diag` is false without the hypothesis on the diagonal of `Φ(1)`. -/
+theorem ampDamp_control :
+    deltaF ![0, 1] ![0, 1] 1 = 0 ∧
+      average (ampDampKraus 1) ![0, 1] ![0, 1] 1 = -1 / (1 + Real.exp 1) := by
+  refine ⟨by simp [deltaF], ?_⟩
+  have hZ : Z (![0, 1] : Fin 2 → ℝ) 1 = 1 + Real.exp (-1) := by
+    rw [Z_eq_sum, Fin.sum_univ_two]; simp
+  have hw : gibbsWeights (![0, 1] : Fin 2 → ℝ) 1 1 = (1 + Real.exp (-1))⁻¹ * Real.exp (-1) := by
+    change (Z ![0, 1] 1)⁻¹ * Real.exp (-1 * 1) = _
+    rw [hZ]; norm_num
+  have ha : average (ampDampKraus 1) ![0, 1] ![0, 1] 1 =
+      -gibbsWeights (![0, 1] : Fin 2 → ℝ) 1 1 := by
+    simp [average, joint, transition, ampDampKraus, Fin.sum_univ_two]
+  have he : Real.exp 1 * Real.exp (-1) = 1 := by rw [← Real.exp_add]; simp
+  have h0 := Real.exp_pos 1
+  have h1 := Real.exp_pos (-1)
+  rw [ha, hw]
+  field_simp
+  linear_combination -he
+
+/-- Trace preservation and `β > 0` alone do not give `ΔF ≤ ⟨W⟩`. -/
+example : ¬ ∀ K : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ, IsKrausChannel K →
+    deltaF ![0, 1] ![0, 1] 1 ≤ average K ![0, 1] ![0, 1] 1 := fun h => by
+  have h1 := h _ (isKrausChannel_ampDampKraus zero_le_one le_rfl)
+  rw [ampDamp_control.1, ampDamp_control.2] at h1
+  exact absurd h1 (not_le.2 (div_neg_of_neg_of_pos (by norm_num) (by positivity)))
 
 /-! ## One unitary -/
 

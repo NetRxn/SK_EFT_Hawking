@@ -19,6 +19,11 @@ well any test tells a forward run from a reversed one.
   every real `β`, from `Noisy.crooks_shifted_of_unitary`.
 * `quench_dissipation`, `quench_klDiv`, `quench_dissipation_gt`, `quench_control`: a sudden change
   of a two-level splitting from `0` to `Δ` has `β (⟨W⟩ - ΔF) = log cosh (β Δ / 2)`.
+* `Noisy.noisy_dissipation_eq_klDiv`, `Noisy.noisy_reverse_binary_le`,
+  `Noisy.noisy_reverse_miss_ge`: the same relations for a trace-preserving channel for which the
+  diagonal of `Φ(1)` is one. There `W` includes heat, and the reversed run is the protocol with the
+  adjoint family. `Noisy.depolarizing_quench_klDiv_pos` and `Noisy.depolarizing_quench_control` are
+  instances with noise.
 
 These are standard consequences of the Crooks relation and of data processing. No novelty is
 claimed.
@@ -267,6 +272,17 @@ theorem quench_dissipation (Δ : ℝ) :
   · field_simp
     ring
 
+/-- `log cosh (β Δ / 2)` is positive when `β Δ ≠ 0`. -/
+theorem log_cosh_half_pos {Δ : ℝ} (h : β * Δ ≠ 0) : 0 < Real.log (Real.cosh (β * Δ / 2)) :=
+  Real.log_pos (Real.one_lt_cosh.2 (div_ne_zero h two_ne_zero))
+
+/-- **The sudden change dissipates unless `β Δ = 0`.** -/
+theorem quench_dissipation_pos_iff (Δ : ℝ) :
+    0 < β * (∑ W ∈ gaps ![0, 0] ![0, Δ], (forward (1 : Matrix.unitaryGroup (Fin 2) ℂ)
+      ![0, 0] ![0, Δ] β).P W * W - deltaF ![0, 0] ![0, Δ] β) ↔ β * Δ ≠ 0 := by
+  rw [quench_dissipation]
+  exact ⟨fun h h0 => by simp [h0] at h, log_cosh_half_pos β⟩
+
 /-- The relative entropy of the two work laws of the sudden change is `log cosh (β Δ / 2)`. -/
 theorem quench_klDiv (Δ : ℝ) :
     (klDiv (forwardLaw (1 : Matrix.unitaryGroup (Fin 2) ℂ) ![0, 0] ![0, Δ] β)
@@ -293,12 +309,39 @@ theorem quench_dissipation_gt :
 
 /-- **The test hypothesis is not vacuous.** For the sudden change at `β = 1`, `Δ = 1`, the test that
 answers "reversed" when the work is zero calls a forward run reversed with probability `1/2` and a
-reversed run forward with probability `1 / (1 + e)`. -/
-theorem quench_control : ∃ (g : ℝ → Bool) (hg : Measurable g),
+reversed run forward with probability `b = 1 / (1 + e)`. With these values the left side of
+`finite_reverse_binary_le` is `log cosh (1 / 2)`, which is the right side by `quench_dissipation`,
+so the binary bound is attained. -/
+theorem quench_control : (∃ (g : ℝ → Bool) (hg : Measurable g),
     (Kernel.deterministic g hg ∘ₘ forwardLaw (1 : Matrix.unitaryGroup (Fin 2) ℂ)
       ![0, 0] ![0, 1] 1).real {true} = 1 / 2 ∧
     (Kernel.deterministic g hg ∘ₘ reverseLaw (1 : Matrix.unitaryGroup (Fin 2) ℂ)
-      ![0, 0] ![0, 1] 1).real {false} = 1 / (1 + Real.exp 1) := by
+      ![0, 0] ![0, 1] 1).real {false} = 1 / (1 + Real.exp 1)) ∧
+    1 / 2 * Real.log (1 / 2 / (1 - 1 / (1 + Real.exp 1))) +
+      (1 - 1 / 2) * Real.log ((1 - 1 / 2) / (1 / (1 + Real.exp 1))) =
+        Real.log (Real.cosh (1 / 2)) := by
+  have hc : Real.cosh (1 / 2) ^ 2 = (1 + Real.exp 1) ^ 2 / (4 * Real.exp 1) := by
+    have e2 : Real.exp 1 = Real.exp (1 / 2) ^ 2 := by
+      rw [← Real.exp_natCast_mul]; norm_num
+    have hp := Real.exp_pos (1 / 2)
+    rw [Real.cosh_eq, Real.exp_neg, e2]
+    field_simp
+    ring
+  refine ⟨?_, ?_⟩
+  swap
+  · have h0 := Real.exp_pos 1
+    have hl := congrArg Real.log hc
+    have e1 : (1 / 2 / (1 - 1 / (1 + Real.exp 1)) : ℝ) = (1 + Real.exp 1) / (2 * Real.exp 1) := by
+      have : 1 - 1 / (1 + Real.exp 1) = Real.exp 1 / (1 + Real.exp 1) := by field_simp; ring
+      rw [this]; field_simp
+    have e2 : ((1 - 1 / 2) / (1 / (1 + Real.exp 1)) : ℝ) = (1 + Real.exp 1) / 2 := by
+      field_simp; norm_num
+    have e3 : (1 + Real.exp 1) ^ 2 / (4 * Real.exp 1) =
+        (1 + Real.exp 1) / (2 * Real.exp 1) * ((1 + Real.exp 1) / 2) := by field_simp; norm_num
+    rw [Real.log_pow, e3, Real.log_mul (by positivity) (by positivity)] at hl
+    push_cast at hl
+    rw [e1, e2]
+    linarith
   obtain ⟨g, hg, hr⟩ := Detection.exists_regionTest (measurableSet_singleton (0 : ℝ))
   have hm : (0 : ℝ) ∈ gaps (![0, 0] : Fin 2 → ℝ) ![0, 1] :=
     Finset.mem_image.mpr ⟨(0, 0), Finset.mem_univ _, by simp⟩
@@ -320,6 +363,255 @@ theorem quench_control : ∃ (g : ℝ → Bool) (hg : Measurable g),
     rw [hP]
     field_simp
     linear_combination he
+
+/-! ## Channels for which the diagonal of `Φ(1)` is one
+
+`W` is now the total change of the measured energy, heat included (see `NoisyWork`), so
+`β (⟨W⟩ - ΔF)` is not the dissipated work alone. "Reversed run" means the two-measurement protocol
+with the adjoint family `Kₖᴴ`, started from the Gibbs state at the final energies. It is a formal
+reversal and need not be the time reversal of the physical noise. -/
+
+namespace Noisy
+
+open QuantumNetwork
+
+variable {m : ℕ} (K : Fin m → Matrix n n ℂ)
+
+/-- A sum over the grouped values of `W` is a sum over the pairs of outcomes. -/
+theorem sum_gaps_forward_mul (φ : ℝ → ℝ) :
+    ∑ W ∈ gaps E₀ E₁, (forward K E₀ E₁ β).P W * φ W =
+      ∑ i, ∑ f, joint K E₀ β i f * φ (E₁ f - E₀ i) := by
+  simp only [forward, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun f _ => ?_
+  have hm : E₁ f - E₀ i ∈ gaps E₀ E₁ := Finset.mem_image.mpr ⟨(i, f), Finset.mem_univ _, rfl⟩
+  simp only [ite_mul, zero_mul]
+  rw [Finset.sum_ite_eq, ite_eq_left hm]
+
+/-- The grouped backward weights sum to `g = tr[ρ₁ Φ(1)]`, for every family `K`. -/
+theorem sum_gaps_backward :
+    ∑ W ∈ gaps E₀ E₁, (forward (adjointKraus K) E₁ E₀ β).P (-W) = efficacy K E₁ β := by
+  have h := sum_gaps_forward_mul E₁ E₀ β (adjointKraus K) fun _ => 1
+  simp only [mul_one] at h
+  rw [← sum_joint_adjoint, ← h]
+  refine Finset.sum_bij (fun W _ => -W) ?_ (fun _ _ _ _ h => neg_inj.1 h) ?_ fun _ _ => rfl
+  · intro W hW
+    obtain ⟨p, _, rfl⟩ := Finset.mem_image.1 hW
+    exact Finset.mem_image.2 ⟨p.swap, Finset.mem_univ _, by simp⟩
+  · intro W hW
+    obtain ⟨p, _, rfl⟩ := Finset.mem_image.1 hW
+    exact ⟨E₁ p.1 - E₀ p.2, Finset.mem_image.2 ⟨p.swap, Finset.mem_univ _, by simp⟩, by ring⟩
+
+/-- The forward law of `W` for the channel with Kraus operators `K`, as a measure. -/
+def forwardLaw : Measure ℝ := finsetLaw (gaps E₀ E₁) (forward K E₀ E₁ β).P
+
+/-- The backward weights of `W` as a measure, with `W` counted with the opposite sign. They belong
+to the adjoint family started from the Gibbs weights at the final energies. The total mass is `g`
+(`sum_gaps_backward`), so this is a probability law when the diagonal of `Φ(1)` is one
+(`isProbabilityMeasure_backwardLaw`). -/
+def backwardLaw : Measure ℝ :=
+  finsetLaw (gaps E₀ E₁) fun W => (forward (adjointKraus K) E₁ E₀ β).P (-W)
+
+/-- One unitary Kraus operator gives the forward and reverse work laws of the unitary protocol. -/
+theorem laws_unitaryFamily (U : Matrix.unitaryGroup n ℂ) :
+    forwardLaw E₀ E₁ β (unitaryFamily U) = FiniteTPM.forwardLaw U E₀ E₁ β ∧
+      backwardLaw E₀ E₁ β (unitaryFamily U) = reverseLaw U E₀ E₁ β := by
+  constructor
+  · simp only [forwardLaw, FiniteTPM.forwardLaw, forward, FiniteTPM.forward, joint_unitaryFamily]
+  · simp only [backwardLaw, reverseLaw, reverse, adjointKraus_unitaryFamily, forward,
+      FiniteTPM.forward, joint_unitaryFamily]
+
+variable {K}
+
+/-- The forward law is a probability law for every trace-preserving channel. -/
+theorem isProbabilityMeasure_forwardLaw (hK : IsKrausChannel K) :
+    IsProbabilityMeasure (forwardLaw E₀ E₁ β K) := by
+  refine finsetLaw_isProbabilityMeasure (forward K E₀ E₁ β).nonneg ?_
+  have h := sum_gaps_forward_mul E₀ E₁ β K fun _ => 1
+  simpa only [mul_one, sum_joint E₀ β hK] using h
+
+/-- The backward weights are a probability law when the diagonal of `Φ(1)` is one. -/
+theorem isProbabilityMeasure_backwardLaw (h : ∀ f, krausMap K 1 f f = 1) :
+    IsProbabilityMeasure (backwardLaw E₀ E₁ β K) :=
+  finsetLaw_isProbabilityMeasure (fun _ => (forward (adjointKraus K) E₁ E₀ β).nonneg _)
+    ((sum_gaps_backward E₀ E₁ β K).trans (efficacy_eq_one_of_diag E₁ β h))
+
+variable (K)
+
+/-- The grouped pair relation as a density between the two measures, for every family `K` and every
+real `β`. -/
+theorem forwardLaw_eq_withDensity :
+    forwardLaw E₀ E₁ β K = (backwardLaw E₀ E₁ β K).withDensity fun W =>
+      ENNReal.ofReal (Real.exp (β * (W - deltaF E₀ E₁ β))) := by
+  rw [forwardLaw, backwardLaw, finsetLaw, finsetLaw, withDensity_sum]
+  congr 1
+  funext W
+  rw [withDensity_smul_measure, dirac_withDensity, smul_smul, crooks_shifted K E₀ E₁ β,
+    ENNReal.ofReal_mul (Real.exp_pos _).le, mul_comm]
+
+/-- The mean of the forward law is the average change of the measured energy. -/
+theorem integral_forwardLaw : ∫ W, W ∂forwardLaw E₀ E₁ β K = average K E₀ E₁ β :=
+  (integral_finsetLaw (forward K E₀ E₁ β).nonneg fun W => W).trans
+    (sum_gaps_forward_mul E₀ E₁ β K fun W => W)
+
+variable {K}
+
+/-- **`β (⟨W⟩ - ΔF)` is a relative entropy for a noisy channel too.** For a trace-preserving channel
+for which the diagonal of `Φ(1)` is one, it is the relative entropy of the forward law from the
+backward one, at every real `β`. `W` includes any heat exchanged by the noise. -/
+theorem noisy_dissipation_eq_klDiv (hK : IsKrausChannel K) (h : ∀ f, krausMap K 1 f f = 1) :
+    klDiv (forwardLaw E₀ E₁ β K) (backwardLaw E₀ E₁ β K) ≠ ∞ ∧
+      β * (average K E₀ E₁ β - deltaF E₀ E₁ β) =
+        (klDiv (forwardLaw E₀ E₁ β K) (backwardLaw E₀ E₁ β K)).toReal := by
+  have := isProbabilityMeasure_forwardLaw E₀ E₁ β hK
+  have := isProbabilityMeasure_backwardLaw E₀ E₁ β h
+  rw [← integral_forwardLaw]
+  exact dissipation_eq_klDiv measurable_id (integrable_finsetLaw _ _ _)
+    (forwardLaw_eq_withDensity E₀ E₁ β K)
+
+/-- `reverse_binary_le` for a noisy channel for which the diagonal of `Φ(1)` is one: every test `δ`
+of the value of `W`, with `true` for "reversed". -/
+theorem noisy_reverse_binary_le (hK : IsKrausChannel K) (h : ∀ f, krausMap K 1 f f = 1)
+    (δ : Kernel ℝ Bool) [IsMarkovKernel δ] :
+    (δ ∘ₘ forwardLaw E₀ E₁ β K).real {true} *
+        Real.log ((δ ∘ₘ forwardLaw E₀ E₁ β K).real {true} /
+          (1 - (δ ∘ₘ backwardLaw E₀ E₁ β K).real {false})) +
+      (1 - (δ ∘ₘ forwardLaw E₀ E₁ β K).real {true}) *
+        Real.log ((1 - (δ ∘ₘ forwardLaw E₀ E₁ β K).real {true}) /
+          (δ ∘ₘ backwardLaw E₀ E₁ β K).real {false}) ≤
+      β * (average K E₀ E₁ β - deltaF E₀ E₁ β) := by
+  have := isProbabilityMeasure_forwardLaw E₀ E₁ β hK
+  have := isProbabilityMeasure_backwardLaw E₀ E₁ β h
+  rw [← integral_forwardLaw]
+  exact reverse_binary_le (P_F := forwardLaw E₀ E₁ β K) measurable_id (integrable_finsetLaw _ _ _)
+    (forwardLaw_eq_withDensity E₀ E₁ β K) δ
+
+/-- **Limit on every test of the direction of a noisy protocol.** For a trace-preserving channel for
+which the diagonal of `Φ(1)` is one, a test that calls a forward run reversed with probability
+`α < 1` calls a reversed run forward with probability at least
+`exp (-(β (⟨W⟩ - ΔF) + h(α)) / (1 - α))`. -/
+theorem noisy_reverse_miss_ge (hK : IsKrausChannel K) (h : ∀ f, krausMap K 1 f f = 1)
+    (δ : Kernel ℝ Bool) [IsMarkovKernel δ] (hα : (δ ∘ₘ forwardLaw E₀ E₁ β K).real {true} < 1) :
+    Real.exp (-(β * (average K E₀ E₁ β - deltaF E₀ E₁ β) +
+        Real.binEntropy ((δ ∘ₘ forwardLaw E₀ E₁ β K).real {true})) /
+      (1 - (δ ∘ₘ forwardLaw E₀ E₁ β K).real {true})) ≤
+        (δ ∘ₘ backwardLaw E₀ E₁ β K).real {false} := by
+  have := isProbabilityMeasure_forwardLaw E₀ E₁ β hK
+  have := isProbabilityMeasure_backwardLaw E₀ E₁ β h
+  rw [← integral_forwardLaw]
+  exact reverse_miss_ge (P_F := forwardLaw E₀ E₁ β K) measurable_id (integrable_finsetLaw _ _ _)
+    (forwardLaw_eq_withDensity E₀ E₁ β K) δ hα
+
+/-! ### Depolarizing noise and a sudden change of the splitting -/
+
+/-- Depolarizing noise changes the level with probability `2 p / 3`. -/
+theorem transition_depolarizingKraus {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (i f : Fin 2) :
+    transition (depolarizingKraus p) i f = if i = f then 1 - 2 * p / 3 else 2 * p / 3 := by
+  have h1' : 0 ≤ 1 - p := by linarith
+  have h3 : 0 ≤ p / 3 := by linarith
+  fin_cases i <;> fin_cases f <;>
+    simp [transition, depolarizingKraus, pauliX, pauliY, pauliZ, Fin.sum_univ_four,
+      Complex.normSq_ofReal, -Real.sqrt_div', Real.mul_self_sqrt h3, Real.mul_self_sqrt h1'] <;>
+    ring
+
+/-- Average energy change when a splitting `a` becomes `b` and depolarizing noise of strength `p`
+then acts. In this order of events the term with `p` is the heat. -/
+theorem average_depolarizing_quench {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (a b : ℝ) :
+    average (depolarizingKraus p) ![0, a] ![0, b] β =
+      (b - a) * FinitePositiveKernel.GibbsReset.gibbsWeights ![0, a] β 1 +
+        2 * p / 3 * (b * Real.tanh (β * a / 2)) := by
+  have hw := gibbsWeights_two_level β ![0, a]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, sub_zero] at hw
+  rw [← hw]
+  simp only [average, joint, transition_depolarizingKraus h0 h1, Fin.sum_univ_two]
+  norm_num
+  ring
+
+/-- **Energy balance with depolarizing noise.** When a splitting `a` becomes `b` and the noise then
+acts, `β (⟨W⟩ - ΔF)` is at least the contribution `(2 p / 3) β b tanh (β a / 2)` of the heat, at
+every real `β`, `a`, `b`. -/
+theorem depolarizing_quench_dissipation_ge {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (a b : ℝ) :
+    2 * p / 3 * (β * b * Real.tanh (β * a / 2)) ≤
+      β * (average (depolarizingKraus p) ![0, a] ![0, b] β - deltaF ![0, a] ![0, b] β) := by
+  have hd : ∀ f, krausMap (depolarizingKraus 0) 1 f f = 1 := fun f => by
+    rw [krausMap_depolarizingKraus_one le_rfl zero_le_one, Matrix.one_apply_eq]
+  have h := (noisy_dissipation_eq_klDiv ![0, a] ![0, b] β
+    (isKrausChannel_depolarizingKraus le_rfl zero_le_one) hd).2.trans_ge ENNReal.toReal_nonneg
+  rw [average_depolarizing_quench β le_rfl zero_le_one] at h
+  rw [average_depolarizing_quench β h0 h1]
+  linarith
+
+/-- **The relative entropy is positive for depolarizing noise.** If `p > 0`, `β ≠ 0` and the
+splittings `a` and `b` have the same sign, the forward and backward laws differ. -/
+theorem depolarizing_quench_klDiv_pos {p : ℝ} (h0 : 0 < p) (h1 : p ≤ 1) (hβ : β ≠ 0) {a b : ℝ}
+    (hab : 0 < a * b) :
+    0 < (klDiv (forwardLaw ![0, a] ![0, b] β (depolarizingKraus p))
+      (backwardLaw ![0, a] ![0, b] β (depolarizingKraus p))).toReal := by
+  have hd : ∀ f, krausMap (depolarizingKraus p) 1 f f = 1 := fun f => by
+    rw [krausMap_depolarizingKraus_one h0.le h1, Matrix.one_apply_eq]
+  rw [← (noisy_dissipation_eq_klDiv ![0, a] ![0, b] β
+    (isKrausChannel_depolarizingKraus h0.le h1) hd).2]
+  refine lt_of_lt_of_le ?_ (depolarizing_quench_dissipation_ge β h0.le h1 a b)
+  have ht : ∀ x : ℝ, x ≠ 0 → 0 < x * Real.sinh (x / 2) := fun x hx => by
+    rcases hx.lt_or_gt with hx | hx
+    · exact mul_pos_of_neg_of_neg hx (Real.sinh_neg_iff.2 (by linarith))
+    · exact mul_pos hx (Real.sinh_pos_iff.2 (by linarith))
+  have ha : a ≠ 0 := fun h => by simp [h] at hab
+  have h2 : β * b * Real.tanh (β * a / 2) =
+      a * b * (β * a * Real.sinh (β * a / 2)) / (a ^ 2 * Real.cosh (β * a / 2)) := by
+    have := (Real.cosh_pos (β * a / 2)).ne'
+    rw [Real.tanh_eq_sinh_div_cosh]
+    field_simp
+  have h3 := ht (β * a) (mul_ne_zero hβ ha)
+  have h4 := Real.cosh_pos (β * a / 2)
+  rw [h2]
+  positivity
+
+/-- **The test hypothesis is not vacuous for a noisy channel.** Let the splitting change from `1` to
+`2` at `β = 1` while depolarizing noise with `p = 3 / 4` acts. The test that answers "reversed" when
+`W = -1` calls a forward run reversed with probability `1 / (2 (1 + e))` and a reversed run forward
+with probability `1 - 1 / (2 (1 + exp (-2)))`. -/
+theorem depolarizing_quench_control : ∃ (g : ℝ → Bool) (hg : Measurable g),
+    (Kernel.deterministic g hg ∘ₘ
+      forwardLaw ![0, 1] ![0, 2] 1 (depolarizingKraus (3 / 4))).real {true} =
+        1 / (2 * (1 + Real.exp 1)) ∧
+    (Kernel.deterministic g hg ∘ₘ
+      backwardLaw ![0, 1] ![0, 2] 1 (depolarizingKraus (3 / 4))).real {false} =
+        1 - 1 / (2 * (1 + Real.exp (-2))) := by
+  have h0 : (0 : ℝ) ≤ 3 / 4 := by norm_num
+  have h1 : (3 / 4 : ℝ) ≤ 1 := by norm_num
+  have := isProbabilityMeasure_backwardLaw ![0, 1] ![0, 2] 1 (K := depolarizingKraus (3 / 4))
+    fun f => by rw [krausMap_depolarizingKraus_one h0 h1, Matrix.one_apply_eq]
+  obtain ⟨g, hg, hr⟩ := Detection.exists_regionTest (measurableSet_singleton (-1 : ℝ))
+  have hm : (-1 : ℝ) ∈ gaps (![0, 1] : Fin 2 → ℝ) ![0, 2] :=
+    Finset.mem_image.mpr ⟨(1, 0), Finset.mem_univ _, by simp⟩
+  refine ⟨g, hg, ?_, ?_⟩
+  · rw [Measure.deterministic_comp_eq_map, (hr _).1, forwardLaw,
+      finsetLaw_real_singleton (forward _ _ _ _).nonneg hm]
+    have hw := (gibbsWeights_zero_gap 1 1).2
+    have he : Real.exp 1 * Real.exp (-1) = 1 := by rw [← Real.exp_add]; simp
+    have h2 := Real.exp_pos 1
+    have h3 := Real.exp_pos (-1)
+    have hP : (forward (depolarizingKraus (3 / 4)) ![0, 1] ![0, 2] 1).P (-1) =
+        (1 + Real.exp (-1))⁻¹ * Real.exp (-1) * (1 / 2) := by
+      norm_num [forward, joint, transition_depolarizingKraus h0 h1, Fin.sum_univ_two, hw]
+    rw [hP]
+    field_simp
+    linear_combination he
+  · rw [Measure.deterministic_comp_eq_map, (hr _).2,
+      probReal_compl_eq_one_sub (measurableSet_singleton _), backwardLaw,
+      finsetLaw_real_singleton (fun _ => (forward _ _ _ _).nonneg _) hm]
+    have hw := (gibbsWeights_zero_gap 1 2).1
+    have hP : (forward (adjointKraus (depolarizingKraus (3 / 4))) ![0, 2] ![0, 1] 1).P (- -1) =
+        (1 + Real.exp (-2))⁻¹ * (1 / 2) := by
+      norm_num [forward, joint, transition_adjoint, transition_depolarizingKraus h0 h1,
+        Fin.sum_univ_two, hw]
+    rw [hP]
+    field_simp
+
+end Noisy
 
 end FiniteTPM
 
