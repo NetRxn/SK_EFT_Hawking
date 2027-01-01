@@ -20,8 +20,8 @@ ordered pairs, the normalizations are
 With `ε = √(2m₁/χ)` the bounds are `χ/β ≤ S ≤ (χε/2) coth(βε/2)`. The left one
 caps the temperature and the right one, when `S > χε/2`, bounds it below.
 
-At positive temperature some transition driven by `ρ` has energy at most
-`√(2 m₁/χ')`, with `χ'` the unequal-energy part of `χ`. The full `χ` can fail
+At positive temperature, if `χ' > 0`, some transition driven by `ρ` has energy at
+most `√(2 m₁/χ')`, with `χ'` the unequal-energy part of `χ`. The full `χ` can fail
 there, because its equal-energy term adds weight at zero gap
 (`full_response_ceiling_fails`). For a nondegenerate ground state the two agree
 and the ceiling is `ε ≤ m₁/S`. The bound is on a transition energy, not on an
@@ -1172,7 +1172,7 @@ and the kinetic product rule. They are not proved here. Under these hypotheses
 all the sums in the statement converge.
 
 The first moment is at most `a N C²`, which replaces the thermal average of
-`f'²` by its supremum. `χ` still depends on the state. Here `M` is twice the
+`f'²` by the bound `C²`. `χ` still depends on the state. Here `M` is twice the
 first moment. If the pairs of different energy respond, some density transition
 has a positive energy at most `√(M/χ')`, itself at most `√(2 a N C²/χ')`. -/
 theorem wall_noise_bounds [Nonempty ι]
