@@ -884,11 +884,11 @@ theorem stored_state_error_le (Q : CSSCode ρ ρ' ι)
 noise at rate `p < p₀ = rowThreshold w = 1/(4(w-1)²)`, one perfect syndrome measurement and
 separate minimum-weight decoding. Under the hypothesis `hK` that `K` acts as the Pauli
 mixture of the residuals, the half diamond distance between `K` and ideal storage is at most
-`(2n/(w-1)) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`, the bound of
-`CSSCode.measure_failure_le_rowWeight`. Here `p` is the rate of "`X` or `Z`" on a qubit: one
-event `fail i` covers both types of error on qubit `i`. -/
+`(2n/(d(w-1))) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`, for code distance at least `d ≥ 1`: the
+bound of `CSSCode.measure_failure_le_rowWeight_div`. Here `p` is the rate of "`X` or `Z`" on a
+qubit: one event `fail i` covers both types of error on qubit `i`. -/
 theorem stored_state_error_le_rowWeight [Fintype ρ] [Fintype ρ'] (Q : CSSCode ρ ρ' ι) {d w : ℕ}
-    (hd : Q.DistanceAtLeast d) (hw : 2 ≤ w)
+    (hd : Q.DistanceAtLeast d) (hd1 : 1 ≤ d) (hw : 2 ≤ w)
     (hrowX : ∀ r, (Finset.univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
     (hrowZ : ∀ r, (Finset.univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
     {DX : (ρ' → ZMod 2) → ι → ZMod 2} (hDX : IsMinWeightDecoder Q.HZ DX)
@@ -903,7 +903,7 @@ theorem stored_state_error_le_rowWeight [Fintype ρ] [Fintype ρ'] (Q : CSSCode 
       stabOut K τ
         = stabOut (storedKraus β (residualLaw μ fun ω => Q.residual DX DZ (eX ω) (eZ ω)) V) τ) :
     rectDiamondDist K (idealKraus β V) ≤
-      2 * Fintype.card ι / ((w : ℝ) - 1) *
+      2 * Fintype.card ι / (d * ((w : ℝ) - 1)) *
         (((p : ℝ) / rowThreshold w) ^ ((d : ℝ) / 2) / (1 - √(p / rowThreshold w))) := by
   have h1 := sqrt_div_rowThreshold_lt_one hw hp
   have h2 : (0 : ℝ) ≤ (w : ℝ) - 1 := by
@@ -911,7 +911,7 @@ theorem stored_state_error_le_rowWeight [Fintype ρ] [Fintype ρ'] (Q : CSSCode 
     linarith
   have h3 := (rowThreshold_pos hw).le
   refine (ENNReal.ofReal_le_ofReal_iff ?_).1 (Q.stored_state_error_le β hX hZ hV hK
-    (Q.measure_failure_le_rowWeight hd hw hrowX hrowZ hDX hDZ hloc hp heX heZ))
+    (Q.measure_failure_le_rowWeight_div hd hd1 hw hrowX hrowZ hDX hDZ hloc hp heX heZ))
   exact mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))
 
 /-! ### Repeated faulty measurement
@@ -953,16 +953,16 @@ theorem rectDiamondDist_eq_measure_repeatedFailure (Q : CSSCode ρ ρ' ι)
   rfl
 
 /-- **Stored states with repeated faulty measurement.** Checks of weight at most `w`, code
-distance at least `d`, and separate minimum-weight decoding of the two records; qubit
+distance at least `d ≥ 1`, and separate minimum-weight decoding of the two records; qubit
 errors before each of `T + 1` rounds and flips in the first `T` rounds are local stochastic
 noise at rate `p < p₀ = 1/(4(w+1)²)`; the last round is perfect. Under the hypothesis `hK`
 that `K` acts as the Pauli mixture of the residuals, the half diamond distance between `K` and
 ideal storage is at most
-`((2n(T+1) + (|ρ|+|ρ'|)T) / (w+1)) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`, the bound of
-`CSSCode.measure_repeated_failure_le_rowWeight`. One event per qubit and round covers `X` and
-`Z` errors together. -/
+`((2n(T+1) + (|ρ|+|ρ'|)T) / (d(w+1))) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`, the bound of
+`CSSCode.measure_repeated_failure_le_rowWeight_div`. One event per qubit and round covers `X`
+and `Z` errors together. -/
 theorem stored_state_error_repeated_le_rowWeight (Q : CSSCode ρ ρ' ι) {d w : ℕ}
-    (hd : Q.DistanceAtLeast d)
+    (hd : Q.DistanceAtLeast d) (hd1 : 1 ≤ d)
     (hrowX : ∀ r, (Finset.univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
     (hrowZ : ∀ r, (Finset.univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
     {DX : (Fin (T + 1) → ρ' → ZMod 2) → Loc ι ρ' T → ZMod 2}
@@ -983,14 +983,15 @@ theorem stored_state_error_repeated_le_rowWeight (Q : CSSCode ρ ρ' ι) {d w : 
       stabOut K τ = stabOut (storedKraus β
         (residualLaw μ fun ω => Q.repeatedResidual DX DZ (hX ω) (hZ ω)) V) τ) :
     rectDiamondDist K (idealKraus β V) ≤
-      (2 * Fintype.card ι * (T + 1) + (Fintype.card ρ + Fintype.card ρ') * T) / ((w : ℝ) + 1) *
-        (((p : ℝ) / rowThreshold (w + 2)) ^ ((d : ℝ) / 2) /
+      (2 * Fintype.card ι * (T + 1) + (Fintype.card ρ + Fintype.card ρ') * T) /
+          (d * ((w : ℝ) + 1)) * (((p : ℝ) / rowThreshold (w + 2)) ^ ((d : ℝ) / 2) /
           (1 - √(p / rowThreshold (w + 2)))) := by
   have h1 := sqrt_div_rowThreshold_lt_one (by omega : 2 ≤ w + 2) hp
   have h3 := (rowThreshold_pos (by omega : 2 ≤ w + 2)).le
   rw [Q.rectDiamondDist_eq_measure_repeatedFailure β DX DZ hXm hZm hV hK]
   refine ENNReal.toReal_le_of_le_ofReal ?_
-    (Q.measure_repeated_failure_le_rowWeight hd hrowX hrowZ hDX hDZ hloc hp hXq hXf hZq hZf)
+    (Q.measure_repeated_failure_le_rowWeight_div hd hd1 hrowX hrowZ hDX hDZ hloc hp hXq hXf hZq
+      hZf)
   exact mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))
 
 /-! ### Faults inside the measurement circuits

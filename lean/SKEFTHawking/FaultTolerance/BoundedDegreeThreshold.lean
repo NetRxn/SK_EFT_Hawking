@@ -23,6 +23,10 @@ outcome needs a connected set of `m ≥ d` qubits with errors on at least half o
 them. There are at most `n (ek)^m / k` such sets and at most `2^m` choices of
 the half.
 
+The union bound over these sets is `LocalStoch.measure_le_of_count_div`, which counts
+every set once and so gains a factor `1/d`. The theorems here use the weaker
+`LocalStoch.measure_le_of_count`; `RowWeightThreshold` has statements with the factor.
+
 `localStoch_of_iIndepSet`: independent failures of probability at most `p` are
 an instance of the noise model.
 
@@ -101,24 +105,25 @@ theorem LocalStoch.measure_half_le {μ : Measure Ω} {fail : ι → Set Ω} {p :
         gcongr
         exact_mod_cast Nat.choose_le_two_pow _ _
 
-/-- The contribution of the sets of size `m` through one qubit, if there are at
-most `N` of them and `q N ≤ a ^ m`. -/
-private theorem count_term_le {N m : ℕ} {a q : ℝ} (hq : 0 < q) (hN : q * N ≤ a ^ m)
+/-- The contribution of the sets of size `m`, if there are at most `N` of them
+and `q N ≤ n a ^ m`. -/
+private theorem count_term_le {N m : ℕ} {a q n : ℝ} (hq : 0 < q) (hN : q * N ≤ n * a ^ m)
     {p : ℝ≥0} (hp : p ≤ 1) :
     (N : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) ≤
-      ENNReal.ofReal ((2 * a * √(p : ℝ)) ^ m / q) := by
+      ENNReal.ofReal (n / q * (2 * a * √(p : ℝ)) ^ m) := by
   have hs0 : 0 ≤ √(p : ℝ) := Real.sqrt_nonneg _
   have hs1 : √(p : ℝ) ≤ 1 := Real.sqrt_le_one.2 (by exact_mod_cast hp)
   have h2 : (p : ℝ) ^ ((m + 1) / 2) ≤ √(p : ℝ) ^ m := by
     calc (p : ℝ) ^ ((m + 1) / 2) = √(p : ℝ) ^ (2 * ((m + 1) / 2)) := by
           rw [pow_mul, Real.sq_sqrt p.coe_nonneg]
       _ ≤ √(p : ℝ) ^ m := pow_le_pow_of_le_one hs0 hs1 (by omega)
-  have hreal : (N : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) ≤ (2 * a * √(p : ℝ)) ^ m / q := by
-    have h3 : 0 ≤ a ^ m := (by positivity : 0 ≤ q * N).trans hN
-    rw [le_div_iff₀ hq]
+  have hreal : (N : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) ≤
+      n / q * (2 * a * √(p : ℝ)) ^ m := by
+    have h3 : 0 ≤ n * a ^ m := (by positivity : 0 ≤ q * N).trans hN
+    rw [div_mul_eq_mul_div, le_div_iff₀ hq]
     calc _ = (q * N) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) := by ring
-      _ ≤ a ^ m * (2 ^ m * √(p : ℝ) ^ m) := by gcongr
-      _ = _ := by rw [← mul_pow, ← mul_pow]; congr 1; ring
+      _ ≤ n * a ^ m * (2 ^ m * √(p : ℝ) ^ m) := by gcongr
+      _ = _ := by rw [mul_pow, mul_pow]; ring
   calc _ = ENNReal.ofReal ((N : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2))) := by
         rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
           ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_pow p.coe_nonneg,
@@ -126,11 +131,97 @@ private theorem count_term_le {N m : ℕ} {a q : ℝ} (hq : 0 < q) (hN : q * N �
         norm_num
     _ ≤ _ := ENNReal.ofReal_le_ofReal hreal
 
+/-- **Union bound over half-faulty sets, each set counted once.** Suppose every
+outcome in `B` comes with a set `K` of at least `d ≥ 1` locations that has the
+property `P` and is at least half faulty. If at most `N m` sets of size `m` with the
+property `P` contain a given location, and `q N m ≤ a ^ m`, then local stochastic
+noise at rate `p` with `x = 2a√p < 1` gives `B` probability at most
+`(n/(d q)) x^d / (1 - x)`. A set of size `m` contains `m` locations, so there are at
+most `n N m / m` sets of size `m`, and `m ≥ d`. -/
+theorem LocalStoch.measure_le_of_count_div {P : Finset ι → Prop} {N : ℕ → ℕ} {a q : ℝ}
+    (hq : 0 < q) (ha : 1 ≤ a) (hN : ∀ m, 1 ≤ m → q * N m ≤ a ^ m)
+    (hcount : ∀ (v : ι) (m : ℕ) (𝒮 : Finset (Finset ι)),
+      (∀ K ∈ 𝒮, v ∈ K ∧ K.card = m ∧ P K) → 𝒮.card ≤ N m)
+    {μ : Measure Ω} {fail : ι → Set Ω} {p : ℝ≥0} (hloc : LocalStoch μ fail p)
+    (hp : 2 * a * √(p : ℝ) < 1) {B : Set Ω} {d : ℕ} (hd : 1 ≤ d)
+    (hB : ∀ ω ∈ B, ∃ K F : Finset ι, P K ∧ d ≤ K.card ∧
+      K.card ≤ 2 * (F ∩ K).card ∧ ∀ i ∈ F, ω ∈ fail i) :
+    μ B ≤ ENNReal.ofReal (Fintype.card ι / (d * q) *
+      ((2 * a * √(p : ℝ)) ^ d / (1 - 2 * a * √(p : ℝ)))) := by
+  classical
+  have hs0 : 0 ≤ √(p : ℝ) := Real.sqrt_nonneg _
+  have hp1 : p ≤ 1 := by
+    have h1 : √(p : ℝ) ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_right ha hs0]
+    exact_mod_cast Real.sqrt_le_one.1 h1
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
+  set x := 2 * a * √(p : ℝ) with hx
+  have hx0 : 0 ≤ x := by positivity
+  let fam : ℕ → Finset (Finset ι) := fun m => univ.filter fun K => K.card = m ∧ P K
+  let bad : Finset ι → Set Ω := fun K =>
+    ⋃ R ∈ K.powersetCard ((K.card + 1) / 2), ⋂ i ∈ R, fail i
+  let I : Finset ℕ := Ico d (Fintype.card ι + 1)
+  have hsub : B ⊆ ⋃ m ∈ I, ⋃ K ∈ fam m, bad K := by
+    intro ω hω
+    obtain ⟨K, F, hPK, hdK, hhalf, hF⟩ := hB ω hω
+    obtain ⟨R, hRK, hR⟩ := exists_subset_card_eq
+      (show (K.card + 1) / 2 ≤ (F ∩ K).card by omega)
+    simp only [bad, Set.mem_iUnion]
+    refine ⟨K.card, ?_, K, by simp [fam, hPK], R, ?_, ?_⟩
+    · have := card_le_univ K
+      simp only [I, mem_Ico]; omega
+    · exact mem_powersetCard.2 ⟨hRK.trans inter_subset_right, hR⟩
+    · simp only [Set.mem_iInter]
+      exact fun i hi => hF i (mem_inter.1 (hRK hi)).1
+  -- each set of size `m` is counted once for each of its `m` elements
+  have hdouble : ∀ m, (fam m).card * m ≤ Fintype.card ι * N m := fun m => by
+    have h := sum_card_le (B := fam m) (n := N m) fun v => hcount v m _ fun K hK =>
+      ⟨(mem_filter.1 hK).2, (mem_filter.1 (mem_filter.1 hK).1).2⟩
+    rwa [sum_congr rfl fun K hK => (mem_filter.1 hK).2.1, sum_const, smul_eq_mul] at h
+  have hfam : ∀ m ∈ I, d * q * (fam m).card ≤ Fintype.card ι * a ^ m := fun m hm => by
+    have hdm : d ≤ m := (mem_Ico.1 hm).1
+    have h1 : ((fam m).card : ℝ) * m ≤ Fintype.card ι * N m := by exact_mod_cast hdouble m
+    have h2 : (d : ℝ) ≤ m := by exact_mod_cast hdm
+    calc (d : ℝ) * q * (fam m).card ≤ m * q * (fam m).card := by gcongr
+      _ = q * ((fam m).card * m) := by ring
+      _ ≤ q * (Fintype.card ι * N m) := by gcongr
+      _ = Fintype.card ι * (q * N m) := by ring
+      _ ≤ Fintype.card ι * a ^ m := by gcongr; exact hN m (hd.trans hdm)
+  have hterm : ∀ m ∈ I, μ (⋃ K ∈ fam m, bad K) ≤
+      ENNReal.ofReal (Fintype.card ι / (d * q) * x ^ m) := by
+    intro m hm
+    calc _ ≤ ∑ K ∈ fam m, μ (bad K) := measure_biUnion_finset_le _ _
+      _ ≤ ∑ _K ∈ fam m, (2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2) :=
+          sum_le_sum fun K hK => by
+            have hcard : K.card = m := (mem_filter.1 hK).2.1
+            have := hloc.measure_half_le K
+            simpa only [bad, hcard] using this
+      _ = ((fam m).card : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
+          rw [sum_const, nsmul_eq_mul]
+      _ ≤ _ := count_term_le (by positivity) (hfam m hm) hp1
+  calc μ B ≤ ∑ m ∈ I, μ (⋃ K ∈ fam m, bad K) :=
+        (measure_mono hsub).trans (measure_biUnion_finset_le _ _)
+    _ ≤ ∑ m ∈ I, ENNReal.ofReal (Fintype.card ι / (d * q) * x ^ m) := sum_le_sum hterm
+    _ = ENNReal.ofReal (Fintype.card ι / (d * q) * ∑ m ∈ I, x ^ m) := by
+        rw [← ENNReal.ofReal_sum_of_nonneg fun m _ => by positivity, mul_sum]
+    _ ≤ _ := ENNReal.ofReal_le_ofReal (by gcongr; exact geom_sum_Ico_le_of_lt_one hx0 hp)
+
+/-- The bound with the factor `1/d` implies the bound without it. At `d = 0` the
+sharper bound is used with `1` in place of `d`. -/
+theorem div_max_mul_geom_le {n q x : ℝ} (hn : 0 ≤ n) (hq : 0 < q) (hx0 : 0 ≤ x) (hx1 : x < 1)
+    (d : ℕ) :
+    n / ((max d 1 : ℕ) * q) * (x ^ max d 1 / (1 - x)) ≤ n / q * (x ^ d / (1 - x)) := by
+  have h1 : (1 : ℝ) ≤ (max d 1 : ℕ) := by exact_mod_cast le_max_right d 1
+  have h2 : 0 < 1 - x := sub_pos.2 hx1
+  have h3 : x ^ max d 1 ≤ x ^ d := pow_le_pow_of_le_one hx0 hx1.le (le_max_left d 1)
+  have h4 : q ≤ (max d 1 : ℕ) * q := le_mul_of_one_le_left hq.le h1
+  gcongr
+
 /-- **Union bound over half-faulty sets.** Suppose every outcome in `B` comes with
 a nonempty set `K` of at least `d` locations that has the property `P` and is at
 least half faulty. If at most `N m` sets of size `m` with the property `P` contain
 a given location, and `q N m ≤ a ^ m`, then local stochastic noise at rate `p` with
-`x = 2a√p < 1` gives `B` probability at most `(n/q) x^d / (1 - x)`. -/
+`x = 2a√p < 1` gives `B` probability at most `(n/q) x^d / (1 - x)`. For `d ≥ 1` the
+bound of `LocalStoch.measure_le_of_count_div` is smaller by the factor `d`. -/
 theorem LocalStoch.measure_le_of_count {P : Finset ι → Prop} {N : ℕ → ℕ} {a q : ℝ}
     (hq : 0 < q) (ha : 1 ≤ a) (hN : ∀ m, 1 ≤ m → q * N m ≤ a ^ m)
     (hcount : ∀ (v : ι) (m : ℕ) (𝒮 : Finset (Finset ι)),
@@ -141,63 +232,11 @@ theorem LocalStoch.measure_le_of_count {P : Finset ι → Prop} {N : ℕ → ℕ
       K.card ≤ 2 * (F ∩ K).card ∧ ∀ i ∈ F, ω ∈ fail i) :
     μ B ≤ ENNReal.ofReal (Fintype.card ι / q *
       ((2 * a * √(p : ℝ)) ^ d / (1 - 2 * a * √(p : ℝ)))) := by
-  classical
-  have hs0 : 0 ≤ √(p : ℝ) := Real.sqrt_nonneg _
-  have hp1 : p ≤ 1 := by
-    have h1 : √(p : ℝ) ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_right ha hs0]
-    exact_mod_cast Real.sqrt_le_one.1 h1
-  set x := 2 * a * √(p : ℝ) with hx
-  have hx0 : 0 ≤ x := by positivity
-  let fam : ι → ℕ → Finset (Finset ι) := fun v m =>
-    univ.filter fun K => v ∈ K ∧ K.card = m ∧ P K
-  let bad : Finset ι → Set Ω := fun K =>
-    ⋃ R ∈ K.powersetCard ((K.card + 1) / 2), ⋂ i ∈ R, fail i
-  let I : Finset ℕ := (Ico d (Fintype.card ι + 1)).filter (1 ≤ ·)
-  have hsub : B ⊆ ⋃ v ∈ (univ : Finset ι), ⋃ m ∈ I, ⋃ K ∈ fam v m, bad K := by
-    intro ω hω
-    obtain ⟨K, F, hPK, ⟨v, hv⟩, hdK, hhalf, hF⟩ := hB ω hω
-    obtain ⟨R, hRK, hR⟩ := exists_subset_card_eq
-      (show (K.card + 1) / 2 ≤ (F ∩ K).card by omega)
-    simp only [bad, Set.mem_iUnion]
-    refine ⟨v, mem_univ v, K.card, ?_, K, ?_, R, ?_, ?_⟩
-    · have := card_le_univ K
-      have := card_pos.2 ⟨v, hv⟩
-      simp only [I, mem_filter, mem_Ico]; omega
-    · simp [fam, hv, hPK]
-    · exact mem_powersetCard.2 ⟨hRK.trans inter_subset_right, hR⟩
-    · simp only [Set.mem_iInter]
-      exact fun i hi => hF i (mem_inter.1 (hRK hi)).1
-  have hterm : ∀ v, ∀ m ∈ I, μ (⋃ K ∈ fam v m, bad K) ≤ ENNReal.ofReal (x ^ m / q) := by
-    intro v m hm
-    calc _ ≤ ∑ K ∈ fam v m, μ (bad K) := measure_biUnion_finset_le _ _
-      _ ≤ ∑ _K ∈ fam v m, (2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2) :=
-          sum_le_sum fun K hK => by
-            have hcard : K.card = m := (mem_filter.1 hK).2.2.1
-            have := hloc.measure_half_le K
-            simpa only [bad, hcard] using this
-      _ = ((fam v m).card : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
-          rw [sum_const, nsmul_eq_mul]
-      _ ≤ (N m : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
-          gcongr
-          exact hcount v m _ fun K hK => (mem_filter.1 hK).2
-      _ ≤ _ := count_term_le hq (hN m (mem_filter.1 hm).2) hp1
-  have hsum : ∑ m ∈ I, x ^ m / q ≤ x ^ d / (1 - x) / q := by
-    rw [← sum_div]
-    gcongr
-    exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => pow_nonneg hx0 _).trans
-      (geom_sum_Ico_le_of_lt_one hx0 hp)
-  calc μ B ≤ ∑ v : ι, ∑ m ∈ I, μ (⋃ K ∈ fam v m, bad K) :=
-        (measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans
-          (sum_le_sum fun v _ => measure_biUnion_finset_le _ _))
-    _ ≤ ∑ _v : ι, ∑ m ∈ I, ENNReal.ofReal (x ^ m / q) :=
-        sum_le_sum fun v _ => sum_le_sum fun m hm => hterm v m hm
-    _ ≤ ∑ _v : ι, ENNReal.ofReal (x ^ d / (1 - x) / q) := sum_le_sum fun v _ => by
-        rw [← ENNReal.ofReal_sum_of_nonneg fun m _ => by positivity]
-        exact ENNReal.ofReal_le_ofReal hsum
-    _ = ENNReal.ofReal (Fintype.card ι / q * (x ^ d / (1 - x))) := by
-        rw [sum_const, card_univ, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-          ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-        congr 1; ring
+  refine (hloc.measure_le_of_count_div hq ha hN hcount hp (le_max_right d 1) fun ω hω => ?_).trans
+    (ENNReal.ofReal_le_ofReal
+      (div_max_mul_geom_le (Nat.cast_nonneg _) hq (by positivity) hp d))
+  obtain ⟨K, F, hPK, hne, hdK, hhalf, hF⟩ := hB ω hω
+  exact ⟨K, F, hPK, max_le hdK (card_pos.2 hne), hhalf, hF⟩
 
 /-- **Threshold for one check matrix.** Let the qubit graph of `H` have degree
 at most `k + 1`, and let every zero-syndrome vector outside `W` have weight at

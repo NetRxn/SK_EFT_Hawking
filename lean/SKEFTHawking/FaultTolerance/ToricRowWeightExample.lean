@@ -3,7 +3,7 @@ A worked instance of the toric code bound of `RowWeightThreshold`.
 
 The `3 × 3` torus, 18 edges, checks of weight four, one perfect measurement,
 rate `p = 1/3600`. This is `1/100` of `rowThreshold 4 = 1/36`, and the bound of
-`toric_measure_failure_le_rowWeight` equals `1/75` (`bound_eq`).
+`toric_measure_failure_le_rowWeight_div` equals `1/225` (`bound_eq`).
 
 Two noise laws satisfy the hypotheses of that theorem, for every pair of
 minimum-weight decoders:
@@ -14,11 +14,11 @@ minimum-weight decoders:
   together and the `Z` error is a given nontrivial logical operator. Otherwise
   there is no error.
 
-In both cases the failure probability is positive and at most `1/75`, and in the
+In both cases the failure probability is positive and at most `1/225`, and in the
 second it is exactly `(1/3600)^18`. So the hypotheses can be met together, the
 bound is below one, and the event it bounds does not have probability zero.
 
-Not claimed: that `1/75` is close to the failure probability. It is an upper
+Not claimed: that `1/225` is close to the failure probability. It is an upper
 bound for all local stochastic noise at this rate.
 -/
 
@@ -51,10 +51,10 @@ theorem rate_pos : (0 : ℝ≥0∞) < rate := by
 theorem rate_lt_rowThreshold : (rate : ℝ) < rowThreshold 4 := by
   rw [coe_rate, rowThreshold_four.1]; norm_num
 
-/-- The bound of `toric_measure_failure_le_rowWeight` at `L = 3`, `p = 1/3600`. -/
+/-- The bound of `toric_measure_failure_le_rowWeight_div` at `L = 3`, `p = 1/3600`. -/
 theorem bound_eq :
-    4 / 3 * ((3 : ℕ) : ℝ) ^ 2 * (((rate : ℝ) / rowThreshold 4) ^ (((3 : ℕ) : ℝ) / 2) /
-      (1 - √(rate / rowThreshold 4))) = 1 / 75 := by
+    4 / 3 * ((3 : ℕ) : ℝ) * (((rate : ℝ) / rowThreshold 4) ^ (((3 : ℕ) : ℝ) / 2) /
+      (1 - √(rate / rowThreshold 4))) = 1 / 225 := by
   have h : √((rate : ℝ) / rowThreshold 4) = 1 / 10 := by
     rw [coe_rate, rowThreshold_four.1, show (1 / 3600 / (1 / 36) : ℝ) = (1 / 10) ^ 2 by norm_num,
       Real.sqrt_sq (by norm_num)]
@@ -137,14 +137,14 @@ theorem edgeLaw_localStoch : LocalStoch edgeLaw edgeFail rate :=
 
 /-- **Independent noise on the `3 × 3` torus.** Each edge fails independently
 with probability `1/3600` and then carries an `X` and a `Z` flip. For all
-minimum-weight decoders the hypotheses of `toric_measure_failure_le_rowWeight`
-hold, and the failure probability is positive and at most `1/75`. -/
+minimum-weight decoders the hypotheses of `toric_measure_failure_le_rowWeight_div`
+hold, and the failure probability is positive and at most `1/225`. -/
 theorem independent_example {DX DZ : (Site 3 → ZMod 2) → Edge 3 → ZMod 2}
     (hDX : IsMinWeightDecoder (code 3).HZ DX) (hDZ : IsMinWeightDecoder (code 3).HX DZ) :
     LocalStoch edgeLaw edgeFail rate ∧
       0 < edgeLaw {ω | (code 3).LogicalFailure DX DZ (edgeError ω) (edgeError ω)} ∧
       edgeLaw {ω | (code 3).LogicalFailure DX DZ (edgeError ω) (edgeError ω)} ≤
-        ENNReal.ofReal (1 / 75) := by
+        ENNReal.ofReal (1 / 225) := by
   classical
   refine ⟨edgeLaw_localStoch, ?_, ?_⟩
   · obtain ⟨c, hc, hW, -⟩ := exists_logical_card_eq 3
@@ -168,7 +168,7 @@ theorem independent_example {DX DZ : (Site 3 → ZMod 2) → Edge 3 → ZMod 2}
         norm_num
       simpa [allOrNothing] using (tsub_pos_of_lt h1).ne'
     · rw [allOrNothing_true]; exact rate_pos.ne'
-  · have h := toric_measure_failure_le_rowWeight 3 hDX hDZ edgeLaw_localStoch
+  · have h := toric_measure_failure_le_rowWeight_div 3 hDX hDZ edgeLaw_localStoch
       rate_lt_rowThreshold mem_edgeFail_of_ne_zero mem_edgeFail_of_ne_zero
     rwa [bound_eq] at h
 
@@ -178,7 +178,7 @@ theorem independent_example {DX DZ : (Site 3 → ZMod 2) → Edge 3 → ZMod 2}
 `(1/3600)^18` every failure event occurs and the `Z` error is the nontrivial
 logical operator `c`; otherwise there is no error. This is local stochastic noise
 at rate `1/3600`, and for all minimum-weight decoders the failure probability is
-exactly `(1/3600)^18`, which is positive and at most `1/75`. -/
+exactly `(1/3600)^18`, which is positive and at most `1/225`. -/
 theorem allOrNothing_example {DX DZ : (Site 3 → ZMod 2) → Edge 3 → ZMod 2}
     (hDX : IsMinWeightDecoder (code 3).HZ DX) (hDZ : IsMinWeightDecoder (code 3).HX DZ)
     {c : Edge 3 → ZMod 2} (hc : (code 3).HX *ᵥ c = 0)
@@ -186,7 +186,7 @@ theorem allOrNothing_example {DX DZ : (Site 3 → ZMod 2) → Edge 3 → ZMod 2}
     LocalStoch (allOrNothing ((rate : ℝ≥0∞) ^ 18)) (fun _ : Edge 3 => {true}) rate ∧
       allOrNothing ((rate : ℝ≥0∞) ^ 18)
         {ω | (code 3).LogicalFailure DX DZ 0 (if ω then c else 0)} = (rate : ℝ≥0∞) ^ 18 ∧
-      0 < (rate : ℝ≥0∞) ^ 18 ∧ (rate : ℝ≥0∞) ^ 18 ≤ ENNReal.ofReal (1 / 75) := by
+      0 < (rate : ℝ≥0∞) ^ 18 ∧ (rate : ℝ≥0∞) ^ 18 ≤ ENNReal.ofReal (1 / 225) := by
   have hloc : LocalStoch (allOrNothing ((rate : ℝ≥0∞) ^ 18)) (fun _ : Edge 3 => {true}) rate :=
     (allOrNothing_localStoch 18 rate_le_one).comp_injective
       (Fintype.equivFinOfCardEq (by simp : Fintype.card (Edge 3) = 18)).injective
@@ -199,7 +199,7 @@ theorem allOrNothing_example {DX DZ : (Site 3 → ZMod 2) → Edge 3 → ZMod 2}
       {ω | (code 3).LogicalFailure DX DZ 0 (if ω then c else 0)} = (rate : ℝ≥0∞) ^ 18 := by
     rw [hset, allOrNothing_true]
   refine ⟨hloc, hval, ENNReal.pow_pos rate_pos _, ?_⟩
-  have h := toric_measure_failure_le_rowWeight 3 hDX hDZ hloc rate_lt_rowThreshold
+  have h := toric_measure_failure_le_rowWeight_div 3 hDX hDZ hloc rate_lt_rowThreshold
     (eX := fun _ => 0) (eZ := fun ω => if ω then c else 0) (fun ω i h => absurd rfl h)
     (fun ω i h => by cases ω <;> simp_all)
   rw [bound_eq] at h
@@ -207,7 +207,7 @@ theorem allOrNothing_example {DX DZ : (Site 3 → ZMod 2) → Edge 3 → ZMod 2}
 
 /-- Decoders, a logical operator and hence both examples exist: there are
 minimum-weight decoders for which both laws are local stochastic at rate `1/3600`
-and give a positive failure probability of at most `1/75`. The remaining
+and give a positive failure probability of at most `1/225`. The remaining
 hypotheses are `rate_lt_rowThreshold` and `mem_edgeFail_of_ne_zero`. -/
 theorem exists_examples :
     ∃ (DX DZ : (Site 3 → ZMod 2) → Edge 3 → ZMod 2) (c : Edge 3 → ZMod 2),
@@ -215,13 +215,13 @@ theorem exists_examples :
       (LocalStoch edgeLaw edgeFail rate ∧
         0 < edgeLaw {ω | (code 3).LogicalFailure DX DZ (edgeError ω) (edgeError ω)} ∧
         edgeLaw {ω | (code 3).LogicalFailure DX DZ (edgeError ω) (edgeError ω)} ≤
-          ENNReal.ofReal (1 / 75)) ∧
+          ENNReal.ofReal (1 / 225)) ∧
       LocalStoch (allOrNothing ((rate : ℝ≥0∞) ^ 18)) (fun _ : Edge 3 => {true}) rate ∧
       0 < allOrNothing ((rate : ℝ≥0∞) ^ 18)
         {ω | (code 3).LogicalFailure DX DZ 0 (if ω then c else 0)} ∧
       allOrNothing ((rate : ℝ≥0∞) ^ 18)
         {ω | (code 3).LogicalFailure DX DZ 0 (if ω then c else 0)} ≤
-          ENNReal.ofReal (1 / 75) := by
+          ENNReal.ofReal (1 / 225) := by
   obtain ⟨DX, hDX⟩ := exists_isMinWeightDecoder (code 3).HZ
   obtain ⟨DZ, hDZ⟩ := exists_isMinWeightDecoder (code 3).HX
   obtain ⟨c, hc, hW, -⟩ := exists_logical_card_eq 3

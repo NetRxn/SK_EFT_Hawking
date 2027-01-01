@@ -11,8 +11,10 @@ The number of rows through a column does not enter.
 
 `exists_minUndetected_cluster`: a wrong outcome of minimum-weight decoding comes
 with a minimal undetected set that has at least `d` elements and carries errors
-on at least half of them. It refines `exists_cluster`, since minimal undetected
-sets have no cut in the qubit graph (`MinUndetected.noCut`).
+on at least half of them. Minimal undetected sets have no cut in the qubit graph
+(`MinUndetected.noCut`). Hence the theorem gives the conclusion of `exists_cluster`
+(`exists_cluster_of_minUndetected`), and the count `card_noCut_le` applies to these
+sets too (`card_minUndetected_le_choose`).
 
 The count and its use for decoding are due to Dumer, Kovalev and Pryadko,
 PRL 115, 050502 (arXiv:1412.6172); nothing here is claimed as new.
@@ -120,7 +122,8 @@ private theorem card_extending_le {H : Matrix ρ ι (ZMod 2)} {w m : ℕ}
 
 /-- **Number of minimal undetected sets.** If every row of `H` has at most `w`
 nonzero entries, at most `(w - 1) ^ (m - 1)` minimal undetected sets of size `m`
-contain the column `i` (Dumer, Kovalev and Pryadko, arXiv:1412.6172). -/
+contain the column `i` (Dumer, Kovalev and Pryadko, arXiv:1412.6172). The subtraction
+is truncated: for `w = 0` the matrix is zero and the bound is the one for `w = 1`. -/
 theorem card_minUndetected_le {H : Matrix ρ ι (ZMod 2)} {w m : ℕ}
     (hrow : ∀ r, (univ.filter fun i => H r i ≠ 0).card ≤ w) (i : ι) (𝒮 : Finset (Finset ι))
     (h𝒮 : ∀ K ∈ 𝒮, i ∈ K ∧ K.card = m ∧ MinUndetected H K) :
@@ -165,14 +168,21 @@ theorem Undetected.exists_decomposition {H : Matrix ρ ι (ZMod 2)} {K : Finset 
 
 /-! ### The link to decoding -/
 
-/-- A minimal undetected set has no cut in the qubit graph, so it is one of the
-sets counted by `card_noCut_le`. -/
+/-- A minimal undetected set has no cut in the qubit graph. -/
 theorem MinUndetected.noCut {H : Matrix ρ ι (ZMod 2)} {K : Finset ι} (hK : MinUndetected H K) :
     NoCut (qubitGraph H) K := by
   intro T hTK hT hne
   by_contra hcut
   push Not at hcut
   exact hne (hK.2.2 T hTK hT (mulVec_restr_eq_zero hTK hcut hK.2.1))
+
+/-- The count from the degree of the qubit graph, `card_noCut_le`, for minimal
+undetected sets. It needs a bound on the degree and not on the row weight. -/
+theorem card_minUndetected_le_choose {H : Matrix ρ ι (ZMod 2)} [DecidableRel (qubitGraph H).Adj]
+    {k m : ℕ} (hdeg : ∀ i, (qubitGraph H).degree i ≤ k + 1) (i : ι) (𝒮 : Finset (Finset ι))
+    (h𝒮 : ∀ K ∈ 𝒮, i ∈ K ∧ K.card = m ∧ MinUndetected H K) :
+    𝒮.card ≤ (m * k + 1).choose (m - 1) :=
+  card_noCut_le _ hdeg i 𝒮 fun K hK => ⟨(h𝒮 K hK).1, (h𝒮 K hK).2.1, (h𝒮 K hK).2.2.noCut⟩
 
 /-- On a subset of its support a binary vector is the indicator of that subset. -/
 theorem restr_eq_restr_one {c : ι → ZMod 2} {K : Finset ι} (h : K ⊆ binSupp c) :
@@ -229,6 +239,18 @@ theorem exists_minUndetected_cluster {H : Matrix ρ ι (ZMod 2)}
   have hK0 : H *ᵥ restr K (e + D (H *ᵥ e)) = 0 := by
     rw [restr_eq_restr_one hKc]; exact hK.2.1
   exact ⟨K, hKc, hK, hKW, binSupp_restr hKc ▸ hd _ hK0 hKW, card_le_two_mul_error hD hKc hK0⟩
+
+/-- The statement of `exists_cluster`, obtained from `exists_minUndetected_cluster`:
+the minimal undetected set is a nonempty set without a cut. -/
+theorem exists_cluster_of_minUndetected {H : Matrix ρ ι (ZMod 2)}
+    {W : Submodule (ZMod 2) (ι → ZMod 2)} {d : ℕ}
+    (hd : ∀ c : ι → ZMod 2, H *ᵥ c = 0 → c ∉ W → d ≤ (binSupp c).card)
+    {D : (ρ → ZMod 2) → ι → ZMod 2} (hD : IsMinWeightDecoder H D) {e : ι → ZMod 2}
+    (he : e + D (H *ᵥ e) ∉ W) :
+    ∃ K : Finset ι, NoCut (qubitGraph H) K ∧ K.Nonempty ∧ d ≤ K.card ∧
+      K.card ≤ 2 * (binSupp e ∩ K).card := by
+  obtain ⟨K, -, hK, -, hdK, hhalf⟩ := exists_minUndetected_cluster hd hD he
+  exact ⟨K, hK.noCut, hK.1, hdK, hhalf⟩
 
 /-! ### Controls -/
 
