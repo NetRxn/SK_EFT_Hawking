@@ -39,7 +39,9 @@ noncomputable def upper (f s : ℝ) : ℝ := min 1 (f + s)
 noncomputable def resetUpper (f s ub : ℝ) : ℝ := min 1 (f + s + ub)
 /-- Largest gap a common channel can show, from the calibrated error and reset bounds.
 The `2 * max` readout term is conservative: both histories share the same readout errors,
-which can only shrink their gap. -/
+which can only shrink their gap. The gap of the two observed reset frequencies is an exact bound
+that needs neither calibrated error; `FourGroupMemoryTest` proves it, and proves that this budget
+is never smaller (`FourGroupMemoryTest.reset_gap_le_budget`). -/
 noncomputable def budget (f s : Fin 6 → ℝ) : ℝ :=
   min 1 (resetUpper (f 2) (s 2) (upper (f 1) (s 1)) +
     resetUpper (f 3) (s 3) (upper (f 1) (s 1))) +
