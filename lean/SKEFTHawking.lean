@@ -5928,6 +5928,11 @@ import SKEFTHawking.QuantumNetwork.HeatBathCircuit
 import SKEFTHawking.QuantumNetwork.LocalDynamicsTime
 import SKEFTHawking.SimonLieb
 import SKEFTHawking.IsingFiniteSizeCriterion
+import SKEFTHawking.IsingSharpness
+import SKEFTHawking.LossyPairWarm
+import SKEFTHawking.SymTFT.CenterBraidSquare
+import SKEFTHawking.SymTFT.ToricCodeCenterClassification
+import SKEFTHawking.QuantumNetwork.PauliChain
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

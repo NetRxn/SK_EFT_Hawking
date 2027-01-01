@@ -39,13 +39,13 @@ standard.
   (Davydov, Müger, Nikshych and Ostrik, arXiv:1009.2117) and the two boundaries of the toric code
   (Bravyi and Kitaev, arXiv:quant-ph/9811052).
 
-## What is not proved
+## What is not proved here
 
-It is not proved that the objects `centerAnyon k a` are simple objects in the sense of `Simple`,
-that every simple object of the center is isomorphic to one of them, that the center is semisimple,
-or that it is equivalent to the modules over the quantum double of `ℤ/2`. What is proved in this
-direction is that there are no nonzero morphisms between different anyons over a field with `2 ≠ 0`
-(`centerAnyon_hom_eq_zero`) and that endomorphisms are scalars (`centerAnyon_end`).
+`ToricCodeCenterClassification.lean` proves that the objects `centerAnyon k a` are simple, that every
+simple object of the center is isomorphic to one of them if `2 ≠ 0` in the field `k`, that the center
+is then semisimple, and that it is equivalent to the modules over the quantum double of `ℤ/2`. This
+file proves only that there are no nonzero morphisms between different anyons over a field with
+`2 ≠ 0` (`centerAnyon_hom_eq_zero`) and that endomorphisms are scalars (`centerAnyon_end`).
 
 There is no pivotal or ribbon structure and no trace here. So `S` and the twists are compared with
 scalars of braidings and not with their categorical definitions. Objects are not required to be
