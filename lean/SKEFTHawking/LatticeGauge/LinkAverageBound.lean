@@ -6,21 +6,24 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # The SU(2) average over one whole link
 
 Weight Haar measure on SU(2) by `exp (x u(U V))`, where `u(U) = Re tr U / 2`, `V` is a fixed
-element of SU(2) and `x ≥ 0`. The mean `ρ(x)` of `u(U V)` satisfies
-`x E[1 - u²] = 3 ρ(x)`, which follows from invariance under left rotations. Since
-`E[u²] ≥ ρ(x)²`, this gives
+element of SU(2) and `x ≥ 0`. Define `ρ(x)` as the mean of `u(U)` at `V = 1`. By right invariance
+of Haar measure the mean of `u(U V)` is `ρ(x)` for every `V` (`integral_halfTrace_linkLaw`). At
+`V = 1` it satisfies `x E[1 - u²] = 3 ρ(x)`, which follows from invariance under left rotations.
+Since `E[u²] ≥ ρ(x)²`, this gives
 
 * `0 ≤ ρ(x) ≤ m(x) := (√(9 + 4 x²) - 3) / (2 x) ≤ 2 x / (2 x + 3)`,
 * `E[U] = ρ(x) V⁻¹`, so the operator norm of the matrix mean is `ρ(x)`.
 
-In the finite anisotropic Wilson law of `CoarseWilson` a vertical link lies in four vertical
-faces, and its conditional law given all other links has this form with `x ≤ 8 βv`. Averaging one
-whole link in each time layer replaces the factor `bias (16 βv) = tanh (8 βv)` of
-`CoarseWilson.height_bound` by the smaller `m(8 βv)`.
+In the finite anisotropic Wilson law of `CoarseWilson`, for `βv ≥ 0` and `L ≥ 2`, a vertical link
+lies in four vertical faces, and its conditional law given all other links has this form with
+`x ≤ 8 βv`. Averaging one whole link in each time layer replaces the factor
+`bias (16 βv) = tanh (8 βv)` of `CoarseWilson.height_bound` by `m(8 βv)`, which is smaller when
+`βv > 0`.
 
-Scope. This strengthens one ingredient of `CoarseWilson.area_law`, a theorem that remains
-conditional on its transmission hypothesis. The bound here is exponential in the height of the
-loop only. It is no evidence for the area law itself.
+Scope. This gives a stronger form of one ingredient of `CoarseWilson.area_law`. That theorem and
+its `rate` are not changed here, and it remains conditional on its transmission hypothesis. The
+bound here is exponential in the height of the loop only. It is no evidence for the area law
+itself.
 
 Prior work: averaging over links to bound Wilson loops is known, see B. Simon and L. G. Yaffe,
 Phys. Lett. B 115 (1982) 145, and S. Chatterjee, arXiv:2006.16229. No novelty is claimed.
@@ -204,6 +207,15 @@ instance linkLaw_probability (x : ℝ) (V : SU2) : IsProbabilityMeasure (linkLaw
 
 /-- The mean `ρ(x)` of `u` under the weight `exp (x u)`. -/
 def linkMean (x : ℝ) : ℝ := ∫ U, halfTrace U ∂linkLaw x 1
+
+/-- The mean of `u(U V)` under the weight `exp (x u(U V))` is `ρ(x)` for every `V`, by right
+invariance of Haar measure. -/
+theorem integral_halfTrace_linkLaw (x : ℝ) (V : SU2) :
+    ∫ U, halfTrace (U * V) ∂linkLaw x V = linkMean x := by
+  simp only [linkMean, linkLaw, integral_tilted, mul_one]
+  rw [integral_mul_right_eq_self (μ := su2Haar) (fun U : SU2 ↦ Real.exp (x * halfTrace U)) V]
+  exact integral_mul_right_eq_self (μ := su2Haar) (fun U : SU2 ↦ (Real.exp (x * halfTrace U) /
+    ∫ W, Real.exp (x * halfTrace W) ∂su2Haar) • halfTrace U) V
 
 /-- Rotation invariance: `x E[1 - u²] = 3 E[u]`. -/
 theorem link_identity (x : ℝ) :
@@ -692,9 +704,10 @@ theorem norm_slab_le (hL : 2 ≤ L) {βv : ℝ} (hv : 0 ≤ βv) (x₀ : FinLatt
 
 /-- **Height bound with one whole link averaged per layer.** Each time layer contributes
 `m(8 βv)` in place of the factor `tanh (8 βv)` of `CoarseWilson.height_bound`. The statement gives
-decay in the height `n` only, with no dependence on the width `R`. It strengthens one ingredient
-of `CoarseWilson.area_law`, which remains conditional on its transmission hypothesis, and is no
-evidence for the area law itself. -/
+decay in the height `n` only, with no dependence on the width `R`. This gives a stronger form of
+one ingredient of `CoarseWilson.area_law`. That theorem and its `rate` are not changed here, and it
+remains conditional on its transmission hypothesis. The bound is no evidence for the area law
+itself. -/
 theorem height_bound' (βh : ℝ) {βv : ℝ} (hv : 0 ≤ βv) (o : FinLatticeSites 3 L)
     {R : ℕ} (hr : 0 < R) (hR : 2 * R ≤ L) (hn : n ≤ L) :
     |∫ H, loop o R n H ∂gaugeLaw L βh βv| ≤ linkBound (8 * βv) ^ n := by
