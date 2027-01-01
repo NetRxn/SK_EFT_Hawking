@@ -32,7 +32,8 @@ identities and the vector counts on `ZLattice`. Tau Ceti is not a dependency; th
 proof on this project's matrix carrier.
 
 The statements concern theta functions of lattices, not Standard Model fermions. Equality of
-the theta functions of two forms of rank 16 says nothing here about whether the forms are isometric.
+the theta functions of two forms of rank 16 does not make the forms isometric: `D₁₆⁺` and `E₈ ⊕ E₈`
+are a counterexample (`EvenUnimodularD16.lean`).
 -/
 
 namespace SKEFTHawking.EvenUnimodularTheta
@@ -171,7 +172,7 @@ theorem differentiableOn_latticeTheta {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.P
   have hl : ((π : ℂ) * I * w * Q).re = -(π * w.im * Q) := by
     simp only [mul_re, mul_im, ofReal_re, ofReal_im, Complex.I_re, Complex.I_im]
     ring
-  have hr: ((π : ℂ) * I * (I * ((z.im / 2 : ℝ) : ℂ)) * Q).re = -(π * (z.im / 2) * Q) := by
+  have hr : ((π : ℂ) * I * (I * ((z.im / 2 : ℝ) : ℂ)) * Q).re = -(π * (z.im / 2) * Q) := by
     simp only [mul_re, mul_im, ofReal_re, ofReal_im, Complex.I_re, Complex.I_im]
     ring
   rw [hl, hr]
@@ -285,23 +286,23 @@ theorem qExpansion_E₄cube : qExpansion 1 E₄cube = qExpansion 1 E₄ ^ 3 :=
   ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL E₄ 3
 
 /-- The constant `q`-coefficient of `E₄²` is `1`. -/
-theorem E₄sq_coeff_zero :(qExpansion 1 E₄sq).coeff 0 = 1 := by
+theorem E₄sq_coeff_zero : (qExpansion 1 E₄sq).coeff 0 = 1 := by
   rw [qExpansion_E₄sq]
   simp [pow_two, PowerSeries.coeff_mul, E₄_coeff_zero, -PowerSeries.coeff_zero_eq_constantCoeff]
 
 /-- The first `q`-coefficient of `E₄²` is `480`. -/
-theorem E₄sq_coeff_one :(qExpansion 1 E₄sq).coeff 1 = 480 := by
+theorem E₄sq_coeff_one : (qExpansion 1 E₄sq).coeff 1 = 480 := by
   rw [qExpansion_E₄sq]
   norm_num [pow_two, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, E₄_coeff_zero,
     E₄_qExpansion_coeff_one, -PowerSeries.coeff_zero_eq_constantCoeff]
 
 /-- The constant `q`-coefficient of `E₄³` is `1`. -/
-theorem E₄cube_coeff_zero :(qExpansion 1 E₄cube).coeff 0 = 1 := by
+theorem E₄cube_coeff_zero : (qExpansion 1 E₄cube).coeff 0 = 1 := by
   rw [qExpansion_E₄cube]
   simp [pow_succ, PowerSeries.coeff_mul, E₄_coeff_zero, -PowerSeries.coeff_zero_eq_constantCoeff]
 
 /-- The first `q`-coefficient of `E₄³` is `720`. -/
-theorem E₄cube_coeff_one :(qExpansion 1 E₄cube).coeff 1 = 720 := by
+theorem E₄cube_coeff_one : (qExpansion 1 E₄cube).coeff 1 = 720 := by
   rw [qExpansion_E₄cube]
   norm_num [pow_succ, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, E₄_coeff_zero,
     E₄_qExpansion_coeff_one, -PowerSeries.coeff_zero_eq_constantCoeff]
@@ -374,7 +375,7 @@ theorem vectorCount_two_rank_sixteen {A : Matrix (Fin 16) (Fin 16) ℤ} (hA : Is
   simpa using vectorCount_rank_sixteen hA hpd one_ne_zero
 
 /-- **Rank 16**: any two positive-definite even unimodular forms have the same theta function.
-Nothing is said about whether they are isometric. -/
+They need not be isometric: see `EvenUnimodularD16.lean`. -/
 theorem theta_rank_sixteen_unique {A B : Matrix (Fin 16) (Fin 16) ℤ} (hA : IsEvenUnimodular A)
     (hpdA : (A.map (Int.cast : ℤ → ℝ)).PosDef) (hB : IsEvenUnimodular B)
     (hpdB : (B.map (Int.cast : ℤ → ℝ)).PosDef) (τ : ℍ) :

@@ -10,13 +10,15 @@ Write `t(w) = ⌈27 w / 16⌉`. This file bounds the number of subsets of size `
 
 * `witnessSize_eq_ceil`, `witnessSize_strictMono`: the size `t(w)`, which takes each value at most
   once.
-* `choose_witnessSize_le`: `(41 μ w).choose t(w) ≤ (67 μ) ^ t(w)`. The proof gives the constant
-  `656 e / 27 = 66.04...`. `choose_witnessSize_le_of_le` is the same bound for a set of any size
-  `n ≤ 41 μ w`.
-* `exists_pow_lt_choose_witnessSize`: no constant below `656 e / 27` works for all `μ` and `w`. In
-  particular `66` fails (`exists_sixtysix_pow_lt_choose_witnessSize`), so `67` is the best integer
-  constant. The proof gives no explicit pair. Numerically (not proved here) the `t(w)`-th root of
-  the count, divided by `μ`, is about `66.029` at `μ = 10 ^ 4`, `w = 16000`.
+* `choose_witnessSize_le_exp`: `(41 μ w).choose t(w) ≤ ((656 / 27) e μ) ^ t(w)`, where
+  `656 e / 27 = 66.04...`.
+* `choose_witnessSize_le`: the same with the integer constant `67`. `choose_witnessSize_le_of_le` is
+  this bound for a set of any size `n ≤ 41 μ w`.
+* `exists_pow_lt_choose_witnessSize`: no constant below `656 e / 27` works for all `μ` and `w`. So
+  `656 e / 27` is the least constant (`isLeast_witness_constant`). In particular `66`
+  fails (`exists_sixtysix_pow_lt_choose_witnessSize`), so `67` is the best integer constant. The
+  proof gives no explicit pair. Numerically (not proved here) the `t(w)`-th root of the count,
+  divided by `μ`, is about `66.029` at `μ = 10 ^ 4`, `w = 16000`.
 * `summable_witness`, `tsum_witness_le`: for `0 ≤ q` and `x = 67 μ q < 1`, the sum over `w ≥ d` of
   `(41 μ w).choose t(w) * q ^ t(w)` is at most `x ^ t(d) / (1 - x)`.
   `summable_and_tsum_witness_exp_le` is the case `q = exp (-β)` with `β > log (67 μ)`.
@@ -58,10 +60,12 @@ theorem witnessSize_add_le (d k : ℕ) : witnessSize d + k ≤ witnessSize (d + 
 theorem witnessSize_strictMono : StrictMono witnessSize :=
   strictMono_nat_of_lt_succ fun w => witnessSize_add_le w 1
 
-/-- **The count of witnesses.** A set of `41 μ w` elements has at most `(67 μ) ^ t` subsets of size
-`t = ⌈27 w / 16⌉`. For `w = 0` both sides are `1`. -/
-theorem choose_witnessSize_le (μ w : ℕ) :
-    (41 * μ * w).choose (witnessSize w) ≤ (67 * μ) ^ witnessSize w := by
+/-- **The count of witnesses, with the constant `656 e / 27 = 66.04...`.** A set of `41 μ w`
+elements has at most `((656 / 27) e μ) ^ t` subsets of size `t = ⌈27 w / 16⌉`. No smaller constant
+works for all `μ` and `w` (`exists_pow_lt_choose_witnessSize`, `isLeast_witness_constant`). -/
+theorem choose_witnessSize_le_exp (μ w : ℕ) :
+    ((41 * μ * w).choose (witnessSize w) : ℝ) ≤
+      (656 / 27 * Real.exp 1 * μ) ^ witnessSize w := by
   have hw : 27 * w ≤ 16 * witnessSize w := by
     unfold witnessSize
     omega
@@ -78,18 +82,24 @@ theorem choose_witnessSize_le (μ w : ℕ) :
   have h3 : (41 * μ * w : ℝ) ≤ 656 / 27 * μ * t := by
     have : (0 : ℝ) ≤ μ := Nat.cast_nonneg μ
     nlinarith
+  refine h1.trans ((div_le_iff₀ hfac).2 ?_)
+  calc (41 * μ * w : ℝ) ^ t ≤ (656 / 27 * μ * t) ^ t := by gcongr
+    _ = (656 / 27 * μ) ^ t * (t : ℝ) ^ t := by rw [mul_pow]
+    _ ≤ (656 / 27 * μ) ^ t * (Real.exp 1 ^ t * t.factorial) := by gcongr
+    _ = (656 / 27 * Real.exp 1 * μ) ^ t * t.factorial := by
+        rw [← mul_assoc, ← mul_pow]
+        ring_nf
+
+/-- **The count of witnesses.** A set of `41 μ w` elements has at most `(67 μ) ^ t` subsets of size
+`t = ⌈27 w / 16⌉`. For `w = 0` both sides are `1`. This is `choose_witnessSize_le_exp` with the
+constant `656 e / 27` rounded up to an integer. -/
+theorem choose_witnessSize_le (μ w : ℕ) :
+    (41 * μ * w).choose (witnessSize w) ≤ (67 * μ) ^ witnessSize w := by
   have h4 : 656 / 27 * Real.exp 1 ≤ 67 := by
     have := Real.exp_one_lt_d9
     linarith
-  have h5 : ((41 * μ * w).choose t : ℝ) ≤ (67 * μ) ^ t := by
-    refine h1.trans ((div_le_iff₀ hfac).2 ?_)
-    calc (41 * μ * w : ℝ) ^ t ≤ (656 / 27 * μ * t) ^ t := by gcongr
-      _ = (656 / 27 * μ) ^ t * (t : ℝ) ^ t := by rw [mul_pow]
-      _ ≤ (656 / 27 * μ) ^ t * (Real.exp 1 ^ t * t.factorial) := by gcongr
-      _ = (656 / 27 * Real.exp 1 * μ) ^ t * t.factorial := by
-          rw [← mul_assoc, ← mul_pow]
-          ring_nf
-      _ ≤ (67 * μ) ^ t * t.factorial := by gcongr
+  have h5 : ((41 * μ * w).choose (witnessSize w) : ℝ) ≤ (67 * μ) ^ witnessSize w :=
+    (choose_witnessSize_le_exp μ w).trans (by gcongr)
   exact_mod_cast h5
 
 /-- **The count of witnesses in a pool of at most `41 μ w` elements.** A set of `n ≤ 41 μ w`
@@ -191,6 +201,18 @@ theorem exists_pow_lt_choose_witnessSize {c : ℝ} (hc0 : 0 ≤ c) (hc : c < 656
     _ = ((656 / 27 * μ - 1) * t : ℝ) ^ t * Real.exp 1 ^ t := by rw [hb]; simp only [mul_pow]; ring
     _ ≤ n.choose t * t.factorial * Real.exp 1 ^ t := by gcongr
     _ = _ := by ring
+
+/-- **`656 e / 27` is the least constant.** It is the smallest real `c ≥ 0` for which a set of
+`41 μ w` elements has at most `(c μ) ^ ⌈27 w / 16⌉` subsets of size `⌈27 w / 16⌉` for all `μ` and
+`w`. -/
+theorem isLeast_witness_constant :
+    IsLeast {c : ℝ | 0 ≤ c ∧ ∀ μ w : ℕ,
+      ((41 * μ * w).choose (witnessSize w) : ℝ) ≤ (c * μ) ^ witnessSize w}
+      (656 / 27 * Real.exp 1) := by
+  refine ⟨⟨by positivity, choose_witnessSize_le_exp⟩, fun c ⟨hc0, hc⟩ => ?_⟩
+  by_contra hlt
+  obtain ⟨μ, w, h⟩ := exists_pow_lt_choose_witnessSize hc0 (not_le.1 hlt)
+  exact (hc μ w).not_gt h
 
 /-- **The constant `66` is false,** so `67` is the best integer constant in
 `choose_witnessSize_le`. -/
