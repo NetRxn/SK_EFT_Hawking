@@ -10,11 +10,11 @@ molecular Hamiltonian.
 
 The proof is the classic **Rayleigh–Ritz variational reductio**. A ground state in potential `v` has
 energy `E = F + ∫ v·n`, where `n` is its density and `F = ⟨ψ| T + W |ψ⟩` is the *universal*
-(kinetic + electron–electron) part. The variational principle gives, for the ground state `ψ'` of a
-*different* potential `v'` (a non-ground-state of `v`, by non-degeneracy), the **strict** inequality
+(kinetic + electron–electron) part. Let `ψ'` be a ground state of a second potential `v'`. When `ψ'`
+is not a ground state of `v`, the variational principle gives the **strict** inequality
 `E < F' + ∫ v·n'`. Writing this for `(v₁, v₂)` and `(v₂, v₁)` and adding, the `∫`-terms cancel when
-the two densities coincide — forcing `E₁ + E₂ < E₁ + E₂`, a contradiction. Hence two potentials
-differing by more than a constant cannot share a ground-state density.
+the two densities coincide, which forces `E₁ + E₂ < E₁ + E₂`, a contradiction. Hence two ground
+states with the same density cannot both satisfy the strict inequalities.
 
 Here the energy decomposition and the strict variational inequalities are hypotheses. The strict
 inequalities need more than a non-degenerate ground state: the two potentials must have no common
@@ -34,24 +34,24 @@ open MeasureTheory
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
-/-- The variational data of a **non-degenerate ground state** of an `N`-electron system in external
-potential `v` (with measure `μ` on the configuration space `X`): its ground-state density `n`, energy
-`E`, and universal (kinetic + interaction) value `F`, with the energy decomposition `E = F + ∫ v·n`. -/
+/-- The density `n`, the energy `E` and the universal (kinetic + interaction) part `F` of a state in
+the external potential `v`, with the energy decomposition `E = F + ∫ v·n`. Here `X` is the space on
+which densities and potentials are functions, with the measure `μ`. No field says that the state
+is a ground state or that a ground state is unique. -/
 structure GroundStateData (v : X → ℝ) (μ : Measure X) where
-  /-- The ground-state density. -/
+  /-- The density of the state. -/
   n : X → ℝ
-  /-- The ground-state energy. -/
+  /-- The energy of the state. -/
   E : ℝ
-  /-- The universal functional value `⟨ψ| T + W |ψ⟩`. -/
+  /-- The universal part `⟨ψ| T + W |ψ⟩` of the energy. -/
   F : ℝ
   /-- Energy decomposition: `E = F + ∫ v·n`. -/
   decomp : E = F + ∫ x, v x * n x ∂μ
 
-/-- **Hohenberg–Kohn I (uniqueness) — the variational reductio / falsifier.** Two external potentials
-`v₁, v₂` with non-degenerate ground states sharing the **same density** `n` cannot both satisfy the
-strict Rayleigh–Ritz inequality (each ground state strictly beats the other's state when evaluated in
-its own potential). Equivalently: distinct ground-state densities arise from potentials differing by
-more than a constant — the density determines the potential.
+/-- **Hohenberg–Kohn I (uniqueness): the variational contradiction.** Two states with the **same
+density** `n`, one for each of the potentials `v₁, v₂`, cannot both satisfy the strict Rayleigh–Ritz
+inequality (each energy is strictly below the energy of the other state in the same potential). So
+potentials with no common ground state have distinct ground-state densities.
 
 `hvar₁`/`hvar₂` are the strict variational bounds, which hold when the two potentials have no common
 ground state; `hn` is the shared density. `CoulombHohenbergKohn` proves the bounds for the
@@ -67,10 +67,11 @@ theorem hohenberg_kohn_uniqueness {v₁ v₂ : X → ℝ}
   -- hvar₁ : E₁ < F₂ + ∫v₁n₂ ; hvar₂ : E₂ < F₁ + ∫v₂n₂ ; hd₁ : E₁ = F₁ + ∫v₁n₂ ; hd₂ : E₂ = F₂ + ∫v₂n₂
   linarith
 
-/-- **Hohenberg–Kohn I (the injectivity / positive form): the potential-to-density map is injective.**
-Two non-degenerate ground states whose strict Rayleigh–Ritz inequalities hold have **distinct
-densities** — so a ground-state density is shared by at most one potential (up to the additive constant
-absorbed into the energy decomposition). The contrapositive of `hohenberg_kohn_uniqueness`. -/
+/-- **Hohenberg–Kohn I (positive form).** Two states whose strict Rayleigh–Ritz inequalities hold
+have **distinct densities**. For ground states the inequalities hold when the two potentials have no
+common ground state, so such potentials have distinct ground-state densities. That potentials with a
+common ground state differ by a constant is not proved here. The contrapositive of
+`hohenberg_kohn_uniqueness`. -/
 theorem hohenberg_kohn_density_injective {v₁ v₂ : X → ℝ}
     (g₁ : GroundStateData v₁ μ) (g₂ : GroundStateData v₂ μ)
     (hvar₁ : g₁.E < g₂.F + ∫ x, v₁ x * g₂.n x ∂μ)

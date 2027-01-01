@@ -1076,7 +1076,7 @@ def fullSymCorrelation (ℏ m Ω β t : ℝ) : ℂ :=
   (fullCorrelation ℏ m Ω β t + fullCorrelation ℏ m Ω β (-t)) / 2
 
 /-- The response function `(i / ℏ) (⟨X(t) X⟩ - ⟨X(-t) X⟩)` without a cutoff. It is the uniform limit
-of the response functions of the cut-off systems (`norm_fullResponse_sub_le`). -/
+of the response functions of the cut-off systems (`tendstoUniformly_response`). -/
 def fullResponse (ℏ m Ω β t : ℝ) : ℂ :=
   Complex.I / ℏ * (fullCorrelation ℏ m Ω β t - fullCorrelation ℏ m Ω β (-t))
 
@@ -1256,15 +1256,6 @@ theorem tendstoUniformly_response (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (
   rw [commutatorMean_eq hr0 hr, sub_sub_cancel] at hM
   rw [dist_eq_norm]
   exact (norm_fullResponse_sub_le hℏ hm hΩ hβ M t).trans_lt hM
-
-/-- At every time the correlation and the response at the cutoff `M` tend to those without a
-cutoff. -/
-theorem tendsto_correlation_response (hℏ : 0 < ℏ) (hm : 0 < m) (hΩ : 0 < Ω) (hβ : 0 < β)
-    (t : ℝ) :
-    Tendsto (fun M => correlation ℏ m Ω β M t) atTop (𝓝 (fullCorrelation ℏ m Ω β t)) ∧
-      Tendsto (fun M => response ℏ m Ω β M t) atTop (𝓝 (fullResponse ℏ m Ω β t)) :=
-  ⟨(tendstoUniformly_correlation hℏ hm hΩ hβ).tendsto_at t,
-    (tendstoUniformly_response hℏ hm hΩ hβ).tendsto_at t⟩
 
 /-- **Lines of the noise and of the response without a cutoff**, at every frequency `ω`. They lie
 at `± Ω`. At `Ω` the coefficients of the delta function in `S` and `Im χ` are

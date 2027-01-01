@@ -14,14 +14,15 @@ states in two such potentials have the same density almost everywhere, the nucle
 
 ## Argument
 
-* Equal densities turn the two variational inequalities into equalities, so a ground state of one
-  potential is a ground state of the other (Hohenberg and Kohn 1964).
 * A ground state solves the Schrödinger equation
   (`ElectronState.IsCoulombGroundState.hamiltonian_apply`). Subtracting the equations of a common
-  ground state `Ψ` leaves `Σ_i (v - w)(x_i) Ψ = (E_v - E_w) Ψ`.
+  ground state `Ψ` of two potentials leaves `Σ_i (v - w)(x_i) Ψ = (E_v - E_w) Ψ`.
 * `Ψ` is nonzero on a set of positive measure, and there `Σ_i (v - w)(x_i)` is constant.
   `sum_coulombPotential_rigidity` then gives equal charge measures. No unique continuation theorem
   for `Ψ` is used.
+* So if the charge measures differ, the potentials have no common ground state and both variational
+  inequalities are strict. For equal densities their sum is a contradiction (Hohenberg and Kohn
+  1964).
 
 This proves the strict inequalities that `hohenberg_kohn_uniqueness` takes as hypotheses
 (`ElectronState.coulombGroundEnergy_lt_of_chargeMeasure_ne`), and the proof of
@@ -38,7 +39,8 @@ For more electrons or nuclei existence is not proved here.
 ## Scope
 
 * Fixed nuclei, non-relativistic electrons, no magnetic field and no spin-dependent term. The
-  potentials are finite Coulomb sums plus a constant; other potentials are not treated.
+  potentials are finite Coulomb sums plus a constant; other potentials are not treated. The two
+  systems that are compared have the same number of electrons, mass and electron repulsion.
 * States are in the domain of the self-adjoint Hamiltonian, whose spin components are `H²`
   (`mem_antisymmetricHamiltonian_closure_domain_iff_sobolev` in `MolecularSobolevDomain`). A
   ground state is a minimiser over these states. Minimisers of the energy form over `H¹` are not
@@ -370,7 +372,8 @@ theorem hohenberg_kohn_coulomb (hN : 0 < N) {Ψ Φ : ElectronState N m hm} {c c'
     (electronDensity_eq_of_ae_eq hd) h1 h2
 
 /-- **The density fixes the potential up to a constant.** Under the hypotheses of
-`hohenberg_kohn_coulomb` the two potentials differ by `c - c'` at every point. -/
+`hohenberg_kohn_coulomb` the two potentials differ by `c - c'` at every point (at a nucleus with the
+convention of `coulombPotential`). -/
 theorem hohenberg_kohn_coulomb_potential (hN : 0 < N) {Ψ Φ : ElectronState N m hm} {c c' : ℝ}
     {nuclei nuclei' : Finset (Space 3 × ℝ)} (hΨ : Ψ.IsCoulombGroundState c nuclei)
     (hΦ : Φ.IsCoulombGroundState c' nuclei') (hd : Ψ.density =ᵐ[volume] Φ.density) (r : Space 3) :
@@ -438,7 +441,9 @@ private lemma hasLineDerivAt_norm_sub {a x : Space d} (hx : x ≠ a) (i : Fin d)
 private lemma hasLineDerivAt_coord (a x : Space d) (i : Fin d) :
     HasLineDerivAt ℝ (fun y => (y - a) i) 1 x (Space.basis i) := by
   have h : (fun t : ℝ => (x + t • Space.basis i - a) i) = fun t : ℝ => (x - a) i + t := by
-    funext t; simp; ring
+    funext t
+    simp only [Space.sub_apply, Space.add_apply, Space.smul_apply, Space.basis_self, mul_one]
+    ring
   show HasDerivAt (fun t : ℝ => (x + t • Space.basis i - a) i) 1 0
   rw [h]
   exact (hasDerivAt_id (0 : ℝ)).const_add _
@@ -940,8 +945,9 @@ theorem exists_isCoulombGroundState_one_electron (m : ℝ) (hm : 0 < m) (R : Spa
     (hΨ.trans (groundStateEnergy_one_electron m hm R hZ).symm)⟩
 
 /-- **The density of a one-electron ground state fixes the nucleus.** Ground states of one electron
-in the fields of two nuclei with positive charges have the same density only if position and charge
-agree. Both ground states exist, by `exists_isCoulombGroundState_one_electron`. -/
+in the fields of two nuclei, the first of positive charge `Z`, have the same density only if
+position and charge agree. The charge `Z'` is not assumed positive. For `Z' > 0` both ground
+states exist, by `exists_isCoulombGroundState_one_electron`. -/
 theorem nucleus_eq_of_one_electron_density {m : ℝ} {hm : 0 < m} {R R' : Space 3} {Z Z' : ℝ}
     (hZ : 0 < Z) {c c' : ℝ} {Ψ Φ : ElectronState 1 m hm}
     (hΨ : Ψ.IsCoulombGroundState c {(R, Z)}) (hΦ : Φ.IsCoulombGroundState c' {(R', Z')})
