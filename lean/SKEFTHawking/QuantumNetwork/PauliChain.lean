@@ -31,7 +31,8 @@ the lower bound when every `εⱼ ≤ 1/2`, the upper bound always.
 * `diamondDist_bitFlip_after_dephasing_eq` : the upper bound is attained for two steps.
 * `diamondDistGen_depolarizing_replicate`, `diamondDist_dephasing_after_depolarizing_eq` : exact
   values for depolarizing noise.
-* `pauliChain_lower_fails_of_large_error` : the condition `εⱼ ≤ 1/2` cannot be dropped.
+* `pauliChain_lower_fails_of_large_error` : the condition `εⱼ ≤ 1/2` cannot be
+  dropped. It is not necessary for every step: the two-step bound `pauliError_conv_mem_Icc` needs none.
 * `exists_coherent_errors_cancel` : no positive lower bound of this kind for general channels.
 
 Scope. The noise of different steps is independent and its law does not depend on earlier outcomes;
@@ -218,7 +219,8 @@ theorem pauliError_conv_mem_Icc {p q : (Fin N → Fin 4) → ℝ} (hp : IsPauliL
 
 /-! ## The diamond distance: dependence on the map, unitary invariance, value -/
 
-/-- A fixed channel applied first does not increase the distance. -/
+/-- A fixed channel applied first does not increase the distance. This generalises
+`diamondDist_composeKraus_right` to different numbers of Kraus operators. -/
 theorem diamondDistGen_composeKraus_right_le {a b c : ℕ} (K : Fin a → Matrix (Fin n) (Fin n) ℂ)
     (L : Fin b → Matrix (Fin n) (Fin n) ℂ) {V : Fin c → Matrix (Fin n) (Fin n) ℂ}
     (hV : IsKrausChannel V) :
