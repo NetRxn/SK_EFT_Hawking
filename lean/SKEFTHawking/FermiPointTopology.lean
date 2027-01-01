@@ -52,12 +52,17 @@ structure FermiPointData where
   /-- Whether approximate CP symmetry is present (required for VZ reduction) -/
   has_CP_symmetry : Bool
 
-/-- The topological charge N is classified by π₂(S²) = ℤ.
-    This is the Brouwer degree of the hedgehog map.
-    (Full proof requires homotopy theory not yet in Mathlib.) -/
+/-- This statement says only that the field `charge` of a `FermiPointData` record lies in the set of
+    all integers. It holds by the type of the field and has no topological content: the record
+    carries no Hamiltonian, π₂(S²) ≅ ℤ is not proved, and `charge` is not shown to be a degree.
+
+    A charge computed from a field is in `TopologicalBand.GapClosingCharge`. There the charge of a
+    gap closing in a `C²` two-band family is the difference of the Chern numbers of two slices. It
+    is an integer (`TopologicalBand.exists_int_eq_gapClosingCharge`), does not depend on the slices
+    as long as the gap closes only at one parameter value between them
+    (`TopologicalBand.gapClosingCharge_eq_of_slices`), and takes the values 1 and -1 in the Haldane
+    family. Its relation to the degree on a small sphere about one node is not proved there. -/
 theorem fermi_point_classification_pi2 :
-    -- π₂(S²) ≅ ℤ is the classifying group
-    -- For now, we state that the charge takes integer values
     ∀ (fp : FermiPointData), fp.charge ∈ Set.univ := fun _ => Set.mem_univ _
 
 /-! ## 2. The VZ Reduction Theorem (|N|=1 → U(1) + Vierbein) -/
@@ -466,9 +471,9 @@ computed. The statement only reads the status label. -/
 theorem adw_requires_nonperturbative :
     current_emergence_status.step5_adw_condensation ≠ .theorem := by decide
 
-/-- This statement is `2 = 2`. The point it records is not proved here: an emergent SU(2) that couples
-to both chiralities does not give the chiral SU(2)_L of the Standard Model, whatever the size of the
-tetrad coupling. -/
+/-- This statement is `2 = 2`. The point it records is not proved here: an emergent SU(2) that
+couples to both chiralities does not give the chiral SU(2)_L of the Standard Model, whatever the
+size of the tetrad coupling. -/
 theorem chirality_is_independent_obstruction :
     (2 : ℕ) = 2 := rfl
 
@@ -499,7 +504,7 @@ theorem coupling_deficit_downgrades_step5 :
 FermiPointTopology module: Volovik-Zubkov Fermi-point gauge emergence.
 
 Wave 1 (complete):
-  - FermiPointData: topological charge N classified by π₂(S²) = ℤ
+  - FermiPointData: topological charge N, an integer field of the record (no degree is computed)
   - VZ Theorem 2.1: |N|=1 → U(1) + vierbein, no spin connection (PROVED)
   - Mechanism A vs B distinction
   - Selch-Zubkov 2025: mixed spin connection

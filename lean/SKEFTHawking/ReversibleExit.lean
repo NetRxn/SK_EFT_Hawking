@@ -510,7 +510,7 @@ theorem twoWell_wrong_le {t : ℝ} (ht : 0 ≤ t) :
       fin_cases y <;> simp_all [twoWell])
     zero_le_one (by simp [twoWell]) (by simp) ht
   refine h.trans_eq ?_
-  simp [twoWellLaw]
+  norm_num [twoWellLaw]
   ring
 
 end SKEFTHawking.ReversibleExit

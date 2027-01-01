@@ -27,8 +27,8 @@ the product of the two messages on an incidence. All beliefs and updates are tho
   fixed-point beliefs, that is, minus `∑ a, U_a + ∑ v, (d_v - 1) * H_v` with the entropy
   `H_v = -∑ x, b_v x * log (b_v x)`.
 * `bethe_stationary_in_beliefs`: the first variation of the Bethe free energy vanishes at those
-  beliefs, among beliefs with matching marginals. `triangle_belief_direction` is an instance with a
-  nonzero direction.
+  beliefs, among beliefs with matching marginals. The converse in the beliefs is not proved here.
+  `triangle_belief_direction` is an instance with a nonzero direction.
 
 ## Scope
 
@@ -37,7 +37,8 @@ Physics, and Computation, 2009); no novelty is claimed. Factors and messages are
 error bound is to the Bethe value at the fixed point, not to the exact `log Z`
 (`triangle_bethe_ne_exact`). Evaluate `log Z_B` from the stopped messages: the bound says nothing
 about a Bethe free energy computed from stopped beliefs. A stationary point need not be an extremum
-(`triangle_saddle`).
+(`triangle_saddle`). As in the library, factor beliefs are functions of all variables;
+`logZB_eq_local_add` gives the constant that separates them from sums over factor scopes.
 
 The library sums a factor belief over assignments of all variables. For scope-local factors this
 adds `∑ a, (n - d_a) * log |X|` to the value with local sums (`logZB_eq_local_add`).

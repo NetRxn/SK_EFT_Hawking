@@ -19,8 +19,9 @@ A single `phase_6r_prime_substantive_closure` theorem bundling:
    substrate iso.
 4. **Original W4-η-1 substrate η-invariant**: `substrateEtaInvariant s :=
    ZMod.toAddCircle s.z16_class` + substantive vanishing biconditional.
-5. **W2.3 v2 DMNO biconditional**: `IsDMNOBiconditional B := Is3DTQFTBraided B ↔
-   HasLagrangianAlgebra B` (KEEP tracked Prop #6).
+5. **`IsDMNOBiconditional B := Is3DTQFTBraided B ↔ HasLagrangianAlgebra B`** is not
+   among the conjuncts. It holds for every monoidal category `B`
+   (`isDMNOBiconditional_holds`) and is not the theorem of arXiv:1009.2117.
 6. **M1 FPdim infrastructure**: `FrobeniusPerronDim` typeclass +
    `IsLagrangianAlgebraFPdimRefined`.
 7. **M2 Layer A Drinfeld-center biproducts**: `biprodBraidingIso` via
@@ -42,8 +43,14 @@ A single `phase_6r_prime_substantive_closure` theorem bundling:
 - No new axioms (Invariant #15 maintained).
 - No `sorry`.
 - All claims are either substantive Mathlib chain compositions OR
-  legitimately-tracked Props (KT 1990 + DMNO 2010 + the per-instance
+  legitimately-tracked Props (KT 1990 + the per-instance
   values in HasStiefelWhitney instances).
+- Conjuncts 5, 41 and 42 use `IsLagrangianAlgebra` or anyon sets. The predicate
+  `IsLagrangianAlgebra` omits the dimension condition `FPdim(L)² = FPdim(B)`, and its
+  witness in 41 and 42 is the tensor unit, which is Lagrangian in the usual sense only
+  in a category of total dimension 1. No conjunct is a statement about gapped
+  boundaries of a TQFT or about Witt triviality. What is proved about gapped boundaries
+  is `GappedWalls.IsBoundaryVector.central_charge` in `GappedWalls.lean`.
 
 ## Remaining for Phase 6r' close (post-this-module)
 
@@ -64,11 +71,12 @@ All M3/A5/M5/M-R items closed across Sessions 2-5:
   Round 1 (3 REQUIRED + 5 ADVISORY) → Round 2 (0 BLOCKER + 0 REQUIRED + 2 ADVISORY).
 
 **Final closure: 68 conjuncts, build clean, zero sorries, zero new axioms,
-2 honest tracked Props IN PHASE 6R/6R-PRIME SYMTFT SCOPE (KT 1990 Pin⁺
-bordism + DMNO 2010 Witt-trivial ⟺ Lagrangian-algebra biconditional),
-both meeting 3-criterion bar. Project-wide tracked-Prop count is 7 per
-`docs/PERMANENT_TRACKED_HYPOTHESES.md` §6 posture summary (pre-Phase-6r:
-4 + active `SolovayKitaevQuantitativeContract`; Phase 6r/6r-prime: 2 new).**
+1 named Prop from the literature (KT 1990 Pin⁺ bordism, conjunct 4).**
+`IsDMNOBiconditional` is not a tracked hypothesis: it holds for every
+monoidal category. This module does not state the theorem of Davydov, Müger,
+Nikshych and Ostrik on Witt triviality and Lagrangian algebras.
+`docs/PERMANENT_TRACKED_HYPOTHESES.md` lists the tracked hypotheses of the
+project.
 
 **Post-Session-5 strengthening (2026-05-26):** Round-3 adversarial review
 surfaced two REQUIREDs that have been remediated:

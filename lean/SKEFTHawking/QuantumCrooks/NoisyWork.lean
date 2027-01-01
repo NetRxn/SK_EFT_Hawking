@@ -20,13 +20,15 @@ instance when it dephases in the energy basis (`transition_dephasingKraus`).
   so the backward weights need not sum to one.
 * `sum_joint_exp`: the average of `exp(-β(W - ΔF))` is `g = tr[ρ₁ Φ(1)]` (`efficacy`), with `ρ₁`
   the Gibbs state at the final energies.
-* `average_ge`: `⟨W⟩ ≥ ΔF - β⁻¹ log g` for `β > 0`.
-* `efficacy_eq_one_of_unital`, `efficacy_eq_one_iff_diag`: `g = 1` for unital channels, and,
-  at a fixed `β ≠ 0`, `g = 1` for all final energies exactly when the diagonal of `Φ(1)` is one.
-  This is weaker than `Φ(1) = 1` (`plusReset_control`).
-* `efficacy_ampDampKraus`: amplitude damping has `g = 1 + γ tanh(βΔ/2)`.
-* `joint_crooks_of_unitary`, `crooks_shifted_of_unitary`: one unitary Kraus operator returns the
-  relations of `FiniteWork`.
+* `average_ge`, `average_le`: `⟨W⟩ ≥ ΔF - β⁻¹ log g` for `β > 0`, with the inequality reversed for
+  `β < 0`. Both follow from `neg_mul_average_sub_le`, which holds at every real `β`.
+* `efficacy_eq_one_of_diag`, `efficacy_eq_one_iff_diag`: `g = 1` if the diagonal of `Φ(1)` is one,
+  and, at a fixed `β ≠ 0`, `g = 1` for all final energies only then. This is weaker than
+  `Φ(1) = 1` (`plusReset_control`). Unital channels are the special case
+  `efficacy_eq_one_of_unital`.
+* `efficacy_ampDampKraus`, `average_ge_ampDampKraus`: amplitude damping has
+  `g = 1 + γ tanh(βΔ/2)`, and the corresponding bound on the average.
+* `crooks_shifted_of_unitary`: one unitary Kraus operator returns the relations of `FiniteWork`.
 
 These relations are known: D. Kafri and S. Deffner, Phys. Rev. A 86, 044302 (2012);
 A. E. Rastegin, J. Stat. Mech. (2013) P06016; T. Albash, D. A. Lidar, M. Marvian and P. Zanardi,
@@ -211,10 +213,10 @@ theorem efficacy_pos {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K) :
 /-- Average change of the measured energy. -/
 def average : ℝ := ∑ i, ∑ f, joint K E₀ β i f * (E₁ f - E₀ i)
 
-/-- **Bound on the average.** `⟨W⟩ ≥ ΔF - β⁻¹ log g` for `β > 0`, by convexity of the
+/-- **Convexity bound at every real `β`.** `-β (⟨W⟩ - ΔF) ≤ log g`, by convexity of the
 exponential. `W` includes any heat exchanged by the noise. -/
-theorem average_ge {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K) (hβ : 0 < β) :
-    deltaF E₀ E₁ β - β⁻¹ * Real.log (efficacy K E₁ β) ≤ average K E₀ E₁ β := by
+theorem neg_mul_average_sub_le {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K) :
+    -β * (average K E₀ E₁ β - deltaF E₀ E₁ β) ≤ Real.log (efficacy K E₁ β) := by
   have hsum : ∑ p : n × n, joint K E₀ β p.1 p.2 = 1 := by
     rw [Fintype.sum_prod_type]; exact sum_joint E₀ β hK
   have hJ := convexOn_exp.map_sum_le (t := Finset.univ)
@@ -230,27 +232,57 @@ theorem average_ge {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K) (hβ :
     rw [Finset.sum_congr rfl fun p _ => e p, Finset.sum_add_distrib, ← Finset.mul_sum,
       ← Finset.mul_sum, hsum, Fintype.sum_prod_type, average]
     ring
-  rw [hL, Fintype.sum_prod_type, sum_joint_exp K E₀ E₁ β,
+  rwa [hL, Fintype.sum_prod_type, sum_joint_exp K E₀ E₁ β,
     ← Real.le_log_iff_exp_le (efficacy_pos E₁ β hK)] at hJ
-  have h := mul_le_mul_of_nonneg_left hJ (inv_pos.mpr hβ).le
-  have e : β⁻¹ * (-β * (average K E₀ E₁ β - deltaF E₀ E₁ β)) =
-      -(average K E₀ E₁ β - deltaF E₀ E₁ β) := by field_simp
-  rw [e] at h
+
+/-- **Bound on the average.** `⟨W⟩ ≥ ΔF - β⁻¹ log g` for `β > 0`. `W` includes any heat exchanged
+by the noise. -/
+theorem average_ge {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K) (hβ : 0 < β) :
+    deltaF E₀ E₁ β - β⁻¹ * Real.log (efficacy K E₁ β) ≤ average K E₀ E₁ β := by
+  have h := mul_le_mul_of_nonneg_left (neg_mul_average_sub_le E₀ E₁ β hK) (inv_pos.mpr hβ).le
+  rw [← mul_assoc, mul_neg, inv_mul_cancel₀ hβ.ne'] at h
   linarith
 
-/-! ## Unital channels -/
+/-- **At negative `β` the bound is reversed.** `⟨W⟩ ≤ ΔF - β⁻¹ log g` for `β < 0`. -/
+theorem average_le {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K) (hβ : β < 0) :
+    average K E₀ E₁ β ≤ deltaF E₀ E₁ β - β⁻¹ * Real.log (efficacy K E₁ β) := by
+  have h := mul_le_mul_of_nonpos_left (neg_mul_average_sub_le E₀ E₁ β hK)
+    (inv_lt_zero.mpr hβ).le
+  rw [← mul_assoc, mul_neg, inv_mul_cancel₀ hβ.ne] at h
+  linarith
+
+/-! ## Channels for which the diagonal of `Φ(1)` is one -/
+
+/-- If the diagonal of `Φ(1)` is one, then `g = 1` at all final energies and every `β`. -/
+theorem efficacy_eq_one_of_diag {K : Fin m → Matrix n n ℂ} (h : ∀ f, krausMap K 1 f f = 1) :
+    efficacy K E₁ β = 1 := by
+  have hr : ∀ f, ∑ i, transition K i f = 1 := fun f => by
+    apply Complex.ofReal_injective
+    rw [← krausMap_one_diag, h, Complex.ofReal_one]
+  simp only [efficacy, hr, mul_one, gibbsWeights_normalized]
+
+/-- If the diagonal of `Φ(1)` is one and `β > 0`, the average obeys the bound of the unitary
+case. -/
+theorem average_ge_of_diag {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K)
+    (h : ∀ f, krausMap K 1 f f = 1) (hβ : 0 < β) :
+    deltaF E₀ E₁ β ≤ average K E₀ E₁ β := by
+  simpa [efficacy_eq_one_of_diag E₁ β h] using average_ge E₀ E₁ β hK hβ
+
+/-- If the diagonal of `Φ(1)` is one and `β < 0`, the bound of the unitary case is reversed. -/
+theorem average_le_of_diag {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K)
+    (h : ∀ f, krausMap K 1 f f = 1) (hβ : β < 0) :
+    average K E₀ E₁ β ≤ deltaF E₀ E₁ β := by
+  simpa [efficacy_eq_one_of_diag E₁ β h] using average_le E₀ E₁ β hK hβ
 
 /-- For a unital channel `g = 1` at all final energies and every `β`. -/
 theorem efficacy_eq_one_of_unital {K : Fin m → Matrix n n ℂ} (h : krausMap K 1 = 1) :
-    efficacy K E₁ β = 1 := by
-  apply Complex.ofReal_injective
-  rw [← trace_gibbs_mul_krausMap_one, h, Matrix.mul_one,
-    FinitePositiveKernel.GibbsReset.density_trace, gibbsWeights_normalized]
+    efficacy K E₁ β = 1 :=
+  efficacy_eq_one_of_diag E₁ β fun f => by rw [h, Matrix.one_apply_eq]
 
 /-- For a unital channel and `β > 0` the average obeys the bound of the unitary case. -/
 theorem average_ge_of_unital {K : Fin m → Matrix n n ℂ} (hK : IsKrausChannel K)
-    (h : krausMap K 1 = 1) (hβ : 0 < β) : deltaF E₀ E₁ β ≤ average K E₀ E₁ β := by
-  simpa [efficacy_eq_one_of_unital E₁ β h] using average_ge E₀ E₁ β hK hβ
+    (h : krausMap K 1 = 1) (hβ : 0 < β) : deltaF E₀ E₁ β ≤ average K E₀ E₁ β :=
+  average_ge_of_diag E₀ E₁ β hK (fun f => by rw [h, Matrix.one_apply_eq]) hβ
 
 omit [Nonempty n] in
 /-- `tr[ρ₁ Φ(1)] = 1` for every diagonal density matrix `ρ₁` exactly when the diagonal of `Φ(1)`
@@ -300,11 +332,7 @@ theorem efficacy_eq_one_iff_diag (hβ : β ≠ 0) :
       Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h1
     simp only [Pi.zero_apply, mul_zero, Real.exp_zero, one_mul] at h0
     rw [krausMap_one_diag, show ∑ i, transition K i f = 1 by linarith, Complex.ofReal_one]
-  · intro h E
-    have hr : ∀ f, ∑ i, transition K i f = 1 := fun f => by
-      apply Complex.ofReal_injective
-      rw [← krausMap_one_diag, h, Complex.ofReal_one]
-    simp only [efficacy, hr, mul_one, gibbsWeights_normalized]
+  · exact fun h E => efficacy_eq_one_of_diag E β h
 
 omit [Nonempty n] in
 /-- A channel with Hermitian Kraus operators is unital. -/
@@ -351,28 +379,38 @@ theorem plusReset_control :
     IsKrausChannel plusResetKraus ∧ krausMap plusResetKraus 1 = !![1, 1; 1, 1] ∧
       krausMap plusResetKraus 1 ≠ 1 ∧
       ∀ (E : Fin 2 → ℝ) (b : ℝ), efficacy plusResetKraus E b = 1 := by
-  have hs : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
-    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]; norm_num
+  have hs : (Real.sqrt (1 / 2) : ℂ) * (Real.sqrt (1 / 2) : ℂ) = 1 / 2 := by
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]; norm_num
+  have hl : ∀ A : Matrix (Fin 2) (Fin 2) ℂ, ((Real.sqrt (1 / 2) : ℂ) • A) *
+      ((Real.sqrt (1 / 2) : ℂ) • A)ᴴ = (1 / 2 : ℂ) • (A * Aᴴ) := fun A => by
+    rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, smul_mul_smul_comm, hs]
+  have hr : ∀ A : Matrix (Fin 2) (Fin 2) ℂ, ((Real.sqrt (1 / 2) : ℂ) • A)ᴴ *
+      ((Real.sqrt (1 / 2) : ℂ) • A) = (1 / 2 : ℂ) • (Aᴴ * A) := fun A => by
+    rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, smul_mul_smul_comm, hs]
   have hΦ : krausMap plusResetKraus 1 = !![1, 1; 1, 1] := by
+    simp only [krausMap, plusResetKraus, Fin.sum_univ_two, Matrix.mul_one, hl]
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [krausMap, plusResetKraus, Fin.sum_univ_two, Matrix.mul_apply] <;>
-      linear_combination 2 * hs
-  refine ⟨?_, hΦ, ?_, ?_⟩
-  · unfold IsKrausChannel
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+  refine ⟨?_, hΦ, ?_, fun E b => efficacy_eq_one_of_diag E b fun f => ?_⟩
+  · simp only [IsKrausChannel, plusResetKraus, Fin.sum_univ_two, hr]
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [plusResetKraus, Fin.sum_univ_two, Matrix.mul_apply] <;>
-      linear_combination 2 * hs
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
   · intro h
     have := congrFun (congrFun (hΦ.symm.trans h) 0) 1
     simp at this
-  · intro E b
-    have h := gibbsWeights_normalized E b
-    rw [Fin.sum_univ_two] at h
-    apply Complex.ofReal_injective
-    rw [← trace_gibbs_mul_krausMap_one, hΦ, ← h]
-    simp [Matrix.trace, density, Matrix.diagonal_mul, Fin.sum_univ_two]
+  · rw [hΦ]
+    fin_cases f <;> rfl
+
+/-- `average_ge_of_diag` covers a channel that is not unital. -/
+example (E₀ E₁ : Fin 2 → ℝ) (hβ : 0 < β) :
+    deltaF E₀ E₁ β ≤ average plusResetKraus E₀ E₁ β :=
+  average_ge_of_diag E₀ E₁ β plusReset_control.1
+    (fun f => by rw [plusReset_control.2.1]; fin_cases f <;> rfl) hβ
+
+/-- `average_le_of_diag` covers the same channel at `β = -1`. -/
+example (E₀ E₁ : Fin 2 → ℝ) : average plusResetKraus E₀ E₁ (-1) ≤ deltaF E₀ E₁ (-1) :=
+  average_le_of_diag E₀ E₁ (-1) plusReset_control.1
+    (fun f => by rw [plusReset_control.2.1]; fin_cases f <;> rfl) (by norm_num)
 
 /-! ## Amplitude damping -/
 
@@ -410,10 +448,25 @@ theorem efficacy_ampDampKraus {γ : ℝ} (h0 : 0 ≤ γ) (h1 : γ ≤ 1) (E : Fi
     have h := gibbsWeights_normalized E β
     rw [Fin.sum_univ_two] at h
     exact_mod_cast h
+  have ht : (density (gibbsWeights E β) *
+      !![((1 + γ : ℝ) : ℂ), 0; 0, ((1 - γ : ℝ) : ℂ)]).trace =
+        gibbsWeights E β 0 * ((1 + γ : ℝ) : ℂ) + gibbsWeights E β 1 * ((1 - γ : ℝ) : ℂ) := by
+    simp [Matrix.trace, density, Matrix.diagonal_mul, Fin.sum_univ_two]
   apply Complex.ofReal_injective
-  rw [← trace_gibbs_mul_krausMap_one, krausMap_ampDampKraus_one h0 h1, ← gibbsWeights_two_level]
-  simp [Matrix.trace, density, Matrix.diagonal_mul, Fin.sum_univ_two]
+  rw [← trace_gibbs_mul_krausMap_one, krausMap_ampDampKraus_one h0 h1, ← gibbsWeights_two_level,
+    ht]
+  push_cast
   linear_combination hn
+
+/-- **Bound on the average for amplitude damping.** With `Δ = E₁ 1 - E₁ 0` and `β > 0`,
+`⟨W⟩ ≥ ΔF - β⁻¹ log (1 + γ tanh(βΔ/2))`. For `Δ > 0` and `γ > 0` this is below `ΔF`, because `W`
+includes the heat that leaves the system. -/
+theorem average_ge_ampDampKraus {γ : ℝ} (h0 : 0 ≤ γ) (h1 : γ ≤ 1) (E₀ E₁ : Fin 2 → ℝ)
+    (hβ : 0 < β) :
+    deltaF E₀ E₁ β - β⁻¹ * Real.log (1 + γ * Real.tanh (β * (E₁ 1 - E₁ 0) / 2)) ≤
+      average (ampDampKraus γ) E₀ E₁ β := by
+  rw [← efficacy_ampDampKraus β h0 h1]
+  exact average_ge E₀ E₁ β (isKrausChannel_ampDampKraus h0 h1) hβ
 
 /-- For amplitude damping `g = 1` only without damping or when `βΔ = 0`. -/
 theorem efficacy_ampDampKraus_eq_one_iff {γ : ℝ} (h0 : 0 ≤ γ) (h1 : γ ≤ 1) (E : Fin 2 → ℝ) :
@@ -421,6 +474,35 @@ theorem efficacy_ampDampKraus_eq_one_iff {γ : ℝ} (h0 : 0 ≤ γ) (h1 : γ ≤
   rw [efficacy_ampDampKraus β h0 h1, add_eq_left, mul_eq_zero, Real.tanh_eq_sinh_div_cosh,
     div_eq_zero_iff, Real.sinh_eq_zero, or_iff_left (Real.cosh_pos _).ne',
     div_eq_zero_iff, or_iff_left (two_ne_zero (α := ℝ))]
+
+/-- **Control: the correction is needed.** Full amplitude damping (`γ = 1`) at `β = 1` with the
+energies `0, 1` before and after has `ΔF = 0` and `⟨W⟩ = -1 / (1 + e) < 0`. So
+`average_ge_of_diag` is false without the hypothesis on the diagonal of `Φ(1)`. -/
+theorem ampDamp_control :
+    deltaF ![0, 1] ![0, 1] 1 = 0 ∧
+      average (ampDampKraus 1) ![0, 1] ![0, 1] 1 = -1 / (1 + Real.exp 1) := by
+  refine ⟨by simp [deltaF], ?_⟩
+  have hZ : Z (![0, 1] : Fin 2 → ℝ) 1 = 1 + Real.exp (-1) := by
+    rw [Z_eq_sum, Fin.sum_univ_two]; simp
+  have hw : gibbsWeights (![0, 1] : Fin 2 → ℝ) 1 1 = (1 + Real.exp (-1))⁻¹ * Real.exp (-1) := by
+    change (Z ![0, 1] 1)⁻¹ * Real.exp (-1 * 1) = _
+    rw [hZ]; norm_num
+  have ha : average (ampDampKraus 1) ![0, 1] ![0, 1] 1 =
+      -gibbsWeights (![0, 1] : Fin 2 → ℝ) 1 1 := by
+    simp [average, joint, transition, ampDampKraus, Fin.sum_univ_two]
+  have he : Real.exp 1 * Real.exp (-1) = 1 := by rw [← Real.exp_add]; simp
+  have h0 := Real.exp_pos 1
+  have h1 := Real.exp_pos (-1)
+  rw [ha, hw]
+  field_simp
+  linear_combination -he
+
+/-- Trace preservation and `β > 0` alone do not give `ΔF ≤ ⟨W⟩`. -/
+example : ¬ ∀ K : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ, IsKrausChannel K →
+    deltaF ![0, 1] ![0, 1] 1 ≤ average K ![0, 1] ![0, 1] 1 := fun h => by
+  have h1 := h _ (isKrausChannel_ampDampKraus zero_le_one le_rfl)
+  rw [ampDamp_control.1, ampDamp_control.2] at h1
+  exact absurd h1 (not_le.2 (div_neg_of_neg_of_pos (by norm_num) (by positivity)))
 
 /-! ## One unitary -/
 
@@ -449,7 +531,7 @@ theorem adjointKraus_unitaryFamily (U : Matrix.unitaryGroup n ℂ) :
     adjointKraus (unitaryFamily U) = unitaryFamily U⁻¹ := rfl
 
 /-- The statement of `FiniteTPM.joint_crooks`, obtained from `joint_pair`. -/
-theorem joint_crooks_of_unitary (U : Matrix.unitaryGroup n ℂ) (i f : n) (W : ℝ)
+example (U : Matrix.unitaryGroup n ℂ) (i f : n) (W : ℝ)
     (h : E₁ f - E₀ i = W) :
     FiniteTPM.joint U E₀ β i f =
       Real.exp (β * W) * Z E₁ β / Z E₀ β * FiniteTPM.joint U⁻¹ E₁ β f i := by

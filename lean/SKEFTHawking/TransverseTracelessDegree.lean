@@ -269,23 +269,23 @@ noncomputable def transverseLinear : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3
   !![0, X 2, X 1; X 2, 0, X 0; X 1, X 0, 0]
 
 /-- The entries of `transverseLinear` have degree one. -/
-theorem transverseLinear_isHomogeneous(i j : Fin 3) :
+theorem transverseLinear_isHomogeneous (i j : Fin 3) :
     (transverseLinear R i j).IsHomogeneous 1 := by
   have hX : ∀ l : Fin 3, (X l : MvPolynomial (Fin 3) R).IsHomogeneous 1 := isHomogeneous_X R
   have h0 : (0 : MvPolynomial (Fin 3) R).IsHomogeneous 1 := isHomogeneous_zero _ _ _
   fin_cases i <;> fin_cases j <;> first | exact h0 | exact hX _
 
 /-- `transverseLinear` is symmetric. -/
-theorem transverseLinear_isSymm: (transverseLinear R).IsSymm := by
+theorem transverseLinear_isSymm : (transverseLinear R).IsSymm := by
   refine Matrix.IsSymm.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;> rfl
 
 /-- The diagonal of `transverseLinear` is zero, so its trace is zero. -/
-theorem transverseLinear_trace: (transverseLinear R).trace = 0 := by
+theorem transverseLinear_trace : (transverseLinear R).trace = 0 := by
   simp [Matrix.trace_fin_three, transverseLinear]
 
 /-- `transverseLinear` is not zero. -/
-theorem transverseLinear_ne_zero[Nontrivial R] : transverseLinear R ≠ 0 := by
+theorem transverseLinear_ne_zero [Nontrivial R] : transverseLinear R ≠ 0 := by
   intro h
   have h1 := congrArg (eval ![0, 0, 1]) (congrFun (congrFun h 0) 1)
   simp [transverseLinear] at h1

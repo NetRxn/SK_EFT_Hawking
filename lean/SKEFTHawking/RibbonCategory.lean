@@ -137,7 +137,10 @@ noncomputable def su2k1_data : PreModularData ℝ where
   d := ![1, 1]
   N := fun i j m => su2kFusion 1 i j m
 
-/-- SU(2)_2 pre-modular data (Ising). -/
+/-- SU(2)_2 pre-modular data. The Ising theory has the same `S`, `d` and `N` and is a different
+theory: its twist of `σ` is `exp(πi/8)` instead of `exp(3πi/8)`, and its central charge is `1/2`
+instead of `3/2`. `PreModularData` records neither twists nor central charge, so it does not
+separate the two; see `ising_vs_su2k2` in `SelfDualModularData.lean`. -/
 noncomputable def su2k2_data : PreModularData ℝ where
   n := 3
   hn := by norm_num

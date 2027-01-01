@@ -8,8 +8,8 @@ This module completes four statements about the scalar models of
 
 * The criterion `(c² - v²) q² ≤ ω²` for a real axial wavenumber holds for every `v² ≠ c²`, so a
   supersonic strip has no cutoff. At `v² = c²` the criterion fails, and the correct one is given.
-* For `|v| < c`, the frequencies with a real axial wavenumber in the moving strip and none in the
-  static one are exactly those with `(c² - v²) q² ≤ ω² < c² q²`.
+* For `c ≠ 0` and `v² ≠ c²`, the frequencies with a real axial wavenumber in the moving strip and
+  none in the static one are exactly those with `(c² - v²) q² ≤ ω² < c² q²`.
 * In the averaged model the least solution is zero exactly at the mean flow `c / √β`.
 * A nonzero mode between Dirichlet walls exists exactly when `q = n π / W` with `n` a nonzero
   integer.
@@ -82,65 +82,86 @@ theorem sonic_criterion_fails {c v q : ℝ} (hv : v ^ 2 = c ^ 2) (hc : c ≠ 0) 
 
 /-! ## The window between the two cutoffs -/
 
-/-- **The whole window.** For `|v| < c`, a frequency has a real axial wavenumber in the moving
-strip and none in the static strip if and only if `(c² - v²) q² ≤ ω² < c² q²`. -/
-theorem moving_not_static_iff {c v : ℝ} (hv : |v| < c) (q ω : ℝ) :
+/-- **The whole window.** For `c ≠ 0` and `v² ≠ c²`, a frequency has a real axial wavenumber in the
+moving strip and none in the static strip if and only if `(c² - v²) q² ≤ ω² < c² q²`. The flow may
+be supersonic; then the lower condition always holds. Both hypotheses are needed: see
+`sonic_criterion_fails` for `v² = c²`, and for `c = 0`, `v ≠ 0` every `ω ≠ 0` has a real axial
+wavenumber in the moving strip only. -/
+theorem moving_not_static_iff {c v : ℝ} (hc : c ≠ 0) (hv : v ^ 2 ≠ c ^ 2) (q ω : ℝ) :
     ((∃ k : ℝ, StripDispersion c v q ω k) ∧ ¬ ∃ k : ℝ, StripDispersion c 0 q ω k) ↔
       (c ^ 2 - v ^ 2) * q ^ 2 ≤ ω ^ 2 ∧ ω ^ 2 < c ^ 2 * q ^ 2 := by
-  rw [exists_real_axial_iff hv, exists_real_axial_static_iff ((abs_nonneg v).trans_lt hv), not_le]
+  have h0 : (0 : ℝ) ^ 2 ≠ c ^ 2 := by
+    rw [zero_pow two_ne_zero]
+    exact (pow_ne_zero 2 hc).symm
+  rw [exists_real_axial_iff_of_sq_ne hv, exists_real_axial_iff_of_sq_ne h0, not_le,
+    zero_pow two_ne_zero, sub_zero]
 
-/-- **The window is nonempty exactly for a moving strip with `q ≠ 0`.** Hypothesis: `|v| < c`. -/
-theorem window_nonempty_iff {c v : ℝ} (hv : |v| < c) (q : ℝ) :
+/-- **The window is nonempty exactly for a moving strip with `q ≠ 0`.** Hypothesis: `c ≠ 0`. -/
+theorem window_nonempty_iff {c : ℝ} (hc : c ≠ 0) (v q : ℝ) :
     (∃ ω : ℝ, (c ^ 2 - v ^ 2) * q ^ 2 ≤ ω ^ 2 ∧ ω ^ 2 < c ^ 2 * q ^ 2) ↔ v ≠ 0 ∧ q ≠ 0 := by
   constructor
   · rintro ⟨ω, h1, h2⟩
-    constructor <;> rintro rfl <;> linarith
+    constructor <;> rintro rfl <;> nlinarith [sq_nonneg ω]
   · rintro ⟨hv0, hq⟩
-    have hg := subsonic_gap_pos hv
-    have hs : √((c ^ 2 - v ^ 2) * q ^ 2) ^ 2 = (c ^ 2 - v ^ 2) * q ^ 2 :=
-      Real.sq_sqrt (by positivity)
-    refine ⟨_, hs.ge, ?_⟩
-    have : 0 < v ^ 2 * q ^ 2 := by positivity
+    have hs : √(max 0 ((c ^ 2 - v ^ 2) * q ^ 2)) ^ 2 = max 0 ((c ^ 2 - v ^ 2) * q ^ 2) :=
+      Real.sq_sqrt (le_max_left _ _)
+    refine ⟨_, (le_max_right _ _).trans hs.ge, ?_⟩
+    have h1 : 0 < v ^ 2 * q ^ 2 := by positivity
+    have h2 : 0 < c ^ 2 * q ^ 2 := by positivity
     rw [hs]
-    linarith
+    exact max_lt h2 (by linarith)
 
 /-! ## The critical mean flow of the averaged model -/
 
 /-- **Critical mean flow of the averaged model.** Let `μ` be a probability measure on the section
-and `φ ∈ L²(μ)` a profile of mean one. For `c > 0` and `u > 0`, the least `V` with
+and `φ ∈ L²(μ)` a profile of mean one. For `c ≥ 0` and every real `u`, the least `V` with
 `∫ (V - u φ)² ∂μ = c²` exists and is zero if and only if `u = c / √β`, with `β = ∫ φ² ∂μ`. The
-real range of the relation is part of the conclusion and is not assumed. -/
+real range of the relation is part of the conclusion and is not assumed. For `u < 0` the value zero
+can solve the relation, but then `2 u` is a smaller solution. -/
 theorem isLeast_averaged_zero_iff {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {φ : Ω → ℝ}
-    [IsProbabilityMeasure μ] (hφ : MemLp φ 2 μ) (hmean : ∫ y, φ y ∂μ = 1) {c u : ℝ}
-    (hc : 0 < c) (hu : 0 < u) :
+    [IsProbabilityMeasure μ] (hφ : MemLp φ 2 μ) (hmean : ∫ y, φ y ∂μ = 1) {c : ℝ}
+    (hc : 0 ≤ c) (u : ℝ) :
     IsLeast {V : ℝ | ∫ y, (V - u * φ y) ^ 2 ∂μ = c ^ 2} 0 ↔ u = c / √(profileBeta μ φ) := by
   have hβ : 0 < profileBeta μ φ := one_pos.trans_le (one_le_profileBeta hφ hmean)
+  have hs := Real.sqrt_pos.mpr hβ
+  have hs2 := Real.sq_sqrt hβ.le
+  have hmem (V : ℝ) : V ∈ {V : ℝ | ∫ y, (V - u * φ y) ^ 2 ∂μ = c ^ 2} ↔
+      V ^ 2 - 2 * u * V + profileBeta μ φ * u ^ 2 = c ^ 2 := by
+    rw [mem_ofPred_eq, integral_sub_flow_sq hφ hmean]
+  rw [eq_div_iff hs.ne']
   constructor
   · intro h
-    have hr := (exists_averaged_speed_iff hφ hmean c u).mp ⟨0, h.1⟩
-    exact (upstreamBranch_eq_zero_iff hc hβ hu).mp
-      ((upstreamBranch_isLeast hφ hmean hr).unique h)
+    have h0 := (hmem 0).mp h.1
+    have hu : 0 ≤ 2 * u := h.2 ((hmem _).mpr (by linear_combination h0))
+    refine (pow_left_inj₀ (mul_nonneg (by linarith) hs.le) hc two_ne_zero).mp ?_
+    rw [mul_pow, hs2]
+    linear_combination h0
   · intro h
-    have hr : (profileBeta μ φ - 1) * u ^ 2 ≤ c ^ 2 := by
-      rw [h]
-      exact (criticalFlow_inside hc hβ).le
-    have hl := upstreamBranch_isLeast hφ hmean hr
-    rwa [(upstreamBranch_eq_zero_iff hc hβ hu).mpr h] at hl
+    have hu : 0 ≤ u := nonneg_of_mul_nonneg_left (h ▸ hc) hs
+    have h0 : profileBeta μ φ * u ^ 2 = c ^ 2 := by rw [← h, mul_pow, hs2, mul_comm]
+    refine ⟨(hmem 0).mpr (by linear_combination h0), fun V hV ↦ ?_⟩
+    have h1 : V * (V - 2 * u) = 0 := by linear_combination (hmem V).mp hV - h0
+    rcases mul_eq_zero.mp h1 with h2 | h2 <;> linarith
 
 /-- **Parabolic profile.** For `φ(y) = 6 y (1 - y)` on the unit section, the least averaged speed
 is zero exactly at the mean flow `c / √(6/5)`. This is a property of the chosen profile. -/
-theorem parabola_isLeast_zero_iff {c u : ℝ} (hc : 0 < c) (hu : 0 < u) :
+theorem parabola_isLeast_zero_iff {c : ℝ} (hc : 0 ≤ c) (u : ℝ) :
     IsLeast {V : ℝ | ∫ y, (V - u * parabola y) ^ 2 ∂unitSection = c ^ 2} 0 ↔
       u = c / √(6 / 5) := by
-  rw [isLeast_averaged_zero_iff parabola_memLp parabola_mean hc hu, parabola_profileBeta]
+  rw [isLeast_averaged_zero_iff parabola_memLp parabola_mean hc u, parabola_profileBeta]
 
 /-! ## Modes between Dirichlet walls -/
 
 /-- **Shape of a mode that vanishes at the wall `y = 0`.** For `q ≠ 0` a solution of
-`Y'' = -q² Y` on `[0, W]` with `Y 0 = 0` is a multiple of `sin (q y)`. -/
-theorem eqOn_sin_of_wall {W q : ℝ} {Y Y' : ℝ → ℝ} (hW : 0 < W) (hq : q ≠ 0)
+`Y'' = -q² Y` on `[0, W]` with `Y 0 = 0` is a multiple of `sin (q y)`. For `W ≤ 0` the interval is
+empty or a single wall, so no sign hypothesis on `W` is needed. -/
+theorem eqOn_sin_of_wall {W q : ℝ} {Y Y' : ℝ → ℝ} (hq : q ≠ 0)
     (h : IsTransverseSolution W q Y Y') (h0 : Y 0 = 0) :
     ∃ a : ℝ, EqOn Y (fun y => a * Real.sin (q * y)) (Icc 0 W) := by
+  rcases le_or_gt W 0 with hW | hW
+  · refine ⟨0, fun y hy => ?_⟩
+    obtain rfl : y = 0 := le_antisymm (hy.2.trans hW) hy.1
+    simpa using h0
   have hlin (y : ℝ) : HasDerivAt (fun y => q * y) q y := by
     simpa using (hasDerivAt_id y).const_mul q
   have hconst (F : ℝ → ℝ) (hF : ∀ y ∈ Ioo 0 W, HasDerivAt F 0 y) :
@@ -184,7 +205,7 @@ theorem exists_dirichlet_mode_iff {W : ℝ} (hW : 0 < W) (q : ℝ) :
   constructor
   · rintro ⟨Y, Y', h, h0, hYW, y, hy, hne⟩
     have hq := dirichlet_mode_wavenumber_ne_zero h h0 hYW ⟨y, hy, hne⟩
-    obtain ⟨a, ha⟩ := eqOn_sin_of_wall hW hq h h0
+    obtain ⟨a, ha⟩ := eqOn_sin_of_wall hq h h0
     have ha0 : a ≠ 0 := by
       rintro rfl
       exact hne (by simpa using ha hy)
@@ -238,10 +259,22 @@ example : ¬ ∃ k : ℝ, StripDispersion 1 1 1 0 k :=
 /-- The window contains `ω = 9/10` for `c = 1`, `v = 3/5`, `q = 1`. -/
 example : (∃ k : ℝ, StripDispersion 1 (3 / 5) 1 (9 / 10) k) ∧
     ¬ ∃ k : ℝ, StripDispersion 1 0 1 (9 / 10) k :=
-  (moving_not_static_iff (by norm_num [abs_of_pos]) 1 (9 / 10)).mpr (by norm_num)
+  (moving_not_static_iff one_ne_zero (by norm_num) 1 (9 / 10)).mpr (by norm_num)
+
+/-- A supersonic window: for `c = 1`, `v = 2`, `q = 1` the frequency `ω = 1/2` lies in the window
+of `moving_not_static_iff`. -/
+example : (∃ k : ℝ, StripDispersion 1 2 1 (1 / 2) k) ∧ ¬ ∃ k : ℝ, StripDispersion 1 0 1 (1 / 2) k :=
+  (moving_not_static_iff one_ne_zero (by norm_num) 1 (1 / 2)).mpr (by norm_num)
+
+/-- The same supersonic parameters satisfy the conditions of `window_nonempty_iff`, and `ω = 1/2`
+is an explicit element of the window. -/
+example : ((2 : ℝ) ≠ 0 ∧ (1 : ℝ) ≠ 0) ∧
+    ((1 : ℝ) ^ 2 - 2 ^ 2) * 1 ^ 2 ≤ (1 / 2) ^ 2 ∧ (1 / 2 : ℝ) ^ 2 < 1 ^ 2 * 1 ^ 2 :=
+  ⟨(window_nonempty_iff one_ne_zero 2 1).mp ⟨1 / 2, by norm_num, by norm_num⟩,
+    by norm_num, by norm_num⟩
 
 /-- The parabolic profile attains a zero least speed at `c = 1`, `u = 1 / √(6/5)`. -/
 example : IsLeast {V : ℝ | ∫ y, (V - 1 / √(6 / 5) * parabola y) ^ 2 ∂unitSection = 1 ^ 2} 0 :=
-  (parabola_isLeast_zero_iff one_pos (by positivity)).mpr rfl
+  (parabola_isLeast_zero_iff zero_le_one _).mpr rfl
 
 end SKEFTHawking.ShearedChannelReduction

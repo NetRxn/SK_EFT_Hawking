@@ -1,16 +1,22 @@
 /-
-# Phase 6r Wave 1c.2 (also Wave 3a.2) — Gapped boundary conditions
+# Phase 6r Wave 1c.2 (also Wave 3a.2): the predicate `IsGappedTopologicalBoundary`
 
-A *gapped boundary condition* of a 3D TQFT bulk is a topological
-boundary condition for which the boundary theory is gapped (= has no
-massless modes). Per Kapustin-Saulina arXiv:1008.0654 and
-Fuchs-Schweigert-Valentino arXiv:1203.4568, gapped boundaries of
-Reshetikhin-Turaev TQFTs are in bijection with Lagrangian algebras in
-the boundary modular tensor category.
+This module defines `IsGappedTopologicalBoundary B C` as
+`Is3DTQFT B ∧ HasLagrangianAlgebra B` and proves that it holds exactly
+when `B` has a braiding (`isGappedTopologicalBoundary_iff`). The category
+`C` does not enter the definition.
 
-This module ships the **`IsGapped`** and **`HasLagrangianAlgebra`**
-predicates at predicate-substrate level, supplying the interface for
-Wave 3a.3's SM-matter identification (`IsSMMatterTopologicalBoundary`).
+Background, not proved or used here: the gapped boundaries of a 3D TQFT
+given by a modular tensor category `B` correspond to the Lagrangian
+algebras in `B` (Kapustin-Saulina arXiv:1008.0654 in the abelian case,
+Fuchs-Schweigert-Valentino arXiv:1203.4568). A Lagrangian algebra satisfies
+the dimension condition `FPdim(L)² = FPdim(B)`. The predicate
+`HasLagrangianAlgebra` omits it, so nothing about gapped boundaries
+follows from the predicate of this module.
+
+A necessary condition on gapped boundaries is proved for modular data in
+`GappedWalls.lean`: `GappedWalls.IsBoundaryVector.central_charge` says that
+a nonzero solution of the boundary equations forces `c ∈ 8ℤ`.
 
 ## References
 
@@ -21,7 +27,7 @@ Wave 3a.3's SM-matter identification (`IsSMMatterTopologicalBoundary`).
   543; arXiv:1203.4568.
 - Bhardwaj-Copetti-Pajer-Schäfer-Nameki, "Boundary SymTFT,"
   arXiv:2409.02166, SciPost Phys. 19 (2025) 061.
-- Wave 1c.2 `SymTFT/LagrangianAlgebra.lean` — DMNO 2010 anchor.
+- `SymTFT/LagrangianAlgebra.lean`: `HasLagrangianAlgebra` and what it says.
 -/
 import SKEFTHawking.SymTFT.Basic
 import SKEFTHawking.SymTFT.BulkTQFT
@@ -33,55 +39,51 @@ open CategoryTheory
 
 universe v u v₁ u₁ v₂ u₂
 
-/-! ## §1. DELETED post-B4 audit-remediation (2026-05-25)
+/-! ## §1. No predicate for a gapped spectrum
 
-`IsGapped C := True` deleted as P4 trivial-discharge. No external
-consumers. The substantive notion of "gapped boundary" (finite-
-dimensionality + no massless modes) requires energy-spectrum
-infrastructure absent in Mathlib v4.29.1; until that ships, the
-substantive content is carried via `HasLagrangianAlgebra` (per
-Kapustin-Saulina 2011 substantive Lagrangian-algebra existence). -/
+This module has no predicate for "the boundary theory has a spectral
+gap". `HasLagrangianAlgebra` does not replace it. -/
 
-/-! ## §2. The `HasLagrangianAlgebra` predicate (re-exported from `LagrangianAlgebra`)
+/-! ## §2. The `HasLagrangianAlgebra` predicate
 
-**Phase 6r-prime W2.4 substantive ship (2026-05-25)**: `HasLagrangianAlgebra`
-moved to `SymTFT/LagrangianAlgebra.lean` to break a circular-import
-issue with the W2.4-strengthened `IsKapustinSaulinaGappedBoundary`
-(which now references `HasLagrangianAlgebra` substantively). The
-substantive body is the existence-of-(braided structure, Lagrangian
-algebra) per W2.3/W2.4 strengthening. This file's downstream consumers
-get `HasLagrangianAlgebra` via the import of `LagrangianAlgebra`. -/
+`HasLagrangianAlgebra B` is defined in `SymTFT/LagrangianAlgebra.lean`. It
+holds exactly when `B` has a braiding
+(`hasLagrangianAlgebra_iff_nonempty_braided`), because the tensor unit is
+always a witness. -/
 
-/-! ## §3. Gapped topological boundaries
+/-! ## §3. The predicate `IsGappedTopologicalBoundary` -/
 
-A gapped topological boundary of a SymTFT bulk `B` is a topological
-boundary `(C, isBdy)` whose underlying fusion category satisfies
-`IsGapped` and which admits a Lagrangian-algebra structure.
+/-- `Is3DTQFT B ∧ HasLagrangianAlgebra B`. Both conjuncts say that `B` has a braiding, so the
+predicate says that and nothing more (`isGappedTopologicalBoundary_iff`). The parameter `_C` is not
+used: for a braided `B` the predicate holds with every monoidal category in the place of the
+boundary.
 
-This is the substrate for Wave 3a.3's `IsSMMatterTopologicalBoundary`
-specialization. -/
-
-/-- **`IsGappedTopologicalBoundary B C`** — predicate stating that the
-boundary `C` of `B` is gapped (in the topological-boundary sense).
-
-**Phase 6r-prime audit B1 + B4 remediation (2026-05-25)**: prior body
-was `IsBulkBoundary B C ∧ HasLagrangianAlgebra B`. Post-B1 (delete
-IsBulkBoundary alias for Is3DTQFT), refactored to `Is3DTQFT B ∧
-HasLagrangianAlgebra B`. The `C` parameter remains in signature as
-documentary data parameter (the underlying boundary fusion category);
-the prop content is bulk-only at this level (Kapustin-Saulina 2011
-substantive Lagrangian-algebra existence). -/
+Despite the name this does not say that `_C` is a boundary of `B`, or that a gapped boundary of `B`
+exists. For a necessary condition on gapped boundaries at the level of modular data see
+`SKEFTHawking.GappedWalls.IsBoundaryVector.central_charge` in `GappedWalls.lean`. -/
 def IsGappedTopologicalBoundary
     (B : Type u₁) [Category.{v₁} B] [MonoidalCategory B]
     (_C : Type u₂) [Category.{v₂} _C] [MonoidalCategory _C] : Prop :=
   Is3DTQFT B ∧ HasLagrangianAlgebra B
 
+/-- `IsGappedTopologicalBoundary B C` holds exactly when `B` has a braiding, whatever `C` is. So
+the predicate expresses no property of a boundary. The right side holds for instance for the
+Drinfeld center of any monoidal category, and for no category whose tensor product is not
+commutative up to isomorphism. -/
+theorem isGappedTopologicalBoundary_iff
+    (B : Type u₁) [Category.{v₁} B] [MonoidalCategory B]
+    (C : Type u₂) [Category.{v₂} C] [MonoidalCategory C] :
+    IsGappedTopologicalBoundary B C ↔ Nonempty (BraidedCategory B) :=
+  ⟨fun h => h.1, fun h => ⟨h, (hasLagrangianAlgebra_iff_nonempty_braided B).mpr h⟩⟩
+
+/-- The first conjunct: `B` has a braiding. -/
 theorem is3DTQFT_of_isGappedTopologicalBoundary
     {B : Type u₁} [Category.{v₁} B] [MonoidalCategory B]
     {C : Type u₂} [Category.{v₂} C] [MonoidalCategory C]
     (h : IsGappedTopologicalBoundary B C) :
     Is3DTQFT B := h.1
 
+/-- The second conjunct: `HasLagrangianAlgebra B`, which again says that `B` has a braiding. -/
 theorem hasLagrangianAlgebra_of_isGappedTopologicalBoundary
     {B : Type u₁} [Category.{v₁} B] [MonoidalCategory B]
     {C : Type u₂} [Category.{v₂} C] [MonoidalCategory C]
