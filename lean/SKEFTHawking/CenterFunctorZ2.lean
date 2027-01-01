@@ -6,9 +6,10 @@ Explicit construction of the 4 simple `D(ℤ/2)`-modules as characters
 Together with the `Module.compHom` Module instance they induce, these are
 the **target objects** of the CenterFunctor Z(Vec_{ℤ/2}) ⥤ Rep(D(ℤ/2)).
 
-For `G = ℤ/2` (abelian, 2 elements), `D(G)` is commutative, 4-dimensional
-over `k`, and decomposes as `k⁴` (semisimple). The 4 simple `D(G)`-modules
-are 1-dimensional, indexed by pairs (conjugacy class, irrep of centralizer):
+For `G = ℤ/2` (abelian, 2 elements), `D(G)` is commutative and 4-dimensional
+over `k`, and it is isomorphic to `k⁴` if 2 is invertible in `k`. Over a field
+in which `2 ≠ 0` the 4 simple `D(G)`-modules are 1-dimensional, indexed by pairs
+(conjugacy class, irrep of centralizer):
 
   (e, triv)  "trivTriv": χ(f) = f(e, e) + f(e, a)
   (e, sign)  "trivSign": χ(f) = f(e, e) − f(e, a)
@@ -35,18 +36,21 @@ Each character is a valid `AlgHom` (map_one, map_mul, map_add, map_zero,
 commutes all proved). The multiplication respect proofs use
 `DG_mul_coeff_G2`, which expands `ddAlgMul` over `G2`'s 2-element universe.
 
-## Phase 5s Wave 9 scope
+## Scope
 
-This module ships the **objects** (the 4 DG(G2)-modules as characters)
-and verifies their validity as algebra homomorphisms. Remaining for the
-full `H_CF1_center_functor` / `H_CF2_center_equivalence` discharge
-(estimated ~300-400 LOC beyond this module):
+This module constructs the **objects** (the 4 DG(G2)-modules as characters)
+and verifies that the characters are algebra homomorphisms. The functor from the
+Drinfeld center and the equivalence are proved in other modules:
 
-- Package each character as a `Module (DG k G2)` on `k` via `Module.compHom`
-- Define the functor `centerToRepZ2 : Center (VecG_Cat k G2) ⥤ ModuleCat (DG k G2)`
-  sending toric anyons to their character-induced modules
-- Prove Full + Faithful + EssSurj (finite case analysis on 4 objects)
-- Assemble `Equivalence.ofFullyFaithfulEssSurj` to discharge both hypotheses
+- `SymTFT/ToricCodeCenterClassification.lean`: the functor `centerToDouble` is
+  an equivalence for `ℤ/2` (`centerEquivDouble`, `h_cf2_G2`), and the simple
+  objects of the center are classified.
+- `SymTFT/GradedCenter.lean`: the functor `toDouble` is an equivalence for every
+  finite group (`toDouble_isEquivalence`, `h_cf1`, `h_cf2`).
+- `SymTFT/GradedCenterTensor.lean`: the functor `toDouble` is braided monoidal.
+
+It is not proved as a statement on `simpleRepModule` that the equivalence maps
+the four toric anyons to the four modules defined here.
 
 ## References
 
@@ -587,9 +591,9 @@ theorem simpleChi_injective (h1 : (1 : k) ≠ 0) (h2 : (1 : k) ≠ -1) :
 
 Each `SimpleModule χ` has its full typeclass stack in place. We can bundle
 each as a `ModuleCat (DG k G2)` object via `ModuleCat.of`. The resulting
-`simpleRepModule : DZ2Simple → ModuleCat (DG k G2)` is the object-part of
-the would-be functor `Center (VecG_Cat k G2) ⥤ ModuleCat (DG k G2)`
-(after composing with the toric-anyon ↔ DZ2Simple bijection). -/
+`simpleRepModule : DZ2Simple → ModuleCat (DG k G2)` is a family of four
+modules indexed by the labels. The functor from the center is
+`SymTFT.CenterBraidSquare.centerToDouble`. -/
 
 /-- The 4 simple `Rep(D(G2))` objects bundled as `ModuleCat (DG k G2)`,
     indexed by the `DZ2Simple` label corresponding to each toric anyon.
@@ -603,19 +607,14 @@ noncomputable def simpleRepModule : DZ2Simple → ModuleCat (DG k G2)
   | .flipTriv => ModuleCat.of (DG k G2) (SimpleModule (chiFlipTriv k))
   | .flipSign => ModuleCat.of (DG k G2) (SimpleModule (chiFlipSign k))
 
-/-! ## 13. Key observation for H_CF1 discharge
+/-! ## 13. The strength of `H_CF1_center_functor`
 
-The `CenterFunctor.H_CF1_center_functor` hypothesis is `Nonempty
-(Center (VecG_Cat k G) ⥤ ModuleCat (DG k G))`. As stated this is
-trivially discharge-able by ANY functor (e.g., the constant functor
-at an arbitrary object). This reveals the hypothesis as stated is
-weaker than its intended meaning ("the *canonical* functor exists").
-
-The correct strengthening, if desired, is to specify the canonical
-functor's action explicitly — which requires the full 300+ LOC
-construction described in the Wave 9 roadmap entry. We do NOT
-discharge H_CF1 trivially here, because doing so would paper over
-the hypothesis's imprecision rather than address it. -/
+The proposition `CenterFunctor.H_CF1_center_functor` is `Nonempty
+(Center (VecG_Cat k G) ⥤ ModuleCat (DG k G))`. Any functor proves it, for
+example a constant functor, so it does not say that the *canonical* functor
+exists. The canonical functor with its action on objects and morphisms is
+`SymTFT.GradedCenter.toDouble` for every finite group, and it is an equivalence
+(`SymTFT.GradedCenter.toDouble_isEquivalence`). -/
 
 /-! ## 14. Module summary -/
 
@@ -632,16 +631,9 @@ CenterFunctorZ2 module: Phase 5s Wave 9 scaffold.
     by `DZ2Simple`, aligning with the `CenterEquivalenceZ2` bijection
   - Zero sorry, zero axioms
 
-**Remaining for full CenterFunctor Z/2** (Phase 5s Wave 9 completion):
-  - Package each character as a `Module (DG k G2)` instance on `k`
-    via `Module.compHom`
-  - Define the functor `centerToRepZ2 : Center (VecG_Cat k G2) ⥤
-    ModuleCat (DG k G2)` sending toric anyons to their character modules
-  - Prove Full + Faithful + EssSurj (finite case analysis on 4 objects)
-  - Assemble `Equivalence.ofFullyFaithfulEssSurj` to discharge
-    `H_CF1_center_functor` and `H_CF2_center_equivalence`
-
-  Estimated additional LOC: ~300-400 (per deep research).
+The equivalence of the center with the modules over the double is proved in
+`SymTFT/ToricCodeCenterClassification.lean` for Z/2 and in
+`SymTFT/GradedCenter.lean` for every finite group.
 -/
 end CenterFunctorZ2
 

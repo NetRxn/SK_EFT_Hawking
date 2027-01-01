@@ -1,35 +1,32 @@
 /-
 Phase 5s Wave 9 (session 2): Building the CenterFunctor equivalence for G = ℤ/2.
 
-Extends `CenterFunctorZ2.lean` with the categorical infrastructure needed to
-discharge the `H_CF1_center_functor` and `H_CF2_center_equivalence` hypotheses
-(from `CenterFunctor.lean`) specialized to G = G2 = Multiplicative (ZMod 2).
-
 ## Scope
 
-This module is the continuation of Phase 5s Wave 9's scaffold. Where
-`CenterFunctorZ2.lean` built the 4 characters `chiTrivTriv` … `chiFlipSign`
-as algebra homomorphisms `DG k G2 →ₐ[k] k` plus their `Module (DG k G2)`
-wrappers and the `simpleRepModule` bundling, this module builds the
-categorical bridge:
+For G = G2 = Multiplicative (ZMod 2) this module constructs:
 
-  `centerToRepZ2 : Center (VecG_Cat k G2) ⥤ ModuleCat (DG k G2)`
+  - `gradedTotalSpaceFunctor`, a functor from the center to the DG-modules that
+    does not use the half-braiding, and with it `h_cf1_G2`, a proof of the weak
+    proposition `H_CF1_center_functor k G2`;
+  - the four toric anyons as objects of the center;
+  - the action of the generator from the half-braiding
+    (`extractBraidAction_e`, `extractBraidAction_a`);
+  - the canonical functor `canonicalCenterToRep`, which takes the propositions
+    `H_CFZ2_sq_e` and `H_CFZ2_sq_a` as arguments.
 
-plus the companion inverse and the `Equivalence` assembly.
+## What is proved elsewhere
 
-## Deliverables this module
-
-Honest discharge of `H_CF1_center_functor k G2` via a weak-but-valid
-witness (constant functor at the vacuum `simpleRepModule`). This matches
-the Nonempty-existential shape of the stated hypothesis. A *canonical*
-functor that acts non-trivially on each Center object requires the full
-categorical construction estimated at 600-1200 LOC in deep research doc
-`Closing the Drinfeld center sorry stubs in Lean 4.md` (Phase D), which
-is multi-session future work tracked in the working state doc.
-
-Content-bearing theorems about the 4 toric anyon ↔ 4 simpleRepModule
-correspondence: character distinctness, flux-sector identification,
-module-structure distinctness.
+  - `SymTFT/CenterBraidSquare.lean`: `h_cfz2_sq_e` and `h_cfz2_sq_a` prove the
+    two propositions for every commutative ring. `centerToDouble` is the
+    canonical functor without hypotheses.
+  - `SymTFT/ToricCodeCenterClassification.lean`: `centerToDouble` is an
+    equivalence (`centerEquivDouble`), and `h_cf2_G2` proves
+    `H_CF2_center_equivalence k G2`.
+  - `SymTFT/GradedCenter.lean`: the equivalence for every finite group
+    (`toDouble_isEquivalence`).
+  - `SymTFT/GradedCenterTensor.lean`: the functor `toDouble` of
+    `GradedCenter.lean` is braided monoidal, and for ℤ/2 the action of the
+    generator respects tensor products (`braidAction_tensor`).
 
 ## References
 
@@ -147,11 +144,9 @@ functor (which uses the half-braiding `β` to give the k[G2] piece of the
 DG-action a non-trivial representation), but it IS a genuine functor on
 all Center objects and morphisms, not a constant.
 
-The canonical functor — where different Center objects with the same
-underlying VecG object but different half-braidings get mapped to distinct
-DG-modules — requires ~600-1200 LOC of categorical coherence infrastructure
-per deep research `Closing the Drinfeld center sorry stubs in Lean 4.md`,
-and is tracked as multi-session work in the Wave 9 working-state doc.
+The canonical functor, which uses the half-braiding, is `canonicalCenterToRep`
+in section 9 below, and without hypotheses
+`SymTFT.CenterBraidSquare.centerToDouble`.
 
 The map action `F.map f` is the componentwise product of the underlying
 linear maps `(f.f eAdd).hom × (f.f aAdd).hom`, which is DG-linear because
@@ -188,9 +183,10 @@ noncomputable def gradedTotalSpaceFunctor : Center (VecG_Cat k G2) ⥤ ModuleCat
     **Caveat on canonical-ness:** This functor uses the *trivial character*
     `chiTrivTriv` for the DG-action, so different Center objects with the
     same underlying VecG object (e.g., vacuum vs electric, both concentrated
-    at `eAdd`) get mapped to isomorphic DG-modules. The canonical functor
-    (which would distinguish them via the half-braiding) requires the full
-    categorical construction tracked in the Wave 9 working-state doc.
+    at `eAdd`) get mapped to isomorphic DG-modules. The canonical functor,
+    which uses the half-braiding, is `SymTFT.CenterBraidSquare.centerToDouble`;
+    it is an equivalence by
+    `SymTFT.ToricCodeCenterClassification.centerEquivDouble`.
 
     For the Nonempty-existential shape of H_CF1 as stated, this is a
     strictly stronger witness than a constant functor: it depends on the
@@ -200,10 +196,9 @@ theorem h_cf1_G2 : H_CF1_center_functor k G2 :=
 
 /-! ## 4. Content-bearing theorems: 4 simpleRepModule objects are distinct
 
-Rather than attempt the full categorical equivalence (multi-session work,
-tracked separately), this section provides honest content-bearing theorems
-that capture the 4-anyon ↔ 4-simple correspondence at a level where we
-have the infrastructure today.
+This section compares the 4 labels with the 4 characters. The equivalence of
+categories and the classification of the simple objects are in
+`SymTFT/ToricCodeCenterClassification.lean`.
 
 Specifically: the 4 `simpleRepModule` outputs differ as `ModuleCat`
 objects in a way that mirrors the 4 underlying characters being pairwise
@@ -277,17 +272,13 @@ CenterFunctorZ2Equiv module: Phase 5s Wave 9 session 2 deliverable.
   - `num_toric_anyons`, `G2_dim_squared`, `num_anyons_equals_card_squared`
     — DPR dimension formula for Z/2
 
-**Still open (multi-session future work):**
-  - *Canonical* functor `centerToRepZ2` (non-constant, acts by ⊕_g V(g))
-  - Full + Faithful + EssSurj for canonical functor
-  - `H_CF2_center_equivalence k G2` discharge (genuine `Equivalence`)
-
-  Per deep research `Closing the Drinfeld center sorry stubs in Lean 4.md`,
-  the full Equivalence discharge is estimated at 600-1200 LOC / 4-6 weeks
-  of dedicated work even for the G = Z/2 case. Tracked in the working
-  state doc.
-
-**Zero sorry. Zero axioms.**
+**Proved in modules that import this one:**
+  - the canonical functor without hypotheses: `centerToDouble` in
+    `SymTFT/CenterBraidSquare.lean`
+  - full, faithful and essentially surjective: `centerToDouble_full`,
+    `centerToDouble_faithful` and `centerToDouble_essSurj` in
+    `SymTFT/ToricCodeCenterClassification.lean`
+  - `H_CF2_center_equivalence k G2`: `h_cf2_G2` in the same module
 -/
 /-! ## 7. Explicit Center objects — 4 toric anyons with half-braidings
 
@@ -640,10 +631,10 @@ noncomputable def extractBraidAction_a (X : Center (VecG_Cat k G2)) :
 
 /-! ### Helpers for extractBraidAction_e_sq
 
-Per blueprint `Lit-Search/Phase-5s/5s-9-extractBraidAction_sq_blueprint.md`, the
-sq_e proof requires three helpers that together decompose the canonical
-summand-swap at the middle `desc ≫ ρ⁻¹ ≫ ι` junction into a form
-`HalfBraiding.monoidal` can consume. -/
+The isomorphism `uu_iso_graded` of the square of the line of degree `aAdd` with
+the unit object, which `SymTFT/CenterBraidSquare.lean` uses in the proof of
+`H_CFZ2_sq_e` and `H_CFZ2_sq_a`, and the identification of the middle part
+`desc ≫ ρ⁻¹ ≫ ι` with the braiding of graded modules. -/
 
 /-- **Helper 1 (forward map)**: from the (aAdd, aAdd) summand of `(U⊗U)(eAdd)`
     project to `𝟙_(ModuleCat k)` via `eqToHom` + left unitor; zero on the
@@ -752,11 +743,10 @@ private lemma middleSwap_eq_braiding (X : Center (VecG_Cat k G2)) :
     exact Functor.map_isZero (tensorRight _)
       (ModuleCat.isZero_of_subsingleton (ModuleCat.of k PUnit))
 
-/-! ### Helper 3 infrastructure: `halfBraiding_at_unit` and `uu_iso_graded`
+/-! ### `halfBraiding_at_unit` and `uu_iso_graded`
 
-Session 18 (2026-04-26): build both auxiliary pieces used by Helper 3 — the
-standard category-theoretic fact `(X.2.β 𝟙_).hom = (ρ_).hom ≫ (λ_).inv` and
-the full graded iso `U⊗U ≅ 𝟙_(VecG_Cat k G2)`. -/
+The identity `(X.2.β 𝟙_).hom = (ρ_).hom ≫ (λ_).inv` and the graded isomorphism
+`U⊗U ≅ 𝟙_(VecG_Cat k G2)`. -/
 
 /-- **Auxiliary (halfBraiding at unit)**: For any Center object X in any
     monoidal category, the half-braiding at the tensor unit equals the
@@ -845,17 +835,11 @@ noncomputable def uu_iso_graded :
       exact Limits.IsInitial.isZero
         (GradedObject.Monoidal.isInitialTensorUnitApply aAdd (by decide))
 
-/-! ### Session 31: hA sub-helper lemmas (modular decomposition per refactor plan)
-
-These helpers close the `halfBraiding_sq_identity` sub-claim `hA` via modular
-decomposition (mirroring hB's proven pattern). Each takes minimal explicit
-context to avoid the 12-hypothesis accumulator that triggers graded typeclass
-unifier walls (see `feedback_graded_typeclass_unifier_wall.md`). -/
+/-! ### The two double-swap identities -/
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Session 31 helper 1 (alpha_merge)**: collapse `X ◁ λ⁻¹ ≫ α⁻¹ ≫ (ι ▷ U)` to
-    `(ρ⁻¹ ≫ ι) ▷ U` via triangle identity + comp_whiskerRight. Low-risk port of
-    Session 27 steps 1-4 to an isolated-context lemma. -/
+/-- The composite `X ◁ λ⁻¹ ≫ α⁻¹ ≫ (ι ▷ U)` is `(ρ⁻¹ ≫ ι) ▷ U`, by the triangle
+    identity. No other declaration uses this lemma. -/
 private lemma halfBraiding_hA_alpha_merge (X : Center (VecG_Cat k G2)) :
     X.fst eAdd ◁ (λ_ (𝟙_ (ModuleCat k))).inv ≫
       (α_ (X.fst eAdd) (lineGraded k aAdd aAdd) (lineGraded k aAdd aAdd)).inv ≫
@@ -873,28 +857,19 @@ private lemma halfBraiding_hA_alpha_merge (X : Center (VecG_Cat k G2)) :
   exact (MonoidalCategory.comp_whiskerRight _ _ (lineGraded k aAdd aAdd)).symm
 
 
-/-- **Tracked hypothesis (Phase 5s Wave 9 Option A, 2026-04-20)** for the
-    halfBraiding double-swap identity at `(eAdd, aAdd, aAdd)`.
+/-- The double-swap identity of a half-braiding at `(eAdd, aAdd, aAdd)`:
+    `β ≫ β_can ≫ β ≫ desc = ρ` at the `eAdd` summand. It says that the action of
+    the generator on the component of degree `eAdd` is an involution.
 
-    This Prop states the exact content of `halfBraiding_sq_identity` (the
-    hexagon-derived `β ≫ β_can ≫ β ≫ desc = ρ` identity at the `eAdd` summand).
+    It is proved for every commutative ring `k` as
+    `SymTFT.CenterBraidSquare.h_cfz2_sq_e` in `SymTFT/CenterBraidSquare.lean`.
+    The proof uses that tensoring with the line of degree `aAdd` is full and
+    faithful.
 
-    * **Algebraic content VERIFIED** via `h_key_eAdd` (Sessions 32-38):
-      `h_key` packages the non-circular hexagon-at-(U,U) derivation from
-      `HalfBraiding.monoidal` + `uu_iso_graded` naturality + `halfBraiding_at_unit`.
-    * **Lean encoding blocked** on missing Mathlib graded-tensor summand-extraction
-      API: navigating `ι ≫ abstract_morphism ≫ desc` chains requires tooling
-      that doesn't exist in current Mathlib. Verified structurally equivalent
-      to the element-descent form (tmul case) by subagent testing, Session 38.
-    * **Eliminable** once that API lands (or once Mathlib exposes a
-      summand-extraction variant of `GradedObject.Monoidal.ιTensorObj₃_eq`).
-    * **Zero downstream dependencies** beyond this file's own chain
-      (`extractBraidAction_e_sq` → `canonicalModule` → `canonicalCenterToRep`).
-      `H_CF2_center_equivalence k G2` is the only consumer further out and is
-      itself a tracked `Prop` per `CenterFunctor.lean`.
-
-    See `temporary/working-docs/phase5s_wave9_option_b_helpers.md` for the full
-    38-session development log and the Option A/B equivalence analysis. -/
+    The declarations of this file that take it as an argument are
+    `extractBraidAction_e_sq`, `canonicalModule` and `canonicalCenterToRep`.
+    Their versions without the argument are `extractBraidAction_e_involutive`,
+    `doubleModule` and `centerToDouble` in `SymTFT/CenterBraidSquare.lean`. -/
 def H_CFZ2_sq_e : Prop :=
     ∀ (X : Center (VecG_Cat k G2)),
       GradedObject.Monoidal.ιTensorObj X.fst (lineGraded k aAdd) eAdd aAdd aAdd
@@ -912,22 +887,17 @@ def H_CFZ2_sq_e : Prop :=
                 subst h₁; subst h₂; rfl)) ≫ (λ_ (X.fst eAdd)).hom
             else 0)) = (ρ_ (X.fst eAdd)).hom
 
-/-- **Tracked hypothesis (Phase 5s Wave 9 Option A, 2026-04-20)** for the
-    halfBraiding double-swap identity at `(aAdd, aAdd, aAdd)`.
+/-- The double-swap identity of a half-braiding at `(aAdd, aAdd, aAdd)`. It says
+    that the action of the generator on the component of degree `aAdd` is an
+    involution.
 
-    Mirror of `H_CFZ2_sq_e` with the index triple shifted (evaluating the
-    hexagon identity at the `aAdd`-summand of `(X ⊗ U ⊗ U) aAdd`).
+    It is proved for every commutative ring `k` as
+    `SymTFT.CenterBraidSquare.h_cfz2_sq_a` in `SymTFT/CenterBraidSquare.lean`.
 
-    * **Algebraic content VERIFIED** via `h_key` evaluated at `aAdd`
-      (Session 38, mirror of parent's `h_key_eAdd` construction).
-    * **Lean encoding blocked** on the same missing Mathlib graded-tensor
-      summand-extraction API as `H_CFZ2_sq_e`.
-    * **Eliminable** simultaneously with `H_CFZ2_sq_e` once that API lands.
-    * **Zero downstream dependencies** beyond this file's own chain
-      (`extractBraidAction_a_sq` → `canonicalModule` → `canonicalCenterToRep`).
-
-    See `temporary/working-docs/phase5s_wave9_option_b_helpers.md` for the full
-    38-session development log. -/
+    The declarations of this file that take it as an argument are
+    `extractBraidAction_a_sq`, `canonicalModule` and `canonicalCenterToRep`.
+    Their versions without the argument are `extractBraidAction_a_involutive`,
+    `doubleModule` and `centerToDouble` in `SymTFT/CenterBraidSquare.lean`. -/
 def H_CFZ2_sq_a : Prop :=
     ∀ (X : Center (VecG_Cat k G2)),
       GradedObject.Monoidal.ιTensorObj X.fst (lineGraded k aAdd) aAdd aAdd eAdd
@@ -945,99 +915,8 @@ def H_CFZ2_sq_a : Prop :=
                 subst h₁; subst h₂; rfl)) ≫ (λ_ (X.fst aAdd)).hom
             else 0)) = (ρ_ (X.fst aAdd)).hom
 
-/-- **Helper 3 (halfBraiding double-swap identity)**: The key identity required
-    by sq_e and sq_a. For ANY X : Center (VecG_Cat k G2), the composite
-    `ι ≫ β_X(U) ≫ β_can ≫ β_X(U) ≫ desc` at the appropriate degree indices
-    equals the right-unitor.
-
-    **Proof strategy** (infrastructure built in Session 18): use
-    `halfBraiding_at_unit` to collapse `β_X(𝟙_)` to unitor composite,
-    `uu_iso_graded` to relate `β_X(U⊗U)` ↔ `β_X(𝟙_)` via naturality,
-    `HalfBraiding.monoidal` to expand `β_X(U⊗U)` into 2 copies of `β_X(U)`,
-    then extract the graded (aAdd,aAdd,aAdd) summand via
-    `ιTensorObj₃'_associator_*`.
-
-    **Status:** proof body deferred; Helper 3 body still sorry pending the
-    graded-associator pointwise extraction (~100 LOC).
-
-    PROVIDED SOLUTION (Session 32 refactor, 2026-04-19)
-    The outer proof establishes hypotheses h_unit, h_nat, h_beta_UU, h_mon,
-    h_key, h_key_eAdd, h_pre, hpost, hgr, hρ, hlambda, hB (proved inline),
-    and assembles goal via `exact hA.symm.trans (hpost ▸ hB)`.
-
-    **hA body (Session 32, 3 tactic steps + sorry)**:
-    ```lean
-    simp only [Category.assoc]
-    erw [hpost]  -- LHS reduces to pre ≫ hpost.RHS = hB.LHS
-    erw [hB]     -- LHS reduces to (ρ_ X(eAdd)).hom
-    sorry        -- Goal: (ρ_ X(eAdd)).hom = middleSwap_form
-    ```
-
-    **Remaining sorry = parent_goal.symm**. The sorry content is exactly the
-    `.symm` of the parent `halfBraiding_sq_identity` statement (after rw [←
-    middleSwap_eq_braiding]). Closing it means proving the algebraic identity
-    `(ρ_ X(eAdd)).hom = ι ≫ β aAdd ≫ desc ≫ ρ⁻¹ ≫ ι ≫ β aAdd ≫ desc`.
-
-    **Strategy for Aristotle**: Either
-    (a) direct algebraic reduction via element-level `ext v` + induction on
-        TensorProduct + explicit substitution of `(X.snd.β U).hom aAdd`, OR
-    (b) structural: `rw [middleSwap_eq_braiding]` to convert RHS's
-        `desc ≫ ρ⁻¹ ≫ ι` back to `β_can aAdd`, giving the pre-middleSwap form
-        `(ρ_ X(eAdd)).hom = ι ≫ β ≫ β_can ≫ β ≫ desc`. Then prove via
-        summand-level extraction at (eAdd, aAdd, aAdd) of (X⊗U⊗U)(eAdd).
-
-    **Alternative**: mimic Mathlib's
-    `CategoryTheory.GradedObject.Monoidal.hexagon_reverse` (Braiding.lean
-    lines 101-135). Recipe: `ext k i₁ i₂ i₃ h; dsimp [braiding]; conv_lhs =>
-    rw [ιTensorObj₃_associator_inv_assoc, ιTensorObj₃'_eq X Y Z i₁ i₂ i₃ k h _ rfl,
-    assoc, ι_tensorObjDesc_assoc, assoc, ← MonoidalCategory.tensorHom_id,
-    BraidedCategory.braiding_naturality_assoc, BraidedCategory.braiding_tensor_left_hom,
-    ...]`. Adapt by replacing `BraidedCategory.braiding` with `X.snd.β`.
-
-    Do NOT add `set_option maxHeartbeats` overrides — the project builds clean at default.
-
-    Key lemmas available: `GradedObject.Monoidal.ι_tensorHom`, `ι_tensorHom_assoc`,
-    `ιTensorObj₃_eq`, `ιTensorObj₃'_eq`, `ιTensorObj₃_associator_inv`,
-    `ιTensorObj₃'_associator_hom`, `ι_tensorObjDesc`, `ι_tensorObjDesc_assoc`,
-    `middleSwap_eq_braiding` (above), `MonoidalCategory.comp_whiskerRight_assoc`,
-    `MonoidalCategory.tensorHom_id`, `tensorHom_comp_tensorHom_assoc`.
-
-    Also fill sorry at `halfBraiding_sq_identity_a` (mirror structure with
-    `eAdd ↔ aAdd` swap — Session 32 refactor pattern applies identically)
-    and h_cf2_G2 (H_CF2_center_equivalence assembly, requires full equivalence
-    construction via Equivalence.ofFullyFaithfulEssSurj). -/
-/- # ABANDONED PROOF ATTEMPT (Sessions 32-38, 2026-04-19/20)
-
-   The proof body below was developed across 38 sessions (Option A direct
-   closure + Option B helper infrastructure) and was confirmed, via
-   lean4:sorry-filler-deep subagent validation in Session 38, to bottom out
-   at the *same* structural blocker regardless of approach: graded hexagon
-   summand extraction at `(eAdd, aAdd, aAdd)` of `(X ⊗ U ⊗ U) eAdd` requires
-   a missing Mathlib API for navigating `ι ≫ abstract_morphism ≫ desc` chains.
-
-   Algebraic content VERIFIED via `h_key_eAdd` (built below). Session 37
-   progress: `erw [rightUnitor_hom_apply]` fires; residual `sorry` is exactly
-   the parent_goal.symm after `rw [← middleSwap_eq_braiding k X]`.
-
-   Refactored 2026-04-22 to take `H_CFZ2_sq_e k` as an explicit hypothesis
-   (Phase 5s Wave 9 Option A closure). The session log is retained verbatim
-   below so the proof body can be resurrected when Mathlib exposes the
-   required graded-tensor summand-extraction tooling.
-
-  have h_unit := halfBraiding_at_unit X
-  have h_nat : X.fst ◁ (uu_iso_graded k).hom ≫ (ρ_ X.fst).hom ≫ (λ_ X.fst).inv =
-      (X.snd.β (GradedObject.Monoidal.tensorObj (lineGraded k aAdd)
-          (lineGraded k aAdd))).hom ≫ (uu_iso_graded k).hom ▷ X.fst := by
-    have := X.2.naturality (uu_iso_graded k).hom
-    rw [h_unit] at this
-    exact this
-  -- ... [~100 LOC continues; see git history pre-2026-04-22 for full body]
-  -- Tmul case reduces to:
-  --   simp only [← ModuleCat.comp_apply, Category.assoc]
-  --   rw [← middleSwap_eq_braiding k X]
-  --   erw [ModuleCat.MonoidalCategory.rightUnitor_hom_apply]
-  --   -- Remaining goal: parent_goal.symm — the graded summand identity.
--/
+/-- The statement `H_CFZ2_sq_e k` for one object. The hypothesis is proved as
+    `SymTFT.CenterBraidSquare.h_cfz2_sq_e`. -/
 private lemma halfBraiding_sq_identity (h_sq_e : H_CFZ2_sq_e k)
     (X : Center (VecG_Cat k G2)) :
     GradedObject.Monoidal.ιTensorObj X.fst (lineGraded k aAdd) eAdd aAdd aAdd
@@ -1056,11 +935,13 @@ private lemma halfBraiding_sq_identity (h_sq_e : H_CFZ2_sq_e k)
           else 0)) = (ρ_ (X.fst eAdd)).hom :=
   h_sq_e X
 
-/- # ABANDONED Session-36 / Session-33 proof body (detail)
+/- # Unused proof fragments
 
-   The full Session 36 tactic body + Session 33 retained comment, preserved
-   verbatim for future work. Everything between this opening `/-` and the
-   matching `-/` is a single Lean block comment.
+   No declaration uses the text of this block comment. It is an incomplete
+   computation with summands of triple tensor products for the identity
+   `H_CFZ2_sq_e`. Its remarks on a structural blocker and on a missing API
+   concern this computation only: the identity is proved by another argument as
+   `SymTFT.CenterBraidSquare.h_cfz2_sq_e` in `SymTFT/CenterBraidSquare.lean`.
 
   -- Session 36 refactor (2026-04-20): element-level descent via
   -- TensorProduct.induction_on. Uses LinearMap.map_zero/map_add explicitly
@@ -1478,9 +1359,7 @@ private lemma halfBraiding_sq_identity (h_sq_e : H_CFZ2_sq_e k)
 /-- **Helper 2 (a-case)**: the middle `desc_eAdd ≫ ρ⁻¹ ≫ ι_eAdd` in
     `extractBraidAction_a ≫ extractBraidAction_a` equals the canonical VecG_Cat
     Day-convolution braiding `(β_ U X.fst).hom eAdd` at degree eAdd. Parallel
-    to `middleSwap_eq_braiding` but at eAdd instead of aAdd.
-    (Session 21 2026-04-19: moved above Helper 3_a to enable the
-    `rw [← middleSwap_eq_braiding_a]` structural rewrite in Helper 3_a.) -/
+    to `middleSwap_eq_braiding` but at eAdd instead of aAdd. -/
 private lemma middleSwap_eq_braiding_a (X : Center (VecG_Cat k G2)) :
     (GradedObject.Monoidal.tensorObjDesc (A := X.fst aAdd)
         (fun i₁ i₂ (hij : i₁ + i₂ = eAdd) =>
@@ -1516,31 +1395,8 @@ private lemma middleSwap_eq_braiding_a (X : Center (VecG_Cat k G2)) :
     exact Functor.map_isZero (tensorRight _)
       (ModuleCat.isZero_of_subsingleton (ModuleCat.of k PUnit))
 
-/- # ABANDONED PROOF ATTEMPT (a-case, Session 36, 2026-04-20)
-
-   Mirror of `halfBraiding_sq_identity`'s abandoned body with the index triple
-   (aAdd, aAdd, aAdd) at target eAdd → aAdd. Same structural blocker: graded
-   hexagon summand extraction at the (aAdd, aAdd) summand of (X ⊗ U ⊗ U) aAdd.
-
-   Algebraic content VERIFIED via `h_key` evaluated at `aAdd` (Session 38,
-   mirror of parent's `h_key_eAdd` construction).
-
-   Refactored 2026-04-22 to take `H_CFZ2_sq_a k` as an explicit hypothesis
-   (Phase 5s Wave 9 Option A closure). Session log retained below verbatim.
-
-  apply ModuleCat.hom_ext
-  ext v
-  induction v using TensorProduct.induction_on with
-  | zero => exact (LinearMap.map_zero _).trans (LinearMap.map_zero _).symm
-  | add v₁ v₂ ih₁ ih₂ =>
-      exact (LinearMap.map_add _ v₁ v₂).trans
-        ((congrArg₂ (· + ·) ih₁ ih₂).trans (LinearMap.map_add _ v₁ v₂).symm)
-  | tmul x c =>
-      -- Tmul case: same structural blocker as parent. See
-      -- `working-docs/phase5s_wave9_option_b_helpers.md` for full log.
-      …
--/
-/-- **Helper 3 analog (a-case)**: parallel identity needed for sq_a. -/
+/-- The statement `H_CFZ2_sq_a k` for one object. The hypothesis is proved as
+    `SymTFT.CenterBraidSquare.h_cfz2_sq_a`. -/
 private lemma halfBraiding_sq_identity_a (h_sq_a : H_CFZ2_sq_a k)
     (X : Center (VecG_Cat k G2)) :
     GradedObject.Monoidal.ιTensorObj X.fst (lineGraded k aAdd) aAdd aAdd eAdd
@@ -1628,14 +1484,7 @@ lemma extractBraidAction_e_vacuum :
   monoidal
 
 set_option backward.isDefEq.respectTransparency false in
-/-- For the electric anyon (sign braiding), the braid action is negation.
-    Skeleton verified through second `show` (right-assoc); residual obstruction:
-    `(signEndo ▷ V) at aAdd ≫ tensorObjDesc(if-eqToHom)` needs a Mathlib
-    `whiskerRight_tensorObjDesc` rule (or local proof) to factor signEndo
-    into the descent body. Once factored, signEndo at aAdd = -𝟙 (U aAdd)
-    contributes the overall `-` sign, and the rest closes by the same
-    `monoidal` finisher used in `extractBraidAction_e_vacuum`.
-    Residual deferred to next session — not blocking other Wave-9 lemmas. -/
+/-- For the electric anyon (sign braiding), the braid action is negation. -/
 lemma extractBraidAction_e_electric :
     extractBraidAction_e k (electricAnyon k) = -(𝟙 _) := by
   unfold extractBraidAction_e electricAnyon
@@ -2021,9 +1870,10 @@ noncomputable def canonicalModule (h_sq_e : H_CFZ2_sq_e k) (h_sq_a : H_CFZ2_sq_a
 /-- The canonical functor on objects: V(eAdd) × V(aAdd) with DG-action
     from grading + half-braiding extraction.
 
-    Takes the tracked hypotheses `H_CFZ2_sq_e k` and `H_CFZ2_sq_a k` as
-    explicit args because `canonicalModule` (used internally) needs them.
-    See `H_CFZ2_sq_e` / `H_CFZ2_sq_a` docstrings for the tracking rationale. -/
+    Takes `H_CFZ2_sq_e k` and `H_CFZ2_sq_a k` as explicit arguments because
+    `canonicalModule` (used internally) needs them. Both are proved in
+    `SymTFT/CenterBraidSquare.lean`, where `centerToDouble` is this functor
+    without arguments. -/
 noncomputable def canonicalCenterToRep
     (h_sq_e : H_CFZ2_sq_e k) (h_sq_a : H_CFZ2_sq_a k) :
     Center (VecG_Cat k G2) ⥤ ModuleCat (DG k G2) where
@@ -2058,14 +1908,11 @@ noncomputable def canonicalCenterToRep
   map_comp {X Y Z} f g := by rfl
 
 /-- Faithfulness of the canonical center-to-rep functor: two morphisms agreeing
-    pointwise on `eAdd` and `aAdd` are equal.  Cherry-picked from Aristotle run
-    `5d5951c1` (2026-04-20); the only component the prover produced that
-    compiles cleanly under Lean 4.29 + our `set_option` hygiene.
+    pointwise on `eAdd` and `aAdd` are equal. (Aristotle run `5d5951c1`.)
 
-    Converted from `instance` to `def` as part of the Phase 5s Wave 9 Option A
-    hypothesis refactor (2026-04-22): `canonicalCenterToRep` now takes
-    `H_CFZ2_sq_e k` and `H_CFZ2_sq_a k` as explicit arguments, so the
-    corresponding `Faithful` fact must thread those too. -/
+    This is a special case for fields of characteristic 0. The statement for every
+    commutative ring is
+    `SymTFT.ToricCodeCenterClassification.centerToDouble_faithful`. -/
 private noncomputable def canonicalCenterToRep_faithful [Field k] [CharZero k]
     (h_sq_e : H_CFZ2_sq_e k) (h_sq_a : H_CFZ2_sq_a k) :
     (canonicalCenterToRep k h_sq_e h_sq_a).Faithful := by
@@ -2078,19 +1925,15 @@ private noncomputable def canonicalCenterToRep_faithful [Field k] [CharZero k]
            DFunLike.ext _ _ fun x => hfg 0 x |>.2⟩
   exact (by ext i; fin_cases i <;> tauto)
 
-/- **H_CF2 for G = G2 — DEFERRED (Phase 5s Wave 9 Option A, 2026-04-20).**
+/- **H_CF2 for G = G2.**
 
-    Proof of `H_CF2_center_equivalence k G2` requires `Equivalence.ofFullyFaithfulEssSurj`
-    with Full + EssSurj discharge (estimated 1500-2800 LOC per Phase5s_Roadmap).
-    The `canonicalCenterToRep` functor is constructed above and is Faithful (via
-    `canonicalCenterToRep_faithful`, conditional on H_CFZ2_sq_e + H_CFZ2_sq_a).
-
-    Consumers needing this result should take `H_CF2_center_equivalence k G2` as
-    a hypothesis directly (from `SKEFTHawking.CenterFunctor`); it is designed as
-    a tracked Prop precisely for this case.
-
-    Zero downstream dependencies as of 2026-04-22. See
-    `working-docs/phase5s_wave9_option_b_helpers.md` for 38-session log. -/
+    `H_CF2_center_equivalence k G2` is proved for every commutative ring `k` as
+    `SymTFT.ToricCodeCenterClassification.h_cf2_G2` in
+    `SymTFT/ToricCodeCenterClassification.lean`. The equivalence there is the
+    functor `SymTFT.CenterBraidSquare.centerToDouble`, which is
+    `canonicalCenterToRep` with its two arguments proved. The statement is on
+    categories. `SymTFT/GradedCenterTensor.lean` proves that the functor
+    `SymTFT.GradedCenter.toDouble`, for every finite group, is braided monoidal. -/
 
 end AnyonConstruction
 

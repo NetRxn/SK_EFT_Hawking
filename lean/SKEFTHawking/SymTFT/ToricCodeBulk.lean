@@ -40,11 +40,15 @@ standard.
 
 ## What is not proved
 
-It is not proved that the objects `centerAnyon k a` are simple objects in the sense of `Simple`,
-that every simple object of the center is isomorphic to one of them, that the center is semisimple,
-or that it is equivalent to the modules over the quantum double of `ℤ/2`. What is proved in this
-direction, over a field with `2 ≠ 0`, is that there are no nonzero morphisms between different
-anyons (`centerAnyon_hom_eq_zero`) and that endomorphisms are scalars (`centerAnyon_end`).
+This file proves, over a field with `2 ≠ 0`, that there are no nonzero morphisms between different
+anyons (`centerAnyon_hom_eq_zero`) and that endomorphisms are scalars (`centerAnyon_end`). It does
+not prove that the objects `centerAnyon k a` are simple objects in the sense of `Simple`, that they
+are all simple objects, that every object is a direct sum of them, or that the center is equivalent
+to the modules over the quantum double of `ℤ/2`. These results are in
+`ToricCodeCenterClassification.lean`: `centerAnyon_simple`, `simple_existsUnique_centerAnyon`,
+`exists_isColimit_anyons` and `centerEquivDouble`. `GradedCenterTensor.lean` proves, for every
+finite group, that the center of graded modules is equivalent to the modules over the quantum double
+as a braided monoidal category (`toDoubleBraided`).
 -/
 
 open CategoryTheory MonoidalCategory
