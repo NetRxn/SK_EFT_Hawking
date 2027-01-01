@@ -471,9 +471,9 @@ computed. The statement only reads the status label. -/
 theorem adw_requires_nonperturbative :
     current_emergence_status.step5_adw_condensation ≠ .theorem := by decide
 
-/-- This statement is `2 = 2`. The point it records is not proved here: an emergent SU(2) that couples
-to both chiralities does not give the chiral SU(2)_L of the Standard Model, whatever the size of the
-tetrad coupling. -/
+/-- This statement is `2 = 2`. The point it records is not proved here: an emergent SU(2) that
+couples to both chiralities does not give the chiral SU(2)_L of the Standard Model, whatever the
+size of the tetrad coupling. -/
 theorem chirality_is_independent_obstruction :
     (2 : ℕ) = 2 := rfl
 
