@@ -27,7 +27,8 @@ through `HasLDP`; the rate function takes values in `[0, ∞]` and is unique (`H
 * `cramer_upper`, `cramer_lower`, `cramer_closed`: Cramér's upper bound for the mean of `n`
   independent copies of an integrable variable, valid for every `n ≥ 1`, with the rate defined as
   the Legendre transform of the cumulant generating function; `cramer_limsup` is the closed-set
-  half of the principle. The matching lower bound is not proved here in general.
+  half of the principle. The open-set half, for variables with finite exponential moments, is
+  `cramer_liminf` in `SKEFTHawking.LDP.CramerTheorem`.
 * `cramerRate_mean`: that rate vanishes at the mean.
 * `hasLDP_mean_gaussian`: the full principle for means of independent Gaussians, with rate
   `(x - m)² / (2v)`.
