@@ -16,9 +16,17 @@ and the vestigial saddle-point free energy (H4 EQ.112)
 ```
 f_vest(τ) = −f₀ · (1 − τ²)²,    f₀ = π N_* T_{c,vest}² / (4 K(κ_*))
 ```
-standard thermodynamic derivatives give (H4 EQ.113-EQ.120):
+the source (H4 EQ.113-EQ.120) states the formulas below, which this module takes as
+definitions.
 
-**Energy density** (EQ.115):
+**Sign of the entropy term.** `ρ_vest` as defined here is `f + τ f'`. The energy density of the
+Helmholtz free energy `f` is `f − τ f' = −f₀ (1 − τ²)(1 + 3τ²)`, since the entropy density is
+`−df/dT`. The source drops this minus sign in EQ.113. The theorems of this module are true
+statements about the functions as defined. The pole at `τ² = 1/5`, the range `w < −1` and the
+value `c_s²(0) = −1/3` do not follow for the condensate. See `CondensateThermodynamics`, which
+derives the energy density and the ratio `p/ρ` from `f_vest`.
+
+**Function `ρ_vest`** (EQ.115):
 ```
 ρ_vest(τ) = f₀ · (1 − τ²)(5τ² − 1)
 ```
@@ -40,8 +48,8 @@ c_{s,vest}²(τ) = −(1 − τ²) / (3 − 5τ²)
 
 ## Verdict summary (H4 §8)
 
-The derivation produces novel physics content — but the resulting EOS
-**quantitatively fails DESI DR2** on three independent counts:
+The verdict of the source is that the resulting EOS fails DESI DR2 on three counts. Counts 1
+and 2 concern the functions as defined here and not the condensate (see the sign note above):
 
 1. **Wrong phantom sign.** On the natural branch `τ² < 1/5`, `w_vest < −1`
    (phantom today), opposite to the DESI preference `w₀ > −1` with past
@@ -153,7 +161,10 @@ theorem f_vest_at_melting (V : VestigialParams) : f_vest V 1 = 0 := by
 ## Energy density (EQ.115)
 -/
 
-/-- Vestigial energy density `ρ_vest(τ) = f_0·(1−τ²)(5τ²−1)` (H4 EQ.115). -/
+/-- The function `ρ_vest(τ) = f_0·(1−τ²)(5τ²−1)` (H4 EQ.115). It equals `f + τ f'` for
+    `f = f_vest`, which is not the energy density `f − τ f'` of the Helmholtz free energy `f`.
+    See `CondensateThermodynamics.rho_vest_eq_add_mul_deriv` and
+    `CondensateThermodynamics.energyDensity_f_vest`. -/
 noncomputable def rho_vest (V : VestigialParams) (τ : ℝ) : ℝ :=
   V.f_0 * (1 - τ^2) * (5 * τ^2 - 1)
 
@@ -167,7 +178,8 @@ theorem rho_vest_at_zero (V : VestigialParams) : rho_vest V 0 = -V.f_0 := by
 /-- **VE6 — Energy density vanishes at `τ² = 1/5`.**
 
     Direct calculation: `(1 − 1/5)(5·1/5 − 1) = (4/5)·0 = 0`. This is
-    the pole of `w_vest(τ)` — the EFT breaks down in a narrow window. -/
+    the pole of the function `w_vest(τ)`. The energy density of the condensate is
+    `−(32/25) f_0` there (`CondensateThermodynamics.energyDensity_f_vest_at_fifth`). -/
 theorem rho_vest_zero_at_fifth (V : VestigialParams) :
     rho_vest V (Real.sqrt (1/5)) = 0 := by
   unfold rho_vest
@@ -203,8 +215,11 @@ theorem p_vest_at_zero (V : VestigialParams) : p_vest V 0 = V.f_0 := by
 
 Three key limits:
 - `τ → 0`: `w_vest → −1` (cosmological-constant limit)
-- `τ² = 1/5`: pole (`ρ_vest = 0`; EFT breaks down)
+- `τ² = 1/5`: pole (`ρ_vest = 0`)
 - `τ = 1`: `w_vest → 0` (dust-like near melting)
+
+With the energy density `f − τ f'` the ratio is `−(1 − τ²)/(1 + 3τ²)`, which has no pole and
+stays between `−1` and `0` (`CondensateThermodynamics.eqOfState_f_vest`).
 -/
 
 /-- Vestigial equation-of-state parameter `w_vest(τ) = (1−τ²)/(5τ²−1)`
@@ -232,28 +247,29 @@ theorem w_vest_at_melting : w_vest 1 = 0 := by
 
 `c_{s,vest}²(τ) = −(1 − τ²)/(3 − 5τ²)` (H4 EQ.120 boxed).
 
-**Fatal feature**: `c_s²(0) = −1/3 < 0`. Vestigial perturbations have
-**imaginary sound speed** at late times, producing exponential gradient
-instability `δχ ∼ e^{|c_s|kη}` — catastrophic clustering.
+The function has `c_s²(0) = −1/3 < 0`. It is the slope `dp/dρ` with `ρ_vest = f + τ f'` in
+place of the energy density `f − τ f'`. With the energy density the slope is
+`(1 − τ²)/(1 − 3τ²)` and tends to `1` as `τ → 0`
+(`CondensateThermodynamics.tendsto_slope_f_vest`). No instability of the condensate follows
+from the theorems below.
 -/
 
 /-- Vestigial sound speed squared `c_{s,vest}²(τ) = −(1−τ²)/(3−5τ²)`
     (H4 EQ.120). -/
 noncomputable def cs_sq_vest (τ : ℝ) : ℝ := -(1 - τ^2) / (3 - 5 * τ^2)
 
-/-- **VE11 — `c_{s,vest}²(0) = −1/3`: gradient instability at late times.**
+/-- **VE11: `c_{s,vest}²(0) = −1/3`.**
 
-    The central **NO-GO** feature of the natural vestigial branch: at the
-    deep vestigial limit (which is the DESI-relevant regime `τ ≪ 1`),
-    the sound speed squared is **negative**, hence imaginary sound speed,
-    hence exponential gradient instability. -/
+    The value of the function `cs_sq_vest` at `τ = 0`. It is built from `rho_vest = f + τ f'`,
+    so it is not the slope `dp/dρ` of the condensate, and no instability of the condensate
+    follows. -/
 theorem cs_sq_vest_at_zero : cs_sq_vest 0 = -1/3 := by
   unfold cs_sq_vest; norm_num
 
-/-- **VE12 — Gradient instability: `c_{s,vest}²(0) < 0`.**
+/-- **VE12: `c_{s,vest}²(0) < 0`.**
 
-    Explicit statement of the instability. This is the second
-    H4-identified DESI obstruction (after the phantom-sign mismatch). -/
+    The sign of the function `cs_sq_vest` at `τ = 0`. The source reads it as a gradient
+    instability; that reading depends on the sign error in `rho_vest` (see VE11). -/
 theorem cs_sq_vest_negative_at_zero : cs_sq_vest 0 < 0 := by
   rw [cs_sq_vest_at_zero]; norm_num
 
@@ -280,7 +296,11 @@ theorem cpl_w0_eq_w_vest (τ_0 : ℝ) : cpl_w0 τ_0 = w_vest τ_0 := rfl
 The central quantitative result: there is no `τ₀ ∈ (0, 1)` that produces
 `w₀ = −0.73`. On `(0, 1/√5)` the EOS is phantom (`w < −1`); on
 `(1/√5, 1)` it is positive (dust-like). DESI prefers `w₀ ≈ −0.73`,
-which is **not reachable**.
+which the function `w_vest` does not take.
+
+These are statements about `w_vest`, built from `rho_vest = f + τ f'`. The ratio `p/ρ` of the
+condensate has no range `w < −1`, and it equals `−0.73` at `τ² = 27/319`
+(`CondensateThermodynamics.eqOfState_f_vest_eq_iff`).
 -/
 
 /-- **VE14 — Phantom today on natural branch.**
@@ -419,7 +439,11 @@ theorem rho_plus_p_zero_at_deep_vestigial (V : VestigialParams) :
     2. `c_{s,vest}²(0) < 0` (gradient instability at late times)
     3. The CPL candidate is not in the DESI 1σ region
 
-    This is the Phase 5y H4 verdict, formally stated. -/
+    This is the Phase 5y H4 verdict for the functions as defined. Since `rho_vest` is
+    `f + τ f'` and not the energy density `f − τ f'`, statements 1 and 2 do not hold for the
+    condensate, and this proof of statement 3 does not apply to it. For the DESI region see
+    `CondensateThermodynamics.f_vest_not_in_desi_region` and
+    `CondensateThermodynamics.f_vest_add_const_not_in_desi_region`. -/
 theorem h4_no_go_main (τ_0 Ω_m : ℝ)
     (hτ_pos : 0 < τ_0^2) (hτ_small : τ_0^2 < 1/5) :
     w_vest τ_0 < -1 ∧

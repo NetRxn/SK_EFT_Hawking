@@ -16,11 +16,14 @@ places the natural vestigial-DE branch in the **gradient-instability**
 regime (`c_s² < 0`), where modes grow exponentially as
 `cosh(√|c_s²| · k · η)` rather than oscillating as `cos(c_s · k · η)`.
 
-This wave **transmutes the Phase 5y DESI-level NO-GO into a CMB-ℓ
-falsification**: the CMB angular power spectrum derived from linear
-perturbations around the vestigial background is unbounded as a
-function of comoving wavenumber `k`, hence cannot match Planck at any
-admissibility threshold.
+**Status of the input.** `cs_sq_vest` is the slope `dp/dρ` computed with
+`VestigialEOS.rho_vest = f + τ f'`, which is not the energy density `f − τ f'` of the
+Helmholtz free energy `f`. With the energy density the slope tends to `1` as `τ → 0`
+(`CondensateThermodynamics.tendsto_slope_f_vest`), and it is the slope of a truncated equation
+of state, not a signal speed. The theorems here are true statements about the function
+`cs_sq_vest` and about general `c_s² < 0`. Neither an instability of the condensate nor a
+conflict with the CMB follows from them. Where a comment below speaks of the vestigial
+background or branch, it means the function `cs_sq_vest`.
 
 ## Key Results
 
@@ -173,10 +176,8 @@ noncomputable def vestigialDataAtZero (k η : ℝ) (hk : 0 < k) (hη : 0 < η) :
 /-- **CP5 — Vestigial-EOS at `τ = 0` is in the gradient-instability
     regime.**
 
-    Direct cross-bridge to Phase 5y closure module via
-    `VestigialEOS.cs_sq_vest_negative_at_zero`. This is the load-bearing
-    structural claim that the perturbation-level analysis inherits the
-    Phase 5y H4 obstruction. -/
+    Direct consequence of `VestigialEOS.cs_sq_vest_negative_at_zero`. It concerns the function
+    `cs_sq_vest`, which is not the slope `dp/dρ` of the condensate (see the module header). -/
 theorem vestigial_in_gradient_instability_regime
     {k η : ℝ} (hk : 0 < k) (hη : 0 < η) :
     GradientInstabilityRegime (vestigialDataAtZero k η hk hη) := by
@@ -310,9 +311,8 @@ theorem instabilityGrowthFactor_unbounded_in_k
     at which the perturbation growth factor exceeds `M` at any positive
     conformal time. Specialization of CP10 via `cs_sq_vest_negative_at_zero`.
 
-    This is the structural cross-bridge to Phase 5y: the H4 obstruction
-    `cs_sq_vest(0) = -1/3 < 0` produces an unboundedly-large CMB-ℓ
-    spectrum-amplitude at any sub-horizon mode. -/
+    The input `cs_sq_vest(0) = -1/3` comes from `rho_vest = f + τ f'` and does not hold for the
+    condensate (see the module header). -/
 theorem vestigial_growth_unbounded_at_zero
     {η : ℝ} (hη : 0 < η) (M : ℝ) :
     ∃ k, 0 < k ∧ M < instabilityGrowthFactor
@@ -401,11 +401,8 @@ theorem self_lt_cosh_of_pos {t : ℝ} (ht : 0 < t) : t < Real.cosh t := by
     argument is at least `(1/2) · 200 = 100`. The Mathlib chain
     `t < sinh(t) < cosh(t)` (CP15) then gives `cosh(arg) > arg ≥ 100`.
 
-    The Planck-CMB regime `k_dec ~ 1/Mpc, η_dec ≈ 280 Mpc` satisfies
-    `k · η ≈ 280 ≫ 200`, so this theorem applies to every Planck-
-    accessible sub-horizon mode and the vestigial growth factor exceeds
-    `100` at every such mode — falsification at every observable scale,
-    not just asymptotically. -/
+    The theorem applies to modes with `k · η ≥ 200` only. It concerns the function `cs_sq_vest`
+    and does not test the condensate against Planck (see the module header). -/
 theorem vestigial_growth_exceeds_planck_cv_cap_under_kη_threshold
     {k η : ℝ} (hk : 0 < k) (hη : 0 < η) (h_kη : 200 ≤ k * η) :
     100 < instabilityGrowthFactor
@@ -536,11 +533,9 @@ def H_VestigialNaturalBranchPasses (τ_0 Ω_m : ℝ) : Prop :=
     `τ_0² ∈ (0, 1/5)` to falsify the first conjunct independently);
     here the Phase 6b conjunct is parameter-independent.
 
-    Consequence: the natural vestigial-DE branch fails on **two
-    independent observational fronts** — DESI (Phase 5y) AND CMB-ℓ
-    perturbation admissibility (Phase 6b). The joint structural NO-GO
-    is the load-bearing close of the "joint Phase 5y / 6b" claim
-    flagged in `Phase6b_Roadmap.md` Track B. -/
+    Both conjuncts are about functions built from `rho_vest = f + τ f'`, which is not the energy
+    density of the condensate. No observational exclusion of the condensate follows (see the
+    module header). -/
 theorem H_VestigialNaturalBranchPasses_falsified
     (τ_0 Ω_m : ℝ) :
     ¬ H_VestigialNaturalBranchPasses τ_0 Ω_m := by
@@ -553,13 +548,8 @@ theorem H_VestigialNaturalBranchPasses_falsified
     `τ_0² ∈ (0, 1/5)`, both conjuncts of `H_VestigialNaturalBranchPasses`
     fail independently. The first conjunct fails via Phase 5y
     `vestigial_not_in_desi_region`; the second fails via Phase 6b CP12.
-    This proves the natural-branch vestigial-DE candidate is falsified
-    twice over by independent observations — the joint Phase 5y/6b
-    structural verdict.
-
-    The two-witness structure makes the verdict robust to perturbations
-    of either Planck or DESI: if either constraint individually
-    relaxes, the other still falsifies the natural branch. -/
+    Both inputs, `cpl_w0` and `cs_sq_vest`, come from `rho_vest = f + τ f'`, so they share one
+    sign error and are not independent evidence about the condensate (see the module header). -/
 theorem joint_phase5y_6b_no_go_natural_branch
     (τ_0 Ω_m : ℝ)
     (hτ_pos : 0 < τ_0^2) (hτ_small : τ_0^2 < 1/5) :
@@ -599,10 +589,9 @@ theorem lambda_cdm_satisfies_H_StableSpectrum : H_StableSpectrum 1 := by
 CosmologicalPerturbations module (Phase 6b Wave 2).
 
 Linear scalar perturbation theory around an FRW background sourced by a
-`VestigialEOS`-type perfect fluid. Transmutes the Phase 5y H4 DESI-level
-no-go into a CMB-ℓ falsification by establishing that the natural
-vestigial branch at `τ = 0` produces an unboundedly-divergent
-perturbation amplitude at sub-horizon scales.
+`VestigialEOS`-type perfect fluid. The growth factor for the value of the
+function `cs_sq_vest` at `τ = 0` is unbounded in `k`. That function is not
+the slope `dp/dρ` of the condensate (see the module header).
 
   - LinearPerturbationData, jeansFrequencySq,
     jeansFrequencySq_neg_iff_cs_sq_neg,
