@@ -36,10 +36,11 @@ the lower bound when every `εⱼ ≤ 1/2`, the upper bound always.
 * `exists_coherent_errors_cancel` : no positive lower bound of this kind for general channels.
 
 Scope. The noise of different steps is independent and its law does not depend on earlier outcomes;
-each noise step follows its gate; the gates are Clifford. Attainment of the upper bound is shown for
-two steps only. Distances are stated with `diamondDistGen`, which allows different numbers of Kraus
-operators, depends only on the two maps (`diamondDistGen_congr`) and is `diamondDist` for equal
-numbers (`diamondDistGen_eq_diamondDist`).
+each noise step follows its gate; the gates are Clifford. Attainment of the upper bound is shown
+here for two steps only; `PauliSpreadChannel.lean` decides it for every chain and allows two steps
+with error above `1/2` in the lower bound. Distances are stated with `diamondDistGen`, which allows
+different numbers of Kraus operators, depends only on the two maps (`diamondDistGen_congr`) and is
+`diamondDist` for equal numbers (`diamondDistGen_eq_diamondDist`).
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
