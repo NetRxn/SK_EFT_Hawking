@@ -39,11 +39,17 @@ structure StringNetData where
 
 /-- The vertex operator A_v is a projector enforcing the branching rule.
     It acts diagonally: A_v|i,j,k⟩ = δ(N^{k*}_{ij} > 0)|i,j,k⟩.
-    Being diagonal, it is trivially Hermitian and idempotent. -/
+    Being diagonal, it is trivially Hermitian and idempotent.
+    Placeholder: the statement below is `b && b = b` for a bit `b`, not a statement about operators.
+    For the star and face operators of the toric code on the qubits of a torus see
+    `FaultTolerance.CSSCode.stabilizedSpace` in `FaultTolerance/ToricLogicalQubits.lean`, and for
+    the projectors on their joint eigenspaces `FaultTolerance.CSSCode.syndromeProjector_mul`. -/
 theorem sn_vertex_operator_projector :
     ∀ (b : Bool), (b && b) = b := by decide
 
-/-- Distinct vertex operators commute (both diagonal). -/
+/-- Distinct vertex operators commute (both diagonal).
+    Placeholder: the statement below is about two bits. For operators of one type on qubits see
+    `FaultTolerance.commute_pauliXZ_same_type`. -/
 theorem sn_vertex_operators_commute :
     ∀ (b₁ b₂ : Bool), (b₁ && b₂) = (b₂ && b₁) := by decide
 
@@ -74,21 +80,33 @@ theorem sn_vecZ2_fusion_self_inverse : ∀ (i : Fin 2),
     vecZ2StringNet.fusionAdmissible i i (⟨0, by omega⟩ : Fin 2) = true := by decide
 
 /-- The Levin-Wen model for Vec_{Z/2} produces the toric code.
-    Ground state degeneracy on torus = 4 = |Irr(Z(Vec_{Z/2}))|. -/
+    Ground state degeneracy on torus = 4 = |Irr(Z(Vec_{Z/2}))|.
+    Placeholder: the statement below counts the four labels of `ToricAnyon`. The ground space of the
+    lattice code has dimension four by `FaultTolerance.ToricCode.finrank_stabilizedSpace_code` and
+    `FaultTolerance.ToricCode.finrank_eigenspace_codeHamiltonian`, for every `L × L` torus. That the
+    string-net construction gives this code is not proved. -/
 theorem sn_vecZ2_toric_code_gsd : Fintype.card ToricAnyon = 4 := by decide
 
 /-- The toric code D² = 4 matches Vec_{Z/2} with D² = 2 via
-    D²(Z(C)) = D²(C)² = 2² = 4. -/
+    D²(Z(C)) = D²(C)² = 2² = 4.
+    Placeholder: the statement below is `2 ^ 2 = 4`, not a statement about the dimension of a
+    Drinfeld center. -/
 theorem sn_vecZ2_center_dim_sq : (2 : ℕ) ^ 2 = 4 := by norm_num
 
 /-! ## 3. Code Distance -/
 
 /-- The toric code on an L × L torus has 2L² edges (= physical qubits).
-    Code distance = L (minimum non-contractible loop length). -/
+    Code distance = L (minimum non-contractible loop length).
+    Placeholder: the statement below is an inequality between numbers. The distance of the lattice
+    code is `FaultTolerance.ToricCode.distanceAtLeast` with
+    `FaultTolerance.ToricCode.exists_logical_card_eq`. -/
 theorem sn_toric_code_qubit_count (L : ℕ) (hL : 0 < L) :
     2 * L ^ 2 ≥ L := by nlinarith
 
-/-- The toric code encodes 2 logical qubits (two independent non-contractible cycles). -/
+/-- The toric code encodes 2 logical qubits (two independent non-contractible cycles).
+    Placeholder: the statement below is `2 = 2 * 1`. For the lattice code the count is
+    `FaultTolerance.ToricCode.numLogical_code`, and `FaultTolerance.ToricCode.logicalZEquiv`
+    identifies the classes of closed loops with the two winding numbers. -/
 theorem sn_toric_code_logical_qubits : (2 : ℕ) = 2 * 1 := by norm_num
 
 /-! ## 4. Fibonacci String-Net Data -/
@@ -130,7 +148,10 @@ For Vec_G: n=|G| → D²(Z(Vec_G)) = |G|² (GSD on torus = |Irr(Rep(D(G)))|)
 -/
 
 /-- Vec_{Z/2}: D²(input) = 2, D²(center) = 2² = 4 = GSD on torus.
-    This is the string-net → toric code pipeline dimension check. -/
+    This is the string-net → toric code pipeline dimension check.
+    Placeholder: the statement below reads the number 2 off the definition of `vecZ2StringNet` and
+    counts the four labels of `ToricAnyon`. It is not a statement about the string-net construction
+    or a Drinfeld center. -/
 theorem sn_pipeline_dim_check_Z2 :
     vecZ2StringNet.globalDimSq = 2 ∧ Fintype.card ToricAnyon = 2 ^ 2 := by
   exact ⟨rfl, by decide⟩
