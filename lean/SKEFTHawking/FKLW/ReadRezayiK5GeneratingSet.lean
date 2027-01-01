@@ -155,10 +155,10 @@ Hadamard matrix, reused from Clifford+T). -/
 noncomputable def T_RR5 : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ) :=
   ⟨T_RR5_mat, T_RR5_mat_mem_specialUnitaryGroup⟩
 
-/-! ## 4. The Read–Rezayi `SU(2)_5` representation
+/-! ## 4. The free-group representation of {Hadamard, phase gate}
 `ρ_RR5 : FreeGroup (Fin 2) →* SU(2)` -/
 
-/-- **`SU(2)_5` generator function**: maps `0 ↦ H_SU`, `1 ↦ T_RR5`. -/
+/-- **The generator function**: maps `0 ↦ H_SU`, `1 ↦ T_RR5`. -/
 noncomputable def readRezayiK5GenFn :
     Fin 2 → ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)
   | ⟨0, _⟩ => H_SU
@@ -190,19 +190,19 @@ theorem ρ_RR5_of_1 :
   rw [FreeGroup.lift_apply_of]
   rfl
 
-/-! ## 5. The Read–Rezayi `SU(2)_5` `GeneratingSet` instance -/
+/-! ## 5. The `GeneratingSet` instance -/
 
-/-- **`SU(2)_5` `FreeGroup (Fin 2)` generator set** = `{of 0, of 1}`. -/
+/-- **The generators of `FreeGroup (Fin 2)`** = `{of 0, of 1}`. -/
 noncomputable def readRezayiK5Gens : Finset (FreeGroup (Fin 2)) :=
   {FreeGroup.of (⟨0, by decide⟩ : Fin 2),
     FreeGroup.of (⟨1, by decide⟩ : Fin 2)}
 
-/-- The `SU(2)_5` generator set is non-empty. -/
+/-- The set of generators is not empty. -/
 theorem readRezayiK5Gens_nonempty : readRezayiK5Gens.Nonempty := by
   refine ⟨FreeGroup.of (⟨0, by decide⟩ : Fin 2), ?_⟩
   simp [readRezayiK5Gens]
 
-/-- The `SU(2)_5` generators generate `FreeGroup (Fin 2)` as a group. -/
+/-- The two generators generate `FreeGroup (Fin 2)` as a group. -/
 theorem readRezayiK5Gens_generate :
     Subgroup.closure (readRezayiK5Gens : Set (FreeGroup (Fin 2))) =
       (⊤ : Subgroup (FreeGroup (Fin 2))) := by

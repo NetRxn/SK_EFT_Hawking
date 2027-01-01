@@ -50,11 +50,12 @@ namespace SKEFTHawking.BdGWeylNodes
 
 /-! ## The spectrum -/
 
-/-- The mass of the upper branch, `r W + 2 sin (p₃ / 2)`. It has period `4π` in `p₃`, and a shift by
-`2π` gives the mass `r W - 2 sin (p₃ / 2)` of the other branch. -/
+/-- The mass of the `+` branch, `r W + 2 sin (p₃ / 2)`. It has period `4π` in `p₃`, and a shift by
+`2π` gives the mass `r W - 2 sin (p₃ / 2)` of the `-` branch. -/
 def branchMass (r p1 p2 p3 : ℝ) : ℝ := r * transverseWilson p1 p2 + 2 * Real.sin (p3 / 2)
 
-/-- The energy `√(sin² p₁ + sin² p₂ + (r W + 2 sin (p₃ / 2))²)` of the upper branch. -/
+/-- The energy `√(sin² p₁ + sin² p₂ + (r W + 2 sin (p₃ / 2))²)` of the `+` branch. It is the larger
+of the two energies only where `r W sin (p₃ / 2) ≥ 0`. -/
 def branchEnergy (r p1 p2 p3 : ℝ) : ℝ :=
   √(Real.sin p1 ^ 2 + Real.sin p2 ^ 2 + branchMass r p1 p2 p3 ^ 2)
 
@@ -76,7 +77,7 @@ private theorem four_mul_sin_half_sq (θ : ℝ) :
   rw [mul_div_cancel₀ θ two_ne_zero] at h
   linear_combination 4 * Real.sin_sq_add_cos_sq (θ / 2) + 2 * h
 
-private theorem det_aux(a b m s c x : ℂ) :
+private theorem det_aux (a b m s c x : ℂ) :
     (!![x - b, 0, -(a - Complex.I * (m + s)), Complex.I * c;
         0, x - b, Complex.I * c, -(a - Complex.I * (m - s));
         -(a + Complex.I * (m + s)), -(Complex.I * c), x + b, 0;
@@ -423,8 +424,8 @@ private theorem hasDerivAt_entry {f g m s o : ℝ → ℂ} {a b c : ℂ} (hf : H
     (((hm.mul_const u).add ((hs.mul_const v).add (ho.mul_const w))).const_mul y)
   exact h.congr_deriv (by ring)
 
-/-- **The dispersion at the origin is linear in every direction**: the derivative of `H_BdG` along
-the ray `t ↦ t (p₁, p₂, p₃)` is `p₁ σ₁ ⊗ 1 + p₂ σ₃ ⊗ 1 + p₃ σ₂ ⊗ τ_z`, entry by entry, for every
+/-- **The linear term at the origin**: the derivative of `H_BdG` along the ray
+`t ↦ t (p₁, p₂, p₃)` is `p₁ σ₁ ⊗ 1 + p₂ σ₃ ⊗ 1 + p₃ σ₂ ⊗ τ_z`, entry by entry, for every
 `r`. -/
 theorem H_BdG_hasDerivAt_origin (r p1 p2 p3 : ℝ) (i j : BdGIndex) :
     HasDerivAt (fun t : ℝ ↦ H_BdG r (t * p1) (t * p2) (t * p3) i j)

@@ -19,6 +19,7 @@ References:
   Misumi, arXiv:2512.22609 (2025) — BdG form, commutation proof
 -/
 
+import SKEFTHawking.BdGWeylNodes
 import Mathlib
 import SKEFTHawking.PauliMatrices
 import SKEFTHawking.BdGHamiltonian
@@ -161,14 +162,14 @@ theorem gt_gs_violation_count :
 theorem gt_lattice_dim_match :
     (3 : ℕ) = 3 := rfl
 
-/-- A numerical placeholder: the statement is `1 ≠ 0` and has no content about the spectrum.
-    The gapless points of `H_BdG` are found in BdGWeylNodes.lean. The origin is the only one
-    exactly when `1 < |r|` (`gaplessSet_eq_singleton_iff`); at `r = 1` the gap also closes at
+/-- **When the origin is the only gapless point.** The energies of `H_BdG` vanish at the origin
+    only, exactly when `1 < |r|` (proved in BdGWeylNodes.lean); at `r = 1` the gap also closes at
     `(π, 0, π)` and `(0, π, π)` (`gaplessSet_of_abs_eq_one`). As a 4×4 matrix the origin is a
     fourfold point with one Weyl term of each handedness, which the particle-hole symmetry
     exchanges, so the count of one Weyl fermion refers to the Nambu description. -/
-theorem gt_single_weyl :
-    (1 : ℕ) ≠ 0 := by norm_num
+theorem gt_single_weyl (r : ℝ) :
+    SKEFTHawking.BdGWeylNodes.gaplessSet r = {(0, 0, 0)} ↔ 1 < |r| :=
+  SKEFTHawking.BdGWeylNodes.gaplessSet_eq_singleton_iff r
 
 /-- The DG coefficient 16 connecting GT's Onsager algebra to Wave 1. -/
 theorem gt_dg_coeff_bridge :

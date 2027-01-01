@@ -35,7 +35,9 @@ themselves. The prefactor `+i/(2π)` belongs to the bare modes `e^{imθ}` withou
 The cocycle is due to I. M. Gelfand and D. B. Fuks, and the algebra carries the name of
 M. A. Virasoro (from memory). The Witt algebra here is the algebraic one, with finitely many modes
 and real coefficients. That `f''' + f'` is the linear part of the Schwarzian derivative on the
-circle is a remark and is not proved here. No novelty is claimed.
+circle is a remark and is not proved here. The mixed cocycle is a statement about the algebra.
+Whether a horizon has a nonzero central charge of this kind is not decided here. No novelty is
+claimed.
 -/
 
 set_option autoImplicit false

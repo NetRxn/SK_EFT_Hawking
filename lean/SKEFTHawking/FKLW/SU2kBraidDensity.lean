@@ -36,6 +36,8 @@ common factor `e^{iπ/(2n)}` (`braid_kauffman_form`).
 For `k = 1` the second state of the space is not admissible in SU(2) at level 1 and `s₁ = s₂`; the
 statements that include it concern the matrices only. That the image is finite for `k = 2, 4, 8`
 is not proved here. Only the order of `s₁ s₂⁻¹` is found at these levels.
+The comparison with the Hadamard matrix is for the recoupling matrix in this basis. A diagonal
+change of basis keeps the absolute values of its entries, and `1/d = 1/√2` holds only for `k = 2`.
 The anyons of the Read-Rezayi states differ from the SU(2) anyons by phases. This file has no
 statement about these phases or about a physical state.
 

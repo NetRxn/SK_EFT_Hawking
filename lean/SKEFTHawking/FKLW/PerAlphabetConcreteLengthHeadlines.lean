@@ -3,6 +3,9 @@ Copyright (c) 2026 John Roehm. All rights reserved.
 
 # Phase 6x Track M.4 (headline integration) — Per-alphabet 3-conjunct bundled-strict headlines
 
+The two sets named Read-Rezayi here are {Hadamard, phase gate}. They are not braid generators,
+see `ReadRezayiK5GeneratingSet.lean` and `ReadRezayiK7GeneratingSet.lean`.
+
 Strengthens the existing 2-conjunct bundled-strict Solovay-Kitaev
 headlines at each of the four FreeGroup-based per-alphabet generating
 sets (Clifford+T, Read-Rezayi `k=5`, Read-Rezayi `k=7`, trapped-ion

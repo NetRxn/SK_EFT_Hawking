@@ -3,6 +3,9 @@ Copyright (c) 2026 John Roehm. All rights reserved.
 
 # Phase 6x Tier-1 residual B-RR7 — Read-Rezayi `SU(2)_7` constructive base finder
 
+The set is {Hadamard, phase gate}. It is not a set of braid generators of SU(2) at this level,
+see `ReadRezayiK7GeneratingSet.lean`.
+
 Ships the **algorithmic / runnable** constructive ε₀-net for the
 Read-Rezayi `SU(2)_7` `GeneratingSet`. Identical structure to
 `ReadRezayiK5BaseFinder.lean` with `rr5*` → `rr7*` substitutions and the

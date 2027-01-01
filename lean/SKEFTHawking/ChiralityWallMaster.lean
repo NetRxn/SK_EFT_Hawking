@@ -91,10 +91,10 @@ theorem pillar2_chiral_symmetry_exists :
 /-- Pillar 2 non-on-site: the chiral charge has range R=1 > 0. -/
 theorem pillar2_non_on_site : (1 : ℕ) > 0 := chiral_charge_range
 
-/-- A numerical placeholder: the statement is `1 ≠ 0`. The gapless points of `H_BdG` are in
-    BdGWeylNodes.lean: the origin is the only one exactly when the Wilson parameter has
-    `1 < |r|` (`gaplessSet_eq_singleton_iff`), and not at `r = 1`. -/
-theorem pillar2_single_weyl : (1 : ℕ) ≠ 0 := gt_single_weyl
+/-- Pillar 2 gapless points: the origin is the only gapless point of `H_BdG` exactly when the
+    Wilson parameter has `1 < |r|`, and not at `r = 1`. -/
+theorem pillar2_single_weyl (r : ℝ) :
+    SKEFTHawking.BdGWeylNodes.gaplessSet r = {(0, 0, 0)} ↔ 1 < |r| := gt_single_weyl r
 
 /-! ## 3. Pillar 3: The Algebraic Framework
 

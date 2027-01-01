@@ -18,7 +18,8 @@ proof that M = 0 forces k = 0 uses only:
 References:
   Wilson, PRD 10, 2445 (1974) — Wilson fermions, mass term
   Gioia & Thorngren, PRL 136, 061601 (2026), and Misumi, arXiv:2512.22609 (2025): the GT
-  construction, which has a transverse Wilson mass and not M
+  construction. In the form of `H_BdG` it has a transverse Wilson mass and not M (the papers
+  were not rechecked here)
 -/
 
 import Mathlib

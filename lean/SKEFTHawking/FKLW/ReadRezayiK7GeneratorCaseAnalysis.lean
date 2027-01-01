@@ -3,6 +3,9 @@ Copyright (c) 2026 John Roehm. All rights reserved.
 
 # Phase 6x Track T-B.5.2 substantive substrate — Read-Rezayi SU(2)_7 generator case analysis
 
+The set is {Hadamard, phase gate}. It is not a set of braid generators of SU(2) at this level,
+see `ReadRezayiK7GeneratingSet.lean`.
+
 For any `X ∈ 𝔰𝔲(2)` with `X ≠ 0`, at least one of `H_SU`, `T_RR7` is a
 unitary that neither commutes nor anti-commutes with `X`. This mirrors
 the Phase 6u Track T-S.2 substrate (`CliffordTGeneratorCaseAnalysis.lean`)
@@ -217,7 +220,7 @@ neither commutes nor anti-commutes with `X`.
 
 Reuses `H_SU_mat_not_commute_paulI_z_real_smul` and
 `H_SU_mat_not_anticommute_paulI_z_real_smul` from Phase 6u Track T-S.2
-(since `σ_5_1 = H_SU` is level-independent). -/
+(since the first matrix of the set is `H_SU` in both cases). -/
 theorem exists_readRezayiK7_generator_not_commute_not_anticommute
     {X : Matrix (Fin 2) (Fin 2) ℂ}
     (hX : X ∈ tracelessSkewHermitian (Fin 2))

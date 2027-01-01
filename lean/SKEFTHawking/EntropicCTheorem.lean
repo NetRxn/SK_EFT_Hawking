@@ -44,17 +44,17 @@ proper length `R`. Strong subadditivity for the two gives `S(r) + S(R) ≤ 2 S(�
 
 The two inputs are assumptions about a function `S` on the positive reals, and no quantum state
 appears. In a continuum theory the entropy of an interval is infinite, and `S` stands for the
-entropy after subtraction of a divergent constant. It is not a nonnegative entropy: `IsDiamondSSA` assumes
-the inequality at all lengths in `(0, ∞)`, so `S(exp ℓ)` is concave on the whole line, and a
-function `S` that is not constant is unbounded below (`eq_of_ssa_of_bddBelow`). The example
-`massiveEntropy` is negative at short lengths (`massiveEntropy_neg_iff`). With a cutoff `a > 0` the
-inequality is assumed only above `a` (`IsDiamondSSAAbove`), which a nonnegative entropy can satisfy
-(`massiveEntropy_above`). Concavity, the c-theorem and the bound then hold above `a`. In both cases
-strong subadditivity of `S` and its dependence on the proper length alone are idealisations. The two
-diamonds of the argument share a corner: end points
-of the intervals lie on common light rays, at zero proper distance from each other. This is an
-idealisation too, since a regularised entropy refers to distances above a cutoff. Strong
-subadditivity for finite systems is `repo_strong_subadditivity` in
+entropy after subtraction of a divergent constant. Unless it is constant, it is not a nonnegative
+entropy: `IsDiamondSSA` assumes the inequality at all lengths in `(0, ∞)`, so for a continuous `S`
+the function `S(exp ℓ)` is concave on the whole line, and an `S` that is not constant is unbounded
+below (`eq_of_ssa_of_bddBelow`). The example `massiveEntropy` is negative at short lengths
+(`massiveEntropy_neg_iff`). With a cutoff `a > 0` the inequality is assumed only above `a`
+(`IsDiamondSSAAbove`), which a nonnegative entropy can satisfy (`massiveEntropy_above`). Concavity,
+the c-theorem and the bound then hold above `a`. In both cases strong subadditivity of `S` and its
+dependence on the proper length alone are idealisations. The two diamonds of the argument share a
+corner: end points of the intervals lie on common light rays, at zero proper distance from each
+other. This is an idealisation too, since a regularised entropy refers to distances above a cutoff.
+Strong subadditivity for finite systems is `repo_strong_subadditivity` in
 `QuantumNetwork/PhyslibConsequences.lean`; no limit from it to the continuum is taken here.
 
 ## References
@@ -181,9 +181,9 @@ theorem crossed_corner {r R : ℝ} (hr : 0 < r) (hrR : r ≤ R) :
 
 /-- **Strong subadditivity on diamonds for an entropy of the proper length.** The entropy of a
 diamond is `S` of its proper length, and for crossed diamonds the entropies of overlap and span add
-up to at most the entropies of the two. All proper lengths in `(0, ∞)` occur, so `S` is an entropy
-after subtraction of a divergent constant and not a nonnegative one (`eq_of_ssa_of_bddBelow`). The
-version with a cutoff is `IsDiamondSSAAbove`. -/
+up to at most the entropies of the two. All proper lengths in `(0, ∞)` occur, so a continuous `S`
+that is not constant takes negative values (`eq_of_ssa_of_bddBelow`): it is an entropy after
+subtraction of a divergent constant. The version with a cutoff is `IsDiamondSSAAbove`. -/
 def IsDiamondSSA (S : ℝ → ℝ) : Prop :=
   ∀ A B I U : Diamond, Crossed A B I U →
     S I.properLength + S U.properLength ≤ S A.properLength + S B.properLength
