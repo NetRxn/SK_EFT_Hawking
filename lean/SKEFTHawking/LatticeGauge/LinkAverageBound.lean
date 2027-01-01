@@ -19,7 +19,9 @@ lies in four vertical faces, and its conditional law given all other links has t
 `x ≤ 8 βv`. Averaging one whole link in each time layer replaces the factor
 `bias (16 βv) = tanh (8 βv)` of `CoarseWilson.height_bound` by `m(8 βv)` (`height_bound'`), which is
 smaller when `βv > 0` (`linkBound_pow_lt_bias_pow`). Explicitly, a loop of height `n` has mean at
-most `(1 - 3 / (16 βv + 3)) ^ n` in absolute value (`height_bound_rational`).
+most `(1 - 3 / (16 βv + 3)) ^ n` in absolute value (`height_bound_rational`). The bounds that
+average links on both vertical sides and on the whole perimeter, and the conditional area law with
+the resulting rate, are in `TwoSidedLinkBound`.
 
 Scope. This gives a stronger form of one ingredient of `CoarseWilson.area_law`. That theorem and
 its `rate` are not changed here, and it remains conditional on its transmission hypothesis. The
