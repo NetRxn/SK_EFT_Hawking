@@ -112,7 +112,9 @@ theorem logNegB_ncopy (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (n
 /-- **Regularized `n`-copy distillation rate bound:** a local operation on the first party of the
 grouped `n`-copy state `ρ^⊗n` produces at most `n·E_N(ρ)` of log-negativity. With the maximally
 entangled target value `E_N(Φ_k) = log₂ k` (brick 4), this is the per-`n` reading
-`log₂ k ≤ n·E_N(ρ)` of the regularized `E_D ≤ E_N` bound. -/
+`log₂ k ≤ n·E_N(ρ)` of the regularized `E_D ≤ E_N` bound. For operations of both parties with
+messages in both directions see `IsProductKrausMap.logNegB_le` in `ProductKraus.lean`, and for an
+imperfect output `IsProductKrausMap.overlap_ncopy_le`. -/
 theorem logNegB_ncopy_localKraus_le {n m : ℕ}
     {M : Fin m → Matrix (KronIdx (Fin dA) n) (KronIdx (Fin dA) n) ℂ} (hM : IsKrausChannel M)
     {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ} (hρ : (ncopy ρ n).IsHermitian)

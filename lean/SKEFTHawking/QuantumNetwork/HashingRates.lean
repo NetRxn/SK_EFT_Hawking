@@ -30,9 +30,11 @@ What the functions bound. Neither of the following two statements is proved in t
   Phys. Rev. A 57, 1619 (1998); S. Pirandola, R. Laurenza, C. Ottaviani and L. Banchi, Nat. Commun.
   8, 15043 (2017). `EntanglementEntropyCeiling.lean` proves this for the generation of entanglement:
   an adaptive protocol whose fidelity tends to one has a rate of at most `ceiling p`
-  (`depolarizing_rate_le_ceiling`). The bounds of
-  `FaultTolerance/CSSNoiseCeiling.lean` are proved, but they hold for CSS codes whose two error
-  types are decoded separately, and they are weaker.
+  (`depolarizing_rate_le_ceiling`). For codes one more step is needed: a family of codes with
+  entanglement fidelity tending to one, used on halves of maximally entangled states, generates
+  entanglement at the rate of the family, so the ceiling covers it. This step is not formalized.
+  The bounds of `FaultTolerance/CSSNoiseCeiling.lean` are proved, but they hold for CSS codes whose
+  two error types are decoded separately, and they are weaker.
 
 The references are cited from memory.
 -/

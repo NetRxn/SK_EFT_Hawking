@@ -12,6 +12,7 @@ so input and output systems may have different sizes.
 closed under composition (`IsProductKrausMap.comp`) and contain the channels of one party
 (`isProductKrausMap_localA`, `isProductKrausMap_localB`) and the channels of one party chosen by a
 message from the other (`isProductKrausMap_controlledB`, `isProductKrausMap_controlledA`). A
+message is kept by writing it into the output systems, which the rectangular operators allow. A
 protocol with local operations and messages in both directions, of any finite number of rounds, is a
 finite composition of such steps, so the theorems apply to it. No formal theory of protocols is
 needed for this, and none is given here.
@@ -330,15 +331,8 @@ theorem trace_ptB_mul_ptB (X Y : Matrix (A × B) (A × B) ℂ) :
 
 variable {D dA dB : ℕ}
 
-private theorem re_trace_mul_nonneg {I : Type*} [Fintype I] [DecidableEq I]
-    {P Q : Matrix I I ℂ} (hP : P.PosSemidef) (hQ : Q.PosSemidef) : 0 ≤ (P * Q).trace.re := by
-  have h1 : Q = psdSqrt hQ * (psdSqrt hQ)ᴴ := by
-    rw [(psdSqrt_isHermitian hQ).eq, psdSqrt_mul_self hQ]
-  have h2 := hP.conjTranspose_mul_mul_same (psdSqrt hQ)
-  rw [h1, ← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc]
-  exact (Complex.nonneg_iff.1 h2.trace_nonneg).1
-
-/-- `Re tr(SWAP X) ≤ ‖X‖₁` for Hermitian `X`, since `1 - SWAP` and `1 + SWAP` are positive. -/
+/-- `Re tr(SWAP X) ≤ ‖X‖₁` for Hermitian `X`, since `1 - SWAP` and `1 + SWAP` are positive. This is
+`re_trace_mul_le_traceNorm_hermitian` for the operator `SWAP`. -/
 theorem re_trace_swapMat_mul_le {X : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ}
     (hX : X.IsHermitian) : (swapMat D * X).trace.re ≤ traceNorm X := by
   have hs : ∀ ε : ℂ, ε * ε = 1 → star ε = ε → (1 + ε • swapMat D).PosSemidef := by
@@ -355,17 +349,12 @@ theorem re_trace_swapMat_mul_le {X : Matrix (Fin D × Fin D) (Fin D × Fin D) �
     rw [h3]
     exact (Matrix.posSemidef_conjTranspose_mul_self _).smul (by
       rw [Complex.nonneg_iff]; norm_num)
-  have hp := re_trace_mul_nonneg (hs (-1) (by ring) (by simp)) (posPart_posSemidef hX)
-  have hn := re_trace_mul_nonneg (hs 1 (by ring) (by simp)) (negPart_posSemidef hX)
-  simp only [Matrix.add_mul, Matrix.smul_mul, Matrix.trace_add, Matrix.trace_smul,
-    Complex.add_re, smul_eq_mul, neg_mul, one_mul, Complex.neg_re] at hp hn
-  rw [traceNorm_hermitian_eq_pos_add_neg hX]
-  have h : (swapMat D * X).trace.re =
-      (swapMat D * posPart hX).trace.re - (swapMat D * negPart hX).trace.re := by
-    conv_lhs => rw [self_eq_posPart_sub_negPart hX]
-    rw [Matrix.mul_sub, Matrix.trace_sub, Complex.sub_re]
-  rw [h]
-  linarith
+  have hp := hs (-1) (by ring) (by simp)
+  have hn := hs 1 (by ring) (by simp)
+  rw [neg_one_smul, ← sub_eq_add_neg] at hp
+  rw [one_smul] at hn
+  rw [Matrix.trace_mul_comm]
+  exact re_trace_mul_le_traceNorm_hermitian hX hp hn
 
 /-- **Overlap with the maximally entangled state:** `⟨Φ_D|ω|Φ_D⟩ ≤ ‖ω^Γ‖₁ / D`. -/
 theorem overlap_maxEntState_le {ω : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ}
@@ -670,9 +659,12 @@ theorem chain_traceNorm_ptB_le {A' B' κ : Type*} [Fintype A'] [DecidableEq A'] 
     exact ⟨(hρ j).1.transpose, by rw [Matrix.trace_transpose, (hρ j).2]⟩
 
 /-- **Every link limits the end-to-end pair.** For any trace-preserving map with operators that are
-products over all stations (operations and messages among all stations, in any order, are covered),
-the overlap of the end-to-end output with the maximally entangled state of dimension `D` is at most
-`‖ρᵢ^Γ‖₁ / D` for every link `i`. A link may itself be a number of copies, see
+products over all stations, the overlap of the end-to-end output with the maximally entangled state
+of dimension `D` is at most `‖ρᵢ^Γ‖₁ / D` for every link `i`. Operations and messages among all
+stations, in any order, are covered: a message is kept by writing it into the output systems of the
+stations, and a product over the stations times a product over the stations is again one. This
+closure is an elementary remark and is not formalized for the chain; `IsProductKrausMap.comp` is the
+statement for two parties. A link may itself be a number of copies, see
 `traceNorm_ptB_ncopy`. -/
 theorem chain_overlap_le {D : ℕ} {κ : Type*} [Fintype κ]
     {ρ : ∀ i, Matrix (S (i, false) × S (i, true)) (S (i, false) × S (i, true)) ℂ}
@@ -712,14 +704,11 @@ theorem chain_logb_le_inf {D : ℕ} (hD : D ≠ 0) {κ : Type*} [Fintype κ]
   exact Real.logb_le_logb_of_le (by norm_num) (Nat.cast_pos.2 (Nat.pos_of_ne_zero hD)) h
 
 /-- For a Bell-diagonal link the trace norm in the bounds above is explicit:
-`‖ρ(p)^Γ‖₁ = 1 + 2 N(p) = ∑ⱼ |μⱼ(p)|` with `μⱼ(p) = pⱼ - ½ yⱼ ∑ᵢ yᵢ pᵢ`. -/
+`‖ρ(p)^Γ‖₁ = ∑ⱼ |μⱼ(p)|` with `μⱼ(p) = pⱼ - ½ yⱼ ∑ᵢ yᵢ pᵢ`. This is `traceNorm_pt2_bellDiagState`
+for the partial transpose `ptB` of this file. -/
 theorem traceNorm_ptB_bellDiagState (p : Fin 4 → ℝ) :
-    traceNorm (ptB (bellDiagState p)) = 1 + 2 * negativityBellDiag p ∧
-      1 + 2 * negativityBellDiag p = ∑ j, |bellPTeig p j| := by
-  have h : 1 + 2 * negativityBellDiag p = ∑ j, |bellPTeig p j| := by
-    rw [negativityBellDiag_eq]
-    ring
-  exact ⟨(traceNorm_pt2_bellDiagState p).trans h.symm, h⟩
+    traceNorm (ptB (bellDiagState p)) = ∑ j, |bellPTeig p j| :=
+  traceNorm_pt2_bellDiagState p
 
 end Chain
 

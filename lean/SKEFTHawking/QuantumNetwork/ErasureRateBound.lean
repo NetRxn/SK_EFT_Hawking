@@ -8,7 +8,8 @@ erasure probability `p` — the two-way (LOCC-assisted) quantum/secret-key capac
 erasure channel (Bennett–DiVincenzo–Smolin, PRL 78, 3217 (1997); also Pirandola–Laurenza–
 Ottaviani–Banchi, Nat. Commun. 8, 15043 (2017), §V).
 
-**Two-layer status (mirrors `PLOBRateBound.lean` exactly):** what is formalized here is the
+**Two-layer status** (as in `PLOBRateBound.lean` this file has the formula only; unlike there, a
+converse is proved elsewhere in the library): what is formalized here is the
 FORMULA and its rigorous properties (range, strict antitonicity, endpoints, and the
 loss-channel comparison). The converse for the generation of entanglement is proved in
 `EntanglementEntropyCeiling.lean`: a two-way-assisted adaptive protocol over the qubit erasure

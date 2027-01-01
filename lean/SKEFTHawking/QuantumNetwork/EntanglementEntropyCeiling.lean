@@ -31,6 +31,10 @@ protocols with free local operations and messages in both directions between the
    `F log₂ K ≤ n (1 - p) + 1` for erasure (`AdaptiveReach.erasure_le`). So a rate with fidelity
    tending to one is at most `HashingRates.ceiling p` or `erasureBound p`
    (`depolarizing_rate_le_ceiling`, `erasure_rate_le_erasureBound`).
+6. A Pauli channel in which no weight exceeds `1/2` has a separable Choi state
+   (`isSeparable_bellDiagState`), and every rate over it is at most zero
+   (`pauli_rate_nonpos`). For depolarizing noise this is the range `p ≥ 1/2`
+   (`depolarizing_rate_nonpos`), where `1 - H₂(p)` rises again and is a weak bound.
 
 **Limits.** The bounds are for the generation of entanglement. Secret keys need a further lemma on
 private states, and the pure-loss bound needs infinite dimension; neither is treated. That the
@@ -41,7 +45,7 @@ The results are known: C. H. Bennett, D. P. DiVincenzo and J. A. Smolin, Phys. R
 (1997) for erasure; V. Vedral and M. B. Plenio, Phys. Rev. A 57, 1619 (1998) for the relative
 entropy of entanglement; S. Pirandola, R. Laurenza, C. Ottaviani and L. Banchi, Nat. Commun. 8,
 15043 (2017) for the general method. Data processing and additivity of the relative entropy are
-PhysLib's`sandwichedRenyiEntropy_DPI` and `qRelativeEnt_additive`.
+PhysLib's `sandwichedRenyiEntropy_DPI` and `qRelativeEnt_additive`.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms.
 -/
@@ -492,7 +496,7 @@ structure IsTeleportationCovariant [DecidableEq ι] (E : κ → Matrix Y (Fin d)
 variable (A) in
 /-- The first party's operator: the identity on `A` and `⟨Φ_k|` on the system to be sent and the
 first half of the Choi state. -/
-noncomputable def teleAlice(U : ι → Matrix (Fin d) (Fin d) ℂ) (k : ι) :
+noncomputable def teleAlice (U : ι → Matrix (Fin d) (Fin d) ℂ) (k : ι) :
     Matrix A ((A × Fin d) × Fin d) ℂ :=
   Matrix.of fun a q => if a = q.1.1 then star (bellKet U k (q.1.2, q.2) 0) else 0
 
@@ -1008,6 +1012,75 @@ theorem relEntEntanglement_choiState_pauliKraus_le {p : Fin 4 → ℝ} (h0 : ∀
     Real.log_inv]
   ring
 
+/-- A mixture of sums of two different Bell states is separable. -/
+private theorem isSeparable_of_bellPairs {w : Fin 4 → ℝ} (hw : ∀ k, 0 ≤ w k)
+    {s t : Fin 4 → Fin 4} (hst : ∀ k, s k ≠ t k) {σ : MState (Fin 2 × Fin 2)}
+    (hσ : σ.m = ∑ k, ((w k : ℝ) : ℂ) • (bellBlock (s k) + bellBlock (t k))) :
+    σ.IsSeparable := by
+  refine isSeparable_of_sum_kronecker (ι := Fin 4 × Bool)
+    (P := fun q => ((w q.1 : ℝ) : ℂ) •
+      ((2 : ℂ) • (pauliProj (pauliThird (s q.1) (t q.1)) q.2)ᵀ))
+    (Q := fun q => pauliOp (s q.1) * pauliProj (pauliThird (s q.1) (t q.1)) q.2 *
+      (pauliOp (s q.1))ᴴ)
+    (fun q => ((pauliProj_posSemidef _ _).transpose.smul zero_le_two).smul
+      (Complex.zero_le_real.2 (hw _)))
+    (fun q => (pauliProj_posSemidef _ _).mul_mul_conjTranspose_same _) ?_
+  rw [hσ, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [bellBlock_add_eq (hst k), Finset.smul_sum]
+  exact Finset.sum_congr rfl fun b _ => (Matrix.smul_kronecker _ _ _).symm
+
+/-- **A Bell-diagonal state in which no weight exceeds `1/2` is separable.** Sort the weights as
+`q₀ ≤ q₁ ≤ q₂ ≤ q₃`. The state is a mixture of equal mixtures of two Bell states: the smallest
+weight is paired with the largest, and the three remaining weights satisfy the triangle inequality. -/
+theorem isSeparable_bellDiagState {p : Fin 4 → ℝ} (h0 : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1)
+    (hmax : ∀ i, p i ≤ 1 / 2) {σ : MState (Fin 2 × Fin 2)} (hσ : σ.m = bellDiagState p) :
+    σ.IsSeparable := by
+  let e := Tuple.sort p
+  have hm : Monotone (p ∘ e) := Tuple.monotone_sort p
+  have h01 : p (e 0) ≤ p (e 1) := hm (by decide)
+  have h12 : p (e 1) ≤ p (e 2) := hm (by decide)
+  have h23 : p (e 2) ≤ p (e 3) := hm (by decide)
+  have hs : p (e 0) + p (e 1) + p (e 2) + p (e 3) = 1 := by
+    rw [← hsum, ← Equiv.sum_comp e, Fin.sum_univ_four]
+  have hne : ∀ i j, i ≠ j → e i ≠ e j := fun i j h => e.injective.ne h
+  have h3 := hmax (e 3)
+  have hp0 := h0 (e 0)
+  refine isSeparable_of_bellPairs
+    (w := ![p (e 0) / 2, (p (e 3) - p (e 0) + p (e 2) - p (e 1)) / 4,
+      (p (e 3) - p (e 0) + p (e 1) - p (e 2)) / 4, (p (e 2) + p (e 1) + p (e 0) - p (e 3)) / 4])
+    (s := ![e 3, e 3, e 3, e 2]) (t := ![e 0, e 2, e 1, e 1]) ?_ ?_ ?_
+  · rw [Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_one]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · change 0 ≤ p (e 0) / 2
+      linarith
+    · change 0 ≤ (p (e 3) - p (e 0) + p (e 2) - p (e 1)) / 4
+      linarith
+    · change 0 ≤ (p (e 3) - p (e 0) + p (e 1) - p (e 2)) / 4
+      linarith
+    · change 0 ≤ (p (e 2) + p (e 1) + p (e 0) - p (e 3)) / 4
+      linarith
+  · rw [Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_one]
+    exact ⟨hne 3 0 (by decide), hne 3 2 (by decide), hne 3 1 (by decide), hne 2 1 (by decide)⟩
+  · rw [hσ, bellDiagState, ← Equiv.sum_comp e, Fin.sum_univ_four, Fin.sum_univ_four]
+    change _ = ((p (e 0) / 2 : ℝ) : ℂ) • (bellBlock (e 3) + bellBlock (e 0)) +
+      (((p (e 3) - p (e 0) + p (e 2) - p (e 1)) / 4 : ℝ) : ℂ) •
+        (bellBlock (e 3) + bellBlock (e 2)) +
+      (((p (e 3) - p (e 0) + p (e 1) - p (e 2)) / 4 : ℝ) : ℂ) •
+        (bellBlock (e 3) + bellBlock (e 1)) +
+      (((p (e 2) + p (e 1) + p (e 0) - p (e 3)) / 4 : ℝ) : ℂ) •
+        (bellBlock (e 2) + bellBlock (e 1))
+    push_cast
+    module
+
+/-- The Choi state of a Pauli channel in which no weight exceeds `1/2` has relative entropy of
+entanglement zero. -/
+theorem relEntEntanglement_choiState_pauliKraus_eq_zero {p : Fin 4 → ℝ} (h0 : ∀ i, 0 ≤ p i)
+    (hsum : ∑ i, p i = 1) (hmax : ∀ i, p i ≤ 1 / 2) {J : MState (Fin 2 × Fin 2)}
+    (hJ : J.m = choiState (pauliKraus p)) : relEntEntanglement J = 0 :=
+  relEntEntanglement_eq_zero_of_isSeparable
+    (isSeparable_bellDiagState h0 hsum hmax (hJ.trans (choiState_pauliKraus h0)))
+
 end Pauli
 
 /-! ## The erasure channel -/
@@ -1178,8 +1251,8 @@ theorem relEntEntanglement_choiState_erasureKraus_le {p : ℝ} (h0 : 0 ≤ p) (h
           Matrix.single_apply]
   have hv : ∀ i, ∑ x, star (erasureVec i x) * erasureVec i x = 1 := by
     rintro (b | k)
-    · cases b <;> simp [erasureVec, Fintype.sum_prod_type, Fin.sum_univ_two, h3, h2]
-      norm_num
+    · have h4 : (2 : ℂ)⁻¹ + 2⁻¹ = 1 := by norm_num
+      cases b <;> simp [erasureVec, Fintype.sum_prod_type, Fin.sum_univ_two, h3, h2, h4]
     · fin_cases k <;> simp [erasureVec, Fintype.sum_prod_type]
   have ha0 : ∀ i, 0 ≤ a i := by
     rintro (b | k)
@@ -1190,17 +1263,18 @@ theorem relEntEntanglement_choiState_erasureKraus_le {p : ℝ} (h0 : 0 ≤ p) (h
     · simp only [s, Sum.elim_inl]; linarith
     · simp only [s, Sum.elim_inr]; linarith
   have ha1 : ∑ i, a i = 1 := by
-    simp [a, Fintype.sum_sum_type]
+    simp only [a, Fintype.sum_sum_type, Fintype.sum_bool, Fin.sum_univ_two, Sum.elim_inl,
+      Sum.elim_inr, ite_true, Bool.false_eq_true, ite_false]
     ring
   have hs1 : ∑ i, s i = 1 := by
-    simp [s, Fintype.sum_sum_type]
+    simp only [s, Fintype.sum_sum_type, Fintype.sum_bool, Fin.sum_univ_two, Sum.elim_inl,
+      Sum.elim_inr]
     ring
   have hac : ∀ i, s i = 0 → a i = 0 := by
     rintro (b | k) h
     · simp only [s, Sum.elim_inl] at h
       cases b
-      · simp only [a, Sum.elim_inl]
-        simp
+      · simp only [a, Sum.elim_inl, Bool.false_eq_true, ite_false]
         linarith
       · simp [a]
     · exact h
@@ -1491,7 +1565,9 @@ theorem AdaptiveReach.overlap_mul_logb_le [NeZero d] {E : κ → Matrix Y (Fin d
 If an adaptive protocol with `n` uses of this channel, and any local operations and messages in both
 directions between the uses, gives a state with overlap `F` with the maximally entangled state of
 dimension `K`, then `F log₂ K ≤ n (1 - H₂(p)) + 1`, where `1 - H₂(p)` is `HashingRates.ceiling p`.
-The bound holds for every `p`. It decreases in `p` for `p ≤ 1/2`, the range of interest. -/
+The bound holds for every `p` and decreases in `p` for `p ≤ 1/2`, the range of interest. For
+`p > 1/2` it rises again and is weak: there the Choi state is separable and the sharper bound is
+`AdaptiveReach.pauli_le_one`. -/
 theorem AdaptiveReach.depolarizing_le {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) {n K : ℕ} [NeZero K]
     {ω : MState (Fin K × Fin K)}
     (h : AdaptiveReach (pauliKraus ![1 - p, p / 3, p / 3, p / 3]) n ω) :
@@ -1510,6 +1586,18 @@ theorem AdaptiveReach.depolarizing_le {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) {n
     rw [HashingRates.ceiling, sub_div, div_self h4, Matrix.cons_val_zero,
       Real.binEntropy_one_sub]
   rwa [h3] at h2
+
+/-- **No growth with the number of uses when no weight exceeds `1/2`.** An adaptive protocol with
+any number of uses of such a Pauli channel satisfies `F log₂ K ≤ 1`. -/
+theorem AdaptiveReach.pauli_le_one {p : Fin 4 → ℝ} (h0 : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1)
+    (hmax : ∀ i, p i ≤ 1 / 2) {n K : ℕ} [NeZero K] {ω : MState (Fin K × Fin K)}
+    (h : AdaptiveReach (pauliKraus p) n ω) :
+    (maxEntState K * ω.m).trace.re * Real.logb 2 K ≤ 1 := by
+  have hJ := isDensityOperator_choiState (isKrausChannel_pauliKraus h0 hsum)
+  have h2 := h.overlap_mul_logb_le (isTeleportationCovariant_pauliKraus _) (toMState_m _ hJ) le_rfl
+    ((relEntEntanglement_choiState_pauliKraus_eq_zero h0 hsum hmax (toMState_m _ hJ)).le.trans
+      zero_le)
+  rwa [zero_div, mul_zero, zero_add] at h2
 
 /-- **Ceiling for dephasing noise.** With a phase flip of probability `p` the bound is
 `F log₂ K ≤ n (1 - H₂(p)) + 1` for every adaptive protocol with `n` uses. -/
@@ -1571,7 +1659,8 @@ theorem rate_le_of_overlap_tendsto_one {F : ℕ → ℝ} {K : ℕ → ℕ} {c R 
   exact le_of_mul_le_mul_left h6 hnR
 
 /-- **No adaptive protocol over depolarizing noise has a rate above `1 - H₂(p)`** bits per use, if
-its fidelity tends to one (Pirandola, Laurenza, Ottaviani and Banchi 2017). -/
+its fidelity tends to one (Pirandola, Laurenza, Ottaviani and Banchi 2017). For `p ≥ 1/2` the value
+is weak, see `depolarizing_rate_nonpos`. -/
 theorem depolarizing_rate_le_ceiling {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) {K : ℕ → ℕ}
     [∀ n, NeZero (K n)] {ω : ∀ n, MState (Fin (K n) × Fin (K n))}
     (h : ∀ n, AdaptiveReach (pauliKraus ![1 - p, p / 3, p / 3, p / 3]) n (ω n)) {R : ℝ}
@@ -1579,6 +1668,34 @@ theorem depolarizing_rate_le_ceiling {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) {K 
     (hF : Filter.Tendsto (fun n => (maxEntState (K n) * (ω n).m).trace.re) Filter.atTop (nhds 1)) :
     R ≤ HashingRates.ceiling p :=
   rate_le_of_overlap_tendsto_one hF hK fun n => (h n).depolarizing_le h0 h1
+
+/-- **No positive rate over a Pauli channel in which no weight exceeds `1/2`**, if the fidelity
+tends to one. -/
+theorem pauli_rate_nonpos {p : Fin 4 → ℝ} (h0 : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1)
+    (hmax : ∀ i, p i ≤ 1 / 2) {K : ℕ → ℕ} [∀ n, NeZero (K n)]
+    {ω : ∀ n, MState (Fin (K n) × Fin (K n))} (h : ∀ n, AdaptiveReach (pauliKraus p) n (ω n))
+    {R : ℝ} (hK : ∀ n : ℕ, (2 : ℝ) ^ (n * R) ≤ K n)
+    (hF : Filter.Tendsto (fun n => (maxEntState (K n) * (ω n).m).trace.re) Filter.atTop (nhds 1)) :
+    R ≤ 0 :=
+  rate_le_of_overlap_tendsto_one hF hK fun n => by
+    rw [mul_zero, zero_add]
+    exact (h n).pauli_le_one h0 hsum hmax
+
+/-- **No positive rate over depolarizing noise with `p ≥ 1/2`**, if the fidelity tends to one. -/
+theorem depolarizing_rate_nonpos {p : ℝ} (h0 : 1 / 2 ≤ p) (h1 : p ≤ 1) {K : ℕ → ℕ}
+    [∀ n, NeZero (K n)] {ω : ∀ n, MState (Fin (K n) × Fin (K n))}
+    (h : ∀ n, AdaptiveReach (pauliKraus ![1 - p, p / 3, p / 3, p / 3]) n (ω n)) {R : ℝ}
+    (hK : ∀ n : ℕ, (2 : ℝ) ^ (n * R) ≤ K n)
+    (hF : Filter.Tendsto (fun n => (maxEntState (K n) * (ω n).m).trace.re) Filter.atTop (nhds 1)) :
+    R ≤ 0 := by
+  refine pauli_rate_nonpos ?_ ?_ ?_ h hK hF
+  · intro i; fin_cases i <;> simp <;> linarith
+  · rw [Fin.sum_univ_four]
+    change 1 - p + p / 3 + p / 3 + p / 3 = 1
+    ring
+  · rw [Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_one]
+    exact ⟨by change 1 - p ≤ 1 / 2; linarith, by change p / 3 ≤ 1 / 2; linarith,
+      by change p / 3 ≤ 1 / 2; linarith, by change p / 3 ≤ 1 / 2; linarith⟩
 
 /-- **No adaptive protocol over the qubit erasure channel has a rate above `1 - p`** bits per use,
 if its fidelity tends to one (Bennett, DiVincenzo and Smolin 1997). -/

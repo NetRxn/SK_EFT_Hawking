@@ -805,7 +805,9 @@ theorem card_binSupp_primalLoop {L : ℕ} [NeZero L] (b : Bool) (t : ZMod L) :
 /-- **The loss of a straight closed loop of `L` edges is not corrected by any channel.** There are
 two orthonormal encoded states that the loss of the loop sends to the same state: `lossReset`, which
 discards the qubits of the loop and replaces them, gives the same matrix for both. Every channel `W`
-applied afterwards returns them with fidelities that add up to at most one. With
+applied afterwards returns them with fidelities that add up to at most one. This last part follows
+from the equality of the two states after the loss (`CSSCode.add_fidelity_le_one`) and is stated for
+convenience. With
 `toric_recovery_of_loss` this shows that `L` is the exact size of the smallest loss that cannot be
 undone. -/
 theorem exists_indistinguishable_states_of_loop {L : ℕ} [NeZero L] (b : Bool) (t : ZMod L) {n : ℕ}

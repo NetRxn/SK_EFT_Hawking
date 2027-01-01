@@ -35,7 +35,8 @@ here is the textbook relative entropy of entanglement (inf over separable states
 concretely; the upper bound needs only one separable witness (`iInf₂_le`), no closedness/convexity.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`, zero project-local axioms,
-no `maxHeartbeats`. No dependence on PhysLib `Relative.lean`'s single sorry — `#print axioms` clean.
+no `maxHeartbeats`. At the pinned PhysLib revision `QuantumInfo/Entropy/Relative.lean` has no
+`sorry`.
 -/
 
 namespace SKEFTHawking.QuantumNetwork
