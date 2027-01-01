@@ -7,10 +7,29 @@ import Mathlib.Data.Matrix.Basic
 
 ## Statement
 
-For a barotropic, irrotational, inviscid fluid with velocity v(x) and sound
-speed c_s(x), the linearized phonon equation of motion is equivalent to the
-massless Klein-Gordon equation on a Lorentzian manifold with metric g_{μν}
-determined algebraically by (v, c_s, ρ).
+This file defines the 1+1 acoustic metric g_{μν} of a flow with velocity v(x),
+sound speed c_s(x) and density ρ(x), its determinant and inverse, and the
+massless Klein-Gordon operator □_g. It proves that the divergence-form equation
+with the coefficient matrix ρ g^{μν} is □_g π = 0.
+
+**Scope.** That equation is not the linearized equation of the fluid in one space
+dimension, unless ρ/c_s is constant. The fluid has the coefficient matrix
+F = (ρ/c_s²) (1, v; v, v² - c_s²) = -(ρ/c_s) · ρ g^{μν}, and the factor ρ/c_s
+stands inside the derivatives. In two spacetime dimensions √|g| g^{μν} does not
+change under a conformal factor, so no prefactor of the metric can supply it.
+See Barceló, Liberati and Visser, gr-qc/0505065, section 2.11.2, and in this
+library:
+
+- `GalileanPressure.second_variation`, `PhononWaveEquation.stationary_iff_eom`:
+  the fluid equation from the pressure;
+- `PhononWaveEquation.same_solutions_iff`: the two equations have the same
+  solutions exactly when ρ/c_s is constant, with the counterexample
+  `PhononWaveEquation.transonic_control`;
+- `PhononWaveEquation.plane_wave`: the fluid equation is the wave equation of
+  the plane-symmetric 3+1 acoustic metric.
+
+The determinant, the signature and the sonic condition v = c_s are statements
+about the metric and are not affected.
 
 ## Physical Context
 
@@ -29,10 +48,10 @@ In the Painlevé-Gullstrand form (natural for the transonic problem):
 
 1. Define the acoustic metric components as functions of (v, c_s, ρ).
 2. Define the d'Alembertian □_g for this metric.
-3. State that the linearized phonon EOM from L = P(X) equals □_g π = 0.
-4. The proof is explicit linear algebra: expand P(X) to quadratic order
-   in fluctuations π, collect terms, identify with the curved-space
-   Klein-Gordon equation.
+3. Take the divergence-form equation with the coefficient matrix ρ g^{μν}.
+   This matrix is an assumption (`PhononEOM.coeffMatrix_eq_metric`); it is not
+   obtained from an expansion of P(X).
+4. Show by linear algebra that this equation is □_g π = 0.
 
 ## Out of scope
 
@@ -133,21 +152,23 @@ theorem acousticMetric_inv_correct (v cs rho : ℝ) (hcs : cs ≠ 0) (hrho : rho
     ring_nf <;> aesop (simp_config := { decide := true })
 
 /-!
-## The Phonon EOM from Son's EFT
+## The wave equation of the 1+1 acoustic metric
 
-Starting from L = P(X) with X = -（∂_t ψ)² + (∂_x ψ)², expand
-ψ = μt + π around the mean-field background. The quadratic Lagrangian
-for the fluctuation π determines the EOM.
-
-In a steady 1D background with flow velocity v(x), the phonon field π
-satisfies:
+The linearized equation of the fluid in a steady 1D background with flow
+velocity v(x) is
 
   ∂_t(ρ/c_s² ∂_t π) + ∂_t(ρv/c_s² ∂_x π) + ∂_x(ρv/c_s² ∂_t π)
-    + ∂_x[(ρv²/c_s² - ρ) ∂_x π] = 0
+    + ∂_x[(ρv²/c_s² - ρ) ∂_x π] = 0.
 
-We show this equals the curved-space Klein-Gordon equation
+It is derived from the pressure in `PhononWaveEquation.stationary_iff_eom`.
+It is not the curved-space Klein-Gordon equation
+
   □_g π = (1/√|g|) ∂_μ(√|g| g^{μν} ∂_ν π) = 0
-with the acoustic metric defined above.
+
+of the 1+1 metric defined above. The coefficients of the two differ by the
+factor -ρ/c_s under the derivatives, so they have the same solutions only if
+ρ/c_s is constant (`PhononWaveEquation.same_solutions_iff`). This section is
+about the second equation.
 -/
 
 /-- Partial time derivative of a scalar field on 1+1D spacetime. -/
@@ -184,28 +205,27 @@ noncomputable def dAlembertian
     -- □π = (1/√|g|) ∂_μ J^μ = (1/ρ) (∂_t J^0 + ∂_x J^1)
     (1 / rho p.x) * (partialT J0 p + partialX J1 p)
 
-/-- **The phonon EOM from Son's EFT.**
-
-    Starting from L = P(X) with X = g^{μν} ∂_μψ ∂_νψ, expanding around
-    the steady background ψ̄ with flow velocity v(x), the linearized EOM
-    for the phonon fluctuation π is:
+/-- **Divergence-form equation with the coefficients of the 1+1 acoustic metric.**
 
     ∂_t[A₀₀ ∂_t π + A₀₁ ∂_x π] + ∂_x[A₁₀ ∂_t π + A₁₁ ∂_x π] = 0
 
-    where the coefficients A_{μν} are determined by P'(μ²), P''(μ²),
-    and the background fields.
-
-    This is a second-order hyperbolic PDE for π. -/
+    with A = ρ g^{μν}. The matrix is fixed by the field `coeffMatrix_eq_metric`.
+    That is an assumption: A is not derived from L = P(X), and the equation of
+    state `eos` does not enter. The matrix that follows from the pressure is
+    `GalileanPressure.fluid`, which is -(ρ/c_s) A
+    (`GalileanPressure.fluid_eq_weighted`, `GalileanPressure.metric_eq_inverse`),
+    so this structure describes the phonons of the fluid only when ρ/c_s is
+    constant (`PhononWaveEquation.same_solutions_iff`). -/
 structure PhononEOM (eos : EquationOfState) (bg : FluidBackground) where
   /-- The coefficient matrix A_{μν}(x) encoding the EOM.
       A_{μν} = √|g| · g^{μν} evaluated on the background. -/
   coeffMatrix : ℝ → Matrix (Fin 2) (Fin 2) ℝ
-  /-- The coefficient matrix equals √|det g| · g^{μν} for the acoustic metric -/
+  /-- Assumption: the coefficient matrix equals √|det g| · g^{μν} for the acoustic metric -/
   coeffMatrix_eq_metric : ∀ x : ℝ,
     coeffMatrix x = bg.density x • acousticMetricInv (bg.velocity x) (bg.soundSpeed x) (bg.density x)
     -- Note: √|det g| = ρ, which absorbs into the inverse metric prefactor
 
-/-- The canonical phonon EOM of a fluid background: coefficient matrix
+/-- The equation of the 1+1 acoustic metric of a fluid background: coefficient matrix
     `A = ρ · g^{μν}` for the acoustic metric.
 
     This inhabits `PhononEOM`, so `acoustic_metric_theorem` — which quantifies
@@ -223,8 +243,8 @@ noncomputable def PhononEOM.acoustic (eos : EquationOfState) (bg : FluidBackgrou
 
       D_A π = ∂_t[A₀₀ ∂_t π + A₀₁ ∂_x π] + ∂_x[A₁₀ ∂_t π + A₁₁ ∂_x π]
 
-    This is exactly the left-hand side of the Euler-Lagrange equation quoted
-    in the `PhononEOM` docstring, written with no reference to any metric. -/
+    The matrix `A` is arbitrary and no metric enters. With `GalileanPressure.fluid`
+    it is the operator of the fluid equation. -/
 noncomputable def eomOperator (A : ℝ → Matrix (Fin 2) (Fin 2) ℝ)
     (pi_field : Spacetime1D → ℝ) : Spacetime1D → ℝ :=
   fun p =>
@@ -249,9 +269,8 @@ theorem PhononEOM.coeffMatrix_entries {eos : EquationOfState} {bg : FluidBackgro
     simp [acousticMetricInv, Matrix.smul_apply] <;> field_simp
 
 /-- The EOM coefficient matrix is the inverse of the acoustic metric, scaled by
-    the density: `A · g = ρ · I`. This is the "read the metric off the quadratic
-    expansion and match it against `acousticMetric`" step, stated as an identity
-    against `acousticMetric` itself rather than against its inverse. -/
+    the density: `A · g = ρ · I`. This restates the assumption
+    `coeffMatrix_eq_metric` against `acousticMetric` itself. -/
 theorem PhononEOM.coeffMatrix_mul_acousticMetric {eos : EquationOfState}
     {bg : FluidBackground} (eom : PhononEOM eos bg) (x : ℝ) :
     eom.coeffMatrix x * acousticMetric (bg.velocity x) (bg.soundSpeed x) (bg.density x)
@@ -291,41 +310,30 @@ theorem eomOperator_eq_density_mul_dAlembertian {eos : EquationOfState}
   field_simp
 
 /-!
-## The Main Theorem: Phonon EOM ↔ Klein-Gordon on Acoustic Metric
-
-This is the central result of Structure A.
+## Divergence form and Klein-Gordon operator of the 1+1 acoustic metric
 -/
 
-/-- **Acoustic Metric Theorem (Unruh 1981, Son 2002).**
+/-- **The divergence-form operator with coefficients `ρ g^{μν}` is `ρ □_g`.**
 
-    For a barotropic, irrotational, inviscid fluid described by the EFT
-    L = P(X), the linearized phonon equation of motion is the covariant
-    Klein-Gordon equation `□_g π = 0` on the acoustic metric.
+    Two conjuncts, both equalities, for a matrix `A` that is assumed to be
+    `ρ` times the inverse acoustic metric (`PhononEOM.coeffMatrix_eq_metric`):
 
-    Two conjuncts, both equalities:
+    1. `A · g = ρ · I` against the Painlevé-Gullstrand metric `acousticMetric`.
+       This restates the assumption.
+    2. The operator `∂_μ[A^{μν} ∂_ν π]` (`eomOperator`) equals `ρ` times the
+       covariant d'Alembertian `□_g π` (`dAlembertian`), pointwise.
 
-    1. **The metric matches `acousticMetric`.** The coefficient matrix
-       `A_{μν}(x)` of the phonon EOM satisfies `A · g = ρ · I` against the
-       Painlevé-Gullstrand acoustic metric `g` of `acousticMetric`. So `A` is
-       `ρ` times the inverse acoustic metric — the metric is *read off* the
-       EOM, not assumed.
-    2. **The EOM is the wave operator.** The divergence-form phonon operator
-       `∂_μ[A^{μν} ∂_ν π]` (`eomOperator`) equals `ρ` times the covariant
-       d'Alembertian `□_g π` (`dAlembertian`), pointwise on 1+1D spacetime.
+    **Scope.** This is an identity about the 1+1 metric. It does not say that
+    the phonons of the fluid obey `□_g π = 0`. The coefficient matrix that
+    follows from the pressure is `-(ρ/c_s) A`, and the two equations have the
+    same solutions only if `ρ/c_s` is constant
+    (`PhononWaveEquation.same_solutions_iff`; counterexample
+    `PhononWaveEquation.transonic_control`). The acoustic metric theorem of
+    Unruh 1981 and Visser 1998 concerns 3+1 dimensions; its form for
+    plane-symmetric flows is `PhononWaveEquation.plane_wave`.
 
-    Since `ρ > 0` everywhere (`FluidBackground.density_pos`), conjunct 2 gives
-    the equation-level statement `phonon_eom_iff_klein_gordon`: a field solves
-    the phonon EOM at a point iff `□_g π = 0` there.
-
-    The `PhononEOM` hypothesis is satisfiable for every background —
-    `PhononEOM.acoustic` builds one — so this is not quantification over an
-    empty structure.
-
-    **Scope.** This is the algebraic identity — the coefficient matching that
-    the Unruh/Son derivation performs by hand. PDE well-posedness (existence
-    and uniqueness of solutions of `□_g π = 0`), regularity of the background,
-    and the non-relativistic P(X) ↔ Gross-Pitaevskii limit are outside the
-    statement; see the module header. No part of this file uses `sorry`. -/
+    The hypothesis is satisfiable for every background, by `PhononEOM.acoustic`.
+    PDE well-posedness and regularity are outside the statement. -/
 theorem acoustic_metric_theorem
     (eos : EquationOfState) (bg : FluidBackground) (eom : PhononEOM eos bg)
     (pi_field : Spacetime1D → ℝ) :
@@ -337,11 +345,13 @@ theorem acoustic_metric_theorem
   ⟨fun x => eom.coeffMatrix_mul_acousticMetric x,
    fun p => eomOperator_eq_density_mul_dAlembertian eom pi_field p⟩
 
-/-- **The phonon EOM is the acoustic Klein-Gordon equation.**
+/-- **The equation with coefficients `ρ g^{μν}` is the 1+1 Klein-Gordon equation.**
 
-    A phonon field solves the divergence-form EOM at a point exactly when the
-    covariant d'Alembertian of the acoustic metric annihilates it there. This
-    is `acoustic_metric_theorem`'s second conjunct divided by `ρ > 0`. -/
+    A field solves the divergence-form equation of `PhononEOM` at a point exactly
+    when the covariant d'Alembertian of the 1+1 acoustic metric annihilates it
+    there. This is `acoustic_metric_theorem`'s second conjunct divided by `ρ > 0`.
+    The equation is the phonon equation of the fluid only when `ρ/c_s` is
+    constant, see `PhononWaveEquation.same_solutions_iff`. -/
 theorem phonon_eom_iff_klein_gordon {eos : EquationOfState} {bg : FluidBackground}
     (eom : PhononEOM eos bg) (pi_field : Spacetime1D → ℝ) (p : Spacetime1D) :
     eomOperator eom.coeffMatrix pi_field p = 0 ↔
@@ -349,13 +359,11 @@ theorem phonon_eom_iff_klein_gordon {eos : EquationOfState} {bg : FluidBackgroun
   rw [eomOperator_eq_density_mul_dAlembertian eom pi_field p,
     mul_eq_zero, or_iff_right (bg.density_pos p.x).ne']
 
-/-- **Hypothesis-free form.** Every fluid background carries the canonical
-    phonon EOM `PhononEOM.acoustic`, and a phonon field solves it exactly when
-    the acoustic d'Alembertian annihilates the field.
-
-    This is the honest replacement for the pre-2026-08-13 statement
-    `∃ (_ : PhononEOM eos bg), True`: same binders, but the conclusion is the
-    wave equation rather than `True`. -/
+/-- **Form without a hypothesis on the coefficients.** For every fluid background
+    a field solves the equation of `PhononEOM.acoustic`, with the coefficients
+    `ρ g^{μν}`, exactly when the d'Alembertian of the 1+1 acoustic metric
+    annihilates it. As in `phonon_eom_iff_klein_gordon`, this is the phonon
+    equation of the fluid only when `ρ/c_s` is constant. -/
 theorem acoustic_metric_theorem_canonical (eos : EquationOfState)
     (bg : FluidBackground) (pi_field : Spacetime1D → ℝ) (p : Spacetime1D) :
     eomOperator (PhononEOM.acoustic eos bg).coeffMatrix pi_field p = 0 ↔
@@ -363,7 +371,7 @@ theorem acoustic_metric_theorem_canonical (eos : EquationOfState)
   phonon_eom_iff_klein_gordon (PhononEOM.acoustic eos bg) pi_field p
 
 /-- The acoustic metric has Lorentzian signature: one negative and one
-    positive eigenvalue. This ensures the phonon EOM is hyperbolic.
+    positive eigenvalue. This ensures that its wave equation is hyperbolic.
 
     **Audit note:** `hsub : v ^ 2 < cs ^ 2` is unused — the determinant
     `-ρ²` is negative for any `ρ > 0`, regardless of `v` vs `cs`. -/
@@ -411,8 +419,9 @@ theorem hawking_temp_from_surface_gravity (bg : FluidBackground) (h : SonicHoriz
 /-!
 ## Connection to the Broader EFT
 
-The acoustic metric theorem establishes that phonons propagate on a curved
-background. The key limitation: no dynamical Einstein equations.
+Phonons of a plane-symmetric flow propagate on the curved background of the 3+1
+acoustic metric (`PhononWaveEquation.plane_wave`). The key limitation: no
+dynamical Einstein equations.
 The metric is determined kinematically by the fluid background, not
 dynamically by a gravitational action.
 
