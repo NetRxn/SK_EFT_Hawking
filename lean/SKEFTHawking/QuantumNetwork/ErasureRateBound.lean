@@ -10,11 +10,11 @@ Ottaviani–Banchi, Nat. Commun. 8, 15043 (2017), §V).
 
 **Two-layer status (mirrors `PLOBRateBound.lean` exactly):** what is formalized here is the
 FORMULA and its rigorous properties (range, strict antitonicity, endpoints, and the
-loss-channel comparison). The CONVERSE semantics — that no two-way-assisted protocol over
-the erasure channel exceeds `1 − p` — rests on the teleportation-stretching / relative-
-entropy-of-entanglement machinery and remains a literature-cited layer until that
-machinery is formalized. This module is the analytic substrate, not a derivation of the
-capacity theorem from quantum mechanics.
+loss-channel comparison). The converse for the generation of entanglement is proved in
+`EntanglementEntropyCeiling.lean`: a two-way-assisted adaptive protocol over the qubit erasure
+channel whose fidelity tends to one has a rate of at most `1 − p` (`erasure_rate_le_erasureBound`,
+and `AdaptiveReach.erasure_le` for `n` uses). The converse for secret keys and the achievability
+of `1 − p` remain cited.
 
 Invariants: kernel-pure, zero sorry, zero project-local axioms, no `maxHeartbeats`.
 -/

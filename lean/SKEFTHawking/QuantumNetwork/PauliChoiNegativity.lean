@@ -3,9 +3,9 @@ import SKEFTHawking.QuantumNetwork.LogNegativity
 /-!
 # Entanglement-generating capacity of a Pauli channel via its Choi state (Phase 6AK, Wave FU-7)
 
-The repeaterless rate-*ceiling* `E_N(output) ≤ E_N(Choi)` for an arbitrary channel is LOCC-gapped (it
-needs the Bell-measurement / classical-communication teleportation-simulation that Mathlib lacks — the
-same gap that fences the PLOB secret-key bound). But the *channel's own entanglement measure* — the
+The repeaterless rate-*ceiling* `E_N(output) ≤ E_N(Choi)` needs the simulation of a channel use by
+teleportation and is not treated in this file (see the end of this header). But the *channel's own
+entanglement measure* — the
 (log-)negativity of its **normalised Choi state** — is exactly computable for the teleportation-covariant
 Pauli class, and that is a genuine, axiom-free FU-7 brick: it is the channel's entanglement-generating
 capacity (the entanglement of the Choi state `Ω_Φ = (id ⊗ Φ)|Φ⁺⟩⟨Φ⁺|`).
@@ -24,8 +24,11 @@ whose negativity / log-negativity we already computed in closed form (`BellNegat
 - worked instance: the **dephasing** channel `(1−γ, 0, 0, γ)` has `N(Ω_Φ) = ½|2γ−1|`, vanishing
   (entanglement-breaking Choi) exactly at the fully-dephasing point `γ = ½`.
 
-This is distinct from — and does not require — the LOCC-gapped output≤Choi rate-ceiling; it is the
-channel's intrinsic entanglement measure, read off its Choi state.
+This file does not prove a rate ceiling. The ceiling of this kind for Pauli channels, with the
+relative entropy of entanglement in place of the log-negativity and with classical communication in
+both directions, is proved in `EntanglementEntropyCeiling.lean` (`relEntEntanglement_channelUse_le`,
+`AdaptiveReach.depolarizing_le`, `AdaptiveReach.dephasing_le`). It uses the teleportation argument
+named above.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
