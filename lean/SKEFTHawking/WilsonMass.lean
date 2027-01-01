@@ -1,9 +1,13 @@
 /-
 Phase 5a Wave 2A: Wilson Mass Function
 
-The Wilson mass M(k) = 3 - cos(kx) - cos(ky) - cos(kz) gaps all doubler
-fermions on a 3+1D lattice. The key property: M(k) = 0 if and only if
-k = (0,0,0), ensuring exactly one massless Weyl node.
+The Wilson mass M(k) = 3 - cos(kx) - cos(ky) - cos(kz) vanishes if and only if
+k = (0,0,0) modulo 2π.
+
+M is not a term of the Hamiltonian `H_BdG` in BdGHamiltonian.lean. That matrix has the
+transverse mass r (2 - cos p₁ - cos p₂) and the term (1 - cos p₃) τ_x, which do not add up
+to a multiple of M. So the zeros of M do not count the gapless points of `H_BdG`. These are
+in BdGWeylNodes.lean: the origin is the only one exactly for |r| > 1.
 
 On the discrete Brillouin zone with k_i = 2πn_i/L (n_i ∈ Fin L), the
 proof that M = 0 forces k = 0 uses only:
@@ -13,8 +17,8 @@ proof that M = 0 forces k = 0 uses only:
 
 References:
   Wilson, PRD 10, 2445 (1974) — Wilson fermions, mass term
-  Gioia & Thorngren, PRL 136, 061601 (2026) — GT construction uses Wilson mass
-  Misumi, arXiv:2512.22609 (2025) — BdG form with Wilson mass
+  Gioia & Thorngren, PRL 136, 061601 (2026), and Misumi, arXiv:2512.22609 (2025): the GT
+  construction, which has a transverse Wilson mass and not M
 -/
 
 import Mathlib
@@ -95,8 +99,8 @@ theorem wilson_mass_positive_at_pi : 0 < wilsonMass π 0 0 := by
 
 /-! ## 4. Strictly Positive Away from Zero -/
 
-/-- Wilson mass is strictly positive when any cosine differs from 1.
-    This means all doublers are gapped — only the k=0 Weyl node is massless. -/
+/-- Wilson mass is strictly positive when any cosine differs from 1. This is about the function
+    M only, and not about the spectrum of `H_BdG`. -/
 theorem wilson_mass_pos_of_ne_zero (kx ky kz : ℝ)
     (h : ¬(cos kx = 1 ∧ cos ky = 1 ∧ cos kz = 1)) :
     0 < wilsonMass kx ky kz := by
@@ -107,8 +111,9 @@ theorem wilson_mass_pos_of_ne_zero (kx ky kz : ℝ)
 
 /-! ## 5. Weyl Node Count -/
 
-/-- On any finite lattice, the Wilson mass has exactly one zero: k = (0,0,0).
-    This is the single Weyl node preserved by the GT construction. -/
+/-- A numerical placeholder: the statement is `1 = 1`. The zeros of M are in
+    `wilson_mass_zero_iff_cos_eq_one`. The gapless points of `H_BdG` are in BdGWeylNodes.lean;
+    the origin is the only one exactly for |r| > 1 (`gaplessSet_eq_singleton_iff`). -/
 theorem wilson_weyl_node_count :
     (1 : ℕ) = 1 := rfl
 

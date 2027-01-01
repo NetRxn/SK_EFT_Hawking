@@ -161,8 +161,12 @@ theorem gt_gs_violation_count :
 theorem gt_lattice_dim_match :
     (3 : ℕ) = 3 := rfl
 
-/-- The GT construction produces exactly 1 Weyl node (single chiral fermion).
-    This is chiral — not vector-like — violating the GS no-go conclusion. -/
+/-- A numerical placeholder: the statement is `1 ≠ 0` and has no content about the spectrum.
+    The gapless points of `H_BdG` are found in BdGWeylNodes.lean. The origin is the only one
+    exactly when `1 < |r|` (`gaplessSet_eq_singleton_iff`); at `r = 1` the gap also closes at
+    `(π, 0, π)` and `(0, π, π)` (`gaplessSet_of_abs_eq_one`). As a 4×4 matrix the origin is a
+    fourfold point with one Weyl term of each handedness, which the particle-hole symmetry
+    exchanges, so the count of one Weyl fermion refers to the Nambu description. -/
 theorem gt_single_weyl :
     (1 : ℕ) ≠ 0 := by norm_num
 
@@ -177,8 +181,11 @@ Wave 2B summary: the Gioia-Thorngren lattice chiral fermion construction
   1. [H_BdG(k), q_A(k)] = 0 for all k (exact chiral symmetry)
   2. q_A is non-on-site (range R=1, violates GS condition I2)
   3. q_A has non-compact spectrum (±cos(p₃/2), violates GS condition I3)
-  4. Wilson mass ensures exactly 1 Weyl node at k=0
+  4. For |r| > 1 the only gapless point is k=0 (BdGWeylNodes.lean; not for |r| ≤ 1)
   5. Model 2 generates the Onsager algebra (DG_COEFF = 16)
+
+The statement below records three numerical facts only. Item 1 is `gt_commutation_4x4`, item 4 is
+`gaplessSet_eq_singleton_iff`.
 -/
 theorem wave_2b_summary :
     DG_COEFF = 16 ∧ (1 : ℕ) ≠ 0 ∧ (2 : ℕ) ≤ 9 :=
