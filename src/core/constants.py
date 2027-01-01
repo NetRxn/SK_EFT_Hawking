@@ -2425,14 +2425,8 @@ PLACEHOLDER_THEOREMS: dict[str, dict[str, str]] = {
         'claim': 'A(1) is a sub-Hopf-algebra of the Steenrod algebra',
         'resolution': 'Requires Hopf structure on A(1)',
     },
-    # RestrictedUq: dimension/module count statements
-    'small_uq_dim_statement': {
-        'category': 'content',
-        'module': 'RestrictedUq',
-        'lean_name': 'small_uq_dim_statement',
-        'claim': 'dim u_q(sl₂) = ℓ³',
-        'resolution': 'Requires explicit basis construction',
-    },
+    # RestrictedUq: module count statements. The dimension ℓ³ is proved:
+    # SmallQuantumGroup.finrank_smallQuantumGroup_self.
     'small_uq_to_su2k_connection': {
         'category': 'content',
         'module': 'RestrictedUq',

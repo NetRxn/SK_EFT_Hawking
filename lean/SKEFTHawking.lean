@@ -671,6 +671,7 @@ import SKEFTHawking.SU3kFusion
 import SKEFTHawking.Uqsl2Affine
 import SKEFTHawking.SU2kSMatrix
 import SKEFTHawking.RestrictedUq
+import SKEFTHawking.SmallQuantumGroup
 import SKEFTHawking.RibbonCategory
 import SKEFTHawking.E8Lattice
 import SKEFTHawking.VerifiedJackknife
