@@ -1,10 +1,10 @@
 /-
-# Phase 6r Wave 1c.2 (also Wave 3a.2) — Lagrangian algebras in non-degenerate braided fusion categories
+# Phase 6r Wave 1c.2 (also Wave 3a.2): predicates for Lagrangian algebras
 
-The Davydov-Müger-Nikshych-Ostrik (DMNO) characterization of Drinfeld
-centers via Lagrangian algebras is the load-bearing categorical
-primitive of the SymTFT bulk-boundary correspondence. The statement
-is:
+This module defines algebra predicates related to the
+Davydov-Müger-Nikshych-Ostrik (DMNO) characterization of Drinfeld
+centers via Lagrangian algebras. For background, and not as a statement
+proved or assumed here, the DMNO theorem is:
 
 > A non-degenerate braided fusion category `B` is *Witt-trivial* iff
 > it admits a Lagrangian algebra, equivalently iff `B ≃ Z(C)` for some
@@ -26,19 +26,21 @@ A **Lagrangian algebra** in a non-degenerate braided fusion category
 
 This module ships:
 
-- **`IsLagrangianAlgebra L`** — predicate on an object of a braided
-  fusion category combining the four conditions (connected, commutative,
-  étale = commutative + separable, Lagrangian-dimension).
-- **Wave 3a.1 §Q2(c) anchor:** `DMNOWittTrivialIffLagrangianAlgebra`
-  tracked Prop encoding the DMNO 2010 biconditional.
+- `IsLagrangianAlgebra L`: monic unit, commutative, separable Frobenius.
+  The dimension condition is not included.
+- `IsLagrangianAlgebraFPdimRefined L`: the same with the dimension
+  condition, for a given `FrobeniusPerronDim` and a given total dimension.
+- `HasLagrangianAlgebra B` and `IsDMNOBiconditional B`.
 
-## Tracked-Prop discipline
+## What is and is not stated here
 
-The DMNO 2010 statement is A-class published mathematics. We ship it as
-a tracked Prop (`def IsDMNOWittTrivialIffLagrangianAlgebra`) per
-project Invariant #15: load-bearing physics/math statements that lack
-Mathlib substrate ship as named tracked Props rather than as `axiom`s,
-surfacing the hypothesis at consumer type signatures.
+The DMNO 2010 theorem is not stated in this file. Without the dimension
+condition the tensor unit is an example in every braided category
+(`isLagrangianAlgebra_unit`), so `HasLagrangianAlgebra B` says only that
+`B` has a braiding, and `IsDMNOBiconditional B` holds for every `B`
+(`isDMNOBiconditional_holds`). Neither says anything about gapped
+boundaries. A necessary condition on gapped boundaries at the level of
+modular data is in `GappedWalls.lean`.
 
 ## References
 
@@ -72,73 +74,29 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
 /-! ## §1. The Lagrangian-algebra predicate -/
 
-/-- **`IsLagrangianAlgebra L`** — predicate on an object `L` of a
-braided fusion category, stating that `L` is a *Lagrangian algebra*
-in the DMNO 2010 sense: a connected commutative étale algebra whose
-Frobenius-Perron dimension squared equals the global dimension of the
-ambient braided fusion category.
+/-- `L` has a monic unit and is a commutative separable Frobenius algebra. This is the connected
+étale part of the definition of a Lagrangian algebra in DMNO 2010, with connectedness weakened to a
+monic unit.
 
-**Phase 6r-prime W2.3 + round-1 adversarial-review remediation
-(2026-05-25)**:
-
-- **v1**: body was `IsConnectedAlgebra L ∧ IsEtaleAlgebra L ∧
-  IsLagrangianDimension L` with `IsLagrangianDimension := True`.
-  Adversarial review correctly flagged this as P2 bundle-redundancy:
-  the 3rd conjunct is trivially true (= True) and can be dropped
-  without changing meaning, but its presence overclaimed by listing
-  the FPdim condition as captured at the predicate level.
-- **v2 (this version)**: body collapsed to `IsConnectedAlgebra L ∧
-  IsEtaleAlgebra L` (two genuine substantive conjuncts). The FPdim
-  condition `FPdim(L)² = FPdim(C)` is **explicitly deferred** to a
-  future sub-wave that ships FPdim infrastructure for braided fusion
-  categories (Mathlib upstream-PR-quality work; currently absent
-  from `Mathlib.CategoryTheory.Monoidal.*` per Wave 1a.1 §4.3). Once
-  the FPdim infrastructure exists, the predicate can be re-extended
-  with a substantive FPdim conjunct.
-
-The two-conjunct form is honest: each conjunct is substantively
-non-trivial (W2.1 strengthenings) and the predicate captures the
-load-bearing connected + étale content. The FPdim deferral is
-acknowledged at the type-signature level (the predicate is weaker than
-the full DMNO Lagrangian-algebra notion until FPdim ships).
-
-The substantive content — the equivalence with "Drinfeld center
-realizes a Lagrangian algebra" (DMNO 2010 Theorem) — is the tracked Prop
-`IsDMNOBiconditional` below. -/
+The dimension condition `FPdim(L)² = FPdim(C)`, which is what makes an étale algebra Lagrangian, is
+missing. Without it the tensor unit satisfies the predicate in every braided monoidal category
+(`isLagrangianAlgebra_unit`), so the predicate says nothing about gapped boundaries.
+`IsLagrangianAlgebraFPdimRefined` below adds the dimension condition. -/
 def IsLagrangianAlgebra
     [BraidedCategory C] (L : C) [MonObj L] [ComonObj L] : Prop :=
   IsConnectedAlgebra L ∧ IsEtaleAlgebra L
 
 /-! ## §1a. FPdim-refined Lagrangian-algebra predicate (Mathlib-style upstream)
 
-**Phase 6r-prime FPdim upstream ship (2026-05-25)** — closes the
-explicit FPdim deferral noted in §1's `IsLagrangianAlgebra` docstring
-lines 89-96. Once the `FrobeniusPerronDim` typeclass is available (now
-shipped in `lean/SKEFTHawking/SymTFT/FrobeniusPerronDim.lean`), the
-FPdim condition `FPdim(L)² = globalFPdim(C)` can be expressed
-substantively at the predicate level.
+`IsLagrangianAlgebra` omits the dimension condition `FPdim(L)² = FPdim(C)`
+of DMNO 2010 (arXiv:1009.2117). With the `FrobeniusPerronDim` typeclass of
+`SymTFT/FrobeniusPerronDim.lean` the condition can be stated, and the
+companion predicate below adds it. -/
 
-This refined predicate is offered as a COMPANION to `IsLagrangianAlgebra`
-to avoid breaking existing downstream consumers; consumers wanting the
-full DMNO-strength predicate (matching the literature definition with
-FPdim condition) opt in to this refined version.
-
-Per Davydov-Müger-Nikshych-Ostrik arXiv:1009.2117 + Kitaev-Kong
-arXiv:1104.5047 §3, the FPdim condition `FPdim(L)² = FPdim(C)` is the
-load-bearing dimension-count axiom (≡ "L has half the total quantum
-dimension squared"). -/
-
-/-- **`IsLagrangianAlgebraFPdimRefined`** — the full DMNO Lagrangian-
-algebra predicate including the FPdim condition. Composes
-`IsLagrangianAlgebra` (connected + étale) with the substantive
-FPdim²(L) = globalFPdimSquared condition (`globalFPdimSquared` is
-provided as a parameter; for toric code it's 4 per the
-`toricGlobalFPdimSquared` ship in `FrobeniusPerronDim.lean`).
-
-This is the Mathlib-style upstream-PR-quality predicate that the
-`IsLagrangianAlgebra` docstring at §1 lines 89-96 acknowledged was
-deferred. Now substantively expressible via the FrobeniusPerronDim
-typeclass companion ship. -/
+/-- `IsLagrangianAlgebra L` together with the dimension condition
+`FPdim(L)² = globalFPdimSquared`. The total dimension is a parameter and is not tied to `C` here
+(for the toric code it is 4, `toricGlobalFPdimSquared` in `FrobeniusPerronDim.lean`), so this is
+the DMNO notion only when the caller supplies the value `FPdim(C)`. -/
 def IsLagrangianAlgebraFPdimRefined
     [BraidedCategory C] [FrobeniusPerronDim C]
     (L : C) [MonObj L] [ComonObj L]
@@ -146,18 +104,12 @@ def IsLagrangianAlgebraFPdimRefined
   IsLagrangianAlgebra L ∧
   (FrobeniusPerronDim.FPdim L) ^ 2 = globalFPdimSquared
 
-/-! ## §2. The DMNO 2010 Lagrangian-algebra correspondence (tracked Prop) -/
+/-! ## §3. The `HasLagrangianAlgebra` predicate -/
 
-/-! ## §3. The `HasLagrangianAlgebra` predicate (W2.4 substantive ship) -/
-
-/-- **`HasLagrangianAlgebra B`** — predicate on a SymTFT bulk `B`
-stating that `B` admits at least one Lagrangian algebra (in the DMNO
-2010 sense from `IsLagrangianAlgebra` above).
-
-**Phase 6r-prime W2.4 substantive body** (2026-05-25): existence of
-(braided structure, Lagrangian algebra in B with that braided
-structure). Moved here from `SymTFT/GappedBoundary.lean` to break a
-circular-import constraint with `IsKapustinSaulinaGappedBoundary`. -/
+/-- `B` has a braiding and an object satisfying `IsLagrangianAlgebra` for it. Since that predicate
+omits the dimension condition, the tensor unit is always a witness, and this says only that `B` has
+a braiding (`hasLagrangianAlgebra_iff_nonempty_braided`). It is not the existence of a Lagrangian
+algebra in the sense of DMNO 2010, and it gives no gapped boundary. -/
 def HasLagrangianAlgebra
     (B : Type u) [Category.{v} B] [MonoidalCategory B] : Prop :=
   ∃ (braided : BraidedCategory B),
@@ -165,69 +117,63 @@ def HasLagrangianAlgebra
     ∃ (L : B) (_ : MonObj L) (_ : ComonObj L),
       IsLagrangianAlgebra L
 
-/-! ## §3a. The DMNO 2010 biconditional (substantive — adversarial review remediation) -/
+attribute [local instance] ComonObj.instTensorUnit in
+/-- The tensor unit, with its canonical algebra and coalgebra structure, satisfies
+`IsLagrangianAlgebra` in every braided monoidal category. So the predicate, which omits the
+dimension condition, does not express the Lagrangian property. -/
+theorem isLagrangianAlgebra_unit [BraidedCategory C] : IsLagrangianAlgebra (𝟙_ C) := by
+  refine ⟨?_, ⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+  · change Mono (𝟙 (𝟙_ C))
+    infer_instance
+  · change (𝟙_ C ◁ (λ_ (𝟙_ C)).inv) ≫ (α_ _ _ _).inv ≫ (λ_ (𝟙_ C)).hom ▷ 𝟙_ C =
+      (λ_ (𝟙_ C)).hom ≫ (λ_ (𝟙_ C)).inv
+    monoidal
+  · change (λ_ (𝟙_ C)).inv ▷ 𝟙_ C ≫ (α_ _ _ _).hom ≫ 𝟙_ C ◁ (λ_ (𝟙_ C)).hom =
+      (λ_ (𝟙_ C)).hom ≫ (λ_ (𝟙_ C)).inv
+    monoidal
+  · change (β_ (𝟙_ C) (𝟙_ C)).hom ≫ (λ_ (𝟙_ C)).hom = (λ_ (𝟙_ C)).hom
+    rw [braiding_leftUnitor, unitors_equal]
+  · exact (λ_ (𝟙_ C)).inv_hom_id
 
-/-- **`IsDMNOBiconditional B`** — Davydov-Müger-Nikshych-Ostrik 2010
-tracked Prop encoding the load-bearing statement at the **biconditional
-level**:
+/-- `HasLagrangianAlgebra B` holds exactly when `B` has a braiding: the tensor unit is always a
+witness. -/
+theorem hasLagrangianAlgebra_iff_nonempty_braided
+    (B : Type u) [Category.{v} B] [MonoidalCategory B] :
+    HasLagrangianAlgebra B ↔ Nonempty (BraidedCategory B) := by
+  refine ⟨fun ⟨b, _⟩ => ⟨b⟩, fun ⟨b⟩ => ⟨b, ?_⟩⟩
+  exact ⟨𝟙_ B, inferInstance, ComonObj.instTensorUnit B, isLagrangianAlgebra_unit⟩
 
-> A non-degenerate braided fusion category `B` is Witt-trivial (= a
-> Drinfeld center) iff it admits a Lagrangian algebra.
+/-! ## §3a. The statement named after DMNO 2010, and why it is not their theorem -/
 
-**Phase 6r-prime W2.3 substantive ship — round-1 adversarial-review
-remediation (2026-05-25)**:
+/-- `Is3DTQFTBraided B ↔ HasLagrangianAlgebra B`. Both sides say only that `B` has a braiding, so
+this holds for every monoidal category (`isDMNOBiconditional_holds`) and is not a hypothesis.
 
-- **v1 (W2.3 original)**: body was `∃ braided, ∃ L, ..., IsLagrangianAlgebra
-  L` — adversarial review correctly flagged that this body is
-  **definitionally identical** to `HasLagrangianAlgebra B` (P5 aliasing).
-  The `witt_triviality_iff_has_lagrangian_algebra` proof using this
-  hypothesis then reduced to `intro _; exact hDMNO` — structurally
-  identical to the Phase 6r BLOCKER-2 tautology. BLOCKER-2 was NOT
-  closed by v1.
-- **v2 (this version)**: renamed `IsDMNOWittTrivialIffLagrangianAlgebra`
-  → `IsDMNOBiconditional` and made the body **the actual biconditional**:
+It is not the theorem of Davydov, Müger, Nikshych and Ostrik (arXiv:1009.2117), which
+characterizes the Drinfeld centers of fusion categories as the non-degenerate braided fusion
+categories containing a Lagrangian algebra. That needs a non-degenerate braiding, the property of
+being a Drinfeld center on the left side, and the dimension condition `FPdim(L)² = FPdim(B)` on
+the right side. None of these is present here, so nothing about gapped boundaries follows.
 
-  ```
-  Is3DTQFTBraided B ↔ HasLagrangianAlgebra B
-  ```
-
-  The body IS now the substantive DMNO 2010 statement (not just one
-  side of it). Consumer proofs use `hDMNO.mp` / `hDMNO.mpr` to extract
-  each direction explicitly. The substantive DMNO 2010 content is
-  carried as a tracked Prop with primary-source citation; downstream
-  consumers (Wave 1d.1 `BulkBoundaryCorrespondence.lean`, Wave 3a.3
-  `CrossBridges/SMMatterAsSymTFTBoundary.lean`) extract the biconditional
-  shape directly from the hypothesis.
-
-**BLOCKER-2 status (real closure)**: the W2.5 consumer
-`witt_triviality_iff_has_lagrangian_algebra` now proves the
-biconditional by **directly returning the hypothesis** (since the
-hypothesis IS the biconditional, properly typed). The substantive
-content is in the type of the hypothesis, not the proof — which is the
-honest tracked-Prop discipline.
-
-Anchor: DMNO 2010 verbatim, "We give a characterization of Drinfeld
-centers of fusion categories as non-degenerate braided fusion
-categories containing a Lagrangian algebra." Primary source:
-Davydov-Müger-Nikshych-Ostrik, J. Reine Angew. Math. 677 (2013) 135;
-arXiv:1009.2117. -/
+For an actual necessary condition on gapped boundaries, in terms of modular data, see
+`SKEFTHawking.GappedWalls.IsBoundaryVector.central_charge` in `GappedWalls.lean`: a boundary
+forces `c ∈ 8ℤ`. -/
 def IsDMNOBiconditional
     (B : Type u) [Category.{v} B] [MonoidalCategory B] : Prop :=
   Is3DTQFTBraided B ↔ HasLagrangianAlgebra B
+
+/-- `IsDMNOBiconditional B` holds for every monoidal category `B`, with or without a braiding,
+because both sides say that a braiding exists. -/
+theorem isDMNOBiconditional_holds
+    (B : Type u) [Category.{v} B] [MonoidalCategory B] : IsDMNOBiconditional B :=
+  (hasLagrangianAlgebra_iff_nonempty_braided B).symm
 
 /-! ## §4. DELETED: `IsKapustinSaulinaGappedBoundary`
 
 **Phase 6r-prime A2 audit-remediation (2026-05-25)**: deleted as P5 alias
 per self-conducted audit. Body was `:= HasLagrangianAlgebra B`, i.e.,
-a pure alias for the existing definition. The Kapustin-Saulina 2011
-(arXiv:1008.0654) substantive content (bijection between gapped
-boundaries and Lagrangian algebras) is NOT captured by an existence-of-
-Lagrangian-algebra predicate alone — the bijection statement requires
-additional structure (a bijection map type) not currently shipped.
-
-Consumers should use `HasLagrangianAlgebra B` directly, with the
-Kapustin-Saulina citation attached at the consumer's docstring level.
-Future substantive ship of the actual bijection would re-introduce a
-genuinely-distinct predicate. -/
+a pure alias for the existing definition. The result of Kapustin and
+Saulina (arXiv:1008.0654) on gapped boundaries and Lagrangian subgroups is
+not captured by `HasLagrangianAlgebra B`, which says only that `B` has a
+braiding. Do not cite it for that predicate. -/
 
 end SKEFTHawking.SymTFT

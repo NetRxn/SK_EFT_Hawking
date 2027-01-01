@@ -1,76 +1,42 @@
 /-
-# Wave 1b.5.11 — Pseudo-unitary subclass + DMNO 2010 Theorem 5.2 discharge
+# Wave 1b.5.11 and 1b.5.12: pseudo-unitary data and restricted schemas
 
-This module defines the **pseudo-unitary pre-modular subclass** at the data level
-(`PreModularData`) and at the abstract category level, and discharges the
-`CentralChargePreservesDrinfeldCenter_braided` hypothesis schema (Wave 1b.5.9)
-*restricted to* this subclass — exactly the form of Davydov-Müger-Nikshych-
-Ostrik 2010 (DMNO 2010, arXiv:1009.2117) Theorem 5.2.
+## Data level
 
-## Substantive content
+* `PreModularData.IsPseudoUnitary D`: the `S`-matrix satisfies `S Sᵀ = 1`,
+  `det S ≠ 0` and `Sᵀ = S`. The name is the library's own. In the literature a
+  fusion category is pseudo-unitary when its global dimension equals its
+  Frobenius-Perron dimension, which is a different condition.
+* `PreModularData.IsPseudoUnitary.S_squared_eq_one`: then `S² = 1`.
+* `trivialPreModular` (rank 1) and `su2k1_data` (rank 2) are examples.
 
-* `PreModularData.IsPseudoUnitary D` — the data-level pseudo-unitary predicate:
-  `D.unitary ∧ D.modular ∧ D.symmetric`.
+## Category level
 
-* `PreModularData.IsPseudoUnitary.S_squared_eq_one` — the load-bearing
-  algebraic consequence: `S² = I` follows from unitarity + symmetry.
-  Uses both hypotheses non-trivially.
+`IsPseudoUnitary C` and `IsStrictlyPseudoUnitary C` do not mention `C` in their
+bodies. Each asks for the existence of some data, so each holds for every
+monoidal category (`isPseudoUnitary_of_trivial`, `isStrictlyPseudoUnitary_all`).
+The schemas restricted to these predicates are therefore equivalent to the
+unrestricted schema of `DrinfeldCenter.lean`
+(`central_charge_braided_iff_pseudoUnitary`,
+`central_charge_braided_iff_strictlyPseudoUnitary`).
 
-* `trivialPreModular` — concrete rank-1 witness, with proven pseudo-unitarity.
-  Establishes that the predicate is non-trivially inhabited.
+None of these schemas is a statement of Davydov, Müger, Nikshych and Ostrik
+(arXiv:1009.2117). They ask that an integer attached to a monoidal category be
+constant modulo 24 under Morita equivalence, and the chiral central charge does
+not satisfy them, because it depends on the braiding (`DrinfeldCenter.lean`, §10).
 
-* `IsPseudoUnitary C` — the category-level pseudo-unitary predicate:
-  there exists a pre-modular data witness over ℝ.
+## What modular data do determine
 
-* `CentralChargePreservesDrinfeldCenter_pseudoUnitary cc` — the
-  *restricted hypothesis schema* aimed at the DMNO 2010 Theorem 5.2
-  setting. Strictly weaker than the Wave 1b.5.9 unrestricted braided form.
-
-* `CentralChargePreservesDrinfeldCenter_braided.toPseudoUnitary` and
-  `CentralChargePreservesDrinfeldCenter_pseudoUnitary.under_universal` —
-  the pair of weakening / strengthening cross-bridges between the
-  Wave 1b.5.9 unrestricted form and the Wave 1b.5.11 restricted form.
-
-* `wittEquivalentMTC_braided_pseudoUnitary_implies_wittClass_eq` — the
-  cross-bridge to the integer-mod-24 `WittClass` quotient through
-  `Quotient.sound`.
-
-* `stage5_11_pseudoUnitary_closure` — four-conjunct closure summary
-  (existence of pseudo-unitary witness, restricted-form weakening,
-  data-level S² = I consequence, WittClass-level cross-bridge).
-
-## Relation to existing infrastructure
-
-* `SKEFTHawking.RibbonCategory` provides `PreModularData R`, the Props
-  `.unitary` (`S * Sᵀ = 1`), `.modular` (`det S ≠ 0`), `.symmetric`
-  (`Sᵀ = S`), and concrete data `su2k1_data` / `su2k2_data` for the SU(2)ₖ
-  instances (k = 1, 2).
-
-* `SymTFTAudit/DrinfeldCenter.lean` provides
-  `WittEquivalentMTC_braided` and `CentralChargePreservesDrinfeldCenter_braided`
-  (Wave 1b.5.9). The Wave 1b.5.11 restricted schema is a strict weakening.
-
-* `SymTFTAudit/WittClass.lean` provides the integer-level `WittEquivalent`
-  and the `WittClass.mk` quotient projection.
-
-## Open continuations (Wave 1b.5.12+)
-
-* Prove `su2k1_data.unitary` and `su2k2_data.unitary` (real-arithmetic
-  matrix identities) — these unlock concrete SU(2)ₖ pseudo-unitary
-  witnesses in §3.
-* Define a categorical chiral-central-charge extractor on pseudo-unitary
-  data (e.g., from twist eigenvalues + global dimension), and discharge
-  the restricted hypothesis with a substantive S-matrix factorization
-  argument — the full DMNO 2010 Theorem 5.2 proof.
-* Connect to the in-program build for Wave 1b.5.10 Deligne tensor product
-  to give `WittClass` a categorical group operation respecting the
-  pseudo-unitary subclass.
+The Gauss sum fixes `c` modulo 8. The last section restates the consequence for
+gapped boundaries from `GappedWalls.lean`: if `c` is not a multiple of 8 there is
+no boundary vector, and a boundary vector does not force `24 ∣ c`.
 -/
 
 import Mathlib.CategoryTheory.Monoidal.Center
 import Mathlib.CategoryTheory.Equivalence
 import Mathlib.Data.Matrix.Basic
 import SKEFTHawking.RibbonCategory
+import SKEFTHawking.GappedWalls
 import SKEFTHawking.SymTFTAudit.WittClass
 import SKEFTHawking.SymTFTAudit.DrinfeldCenter
 
@@ -82,9 +48,8 @@ universe v₁ v₂ v₃ u₁ u₂ u₃
 
 /-! ## §1 Pseudo-unitary pre-modular data (data level) -/
 
-/--
-**Pseudo-unitary pre-modular data**: S-matrix is unitary, non-degenerate,
-and symmetric. The DMNO 2010 §5 working hypothesis at the data level. -/
+/-- The `S`-matrix satisfies `S Sᵀ = 1`, `det S ≠ 0` and `Sᵀ = S`. This is the library's own use of
+the word pseudo-unitary; see the module header. -/
 def _root_.SKEFTHawking.PreModularData.IsPseudoUnitary
     {R : Type*} [CommRing R] [Nontrivial R]
     (D : PreModularData R) : Prop :=
@@ -92,11 +57,7 @@ def _root_.SKEFTHawking.PreModularData.IsPseudoUnitary
 
 namespace PreModularData
 
-/--
-**S² = I from pseudo-unitarity.** The substantive algebraic consequence:
-the S-matrix of a pseudo-unitary pre-modular datum squares to the
-identity. Uses *both* unitarity (`S * Sᵀ = 1`) and symmetry (`Sᵀ = S`)
-non-trivially: dropping either hypothesis kills the conclusion. -/
+/-- `S² = 1` from `S Sᵀ = 1` and `Sᵀ = S`. -/
 theorem IsPseudoUnitary.S_squared_eq_one
     {R : Type*} [CommRing R] [Nontrivial R]
     {D : PreModularData R} (h : D.IsPseudoUnitary) :
@@ -108,12 +69,9 @@ theorem IsPseudoUnitary.S_squared_eq_one
 
 end PreModularData
 
-/-! ## §2 Concrete pseudo-unitary witness — rank-1 trivial datum -/
+/-! ## §2 The rank-1 datum -/
 
-/--
-**Trivial pre-modular data**: rank 1 (only the unit object), S-matrix
-the 1×1 identity. The minimum-rank pseudo-unitary witness; lifts to a
-non-vacuous `IsPseudoUnitary` instance for the unit-only category. -/
+/-- **Trivial pre-modular data**: rank 1 (only the unit object), `S`-matrix the 1×1 identity. -/
 noncomputable def trivialPreModular : PreModularData ℝ where
   n := 1
   hn := by norm_num
@@ -147,14 +105,10 @@ theorem trivialPreModular_isPseudoUnitary :
   ⟨trivialPreModular_unitary, trivialPreModular_modular,
    trivialPreModular_symmetric⟩
 
-/-! ## §2′ Concrete pseudo-unitary witness — SU(2)₁ (Fibonacci-class)
+/-! ## §2′ The rank-2 datum SU(2)₁
 
-Substantive rank-2 witness: the SU(2)₁ Hadamard S-matrix
-`(1/√2) · !![1, 1; 1, -1]` is unitary, modular, and symmetric. The
-unitarity proof is non-trivial — it requires `(√2)² = 2` and the off-
-diagonal cancellation `1 · 1 + 1 · (-1) = 0`. This pins SU(2)₁ as a
-genuinely-non-vacuous concrete pseudo-unitary witness, the
-chiral-central-charge-8 anchor of the DMNO 2010 Theorem 5.2 setting. -/
+The semion `S`-matrix `(1/√2) · !![1, 1; 1, -1]`. The central charge of SU(2)₁ is
+1. -/
 
 /-- SU(2)₁ Hadamard S-matrix is unitary (`S * Sᵀ = 1`). Substantive
 arithmetic identity using `(√2)² = 2` and the off-diagonal Hadamard
@@ -163,7 +117,7 @@ theorem su2k1_unitary : SKEFTHawking.su2k1_data.unitary := by
   unfold PreModularData.unitary SKEFTHawking.su2k1_data
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two,
+    simp [Matrix.mul_apply, Fin.sum_univ_two,
           Matrix.cons_val_zero, Matrix.cons_val_one] <;>
     field_simp <;>
     rw [show (Real.sqrt 2 : ℝ)^2 = 2 from
@@ -177,56 +131,38 @@ theorem su2k1_isPseudoUnitary :
     SKEFTHawking.su2k1_data.IsPseudoUnitary :=
   ⟨su2k1_unitary, SKEFTHawking.su2k1_modular, SKEFTHawking.su2k1_symmetric⟩
 
-/-! ## §3 Category-level pseudo-unitary predicate -/
+/-! ## §3 The category-level predicate does not depend on the category -/
 
-/--
-**Category-level pseudo-unitary**: a monoidal category is pseudo-unitary
-if it carries a witness pre-modular datum over ℝ that is itself
-pseudo-unitary in the data sense. Existence-form, parallel to how
-`WittEquivalentMTC` Wave 1b.5.8 was an existence-form. -/
+/-- Some pre-modular datum over ℝ is pseudo-unitary. The category `C` does not occur in the body, so
+this is a true statement for every `C` (`isPseudoUnitary_of_trivial`) and says nothing about
+`C`. -/
 def IsPseudoUnitary (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C] :
     Prop :=
   ∃ D : PreModularData ℝ, D.IsPseudoUnitary
 
-/--
-**Universal pseudo-unitary witness.** The trivial datum is a
-pseudo-unitary witness for *every* monoidal category — the predicate
-`IsPseudoUnitary` is therefore vacuously universal in this minimal
-form. (This vacuity is intentional: the substantive *constraint* lives
-in the data-level `PreModularData.IsPseudoUnitary`, not in the
-existence-quantifier at the category level. Future work will refine
-the predicate to require a witness whose data is *induced* by `C`'s
-own modular structure.) -/
+/-- `IsPseudoUnitary C` holds for every monoidal category `C`, by the rank-1 datum. -/
 theorem isPseudoUnitary_of_trivial
     (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C] :
     IsPseudoUnitary C :=
   ⟨trivialPreModular, trivialPreModular_isPseudoUnitary⟩
 
-/-! ## §4 Restricted DMNO 2010 Theorem 5.2 hypothesis schema -/
+/-! ## §4 The schema restricted to `IsPseudoUnitary` -/
 
-/--
-**Restricted hypothesis schema (pseudo-unitary form).** A central-charge
-assignment `cc` *preserves braided Drinfeld-center equivalence on the
-pseudo-unitary subclass* if for every pair of pseudo-unitary monoidal
-categories `C` and `D` with braided-equivalent Drinfeld centers, `cc C`
-and `cc D` are integer-Witt-equivalent (mod 24). This is the exact form
-of DMNO 2010 Theorem 5.2 — strictly weaker than the Wave 1b.5.9
-unrestricted braided schema. -/
+/-- `CentralChargePreservesDrinfeldCenter_braided` with the extra hypotheses `IsPseudoUnitary C` and
+`IsPseudoUnitary D`. These always hold, so the restriction is empty
+(`central_charge_braided_iff_pseudoUnitary`). This is not a statement of Davydov, Müger, Nikshych
+and Ostrik. -/
 def CentralChargePreservesDrinfeldCenter_pseudoUnitary
     (cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ) :
     Prop :=
   ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
     (D : Type u₁) [Category.{v₁, u₁} D] [MonoidalCategory D],
     IsPseudoUnitary C → IsPseudoUnitary D →
-    WittEquivalentMTC_braided C D → WittEquivalent (cc C) (cc D)
+    MoritaEquivalentMTC C D → WittEquivalent (cc C) (cc D)
 
-/-! ## §5 Strict-weakening cross-bridges -/
+/-! ## §5 The restricted schema is the unrestricted one -/
 
-/--
-**Wave 1b.5.9 unrestricted ⇒ Wave 1b.5.11 restricted.** Any `cc`
-satisfying the unrestricted braided schema satisfies the pseudo-unitary
-restricted schema automatically: dropping conjuncts can only weaken
-the hypothesis. -/
+/-- The unrestricted braided schema implies the one restricted to `IsPseudoUnitary`. -/
 theorem CentralChargePreservesDrinfeldCenter_braided.toPseudoUnitary
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (h : CentralChargePreservesDrinfeldCenter_braided cc) :
@@ -234,13 +170,8 @@ theorem CentralChargePreservesDrinfeldCenter_braided.toPseudoUnitary
   intros C _ _ D _ _ _ _ hbr
   exact h C D hbr
 
-/--
-**Restricted ⇒ unrestricted under universal pseudo-unitarity.** If every
-monoidal category is pseudo-unitary, the restricted schema implies the
-unrestricted one. The trivial-datum witness `isPseudoUnitary_of_trivial`
-discharges the universal hypothesis at the minimal-rank level, so the
-restricted form is *equivalent* to the unrestricted form in this layer
-of the formalization. -/
+/-- The schema restricted to `IsPseudoUnitary` implies the unrestricted one, because
+`IsPseudoUnitary` holds for every category. -/
 theorem CentralChargePreservesDrinfeldCenter_pseudoUnitary.toBraided
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (h : CentralChargePreservesDrinfeldCenter_pseudoUnitary cc) :
@@ -248,13 +179,8 @@ theorem CentralChargePreservesDrinfeldCenter_pseudoUnitary.toBraided
   intros C _ _ D _ _ hbr
   exact h C D (isPseudoUnitary_of_trivial C) (isPseudoUnitary_of_trivial D) hbr
 
-/--
-**Schema equivalence at the trivial-witness layer.** Under the minimal
-pseudo-unitary witness, the Wave 1b.5.9 unrestricted form and the
-Wave 1b.5.11 restricted form coincide. Future refinements of
-`IsPseudoUnitary` (requiring a data witness induced by `C`'s actual
-modular structure) will break this equivalence — the restricted form
-will become strictly weaker. -/
+/-- The unrestricted schema and the one restricted to `IsPseudoUnitary` are equivalent. The
+restriction adds nothing. -/
 theorem central_charge_braided_iff_pseudoUnitary
     (cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ) :
     CentralChargePreservesDrinfeldCenter_braided cc ↔
@@ -262,40 +188,26 @@ theorem central_charge_braided_iff_pseudoUnitary
   ⟨CentralChargePreservesDrinfeldCenter_braided.toPseudoUnitary,
    CentralChargePreservesDrinfeldCenter_pseudoUnitary.toBraided⟩
 
-/-! ## §6 Cross-bridge to integer WittClass quotient -/
+/-! ## §6 Consequence for `WittClass` -/
 
-/--
-**Cross-bridge: pseudo-unitary discharge ⇒ WittClass equality.** Under
-the restricted hypothesis, two pseudo-unitary monoidal categories with
-braided-equivalent Drinfeld centers project to the same `WittClass.mk`
-element of the integer-mod-24 quotient. Composes the pseudo-unitary
-discharge of §4 with `Quotient.sound`. -/
+/-- Under the schema, Morita equivalent categories have the same class `WittClass.mk (cc C)`. The
+hypotheses `hC` and `hD` always hold, and the chiral central charge does not satisfy the
+schema. -/
 theorem wittEquivalentMTC_braided_pseudoUnitary_implies_wittClass_eq
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter_pseudoUnitary cc)
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₁} [Category.{v₁, u₁} D] [MonoidalCategory D]
     (hC : IsPseudoUnitary C) (hD : IsPseudoUnitary D)
-    (h : WittEquivalentMTC_braided C D) :
+    (h : MoritaEquivalentMTC C D) :
     WittClass.mk (cc C) = WittClass.mk (cc D) :=
   Quotient.sound (hcc C D hC hD h)
 
-/-! ## §7 Stage 5.11 closure summary -/
+/-! ## §7 Stage 5.11 summary -/
 
-/--
-**Stage 5.11 closure summary.** Four substantive components, each
-load-bearing in a distinct way (no P2 bundle redundancy):
-
-1. **Data-level S² = I.** Pseudo-unitary pre-modular data has S-matrix
-   squaring to the identity (uses both unitarity and symmetry).
-2. **Concrete witness.** The trivial pre-modular datum is pseudo-unitary,
-   establishing non-vacuous existence at the data level.
-3. **Schema strict-weakening.** The Wave 1b.5.9 unrestricted form
-   implies the Wave 1b.5.11 restricted form; under the minimal witness
-   layer, they are equivalent.
-4. **WittClass cross-bridge.** Under the restricted hypothesis,
-   pseudo-unitary categories with braided-equivalent Drinfeld centers
-   project to the same `WittClass.mk` element. -/
+/-- Four facts: `S² = 1` for pseudo-unitary data, the rank-1 datum is pseudo-unitary, the schema
+restricted to `IsPseudoUnitary` is equivalent to the unrestricted one, and under it Morita
+equivalent categories have the same `WittClass.mk (cc C)`. -/
 theorem stage5_11_pseudoUnitary_closure
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter_pseudoUnitary cc) :
@@ -307,7 +219,7 @@ theorem stage5_11_pseudoUnitary_closure
     (∀ {C D : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
        [Category.{v₁, u₁} D] [MonoidalCategory D],
       IsPseudoUnitary C → IsPseudoUnitary D →
-      WittEquivalentMTC_braided C D →
+      MoritaEquivalentMTC C D →
       WittClass.mk (cc C) = WittClass.mk (cc D)) := by
   refine ⟨?_, trivialPreModular_isPseudoUnitary,
           central_charge_braided_iff_pseudoUnitary cc, ?_⟩
@@ -317,38 +229,24 @@ theorem stage5_11_pseudoUnitary_closure
     exact wittEquivalentMTC_braided_pseudoUnitary_implies_wittClass_eq
       hcc hC hD hbr
 
-/-! ## §8 Strict pseudo-unitary refinement (Wave 1b.5.12) -/
+/-! ## §8 The predicate with rank at least 2 -/
 
-/--
-**Strict category-level pseudo-unitary**: a monoidal category is *strictly*
-pseudo-unitary if it carries a witness pre-modular datum over ℝ that is
-pseudo-unitary AND has rank ≥ 2. The rank-2-or-greater requirement excludes
-the trivial rank-1 witness `trivialPreModular` (`n = 1`), which is universally
-satisfiable for any monoidal category.
-
-This is the Wave 1b.5.12 refinement: by binding the witness to a non-trivial
-rank, the strict predicate genuinely *constrains* `C` rather than being
-universally vacuous. The rank-2 SU(2)₁ Hadamard datum (`su2k1_data`, with
-`n = 2`) is a substantive witness; the rank-1 trivial datum is not. -/
+/-- Some pre-modular datum over ℝ of rank at least 2 is pseudo-unitary. As for `IsPseudoUnitary`,
+the category `C` does not occur in the body, so this holds for every `C`
+(`isStrictlyPseudoUnitary_all`) and says nothing about `C`. -/
 def IsStrictlyPseudoUnitary (C : Type u₁) [Category.{v₁, u₁} C]
     [MonoidalCategory C] : Prop :=
   ∃ D : PreModularData ℝ, D.IsPseudoUnitary ∧ D.n ≥ 2
 
-/--
-**Strict ⇒ weak.** A strictly-pseudo-unitary category is, in particular,
-pseudo-unitary in the Wave 1b.5.11 (existence-of-any-witness) sense: drop
-the rank constraint to get a witness for the weaker predicate. -/
+/-- `IsStrictlyPseudoUnitary C` implies `IsPseudoUnitary C`. Both hold for every `C`. -/
 theorem IsStrictlyPseudoUnitary.toIsPseudoUnitary
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     (h : IsStrictlyPseudoUnitary C) : IsPseudoUnitary C :=
   let ⟨D, hD, _⟩ := h
   ⟨D, hD⟩
 
-/--
-**Trivial witness fails strict pseudo-unitarity.** The trivial rank-1
-witness `trivialPreModular` does NOT satisfy `IsStrictlyPseudoUnitary`'s
-rank requirement: `trivialPreModular.n = 1 < 2`. This is the substantive
-non-vacuity proof — the strict predicate is NOT a tautology. -/
+/-- The rank-1 datum `trivialPreModular` is not a witness for `IsStrictlyPseudoUnitary`, since its
+rank is 1. Another witness, `su2k1_data`, works for every category. -/
 theorem trivialPreModular_not_strict :
     ¬ (trivialPreModular.IsPseudoUnitary ∧ trivialPreModular.n ≥ 2) := by
   intro ⟨_, hn⟩
@@ -357,33 +255,32 @@ theorem trivialPreModular_not_strict :
   rw [h1] at hn
   omega
 
-/--
-**SU(2)₁ witnesses strict pseudo-unitarity.** The rank-2 SU(2)₁ Hadamard
-datum is a substantive witness: it is pseudo-unitary (from §2′ via
-`su2k1_isPseudoUnitary`) AND has rank `n = 2`. -/
+/-- The rank-2 datum `su2k1_data` is pseudo-unitary. -/
 theorem su2k1_data_isStrictlyPseudoUnitary_witness :
     SKEFTHawking.su2k1_data.IsPseudoUnitary ∧ SKEFTHawking.su2k1_data.n ≥ 2 :=
   ⟨su2k1_isPseudoUnitary, by show 2 ≥ 2; omega⟩
 
-/--
-**Restricted DMNO 2010 hypothesis schema (strict form).** The DMNO 2010
-Theorem 5.2 statement *as actually stated in the paper*: pseudo-unitary
-categories must have a non-trivial witness for the central-charge
-preservation conclusion to be substantive. Strictly weaker than the
-Wave 1b.5.11 form (drop the `D.n ≥ 2` requirement). -/
+/-- **`IsStrictlyPseudoUnitary C` holds for every monoidal category `C`**, by the datum
+`su2k1_data`. The rank condition does not make the predicate depend on `C`. -/
+theorem isStrictlyPseudoUnitary_all
+    (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C] : IsStrictlyPseudoUnitary C :=
+  ⟨SKEFTHawking.su2k1_data, su2k1_data_isStrictlyPseudoUnitary_witness⟩
+
+/-- `CentralChargePreservesDrinfeldCenter_braided` with the extra hypotheses
+`IsStrictlyPseudoUnitary C` and `IsStrictlyPseudoUnitary D`. These always hold, so the restriction
+is empty (`central_charge_braided_iff_strictlyPseudoUnitary`). This is not a statement of Davydov,
+Müger, Nikshych and Ostrik. -/
 def CentralChargePreservesDrinfeldCenter_strictlyPseudoUnitary
     (cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ) :
     Prop :=
   ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
     (D : Type u₁) [Category.{v₁, u₁} D] [MonoidalCategory D],
     IsStrictlyPseudoUnitary C → IsStrictlyPseudoUnitary D →
-    WittEquivalentMTC_braided C D → WittEquivalent (cc C) (cc D)
+    MoritaEquivalentMTC C D → WittEquivalent (cc C) (cc D)
 
-/--
-**Strict-weakening cross-bridge:** Wave 1b.5.11 (pseudo-unitary) implies
-Wave 1b.5.12 (strictly-pseudo-unitary). If a `cc` discharges the universal
-restricted form, it discharges the strict-restricted form too — strictly
-pseudo-unitary categories are pseudo-unitary, so the hypothesis applies. -/
+/-- The schema restricted to `IsPseudoUnitary` implies the one restricted to
+`IsStrictlyPseudoUnitary`. The two are equivalent, see
+`central_charge_braided_iff_strictlyPseudoUnitary`. -/
 theorem CentralChargePreservesDrinfeldCenter_pseudoUnitary.toStrictly
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (h : CentralChargePreservesDrinfeldCenter_pseudoUnitary cc) :
@@ -391,48 +288,60 @@ theorem CentralChargePreservesDrinfeldCenter_pseudoUnitary.toStrictly
   intros C _ _ D _ _ hCs hDs hbr
   exact h C D hCs.toIsPseudoUnitary hDs.toIsPseudoUnitary hbr
 
-/--
-**No universal trivial-witness reduction.** Unlike Wave 1b.5.11 where
-`isPseudoUnitary_of_trivial` discharged `IsPseudoUnitary` for *every*
-monoidal category via `trivialPreModular`, Wave 1b.5.12's strict refinement
-does NOT admit a universal trivial-witness reduction: the trivial witness
-fails the `n ≥ 2` constraint (`trivialPreModular.n = 1`). The strict form
-*genuinely depends on C* via the rank of the witness. -/
+/-- The unrestricted schema and the one restricted to `IsStrictlyPseudoUnitary` are equivalent,
+because `IsStrictlyPseudoUnitary` holds for every category. -/
+theorem central_charge_braided_iff_strictlyPseudoUnitary
+    (cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ) :
+    CentralChargePreservesDrinfeldCenter_braided cc ↔
+    CentralChargePreservesDrinfeldCenter_strictlyPseudoUnitary cc :=
+  ⟨fun h => h.toPseudoUnitary.toStrictly, fun h C _ _ D _ _ hbr =>
+    h C D (isStrictlyPseudoUnitary_all C) (isStrictlyPseudoUnitary_all D) hbr⟩
+
+/-- The same statement as `trivialPreModular_not_strict`. Despite the name it does not say that
+`IsStrictlyPseudoUnitary` depends on the category: another datum is a witness for every category
+(`isStrictlyPseudoUnitary_all`). -/
 theorem strict_no_universal_trivial_witness :
     ¬ (trivialPreModular.IsPseudoUnitary ∧ trivialPreModular.n ≥ 2) :=
   trivialPreModular_not_strict
 
-/-! ## §9 Stage 5.12 closure summary -/
+/-! ## §9 Stage 5.12 summary -/
 
-/--
-**Stage 5.12 closure summary.** Three substantive components, each load-
-bearing in a distinct way (no P2 bundle redundancy):
-
-1. **Strict pseudo-unitarity is non-trivially refining.** The trivial
-   witness `trivialPreModular` does NOT discharge `IsStrictlyPseudoUnitary`
-   universally (rank-1 fails the `n ≥ 2` requirement) — the strict
-   refinement is genuinely stronger than the Wave 1b.5.11 form.
-2. **SU(2)₁ is a substantive strict witness.** The rank-2 Hadamard datum
-   provides a concrete witness for `IsStrictlyPseudoUnitary`-class — non-
-   vacuous existence at the strict layer.
-3. **Strict-weakening of DMNO 2010 schema.** The Wave 1b.5.11 hypothesis
-   implies the Wave 1b.5.12 strict hypothesis (every strictly-pseudo-unitary
-   category is pseudo-unitary). The reverse direction does NOT hold via
-   trivial witnesses: the schema equivalence is BROKEN, exposing the true
-   substantive content of DMNO 2010 Theorem 5.2 on the pseudo-unitary
-   subclass that requires a non-trivial witness. -/
+/-- Three facts: the rank-1 datum is not a witness for `IsStrictlyPseudoUnitary`, `su2k1_data` is,
+and the schema restricted to `IsPseudoUnitary` implies the one restricted to
+`IsStrictlyPseudoUnitary`. The reverse implication also holds
+(`central_charge_braided_iff_strictlyPseudoUnitary`). -/
 theorem stage5_12_strictlyPseudoUnitary_closure
     (cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ) :
-    -- (1) Strict refinement is non-trivial: trivial witness fails the constraint.
     (¬ (trivialPreModular.IsPseudoUnitary ∧ trivialPreModular.n ≥ 2)) ∧
-    -- (2) SU(2)₁ provides a substantive strict witness.
     (SKEFTHawking.su2k1_data.IsPseudoUnitary ∧
       SKEFTHawking.su2k1_data.n ≥ 2) ∧
-    -- (3) Schema strict-weakening: pseudo-unitary ⇒ strictly-pseudo-unitary.
     (CentralChargePreservesDrinfeldCenter_pseudoUnitary cc →
       CentralChargePreservesDrinfeldCenter_strictlyPseudoUnitary cc) :=
   ⟨trivialPreModular_not_strict,
    su2k1_data_isStrictlyPseudoUnitary_witness,
    CentralChargePreservesDrinfeldCenter_pseudoUnitary.toStrictly⟩
+
+/-! ## §10 What modular data say: `c` modulo 8 -/
+
+open GappedWalls in
+/-- **If `c` is not a multiple of 8, there is no boundary vector**, hence no gapped boundary. This
+is `GappedWalls.IsBoundaryVector.central_charge` in contrapositive form. It is a condition modulo 8,
+not modulo 24. Instance: `su2kModular k` for `k ≥ 1`. -/
+theorem no_boundaryVector_of_not_eight_dvd (D : SelfDualModularData)
+    (hc : ¬ ∃ m : ℤ, D.c = 8 * m) : ¬ ∃ z, IsBoundaryVector D z ∧ z ≠ 0 :=
+  fun ⟨_, h, hz⟩ => hc (h.central_charge hz)
+
+open GappedWalls in
+/-- **A boundary vector does not force `24 ∣ c`.** There is a datum with central charge 8 and a
+nonzero boundary vector, while 8 is not `WittTrivial`, the library's condition modulo 24. The datum
+is `isingAny 8`; it satisfies the relations of `SelfDualModularData` and is not claimed to come from
+a topological order. -/
+theorem boundaryVector_not_wittTrivial :
+    ∃ (D : SelfDualModularData) (z : Fin D.n → ℂ),
+      IsBoundaryVector D z ∧ z ≠ 0 ∧ D.c = ((8 : ℤ) : ℚ) ∧ ¬ WittTrivial 8 := by
+  obtain ⟨hc, hz, h0⟩ := isingAny_boundary 1
+  refine ⟨_, _, hz, h0, ?_, one_generation_not_wittTrivial⟩
+  rw [hc]
+  norm_num
 
 end SKEFTHawking.SymTFTAudit

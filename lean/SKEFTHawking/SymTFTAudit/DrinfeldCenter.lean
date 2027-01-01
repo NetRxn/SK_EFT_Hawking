@@ -1,48 +1,49 @@
 /-
-# Wave 1b.5.8 — Drinfeld Center predicate and Witt-equivalence-via-Drinfeld-center
+# Wave 1b.5.8 and 1b.5.9: relations on monoidal categories defined by Drinfeld centers
 
-This module lifts the Davydov-Müger-Nikshych-Ostrik (DMNO 2010, arXiv:1009.2117)
-characterization of Witt equivalence via Drinfeld centers to predicate-level
-Lean substrate, as the first step toward the full Witt group of MTCs (Wave 1b
-Stage 5.8+ continuation of `SymTFTAudit/WittClass.lean`).
+This module defines two relations between monoidal categories and compares them
+with the integer relation `WittEquivalent` of `SymTFTAudit/WittClass.lean`.
 
-## Substantive content
+* `CenterEquivalentMTC C D`: the Drinfeld centers `Z(C)` and `Z(D)` are
+  equivalent as categories. The old name is `WittEquivalentMTC`.
 
-* `WittEquivalentMTC C D` — predicate that two monoidal categories `C` and `D`
-  have *categorically equivalent Drinfeld centers* `Z(C) ≃ Z(D)`. This is the
-  working categorical definition of Witt equivalence at this layer.
+* `MoritaEquivalentMTC C D`: the Drinfeld centers are equivalent as braided
+  monoidal categories. The old name is `WittEquivalentMTC_braided`. For fusion
+  categories this is categorical Morita equivalence (Etingof, Nikshych and
+  Ostrik, arXiv:0809.3031). That theorem is background and is not proved here.
 
-* The predicate is an equivalence relation: refl/symm/trans inherited from
-  Mathlib's `CategoryTheory.Equivalence` apparatus on plain categories.
+## This is not Witt equivalence
 
-* Cross-bridge to integer-level `WittEquivalent`: under a *central-charge-
-  preservation hypothesis* (DMNO 2010, pseudo-unitary case), MTC-Witt-
-  equivalent categories carry integer-Witt-equivalent chiral central charges.
-  The hypothesis is `Prop`-level — no new axiom is introduced.
+Witt equivalence (Davydov, Müger, Nikshych and Ostrik, arXiv:1009.2117) compares
+non-degenerate braided fusion categories: `C` and `D` are Witt equivalent when
+`C ⊠ D^rev` is braided equivalent to the Drinfeld center of some fusion category.
+It uses the braidings of `C` and `D`. The relations here compare the centers of
+the underlying monoidal categories and do not see any braiding on `C` or `D`. For
+example the semion theory and its mirror image have the same underlying fusion
+category, so both relations identify them, but their central charges are 1 and
+-1 and they are not Witt equivalent.
 
-## Relation to existing infrastructure
+## The hypothesis schemas on central charges
 
-* `Mathlib.CategoryTheory.Monoidal.Center` provides `Center C` with `Category`
-  and `MonoidalCategory` instances; we use `Center C ≌ Center D` (Mathlib
-  categorical equivalence) as the predicate body.
+`CentralChargePreservesDrinfeldCenter` and its braided form ask that an integer
+attached to a monoidal category be constant modulo 24 along these relations.
+They are not statements of arXiv:1009.2117, and the chiral central charge does
+not satisfy them: a central charge is attached to a braiding, and §10 proves that
+any function of a monoidal category and a braiding that satisfies the schema must
+take the same value modulo 24 on all braidings of one category
+(`CentralChargePreservesMorita_ofBraiding.braiding_independent`). The values 1
+and -1 of the semion and its mirror image violate this. The schemas are
+satisfiable, for instance by a constant function.
 
-* `SymTFTAudit/WittClass.lean` provides the integer-level `WittEquivalent`,
-  `WittClass`, and the Standard-Model bridge
-  `chiralCentralCharge_wittTrivial_iff_three_dvd_N_f`; the cross-bridge in
-  §3 feeds back into that apparatus.
+The invariant that modular data do determine is `c` modulo 8, by the Gauss sum
+`SelfDualModularData.gauss_sum`. What equivalence of modular data up to a gapped
+wall gives is `c_D - c_E ∈ 8ℤ`, `GappedWalls.IsWall.central_charge`.
 
-## Open continuations (Wave 1b.5.10+)
+## Use of Mathlib
 
-* (Wave 1b.5.9 — DONE in §5–§9 below.) Strengthened to a predicate-level
-  braided equivalence using Mathlib's `Functor.Braided` typeclass + the
-  `Center.braidedCategoryCenter` instance. Refined hypothesis schema
-  `CentralChargePreservesDrinfeldCenter_braided` is strictly weaker than
-  the §3 plain form and exactly matches the DMNO 2010 statement.
-* Construct the Witt group operation via Deligne tensor product `C ⊠ D`
-  (Wave 1b.5.10) — produces a `Group` structure on Witt classes.
-* Discharge the (now braided) central-charge-preservation hypothesis on the
-  pseudo-unitary pre-modular subclass (Wave 1b.5.11) — this is where the
-  DMNO 2010 theorem becomes a Lean theorem.
+* `Mathlib.CategoryTheory.Monoidal.Center` provides `Center C` with its monoidal
+  structure and its braiding `Center.braidedCategoryCenter`.
+* `CategoryTheory.Functor.Braided` and its identity and composition instances.
 -/
 
 import Mathlib.CategoryTheory.Monoidal.Center
@@ -55,173 +56,123 @@ open CategoryTheory
 
 universe v₁ v₂ v₃ u₁ u₂ u₃
 
-/-! ## §1 Witt-equivalence-via-Drinfeld-center predicate -/
+/-! ## §1 Equivalence of Drinfeld centers as categories -/
 
-/--
-**Witt equivalence via Drinfeld centers.** Two monoidal categories `C` and `D`
-are *MTC-Witt-equivalent* iff their Drinfeld centers `Z(C)` and `Z(D)` are
-categorically equivalent.
+/-- The Drinfeld centers `Z(C)` and `Z(D)` are equivalent as categories, with no condition on the
+tensor product or the braiding of the centers.
 
-Following Davydov-Müger-Nikshych-Ostrik 2010 (arXiv:1009.2117), this is the
-working categorical definition of Witt equivalence; the integer-level form in
-`SymTFTAudit/WittClass.lean` is the chiral-central-charge mod-24 image of this
-predicate.
-
-We use plain categorical equivalence at this stage; the DMNO theorem is at
-the *braided* equivalence level, which requires a `BraidedCategory (Center C)`
-instance Mathlib does not ship yet (continuation in Wave 1b.5.9+).
--/
-def WittEquivalentMTC
+This is coarser than Morita equivalence, which is `MoritaEquivalentMTC` below: for semisimple
+categories an equivalence of plain categories only matches the simple objects. It is not Witt
+equivalence, which compares braided categories; see the module header. -/
+def CenterEquivalentMTC
     (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
     (D : Type u₂) [Category.{v₂, u₂} D] [MonoidalCategory D] : Prop :=
   Nonempty (Center C ≌ Center D)
 
-/-! ## §2 Equivalence-relation properties
+/-- Old name of `CenterEquivalentMTC`. The relation is not Witt equivalence. -/
+@[deprecated CenterEquivalentMTC (since := "2026-12-31")]
+abbrev WittEquivalentMTC
+    (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
+    (D : Type u₂) [Category.{v₂, u₂} D] [MonoidalCategory D] : Prop :=
+  CenterEquivalentMTC C D
 
-These three theorems make `WittEquivalentMTC` an equivalence relation on
-monoidal-category instances (within a fixed universe). Each one is non-trivial
-in that it routes through Mathlib's `Equivalence.refl/.symm/.trans` apparatus
-on the *Drinfeld center* construction, which is itself a non-trivial functor
-on monoidal categories. -/
+/-! ## §2 Equivalence-relation properties -/
 
-theorem WittEquivalentMTC_refl
+/-- `CenterEquivalentMTC` is reflexive. -/
+theorem CenterEquivalentMTC_refl
     (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C] :
-    WittEquivalentMTC C C :=
+    CenterEquivalentMTC C C :=
   ⟨CategoryTheory.Equivalence.refl⟩
 
-theorem WittEquivalentMTC_symm
+/-- `CenterEquivalentMTC` is symmetric. -/
+theorem CenterEquivalentMTC_symm
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₂} [Category.{v₂, u₂} D] [MonoidalCategory D]
-    (h : WittEquivalentMTC C D) : WittEquivalentMTC D C :=
+    (h : CenterEquivalentMTC C D) : CenterEquivalentMTC D C :=
   h.elim (fun e => ⟨CategoryTheory.Equivalence.symm e⟩)
 
-theorem WittEquivalentMTC_trans
+/-- `CenterEquivalentMTC` is transitive. -/
+theorem CenterEquivalentMTC_trans
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₂} [Category.{v₂, u₂} D] [MonoidalCategory D]
     {E : Type u₃} [Category.{v₃, u₃} E] [MonoidalCategory E]
-    (h₁ : WittEquivalentMTC C D) (h₂ : WittEquivalentMTC D E) :
-    WittEquivalentMTC C E :=
+    (h₁ : CenterEquivalentMTC C D) (h₂ : CenterEquivalentMTC D E) :
+    CenterEquivalentMTC C E :=
   h₁.elim (fun e₁ => h₂.elim (fun e₂ => ⟨CategoryTheory.Equivalence.trans e₁ e₂⟩))
 
-/-! ## §3 Cross-bridge to integer-level `WittEquivalent`
+@[deprecated (since := "2026-12-31")]
+alias WittEquivalentMTC_refl := CenterEquivalentMTC_refl
+@[deprecated (since := "2026-12-31")]
+alias WittEquivalentMTC_symm := CenterEquivalentMTC_symm
+@[deprecated (since := "2026-12-31")]
+alias WittEquivalentMTC_trans := CenterEquivalentMTC_trans
 
-Under a central-charge-preservation hypothesis, MTC-Witt-equivalence implies
-integer-Witt-equivalence (mod 24). The hypothesis is `Prop`-level — *no new
-axiom* is introduced — and is dischargeable for the pseudo-unitary pre-modular
-subclass via the DMNO 2010 theorem (continuation in Wave 1b.5.11). -/
+/-! ## §3 Comparison with the integer relation `WittEquivalent` -/
 
-/--
-**Hypothesis schema.** A central-charge assignment `cc` *preserves Drinfeld-
-center equivalence* if MTC-Witt-equivalent monoidal categories carry integer-
-Witt-equivalent (mod 24) chiral central charges.
+/-- **Hypothesis schema.** The integer `cc C` attached to a monoidal category is constant modulo 24
+on categories with equivalent Drinfeld centers.
 
-This is `Prop`-level — not an axiom. Concrete witnesses for this predicate
-arise from the DMNO 2010 theorem on pseudo-unitary pre-modular categories
-(Wave 1b.5.11 deliverable).
--/
+This is not a statement of Davydov, Müger, Nikshych and Ostrik, and the chiral central charge does
+not satisfy it, because it depends on a braiding (§10). Constant functions satisfy it. -/
 def CentralChargePreservesDrinfeldCenter
     (cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ) : Prop :=
   ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
     (D : Type u₁) [Category.{v₁, u₁} D] [MonoidalCategory D],
-    WittEquivalentMTC C D → WittEquivalent (cc C) (cc D)
+    CenterEquivalentMTC C D → WittEquivalent (cc C) (cc D)
 
-/--
-**Cross-bridge: MTC-Witt-equivalence implies integer-Witt-equivalence.** Under
-the central-charge-preservation hypothesis, MTC-Witt-equivalent categories
-carry integer-Witt-equivalent central charges (mod 24).
-
-Proof body: invokes the hypothesis directly. Substantive content lives in
-constructing the hypothesis witness for a specific class of MTCs — that is
-the Wave 1b.5.11 deliverable.
--/
+/-- The schema `CentralChargePreservesDrinfeldCenter` applied to two categories. The content is in
+the hypothesis, and the chiral central charge does not satisfy it. -/
 theorem wittEquivalentMTC_implies_wittEquivalent
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter cc)
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₁} [Category.{v₁, u₁} D] [MonoidalCategory D]
-    (h : WittEquivalentMTC C D) :
+    (h : CenterEquivalentMTC C D) :
     WittEquivalent (cc C) (cc D) :=
   hcc C D h
 
-/--
-**Cross-bridge to `WittClass` quotient.** Under the central-charge-preservation
-hypothesis, MTC-Witt-equivalent categories project to the *same* `WittClass`
-(integer mod 24 quotient).
-
-This is the load-bearing form: it routes from the Drinfeld-center predicate
-through the integer-level `WittEquivalent` (whose biconditional with `24 ∣ -`
-is `WittEquivalent_iff_dvd`) to the `WittClass.mk` quotient in
-`SymTFTAudit/WittClass.lean`.
--/
+/-- Under the schema `CentralChargePreservesDrinfeldCenter`, categories with equivalent Drinfeld
+centers have the same class `WittClass.mk (cc C)`, which is `cc C` modulo 24. -/
 theorem wittEquivalentMTC_implies_wittClass_eq
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter cc)
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₁} [Category.{v₁, u₁} D] [MonoidalCategory D]
-    (h : WittEquivalentMTC C D) :
+    (h : CenterEquivalentMTC C D) :
     WittClass.mk (cc C) = WittClass.mk (cc D) := by
-  -- WittEquivalent c c' ↔ 24 ∣ c - c' ↔ wittSetoid.r c c' (definitionally)
   have hWE : WittEquivalent (cc C) (cc D) :=
     wittEquivalentMTC_implies_wittEquivalent hcc h
-  -- cc C and cc D are in the same setoid class, so quotient classes coincide
   exact Quotient.sound hWE
 
-/-! ## §4 Stage 5.8 closure summary -/
+/-! ## §4 Stage 5.8 summary -/
 
-/--
-**Stage 5.8 closure summary.** Three substantive components:
-
-1. `WittEquivalentMTC` is an equivalence relation (refl/symm/trans).
-2. Under central-charge preservation, it implies integer `WittEquivalent`.
-3. Under central-charge preservation, it implies `WittClass.mk` equality
-   in the integer-mod-24 quotient.
-
-Each conjunct is non-trivially load-bearing: dropping any conjunct loses a
-distinct cross-track bridge. The closure is *not* a P2-bundle redundancy.
--/
+/-- `CenterEquivalentMTC` is an equivalence relation, and under the schema
+`CentralChargePreservesDrinfeldCenter` it implies equality of `WittClass.mk (cc C)`. See §10 for
+why the schema does not apply to the chiral central charge. -/
 theorem stage5_8_drinfeldCenter_closure
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter cc) :
     (∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C],
-      WittEquivalentMTC C C) ∧
+      CenterEquivalentMTC C C) ∧
     (∀ {C D : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
       [Category.{v₁, u₁} D] [MonoidalCategory D],
-      WittEquivalentMTC C D → WittEquivalentMTC D C) ∧
+      CenterEquivalentMTC C D → CenterEquivalentMTC D C) ∧
     (∀ {C D E : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
       [Category.{v₁, u₁} D] [MonoidalCategory D]
       [Category.{v₁, u₁} E] [MonoidalCategory E],
-      WittEquivalentMTC C D → WittEquivalentMTC D E → WittEquivalentMTC C E) ∧
+      CenterEquivalentMTC C D → CenterEquivalentMTC D E → CenterEquivalentMTC C E) ∧
     (∀ {C D : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
       [Category.{v₁, u₁} D] [MonoidalCategory D],
-      WittEquivalentMTC C D → WittClass.mk (cc C) = WittClass.mk (cc D)) := by
-  refine ⟨fun C => WittEquivalentMTC_refl C, ?_, ?_, ?_⟩
-  · intros C D _ _ _ _ h; exact WittEquivalentMTC_symm h
-  · intros C D E _ _ _ _ _ _ h₁ h₂; exact WittEquivalentMTC_trans h₁ h₂
+      CenterEquivalentMTC C D → WittClass.mk (cc C) = WittClass.mk (cc D)) := by
+  refine ⟨fun C => CenterEquivalentMTC_refl C, ?_, ?_, ?_⟩
+  · intros C D _ _ _ _ h; exact CenterEquivalentMTC_symm h
+  · intros C D E _ _ _ _ _ _ h₁ h₂; exact CenterEquivalentMTC_trans h₁ h₂
   · intros C D _ _ _ _ h; exact wittEquivalentMTC_implies_wittClass_eq hcc h
 
-/-! ## §5 Wave 1b.5.9 — Braided strengthening
+/-! ## §5 Braided equivalences
 
-Davydov-Müger-Nikshych-Ostrik 2010 (arXiv:1009.2117) actually requires a
-*braided* equivalence of Drinfeld centers, not a plain categorical one. The
-Wave 1b.5.8 form `WittEquivalentMTC` strictly weakens DMNO 2010 by forgetting
-the braided structure on the Drinfeld center (Mathlib's
-`Center.braidedCategoryCenter`).
-
-This section refines the predicate to the genuine DMNO 2010 form and provides
-the strict-weakening bridge plus a refined hypothesis schema.
-
-### Mathlib infrastructure used
-
-* `CategoryTheory.Functor.Braided` — class on functors between braided
-  monoidal categories (extends `Functor.Monoidal` and `Functor.LaxBraided`).
-* `Functor.Braided.id` — the identity functor is braided.
-* The composition instance `(F ⋙ G).Braided` from `F.Braided` and
-  `G.Braided`.
-* `Center.braidedCategoryCenter` — `Center C` is a braided monoidal category
-  for any monoidal `C`.
-
-The braided structure on `Center C` is data, but for the predicate level we
-only need its *existence*; we use `Nonempty (F.Braided)`. -/
+The braided structure on a functor is data. For the predicates below only its
+existence matters, so `Nonempty` is used. -/
 
 /--
 **Predicate-level braided equivalence.** A categorical equivalence `e : C ≌ D`
@@ -279,169 +230,206 @@ theorem trans
     show Nonempty (e₁.functor ⋙ e₂.functor).Braided
     obtain ⟨b₁⟩ := h₁.functor_braided
     obtain ⟨b₂⟩ := h₂.functor_braided
-    haveI := b₁
-    haveI := b₂
+    have := b₁
+    have := b₂
     exact ⟨inferInstance⟩
   inverse_braided := by
     show Nonempty (e₂.inverse ⋙ e₁.inverse).Braided
     obtain ⟨b₁⟩ := h₁.inverse_braided
     obtain ⟨b₂⟩ := h₂.inverse_braided
-    haveI := b₁
-    haveI := b₂
+    have := b₁
+    have := b₂
     exact ⟨inferInstance⟩
 
 end IsBraidedEquivalence
 
-/-! ## §6 Witt equivalence via *braided* Drinfeld-center equivalence -/
+/-! ## §6 Braided equivalence of Drinfeld centers -/
 
-/--
-**Strengthened Witt equivalence (DMNO 2010 form).** Two monoidal categories `C`
-and `D` are *braided-MTC-Witt-equivalent* iff there exists a braided
-equivalence of their Drinfeld centers `Z(C) ≃_{br} Z(D)`. This is the genuine
-Davydov-Müger-Nikshych-Ostrik 2010 statement; the Wave 1b.5.8 form
-`WittEquivalentMTC` is the strict weakening obtained by forgetting the braided
-structure (§7 below). -/
-def WittEquivalentMTC_braided
+/-- The Drinfeld centers `Z(C)` and `Z(D)` are equivalent as braided monoidal categories. For
+fusion categories this is categorical Morita equivalence (Etingof, Nikshych and Ostrik,
+arXiv:0809.3031).
+
+It is not Witt equivalence (Davydov, Müger, Nikshych and Ostrik, arXiv:1009.2117), which compares
+braided categories through `C ⊠ D^rev`; see the module header. -/
+def MoritaEquivalentMTC
     (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
     (D : Type u₂) [Category.{v₂, u₂} D] [MonoidalCategory D] : Prop :=
   ∃ e : Center C ≌ Center D, IsBraidedEquivalence e
 
-theorem WittEquivalentMTC_braided_refl
+/-- Old name of `MoritaEquivalentMTC`. The relation is not Witt equivalence. -/
+@[deprecated MoritaEquivalentMTC (since := "2026-12-31")]
+abbrev WittEquivalentMTC_braided
+    (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
+    (D : Type u₂) [Category.{v₂, u₂} D] [MonoidalCategory D] : Prop :=
+  MoritaEquivalentMTC C D
+
+/-- `MoritaEquivalentMTC` is reflexive. -/
+theorem MoritaEquivalentMTC_refl
     (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C] :
-    WittEquivalentMTC_braided C C :=
+    MoritaEquivalentMTC C C :=
   ⟨CategoryTheory.Equivalence.refl, IsBraidedEquivalence.refl⟩
 
-theorem WittEquivalentMTC_braided_symm
+/-- `MoritaEquivalentMTC` is symmetric. -/
+theorem MoritaEquivalentMTC_symm
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₂} [Category.{v₂, u₂} D] [MonoidalCategory D]
-    (h : WittEquivalentMTC_braided C D) : WittEquivalentMTC_braided D C := by
+    (h : MoritaEquivalentMTC C D) : MoritaEquivalentMTC D C := by
   obtain ⟨e, he⟩ := h
   exact ⟨e.symm, he.symm⟩
 
-theorem WittEquivalentMTC_braided_trans
+/-- `MoritaEquivalentMTC` is transitive. -/
+theorem MoritaEquivalentMTC_trans
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₂} [Category.{v₂, u₂} D] [MonoidalCategory D]
     {E : Type u₃} [Category.{v₃, u₃} E] [MonoidalCategory E]
-    (h₁ : WittEquivalentMTC_braided C D)
-    (h₂ : WittEquivalentMTC_braided D E) :
-    WittEquivalentMTC_braided C E := by
+    (h₁ : MoritaEquivalentMTC C D)
+    (h₂ : MoritaEquivalentMTC D E) :
+    MoritaEquivalentMTC C E := by
   obtain ⟨e₁, he₁⟩ := h₁
   obtain ⟨e₂, he₂⟩ := h₂
   exact ⟨e₁.trans e₂, he₁.trans he₂⟩
 
-/-! ## §7 Strict weakening to plain MTC-Witt equivalence (Wave 1b.5.8) -/
+/-! ## §7 Forgetting the braiding of the centers -/
 
-/--
-**Braided ⇒ plain.** Forgetting the braided structure on the Drinfeld-center
-equivalence yields the plain Wave 1b.5.8 predicate. This is the direction
-"DMNO target ⇒ working categorical Witt equivalence"; the converse fails in
-general because not every categorical equivalence of Drinfeld centers
-preserves the braiding. -/
-theorem WittEquivalentMTC_braided_implies_WittEquivalentMTC
+/-- A braided equivalence of Drinfeld centers is in particular an equivalence of categories. The
+converse is not claimed. -/
+theorem MoritaEquivalentMTC.centerEquivalentMTC
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₂} [Category.{v₂, u₂} D] [MonoidalCategory D]
-    (h : WittEquivalentMTC_braided C D) : WittEquivalentMTC C D := by
+    (h : MoritaEquivalentMTC C D) : CenterEquivalentMTC C D := by
   obtain ⟨e, _⟩ := h
   exact ⟨e⟩
 
-/-! ## §8 Refined hypothesis schema and cross-bridge to integer `WittClass`
+@[deprecated (since := "2026-12-31")]
+alias WittEquivalentMTC_braided_refl := MoritaEquivalentMTC_refl
+@[deprecated (since := "2026-12-31")]
+alias WittEquivalentMTC_braided_symm := MoritaEquivalentMTC_symm
+@[deprecated (since := "2026-12-31")]
+alias WittEquivalentMTC_braided_trans := MoritaEquivalentMTC_trans
+@[deprecated (since := "2026-12-31")]
+alias WittEquivalentMTC_braided_implies_WittEquivalentMTC :=
+  MoritaEquivalentMTC.centerEquivalentMTC
 
-DMNO 2010 establishes central-charge preservation under *braided* equivalence
-of Drinfeld centers; the Wave 1b.5.8 hypothesis schema demanded preservation
-under *any* categorical equivalence, which is strictly stronger. The braided
-form is the natural target for the Wave 1b.5.11 discharge on the pseudo-
-unitary subclass. -/
+/-! ## §8 The schema for braided equivalence of centers -/
 
-/--
-**Refined hypothesis schema (braided form).** A central-charge assignment `cc`
-*preserves braided Drinfeld-center equivalence* if MTC-braided-Witt-equivalent
-monoidal categories carry integer-Witt-equivalent (mod 24) chiral central
-charges. Strictly weaker than the plain `CentralChargePreservesDrinfeldCenter`
-schema: easier to discharge, exactly matches the DMNO 2010 statement. -/
+/-- **Hypothesis schema (braided form).** The integer `cc C` attached to a monoidal category is
+constant modulo 24 on categories with braided equivalent Drinfeld centers. It is implied by
+`CentralChargePreservesDrinfeldCenter`.
+
+This is not a statement of Davydov, Müger, Nikshych and Ostrik, and the chiral central charge does
+not satisfy it, because it depends on a braiding (§10). Constant functions satisfy it. -/
 def CentralChargePreservesDrinfeldCenter_braided
     (cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ) : Prop :=
   ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C]
     (D : Type u₁) [Category.{v₁, u₁} D] [MonoidalCategory D],
-    WittEquivalentMTC_braided C D → WittEquivalent (cc C) (cc D)
+    MoritaEquivalentMTC C D → WittEquivalent (cc C) (cc D)
 
-/--
-**Plain hypothesis implies braided hypothesis.** The plain Wave 1b.5.8 schema
-is a logically stronger hypothesis than the braided one; any `cc` satisfying
-the plain form automatically satisfies the braided form via the strict
-weakening of §7. -/
+/-- The schema for plain equivalence of centers implies the schema for braided equivalence. -/
 theorem CentralChargePreservesDrinfeldCenter.toBraided
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (h : CentralChargePreservesDrinfeldCenter cc) :
     CentralChargePreservesDrinfeldCenter_braided cc := by
   intros C _ _ D _ _ hbr
-  exact h C D (WittEquivalentMTC_braided_implies_WittEquivalentMTC hbr)
+  exact h C D hbr.centerEquivalentMTC
 
-/--
-**Cross-bridge: braided MTC-Witt-equivalence ⇒ integer Witt-equivalence.**
-Under the *braided* central-charge-preservation hypothesis, MTC-braided-Witt-
-equivalent categories carry integer-Witt-equivalent (mod 24) chiral central
-charges. -/
+/-- The braided schema applied to two categories. The content is in the hypothesis, and the chiral
+central charge does not satisfy it. -/
 theorem wittEquivalentMTC_braided_implies_wittEquivalent
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter_braided cc)
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₁} [Category.{v₁, u₁} D] [MonoidalCategory D]
-    (h : WittEquivalentMTC_braided C D) :
+    (h : MoritaEquivalentMTC C D) :
     WittEquivalent (cc C) (cc D) :=
   hcc C D h
 
-/--
-**Cross-bridge to `WittClass` (braided form).** Under the braided hypothesis,
-braided-Witt-equivalent categories project to the same `WittClass.mk` element
-of the integer-mod-24 quotient. -/
+/-- Under the braided schema, categories with braided equivalent Drinfeld centers have the same
+class `WittClass.mk (cc C)`, which is `cc C` modulo 24. -/
 theorem wittEquivalentMTC_braided_implies_wittClass_eq
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter_braided cc)
     {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
     {D : Type u₁} [Category.{v₁, u₁} D] [MonoidalCategory D]
-    (h : WittEquivalentMTC_braided C D) :
+    (h : MoritaEquivalentMTC C D) :
     WittClass.mk (cc C) = WittClass.mk (cc D) :=
   Quotient.sound (wittEquivalentMTC_braided_implies_wittEquivalent hcc h)
 
-/-! ## §9 Stage 5.9 closure summary -/
+/-! ## §9 Stage 5.9 summary -/
 
-/--
-**Stage 5.9 closure summary.** Four substantive components, each load-bearing
-in a distinct way (no P2 bundle redundancy):
-
-1. `WittEquivalentMTC_braided` is an equivalence relation (refl/symm/trans
-   inherited from Mathlib's braided functor identity + composition instances).
-2. The braided form *strictly strengthens* the Wave 1b.5.8 plain form:
-   braided-Witt-equivalent ⇒ plain-Witt-equivalent. (Converse fails.)
-3. The plain hypothesis schema *strictly strengthens* the braided hypothesis
-   schema: any `cc` satisfying the Wave 1b.5.8 hypothesis satisfies the
-   refined braided hypothesis automatically.
-4. Under the braided hypothesis, braided-Witt-equivalent categories project
-   to the same `WittClass.mk` element in the integer-mod-24 quotient.
-
-This refines `stage5_8_drinfeldCenter_closure` from the plain to the braided
-substrate, exactly matching the DMNO 2010 statement. -/
+/-- Four facts about `MoritaEquivalentMTC`: it is reflexive, it implies `CenterEquivalentMTC`, the
+plain schema implies the braided one, and under the braided schema it implies equality of
+`WittClass.mk (cc C)`. See §10 for why the schemas do not apply to the chiral central charge. -/
 theorem stage5_9_drinfeldCenter_braided_closure
     {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ}
     (hcc : CentralChargePreservesDrinfeldCenter_braided cc) :
     (∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C],
-      WittEquivalentMTC_braided C C) ∧
+      MoritaEquivalentMTC C C) ∧
     (∀ {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
        {D : Type u₂} [Category.{v₂, u₂} D] [MonoidalCategory D],
-      WittEquivalentMTC_braided C D → WittEquivalentMTC C D) ∧
+      MoritaEquivalentMTC C D → CenterEquivalentMTC C D) ∧
     (∀ {cc' : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C], ℤ},
       CentralChargePreservesDrinfeldCenter cc' →
       CentralChargePreservesDrinfeldCenter_braided cc') ∧
     (∀ {C D : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
        [Category.{v₁, u₁} D] [MonoidalCategory D],
-      WittEquivalentMTC_braided C D →
+      MoritaEquivalentMTC C D →
       WittClass.mk (cc C) = WittClass.mk (cc D)) := by
-  refine ⟨fun C => WittEquivalentMTC_braided_refl C, ?_, ?_, ?_⟩
+  refine ⟨fun C => MoritaEquivalentMTC_refl C, ?_, ?_, ?_⟩
   · intros C _ _ D _ _ h
-    exact WittEquivalentMTC_braided_implies_WittEquivalentMTC h
+    exact h.centerEquivalentMTC
   · intros cc' h
     exact CentralChargePreservesDrinfeldCenter.toBraided h
   · intros C D _ _ _ _ h
     exact wittEquivalentMTC_braided_implies_wittClass_eq hcc h
+
+/-! ## §10 Obstruction: the schema cannot hold for a central charge
+
+The chiral central charge is a function of a monoidal category and a braiding. The
+relations above ignore the braiding, and they are reflexive. So the schema forces
+the central charge to be independent of the braiding modulo 24. -/
+
+/-- The schema of §8 for an integer `cc` that may depend on a braiding of `C`. The relation is the
+finer one of the two, `MoritaEquivalentMTC`, which makes this the weaker hypothesis. -/
+def CentralChargePreservesMorita_ofBraiding
+    (cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C] [BraidedCategory C], ℤ) :
+    Prop :=
+  ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C] [BraidedCategory C]
+    (D : Type u₁) [Category.{v₁, u₁} D] [MonoidalCategory D] [BraidedCategory D],
+    MoritaEquivalentMTC C D → WittEquivalent (cc C) (cc D)
+
+section Obstruction
+
+variable {cc : ∀ (C : Type u₁) [Category.{v₁, u₁} C] [MonoidalCategory C] [BraidedCategory C], ℤ}
+  {C : Type u₁} [Category.{v₁, u₁} C] [MonoidalCategory C]
+
+/-- **Obstruction.** The schema forces `cc` to take the same value modulo 24 on any two braidings
+of one monoidal category. -/
+theorem CentralChargePreservesMorita_ofBraiding.braiding_independent
+    (hcc : CentralChargePreservesMorita_ofBraiding cc) (β β' : BraidedCategory C) :
+    (24 : ℤ) ∣ @cc C _ _ β - @cc C _ _ β' :=
+  (WittEquivalent_iff_dvd _ _).mp (@hcc C _ _ β C _ _ β' (MoritaEquivalentMTC_refl C))
+
+/-- If `cc` changes sign when the braiding is reversed, as the chiral central charge does, the
+schema forces `cc` to be a multiple of 12. -/
+theorem CentralChargePreservesMorita_ofBraiding.twelve_dvd
+    (hcc : CentralChargePreservesMorita_ofBraiding cc) [β : BraidedCategory C]
+    (hrev : @cc C _ _ (reverseBraiding C) = -cc C) : (12 : ℤ) ∣ cc C := by
+  have h := hcc.braiding_independent β (reverseBraiding C)
+  rw [hrev] at h
+  omega
+
+/-- **The schema fails for a central charge with the semion values.** If one monoidal category has
+two braidings with values 1 and -1, as the fusion category of the semion theory has for the semion
+and its mirror image, then `cc` does not satisfy the schema. The library has no semion category, so
+the two values are hypotheses. -/
+theorem not_centralChargePreservesMorita_of_semion_values (β β' : BraidedCategory C)
+    (h₁ : @cc C _ _ β = 1) (h₂ : @cc C _ _ β' = -1) :
+    ¬ CentralChargePreservesMorita_ofBraiding cc := by
+  intro hcc
+  have h := hcc.braiding_independent β β'
+  rw [h₁, h₂] at h
+  omega
+
+end Obstruction
 
 end SKEFTHawking.SymTFTAudit
