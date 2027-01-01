@@ -58,7 +58,8 @@ def dataA3 : CartanTypeData 3 where
   hDual := 4
 
 /-- B_2 = SO(5): comarks (1,1), h∨ = 3.
-    Bourbaki: α₁ long, α₂ short. -/
+    Row `i` lists the Dynkin labels of `αᵢ`, so here α₁ is short and α₂ is long
+    (the reverse of Bourbaki's B₂; the order is that of C₂). -/
 def dataB2 : CartanTypeData 2 where
   cartan := !![2, -1; -2, 2]
   comarks := ![1, 1]
@@ -202,17 +203,19 @@ where θ^ω is the highest root in fundamental-weight basis,
 which for type A_r is computed as θ^ω = aA (marks vector × Cartan).
 
 For our purposes: the highest root in Dynkin labels can be precomputed
-per Cartan type. For A_1 it's (2). For A_n it's (1, 0, …, 0, 1). For G_2
-it's (1, 0). Etc.
+per Cartan type. For A_1 it's (2). For A_n it's (1, 0, …, 0, 1). In the
+node orders of this file it is (2, 0) for B_2 and (0, 1) for G_2, the
+adjoint weight in both cases.
 -/
 
-/-- Highest root in Dynkin labels (fundamental-weight basis), per Cartan
-    type. For A_1: (2). For A_n (n ≥ 2): (1, 0, …, 0, 1). For B_2: (1, 0).
-    For G_2: (1, 0). -/
+/-- The comarks times the Cartan matrix. For simply laced types the comarks
+    are the marks, and this is the highest root in Dynkin labels: (2) for A_1,
+    (1, 0, …, 0, 1) for A_n with n ≥ 2. For B_2 and G_2 the comarks differ
+    from the marks, and the value, (0, 1) and (-4, 3), is NOT the highest
+    root, which is (2, 0) and (0, 1). -/
 def highestRoot {r : ℕ} (d : CartanTypeData r) : Fin r → ℤ := by
-  -- Generic formula: θ^ω = aA (marks × Cartan). For now, hardcode per type
-  -- using comarks as proxy (this matches A_n where marks = comarks = all 1).
-  -- TODO future: derive marks from Cartan structure.
+  -- Highest root: θ^ω = aA (marks × Cartan). The comarks stand in for the
+  -- marks, which is correct only if all roots have the same length.
   exact fun j => ∑ i : Fin r, (d.comarks i : ℤ) * d.cartan i j
 
 /-- For A_2, highest root = (1, 1). -/

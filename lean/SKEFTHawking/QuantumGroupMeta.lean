@@ -7,6 +7,8 @@ Provides:
 3. Named generator abbreviations for SU(4) and E₆ (pattern for auto-generation)
 4. E₆/E₇/E₈ level 1 alcove structure verified
 5. Generic theorems applied to named generators without re-proof
+6. Consistency of the comarks with the node order of the Cartan matrix, for every entry
+7. Central charges and spins at level 1 for the pairs E₇/SU(2), E₆/SU(3), F₄/G₂
 
 Zero sorry.
 -/
@@ -90,19 +92,156 @@ def dataE6 : CartanTypeData 6 where
   cartan := cartanE6; comarks := ![1, 2, 2, 3, 2, 1]; hDual := 12
 
 open KacWaltonFusion in
+/-- E₇: comarks (2,2,3,4,3,2,1) in the node order of `cartanE7`, h∨ = 18. -/
 def dataE7 : CartanTypeData 7 where
-  cartan := cartanE7; comarks := ![2, 3, 4, 3, 2, 1, 2]; hDual := 18
+  cartan := cartanE7; comarks := ![2, 2, 3, 4, 3, 2, 1]; hDual := 18
 
 open KacWaltonFusion in
+/-- E₈: comarks (2,3,4,6,5,4,3,2) in the node order of `cartanE8`, h∨ = 30. -/
 def dataE8 : CartanTypeData 8 where
-  cartan := cartanE8; comarks := ![2, 3, 4, 5, 6, 4, 2, 3]; hDual := 30
+  cartan := cartanE8; comarks := ![2, 3, 4, 6, 5, 4, 3, 2]; hDual := 30
 
 open KacWaltonFusion in
 def dataF4 : CartanTypeData 4 where
   cartan := cartanF4; comarks := ![2, 3, 2, 1]; hDual := 9
 
 theorem hDual_E6 : dataE6.hDual = 1 + 1 + 2 + 2 + 3 + 2 + 1 := by native_decide
-theorem hDual_E8 : dataE8.hDual = 1 + 2 + 3 + 4 + 5 + 6 + 4 + 2 + 3 := by native_decide
+
+/-- h∨ consistency for E₈. The sum does not see the order of the nodes; the order is fixed by
+`cartanTypeData_isHighestRootData`. -/
+theorem hDual_E8 : dataE8.hDual = 1 + 2 + 3 + 4 + 6 + 5 + 4 + 3 + 2 := by decide
+
+/-! ### Node order of the comarks
+
+Row `i` of a Cartan matrix of this library lists the Dynkin labels of the simple root `αᵢ`
+(`KacWaltonFusion.simpleRefl` subtracts row `i`), so `Aᵢⱼ = 2(αᵢ, αⱼ)/(αⱼ, αⱼ)`. With marks `aᵢ`
+and comarks `aᵢ∨` the highest root is `θ = ∑ aᵢ αᵢ` and its coroot is `θ∨ = ∑ aᵢ∨ αᵢ∨`. Hence
+
+* `(A a∨)ᵢ` is the pairing of `αᵢ` with `θ∨`, which is nonnegative because `θ` is dominant;
+* `∑ aᵢ (A a∨)ᵢ` is the pairing of `θ` with `θ∨`, which is `2` for every type.
+
+In the simply laced case `a = a∨`, so `a∨ · A a∨ = 2`. These are standard facts (Kac,
+"Infinite-dimensional Lie Algebras", Ch. 6). -/
+
+open Matrix
+
+/-- Marks of the highest root and half squared lengths of the simple roots, in units in which a
+short root has `len = 1` and a long root has `len = lace`. -/
+structure RootNormData (r : ℕ) where
+  /-- Coefficients of the highest root in the simple roots. -/
+  marks : Fin r → ℤ
+  /-- Half squared lengths of the simple roots, in units of a short root. -/
+  len : Fin r → ℤ
+  /-- Ratio of the squared length of a long root to that of a short root. -/
+  lace : ℤ
+
+open KacWaltonFusion in
+/-- The comarks of `d`, in the node order of its Cartan matrix, belong to a dominant long root with
+the marks of `R`. -/
+structure IsHighestRootData {r : ℕ} (d : CartanTypeData r) (R : RootNormData r) : Prop where
+  /-- `len` symmetrizes the Cartan matrix: both sides are `2(αᵢ, αⱼ)` in the same units. -/
+  symmetrizes : ∀ i j, d.cartan i j * R.len j = d.cartan j i * R.len i
+  /-- Each simple root has a length between short and long. -/
+  len_range : ∀ i, 1 ≤ R.len i ∧ R.len i ≤ R.lace
+  /-- A comark is the mark times the squared length relative to a long root. -/
+  comark_eq : ∀ i, R.lace * (d.comarks i : ℤ) = R.marks i * R.len i
+  /-- The highest root is dominant. -/
+  dominant : ∀ i, 0 ≤ (d.cartan *ᵥ fun j => (d.comarks j : ℤ)) i
+  /-- The highest root pairs to `2` with its coroot. -/
+  pairing : R.marks ⬝ᵥ (d.cartan *ᵥ fun j => (d.comarks j : ℤ)) = 2
+  /-- `h∨ = 1 + ∑ aᵢ∨`. -/
+  dual_coxeter : (d.hDual : ℤ) = 1 + ∑ i, (d.comarks i : ℤ)
+
+/-- Root data of a simply laced type: the marks are the comarks and all roots are long. -/
+def RootNormData.simplyLaced {r : ℕ} (d : KacWaltonFusion.CartanTypeData r) : RootNormData r where
+  marks := fun i => d.comarks i
+  len := fun _ => 1
+  lace := 1
+
+/-- B₂ in the order of `dataB2` (`α₁` short, `α₂` long): `θ = 2α₁ + α₂`. -/
+def rootNormB2 : RootNormData 2 where
+  marks := ![2, 1]; len := ![1, 2]; lace := 2
+
+/-- G₂ in the order of `dataG2` (`α₁` short, `α₂` long): `θ = 3α₁ + 2α₂`. -/
+def rootNormG2 : RootNormData 2 where
+  marks := ![3, 2]; len := ![1, 3]; lace := 3
+
+/-- F₄ in the order of `cartanF4` (`α₁, α₂` long, `α₃, α₄` short): `θ = 2α₁ + 3α₂ + 4α₃ + 2α₄`. -/
+def rootNormF4 : RootNormData 4 where
+  marks := ![2, 3, 4, 2]; len := ![2, 2, 1, 1]; lace := 2
+
+open KacWaltonFusion in
+/-- **Every `CartanTypeData` entry of the library is consistent.** The comarks are listed in the
+node order of the Cartan matrix and belong to a dominant long root. The sum rule for h∨ alone
+does not test the order of the nodes; `old_comarks_E7_E8_inconsistent` is the control. -/
+theorem cartanTypeData_isHighestRootData :
+    IsHighestRootData dataA1 (.simplyLaced dataA1) ∧
+    IsHighestRootData dataA2 (.simplyLaced dataA2) ∧
+    IsHighestRootData dataA3 (.simplyLaced dataA3) ∧
+    IsHighestRootData dataA4 (.simplyLaced dataA4) ∧
+    IsHighestRootData dataB2 rootNormB2 ∧
+    IsHighestRootData dataG2 rootNormG2 ∧
+    IsHighestRootData dataE6 (.simplyLaced dataE6) ∧
+    IsHighestRootData dataE7 (.simplyLaced dataE7) ∧
+    IsHighestRootData dataE8 (.simplyLaced dataE8) ∧
+    IsHighestRootData dataF4 rootNormF4 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+open KacWaltonFusion in
+/-- The comarks paired with themselves: `a∨ · A a∨ = 2` for the simply laced entries, and also for
+G₂ and F₄, where only a long simple root pairs with the highest root. For B₂ the value is `1`,
+because there the simple root that pairs with the highest root is short. For B₂ the identity with
+value `2` needs the marks (`IsHighestRootData.pairing`). -/
+theorem comarks_pairing_values :
+    let q {r : ℕ} (d : CartanTypeData r) : ℤ :=
+      (fun i => (d.comarks i : ℤ)) ⬝ᵥ (d.cartan *ᵥ fun j => (d.comarks j : ℤ))
+    q dataA1 = 2 ∧ q dataA2 = 2 ∧ q dataA3 = 2 ∧ q dataA4 = 2 ∧
+    q dataE6 = 2 ∧ q dataE7 = 2 ∧ q dataE8 = 2 ∧ q dataG2 = 2 ∧ q dataF4 = 2 ∧
+    q dataB2 = 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+
+open KacWaltonFusion in
+/-- Control: with the comarks of E₇ and E₈ listed along the long arm of the diagram first,
+`(2,3,4,3,2,1,2)` and `(2,3,4,5,6,4,2,3)`, the data are inconsistent for every choice of marks and
+lengths, although the sums still give h∨ = 18 and h∨ = 30. -/
+theorem old_comarks_E7_E8_inconsistent :
+    (∀ R, ¬ IsHighestRootData { dataE7 with comarks := ![2, 3, 4, 3, 2, 1, 2] } R) ∧
+    (∀ R, ¬ IsHighestRootData { dataE8 with comarks := ![2, 3, 4, 5, 6, 4, 2, 3] } R) := by
+  refine ⟨fun R h => ?_, fun R h => ?_⟩
+  · exact absurd (h.dominant 3) (by decide)
+  · exact absurd (h.dominant 3) (by decide)
+
+open KacWaltonFusion in
+/-- The Dynkin labels of the highest root, `θⱼ = ∑ᵢ aᵢ Aᵢⱼ`, are the coroot pairings rescaled by
+the length of the node: `lenⱼ θⱼ = lace · (A a∨)ⱼ`. In particular they are nonnegative. -/
+theorem IsHighestRootData.len_mul_labels {r : ℕ} {d : CartanTypeData r} {R : RootNormData r}
+    (h : IsHighestRootData d R) (j : Fin r) :
+    R.len j * (R.marks ᵥ* d.cartan) j =
+      R.lace * (d.cartan *ᵥ fun i => (d.comarks i : ℤ)) j := by
+  simp only [vecMul, mulVec, dotProduct, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  linear_combination R.marks i * h.symmetrizes i j - d.cartan j i * h.comark_eq i
+
+open KacWaltonFusion in
+/-- The highest root `marks ᵥ* cartan` is `(2,0)` for B₂, `(0,1)` for G₂ and `(1,0,0,0)` for F₄:
+the adjoint representation in each case. `KacWaltonFusion.highestRoot` uses the comarks in place of
+the marks and gives a different vector for these three entries. -/
+theorem highestRoot_nonSimplyLaced :
+    rootNormB2.marks ᵥ* dataB2.cartan = ![2, 0] ∧ highestRoot dataB2 = ![0, 1] ∧
+    rootNormG2.marks ᵥ* dataG2.cartan = ![0, 1] ∧ highestRoot dataG2 = ![-4, 3] ∧
+    rootNormF4.marks ᵥ* dataF4.cartan = ![1, 0, 0, 0] ∧
+    highestRoot dataF4 = ![1, 2, -3, 0] := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+
+open KacWaltonFusion in
+/-- For the exceptional simply laced entries `KacWaltonFusion.highestRoot` is the adjoint weight:
+the node next to the affine node is the second of E₆, the first of E₇ and the eighth of E₈. -/
+theorem highestRoot_E6_E7_E8 :
+    highestRoot dataE6 = ![0, 1, 0, 0, 0, 0] ∧
+    highestRoot dataE7 = ![1, 0, 0, 0, 0, 0, 0] ∧
+    highestRoot dataE8 = ![0, 0, 0, 0, 0, 0, 0, 1] := by
+  refine ⟨?_, ?_, ?_⟩ <;> decide
 
 /-! ## 2. Named Generator Abbreviations
 
@@ -181,19 +320,59 @@ theorem e6k1_alcove :
   refine ⟨?_, ?_, ?_, ?_⟩ <;> native_decide
 
 open KacWaltonFusion in
-/-- E₇ level 1: 2 integrable reps (ℤ₂ fusion, same as SU(2)_1). -/
-theorem e7k1_alcove :
-    inAlcove dataE7 1 ![0, 0, 0, 0, 0, 0, 0] = true ∧
-    inAlcove dataE7 1 ![0, 0, 0, 0, 0, 1, 0] = true ∧
-    inAlcove dataE7 1 ![1, 0, 0, 0, 0, 0, 0] = false := by
-  refine ⟨?_, ?_, ?_⟩ <;> native_decide
+/-- E₇ level 1: the integrable weights are `0` and `(0,0,0,0,0,0,1)`, the 56-dimensional
+representation (ℤ₂ fusion, same as SU(2)_1). -/
+theorem e7k1_alcove (wt : Fin 7 → ℤ) :
+    inAlcove dataE7 1 wt = true ↔ wt = 0 ∨ wt = ![0, 0, 0, 0, 0, 0, 1] := by
+  constructor
+  · intro h
+    obtain ⟨hp, hl⟩ := of_decide_eq_true h
+    have h0 := hp 0
+    have h1 := hp 1
+    have h2 := hp 2
+    have h3 := hp 3
+    have h4 := hp 4
+    have h5 := hp 5
+    have h6 := hp 6
+    simp [comarkLevel, dataE7, Fin.sum_univ_seven] at hl
+    have h6' : wt 6 = 0 ∨ wt 6 = 1 := by omega
+    rcases h6' with h6' | h6'
+    · left
+      funext i
+      fin_cases i <;> simp <;> omega
+    · right
+      funext i
+      fin_cases i <;> simp <;> omega
+  · rintro (rfl | rfl) <;> decide
 
 open KacWaltonFusion in
-/-- E₈ level 1: only trivial rep (no nontrivial integrable reps at k=1). -/
-theorem e8k1_alcove :
-    inAlcove dataE8 1 ![0, 0, 0, 0, 0, 0, 0, 0] = true ∧
-    inAlcove dataE8 1 ![1, 0, 0, 0, 0, 0, 0, 0] = false := by
-  refine ⟨?_, ?_⟩ <;> native_decide
+/-- The weight `(0,0,0,0,0,1,0)` of E₇, the 1539-dimensional representation, and the adjoint weight
+`(1,0,0,0,0,0,0)` have comark level 2, so they enter only from level 2. -/
+theorem e7_comarkLevel_two :
+    comarkLevel dataE7 ![0, 0, 0, 0, 0, 1, 0] = 2 ∧
+    comarkLevel dataE7 ![1, 0, 0, 0, 0, 0, 0] = 2 := by
+  refine ⟨?_, ?_⟩ <;> decide
+
+open KacWaltonFusion in
+/-- E₈ level 1: only the trivial weight is integrable. -/
+theorem e8k1_alcove (wt : Fin 8 → ℤ) :
+    inAlcove dataE8 1 wt = true ↔ wt = 0 := by
+  constructor
+  · intro h
+    obtain ⟨hp, hl⟩ := of_decide_eq_true h
+    have h0 := hp 0
+    have h1 := hp 1
+    have h2 := hp 2
+    have h3 := hp 3
+    have h4 := hp 4
+    have h5 := hp 5
+    have h6 := hp 6
+    have h7 := hp 7
+    simp [comarkLevel, dataE8, Fin.sum_univ_eight] at hl
+    funext i
+    fin_cases i <;> simp <;> omega
+  · rintro rfl
+    decide
 
 open KacWaltonFusion in
 /-- F₄ level 1: 2 integrable reps (comarks (2,3,2,1), only (0,0,0,1) fits). -/
@@ -203,13 +382,169 @@ theorem f4k1_alcove :
     inAlcove dataF4 1 ![1, 0, 0, 0] = false := by
   refine ⟨?_, ?_, ?_⟩ <;> native_decide
 
-/-! ## 5. Module Summary -/
+/-! ## 5. Mirror partners at level 1
+
+Central charges and spins are computed from the Cartan matrices and the root lengths above. -/
+
+open KacWaltonFusion in
+/-- Central charge `k dim g / (k + h∨)` of the level `k` current algebra, with
+`dim g = r (h + 1)` and the Coxeter number `h = 1 + ∑ marks`. -/
+def sugawaraCentralCharge {r : ℕ} (d : CartanTypeData r) (R : RootNormData r) (k : ℕ) : ℚ :=
+  k * (r * (2 + ∑ i, (R.marks i : ℚ))) / (k + d.hDual)
+
+open KacWaltonFusion in
+/-- Spin `(λ, λ + 2ρ) / (2 (k + h∨))` of the primary with Dynkin labels `wt`, for the invariant form
+in which a long root has squared length 2. The labels times the inverse Cartan matrix are the
+coefficients of `λ` in the simple roots, and `(αⱼ, μ) = (lenⱼ / lace) μⱼ`. -/
+def affinePrimarySpin {r : ℕ} (d : CartanTypeData r) (R : RootNormData r) (k : ℕ)
+    (wt : Fin r → ℤ) : ℚ :=
+  (((fun i => (wt i : ℚ)) ᵥ* (d.cartan.map (Int.cast : ℤ → ℚ))⁻¹) ⬝ᵥ
+    fun j => (R.len j : ℚ) / R.lace * (wt j + 2)) / (2 * (k + d.hDual))
+
+open KacWaltonFusion in
+/-- Evaluation of `affinePrimarySpin` from an integer matrix `B` with `B A = n`, that is
+`B = n A⁻¹`. -/
+theorem affinePrimarySpin_eq {r : ℕ} (d : CartanTypeData r) (R : RootNormData r) (k : ℕ)
+    (wt : Fin r → ℤ) (B : Matrix (Fin r) (Fin r) ℤ) {n : ℤ} (hn : n ≠ 0)
+    (hB : B * d.cartan = n • 1) :
+    affinePrimarySpin d R k wt =
+      ((∑ j, (wt ᵥ* B) j * (R.len j * (wt j + 2)) : ℤ) : ℚ) /
+        (n * R.lace * (2 * (k + d.hDual))) := by
+  have hnQ : (n : ℚ) ≠ 0 := by exact_mod_cast hn
+  have hinv : (d.cartan.map (Int.cast : ℤ → ℚ))⁻¹ =
+      (n : ℚ)⁻¹ • B.map (Int.cast : ℤ → ℚ) := by
+    refine Matrix.inv_eq_left_inv ?_
+    have h := congrArg (fun M : Matrix (Fin r) (Fin r) ℤ => M.map (Int.cast : ℤ → ℚ)) hB
+    have h1 : B.map (Int.cast : ℤ → ℚ) * d.cartan.map (Int.cast : ℤ → ℚ) = (n : ℚ) • 1 := by
+      ext i j
+      have h2 := congrFun (congrFun hB i) j
+      simp only [Matrix.mul_apply, Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply,
+        smul_eq_mul] at h2 ⊢
+      split_ifs at h2 ⊢ <;> exact_mod_cast h2
+    rw [Matrix.smul_mul, h1, smul_smul, inv_mul_cancel₀ hnQ, one_smul]
+  have hsum : ((fun i => (wt i : ℚ)) ᵥ* (d.cartan.map (Int.cast : ℤ → ℚ))⁻¹) ⬝ᵥ
+      (fun j => (R.len j : ℚ) / R.lace * (wt j + 2)) =
+      ((∑ j, (wt ᵥ* B) j * (R.len j * (wt j + 2)) : ℤ) : ℚ) / (n * R.lace) := by
+    rw [hinv, Matrix.vecMul_smul]
+    simp only [dotProduct, Pi.smul_apply, smul_eq_mul, vecMul, Matrix.map_apply]
+    push_cast
+    rw [Finset.sum_div]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    ring
+  rw [affinePrimarySpin, hsum, div_div]
+
+open KacWaltonFusion in
+/-- E₇ and SU(2) at level 1: the central charges are `7` and `1`, and the nontrivial primaries
+(the 56 of E₇, the doublet of SU(2)) have spins `3/4` and `1/4`. -/
+theorem e7_su2_level_one_values :
+    sugawaraCentralCharge dataE7 (.simplyLaced dataE7) 1 = 7 ∧
+    sugawaraCentralCharge dataA1 (.simplyLaced dataA1) 1 = 1 ∧
+    affinePrimarySpin dataE7 (.simplyLaced dataE7) 1 ![0, 0, 0, 0, 0, 0, 1] = 3 / 4 ∧
+    affinePrimarySpin dataA1 (.simplyLaced dataA1) 1 ![1] = 1 / 4 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [sugawaraCentralCharge, RootNormData.simplyLaced, dataE7, Fin.sum_univ_succ]
+    norm_num
+  · simp [sugawaraCentralCharge, RootNormData.simplyLaced, dataA1]
+    norm_num
+  · rw [affinePrimarySpin_eq _ _ _ _
+      !![4, 4, 6, 8, 6, 4, 2;
+         4, 7, 8, 12, 9, 6, 3;
+         6, 8, 12, 16, 12, 8, 4;
+         8, 12, 16, 24, 18, 12, 6;
+         6, 9, 12, 18, 15, 10, 5;
+         4, 6, 8, 12, 10, 8, 4;
+         2, 3, 4, 6, 5, 4, 3] (n := 2) (by decide) (by decide)]
+    rw [show (∑ j, _ : ℤ) = 57 by decide]
+    norm_num [RootNormData.simplyLaced, dataE7]
+  · rw [affinePrimarySpin_eq _ _ _ _ !![1] (n := 2) (by decide) (by decide)]
+    rw [show (∑ j, _ : ℤ) = 3 by decide]
+    norm_num [RootNormData.simplyLaced, dataA1]
+
+open KacWaltonFusion in
+/-- E₆ and SU(3) at level 1: the central charges are `6` and `2`, and the fundamental
+representations (the 27 of E₆, the triplet of SU(3)) have spins `2/3` and `1/3`. -/
+theorem e6_su3_level_one_values :
+    sugawaraCentralCharge dataE6 (.simplyLaced dataE6) 1 = 6 ∧
+    sugawaraCentralCharge dataA2 (.simplyLaced dataA2) 1 = 2 ∧
+    affinePrimarySpin dataE6 (.simplyLaced dataE6) 1 ![1, 0, 0, 0, 0, 0] = 2 / 3 ∧
+    affinePrimarySpin dataA2 (.simplyLaced dataA2) 1 ![1, 0] = 1 / 3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [sugawaraCentralCharge, RootNormData.simplyLaced, dataE6, Fin.sum_univ_succ]
+    norm_num
+  · simp [sugawaraCentralCharge, RootNormData.simplyLaced, dataA2]
+    norm_num
+  · rw [affinePrimarySpin_eq _ _ _ _
+      !![4, 3, 5, 6, 4, 2;
+         3, 6, 6, 9, 6, 3;
+         5, 6, 10, 12, 8, 4;
+         6, 9, 12, 18, 12, 6;
+         4, 6, 8, 12, 10, 5;
+         2, 3, 4, 6, 5, 4] (n := 3) (by decide) (by decide)]
+    rw [show (∑ j, _ : ℤ) = 52 by decide]
+    norm_num [RootNormData.simplyLaced, dataE6]
+  · rw [affinePrimarySpin_eq _ _ _ _ !![2, 1; 1, 2] (n := 3) (by decide) (by decide)]
+    rw [show (∑ j, _ : ℤ) = 8 by decide]
+    norm_num [RootNormData.simplyLaced, dataA2]
+
+open KacWaltonFusion in
+/-- F₄ and G₂ at level 1: the central charges are `26/5` and `14/5`, and the nontrivial primaries
+(the 26 of F₄, the 7 of G₂) have spins `3/5` and `2/5`. -/
+theorem f4_g2_level_one_values :
+    sugawaraCentralCharge dataF4 rootNormF4 1 = 26 / 5 ∧
+    sugawaraCentralCharge dataG2 rootNormG2 1 = 14 / 5 ∧
+    affinePrimarySpin dataF4 rootNormF4 1 ![0, 0, 0, 1] = 3 / 5 ∧
+    affinePrimarySpin dataG2 rootNormG2 1 ![1, 0] = 2 / 5 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [sugawaraCentralCharge, rootNormF4, dataF4, Fin.sum_univ_succ]
+    norm_num
+  · simp [sugawaraCentralCharge, rootNormG2, dataG2]
+    norm_num
+  · rw [affinePrimarySpin_eq _ _ _ _
+      !![2, 3, 4, 2;
+         3, 6, 8, 4;
+         2, 4, 6, 3;
+         1, 2, 3, 2] (n := 1) (by decide) (by decide)]
+    rw [show (∑ j, _ : ℤ) = 24 by decide]
+    norm_num [rootNormF4, dataF4]
+  · rw [affinePrimarySpin_eq _ _ _ _ !![2, 1; 3, 2] (n := 1) (by decide) (by decide)]
+    rw [show (∑ j, _ : ℤ) = 12 by decide]
+    norm_num [rootNormG2, dataG2]
+
+open KacWaltonFusion in
+/-- **Mirror partners at level 1.** In each of the pairs E₇ and SU(2), E₆ and SU(3), F₄ and G₂ the
+central charges add up to `8`, the value of `E₈` at level 1, and the spins of the nontrivial
+primaries add up to `1`. Standard facts, here computed from the Cartan data of the library. -/
+theorem mirror_partners_level_one :
+    sugawaraCentralCharge dataE8 (.simplyLaced dataE8) 1 = 8 ∧
+    (sugawaraCentralCharge dataE7 (.simplyLaced dataE7) 1 +
+        sugawaraCentralCharge dataA1 (.simplyLaced dataA1) 1 = 8 ∧
+      affinePrimarySpin dataE7 (.simplyLaced dataE7) 1 ![0, 0, 0, 0, 0, 0, 1] +
+        affinePrimarySpin dataA1 (.simplyLaced dataA1) 1 ![1] = 1) ∧
+    (sugawaraCentralCharge dataE6 (.simplyLaced dataE6) 1 +
+        sugawaraCentralCharge dataA2 (.simplyLaced dataA2) 1 = 8 ∧
+      affinePrimarySpin dataE6 (.simplyLaced dataE6) 1 ![1, 0, 0, 0, 0, 0] +
+        affinePrimarySpin dataA2 (.simplyLaced dataA2) 1 ![1, 0] = 1) ∧
+    (sugawaraCentralCharge dataF4 rootNormF4 1 + sugawaraCentralCharge dataG2 rootNormG2 1 = 8 ∧
+      affinePrimarySpin dataF4 rootNormF4 1 ![0, 0, 0, 1] +
+        affinePrimarySpin dataG2 rootNormG2 1 ![1, 0] = 1) := by
+  obtain ⟨a1, a2, a3, a4⟩ := e7_su2_level_one_values
+  obtain ⟨b1, b2, b3, b4⟩ := e6_su3_level_one_values
+  obtain ⟨c1, c2, c3, c4⟩ := f4_g2_level_one_values
+  rw [a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4]
+  refine ⟨?_, ?_⟩
+  · simp [sugawaraCentralCharge, RootNormData.simplyLaced, dataE8, Fin.sum_univ_succ]
+    norm_num
+  · norm_num
+
+/-! ## 6. Module Summary -/
 
 /-! ## Module summary
 
 QuantumGroupMeta module: exceptional types + named generators.
   - Exceptional Cartan matrices: E₆, E₇, E₈, F₄ with symmetry verification
   - CartanTypeData: all exceptional types with h∨ consistency
+  - Node order of the comarks fixed by the highest root, for every CartanTypeData entry
+  - Mirror partners at level 1: E₇ and SU(2), E₆ and SU(3), F₄ and G₂
   - Named generators: SU(4) (12 abbrevs), E₆ (24 abbrevs)
   - Generic theorems apply to named generators via definitional equality
   - Alcove structure: E₆₁ = ℤ₃, E₇₁ = ℤ₂, E₈₁ = trivial, F₄₁ = ℤ₂
