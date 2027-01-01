@@ -14,9 +14,9 @@ same distance of `ω` from zero.
 ## A density with a uniform loss rate and a relaxing current
 
 `∂ₜ n + ∂ₓ j = -Γ n`, `τ ∂ₜ j + j = -D ∂ₓ n` on a line. For `Γ = 0` the plane waves have the
-denominator `D k² - τ ω² - i ω` of the retarded diffusion model of CHHK (arXiv:2509.18255). A
-current that relaxes in this way is the model of C. Cattaneo (1948), and the density then obeys a
-telegraph equation. This source is given from memory and was not checked.
+denominator `D k² - τ ω² - i ω` of the retarded diffusion model of CHHK (arXiv:2509.18255). The
+equation for the current is usually called Cattaneo's equation, and the density then obeys a
+telegraph equation.
 
 * `IsLossyDensity.lossyFactor_eq_zero`, `exists_planeWave_iff`: the exact dispersion relation
   `(ζ + Γ)(1 + τ ζ) + D k² = 0`.

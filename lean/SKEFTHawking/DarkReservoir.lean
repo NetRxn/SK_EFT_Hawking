@@ -27,8 +27,9 @@ flow. Assumed signs: `ℏ, m, U, γ_R, n₀ > 0` and `U_R, γ₀, γ_in ≥ 0`.
 * `waves_decay_iff`: the criterion at one momentum for every stationary state at rest.
 * `stable_iff`: **on the compensated branch `Δ = (U + U_R γ_in/γ_R) n₀` at rest, all waves decay if
   and only if `U_R γ_in n₀ < Γ (U n₀ + ℏ (Γ/2 + γ_R))`**, `Γ = γ₀ + γ_in`.
-* `exists_growing_wave_of_slope_neg`, `not_stable_of_slope_neg`: at a negative slope of the
-  intensity relation some plane wave grows at every sufficiently small nonzero momentum.
+* `exists_growing_wave_of_slope_neg`, `not_stable_of_slope_neg`: for a condensate at rest
+  (`v = 0`), at a negative slope of the intensity relation some plane wave grows at every
+  sufficiently small nonzero momentum.
 * `exists_wave_gap`: the waves at small momentum keep a distance from zero frequency, from
   `LossyDensityMode.exists_pole_free_disk`.
 
@@ -803,9 +804,9 @@ theorem hasDerivAt_intensity : HasDerivAt P.intensity
   field_simp
   ring
 
-/-- **At a negative slope some wave grows.** If the intensity relation falls with the density at
-`n₀`, then at every sufficiently small nonzero momentum some plane wave solves the linearised
-equations and grows in time. Its growth rate `x` is real. -/
+/-- **At a negative slope some wave grows, for a condensate at rest.** Let `v = 0`. If the intensity
+relation falls with the density at `n₀`, then at every sufficiently small nonzero momentum some
+plane wave solves the linearised equations and grows in time. Its growth rate `x` is real. -/
 theorem exists_growing_wave_of_slope_neg (hv : P.v = 0) (h : deriv P.intensity P.n₀ < 0) :
     ∀ᶠ q in 𝓝[≠] (0 : ℝ), ∃ x : ℝ, 0 < x ∧ ∃ u w r : ℂ, (u, w, r) ≠ 0 ∧
       P.IsPerturbation (realWave 0 q x) (wave u w q x) (realWave r q x) := by
@@ -827,10 +828,10 @@ theorem exists_growing_wave_of_slope_neg (hv : P.v = 0) (h : deriv P.intensity P
     ((P.charPoly_of_rest hv q x).trans (by exact_mod_cast hx0))
   exact ⟨x, hx, u, w, r, hne, (P.isPerturbation_wave_iff hq).2 hm⟩
 
-/-- **A negative slope is unstable.** If the intensity relation falls with the density at `n₀`, then
-at every sufficiently small nonzero momentum the plane waves do not all decay; by
-`exists_growing_wave_of_slope_neg` one of them grows. The converse fails: `stable_iff` has unstable
-states with a positive slope. -/
+/-- **A negative slope is unstable, for a condensate at rest.** Let `v = 0`. If the intensity
+relation falls with the density at `n₀`, then at every sufficiently small nonzero momentum the plane
+waves do not all decay; by `exists_growing_wave_of_slope_neg` one of them grows. The converse fails:
+`stable_iff` has unstable states with a positive slope. -/
 theorem not_stable_of_slope_neg (hv : P.v = 0) (h : deriv P.intensity P.n₀ < 0) :
     ∀ᶠ q in 𝓝[≠] (0 : ℝ), ¬ P.WavesDecay q := by
   filter_upwards [P.exists_growing_wave_of_slope_neg hv h] with q hq hdecay
