@@ -23,16 +23,12 @@ the product of the two messages on an incidence. All beliefs and updates are tho
   `ε ^ 2 / 2 * max (∑ a, d_a ^ 2 + ∑ v, d_v ^ 2) (4 |E|)`. No smallness of `ε` is needed.
 * `isScaledFixedPoint_iff_stationary`: the positive fixed points up to scale are exactly the
   positive stationary points of `log Z_B`.
-* `logZB_eq_neg_bethe`: the Bethe value is minus the Bethe free energy of the fixed-point beliefs.
+* `logZB_eq_neg_bethe`: the Bethe value is minus the Bethe free energy `betheFreeEnergy` of the
+  fixed-point beliefs, that is, minus `∑ a, U_a + ∑ v, (d_v - 1) * H_v` with the entropy
+  `H_v = -∑ x, b_v x * log (b_v x)`.
 * `bethe_stationary_in_beliefs`: the first variation of the Bethe free energy vanishes at those
-  beliefs, among beliefs with matching marginals.
-
-## The sign in `betheFreeEnergy`
-
-With `H_v = -∑ x, b_v x * log (b_v x)` the functional of Yedidia, Freeman and Weiss is
-`∑ a, U_a + ∑ v, (d_v - 1) * H_v`. This is `signedBetheFreeEnergy` below. The library definition
-`betheFreeEnergy` has a minus sign in front of the second sum, and minus that quantity is not the
-Bethe value (`triangle_betheFreeEnergy_ne`).
+  beliefs, among beliefs with matching marginals. `triangle_belief_direction` is an instance with a
+  nonzero direction.
 
 ## Scope
 
@@ -681,14 +677,6 @@ section value
 variable {ν α X : Type*} [Fintype ν] [Fintype α] [Fintype X] [DecidableEq ν] [DecidableEq α]
   {G : FactorGraph ν α} {m : BPMessages ν α G X} {f : α → (ν → X) → ℝ}
 
-/-- The Bethe free energy of Yedidia, Freeman and Weiss in terms of the library's factor energy
-and variable entropy. The entropy term has a plus sign because `variableEntropy` is
-`-∑ b * log b`; `betheFreeEnergy` has a minus sign there. -/
-noncomputable def signedBetheFreeEnergy (G : FactorGraph ν α) (bA : α → (ν → X) → ℝ)
-    (f : α → (ν → X) → ℝ) (bV : ν → X → ℝ) : ℝ :=
-  ∑ a, factorEnergy (bA a) (f a) +
-    ∑ v, ((incidentFactors G v).card - 1 : ℝ) * variableEntropy (bV v)
-
 variable [Nonempty X]
 
 omit [Fintype ν] [DecidableEq ν] in
@@ -754,7 +742,7 @@ their normalized beliefs. Both sides sum over assignments of all variables; see
 `logZB_eq_local_add` for the constant that separates them from the local sums. -/
 theorem logZB_eq_neg_bethe [DecidableEq X] (hf : ∀ a y, 0 < f a y) (hm : PosOn m)
     (h : IsScaledFixedPoint m f) :
-    logZB m f = -signedBetheFreeEnergy G (normFactorBelief m f) f (normVariableBelief m) := by
+    logZB m f = -betheFreeEnergy G (normFactorBelief m f) f (normVariableBelief m) := by
   have hU : ∀ a, factorEnergy (normFactorBelief m f a) (f a) = ∑ v ∈ factorScope G a,
       ∑ x, Real.log (m.varToFactor v a x) * normVariableBelief m v x -
         Real.log (factorZ m f a) := by
@@ -780,7 +768,7 @@ theorem logZB_eq_neg_bethe [DecidableEq X] (hf : ∀ a y, 0 < f a y) (hm : PosOn
     unfold variableEntropy
     rw [mul_neg, neg_neg, mul_sum]
     exact sum_congr rfl fun x _ => by ring
-  unfold signedBetheFreeEnergy logZB
+  unfold betheFreeEnergy logZB
   simp only [hU, sum_sub_distrib]
   rw [sum_incidence_comm fun v a =>
     ∑ x, Real.log (m.varToFactor v a x) * normVariableBelief m v x]
@@ -842,7 +830,7 @@ theorem bethe_stationary_in_beliefs [DecidableEq X] (hf : ∀ a y, 0 < f a y) (h
       ∑ y : ν → X with y v = x, normFactorBelief m f a y = normVariableBelief m v x) ∧
     ∀ (δA : α → (ν → X) → ℝ) (δV : ν → X → ℝ), (∀ a, ∑ y, δA a y = 0) → (∀ v, ∑ x, δV v x = 0) →
       (∀ v a, G.incidence a v = true → ∀ x, ∑ y : ν → X with y v = x, δA a y = δV v x) →
-      HasDerivAt (fun t : ℝ => signedBetheFreeEnergy G
+      HasDerivAt (fun t : ℝ => betheFreeEnergy G
         (fun a y => normFactorBelief m f a y + t * δA a y) f
         (fun v x => normVariableBelief m v x + t * δV v x)) 0 0 := by
   refine ⟨fun v a hi x => ?_, fun δA δV hA hV hc => ?_⟩
@@ -1048,26 +1036,34 @@ theorem triangle_bethe_ne_exact (background : Fin 3 → Bool) :
   rw [hv, partition_eq]
   exact ⟨rfl, Real.log_lt_log (by norm_num) (by norm_num)⟩
 
-/-- **The sign in the library's `betheFreeEnergy`.** At the unit fixed point of the triangle minus
-`betheFreeEnergy` of the normalized beliefs is not the Bethe value, so `logZB_eq_neg_bethe` fails
-with `betheFreeEnergy` in place of `signedBetheFreeEnergy`. -/
-theorem triangle_betheFreeEnergy_ne : logZB unitMessages weight ≠
-    -betheFreeEnergy graph (normFactorBelief unitMessages weight) weight
-      (normVariableBelief unitMessages) := by
-  have h := logZB_eq_neg_bethe weight_pos unitMessages_posOn
-    unitMessages_fixed.isScaledFixedPoint
-  have hc : ∀ v, (incidentFactors graph v).card = 2 := by decide
-  have hH : ∀ v, variableEntropy (normVariableBelief unitMessages v) = Real.log 2 := by
-    intro v
-    simp [variableEntropy, normVariableBelief, variableZ, variableBelief, unitMessages]
-  have hlog := Real.log_pos one_lt_two
-  unfold signedBetheFreeEnergy at h
-  unfold betheFreeEnergy
-  rw [triangle_logZB] at h ⊢
-  simp only [hc, hH, Fin.sum_univ_three] at h ⊢
-  push_cast at h ⊢
-  intro h'
-  linarith
+/-- A change of the factor beliefs of the triangle that keeps every one-variable marginal: on factor
+`0` the product of the spins at its two ends, and zero on the other factors. -/
+def spinPair (a : Fin 3) (y : Fin 3 → Bool) : ℝ := if a = 0 then spin (y 0) * spin (y 1) else 0
+
+/-- **A nonzero direction for the stationarity in the beliefs.** The direction `spinPair` with
+unchanged variable beliefs is nonzero and meets the constraints of `bethe_stationary_in_beliefs`, so
+the Bethe free energy of the triangle has derivative zero along it. -/
+theorem triangle_belief_direction : spinPair ≠ 0 ∧ (∀ a, ∑ y, spinPair a y = 0) ∧
+    (∀ v a, graph.incidence a v = true → ∀ x, ∑ y : Fin 3 → Bool with y v = x, spinPair a y = 0) ∧
+    HasDerivAt (fun t : ℝ => betheFreeEnergy graph
+      (fun a y => normFactorBelief unitMessages weight a y + t * spinPair a y) weight
+      (normVariableBelief unitMessages)) 0 0 := by
+  have h1 : ∀ a, ∑ y, spinPair a y = 0 := fun a => by
+    fin_cases a <;> simp [spinPair, sum_triple, spin]
+  have h2 : ∀ v a, graph.incidence a v = true → ∀ x,
+      ∑ y : Fin 3 → Bool with y v = x, spinPair a y = 0 := fun v a hi x => by
+    rw [sum_filter, sum_triple]
+    fin_cases a
+    · fin_cases v
+      · cases x <;> simp [spinPair, spin]
+      · cases x <;> simp [spinPair, spin]
+      · exact absurd hi (by decide)
+    · simp [spinPair]
+    · simp [spinPair]
+  refine ⟨fun h => ?_, h1, h2, ?_⟩
+  · simpa [spinPair, spin] using congrFun (congrFun h 0) fun _ => true
+  · simpa using (bethe_stationary_in_beliefs weight_pos unitMessages_posOn
+      unitMessages_fixed.isScaledFixedPoint).2 spinPair (fun _ _ => 0) h1 (fun _ => by simp) h2
 
 end triangle
 

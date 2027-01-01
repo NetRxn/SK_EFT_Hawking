@@ -530,12 +530,15 @@ and a set of variable + factor beliefs `(b_v, b_a)` is the variational
 functional whose stationary points are the BP fixed points (Yedidia,
 Freeman, Weiss 2003):
 
-  `F_Bethe(b) := ∑_a U_a(b_a) - ∑_v (d_v - 1) H_v(b_v)`,
+  `F_Bethe(b) := ∑_a U_a(b_a) + ∑_v (d_v - 1) H_v(b_v)`,
 
 where `U_a(b_a) = ∑_{y} b_a(y) · log(b_a(y) / f_a(y))` is the factor's
 relative-entropy contribution and `H_v(b_v) = -∑_x b_v(x) log b_v(x)`
 is the per-variable Shannon entropy, with `d_v = |incidentFactors v|`
-the degree.
+the degree. The factor terms count the negative entropy of variable `v`
+`d_v` times; adding `(d_v - 1) H_v` leaves it counted once. Written with
+`∑_x b_v(x) log b_v(x) = -H_v`, this is the usual form
+`∑_a U_a - ∑_v (d_v - 1) ∑_x b_v(x) log b_v(x)`.
 
 This module ships the entropy and energy components plus the assembled
 `betheFreeEnergy` definition. Stationarity / saddle-point
@@ -667,11 +670,13 @@ theorem factorEnergy_zero_belief
 /-- The **Bethe free energy** of a factor graph with factor weights,
     derived from variable + factor beliefs and per-variable degrees:
 
-      `F_Bethe := ∑_a U_a(b_a, f_a) - ∑_v (d_v - 1) · H_v(b_v)`,
+      `F_Bethe := ∑_a U_a(b_a, f_a) + ∑_v (d_v - 1) · H_v(b_v)`,
 
     where `U_a` is the per-factor energy (relative entropy form),
-    `H_v` is the per-variable Shannon entropy, and
-    `d_v = |incidentFactors G v|`. -/
+    `H_v = -∑_x b_v(x) log b_v(x)` is the per-variable Shannon entropy
+    `variableEntropy`, and `d_v = |incidentFactors G v|`. The entropy
+    enters with a plus sign because `H_v` already carries the minus sign
+    of `-∑_v (d_v - 1) ∑_x b_v(x) log b_v(x)`. -/
 noncomputable def betheFreeEnergy {ν α X : Type*}
     [Fintype ν] [Fintype α] [Fintype X]
     [DecidableEq ν] [DecidableEq α]
@@ -679,11 +684,11 @@ noncomputable def betheFreeEnergy {ν α X : Type*}
     (b_a : α → (ν → X) → ℝ) (f_a : α → (ν → X) → ℝ)
     (b_v : ν → X → ℝ) : ℝ :=
   (∑ a : α, factorEnergy (b_a a) (f_a a))
-    - ∑ v : ν, ((incidentFactors G v).card - 1 : ℝ) * variableEntropy (b_v v)
+    + ∑ v : ν, ((incidentFactors G v).card - 1 : ℝ) * variableEntropy (b_v v)
 
 /-- **Substantive Theorem 22.** Bethe free energy of the all-zero
-    beliefs equals `0` minus zero (which is `0`). Substantive vacuum
-    boundary of the Bethe variational functional. -/
+    beliefs equals `0`: every factor energy and every variable entropy
+    vanishes there, by the convention `0 · log 0 = 0`. -/
 theorem betheFreeEnergy_all_zero
     {ν α X : Type*}
     [Fintype ν] [Fintype α] [Fintype X]
@@ -706,7 +711,7 @@ theorem betheFreeEnergy_all_zero
     apply Finset.sum_eq_zero
     intro v _
     rw [variableEntropy_zero, mul_zero]
-  rw [h_factor, h_var, sub_zero]
+  rw [h_factor, h_var, add_zero]
 
 /-- **Substantive Theorem 23.** Pointwise congruence of the Bethe free
     energy in the factor-belief argument: if two factor-belief
