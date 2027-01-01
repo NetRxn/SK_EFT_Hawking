@@ -14,8 +14,8 @@ Results for the `L × L` torus, for every `L ≥ 1`.
   anticommute.
 * `ToricCode.finrank_stabilizedSpace_code`: the states fixed by all star and face operators form a
   space of dimension four. By `CSSCode.posSemidef_codeHamiltonian_add` and
-  `CSSCode.codeHamiltonian_mulVec_eq_iff` this is the space of lowest energy of the code
-  Hamiltonian.
+  `CSSCode.codeHamiltonian_mulVec_eq_iff` this is, for a coupling `J > 0`, the space of lowest
+  energy of the code Hamiltonian.
 
 For any CSS code: `CSSCode.finrank_logicalXClasses`, `CSSCode.finrank_logicalZClasses` (the number
 of logical qubits is the dimension of the closed vectors modulo the row space), and
@@ -41,6 +41,14 @@ import SKEFTHawking.FaultTolerance.ToricCeiling
 namespace SKEFTHawking.FaultTolerance
 
 open Finset Matrix Module
+
+/-- Two operators of `Z` type commute, and two operators of `X` type commute, on any finite set of
+qubits. -/
+theorem commute_pauliXZ_same_type {ι : Type*} [Fintype ι] [DecidableEq ι] (c c' : Bits ι) :
+    Commute (pauliXZ (0, c)) (pauliXZ (0, c')) ∧ Commute (pauliXZ (c, 0)) (pauliXZ (c', 0)) := by
+  constructor
+  · rw [Commute, SemiconjBy, pauliXZ_mul, pauliXZ_mul, dotProduct_zero, dotProduct_zero, add_comm]
+  · rw [Commute, SemiconjBy, pauliXZ_mul, pauliXZ_mul, zero_dotProduct, zero_dotProduct, add_comm]
 
 /-! ### Logical classes and stabilized states of a CSS code -/
 
@@ -208,6 +216,15 @@ private theorem pauliXZ_involution {e : PauliLabel ι} (he : e.2 ⬝ᵥ e.1 = 0)
   rw [h] at h1
   exact ⟨h, h1⟩
 
+/-- The energy `1 - S` of each check operator `S` is positive semidefinite. -/
+private theorem posSemidef_one_sub_check (Q : CSSCode ρ ρ' ι) :
+    (∀ r, (1 - pauliXZ (Q.HX r, 0)).PosSemidef) ∧ ∀ r, (1 - pauliXZ (0, Q.HZ r)).PosSemidef :=
+  ⟨fun r => by
+    obtain ⟨h1, h2⟩ := pauliXZ_involution (e := (Q.HX r, 0)) (zero_dotProduct _)
+    exact posSemidef_one_sub h1 h2, fun r => by
+    obtain ⟨h1, h2⟩ := pauliXZ_involution (e := (0, Q.HZ r)) (dotProduct_zero _)
+    exact posSemidef_one_sub h1 h2⟩
+
 variable [Fintype ρ] [Fintype ρ']
 
 omit [DecidableEq ι] in
@@ -226,12 +243,8 @@ theorem posSemidef_codeHamiltonian_add (Q : CSSCode ρ ρ' ι) {J : ℝ} (hJ : 0
     (Q.codeHamiltonian J +
       ((J * (Fintype.card ρ + Fintype.card ρ') : ℝ) : ℂ) • 1).PosSemidef := by
   rw [codeHamiltonian_add]
-  refine PosSemidef.smul (PosSemidef.add (posSemidef_sum _ fun r _ => ?_)
-    (posSemidef_sum _ fun r _ => ?_)) hJ
-  · obtain ⟨h1, h2⟩ := pauliXZ_involution (e := (Q.HX r, 0)) (zero_dotProduct _)
-    exact posSemidef_one_sub h1 h2
-  · obtain ⟨h1, h2⟩ := pauliXZ_involution (e := (0, Q.HZ r)) (dotProduct_zero _)
-    exact posSemidef_one_sub h1 h2
+  obtain ⟨hX, hZ⟩ := Q.posSemidef_one_sub_check
+  exact ((posSemidef_sum _ fun r _ => hX r).add (posSemidef_sum _ fun r _ => hZ r)).smul hJ
 
 /-- **The stabilized states are the states of lowest energy.** For `J > 0` a state is fixed by all
 checks if and only if the code Hamiltonian multiplies it by `-J` times the number of checks, the
@@ -239,12 +252,7 @@ lowest possible energy by `posSemidef_codeHamiltonian_add`. -/
 theorem codeHamiltonian_mulVec_eq_iff (Q : CSSCode ρ ρ' ι) {J : ℝ} (hJ : 0 < J) {ψ : Bits ι → ℂ} :
     Q.codeHamiltonian J *ᵥ ψ = ((-(J * (Fintype.card ρ + Fintype.card ρ')) : ℝ) : ℂ) • ψ ↔
       ψ ∈ Q.stabilizedSpace := by
-  have hX : ∀ r, (1 - pauliXZ (Q.HX r, 0)).PosSemidef := fun r => by
-    obtain ⟨h1, h2⟩ := pauliXZ_involution (e := (Q.HX r, 0)) (zero_dotProduct _)
-    exact posSemidef_one_sub h1 h2
-  have hZ : ∀ r, (1 - pauliXZ (0, Q.HZ r)).PosSemidef := fun r => by
-    obtain ⟨h1, h2⟩ := pauliXZ_involution (e := (0, Q.HZ r)) (dotProduct_zero _)
-    exact posSemidef_one_sub h1 h2
+  obtain ⟨hX, hZ⟩ := Q.posSemidef_one_sub_check
   have h1 : Q.codeHamiltonian J *ᵥ ψ = ((-(J * (Fintype.card ρ + Fintype.card ρ')) : ℝ) : ℂ) • ψ ↔
       (∑ r, (1 - pauliXZ (Q.HX r, 0)) + ∑ r, (1 - pauliXZ (0, Q.HZ r))) *ᵥ ψ = 0 := by
     have h2 := congrArg (· *ᵥ ψ) (Q.codeHamiltonian_add J)
@@ -330,14 +338,18 @@ theorem card_check_eq_four (hL : 2 ≤ L) (s : Site L) :
   rw [← hstar (-s)]
   exact card_equiv dual fun e => by simp [starMatrix_dual]
 
-/-- The winding numbers modulo two of a loop on the lattice: the horizontal edges that cross a
-vertical line, and the vertical edges that cross a horizontal line. -/
+/-- The winding numbers modulo two of a loop on the lattice, read off at two fixed lines: the number
+of its horizontal edges in the column `x = 0`, and of its vertical edges at the height `y = 0`. For
+closed loops every other column and height gives the same numbers, because the loop differs from
+straight loops by faces (`windingZ_eq_zero_iff`). -/
 def windingZ : (Edge L → ZMod 2) →ₗ[ZMod 2] ZMod 2 × ZMod 2 where
   toFun c := (∑ y, c ((0, y), false), ∑ x, c ((x, 0), true))
   map_add' c d := by simp [sum_add_distrib]
   map_smul' a c := by simp [mul_sum]
 
-/-- The winding numbers modulo two of a loop on the dual lattice. -/
+/-- The winding numbers modulo two of a loop on the dual lattice, read off at two fixed lines: the
+number of its horizontal edges at the height `y = 0`, and of its vertical edges in the column
+`x = 0`. -/
 def windingX : (Edge L → ZMod 2) →ₗ[ZMod 2] ZMod 2 × ZMod 2 where
   toFun c := (∑ x, c ((x, 0), false), ∑ y, c ((0, y), true))
   map_add' c d := by simp [sum_add_distrib]
@@ -547,10 +559,11 @@ theorem pauliXZ_cycle_mul {c d : Edge L → ZMod 2} (hc : c ∈ (code L).cycleZ)
 operator of a straight dual loop anticommute if the loops cross (`b = b'`) and commute if they do
 not. The loops may be at any positions `t`, `t'`.
 
-The sign `-1` has the value that `ToricCodeCenter` gives to the electric and the magnetic charge
-in `braiding_em_is_minus_one` and `mutual_statistics_em`. There it follows from a table of phases
-that is a definition. Here it is a property of operators on the lattice. A braiding in the sense of
-anyon theory, and with it an identification of the two numbers, is not derived. -/
+The sign `-1` has the value that `ToricCodeCenter` gives to the product of the two exchange phases
+of the electric and the magnetic charge in `mutual_statistics_em`; `ToricMutualSign.lean` compares
+the two values. There it follows from a table of phases that is a definition. Here it is a property
+of operators on the lattice. A braiding in the sense of anyon theory, and with it an identification
+of the two numbers, is not derived. -/
 theorem pauliXZ_primalLoop_mul_dualLoop (b b' : Bool) (t t' : ZMod L) :
     pauliXZ (0, primalLoop b t) * pauliXZ (dualLoop b' t', 0) =
       (if b = b' then (-1 : ℂ) else 1) •
@@ -558,13 +571,6 @@ theorem pauliXZ_primalLoop_mul_dualLoop (b b' : Bool) (t t' : ZMod L) :
   rw [pauliXZ_cycle_mul (primalLoop_mem_cycleZ b t) (dualLoop_mem_cycleX b' t'),
     windingZ_primalLoop, windingX_dualLoop]
   cases b <;> cases b' <;> simp [bitSign_one]
-
-/-- Two operators of `Z` type commute, and two operators of `X` type commute. -/
-theorem commute_pauliXZ_same_type {ι : Type*} [Fintype ι] [DecidableEq ι] (c c' : Bits ι) :
-    Commute (pauliXZ (0, c)) (pauliXZ (0, c')) ∧ Commute (pauliXZ (c, 0)) (pauliXZ (c', 0)) := by
-  constructor
-  · rw [Commute, SemiconjBy, pauliXZ_mul, pauliXZ_mul, dotProduct_zero, dotProduct_zero, add_comm]
-  · rw [Commute, SemiconjBy, pauliXZ_mul, pauliXZ_mul, zero_dotProduct, zero_dotProduct, add_comm]
 
 /-! ### The ground space -/
 

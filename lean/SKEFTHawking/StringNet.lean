@@ -49,7 +49,7 @@ theorem sn_vertex_operator_projector :
 
 /-- Distinct vertex operators commute (both diagonal).
     Placeholder: the statement below is about two bits. For operators of one type on qubits see
-    `FaultTolerance.ToricCode.commute_pauliXZ_same_type`. -/
+    `FaultTolerance.commute_pauliXZ_same_type`. -/
 theorem sn_vertex_operators_commute :
     ∀ (b₁ b₂ : Bool), (b₁ && b₂) = (b₂ && b₁) := by decide
 
@@ -88,7 +88,9 @@ theorem sn_vecZ2_fusion_self_inverse : ∀ (i : Fin 2),
 theorem sn_vecZ2_toric_code_gsd : Fintype.card ToricAnyon = 4 := by decide
 
 /-- The toric code D² = 4 matches Vec_{Z/2} with D² = 2 via
-    D²(Z(C)) = D²(C)² = 2² = 4. -/
+    D²(Z(C)) = D²(C)² = 2² = 4.
+    Placeholder: the statement below is `2 ^ 2 = 4`, not a statement about the dimension of a
+    Drinfeld center. -/
 theorem sn_vecZ2_center_dim_sq : (2 : ℕ) ^ 2 = 4 := by norm_num
 
 /-! ## 3. Code Distance -/
@@ -146,7 +148,10 @@ For Vec_G: n=|G| → D²(Z(Vec_G)) = |G|² (GSD on torus = |Irr(Rep(D(G)))|)
 -/
 
 /-- Vec_{Z/2}: D²(input) = 2, D²(center) = 2² = 4 = GSD on torus.
-    This is the string-net → toric code pipeline dimension check. -/
+    This is the string-net → toric code pipeline dimension check.
+    Placeholder: the statement below reads the number 2 off the definition of `vecZ2StringNet` and
+    counts the four labels of `ToricAnyon`. It is not a statement about the string-net construction
+    or a Drinfeld center. -/
 theorem sn_pipeline_dim_check_Z2 :
     vecZ2StringNet.globalDimSq = 2 ∧ Fintype.card ToricAnyon = 2 ^ 2 := by
   exact ⟨rfl, by decide⟩

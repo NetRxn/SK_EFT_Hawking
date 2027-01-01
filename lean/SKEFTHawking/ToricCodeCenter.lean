@@ -191,11 +191,8 @@ def braidingPhase (a b : ToricAnyon) : ℤ :=
 Electric charge picks up a -1 phase when braided around magnetic flux.
 This is the defining property of ℤ/2 gauge theory.
 
-The value follows from the definition of `braidingPhase`. On the lattice, the `Z` operator of a
-loop and the `X` operator of a dual loop that crosses it once anticommute, with the same sign:
-`FaultTolerance.ToricCode.pauliXZ_primalLoop_mul_dualLoop` in
-`FaultTolerance/ToricLogicalQubits.lean`. A braiding is not derived there, so the agreement of the
-two signs is a comparison and not a theorem.
+The value follows from the definition of `braidingPhase`, which puts the whole sign into R(e,m) and
+none into R(m,e). The product that does not depend on this choice is `mutual_statistics_em`.
 -/
 theorem braiding_em_is_minus_one :
     braidingPhase .electric .magnetic = -1 := by
@@ -213,6 +210,12 @@ theorem braiding_me_is_plus_one :
 The braiding asymmetry: R(e,m) · R(m,e) = -1.
 This is the mutual statistics of e and m.
 The product R(a,b)·R(b,a) is gauge-invariant and measures mutual statistics.
+
+The value follows from the definition of `braidingPhase`. On the lattice, the `Z` operator of a
+loop and the `X` operator of a dual loop that crosses it once anticommute, with the same sign:
+`FaultTolerance.ToricCode.pauliXZ_primalLoop_mul_dualLoop` in
+`FaultTolerance/ToricLogicalQubits.lean`. `FaultTolerance/ToricMutualSign.lean` compares the two
+values. No braiding is derived on the lattice.
 -/
 theorem mutual_statistics_em :
     braidingPhase .electric .magnetic * braidingPhase .magnetic .electric = -1 := by
@@ -252,6 +255,8 @@ theorem fusion_group_is_klein_four :
 
 /--
 The global dimension: D² = 1² + 1² + 1² + 1² = 4 (all anyons have d=1).
+Placeholder: the statement below is `1 + 1 + 1 + 1 = 4`, not a statement about the quantum
+dimensions of a category.
 -/
 theorem toric_global_dim_sq : 1 + 1 + 1 + 1 = (4 : ℕ) := by norm_num
 
