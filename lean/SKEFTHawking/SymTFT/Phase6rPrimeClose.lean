@@ -39,13 +39,14 @@ A single `phase_6r_prime_substantive_closure` theorem bundling:
 
 ## Bar passes
 
-- All conjuncts have substantive bodies (no P5 aliases, no P4 tautologies).
 - No new axioms (Invariant #15 maintained).
 - No `sorry`.
 - All claims are either substantive Mathlib chain compositions OR
   legitimately-tracked Props (KT 1990 + the per-instance
   values in HasStiefelWhitney instances).
-- Conjuncts 5, 41 and 42 use `IsLagrangianAlgebra` or anyon sets. The predicate
+- Conjuncts 5 (`IsToricCodeTwoLagrangianAlgebraStructure`), 41 and 42 of the theorem use
+  anyon sets (5) or `IsLagrangianAlgebra` (41 and 42). These numbers are those of the
+  comments in the theorem, not those of the list above. The predicate
   `IsLagrangianAlgebra` omits the dimension condition `FPdim(L)² = FPdim(B)`, and its
   witness in 41 and 42 is the tensor unit, which is Lagrangian in the usual sense only
   in a category of total dimension 1. No conjunct is a statement about gapped
@@ -123,12 +124,9 @@ open scoped Manifold ContDiff
 
 /-! ## §1. Consolidated closure theorem -/
 
-/-- **Phase 6r-prime substantive-content consolidated closure** —
-single aggregation of all SUBSTANTIVE post-audit-remediation content
-for the M-R adversarial-review reviewer's single-anchor convenience.
-
-Each conjunct is substantive (verified against the bar at the per-ship
-level + the comprehensive Session 2 audit + per-item strengthening). -/
+/-- **Phase 6r-prime consolidated closure**: the results of the phase in one conjunction. The
+conjuncts differ in strength. In particular 5 is about sets of anyons, and 41 and 42 hold for the
+tensor unit because `IsLagrangianAlgebra` omits the dimension condition; see the file header. -/
 theorem phase_6r_prime_substantive_closure :
     -- 1. W1.2 substantive Pin⁺ bordism Quotient iso
     Nonempty (Omega4PinPlusBordism ≃+ ZMod 16) ∧
@@ -138,7 +136,7 @@ theorem phase_6r_prime_substantive_closure :
     IsAndersonDualPinPlusRelation ∧
     -- 4. KEEP tracked Prop #1 (KT 1990) substantively discharged
     IsKirbyTaylorPinPlusBordism ∧
-    -- 5. Toric-code Lagrangian-algebra two-anyon-set classification (C1.1-1.3)
+    -- 5. Toric code: exactly two sets of anyons satisfy `IsLagrangianAnyonSet` (C1.1-1.3)
     IsToricCodeTwoLagrangianAlgebraStructure ∧
     -- 6. M4-narrow substantive Pin⁺ obstruction equation
     IsPinPlusObstruction RP4 ∧
@@ -249,14 +247,14 @@ theorem phase_6r_prime_substantive_closure :
        (Ω_next : Type) [AddCommGroup Ω_next] (h : BordismVanishes Ω_next)
        (a : Ω) (ψ : IZOmega Ω Ω_next h),
        (IZOmega_doubleDualEmb Ω Ω_next h a) ψ = ψ a) ∧
-    -- 41. A5(d) FULL DISCHARGE: IsLagrangianAlgebra on Center unit —
-    -- substantive Frobenius + commutativity + separability + connectedness
-    -- (the canonical Lagrangian algebra base case)
+    -- 41. A5(d): the tensor unit of Center C satisfies `IsLagrangianAlgebra`, which
+    -- omits the dimension condition (Frobenius, commutative, separable, unit map mono)
     Nonempty (∀ {C : Type} [Category.{0} C] [MonoidalCategory C],
       @IsLagrangianAlgebra _ _ _ _ (𝟙_ (CategoryTheory.Center C))
         A5VacuumMonObj.instMonObjCenterUnit
         A5VacuumMonObj.instComonObjCenterUnit) ∧
-    -- 42. A5(d) existence: every Center C has at least one Lagrangian algebra
+    -- 42. A5(d): every Center C has an object satisfying `IsLagrangianAlgebra`, namely
+    -- the tensor unit; the predicate omits the dimension condition
     Nonempty (∀ {C : Type} [Category.{0} C] [MonoidalCategory C],
       Nonempty (Σ' (L : CategoryTheory.Center C), Σ' (_ : MonObj L)
         (_ : ComonObj L), IsLagrangianAlgebra L)) ∧

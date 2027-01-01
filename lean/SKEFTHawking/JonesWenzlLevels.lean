@@ -156,7 +156,8 @@ theorem exists_isWenzlCoeff_iff (hq : IsPrimitiveRoot ((q : K) ^ 2) ℓ) (hℓ :
 
 /-- **Why it stops.** At the last step `M + 1 = ℓ - 2` the last coefficient is `c(M) = δ`. The
 condition for one more step would be `c(M+1) (δ - c(M)) = 1`, that is `0 = 1`. For `ℓ = 2` there is
-no coefficient at all, because `δ = 0` (`delta_eq_zero`). -/
+no coefficient at all, because `δ = 0` (`delta_eq_zero`). Instance: `q = levelQ k` with
+`k = M + 1`, see `exists_isWenzlCoeff_levelQ_iff`. -/
 theorem isWenzlCoeff_last {M : ℕ} (hq : IsPrimitiveRoot ((q : K) ^ 2) (M + 3)) {c : ℕ → K}
     (hc : IsWenzlCoeff ((q : K) + (↑q⁻¹ : K)) c (M + 1)) : c M = (q : K) + (↑q⁻¹ : K) := by
   obtain ⟨h1, h2⟩ := (isWenzlCoeff_iff_div q c _).mp hc M (by omega)
@@ -172,7 +173,8 @@ theorem delta_eq_zero (hq : IsPrimitiveRoot ((q : K) ^ 2) 2) : (q : K) + (↑q�
 
 /-- **The next generator kills the last idempotent from both sides together**:
 `e_{M+1} f^(M+1) e_{M+1} = 0` for `M + 1 = ℓ - 2`. By `jonesWenzl_idempotent` and
-`jonesWenzl_ne_zero` the element `f^(M+1)` itself is a nonzero idempotent. -/
+`jonesWenzl_ne_zero` the element `f^(M+1)` itself is a nonzero idempotent. Instance: `q = levelQ k`
+with `k = M + 1`, see `exists_isWenzlCoeff_levelQ_iff`. -/
 theorem tlE_mul_jonesWenzl_last {n M : ℕ}
     (hq : IsPrimitiveRoot ((q : K) ^ 2) (M + 3)) {c : ℕ → K}
     (hc : IsWenzlCoeff ((q : K) + (↑q⁻¹ : K)) c (M + 1)) (hn : M + 1 < n) :
