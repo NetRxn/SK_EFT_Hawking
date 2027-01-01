@@ -381,12 +381,30 @@ example : ContDiff ℝ 2 (GrapheneBand.haldaneD 1 1 (Real.pi / 2) 1) ∧
     (∀ x y, GrapheneBand.haldaneD 1 1 (Real.pi / 2) 1 (x, y + 2 * Real.pi) =
       GrapheneBand.haldaneD 1 1 (Real.pi / 2) 1 (x, y)) ∧
     continuumPauliChern (GrapheneBand.haldaneD 1 1 (Real.pi / 2) 1) = -1 := by
-  refine ⟨(contDiff_haldane_chart_field 1).of_le le_top, ?_,
+  exact ⟨(contDiff_haldane_chart_field 1).of_le le_top, haldaneD_one_ne_zero,
     fun x y ↦ by simpa using haldaneD_add_periods 1 (x, y) 1 0,
     fun x y ↦ by simpa using haldaneD_add_periods 1 (x, y) 0 1, haldanePauliChern_one⟩
-  have h3 := Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)
-  rw [haldaneD_gap_iff one_ne_zero, Real.sin_pi_div_two]
-  constructor <;> nlinarith [Real.sqrt_nonneg 3]
+
+/-- The field `(x (2π - x), 0, 1)` agrees on opposite edges of the chart, but its `x`-derivative
+does not: the first component has the slope `2π` at `x = 0` and `-2π` at `x = 2π`. -/
+private def bumpField (p : ℝ × ℝ) : Fin 3 → ℝ := ![p.1 * (2 * Real.pi - p.1), 0, 1]
+
+/-- The edge version covers fields that are not periodic in the derivatives: `bumpField` is `C²`,
+has no zero and equal values on opposite edges, its slopes at the two edges are `2π` and `-2π`, and
+its number is an integer by the theorem. -/
+example : (∃ n : ℤ, continuumPauliChern bumpField = n) ∧
+    (∀ y, deriv (fun x ↦ bumpField (x, y) 0) 0 = 2 * Real.pi) ∧
+    (∀ y, deriv (fun x ↦ bumpField (x, y) 0) (2 * Real.pi) = -(2 * Real.pi)) := by
+  have hd (a : ℝ) :
+      HasDerivAt (fun x : ℝ ↦ x * (2 * Real.pi - x)) (1 * (2 * Real.pi - a) + a * (-1)) a :=
+    (hasDerivAt_id a).mul ((hasDerivAt_id a).const_sub _)
+  refine ⟨exists_int_eq_continuumPauliChern_of_edges ?_ (fun p h ↦ ?_) (fun r ↦ ?_) fun r ↦ rfl,
+    fun y ↦ (hd 0).deriv.trans (by ring), fun y ↦ (hd _).deriv.trans (by ring)⟩
+  · refine contDiff_pi.mpr fun i ↦ ?_
+    fin_cases i
+    exacts [contDiff_fst.mul (contDiff_const.sub contDiff_fst), contDiff_const, contDiff_const]
+  · simpa [bumpField] using congrFun h 2
+  · simp [bumpField]
 
 end
 
