@@ -27,11 +27,10 @@ mean-value-theorem, `g(λ) - g(0) ≥ λ/3`, i.e., `1/θ(λ) ≥ 1/θ₀ + λ/3 
 1/riccatiSolution(θ₀, λ)`. Both sides are negative on the focal window,
 so the reciprocal-comparison inverts to `θ(λ) ≤ riccatiSolution(θ₀, λ)`.
 
-**First formalization in any proof assistant** (per Phase 6f audit §3E)
-of the Raychaudhuri-Riccati comparison theorem at the curve-level scope,
-discharging the `riccati_compare` Mathlib-PR-shape hypothesis introduced
-in `PenroseSingularityCurveTheoretic.IsCurveTheoreticPenroseHypothesis`
-on 2026-04-30.
+**What follows from it.** `RaychaudhuriBlowup.lean` has the comparison for
+every coefficient `c > 0` and without the assumption that `θ` stays
+negative (`IsFocusingOn.le_focusingSolution`), and the consequence that no
+such `θ` reaches the focal parameter (`exists_isFocusingOn_iff`).
 
 **Bundle-target alignment:** lifts as **D3 §24** (the headline
 correctness-push section, completing the 2026-04-30 wave's Mathlib-PR
@@ -76,6 +75,10 @@ the open interval `(0, lam_focus)` with:
   `θ(λ) < 0` throughout `[0, lam_focus)`;
 - `raychaudhuri_bound` — the substantive Raychaudhuri inequality at
   dimension 4 (n = 4): `θ'(λ) ≤ -(θ(λ))²/3` on `(0, lam_focus)`.
+
+For `θ₀ < 0` the field `expansion_neg` follows from the other fields
+(`RaychaudhuriBlowup.isRaychaudhuriCurve_of_isFocusing`), and the window is
+at most `-3/θ₀` (`RaychaudhuriBlowup.raychaudhuriCurve_length_le`).
 
 This is the substantive curve-level content: the Raychaudhuri equation
 at the abstracted-trace scope (Phase 6g.2-curve Session 3) descends to
@@ -450,13 +453,9 @@ comparison bridge.
    self-witness with saturated Raychaudhuri inequality).
 
 **Strengthening pre-pass discipline (applied prospectively):**
-1. **Bundle redundancy** ✓ — the 5 conjuncts of `IsRaychaudhuriCurve`
-   are independent (drop any one and the comparison fails: lose
-   continuity and MVT fails; lose differentiability and reciprocal
-   derivative is undefined; lose `expansion_neg` and the reciprocal
-   bound's sign analysis fails; lose `raychaudhuri_bound` and the
-   1/3-bound on the reciprocal derivative fails; lose `initial_value`
-   and the Riccati closed-form's `θ₀⁻¹` doesn't connect to `(θ 0)⁻¹`).
+1. **Bundle redundancy**: the field `expansion_neg` is redundant when
+   `θ₀ < 0`: it follows from the other four
+   (`RaychaudhuriBlowup.isRaychaudhuriCurve_of_isFocusing`).
 2. **Quantitative connection** ✓ — comparison is the explicit
    closed-form `riccatiSolution θ₀ λ = θ₀ / (1 + θ₀ λ / 3)`; the bound
    `1/3` is the `n − 1 = 3` Raychaudhuri coefficient at `n = 4`;
@@ -481,15 +480,7 @@ correctness-push section, completing the 2026-04-30 wave's Mathlib-PR
 follow-on) per `PAPER_DRAFT_MAPPING.md` Phase 6g addendum.
 
 **Stages 10/11/13 deferred per user policy** (Mathlib-PR-style
-infrastructure; content lifts as D3 §24 + I1 sidebar).
-
-**First formalization in any proof assistant** (per Phase 6f audit
-§3E + this session's audit) of the Raychaudhuri-Riccati comparison
-theorem at the curve-level scope. Mathlib has
-`Convex.mul_sub_le_image_sub_of_le_deriv` + `HasDerivAt.inv`, but no
-combined Raychaudhuri-Riccati-comparison content; no other proof
-assistant (Coq, Isabelle/AFP, HOL Light, HOL4, Mizar, Agda) has the
-chain in any form per the Phase 6f audit §3E. -/
+infrastructure; content lifts as D3 §24 + I1 sidebar). -/
 theorem _phase6g_w9_session1_module_summary_marker : True := trivial
 
 end SKEFTHawking.RiccatiComparison

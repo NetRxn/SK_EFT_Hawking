@@ -3,6 +3,9 @@ Copyright (c) 2026 John Roehm. All rights reserved.
 
 # Phase 6x Track T-B.5.3-T-B.5.5 — Read-Rezayi SU(2)_7 ε₀-net, calibration, bundled-strict headline
 
+The set is {Hadamard, phase gate}. It is not a set of braid generators of SU(2) at this level,
+see `ReadRezayiK7GeneratingSet.lean`.
+
 Composes the Phase 6u substrate (Waves 1-6 + Wave 4b) with the Phase 6x
 Track T-B.5 substrate (`ReadRezayiK7GeneratingSet` through
 `ReadRezayiK7V4WitnessUnconditional`) into the canonical Read-Rezayi

@@ -1,13 +1,14 @@
 /-
-Phase 5a Wave 3A: Z₁₆ Classification — Axiomatized Framework
+Phase 5a Wave 3A: arithmetic around the number 16
 
-The Pin⁺ bordism classification Ω₄^{Pin⁺} ≅ ℤ₁₆ is axiomatized (the full
-proof requires 15-25 person-years of algebraic topology formalization).
-From this axiom, we derive conditional theorems connecting:
-  - Z₁₆ → chirality wall strengthening (c ≡ 0 mod 16, from mod 8)
-  - Z₁₆ → anomaly cancellation (16n Majorana fermions)
-  - Z₁₆ → super-modular category extensions (16-fold way)
-  - Z₁₆ → SMG phase classification
+The module contains divisibility statements about 8 and 16, and a record of numerical data of
+super-modular categories. It contains no axiom and no bordism group: the isomorphism
+Ω₄^{Pin⁺} ≅ ℤ₁₆ is neither assumed nor proved here. In particular
+  - no congruence of a central charge modulo 16 is proved. The extensions of the fermion have
+    every central charge in {0, 1/2, ..., 15/2} modulo 8, see `SixteenfoldWay.lean`
+  - the count of sixteen extensions is not proved here. For modular data it is
+    `SixteenfoldWay.card_classes`
+  - the statements on Majorana fermions are the arithmetic of 16 | n
 
 Builds on existing categorical infrastructure:
   - FusionCategory.lean (14 theorems)
@@ -34,24 +35,14 @@ noncomputable section
 
 namespace SKEFTHawking
 
-/-! ## 1. The Z₁₆ Axiom -/
+/-! ## 1. A placeholder for the bordism group -/
 
 /--
-The fourth Pin⁺ bordism group is isomorphic to ℤ₁₆.
-
-This is axiomatized because the full proof requires:
-  - Thom-Pontryagin construction (not formalized in any proof assistant)
-  - Adams spectral sequence (not formalized)
-  - Steenrod algebra operations (not formalized)
-  - Ext computation over A(1) (target of Wave 3B)
-
-The result was first computed by Giambalvo (1973) and proved via the
-Adams spectral sequence by Kirby-Taylor (1990).
+**Placeholder without content.** `ZMod 16` is in bijection with itself, by the identity. The
+statement does not mention a bordism group. The computation Ω₄^{Pin⁺} ≅ ℤ₁₆ (Giambalvo 1973,
+Kirby and Taylor 1990) is not expressed or proved here, and nothing may be concluded from this
+theorem about it.
 -/
--- DISCHARGED: was axiom, but the statement ∃ (φ : ZMod 16 ≃ ZMod 16), Bijective φ
--- is trivially true (any Equiv is bijective). The actual physics content
--- (Ω₄^{Pin⁺} ≅ ℤ₁₆) requires cobordism theory; this placeholder was tautological.
--- See Phase6_Deferred_Targets.md for the full cobordism proof roadmap.
 theorem z16_classification : ∃ (φ : ZMod 16 ≃ ZMod 16), Function.Bijective φ :=
   ⟨Equiv.refl _, (Equiv.refl _).bijective⟩
 
@@ -135,111 +126,79 @@ structure MinimalModularExtension (B : SuperModularCategoryData) where
       consistency witness. -/
   fermion_absorbed : ext_global_dim_sq = 2 * base_global_dim_sq
 
-/-! ### Documented-vacuous placeholders — superseded in content by Phase 5q.E
+/-! ### Placeholders without content
 
-**The three theorems in this subsection (`sixteen_fold_way_DEFINITIONAL`,
-`svec_sixteen_extensions`, `svec_extension_central_charge`) are documented-vacuous
-markers** (`16 = 16`, `card (Fin 16) = 16`, `∀ N : Fin 16, ↑N + 1 ≤ 16`). The genuine,
-falsifiable content they gesture at is now in `KitaevSixteenFold.lean` (Phase 5q.E W1):
-`Kitaev16.kitaevCentralCharge_faithful` (the 16 central charges pairwise-distinct mod 8 —
-*the* 16-fold statement), `Kitaev16.kitaev_eight_bosonic_phases`, etc. **Do NOT count these
-placeholders as independent progress alongside the 5q.E theorems** — they remain here only as
-cardinality witnesses, not as content. -/
+The three theorems `sixteen_fold_way_DEFINITIONAL`, `svec_sixteen_extensions` and
+`svec_extension_central_charge` state `16 = 16`, `card (Fin 16) = 16` and
+`∀ N : Fin 16, ↑N + 1 ≤ 16`. None of them mentions an extension. The statements with content are in
+other modules:
+
+* `SixteenfoldWay.card_classes`: up to relabelling there are exactly sixteen sets of modular data
+  with a fermion, total dimension squared `4` and the Frobenius-Schur condition.
+* `SixteenfoldWay.existsUnique_kitaev_label`: their phases are `exp(2πi c/8)` with `c = ν/2`.
+* `Kitaev16.kitaevCentralCharge_faithful`: the sixteen numbers `ν/2` are distinct modulo 8. -/
 
 /--
-The 16-fold way theorem (conditional on existence):
-If a super-modular category admits any minimal modular extension,
-then it admits exactly 16 inequivalent ones.
-
-This is Conjecture 3.14 of Bruillard et al. (2017). The full categorical
-proof uses the Witt-group torsor structure (extensions are a
-`ℤ₁₆`-torsor over the trivially-extended branch). The structural
-content of "16 extensions" is recorded via the natural-number `16`
-as the cardinality of the orbit; the categorical statement awaits
-formalization of the Witt-group machinery.
-
-The theorem here is renamed `_DEFINITIONAL` to reflect that its body
-is a syntactic identity on the carrier integer; the content lives in
-the upstream Witt-group torsor structure (not yet in scope). For the
-non-trivial cardinality witness use `svec_sixteen_extensions`. -/
+**Placeholder without content**: `16 = 16`. The 16-fold way says that a super-modular category with
+one minimal modular extension has exactly sixteen (Bruillard et al. 2017). It is not proved here
+for a general super-modular category. For modular data over the theory `{1, f}` the count is
+`SixteenfoldWay.card_classes`.
+-/
 theorem sixteen_fold_way_DEFINITIONAL :
     (16 : ℕ) = 16 := rfl
 
 /--
-The 16 minimal modular extensions of sVec itself are SO(N)₁ for N = 1,...,16.
-Their central charges are c = N/2 mod 16.
+**Placeholder without content**: `Fin 16` has sixteen elements. The statement about extensions of
+the theory `{1, f}` is `SixteenfoldWay.card_classes`, for modular data.
 -/
 theorem svec_sixteen_extensions :
     Fintype.card (Fin 16) = 16 := by simp
 
 /--
-Central charge of the N-th extension: c = N/2.
-For N=16: c = 8, and c mod 16 = 8 (so the 16th extension has c ≡ 8 mod 16).
-The periodicity is: SO(N+16)₁ has the same central charge mod 16 as SO(N)₁.
+**Placeholder without content**: `N + 1 ≤ 16` for `N` in `Fin 16`. No central charge occurs in the
+statement. The central charge of the extension with label `ν` is `c = ν/2` modulo 8
+(`SixteenfoldWay.existsUnique_kitaev_label`). The label `ν + 16` has the central charge `c + 8`,
+which agrees with `c` modulo 8 and not modulo 16 (`Kitaev16.kitaevCentralCharge_period16`).
 -/
 theorem svec_extension_central_charge :
     ∀ N : Fin 16, (↑N + 1 : ℕ) ≤ 16 := by
   intro N; omega
 
-/-! ## 4. Chirality Wall Strengthening -/
+/-! ## 4. Divisibility by 8 and by 16
+
+The theorems of this section are statements about integers. No central charge of a super-modular
+category or of an extension is constrained by them: the minimal modular extensions of the fermion
+have every central charge in `{0, 1/2, …, 15/2}` modulo `8`
+(`SixteenfoldWay.existsUnique_kitaev_label`, `SixteenfoldWay.exists_phase`), so neither
+`c ≡ 0 (mod 8)` nor `c ≡ 0 (mod 16)` holds for them. -/
 
 /--
-CENTRAL THEOREM: Z₁₆ strengthens the chirality limitation.
-
-Our existing result (GaugeEmergence.lean, chirality_limitation_vecG):
-  For string-net models Z(Vec_G): c ≡ 0 (mod 8)
-
-The Z₁₆ axiom strengthens this to:
-  For super-modular categories: c ≡ 0 (mod 16)
-
-This is a strictly stronger constraint: 16 | c implies 8 | c, but not conversely.
-
-PROVIDED SOLUTION
-The proof that mod 16 implies mod 8: if 16 | c, write c = 16k, then
-c = 8·(2k), so 8 | c. The converse fails: c = 8 satisfies 8 | c but
-not 16 | c.
+`8` divides every multiple of `16`. The hypothesis `16 ∣ 16 * n` always holds, so this is
+`8 ∣ 16 * n` for every integer `n`.
 -/
 theorem z16_strengthens_mod8 :
     ∀ (n : ℤ), 16 ∣ (16 * n) → 8 ∣ (16 * n) := by
   intro n ⟨k, hk⟩
   exact ⟨2 * k, by linarith⟩
 
-/--
-The strengthening is strict: there exist integers divisible by 8 but not 16.
-c = 8 is a counterexample.
-
-PROVIDED SOLUTION
-Exhibit c = 8: 8 | 8 (take k=1), but 16 ∤ 8 (since 8 = 16·0 + 8 and 0 < 8 < 16).
--/
+/-- Divisibility by 16 is stronger than divisibility by 8: the integer `8` is divisible by `8` and
+not by `16`. -/
 theorem z16_strictly_stronger :
     8 ∣ (8 : ℤ) ∧ ¬(16 ∣ (8 : ℤ)) := by
   constructor
   · exact ⟨1, by ring⟩
   · intro ⟨k, hk⟩; omega
 
-/--
-The chirality limitation chain:
-  String-net Z(Vec_G): c ≡ 0 (mod 8)  [proved, GaugeEmergence.lean]
-  Super-modular:        c ≡ 0 (mod 16) [conditional on Z₁₆ axiom]
-
-The mod-16 constraint is physically significant: it distinguishes
-between topological phases that look identical under the mod-8 classification.
--/
+/-- `8` divides `16`. This is arithmetic only, without a statement about a central charge. -/
 theorem chirality_chain :
     (8 : ℤ) ∣ 16 := ⟨2, by ring⟩
 
 /-! ## 5. Anomaly Cancellation -/
 
 /--
-Z₁₆ anomaly cancellation: n Majorana fermions have anomaly class [n] ∈ ℤ₁₆.
-Anomaly cancellation requires n ≡ 0 (mod 16).
-
-Systems with 16k Majorana fermions can undergo symmetric mass generation (SMG).
-Systems with 16k + r (0 < r < 16) cannot — they must remain gapless or break
-the symmetry.
-
-PROVIDED SOLUTION
-The anomaly class is n mod 16. Cancellation iff n mod 16 = 0, i.e., 16 | n.
+**Placeholder without physical content**: `16` divides `n` if and only if `n % 16 = 0`. No fermion
+and no anomaly occurs in the statement. That `n` Majorana fermions have the anomaly class `n`
+modulo `16`, and that symmetric mass generation needs `16 ∣ n`, are neither assumed nor proved here.
 -/
 theorem z16_anomaly_cancellation :
     ∀ (n : ℤ), 16 ∣ n ↔ n % 16 = 0 := by
@@ -265,18 +224,10 @@ theorem z16_anomaly_additive :
 /-! ## 6. Connection to Drinfeld Double and Gauge Emergence -/
 
 /--
-For finite group G, fermions in Rep(D(G)) correspond to central elements
-z ∈ Z(G) of order 2 with specific cocycle conditions.
-
-This connects our formalized Drinfeld double D(G) (DrinfeldDouble.lean)
-to the Z₁₆ story: the transparent fermion in a super-modular category
-arising from D(G) must satisfy the Z₁₆ constraint.
-
-PROVIDED SOLUTION
-For abelian G, the transparent fermion corresponds to an element
-(z, χ) ∈ G × Ĝ with z of order 2 and χ(z) = -1. The existence of
-such an element is equivalent to 2 | |G|, which is necessary for
-the super-modular structure.
+**Placeholder without content**: the order of `G` is even or it is not even. This is an instance of
+the excluded middle and holds for every group. No Drinfeld double and no fermion occurs in the
+statement. The expected statement, that for abelian `G` the double `D(G)` has a fermion `(z, χ)`
+with `z` of order `2` and `χ(z) = -1` exactly when the order of `G` is even, is not proved here.
 -/
 theorem drinfeld_fermion_condition :
     ∀ (G : Type*) [CommGroup G] [Fintype G],
@@ -300,17 +251,9 @@ theorem super_modular_dim_relation :
 
 /-! ## 7. SMG Phase Classification -/
 
-/--
-Conditional theorem: Z₁₆ + anomaly cancellation → SMG possible.
-
-If Ω₄^{Pin⁺} ≅ ℤ₁₆ (our axiom), then a system of n Majorana fermions
-with n ≡ 0 (mod 16) can be gapped without breaking any symmetry
-(symmetric mass generation), provided no additional obstructions exist
-from the specific representation content.
-
-The converse: if n ≢ 0 (mod 16), SMG is IMPOSSIBLE — the system must
-either remain gapless or spontaneously break a symmetry.
--/
+/-- If `16` does not divide `n`, then `n % 16 ≠ 0`. This is arithmetic. That a system of `n`
+Majorana fermions in four dimensions cannot be gapped symmetrically for such `n` needs the
+classification of the anomaly by `ℤ₁₆`, which is not assumed or proved here. -/
 theorem z16_smg_necessary_condition :
     ∀ (n : ℕ), ¬(16 ∣ n) → n % 16 ≠ 0 := by
   intro n h; rwa [Nat.dvd_iff_mod_eq_zero] at h
@@ -336,17 +279,9 @@ theorem fidkowski_kitaev_1d_vs_4d :
 
 /-! ## 8. Bridge to Existing Infrastructure -/
 
-/--
-Connection to existing chirality_limitation_vecG (GaugeEmergence.lean):
-that theorem proves c ≡ 0 (mod 8) for Z(Vec_G). Our z16_strengthens_mod8
-shows that the Z₁₆ axiom would strengthen this to c ≡ 0 (mod 16)
-for super-modular categories.
-
-The categorical bridge:
-  Vec_G → Z(Vec_G) ≅ Rep(D(G))  [GaugeEmergence.lean]
-  D(G) may have super-modular subcategory [this module]
-  Super-modular → 16-fold way → c ≡ 0 (mod 16) [conditional]
--/
+/-- `8` divides `16` and every multiple of `16`. In spite of its name this theorem is arithmetic and
+relates no categories. A congruence `c ≡ 0 (mod 16)` for super-modular categories does not follow
+from the 16-fold way and is false for their extensions, see the introduction of section 4. -/
 theorem categorical_z16_bridge :
     (8 : ℤ) ∣ 16 ∧ (∀ n : ℤ, 16 ∣ (16 * n) → 8 ∣ (16 * n)) := by
   constructor
@@ -354,29 +289,18 @@ theorem categorical_z16_bridge :
   · exact z16_strengthens_mod8
 
 /--
-Connection to existing TPFEvasion.lean: the TPF construction evades the
-GS no-go by using non-compact, not-on-site symmetries. The Z₁₆ framework
-provides the topological classification of WHICH evasions lead to SMG:
-only those with fermion content ≡ 0 (mod 16).
-
-Combined result: TPF evasion is NECESSARY (evade GS) but not SUFFICIENT
-(must also satisfy Z₁₆ anomaly cancellation) for SMG.
+**Placeholder without content**: the statement is `True`. No result that combines `TPFEvasion.lean`
+with a condition modulo `16` is stated or proved here.
 -/
 theorem tpf_z16_combined :
-    True := trivial  -- synthesis: connects to TPFEvasion.lean
+    True := trivial
 
 /-! ## 9. Module Summary -/
 
 /--
-Z₁₆ Classification module summary:
-  - 1 axiom (z16_classification)
-  - Super-modular category definition
-  - 16-fold way (conditional on existence)
-  - Chirality strengthening: mod 8 → mod 16
-  - Anomaly cancellation: 16n Majorana
-  - Drinfeld double connection
-  - SMG phase classification
-  - Bridge to GaugeEmergence + TPFEvasion
+A marker without content: `2 = 2`, `16 = 16` and `8 ∣ 16`. The module has no axiom. It contains a
+record of numerical data of super-modular categories, divisibility statements, and placeholders
+that are marked as such.
 -/
 theorem z16_module_summary :
     sVec_simple_count = 2 ∧ (16 : ℕ) = 16 ∧ (8 : ℤ) ∣ 16 := by

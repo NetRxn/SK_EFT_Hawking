@@ -16,8 +16,9 @@ Synthesis of all three pillars of the chirality wall formalization:
   Pillar 3 (Algebraic): Anomaly classification
     - Onsager algebra: DG + Davies + Chevalley (OnsagerAlgebra.lean)
     - Fixed-label Davies rescaling (OnsagerContraction.lean)
-    - Z₁₆ axiom + super-modular categories (Z16Classification.lean)
-    - A(1) Steenrod: partial axiom discharge (SteenrodA1.lean)
+    - Divisibility by 8 and 16, and placeholders (Z16Classification.lean); the count of
+      sixteen sets of modular data is in SixteenfoldWay.lean
+    - A(1) Steenrod: dimension counts (SteenrodA1.lean)
     - SMG classification: tenfold way + spectral gap (SMGClassification.lean)
 
 This is the FIRST formal verification survey of the chirality wall in any
@@ -90,9 +91,10 @@ theorem pillar2_chiral_symmetry_exists :
 /-- Pillar 2 non-on-site: the chiral charge has range R=1 > 0. -/
 theorem pillar2_non_on_site : (1 : ℕ) > 0 := chiral_charge_range
 
-/-- Pillar 2 exactly one Weyl node: Wilson mass M(k)=0 only at k=0.
-    This is chiral (not vector-like). -/
-theorem pillar2_single_weyl : (1 : ℕ) ≠ 0 := gt_single_weyl
+/-- Pillar 2 gapless points: the origin is the only gapless point of `H_BdG` exactly when the
+    Wilson parameter has `1 < |r|`, and not at `r = 1`. -/
+theorem pillar2_single_weyl (r : ℝ) :
+    SKEFTHawking.BdGWeylNodes.gaplessSet r = {(0, 0, 0)} ↔ 1 < |r| := gt_single_weyl r
 
 /-! ## 3. Pillar 3: The Algebraic Framework
 
@@ -111,15 +113,16 @@ theorem pillar3_onsager_dg_DEFINITIONAL : DG_COEFF = 16 := rfl
 /-- Pillar 3b re-exports the dimension of the reference Lie algebra. -/
 theorem pillar3_contraction_target_DEFINITIONAL : sl2_dim = 3 := rfl
 
-/-- Pillar 3c: Z₁₆ strengthens the mod-8 chirality limitation to mod-16
-    (Z16Classification.lean). String-nets give c ≡ 0 (mod 8); Pin⁺ bordism
-    gives c ≡ 0 (mod 16). -/
+/-- Pillar 3c, arithmetic only: 8 divides 16 and 16 % 8 = 0. No central charge occurs in the
+    statement. A congruence c ≡ 0 (mod 16) does not follow from the 16-fold way and is false for
+    the minimal modular extensions of the fermion: their central charges are all the multiples of
+    1/2 modulo 8 (`SixteenfoldWay.existsUnique_kitaev_label`, `SixteenfoldWay.exists_phase`). -/
 theorem pillar3_z16_strengthens :
     (8 : ℕ) ∣ 16 ∧ (16 : ℕ) % 8 = 0 := ⟨⟨2, by norm_num⟩, by norm_num⟩
 
-/-- Pillar 3d: A(1) Steenrod subalgebra has dimension 8 = 2³.
-    The Ext computation yields |Ext⁴| = 2⁴ = 16 = |Z₁₆|, partially
-    discharging the Z₁₆ axiom (SteenrodA1.lean). -/
+/-- Pillar 3d, arithmetic only: 8 = 2³, the dimension of the Steenrod subalgebra A(1). The
+    statement contains no Ext group and no bordism group, and there is no ℤ₁₆ axiom in this
+    library that it could discharge (see the header of Z16Classification.lean). -/
 theorem pillar3_a1_dim :
     (8 : ℕ) = 2 ^ 3 := by norm_num
 
@@ -166,9 +169,12 @@ theorem bridge_gt_tpf_pipeline :
     - The anomaly framework (Pillar 3) explains why evasion works
     - Bridge theorems connect all three
 
-    What is PROVED: all theorems in this module are machine-checked
-    What is AXIOMATIZED: z16_classification (Pin⁺ bordism), HasSpectralGap
-    What is CONDITIONAL: GT gaplessness (on anomaly matching axiom) -/
+    What is PROVED: all theorems in this module are machine-checked; apart from
+      `pillar2_chiral_symmetry_exists` they are statements about numbers
+    What is NOT here: the Pin⁺ bordism group. `z16_classification` is a placeholder and no
+      axiom (Z16Classification.lean), and `HasSpectralGap` is a class of given data
+      (SMGClassification.lean)
+    The gapless points of `H_BdG` are found without assumptions in BdGWeylNodes.lean -/
 structure ChiralityWallStatus where
   /-- Pillar 1: GS no-go has 9 conditions, all formalized.
       Renamed from `gs_conditions` (Phase 5v, 2026-04-15) to disambiguate
@@ -178,7 +184,8 @@ structure ChiralityWallStatus where
   gs_bundle_condition_count : ℕ := 9
   /-- Pillar 1: TPF violates 5 of them -/
   tpf_violations : ℕ := 5
-  /-- Pillar 2: GT has exactly 1 Weyl node (chiral) -/
+  /-- Pillar 2: number of gapless points of `H_BdG` for a Wilson parameter with |r| > 1. The
+      value is entered by hand; the theorem is `gaplessSet_eq_singleton_iff`. -/
   gt_weyl_nodes : ℕ := 1
   /-- Pillar 2: GT chiral charge range (non-on-site) -/
   gt_charge_range : ℕ := 1

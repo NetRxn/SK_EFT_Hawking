@@ -149,7 +149,8 @@ theorem block_diagonal_structure (L : ℕ) (hL : 0 < L) :
 
 /-- Wave 2A BdG summary:
     - BdG block dimension: 4 (= 2 spin × 2 Nambu)
-    - Wilson mass gaps all doublers (M(k)=0 only at k=0)
+    - The transverse mass r·W gaps all doublers only for |r| > 1. The zeros of H_BdG for
+      every r are in BdGWeylNodes.lean (`gaplessSet_eq`, `gaplessSet_eq_singleton_iff`).
     - Chiral charge q_A: non-on-site (R=1), non-compact (eigenvalues ±cos(p₃/2))
     - H_BdG structure: σ₁⊗𝟙·sin p₁ + σ₃⊗𝟙·sin p₂ + σ₂⊗h_eff -/
 theorem wave_2a_summary :

@@ -3,6 +3,9 @@ Copyright (c) 2026 John Roehm. All rights reserved.
 
 # Phase 6x Track T-B.5.2 — Read-Rezayi SU(2)_7 closure-density witness (conditional framework)
 
+The set is {Hadamard, phase gate}. It is not a set of braid generators of SU(2) at this level,
+see `ReadRezayiK7GeneratingSet.lean`.
+
 Ships the closure-density witness for `readRezayiK7GeneratingSet`
 (Track T-B.5.1) conditional on a single tracked Prop
 `rr7_v4_witness_tracked`, capturing the v4-witness Lie-theoretic

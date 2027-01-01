@@ -1,6 +1,6 @@
 {
-  "canonical_sha256": "9414f3d7e76f38dbf59e19edae409aecc1deab9cd7e0ba4a2cc7205e0db9ec30",
-  "rows": 69346,
+  "canonical_sha256": "b65276200af98aab7c5112968e1ac452c3d8b707221d200a0793e33bd1dd7016",
+  "rows": 69627,
   "schema": 1,
   "shards": {
     "0": {
@@ -8,8 +8,8 @@
       "sha256": "86310788f9dcfb14d9de341ba99dfb7bafd14371c585bcd04e0ae26bc57a9480"
     },
     "1": {
-      "rows": 3924,
-      "sha256": "d43cd4bca8bd8149b5c5ba1f110e2cd0411a1c47be3d3fba03ceb5013e59a6dd"
+      "rows": 4019,
+      "sha256": "6856f542dc567419f1ba2d01136dd6bcf67d404c2dc88e42b4e62f68e50909b5"
     },
     "2": {
       "rows": 4033,
@@ -17,19 +17,19 @@
     },
     "3": {
       "rows": 4130,
-      "sha256": "572a881c17a9d7fdaabf2569e4e1f99a90dd2edb6f62cda8ffba83bd32f836c0"
+      "sha256": "2fb8f4fb99fd098ee8f92231d694471b705bef4eba3e40f029149a68043f0850"
     },
     "4": {
-      "rows": 4674,
-      "sha256": "bad9844325eb09d2c29867f98affa1989456e5a998085b71a5456e5676f24141"
+      "rows": 4770,
+      "sha256": "e2f250ba0e28be50c86858232c2576dd4dddaeccd057faf27b06a4c7e94b9c44"
     },
     "5": {
       "rows": 3836,
       "sha256": "7240ba09f59d80806a51dcdbde230f39fd2d6dc54387039e57d3bcd5e6c9c9bc"
     },
     "6": {
-      "rows": 4051,
-      "sha256": "52bd2d433d701e183bfaaa800db73f439fb2f7b7586579439e1ef7166dd4d0c8"
+      "rows": 4072,
+      "sha256": "aca234948e3b626d6229adbc13a90581024c2a32ea7aeac586a744378b93ba69"
     },
     "7": {
       "rows": 4840,
@@ -52,21 +52,21 @@
       "sha256": "87dd7c5e3dab9352e78976cea36cab970d23f966e4d7c764d72616c78a785ffd"
     },
     "c": {
-      "rows": 4367,
-      "sha256": "17f2fe5e9159c904fee7f4a70ad1c06a9e15acb6f1352be63b8537a8334fdba7"
+      "rows": 4403,
+      "sha256": "c8de0967b809050597e143b167fa6384e0c99610ea6e422ebe37a689e6f14fbe"
     },
     "d": {
       "rows": 3937,
       "sha256": "96c84f23c92bf2baea17dd20fa3f04a9362b2bb8ad94008a01146be7070ab116"
     },
     "e": {
-      "rows": 5101,
-      "sha256": "5561210b8d117e68b1ab9214adaaa4d68ba6ec07abc855e013a0a43bfe76a91d"
+      "rows": 5134,
+      "sha256": "a2fa5726c149e2be1fe12bb428b2a0c3beeedadad27f0995e7acf8c741c6fd96"
     },
     "f": {
       "rows": 4008,
       "sha256": "22ad78f75b3cf470c29eb7b47dcadabd297034851362559cfb6c826d9e0fcf74"
     }
   },
-  "source_fingerprint": "6d17be8c36fb174a"
+  "source_fingerprint": "14d2a29e834d6ba3"
 }

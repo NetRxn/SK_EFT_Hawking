@@ -3,6 +3,9 @@ Copyright (c) 2026 John Roehm. All rights reserved.
 
 # Phase 6x Track T-B.5.2 — Unconditional discharge of `rr5_v4_witness_tracked`
 
+The set is {Hadamard, phase gate}. It is not a set of braid generators of SU(2) at this level,
+see `ReadRezayiK5GeneratingSet.lean`.
+
 Composes `rr5_accPt_one_unconditional` (from
 `ReadRezayiK5InfiniteOrder.lean`) with the second-tangent case analysis
 (`exists_readRezayiK5_generator_not_commute_not_anticommute` from

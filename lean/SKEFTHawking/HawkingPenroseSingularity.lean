@@ -133,9 +133,7 @@ under the structural-prerequisite hypothesis (trapped surface ∧
 globally hyperbolic), the Hawking-Penrose hypothesis bundle is
 satisfied **iff** SEC holds.
 
-This is the load-bearing logical bridge for SEC-driven correctness
-push (e.g., for cosmological-singularity questions in the SK-EFT
-program: does ADW-emergent gravity satisfy SEC at high curvature?).
+This is propositional logic about the bundle. It is not a singularity theorem.
 -/
 
 /--
@@ -144,9 +142,8 @@ ADW-Penrose-applicability auxiliary hypothesis (which is *the same*
 structural prerequisite as for Penrose), the Hawking-Penrose
 hypothesis is satisfied **iff** SEC holds.
 
-The substantive content is the bundle structure: forward extracts
-SEC; backward reconstructs the bundle from SEC + the auxiliary
-hypothesis. NOT `Iff.rfl` — `h_app` is genuinely load-bearing.
+The bundle is the conjunction of SEC and the two assumed conditions, so this is propositional
+logic. It does not say that SEC produces a singularity.
 -/
 theorem hawkingPenrose_biconditional_under_applicable
     (S : Spacetime)

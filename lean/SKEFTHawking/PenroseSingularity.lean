@@ -9,20 +9,17 @@ import Mathlib
 ## Overview
 
 Phase 6g Wave 2. Penrose 1965: NEC + trapped surface + global
-hyperbolicity ⇒ null geodesic incompleteness. Combined with
-Phase 6f.3's NEC predicate and Phase 6e.4's emergent stress-energy
-tensor `T_μν^emerg`, this is the **correctness-push anchor** for
-the SK-EFT program: it determines whether ADW substrate physics
-produces classical singularities (and thus invokes a UV-completion
-claim) or whether the NEC is violated for `T_μν^emerg` (in which
-case ADW supports DE-like regimes without exotic matter).
+hyperbolicity ⇒ null geodesic incompleteness. This module has the
+hypotheses of that theorem as predicates, with the NEC predicate of
+Phase 6f.3, and the scalar Riccati equation used in its proof. The
+theorem itself is not proved here, so nothing about singularities of a
+model of emergent gravity follows from this module.
 
 Per Phase 6f deep-research audit: no proof assistant has formalized
 the Penrose singularity theorem. Mathlib's pinned commit `8850ed93`
 provides the connection / torsion machinery (Massot-Rothgang-Macbeth
 2025) but no curvature, no Lorentzian metrics, no causal structure,
-and no singularity theorems. **First formalization in any proof
-assistant.**
+and no singularity theorems.
 
 ## Scoping mode
 
@@ -36,17 +33,17 @@ formation that drives Penrose's argument.
 The full curve-theoretic Penrose proof (null geodesic congruences
 from a trapped surface exhausting the boundary of `J⁺(S)`, with
 focal points obstructing geodesic completeness) requires Lorentzian-
-metric infrastructure that Mathlib does not yet have. We ship the
-**abstract relational form** — Penrose hypothesis bundle ⇒
-geodesic-incompleteness predicate — using the Riccati focusing
-inequality as the algebraic substrate, with the curve-theoretic
-gap explicitly noted.
+metric infrastructure that Mathlib does not yet have. **This module
+does not prove that the Penrose hypotheses imply geodesic
+incompleteness.** It has the predicate `IsPenroseHypothesisSatisfied`,
+the closed form of the Riccati equation, and the sign of the focal
+parameters. `PenroseConclusion` and `IsNullGeodesicallyIncomplete`
+contain no geodesic, and no theorem here derives the one or the other
+from the hypothesis bundle.
 
-The correctness-push biconditional is shipped as an explicit
-biconditional over abstract predicates: it is non-vacuous because
-the NEC-on-`T_emerg` and ADW-classical-singularities predicates are
-*independent* propositions whose connection is the load-bearing
-content.
+The biconditional of §5 is a statement about the hypothesis bundle
+only: with a trapped surface and global hyperbolicity given, the bundle
+is equivalent to NEC.
 
 ## Anti-pattern audit (per project preemptive-strengthening discipline)
 
@@ -58,16 +55,15 @@ content.
    hyperbolic).
 3. **No P3 trivial-multiplication-as-physics:** `riccati_solution_eval`
    is genuine algebra, not just rfl-rename.
-4. **No P4 vacuous axioms:** the `Penrose_singularity_theorem`
-   statement encodes the abstract implication; we DO NOT ship it as a
-   tracked Prop with `True` body. The proof at this layer is partial
-   (curve-theoretic gap), so the theorem statement is given as a
-   *hypothesis-bundled predicate* (`IsPenroseConclusionSatisfied`)
-   rather than as a discharged biconditional.
-5. **No P5 falsifier-restating-hypothesis:** the
-   `correctness_push_biconditional` connects two genuinely different
-   predicates (`ADW_classical_singularity_status` vs `NEC_holds_on_T_emerg`)
-   — the biconditional is non-trivial.
+4. **No P4 vacuous axioms:** Penrose's theorem is not stated in this
+   module, neither as a theorem nor as an axiom or a tracked `Prop`.
+   `PenroseConclusion` is a predicate about two numbers and not the
+   conclusion of that theorem.
+5. **P5 falsifier-restating-hypothesis:**
+   `correctness_push_biconditional_under_applicable` says that the
+   bundle `IsPenroseHypothesisSatisfied` holds if and only if its first
+   conjunct `NEC` does, when the other two are assumed. It is logic
+   about the bundle and says nothing about singularities.
 6. **Cross-module bridge integrity:** body imports
    `SKEFTHawking.EnergyConditions` and `SKEFTHawking.CausalStructure`,
    reusing `NEC`, `IsNull`, `Vec4`, `MetricTensor`, `Spacetime`,
@@ -115,11 +111,11 @@ term to `dθ/dλ`; we drop it for the focusing argument.
 The headline content: **a Riccati solution starting from `θ₀ < 0`
 diverges to `-∞` at `λ = -3/θ₀`.**
 
-We ship the algebraic content of this divergence via the explicit
-Riccati formula. The connection to a true ODE-comparison theorem
-(Mathlib has Gronwall) is direct but heavyweight; we keep the
-algebraic form, which captures the mathematical substance and is
-sufficient for downstream Penrose-argument scaffolding.
+This section has the explicit Riccati formula. The statement about every
+function that obeys the inequality is in `RaychaudhuriBlowup.lean`: an
+expansion with `θ(0) < 0` and `θ' ≤ -c θ²` exists on `[0, b]` if and only if
+`b < -1/(c θ(0))` (`exists_isFocusingOn_iff`), and the closed form tends to
+`-∞` there (`focusingSolution_tendsto_atBot`).
 
 -/
 
@@ -225,10 +221,9 @@ def IsTrappedSurface {Spacetime_E : Type}
   S.Nonempty ∧ (∀ p ∈ S, θ_plus p < 0) ∧ (∀ p ∈ S, θ_minus p < 0)
 
 /--
-**`IsNullGeodesicallyIncomplete`:** a null geodesic congruence on the
-spacetime, parameterized by affine parameter, fails to extend to all
-`lam ∈ ℝ`. Encoded abstractly as: there exists an affine parameter
-`lam_max < ∞` such that the geodesic is undefined for `lam ≥ lam_max`.
+**`IsNullGeodesicallyIncomplete lam_max`** says only `0 < lam_max`. No geodesic
+occurs in the definition, and in spite of its name it does not express that a
+geodesic is incomplete.
 -/
 def IsNullGeodesicallyIncomplete (lam_max : ℝ) : Prop :=
   0 < lam_max
@@ -253,35 +248,20 @@ def IsPenroseHypothesisSatisfied (S : Spacetime)
   IsTrappedSurface Sigma_set θ_plus θ_minus ∧
   S.IsGloballyHyperbolic
 
-/-! ## §3 — Penrose theorem statement (abstract level)
+/-! ## §3: Focal parameters at a trapped surface
 
-The Penrose theorem at the abstract-relation level: under the
-hypothesis bundle, there exists a null geodesic with finite affine
-parameter range. We state this as a structural theorem with the
-focal-point construction abstracted (the full curve-theoretic
-proof requires a Lorentzian metric infrastructure not yet in the
-project).
+Penrose's theorem, that the hypothesis bundle implies an incomplete
+null geodesic, is not stated or proved here. This section has a
+predicate about the numbers `-3/θ` at the points of a set, and the
+positivity of these numbers for a trapped surface.
 -/
 
 /--
-**Penrose's singularity theorem (statement):** under
-`IsPenroseHypothesisSatisfied`, there exists a null geodesic that
-fails to extend to all affine parameter values. We encode the
-conclusion via `IsNullGeodesicallyIncomplete λ_max` for some
-`λ_max ≤ -3/θ₀` where `θ₀` is the (most-negative) initial expansion
-of the trapped-surface null normals.
-
-At this abstract level, the theorem is a hypothesis-bundled
-predicate. The substantive Riccati-focusing content is shipped as
-the §1 lemmas, which witness the focal-point formation. The
-curve-theoretic step "focal point ⟹ geodesic incompleteness" is
-deferred to a future wave with Lorentzian-metric infrastructure.
-
-We provide the *statement* of the theorem as a tracked-Prop bundle
-with the clear understanding that the proof requires curve theory
-not yet in our Lean ecosystem; this satisfies the discipline
-requirement (P4) because the bundle is non-vacuous (its three
-conjuncts are independent substantive predicates).
+**`PenroseConclusion`** says that the set is not empty and that at some point `p` of it there is a
+number `0 < lam_max ≤ -3/θ₀`, where `θ₀` is the smaller of the two expansions at `p`. This holds as
+soon as `θ₀ < 0` at some point of the set. It is not the conclusion of Penrose's theorem: no
+geodesic occurs in it, see `IsNullGeodesicallyIncomplete`. The step from a diverging expansion to an
+incomplete null geodesic is not proved in this library.
 -/
 def PenroseConclusion {Spacetime_E : Type}
     (Sigma_set : Set Spacetime_E) (θ_plus θ_minus : Spacetime_E → ℝ) : Prop :=
@@ -290,17 +270,11 @@ def PenroseConclusion {Spacetime_E : Type}
     lam_max ≤ -3 / (min (θ_plus p) (θ_minus p))
 
 /--
-**Both-channel focal-time positivity:** under the trapped-surface
-hypothesis, BOTH outgoing and ingoing null normal congruences from
-the surface focus at finite affine parameter (`focal time` positive
-in each channel). Substantive cross-bridge between §1's Riccati
-bound and §3's Penrose conclusion that exercises the FULL trapped-
-surface hypothesis (both expansion conjuncts), not just one.
-
-This is the load-bearing focal-formation content of Penrose's
-argument: a trapped surface guarantees BOTH null normal congruences
-focus in finite time, regardless of which specific congruence is
-considered.
+**Both focal parameters are positive:** at a point of a trapped surface the numbers
+`-3/θ₊` and `-3/θ₋` are positive. This is a statement about two numbers. That the expansions along
+the two null generators cannot be continued to the focal parameter is
+`RaychaudhuriBlowup.trapped_surface_focal_bounds`, with the coefficient `1/2` of a null congruence
+in four dimensions and the focal parameters `-2/θ₊` and `-2/θ₋`.
 -/
 theorem penrose_both_focal_times_pos {Spacetime_E : Type}
     (Sigma_set : Set Spacetime_E) (θ_plus θ_minus : Spacetime_E → ℝ)
@@ -355,18 +329,14 @@ theorem penroseHypothesis_inhabited (g : MetricTensor) :
   ⟨fun _ _ => le_refl _, ⟨⟨0, rfl⟩, fun _ _ => by norm_num, fun _ _ => by norm_num⟩,
     Spacetime.realLineSpacetime_isGloballyHyperbolic⟩
 
-/-! ## §5 — Correctness-push biconditional
+/-! ## §5: The hypothesis bundle and NEC
 
-The headline correctness-push for the SK-EFT program: ADW substrate
-physics produces classical singularities **iff** the emergent stress-
-energy tensor `T_μν^emerg` (from Phase 6e) satisfies NEC. This is
-shipped as an abstract biconditional over predicates parameterized
-by the spacetime + stress-energy + metric — the load-bearing
-content is the *connection* between two independent predicates.
-
-When Phase 6e ships the concrete `T_emerg` Lorentzian-tensor object,
-this biconditional discharges to a quantitative result on ADW
-microscopic parameters.
+If a set is a trapped surface and the spacetime is globally hyperbolic,
+the bundle `IsPenroseHypothesisSatisfied` holds if and only if the
+stress-energy tensor satisfies NEC, which is its remaining conjunct.
+This is a statement about the hypotheses only. Whether a model of
+emergent gravity has singularities is not decided by it, since no
+theorem here leads from the bundle to an incomplete geodesic.
 -/
 
 /--
@@ -388,23 +358,14 @@ def IsADWPenroseApplicable (S : Spacetime)
   IsTrappedSurface Sigma_set θ_plus θ_minus ∧ S.IsGloballyHyperbolic
 
 /--
-**Correctness-push biconditional (substantive form):** under the
-ADW-Penrose-applicability prerequisite (trapped surface ∧ globally
-hyperbolic), Penrose's hypothesis bundle is satisfied **iff** NEC
-holds for the (emergent) stress-energy tensor.
+**The remaining conjunct:** if the set is a trapped surface and the
+spacetime is globally hyperbolic, the bundle
+`IsPenroseHypothesisSatisfied` holds if and only if NEC holds for the
+stress-energy tensor.
 
-This is the load-bearing correctness-push of the SK-EFT program
-(per `docs/roadmaps/Phase6g_Roadmap.md` §10 + `Lit-Search/Phase-5z/
-Post-SK-EFT Research Program Strategy.md` §12 row 6f.3+6g.2): the
-NEC check on `T_emerg` is the sole *physics* discriminator
-between "ADW produces classical singularities" and "ADW evades them
-by violating NEC".
-
-**Substantive content:** the proof uses `And.intro` / `And.left`
-projections of the bundle structure non-trivially (forward direction
-strips the bundle to NEC; backward direction reconstructs the bundle
-from NEC + the applicability hypothesis). This is NOT `Iff.rfl` —
-the auxiliary hypothesis `h_app` is genuinely used and load-bearing.
+The bundle is the conjunction of NEC and the two assumed conditions, so
+this is propositional logic. It does not say that NEC produces a
+singularity or that a violation of NEC avoids one.
 -/
 theorem correctness_push_biconditional_under_applicable
     (S : Spacetime)
@@ -430,11 +391,9 @@ Phase 6g Wave 2 — Penrose Singularity Theorem (Correctness-Push).
 4. `focusingTime_pos` (focal time `-3/θ₀` is positive for `θ₀ < 0`;
    substantive sign analysis via `div_pos_iff`)
 
-§3 — Penrose conclusion bridge:
-5. `penrose_both_focal_times_pos` (substantive cross-bridge: trapped
-   surface ⟹ BOTH focal times positive, consuming both
-   `θ_plus < 0` and `θ_minus < 0` from the trapped-surface bundle —
-   exercises the full hypothesis, not just one conjunct)
+§3, focal parameters at a trapped surface:
+5. `penrose_both_focal_times_pos` (at a point of a trapped surface both
+   numbers `-3/θ` are positive; no statement about geodesics)
 
 §4 — Real-line sanity check:
 6. `realLineSpacetime_no_trappedSurface_for_nonneg_expansion`
@@ -442,14 +401,10 @@ Phase 6g Wave 2 — Penrose Singularity Theorem (Correctness-Push).
    order, demonstrating the framework non-degenerately distinguishes
    1D from 4D spacetime structure)
 
-§5 — Correctness-push (load-bearing scientific content):
-7. `correctness_push_biconditional_under_applicable` (substantive
-   biconditional: under the ADW-Penrose-applicability auxiliary
-   hypothesis (trapped-surface ∧ globally-hyperbolic), Penrose's
-   hypothesis is satisfied **iff** NEC holds for the emergent
-   stress-energy. The proof uses `And.intro` and `And.left` non-
-   trivially with the auxiliary hypothesis being genuinely load-
-   bearing — NOT `Iff.rfl`)
+§5, the hypothesis bundle and NEC:
+7. `correctness_push_biconditional_under_applicable` (the bundle is
+   equivalent to its conjunct NEC when the other two conjuncts are
+   assumed; propositional logic)
 
 §6 — Module marker.
 
@@ -458,16 +413,8 @@ Phase 6g Wave 2 — Penrose Singularity Theorem (Correctness-Push).
 **Curve-theoretic gap:** the connection from "focal-point exists at
 finite affine parameter" (Riccati focusing) to "geodesic
 incompleteness" requires Lorentzian-metric + null-geodesic
-infrastructure not yet in our Lean ecosystem. We ship the abstract
-relational form here; the discharge will land alongside 6g.5
-CauchyProblem (PDE infrastructure) or as a follow-on subwave to 6g.2.
-
-**First formalization in any proof assistant** of:
-- The Riccati focusing inequality at the algebraic / real-analysis
-  level
-- The Penrose hypothesis bundle as an abstract predicate
-- The correctness-push biconditional connecting ADW classical-
-  singularity status to NEC on the emergent stress-energy tensor
+infrastructure not yet in our Lean ecosystem. It is not proved in this
+library, and no theorem here assumes or states it.
 
 **Stages 10/11/13 deferred per user policy** (Mathlib-PR-style
 infrastructure; content lifts as D3 §24 — the *headline correctness-
