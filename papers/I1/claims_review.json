@@ -21023,24 +21023,32 @@
    "type": "theorem-ref",
    "finding_classes": [],
    "chain_proposed": {
-    "links": [
-     {
-      "kind": "formula",
-      "target": "SKEFTHawking.CauchyProblem.IsLocallyWellPosed",
-      "link_state": "resolved"
-     }
-    ],
-    "completeness": "full"
+    "links": [],
+    "completeness": "none"
    },
    "agent_verdict": "PASS",
    "agent_notes": "auto-classified: all \\texttt{} Lean references resolve in lean_deps.json",
    "agent_run_id": "claims-reviewer-v2:2026-08-11T18:40:00Z",
    "gates_invoked": [],
    "rewrite_of": null,
-   "tombstone": false,
+   "tombstone": true,
    "bundle_destination": "I1",
    "bundle_section_hint": "Worked Case~4: Scoping a Result Around Absent Library Infrastructure",
-   "lift_action": "Lift-section"
+   "lift_action": "Lift-section",
+   "meta": {
+    "archived_chain_proposed": {
+     "links": [
+      {
+       "kind": "formula",
+       "target": "SKEFTHawking.CauchyProblem.IsLocallyWellPosed",
+       "link_state": "resolved"
+      }
+     ],
+     "completeness": "full"
+    },
+    "superseded_by": null,
+    "reason": "Superseded by the #979 correction: the placeholder IsLocallyWellPosed is replaced by the proved initial value problem in one dimension and the sentence is rewritten. The new sentences have no review record yet."
+   }
   },
   {
    "id": "sentence:I1:worked-case4-scoping-a-result-around-absent-library-infrastructure:640e55ab",
@@ -21059,24 +21067,32 @@
    "type": "theorem-ref",
    "finding_classes": [],
    "chain_proposed": {
-    "links": [
-     {
-      "kind": "theorem",
-      "target": "SKEFTHawking.WaveEquation1D.waveSolution_implies_locally_well_posed",
-      "link_state": "resolved"
-     }
-    ],
-    "completeness": "full"
+    "links": [],
+    "completeness": "none"
    },
    "agent_verdict": "PASS",
    "agent_notes": "auto-classified: all \\texttt{} Lean references resolve in lean_deps.json",
    "agent_run_id": "claims-reviewer-v2:2026-08-11T18:40:00Z",
    "gates_invoked": [],
    "rewrite_of": null,
-   "tombstone": false,
+   "tombstone": true,
    "bundle_destination": "I1",
    "bundle_section_hint": "Worked Case~4: Scoping a Result Around Absent Library Infrastructure",
-   "lift_action": "Lift-section"
+   "lift_action": "Lift-section",
+   "meta": {
+    "archived_chain_proposed": {
+     "links": [
+      {
+       "kind": "theorem",
+       "target": "SKEFTHawking.WaveEquation1D.waveSolution_implies_locally_well_posed",
+       "link_state": "resolved"
+      }
+     ],
+     "completeness": "full"
+    },
+    "superseded_by": null,
+    "reason": "Superseded by the #979 correction: the placeholder IsLocallyWellPosed is replaced by the proved initial value problem in one dimension and the sentence is rewritten. The new sentences have no review record yet."
+   }
   },
   {
    "id": "sentence:I1:worked-case4-scoping-a-result-around-absent-library-infrastructure:abc05b23",
@@ -21095,24 +21111,32 @@
    "type": "theorem-ref",
    "finding_classes": [],
    "chain_proposed": {
-    "links": [
-     {
-      "kind": "formula",
-      "target": "SKEFTHawking.CauchyProblem.IsLocallyWellPosed",
-      "link_state": "resolved"
-     }
-    ],
-    "completeness": "full"
+    "links": [],
+    "completeness": "none"
    },
    "agent_verdict": "PASS",
    "agent_notes": "auto-classified: all \\texttt{} Lean references resolve in lean_deps.json",
    "agent_run_id": "claims-reviewer-v2:2026-08-11T18:40:00Z",
    "gates_invoked": [],
    "rewrite_of": null,
-   "tombstone": false,
+   "tombstone": true,
    "bundle_destination": "I1",
    "bundle_section_hint": "Worked Case~4: Scoping a Result Around Absent Library Infrastructure",
-   "lift_action": "Lift-section"
+   "lift_action": "Lift-section",
+   "meta": {
+    "archived_chain_proposed": {
+     "links": [
+      {
+       "kind": "formula",
+       "target": "SKEFTHawking.CauchyProblem.IsLocallyWellPosed",
+       "link_state": "resolved"
+      }
+     ],
+     "completeness": "full"
+    },
+    "superseded_by": null,
+    "reason": "Superseded by the #979 correction: the placeholder IsLocallyWellPosed is replaced by the proved initial value problem in one dimension and the sentence is rewritten. The new sentences have no review record yet."
+   }
   },
   {
    "id": "sentence:I1:worked-case4-scoping-a-result-around-absent-library-infrastructure:290aeb84",

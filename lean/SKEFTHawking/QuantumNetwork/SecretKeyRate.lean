@@ -30,7 +30,21 @@ end-to-end QBER `2(1 − F_e2e)/3`. For `k` Werner links the asymptotic formula 
 positive precisely when `F_e2e > 1 − 3e*/2`.
 
 This is the key-rate *formula* and its analysis, not a from-scratch security
-proof. Invariants (Phase 6AC): kernel-pure, zero sorry, no project-local axioms,
+proof.
+
+**The crossover is a property of this one formula, not a limit on BB84.** The rate
+`1 − 2·h₂(e)` is for one-way processing without added noise. Between its zero near 11%
+and 25% other protocols give a key in part of the range: two-way processing (Gottesman and
+Lo, quant-ph/0105121) and noise added before one-way processing (Kraus, Gisin and Renner,
+quant-ph/0410215). These two references are from memory and nothing here is proved about
+them. For equal rates `e` in both bases the data prove entanglement below 1/4, and for
+`1/4 ≤ e ≤ 3/4` a state without entanglement gives the same rates. The module
+`BB84ErrorLimit.lean` has the exact region `|1 - 2 e_Z| + |1 - 2 e_X| ≤ 1` of rates that a
+separable state can produce. There the target state is `Φ⁺`. For the singlet as target `e` is
+replaced by `1 - e` in both bases, which leaves the region unchanged. The theorem
+`bb84_crossover_lt_quarter` shows that the zero of the formula lies below 1/4.
+
+Invariants (Phase 6AC): kernel-pure, zero sorry, no project-local axioms,
 no `maxHeartbeats`.
 -/
 
@@ -57,7 +71,7 @@ noncomputable def bb84KeyRate (e : ℝ) : ℝ := 1 - 2 * binEntropyBit e
 @[simp] theorem bb84KeyRate_zero : bb84KeyRate 0 = 1 := by
   simp [bb84KeyRate, binEntropyBit]
 
-/-- At the fully-symmetric error rate the rate is `1 − 2 = −1` (no key). -/
+/-- At the error rate `1/2` the formula gives `1 − 2 = −1`. -/
 @[simp] theorem bb84KeyRate_two_inv : bb84KeyRate 2⁻¹ = -1 := by
   rw [bb84KeyRate, binEntropyBit_two_inv]; norm_num
 
@@ -110,7 +124,12 @@ theorem bb84_crossover_exists :
 the rate in `[0, 1/2]`), the rate is positive exactly for error rates below it.
 This is the threshold characterization with the crossover's decimal value left
 implicit; combined with `bb84_crossover_exists` (existence) and
-`bb84KeyRate_strictAntiOn` (uniqueness on `[0,1/2]`) it pins the crossover. -/
+`bb84KeyRate_strictAntiOn` (uniqueness on `[0,1/2]`) it pins the crossover. The
+statement is about the formula `1 − 2·h₂(e)`. It does not say that BB84 gives no key for
+`e ≥ e*`. Other protocols give a key in part of the range between `e*` and `1/4` (see the header,
+from memory), and the data prove entanglement for equal rates below `1/4`
+(`not_posSemidef_ptB_of_bb84Error_lt` in `BB84ErrorLimit.lean`). For `1/4 ≤ e ≤ 1/2` a separable
+state gives the same rates (`isSeparableState_bb84_symmetric`). -/
 theorem bb84KeyRate_pos_iff_lt_crossover {e eStar : ℝ}
     (he : e ∈ Set.Icc (0 : ℝ) 2⁻¹) (hes : eStar ∈ Set.Icc (0 : ℝ) 2⁻¹)
     (hStar : bb84KeyRate eStar = 0) : 0 < bb84KeyRate e ↔ e < eStar := by

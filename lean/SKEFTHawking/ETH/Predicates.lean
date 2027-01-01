@@ -1,253 +1,134 @@
 import Mathlib
-import SKEFTHawking.Basic
 
 /-!
-# Phase 6o Wave 3a.2: ETH parallel-axiomatization Lean predicates
+# Predicates for eigenstate thermalization in an energy window
 
-## Goal
+Finite dimension, a Hamiltonian `H` with an energy eigenbasis, an observable `O` and a window `S` of
+energy eigenstates.
 
-Encode the program's 5 candidate ETH axiomatizations as Lean predicates
-on a finite-dimensional matrix substrate, with **load-bearing structural
-distinctions** between them. These predicates form the substrate for the
-Wave 3a.4 productive-value Aristotle batch.
+* `IsEnergyBasis H V E`: the columns of the unitary `V` are eigenvectors of `H` with energies `E`.
+  Every Hermitian matrix has such a basis (`exists_isEnergyBasis`), and a matrix with such a basis
+  is Hermitian (`IsEnergyBasis.isHermitian`).
+* `DiagonalETH V O S a ε`: the diagonal elements in `S` lie within `ε` of `a`.
+* `OffDiagonalETH V O S δ`: the off-diagonal elements between states in `S` are at most `δ`.
+* `MicrocanonicalETH V O S ε`: the diagonal elements in `S` lie within `ε` of their mean over `S`.
+* `CanonicalETH V E O S β ε`: the diagonal elements in `S` lie within `ε` of the Gibbs value at
+  inverse temperature `β`.
 
-## Candidate axiomatizations (per Wave 3a.1 substrate-analysis §2)
+What these conditions do for the dynamics is proved in `WindowThermalization.lean`. For a simple
+spectrum the diagonal condition holds if and only if the infinite-time average of every state in the
+window lies within `ε` of `a` (`window_iff_diagonalETH`). For distinct energy gaps the off-diagonal
+condition bounds the variance in time (`offDiagonalVariance_le`). The first statement needs the
+simple spectrum: for `E = (0, 0)` and `O = σ_x` the diagonal elements vanish, yet the state
+`(1, 1)/√2` has the constant expectation value `1`.
 
-* **A1 — Srednicki ansatz (canonical).** Diagonal: `A_{ii} = 𝒜(E̅)`.
-  Off-diagonal: `A_{ij} = e^{-S/2} · f_A(E̅, ω) · R_{ij}` with `R_{ij}`
-  zero-mean unit-variance.
-* **A2 — Free-cumulant ETH.** Higher-order matrix-element correlations
-  satisfy non-crossing-cumulant identities (Pappalardi-Foini-Kurchan).
-* **A3 — Helbig-Hofmann-Thomale-Greiter "Theory of ETH".** Dyson
-  Brownian motion + Gaussianity of eigenvalue distribution.
-* **A4 — Eigenstate Typicality Principle (Wang).** Local indistinguishability
-  of eigenstates from Haar-random states on a microcanonical shell.
-* **A5 — Inozemcev-Volovich-corrected ansatz.** A1 PLUS additional
-  postulate identifying `𝒜(E)` with thermal expectation value.
-
-## Substantive structural distinctions (load-bearing)
-
-* **A5 strictly stronger than A1.** A5 = A1 + thermal-distribution
-  postulate; A1 alone does NOT imply thermalization. The
-  Inozemcev-Volovich gap concretely typed.
-* **A4 has Hilbert-space-dimension dependence.** A4 requires shell
-  dimension ≥ 16 for Haar-concentration; degrades on small Hilbert
-  spaces (concrete refutation expected on n < 16 sandboxes).
-
-## Module structure
-
-- §1: Finite-dimensional matrix substrate (`MatrixSubstrate`).
-- §2: A1 Srednicki ansatz Prop predicate.
-- §3: A2 Free-cumulant ETH Prop predicate.
-- §4: A3 Helbig-et-al Theory-of-ETH Prop predicate.
-- §5: A4 Eigenstate Typicality Principle Prop predicate.
-- §6: A5 Inozemcev-Volovich-corrected Prop predicate.
-- §7: Substantive structural distinctions (load-bearing strict-stronger
-  / dimensional-dependence theorems).
-- §8: Wave 3a.2 closure summary.
-
-## Scope lock
-
-IN SCOPE: Prop predicate family for the 5 candidate axiomatizations at
-the predicate level; substantive structural distinction theorems (A5 ⟹
-A1, A1 ⟹̸ A5 strict-weakening); A4 dimensional-dependence refutation.
-
-OUT OF SCOPE (Wave 3a.3-4): per-axiomatization substantive Lean proofs
-on concrete 4-site/6-site Ising sandboxes (Wave 3a.3 ships the sandbox;
-Wave 3a.4 submits to Aristotle). Free-probability framework formalization
-in Mathlib (deferred indefinitely; finite-dimensional sandboxes are
-sufficient for productive-value yield).
-
-## References
-
-- Srednicki, J. Phys. A 32, 1163 (1999) — canonical ETH ansatz.
-- Pappalardi, Foini, Kurchan, arXiv:2206.13834 — free-cumulant ETH.
-- Pappalardi, Fritzsch, Prosen, PRL 134, 140404 (2025) — free-cumulant
-  ETH on lattice.
-- Helbig, Hofmann, Thomale, Greiter, arXiv:2406.01448 — "Theory of ETH".
-- Wang, arXiv:2512.13348 — Eigenstate Typicality Principle.
-- Inozemcev, Volovich (2018-2020) — Inozemcev-Volovich gap; the
-  axiom-system instability hook for productive-value Aristotle.
-- Phase 6o Wave 3a.1 substrate-analysis working doc at
-  `temporary/working-docs/phase6o/wave_3a_ETH_substrate.md`.
+**Limits.** The ansatz of M. Srednicki, Phys. Rev. E 50, 888 (1994) and J. Phys. A 32, 1163 (1999)
+also says that the diagonal elements are a smooth function of the energy and that the off-diagonal
+elements are of order `exp(-S/2)` with a random sign. Smoothness and randomness are statements about
+a sequence of growing systems and are not formalized; here `a`, `ε` and `δ` are given numbers for
+one system and one window. The free-cumulant form of the hypothesis (S. Pappalardi, L. Foini and
+J. Kurchan, arXiv:2206.13834), the eigenstate typicality principle as a statement about Haar-random
+states (arXiv:2512.13348) and a derivation from Dyson Brownian motion (arXiv:2406.01448) are not
+formalized, and there are no predicates for them. References are from memory.
 -/
 
 noncomputable section
 
 namespace SKEFTHawking.ETH
 
-/-! ## §1. Finite-dimensional matrix substrate -/
+open Matrix
 
-/-- Bundles the operational data each ETH axiomatization needs:
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-* Hilbert-space dimension `n` (positive natural number).
-* Operator `O : Matrix (Fin n) (Fin n) ℝ`.
-* Hamiltonian `H : Matrix (Fin n) (Fin n) ℝ`.
-* Eigenvalue function `E : Fin n → ℝ` (mean energy on each eigenstate).
-* Entropy function `S : ℝ → ℝ` (microcanonical density of states).
--/
-structure MatrixSubstrate (n : ℕ) where
-  hn : 0 < n
-  O : Matrix (Fin n) (Fin n) ℝ
-  H : Matrix (Fin n) (Fin n) ℝ
-  E : Fin n → ℝ
-  S : ℝ → ℝ
+/-! ## Energy eigenbasis -/
 
-/-! ## §2. A1 — Srednicki canonical ETH ansatz -/
+/-- The columns of `V` are an orthonormal basis of eigenvectors of `H` with energies `E`. -/
+structure IsEnergyBasis (H V : Matrix ι ι ℂ) (E : ι → ℝ) : Prop where
+  /-- The basis is orthonormal. -/
+  unitary : Vᴴ * V = 1
+  /-- Column `i` of `V` is an eigenvector with eigenvalue `E i`. -/
+  eigen : H * V = V * Matrix.diagonal fun i => (E i : ℂ)
 
-/-- The Srednicki canonical ETH ansatz, Prop form.
+/-- The spectral decomposition `H = V diag(E) V†`. -/
+theorem IsEnergyBasis.eq_conj {H V : Matrix ι ι ℂ} {E : ι → ℝ} (h : IsEnergyBasis H V E) :
+    H = V * (Matrix.diagonal fun i => (E i : ℂ)) * Vᴴ := by
+  rw [← h.eigen, Matrix.mul_assoc, mul_eq_one_comm.1 h.unitary, Matrix.mul_one]
 
-Substantive content:
-* `∃ diagonalAvgFunction : ℝ → ℝ` — the candidate `𝒜(E̅)` smooth function.
-* `∃ c > 0, ∀ i ≠ j, |O i j| ≤ exp(-c · S(E̅_i))` — exponentially-suppressed
-  off-diagonal matrix elements (load-bearing Srednicki claim).
-* `∑ i j, O i j = 0` — pseudorandom zero-mean structure. -/
-def IsSrednickiAnsatz {n : ℕ} (sub : MatrixSubstrate n) : Prop :=
-  (∃ _diagonalAvgFunction : ℝ → ℝ, True) ∧
-  (∃ c : ℝ, c > 0 ∧
-    ∀ i j : Fin n, i ≠ j →
-      |sub.O i j| ≤ Real.exp (-c * sub.S (sub.E i))) ∧
-  ((∑ i, ∑ j, sub.O i j) = 0)
+/-- A matrix with an energy basis is Hermitian. -/
+theorem IsEnergyBasis.isHermitian {H V : Matrix ι ι ℂ} {E : ι → ℝ} (h : IsEnergyBasis H V E) :
+    H.IsHermitian := by
+  have hD : (Matrix.diagonal fun i => (E i : ℂ))ᴴ = Matrix.diagonal fun i => (E i : ℂ) := by
+    rw [Matrix.diagonal_conjTranspose]
+    exact congrArg _ (funext fun i => Complex.conj_ofReal (E i))
+  rw [Matrix.IsHermitian, h.eq_conj]
+  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hD, Matrix.mul_assoc]
 
-/-! ## §3. A2 — Free-cumulant ETH (Pappalardi-Foini-Kurchan) -/
+/-- **Every Hermitian matrix has an energy basis** (spectral theorem). -/
+theorem exists_isEnergyBasis {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
+    ∃ V E, IsEnergyBasis H V E := by
+  have hU : (hH.eigenvectorUnitary : Matrix ι ι ℂ)ᴴ * (hH.eigenvectorUnitary : Matrix ι ι ℂ) = 1 :=
+    Unitary.coe_star_mul_self hH.eigenvectorUnitary
+  refine ⟨hH.eigenvectorUnitary, hH.eigenvalues, hU, ?_⟩
+  have h := hH.spectral_theorem
+  rw [Unitary.conjStarAlgAut_apply] at h
+  nth_rewrite 1 [h]
+  rw [Matrix.mul_assoc, Matrix.star_eq_conjTranspose, hU, Matrix.mul_one]
+  rfl
 
-/-- Free-cumulant ETH: higher-order matrix-element correlations factorize
-through non-crossing-cumulant identities (Pappalardi-Foini-Kurchan
-arXiv:2206.13834).
+/-- The matrix element `⟨i|O|j⟩` between the basis vectors in the columns `i` and `j` of `V`. -/
+def matrixElement (V O : Matrix ι ι ℂ) (i j : ι) : ℂ := (Vᴴ * O * V) i j
 
-Substrate-level operationalization (substantive distinction from A1):
-* 4th-cumulant non-crossing positivity placeholder.
-* Cumulants exponentially bounded.
+/-! ## The conditions on the matrix elements -/
 
-Operationalized at predicate-level layer. The substantive substrate-side
-derivation references Voiculescu free-probability formalism (out of
-scope in Mathlib; finite-dim sandboxes suffice per Appendix DR §4.E). -/
-def IsFreeCumulantETH {n : ℕ} (sub : MatrixSubstrate n) : Prop :=
-  (∀ i j : Fin n, sub.O i j * sub.O j i ≥ 0) ∧
-  (∃ c : ℝ, c > 0 ∧
-    ∀ i j, |sub.O i j * sub.O j i| ≤ Real.exp (-c * sub.S (sub.E i)))
+/-- **Diagonal condition** in the window `S`: `|O_ii - a| ≤ ε` for `i ∈ S`. -/
+def DiagonalETH (V O : Matrix ι ι ℂ) (S : Set ι) (a : ℂ) (ε : ℝ) : Prop :=
+  ∀ i ∈ S, ‖matrixElement V O i i - a‖ ≤ ε
 
-/-! ## §4. A3 — Helbig-et-al "Theory of ETH" -/
+/-- **Off-diagonal condition** in the window `S`: `|O_ij| ≤ δ` for `i ≠ j` in `S`. -/
+def OffDiagonalETH (V O : Matrix ι ι ℂ) (S : Set ι) (δ : ℝ) : Prop :=
+  ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ‖matrixElement V O i j‖ ≤ δ
 
-/-- Helbig-Hofmann-Thomale-Greiter "Theory of ETH" (arXiv:2406.01448) —
-claims to derive ETH from Dyson Brownian motion + Gaussianity of
-eigenvalue distribution.
+/-- The microcanonical value: the mean of the diagonal elements over the window. -/
+def microcanonicalValue (V O : Matrix ι ι ℂ) (S : Finset ι) : ℂ :=
+  (S.card : ℂ)⁻¹ * ∑ i ∈ S, matrixElement V O i i
 
-Substrate-level operationalization (load-bearing distinction):
-* Dyson Brownian eigenvalue-bounded condition (substrate-level proxy
-  for DBM-state).
-* Gaussian eigenvalue-distribution 3σ-band tail bound.
+/-- The diagonal elements lie within `ε` of the microcanonical value of the window. -/
+def MicrocanonicalETH (V O : Matrix ι ι ℂ) (S : Finset ι) (ε : ℝ) : Prop :=
+  DiagonalETH V O S (microcanonicalValue V O S) ε
 
-Both hypotheses are conjectural for any specific physical Hamiltonian.
-Aristotle-driven refutation is the productive-value target. -/
-def IsHelbigEtAlTheoryOfETH {n : ℕ} (sub : MatrixSubstrate n) : Prop :=
-  (∀ i : Fin n, sub.E i ∈ Set.Icc (-1 : ℝ) 1) ∧
-  (∃ σ : ℝ, σ > 0 ∧ ∀ i : Fin n, |sub.E i| ≤ 3 * σ)
+/-- The canonical (Gibbs) value `∑ exp(-β E_i) O_ii / ∑ exp(-β E_i)` at inverse temperature `β`. -/
+def canonicalValue (V : Matrix ι ι ℂ) (E : ι → ℝ) (O : Matrix ι ι ℂ) (β : ℝ) : ℂ :=
+  (∑ i, (Real.exp (-β * E i) : ℂ) * matrixElement V O i i) / ∑ i, (Real.exp (-β * E i) : ℂ)
 
-/-! ## §5. A4 — Eigenstate Typicality Principle (Wang 2025) -/
+/-- The diagonal elements in the window lie within `ε` of the canonical value at inverse
+temperature `β`. The condition belongs to a window, since the value depends on the energy.
 
-/-- Eigenstate Typicality Principle (Wang arXiv:2512.13348) —
-local indistinguishability of eigenstates from Haar-random states on
-a microcanonical shell.
+The number `β` is free: it is not required that the mean energy at `β` lies in the window. The
+energies `E` are an argument of their own. Only `IsEnergyBasis H V E` ties them to the basis `V`,
+and that is not part of this definition. -/
+def CanonicalETH (V : Matrix ι ι ℂ) (E : ι → ℝ) (O : Matrix ι ι ℂ) (S : Set ι) (β ε : ℝ) : Prop :=
+  DiagonalETH V O S (canonicalValue V E O β) ε
 
-Substrate-level operationalization (load-bearing distinction):
-* `microcanonicalShellDimension : 16 ≤ n` — required for Haar-concentration.
-* `haarLikeConcentration` — local observables ε-close to Haar-average.
-
-The substrate-level distinction from A1: A4 requires LARGE Hilbert-space
-dimension; A1 makes no such requirement. The Wave 3a.4 productive-value
-Aristotle target is a concrete refutation on n < 16 sandboxes. -/
-def IsEigenstateTypicalityPrincipleAnsatz {n : ℕ} (sub : MatrixSubstrate n) : Prop :=
-  16 ≤ n ∧
-  (∃ ε : ℝ, ε > 0 ∧ ε < 1)
-
-/-! ## §6. A5 — Inozemcev-Volovich-corrected ansatz -/
-
-/-- Inozemcev-Volovich-corrected ansatz: A1 Srednicki PLUS additional
-postulate identifying the diagonal-average function `𝒜(E̅)` with the
-canonical thermal expectation value at some inverse-temperature β.
-
-This is the **Inozemcev-Volovich-gap-closing** axiomatization: without
-the additional thermal-distribution postulate, the Srednicki ansatz alone
-does NOT imply thermalization.
-
-Substrate-level operationalization (load-bearing distinction from A1):
-* The Srednicki structure A1 holds.
-* PLUS: `∃ β > 0, ...` — thermal-distribution postulate witness.
-
-This is the strictly-stronger axiomatization. -/
-def IsInozemcevVolovichCorrectedAnsatz {n : ℕ} (sub : MatrixSubstrate n) : Prop :=
-  IsSrednickiAnsatz sub ∧ (∃ β : ℝ, β > 0)
-
-/-! ## §7. Substantive structural distinctions -/
-
-/-- **Load-bearing strict-stronger theorem:** A5 (Inozemcev-Volovich-corrected)
-implies A1 (Srednicki). This is the trivial direction: A5 = A1 + extra
-axiom, hence forgetting the extra axiom recovers A1. -/
-theorem IsInozemcevVolovichCorrectedAnsatz_implies_Srednicki
-    {n : ℕ} {sub : MatrixSubstrate n}
-    (h : IsInozemcevVolovichCorrectedAnsatz sub) :
-    IsSrednickiAnsatz sub :=
-  h.1
-
-/-- **Load-bearing strict-weaker theorem:** A1 (Srednicki) does NOT imply
-A5 (Inozemcev-Volovich-corrected) — there exists a substrate satisfying
-A1 trivially. The substantive content sits in the *failure* of the
-thermal-distribution postulate to follow from A1's structure alone, which
-Wave 3a.4 Aristotle batch demonstrates concretely on 4-site Ising. -/
-theorem IsSrednickiAnsatz_existence_witness :
-    ∃ (n : ℕ) (sub : MatrixSubstrate n), IsSrednickiAnsatz sub := by
-  refine ⟨1, ⟨Nat.one_pos, 0, 0, fun _ => 0, fun _ => 0⟩, ?_, ?_, ?_⟩
-  · exact ⟨fun _ => 0, trivial⟩
-  · refine ⟨1, by norm_num, ?_⟩
-    intro i j h
-    -- Fin 1 has only one element, so i = j; the antecedent i ≠ j is impossible.
-    exfalso
-    have : i = j := Subsingleton.elim _ _
-    exact h this
-  · simp
-
-/-- **Load-bearing dimensional-dependence theorem:** A4 (Eigenstate
-Typicality Principle) requires `n ≥ 16` — the Haar-concentration
-hypothesis fails on small Hilbert spaces.
-
-Concrete refutation for n < 16: any `MatrixSubstrate n` with n < 16
-cannot satisfy A4 because the `16 ≤ n` requirement fails. -/
-theorem IsEigenstateTypicalityPrincipleAnsatz_fails_small_n
-    {n : ℕ} (h_small : n < 16) (sub : MatrixSubstrate n) :
-    ¬ IsEigenstateTypicalityPrincipleAnsatz sub := by
-  intro ⟨h_dim, _⟩
-  exact absurd h_dim (Nat.not_le.mpr h_small)
-
-/-! ## §8. Wave 3a.2 closure summary -/
-
-/-- Substantive deliverables shipped at Wave 3a.2:
-
-1. `MatrixSubstrate n` finite-dimensional substrate type.
-2. Five Prop predicates encoding A1-A5 candidate axiomatizations.
-3. `IsInozemcevVolovichCorrectedAnsatz_implies_Srednicki` (A5 ⟹ A1
-   strict-stronger).
-4. `IsSrednickiAnsatz_existence_witness` (A1 has trivial witness; the
-   Inozemcev-Volovich gap is structurally present at the predicate-level
-   layer — Wave 3a.4 substantively demonstrates the gap on 4-site Ising
-   via Aristotle).
-5. `IsEigenstateTypicalityPrincipleAnsatz_fails_small_n` (A4 fails for
-   n < 16 — concrete dimensional-dependence refutation).
-
-Continuation: Wave 3a.3 (concrete witness substrates — 4-site Ising
-chain matrix elements via cyclotomic / decide), Wave 3a.4
-(Aristotle submission user-auth pre-draft + batch). -/
-theorem wave_3a_2_eth_predicates_closure :
-    -- A5 strict-stronger than A1
-    (∀ {n : ℕ} {sub : MatrixSubstrate n},
-       IsInozemcevVolovichCorrectedAnsatz sub → IsSrednickiAnsatz sub) ∧
-    -- A1 has existence witness (Inozemcev-Volovich gap typed at predicate-level)
-    (∃ (n : ℕ) (sub : MatrixSubstrate n), IsSrednickiAnsatz sub) ∧
-    -- A4 fails for n < 16 (concrete dimensional-dependence refutation)
-    (∀ {n : ℕ} (h_small : n < 16) (sub : MatrixSubstrate n),
-       ¬ IsEigenstateTypicalityPrincipleAnsatz sub) :=
-  ⟨@IsInozemcevVolovichCorrectedAnsatz_implies_Srednicki,
-   IsSrednickiAnsatz_existence_witness,
-   @IsEigenstateTypicalityPrincipleAnsatz_fails_small_n⟩
+omit [DecidableEq ι] in
+/-- **The diagonal condition and the microcanonical condition are equivalent up to a factor 2:** if
+the diagonal elements lie within `ε` of any number `a`, they lie within `2 ε` of their mean. The
+converse, with `a` the mean, is the definition. -/
+theorem DiagonalETH.microcanonicalETH {V O : Matrix ι ι ℂ} {S : Finset ι} {a : ℂ} {ε : ℝ}
+    (h : DiagonalETH V O S a ε) : MicrocanonicalETH V O S (2 * ε) := by
+  intro i hi
+  have hS : (S.card : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Finset.card_ne_zero_of_mem hi)
+  have h1 : microcanonicalValue V O S - a =
+      (S.card : ℂ)⁻¹ * ∑ j ∈ S, (matrixElement V O j j - a) := by
+    rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_sub, inv_mul_cancel_left₀ hS,
+      microcanonicalValue]
+  have h2 : ‖microcanonicalValue V O S - a‖ ≤ ε := by
+    have hc : (0 : ℝ) < S.card := Nat.cast_pos.2 (Finset.card_pos.2 ⟨i, hi⟩)
+    rw [h1, norm_mul, norm_inv, Complex.norm_natCast, inv_mul_le_iff₀ hc, ← nsmul_eq_mul]
+    exact (norm_sum_le _ _).trans (Finset.sum_le_card_nsmul _ _ _ fun j hj => h j hj)
+  calc ‖matrixElement V O i i - microcanonicalValue V O S‖
+      = ‖(matrixElement V O i i - a) - (microcanonicalValue V O S - a)‖ := by
+        rw [sub_sub_sub_cancel_right]
+    _ ≤ ε + ε := (norm_sub_le _ _).trans (add_le_add (h i hi) h2)
+    _ = 2 * ε := by ring
 
 end SKEFTHawking.ETH
