@@ -21,7 +21,8 @@ measurement and correction, for every CSS code and every pair of decoders.
   `FourDToric.exists_exponential_recovered_storage`: the bounds for bounded check weight and for
   the four-dimensional toric code, with the recovery channel in place of the assumption.
 * `CSSCode.rectDiamondDist_decoded_le`: the same bound for the logical channel, if the state is
-  also decoded to the unencoded system.
+  also decoded to the unencoded system. `FourDToric.rectDiamondDist_decoded_le`: the case of the
+  four-dimensional toric code, as a distance to the identity on `64` dimensions.
 
 Scope. The measurement and the corrections are perfect; there are no faults in the recovery.
 The noise is a mixture of Pauli operators.
@@ -66,10 +67,12 @@ theorem stabOut_rectComposeKraus (L : Fin b → Matrix κ' κ ℂ) (K : Fin a �
   rw [h, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- The composition of two channels is a channel. -/
-theorem sum_rectComposeKraus [DecidableEq κ] {L : Fin b → Matrix κ' κ ℂ}
-    {K : Fin a → Matrix κ (Fin n) ℂ} (hL : ∑ j, (L j)ᴴ * L j = 1) (hK : ∑ i, (K i)ᴴ * K i = 1) :
-    ∑ j, (rectComposeKraus L K j)ᴴ * rectComposeKraus L K j = 1 := by
+/-- The composition of two channels is a channel. This is `isKrausChannel_composeKraus` for
+channels between different spaces. -/
+theorem isRectKrausChannel_rectComposeKraus {k k' : ℕ} {L : Fin b → Matrix (Fin k') (Fin k) ℂ}
+    {K : Fin a → Matrix (Fin k) (Fin n) ℂ} (hL : IsRectKrausChannel L)
+    (hK : IsRectKrausChannel K) : IsRectKrausChannel (rectComposeKraus L K) := by
+  unfold IsRectKrausChannel at *
   unfold rectComposeKraus
   rw [finProdFinEquiv.symm.sum_comp (fun p : Fin b × Fin a =>
     (L p.1 * K p.2)ᴴ * (L p.1 * K p.2)), Fintype.sum_prod_type, Finset.sum_comm, ← hK]
@@ -215,16 +218,16 @@ theorem mem_stabilizer_iff (Q : CSSCode ρ ρ' ι) {e : PauliLabel ι} :
     exact ⟨⟨m.1, rfl⟩, ⟨m.2, rfl⟩⟩
 
 /-- The labels of products of checks add up. -/
-theorem checkLabel_add(Q : CSSCode ρ ρ' ι) (m m' : CheckProduct ρ ρ') :
+theorem checkLabel_add (Q : CSSCode ρ ρ' ι) (m m' : CheckProduct ρ ρ') :
     Q.checkLabel (m + m') = Q.checkLabel m + Q.checkLabel m' :=
   Prod.ext (Matrix.add_vecMul _ _ _) (Matrix.add_vecMul _ _ _)
 
 /-- The empty product of checks is the identity. -/
-theorem checkLabel_zero(Q : CSSCode ρ ρ' ι) : Q.checkLabel 0 = 0 :=
+theorem checkLabel_zero (Q : CSSCode ρ ρ' ι) : Q.checkLabel 0 = 0 :=
   Prod.ext (Matrix.zero_vecMul _) (Matrix.zero_vecMul _)
 
 /-- The checks of the two kinds are orthogonal, so products of checks multiply without signs. -/
-theorem checkLabel_orthogonal(Q : CSSCode ρ ρ' ι) (m m' : CheckProduct ρ ρ') :
+theorem checkLabel_orthogonal (Q : CSSCode ρ ρ' ι) (m m' : CheckProduct ρ ρ') :
     (Q.checkLabel m).2 ⬝ᵥ (Q.checkLabel m').1 = 0 :=
   Q.rowSpace_orthogonal _ (mem_rowSpace_iff.2 ⟨_, rfl⟩) _ (mem_rowSpace_iff.2 ⟨_, rfl⟩)
 
@@ -559,9 +562,10 @@ theorem isRectKrausChannel_recoveredStorageKraus (Q : CSSCode ρ ρ' ι)
     (DX : (ρ' → ZMod 2) → ι → ZMod 2) (DZ : (ρ → ZMod 2) → ι → ZMod 2) (hV : Vᴴ * V = 1)
     (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) :
     IsRectKrausChannel (Q.recoveredStorageKraus num DX DZ w V) := by
-  refine sum_rectComposeKraus (Q.isRectKrausChannel_recoveryKraus num DX DZ)
-    (sum_rectComposeKraus (isRectKrausChannel_pauliNoiseKraus num hw hw1) ?_)
-  simp only [idealKraus, Finset.univ_unique, Finset.sum_const, Finset.card_singleton, one_smul]
+  refine isRectKrausChannel_rectComposeKraus (Q.isRectKrausChannel_recoveryKraus num DX DZ)
+    (isRectKrausChannel_rectComposeKraus (isRectKrausChannel_pauliNoiseKraus num hw hw1) ?_)
+  simp only [IsRectKrausChannel, idealKraus, Finset.univ_unique, Finset.sum_const,
+    Finset.card_singleton, one_smul]
   rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, hV, Matrix.submatrix_id_id]
 
 /-- The storage channel acts as the mixture of the residuals. -/
@@ -822,6 +826,30 @@ theorem rectDiamondDist_recovered_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β *
   rw [rectDiamondDist_congr_left fun τ _ => (code L).stabOut_recoveredStorageKraus num decode
     decodeZ hV (bathLaw_spec hQX hQZ β J hℓ ht).1 τ]
   exact rectDiamondDist_passiveKraus_le hx hℓ hℓL hε hQX hQZ hbalX hbalZ hflipX hflipZ ht hV num
+
+/-- **Six qubits in, six qubits out.** Encode six qubits with `V`, let the two baths act for the
+time `t`, measure all checks once, correct, and decode to the unencoded system. The half diamond
+distance of this channel to the identity on `64` dimensions has the bound of
+`rectDiamondDist_recovered_le`. By `exists_encoder` such a `V` exists, and by `dim_stored` the
+dimension `64` is the only one possible. -/
+theorem rectDiamondDist_decoded_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β * J)) < 1) {ℓ : ℕ}
+    (hℓ : 1 ≤ ℓ) (hℓL : ℓ < L) (hε : clusterBound L ℓ (Real.exp (-(2 * β * J))) < 1)
+    {QX QZ : Matrix (Face L → ZMod 2) (Face L → ZMod 2) ℝ} (hQX : IsGenerator QX)
+    (hQZ : IsGenerator QZ)
+    (hbalX : ∀ e e', thermal (code L).HZ β J e * QX e e' = thermal (code L).HZ β J e' * QX e' e)
+    (hbalZ : ∀ e e', thermal (code L).HX β J e * QZ e e' = thermal (code L).HX β J e' * QZ e' e)
+    {r : ℝ} (hflipX : IsSingleFlip QX r) (hflipZ : IsSingleFlip QZ r) {t : ℝ} (ht : 0 ≤ t)
+    {V : Matrix (Bits (Face L)) (Fin 64) ℂ}
+    (hV : IsCodeIsometry (CSSCode.rowSpace (code L).HX) (CSSCode.rowSpace (code L).HZ) V)
+    (num : Fin (2 ^ Fintype.card (Face L)) ≃ Bits (Face L)) :
+    rectDiamondDist (rectComposeKraus (unencodeKraus num V)
+        ((code L).recoveredStorageKraus num decode decodeZ (bathLaw L QX QZ β J ℓ t) V))
+        (fun _ : Fin 1 => (1 : Matrix (Fin 64) (Fin 64) ℂ)) ≤
+      768 * r * t * (L : ℝ) ^ 4 * (clusterBound L ℓ (Real.exp (-(2 * β * J))) /
+        (1 - clusterBound L ℓ (Real.exp (-(2 * β * J))))) := by
+  obtain ⟨h0, h1⟩ := bathLaw_spec hQX hQZ β J hℓ ht
+  exact ((code L).rectDiamondDist_decoded_le num decode decodeZ hV h0 h1).trans
+    (logicalFailure_le hx hℓ hℓL hε hQX hQZ hbalX hbalZ hflipX hflipZ ht)
 
 /-- **Exponential storage time with the recovery channel**, for `ln 7 < 2βJ`. The statement is
 `exists_exponential_storage` for the channel that encodes, applies the Pauli errors of the two

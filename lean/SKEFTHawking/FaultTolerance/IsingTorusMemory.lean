@@ -20,7 +20,7 @@ sign of the uniform state that remains.
 * `exists_forall_ising_memory`: hence the sign survives for times that grow like `b ^ L`
   for every `b` with `3 x b < 1`.
 * `heatBath_spec`: a dynamics with all the required properties exists.
-  `heatBath_four_le` evaluates the bound for it on the `4 × 4` torus.
+  `heatBath_ten_le` evaluates the bound for it on the `10 × 10` torus.
 
 The start is thermal within the sector, not a perfect state. The condition `3x < 1`
 comes from counting trails and is sufficient only; it is not the critical point
@@ -930,16 +930,19 @@ theorem heatBath_spec (L : ℕ) [NeZero L] (β J : ℝ) {r : ℝ} (hr : 0 ≤ r)
   · rw [heatBath, ite_eq_right h, heatRate]
     exact ite_eq_right fun ⟨s, h'⟩ => hs s h'
 
-/-- **A numerical instance.** On the `4 × 4` torus with `exp (-2βJ) = 1/100` and heat-bath
-rates at most `1`, started from the thermal law conditioned on clusters of fewer than `3`
+/-- **A numerical instance.** On the `10 × 10` torus with `exp (-2βJ) = 1/100` and heat-bath
+rates at most `1`, started from the thermal law conditioned on clusters of fewer than `9`
 edges and background sign `d`, the background sign at time `t` is wrong with probability
-at most `t / 300`. -/
-theorem heatBath_four_le {β J : ℝ} (hx : Real.exp (-(2 * β * J)) = 1 / 100) (d : ZMod 2)
+at most `t / (3 · 10¹⁰)`. For comparison: from the uniform state a spin flips at the rate
+`x⁴ / (1 + x⁴)`, about `10⁻⁸` for `x = 1/100`, so on `100` spins about `30000` such flips are
+expected up to the time `3 · 10¹⁰` at which the bound reaches one. This is an estimate, not a
+theorem. -/
+theorem heatBath_ten_le {β J : ℝ} (hx : Real.exp (-(2 * β * J)) = 1 / 100) (d : ZMod 2)
     {t : ℝ} (ht : 0 ≤ t) :
-    ∑ σ with background σ ≠ d, law (heatBath 4 β J 1) (gibbs β J) (sector 4 3 d) t σ ≤
-      t / 300 := by
-  obtain ⟨h1, h2, h3⟩ := heatBath_spec 4 β J zero_le_one
-  refine (ising_wrong_sign_le (L := 4) (ℓ := 3) (by rw [hx]; norm_num) (by norm_num)
+    ∑ σ with background σ ≠ d, law (heatBath 10 β J 1) (gibbs β J) (sector 10 9 d) t σ ≤
+      t / (3 * 10 ^ 10) := by
+  obtain ⟨h1, h2, h3⟩ := heatBath_spec 10 β J zero_le_one
+  refine (ising_wrong_sign_le (L := 10) (ℓ := 9) (by rw [hx]; norm_num) (by norm_num)
     (by norm_num) (by rw [hx]; norm_num [clusterBound]) h1 h2 h3 d ht).trans ?_
   rw [hx]
   norm_num [clusterBound]

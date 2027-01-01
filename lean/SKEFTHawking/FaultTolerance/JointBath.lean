@@ -10,8 +10,10 @@ for `X` flips and one for `Z` flips. Here this product is obtained from one gene
 * `CSSCode.codeThermal`: the thermal law of the energy of both kinds of checks. It is the product
   of the two thermal laws, and the energy is the eigenvalue of the code Hamiltonian on the
   encoded states with a Pauli error (`CSSCode.codeHamiltonian_mul_encoded`).
-* `FourDToric.bathLaw_eq_law`: `bathLaw` is the law of one Markov process, which is reversible
-  and stationary for `codeThermal`.
+* `FourDToric.bathLaw_eq_law`: `bathLaw` is the law of one process on pairs, for any `QX` and
+  `QZ`. For generators `QX`, `QZ` with detailed balance this process is reversible for
+  `codeThermal` (`CSSCode.codeThermal_balance`) and `codeThermal` is stationary
+  (`CSSCode.codeThermal_stationary`).
 * `CSSCode.propagator_recoveredState`: the Lindblad equation with the code Hamiltonian and the
   jump operators `√rate · (Pauli flip) · (syndrome projector)` maps mixtures of Pauli errors on
   an encoded state to such mixtures. The law of the error evolves with the classical generator
@@ -21,9 +23,11 @@ for `X` flips and one for `Z` flips. Here this product is obtained from one gene
   quantum evolution and one perfect recovery.
 
 Scope. The jump operators contain the projector on the outcome of all checks, so each jump
-resolves the full syndrome. They are written down here and not derived from a coupling to an
-environment. The start is a thermal mixture of Pauli errors on the encoded state, within the
-trivial sector. The measurement and the corrections at the end are perfect.
+resolves the full syndrome and is nonlocal. `LocalBath.lean` treats local jump operators. The
+jump operators are written down here and not derived from a coupling to an environment. The start
+is a thermal mixture of Pauli errors on the encoded state, conditioned on clusters of fewer than
+`ℓ` violated checks and on the trivial class. The measurement and the corrections at the end are
+perfect.
 
 Prior work on the quantum dynamics: Alicki, Horodecki, Horodecki and Horodecki, Open Syst. Inf.
 Dyn. 17, 1 (2010). The stabilizer theory is standard: Gottesman, quant-ph/9705052 (1997); Knill
@@ -665,10 +669,12 @@ open TorusCells ThermalChecks
 
 variable {L : ℕ} [NeZero L]
 
-/-- **The two baths are one process.** `bathLaw` is the law at time `t` of the Markov process
-with the generator `jointGenerator QX QZ` on pairs of error patterns. It starts from the thermal
-law of the full code energy conditioned on the product of the two sectors. This thermal law is
-stationary by `CSSCode.codeThermal_stationary`. -/
+/-- **The two baths are one process.** `bathLaw` is the law at time `t` of the process with the
+matrix `jointGenerator QX QZ` on pairs of error patterns. It starts from the thermal law of the
+full code energy conditioned on the product of the two sectors. The identity holds for any `QX`
+and `QZ`. For generators `QX`, `QZ` with detailed balance the process is reversible for this
+thermal law by `CSSCode.codeThermal_balance`, and the thermal law is stationary by
+`CSSCode.codeThermal_stationary`. -/
 theorem bathLaw_eq_law (QX QZ : Matrix (Face L → ZMod 2) (Face L → ZMod 2) ℝ) (β J : ℝ) (ℓ : ℕ)
     (t : ℝ) : bathLaw L QX QZ β J ℓ t =
       law (jointGenerator QX QZ) ((code L).codeThermal β J) (sectorX L ℓ 0 ×ˢ sectorZ L ℓ 0) t := by
@@ -705,10 +711,12 @@ theorem propagator_bathLaw (β J : ℝ) {r : ℝ} (hr : 0 ≤ r) (ℓ : ℕ)
       (fun e i => heatBath_flip_eq _ β J r e.1 i) fun e i => heatBath_flip_eq _ β J r e.2 i]
 
 /-- **Six qubits under a quantum master equation.** Encode a state that is entangled with any
-finite reference, start with thermal Pauli errors within the trivial sector, let the heat-bath
-Lindblad equation with the code Hamiltonian act for the time `t`, measure all checks once and
-correct. For `x = exp (-2βJ)`, `7x < 1`, `1 ≤ ℓ < L` and `ε = clusterBound L ℓ x < 1` the trace
-distance to the ideal encoded state is at most `768 r t L⁴ ε / (1 - ε)`. -/
+finite reference. Start with thermal Pauli errors conditioned on clusters of fewer than `ℓ`
+violated checks and on the trivial class. Let the heat-bath Lindblad equation with the code
+Hamiltonian act for the time `t`, measure all checks once and correct. For `x = exp (-2βJ)`,
+`7x < 1`, `1 ≤ ℓ < L` and `ε = clusterBound L ℓ x < 1` the trace distance to the ideal encoded
+state is at most `768 r t L⁴ ε / (1 - ε)`. Each jump operator here contains the projector on the
+full syndrome, so it is not local. For local jump operators see `LocalBath.lean`. -/
 theorem traceDist_masterEquation_le {β J : ℝ} (hx : 7 * Real.exp (-(2 * β * J)) < 1) {ℓ : ℕ}
     (hℓ : 1 ≤ ℓ) (hℓL : ℓ < L) (hε : clusterBound L ℓ (Real.exp (-(2 * β * J))) < 1)
     {r : ℝ} (hr : 0 ≤ r) {t : ℝ} (ht : 0 ≤ t)
@@ -746,11 +754,14 @@ theorem traceDist_masterEquation_ten_le {β J : ℝ} (hx : Real.exp (-(2 * β * 
           (recoveredState (bathLaw 10 (heatBath (code 10).HZ β J 1) (heatBath (code 10).HX β J 1)
             β J 9 0) V τ)).submatrix (bitsProdEquiv num α) (bitsProdEquiv num α)))
         (stabOut (idealKraus num V) τ) ≤ t / (5 * 10 ^ 9) := by
+  have hnum : 768 * 1 * t * ((10 : ℕ) : ℝ) ^ 4 * (clusterBound 10 9 (1 / 1000) /
+      (1 - clusterBound 10 9 (1 / 1000))) ≤ t / (5 * 10 ^ 9) := by
+    norm_num [clusterBound]
+    linarith
   refine (traceDist_masterEquation_le (L := 10) (ℓ := 9) (by rw [hx]; norm_num) (by norm_num)
     (by norm_num) (by rw [hx]; norm_num [clusterBound]) zero_le_one ht hV num hτ).trans ?_
   rw [hx]
-  norm_num [clusterBound]
-  linarith
+  exact hnum
 
 end FourDToric
 
