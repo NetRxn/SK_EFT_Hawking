@@ -278,8 +278,8 @@ pursue only if the Ext-as-E₂ corroboration story is wanted. T1–T6 are all **
 standard homological algebra Mathlib supports abstractly) and **not** gated on the Mathlib community — unlike
 the *topological* discharge of H1/H3/H4 (Leg D), which is deferred and trigger-gated in `Phase5qD` per ADR-003.
 
-**Execution prompts:** ready-to-run `/goal` prompts for T2–T5 (split into two parts) live in
-[Phase5qT_goal_prompt.md](Phase5qT_goal_prompt.md).
+**Execution prompts:** ready-to-run `/goal` prompts for T2–T5 (split into two parts) were written in
+`Phase5qT_goal_prompt.md`, which is not in this repository.
 
 ## What success looks like
 

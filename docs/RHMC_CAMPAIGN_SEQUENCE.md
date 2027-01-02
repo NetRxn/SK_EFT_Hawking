@@ -57,11 +57,11 @@ than mix.
 Runs launch from the `mlx-hikappa` worktree (which carries the validated engine) and write to the
 main checkout's gitignored `data/`. A run is a single GPU-bound process; do not launch parallel
 driver processes (they serialize and contend for the one GPU). Use `caffeinate -is` on AC with the
-lid open so macOS sleep cannot stall it.
+lid open so macOS sleep cannot stall it. Set `REPO` to the path of your main checkout first.
 
 ```bash
-cd /Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/.claude/worktrees/mlx-hikappa
-OUT=/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/data/rhmc/L8mlx_m0.05_hasenbusch
+cd "${REPO:?}"/.claude/worktrees/mlx-hikappa
+OUT="${REPO:?}"/data/rhmc/L8mlx_m0.05_hasenbusch
 caffeinate -is env PYTHONUNBUFFERED=1 uv run --no-sync python scripts/run_rhmc_gpu_production.py \
   --backend mlx --hasenbusch \
   --mass 0.05 --l 8 --replicas 16 \

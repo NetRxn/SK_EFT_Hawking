@@ -38,7 +38,7 @@ Net effect: **Wave 1 quantitative extension, Wave 2, and Wave 3 are all now unbl
 >
 > 1. Read CLAUDE.md, WAVE_EXECUTION_PIPELINE.md, SK_EFT_Hawking_Inventory_Index
 > 2. Read this roadmap for wave assignments
-> 3. Read the source strategy document: [`Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md`](../../../Lit-Search/Phase-5z/Post-SK-EFT%20Research%20Program%20Strategy.md) §3 (5z) and §2 (architectural constraints)
+> 3. Read the source strategy document: `Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md` §3 (5z) and §2 (architectural constraints)
 > 4. Re-read Phase 5y closure context: `docs/roadmaps/Phase5y_Roadmap.md` + `docs/stakeholder/Phase5y_Closure_Summary.md` (5z does NOT inherit 5y's NO-GO — different physical domain)
 > 5. For 5z.1: read `WetterichNJL.lean`, `TetradGapEquation.lean`, `FermiPointTopology.lean` (especially for Yukawa-as-overlap-integral)
 > 6. For 5z.2: read `HiddenSectorClassification.lean`, `Z16AnomalyComputation.lean`, `SpinBordism.lean`, `RokhlinBridge.lean`, `SMFermionData.lean`

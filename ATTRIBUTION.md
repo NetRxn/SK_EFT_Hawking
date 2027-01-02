@@ -52,6 +52,8 @@ This project was developed with extensive assistance from AI tools. Varying degr
 
 ## Third-Party Lean Sources
 
+- **PhysLib** (leanprover-community, Apache-2.0, arXiv:2510.08672) is a pinned dependency, used
+  mainly for its quantum-information and quantum-mechanics results. See `lean/lakefile.toml`.
 - **hyllios/lean_dft** (Apache-2.0, arXiv:2611.32370) — `lean/SKEFTHawking/KatoRellichLowerBound.lean`
   is adapted from its `QM/Schrodinger/KatoRellichLowerBound.lean` and keeps its copyright
   header. That file remains under Apache-2.0; the licence text is at
