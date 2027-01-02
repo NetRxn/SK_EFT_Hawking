@@ -60,3 +60,8 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 
 - The Finazzi-Liberati-Sindoni sentence states the effective metric's range as wavelengths above the healing length, matching arXiv:1103.4841v2 and the corrected D3 paragraph.
 - No equation, number, figure or theorem reference changed. The bundle's review and freshness fields are unchanged.
+
+## 2026-12-28: What the fermion number counts (#465)
+
+- 12π/(N Λ²) is the induced Newton constant for N two-component fermions, as in `LinearizedEFE.G_N_sakharov`.
+  The introduction and Section 2 said Dirac species. The formulas are unchanged. A Dirac field counts as two.

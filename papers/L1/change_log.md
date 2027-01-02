@@ -30,3 +30,8 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 
 - The discussion and the figure label gave the allowed window as `1 ± 3e-15`. That is the bound on the speed. With `c_GW = c sqrt(chi)` the window on the susceptibility is `1 ± 6e-15`, as Section 1 already states. Paper 25 is corrected in the same way. No conclusion changes.
 - Stage-13 redo required: no change to the pending status.
+
+## 2026-12-28: What the fermion number counts (#465)
+
+- 12π/(N Λ²) is the induced Newton constant for N two-component fermions, as in `LinearizedEFE.G_N_sakharov`.
+  The comparison with the linearised equations now says so. No number changes. A Dirac field counts as two.
