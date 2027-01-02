@@ -181,7 +181,7 @@ stronger, or that its hypotheses match. **The exact §2.3 defect that motivated 
 not be caught by it** — that claim carries no numerals and is not a name-restatement.
 Catching it needed a human reading the type beside the prose, and still does.
 
-Two calibrations, both measured rather than guessed:
+Three calibrations, all measured rather than guessed:
 
 * single digits 0–9 are excluded from leg 3. An elaborated Lean type writes small
   literals through `OfNat`/`One`/`Zero`, and prose uses them as enumeration. Including
@@ -189,6 +189,13 @@ Two calibrations, both measured rather than guessed:
 * the statement haystack is **one hop** — the type, plus the types of declarations the
   type references. A full closure moved 34 → 31, which pays for neither the cost nor the
   weaker meaning of a hit.
+* a claimed decimal is also compared, by value, with the literals of the haystack that have a
+  negative exponent, because Lean prints `0.01` as `1e-2`. Written out as text, `1.2e-2` would
+  match a claimed 0.01. Positive exponents are not read. This additional value check
+  declines signed claims and type chains containing possible negation/subtraction:
+  Lean can print a negative number as `Real.instNeg.neg 227e-4`, whose magnitude
+  must not satisfy an unsigned claim. The original text matcher remains unchanged;
+  this is not a semantic sign, comparator, or expression-equivalence check.
 
 **An entry under leg 3 is a pointer to check, not a proven defect**, and the ratchet is
 what makes that honest. `lean_deps.json` carries types, not definition bodies, so a
