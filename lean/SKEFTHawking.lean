@@ -5801,6 +5801,11 @@ import SKEFTHawking.FaultTolerance.RepeatedMeasurementThreshold
 import SKEFTHawking.FaultTolerance.RowWeightThreshold
 import SKEFTHawking.FaultTolerance.SyndromeCircuit
 import SKEFTHawking.FaultTolerance.CircuitNoiseThreshold
+import SKEFTHawking.FaultTolerance.MatchingThreshold
+import SKEFTHawking.FaultTolerance.CircuitFaultClasses
+import SKEFTHawking.FaultTolerance.CircuitLocations
+import SKEFTHawking.FaultTolerance.ToricCircuitThreshold
+import SKEFTHawking.FaultTolerance.ToricMatchingThreshold
 import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode

@@ -18,7 +18,8 @@ check contains four distinct edges.
   arbitrarily small for large `L`, uniformly over all such noise.
 
 `p₀ = 1/(10e)² > 1.353 × 10⁻³`. This lower bound on the threshold comes from a
-count of connected sets that ignores the lattice geometry. For independent
+count of connected sets that ignores the lattice geometry; `ToricMatchingThreshold`
+counts paths instead and has `1/36`. For independent
 bit flips the threshold of minimum-weight decoding is found numerically at
 `0.1031 ± 0.0001`, the zero-temperature transition of the random-bond Ising
 model (Wang, Harrington and Preskill, arXiv:quant-ph/0207088).

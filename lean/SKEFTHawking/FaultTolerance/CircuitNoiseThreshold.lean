@@ -24,7 +24,8 @@ Reasons for the two constants. One fault can leave an error of weight `s`, so
 that would avoid this. The degree `k` counts every fault that can touch a check,
 which makes `p₀` very small; for the toric code with `D = 8` it is about
 `1.35 × 10⁻⁹`. The theorem gives a threshold for every such family, not a
-realistic number.
+realistic number. `ToricCircuitThreshold` has a better one for the toric code with
+one gate order.
 
 Schedules. The proofs hold for every assignment of layers. The statements
 describe a circuit when the schedule is `RoundCircuit.Valid`;
@@ -178,6 +179,20 @@ private theorem exists_decoder_of_faults
 
 /-! ### Fault distance -/
 
+/-- The final qubit error is the sum of the errors left by the single faults. -/
+theorem qubitError_last (f : Fin T × C.Fault → ZMod 2) :
+    C.qubitError f (Fin.last T) = ∑ y : Fin T × C.Fault, f y • C.spread y.2 := by
+  rw [← total_circuitHistory]
+  funext i
+  have : total (C.circuitHistory T f) i =
+      ∑ t : Fin (T + 1), C.circuitHistory T f (.inl (t, i)) := rfl
+  rw [this, Fin.sum_univ_succ, Fintype.sum_prod_type, Finset.sum_apply]
+  have h0 : C.circuitHistory T f (.inl (0, i)) = 0 := rfl
+  rw [h0, zero_add]
+  refine sum_congr rfl fun u _ => ?_
+  rw [Finset.sum_apply]
+  rfl
+
 /-- **Fault distance.** If every nontrivial zero-syndrome operator has weight at
 least `d`, a set of faults that changes no measured bit and leaves a nontrivial
 operator has at least `d / max 1 (w/2)` elements. -/
@@ -193,17 +208,7 @@ theorem le_mul_card_of_undetected {W : Submodule (ZMod 2) (ι → ZMod 2)} {d w 
   set e := C.qubitError f (Fin.last T) with he
   -- replace the spread of each fault by its light representative
   let e' : ι → ZMod 2 := ∑ y : Fin T × C.Fault, f y • v y.2
-  have hsum : e = ∑ y : Fin T × C.Fault, f y • C.spread y.2 := by
-    rw [he, ← total_circuitHistory]
-    funext i
-    have : total (C.circuitHistory T f) i =
-        ∑ t : Fin (T + 1), C.circuitHistory T f (.inl (t, i)) := rfl
-    rw [this, Fin.sum_univ_succ, Fintype.sum_prod_type, Finset.sum_apply]
-    have h0 : C.circuitHistory T f (.inl (0, i)) = 0 := rfl
-    rw [h0, zero_add]
-    refine sum_congr rfl fun u _ => ?_
-    rw [Finset.sum_apply]
-    rfl
+  have hsum : e = ∑ y : Fin T × C.Fault, f y • C.spread y.2 := C.qubitError_last f
   have hdiff : e + e' ∈ W := by
     have : e + e' = ∑ y : Fin T × C.Fault, f y • (C.spread y.2 + v y.2) := by
       rw [hsum]; simp only [e', smul_add, sum_add_distrib]
@@ -233,11 +238,12 @@ theorem le_mul_card_of_undetected {W : Submodule (ZMod 2) (ι → ZMod 2)} {d w 
 
 /-! ### Degree -/
 
-/-- An elementary fault changes the measured syndrome only in its own round and
-the next one, and only at checks near its source. -/
-theorem faultMatrix_ne_zero {t : Fin (T + 1)} {r : ρ} {u : Fin T} {x : C.Fault}
-    (h : C.faultMatrix T (t, r) (u, x) ≠ 0) :
-    (u.castSucc = t ∨ u.succ = t) ∧ r ∈ C.near (C.source x) := by
+/-- The bits changed by one elementary fault of round `u`. A wrong ancilla changes
+the bit of round `u` and that of the next one, since the bits compare successive
+rounds; the qubit error left by the fault changes its syndrome in the next one. -/
+theorem faultMatrix_apply (t : Fin (T + 1)) (r : ρ) (u : Fin T) (x : C.Fault) :
+    C.faultMatrix T (t, r) (u, x) = (if u.succ = t then (C.H *ᵥ C.spread x) r else 0) +
+      if u.castSucc = t ∨ u.succ = t then C.misread x r else 0 := by
   classical
   have h1 : C.faultMatrix T (t, r) (u, x) =
       (historyMatrix C.H T *ᵥ C.circuitHistory T (Pi.single (u, x) 1)) (t, r) := by
@@ -258,7 +264,7 @@ theorem faultMatrix_ne_zero {t : Fin (T + 1)} {r : ρ} {u : Fin T} {x : C.Fault}
     · subst_vars
       rw [sum_eq_single x (fun x' _ hx => by simp [hx]) (by simp)]; simp
     · exact sum_eq_zero fun x' _ => by simp [*]
-  rw [h1, historyMatrix_mulVec] at h
+  rw [h1, historyMatrix_mulVec]
   have h2 : (C.H *ᵥ fun i => C.circuitHistory T (Pi.single (u, x) 1) (.inl (t, i))) r =
       if u.succ = t then (C.H *ᵥ C.spread x) r else 0 := by
     induction t using Fin.cases with
@@ -275,7 +281,15 @@ theorem faultMatrix_ne_zero {t : Fin (T + 1)} {r : ρ} {u : Fin T} {x : C.Fault}
       if u.castSucc = t ∨ u.succ = t then C.misread x r else 0 := by
     rw [sum_eq_single u (fun u' _ hu => by simp [hm, hu]) (by simp)]
     simp [hm]
-  rw [h2, h3] at h
+  rw [h2, h3]
+
+/-- An elementary fault changes the measured syndrome only in its own round and
+the next one, and only at checks near its source. -/
+theorem faultMatrix_ne_zero {t : Fin (T + 1)} {r : ρ} {u : Fin T} {x : C.Fault}
+    (h : C.faultMatrix T (t, r) (u, x) ≠ 0) :
+    (u.castSucc = t ∨ u.succ = t) ∧ r ∈ C.near (C.source x) := by
+  classical
+  rw [faultMatrix_apply] at h
   by_contra hcon
   refine h ?_
   by_cases ht : u.castSucc = t ∨ u.succ = t
