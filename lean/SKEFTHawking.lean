@@ -7,6 +7,7 @@ import SKEFTHawking.SmoothCylinderExtent
 import SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
 import SKEFTHawking.ADW.FiniteGrassmannLinkSymmetry
 import SKEFTHawking.ADW.FiniteGrassmannAxisExchange
+import SKEFTHawking.ADW.TetradContactTerm
 import SKEFTHawking.ADW.FiniteGrassmannComponent
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.SimplicialResponse

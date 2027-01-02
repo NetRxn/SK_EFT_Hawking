@@ -10,7 +10,7 @@ with 8×8 Majorana fermions on a Spin(4) lattice.
 
 ## Key Results
 
-1. HS Gaussian identity: exp(-g·x²) = ∫ dh exp(-h²/4g + hx) (exact decoupling)
+1. HS Gaussian identity: exp(+g·x²) = (4πg)^{-1/2} ∫ dh exp(-h²/4g + hx) (exact decoupling)
 2. SU(2) closed-form exponential: exp(iε P·σ/2) = cos + i·sin (unit quaternion)
 3. Omelyan integrator: second-order symplectic, time-reversible
 4. Zolotarev approximation: exponential convergence of rational minimax
@@ -42,9 +42,9 @@ Hubbard-Stratonovich transformation
 noncomputable def hsGaussianAction (h g : ℝ) : ℝ :=
   h ^ 2 / (4 * g)
 
-/-- The HS identity: the Gaussian integral decouples the quartic interaction.
-    exp(-g·x²) = (4πg)^{-1/2} ∫ dh exp(-h²/(4g) + h·x)
-    Encoded at the level of the auxiliary action: S_aux(h=0) = 0. -/
+/-- The auxiliary action of the HS identity
+    exp(+g·x²) = (4πg)^{-1/2} ∫ dh exp(-h²/(4g) + h·x)
+    vanishes at h = 0. The identity itself is not proved here. -/
 theorem hs_gaussian_identity_zero (g : ℝ) (hg : g > 0) :
     hsGaussianAction 0 g = 0 := by
   unfold hsGaussianAction
