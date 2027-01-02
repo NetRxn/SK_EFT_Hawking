@@ -444,7 +444,7 @@ narrow kinematic-obstruction module, not a full W4 pipeline wave.
 
 ## Appendix B: Files and paths referenced
 
-Lean modules (all absolute paths under `/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/lean/SKEFTHawking/`):
+Lean modules (under `lean/SKEFTHawking/`):
 
 - **NEW this session** — `FangGuTorsionDM.lean`, 10 theorems, `0` sorry, `0` new axioms. See Appendix C.
 - `ADWMechanism.lean` — 21 theorems, lines 177, 202, 229–241 cited.
@@ -455,8 +455,8 @@ Lean modules (all absolute paths under `/Users/johnroehm/Programming/PythonEnvir
 
 Documentation:
 
-- `/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/docs/roadmaps/Phase5x_Roadmap.md` (Wave 4: 354–382; Wave 8: 603–645; Paper 17: 650–663).
-- `/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/Lit-Search/Phase-5x/Fang-Gu Torsion Dark Matter  Phenomenology from Topological Gravity.md` (primary research source, 422 lines; kinematic obstruction flagged at lines 263–265).
+- `docs/roadmaps/Phase5x_Roadmap.md` (Wave 4: 354–382; Wave 8: 603–645; Paper 17: 650–663).
+- `Lit-Search/Phase-5x/Fang-Gu Torsion Dark Matter  Phenomenology from Topological Gravity.md` (primary research source, 422 lines; kinematic obstruction flagged at lines 263–265).
 
 External references (arXiv / journal):
 
@@ -475,7 +475,7 @@ External references (arXiv / journal):
 ## Appendix C: `lean/SKEFTHawking/FangGuTorsionDM.lean` contents
 
 Added in session 3 per memo revision. File lives at
-`/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/lean/SKEFTHawking/FangGuTorsionDM.lean`,
+`lean/SKEFTHawking/FangGuTorsionDM.lean`,
 imported in root `SKEFTHawking.lean`, builds clean at 8419 jobs. Axioms: only `propext`,
 `Classical.choice`, `Quot.sound` (`lean_verify` on `fg_cdm_obstruction`).
 

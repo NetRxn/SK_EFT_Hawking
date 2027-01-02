@@ -16,7 +16,7 @@
 >
 > 1. Read CLAUDE.md, WAVE_EXECUTION_PIPELINE.md, SK_EFT_Hawking_Inventory_Index
 > 2. Read this roadmap for wave assignments
-> 3. Read the source strategy document: [`Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md`](../../../Lit-Search/Phase-5z/Post-SK-EFT%20Research%20Program%20Strategy.md) §6 (6c) and §12 (correctness-push highlights)
+> 3. Read the source strategy document: `Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md` §6 (6c) and §12 (correctness-push highlights)
 > 4. Wave-specific pre-reads:
 >    - 6c.1 — `Z16AnomalyComputation.lean`, `ModularInvarianceConstraint.lean`, Phase 5x W3 (Van Waerbeke-Zhitnitsky `Lit-Search/Phase-5x/ADW Emergent Gravity and the Cosmological Constant...`), Phase 5y q-theory closure modules
 >    - 6c.2 — `ChiralityWallMaster.lean`, `GaugingStep.lean`, `Z16AnomalyComputation.lean`, `SMFermionData.lean`, Phase 5z.3 `EWPhaseTransition.lean` output

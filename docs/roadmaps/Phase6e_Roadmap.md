@@ -20,7 +20,7 @@
 >
 > 1. Read CLAUDE.md, WAVE_EXECUTION_PIPELINE.md, SK_EFT_Hawking_Inventory_Index
 > 2. Read this roadmap for wave assignments
-> 3. Read the source strategy document: [`Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md`](../../../Lit-Search/Phase-5z/Post-SK-EFT%20Research%20Program%20Strategy.md) §8 (6e) and §12 (correctness-push highlights)
+> 3. Read the source strategy document: `Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md` §8 (6e) and §12 (correctness-push highlights)
 > 4. Wave-specific pre-reads:
 >    - 6e.1 — `TetradGapEquation.lean`, `FermionBag4D.lean`, `ADWMechanism.lean`, `Uqsl2Hopf.lean`; Seeley-DeWitt heat-kernel literature (Gilkey); Volovik vol 2 fermion-determinant chapters. Phase 6a.1 must be substantially complete.
 >    - 6e.2 — 6e.1, Weyl-tensor / Gauss-Bonnet identity literature

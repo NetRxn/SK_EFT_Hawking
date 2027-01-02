@@ -16,7 +16,7 @@
 >
 > 1. Read CLAUDE.md, WAVE_EXECUTION_PIPELINE.md, SK_EFT_Hawking_Inventory_Index
 > 2. Read this roadmap for wave assignments
-> 3. Read the source strategy document: [`Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md`](../../../Lit-Search/Phase-5z/Post-SK-EFT%20Research%20Program%20Strategy.md) §7 (6d) and §12 (correctness-push highlights)
+> 3. Read the source strategy document: `Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md` §7 (6d) and §12 (correctness-push highlights)
 > 4. Wave-specific pre-reads:
 >    - 6d.1 — `GaugeErasure.lean`, `ModularInvarianceConstraint.lean`, `SU2kFusion.lean`, `SU3kFusion.lean`, `KacWaltonFusion.lean`, MTC stack; Svetitsky-Yaffe 1982 + related universality literature; Phase 5.8 Walker-Wang transport plan (deferred in Phase 6B of HPC roadmap)
 >    - 6d.2 — `WetterichNJL.lean`, `TetradGapEquation.lean`, Phase 5z.1 `ScalarRungInterpretation.lean` (parallel pattern)
