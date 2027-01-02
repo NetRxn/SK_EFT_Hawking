@@ -2,6 +2,10 @@
 
 _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_manifest.py`. Append history accumulates as `scripts/bundle_append.py` invocations land._
 
+## 2026-12-28 — Horizon boundary condition
+
+- The five requirements are the ones of `H_HorizonBoundaryCondition`: the area law `S(A)/A` replaces `8 ∣ c₋`, and monotonicity holds from `A₀` on. SU(2)_k with `k ≥ 2`, the Fibonacci category and its double meet the condition. `8 ∣ c₋` is described separately, as necessary for a gapped edge. The reference to Walker and Wang supported only the removed requirement.
+
 ## 2026-12-27 — Induced constants, evaporation law, mass-gap scope and lattice section
 
 - **Counts (#465).** `N_f` counts Dirac fields and `N = 2N_f` two-component fermions. `G_N = 6π/(N_f Λ²) = 12π/(NΛ²)`, `G_c = 4π²/(N_f Λ²) = 8π²/(NΛ²)`, ratio `3/(2π)`. The entropy density, `a_4`, Stelle coefficients, torsion amplitude and `M_c` follow.
@@ -358,3 +362,8 @@ All recorded in `docs/review_finding_supersessions.json`. Post-remediation: D3 o
   logarithm at fixed level to `log_levelCount_coefficients` (#647).
 - The equivalence holds for a bounded remainder and for spin-1/2 punctures. The abstract and section 5
   say so, and the case of a slowly growing remainder is marked as an estimate.
+
+## 2026-12-28: What is proved about Sen's coefficient
+
+- The formal layer now proves the change of variables (`density_per_mass`) and the difference 167/45
+  (`sen_4d_gap`). The sentence that it only records two unequal numbers is replaced (#663).
