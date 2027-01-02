@@ -147,6 +147,7 @@ RAISED = {
  "Physics/CondensedMatter/ChiralLatticeFermions": ["TorusBundlePump", "TorusBundleLayerPath"],
  "Physics/Relativity/InducedGravity": ["ConicalSurfaceCoefficient", "GappedPhaseCoefficient"],
  "Physics/QFT/LatticeGauge/Gibbs": ["MarkovSemigroups.Dobrushin.FiniteRangeUniqueness"],
+ "Physics/QFT/Bootstrap": ["LossyDensityMode"],
  "Physics/Relativity/Horizons": ["QECHolographyBridge"], "Physics/Relativity/TetradCondensate": ["BinderNullModel"],
 }
 RAISED = {name: folder for folder, names in RAISED.items() for name in names}
@@ -169,6 +170,19 @@ SECOND = [(folder, re.compile(pat), sub) for folder, rules in {
   (r"(.*MV|MayerV|Mv|RelMv|RelCohomMv|TwoCover)", "MayerVietoris"), (r"Cap", "CapProduct"), (r"(Rel|Pair)", "Relative"),
   (r"(Fund|IntFund|IntOrient|LocalHom|LocalCoh|Orient|Chart)", "FundamentalClass"), (r"Convex", "Convex"),
   (r"(Surgery|Surface|Wu)", "Applications")],
+ "Topology.Manifolds.PinPlusBordism": [
+  (r"Cyl", "Cylinders"), (r"KT", "KirbyTaylor"),
+  (r"(Trace|Circle(Att|Blo|Dual)|Opposed|Rim|SeamRim|Tube)", "SurgeryTrace"),
+  (r"(Angular|.*Spectrum|Spectral|Spinor|Round(IBP|Rot|Surf)|RotationSum|ProjectiveAtlas|LowestModes|PolynomialSpan|Sector|Semicircle|SmoothSection|Gauss|SymbolLifts|Zeta|Meridian)", "Spectral"),
+  (r"(Adams|BordismGroupD|Discharge|ExactSeq|ExtBound|FaithfulnessCard|FloorColl|GenuineCarrier|Height4|Hker|Smith)", "GroupOrder"),
+  (r"(CharPair|GM|Tied|FaithfulData|Tangential|CohomologyABK|Alternating|AmbientOrbit|Torus|Projective|RankZero|CertSpin|SpinSource|WAdm|CompTorsor)", "CharacteristicPairs")],
+ "QuantumCompiling.SolovayKitaev": [
+  (r"(.*(Length|Polylog|Headline|Cascade|Quantitative|SKCompile|KeystoneIndex|UsageExamples|ClosureStatus|LevelP)|CompiledGate|SolovayKitaev(Explicit(Dense|Inst)|Applic))", "LengthBounds"),
+  (r"(.*(Recursion|DnStep|SkApprox|SuperQuad|Regime|ZAxisStep|RhomAbs)|SolovayKitaev(Explicit|Constr|PathA)?$)", "Recursion"),
+  (r".*(EpsilonNet|EpsilonSeq|DenseWitness|GeneratingSet)", "Nets"),
+  (r".*(Commutator|Symmetric|Sigma|Hermitian(?!Mat)|Diagonal|PartialSum|GammaSum|Antisym|RangeFilter|Permutation|PermConj|SpectralLift|UnitaryConj|EigenvalueL)", "Commutators"),
+  (r"(.*(SU2|QubitBal|Bridge)|CartanFinalStepSUdMathlib|CartanSubstrate)", "SU2"),
+  (r"(GenericSUd|GenericExp|CartanFinal|SpecialUnitary)", "SUd")],
 }.items() for pat, sub in rules]
 
 def library(path):
