@@ -1,0 +1,29 @@
+name: Report a problem
+description: A wrong or unclear statement, a failed check, a broken step or a missing source
+body:
+  - type: textarea
+    id: where
+    attributes:
+      label: Where is it?
+      description: The file, and the theorem, equation or section if there is one.
+      placeholder: lean/SKEFTHawking/..., papers/D3/paper_draft.tex section 2
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Which commit did you look at?
+      description: The output of `git rev-parse HEAD`, or the date if you read it on GitHub.
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: found
+    attributes:
+      label: What did you find?
+      description: For a failed command, paste the command and its output. For a physics or maths point, give the argument or a source.
+    validations:
+      required: true
