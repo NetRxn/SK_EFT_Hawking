@@ -1,10 +1,10 @@
-"""Propose a subject folder for every Lean module, from ordered name rules.
+"""Propose a library and subject folder for every Lean module, from ordered name rules.
 
-Usage: python3 propose_layout.py [REV] [OUT.tsv]   (run inside the repository; stdlib only)
+Usage: python3 propose_layout.py [REV] [OUT.tsv]   (run from the repository root; stdlib only)
 
 Writes one row per module: old module, new module, lines. First matching rule wins. It fails on a
 module no rule places, on two modules with one new name, and on names that differ only by case.
-It moves nothing.
+It moves nothing. `check_libraries.py` tests the result against the import and dependency graphs.
 """
 import collections, io, re, subprocess, sys, tarfile
 
@@ -113,7 +113,80 @@ RULES = [
  (r"(Acoustic|Analog|Hawking|WKB|Stimul|L3|Evap|Condensate|Ratio|Sheared|Polariton)", AG, ""),
 ]
 
+# Files placed by what they use, read from the dependency graph. These win over every name rule.
+PLACED = {
+ # mathematics only, although the name or the old folder says physics
+ "ADW.FiniteGrassmannCoframe": "Mathematics/Algebra", "ADW.SimplicialCharge": "Mathematics/Algebra",
+ "FKLW.SpecialUnitaryTopology": AN + "/Matrices", "FKLW.GenericSUdMatrixExpDiffeo": AN + "/Matrices",
+ "CardyCoefficientBound": AN, "ClassicalIsingDecay": PR + "/Ising", "IsingInfluence": PR + "/Ising",
+ "QuadraticGaussSumEven": NF,
+ "BPLDPSimulability": PR + "/BeliefPropagation",
+}
+
+# The library is the first folder below the root. First matching prefix wins. Libraries are listed in
+# check_libraries.py with what each may import.
+LIBRARIES = [
+ (ME + "/AtlasAttr", "Tools/AtlasAttr"), (ME + "/ArrayHelpers", "Tools/ArrayHelpers"),
+ (AT, "Topology/AlgebraicTopology"), (MF, "Topology/Manifolds"), (QF, "Topology/QuadraticForms"),
+ (CT + "/ThreeManifolds", "Topology/ThreeManifolds"),
+ (CT, "Mathematics/CategoryTheory"), ("Mathematics", "Mathematics"),
+ (GS, "QuantumCompiling"), (QI, "QuantumInformation"), (SM, "QuantumInformation/StatisticalMechanics"),
+ (CM + "/Electrothermal", "QuantumInformation/Electrothermal"),
+ ("", "Physics"),
+]
+
+# Files that use a higher library than their subject suggests, so they sit in that library.
+RAISED = {
+ "Topology/Winding": ["ChordWinding", "SimpleCurveWinding"],
+ "Topology/ThreeManifolds": ["IsingHopfTrace"],
+ "QuantumInformation/StatisticalMechanics/QuantumFluctuations": ["LDP.MeasuredWorkSymmetry"],
+ "QuantumCompiling": ["QuantumNetwork.CompiledRotationDistance", "FaultTolerantUQC"],
+ "Physics/AnalogGravity/Fluctuations": ["LDP.FluctuationSymmetry", "LDP.LDPCompatibleSKEFT",
+     "QuantumNetwork.FDTLDPBridge", "QuantumNetwork.FDTNoiseFloor", "QuantumCrooks.ReservoirCoupled", "QuantumCrooks.SKEFTConnection"],
+ "Physics/QFT/Anomalies": ["Schellekens.Chain", "Schellekens.SpinBordism", "Schellekens.AnomalyPolynomial", "IsingHopfTraceComplex"],
+ "Physics/CondensedMatter/ChiralLatticeFermions": ["TorusBundlePump", "TorusBundleLayerPath"],
+ "Physics/Relativity/InducedGravity": ["ConicalSurfaceCoefficient", "GappedPhaseCoefficient"],
+ "Physics/QFT/LatticeGauge/Gibbs": ["MarkovSemigroups.Dobrushin.FiniteRangeUniqueness"],
+ "Physics/Relativity/Horizons": ["QECHolographyBridge"], "Physics/Relativity/TetradCondensate": ["BinderNullModel"],
+}
+RAISED = {name: folder for folder, names in RAISED.items() for name in names}
+
+# A second level for the largest families: (folder, regex on the file name, subfolder).
+SECOND = [(folder, re.compile(pat), sub) for folder, rules in {
+ "QuantumInformation.Networks": [
+  (r"(Kronecker(OpNorm|Power)|Lidskii|Wielandt|Mirsky|MatrixNorm|OpNormH|TraceNorm|VectorMaj|SpectralMaj|SelfAdjoint|NumericalB)", "MatrixInequalities"),
+  (r"(Gaussian|HaarPauli)", "SphereMoments"),
+  (r"(Diamond|ErrorBasis|UnitaryDiamond|NamedChannelD|PauliStringD|ThermalDiamond|QutritWeyl|GeneralizedAmp|HermitianCar|RBCert)", "DiamondNorm"),
+  (r"(Fidelity|GateFid|ComposedGate|Coherence(C|F)|RecoveryC|SpamProc)", "Fidelity"),
+  (r"(Entropy|Fannes|SharpF|QuantumKlein|QuantumRel|VonNeumann|GibbsVar|KroneckerEnt|PhyslibCons)", "Entropy"),
+  (r"(Negativity|LogNeg|PartialTr|MaxEntNeg|PauliChoi|BellNeg|ProductKraus)", "Negativity"),
+  (r"(Channels|CPTP|MixedState|Pauli(Chain|Channel|Spread)|NamedChannels|PhyslibBr|Helstrom|AncillaN)", "Channels"),
+  (r"(.*CircuitDepth|ShallowC|HeatBathC|LocalDynamicsT|CorrelationRank|FiniteLocalChannel)", "ShallowCircuits"),
+  (r"(Finite|BinaryMemory|CoherentMemory|OneRecord|FourGroup)", "MemoryProcesses"),
+  (r"(Amplifier|QuantumFDT|ThermalAssign|ReadoutRel)", "NoiseFloors")],
+ "Topology.AlgebraicTopology.SingularHomology": [
+  (r"(ConnSquare|OpenDuality|LocalDuality|Duality|FundamentalDuality|PD|GoodCompact|CSC|CompactlyS|BaseCase|LegW)", "Duality"),
+  (r"(.*MV|MayerV|Mv|RelMv|RelCohomMv|TwoCover)", "MayerVietoris"), (r"Cap", "CapProduct"), (r"(Rel|Pair)", "Relative"),
+  (r"(Fund|IntFund|IntOrient|LocalHom|LocalCoh|Orient|Chart)", "FundamentalClass"), (r"Convex", "Convex"),
+  (r"(Surgery|Surface|Wu)", "Applications")],
+}.items() for pat, sub in rules]
+
+def library(path):
+    for prefix, lib in LIBRARIES:
+        if path.startswith(prefix): return lib + path[len(prefix):] if prefix else lib + "/" + path
+
 def place(name):
+    leaf = name.rsplit(".", 1)[-1]
+    if name in RAISED: return RAISED[name].replace("/", ".") + "." + leaf
+    new = (PLACED[name].replace("/", ".") + "." + leaf) if name in PLACED else subject(name)
+    if new is None: return None
+    new = library(new.replace(".", "/")).replace("/", ".")
+    folder, _, leaf = new.rpartition(".")
+    for where, pat, sub in SECOND:
+        if folder == where and pat.match(leaf): return f"{folder}.{sub}.{leaf}"
+    return new
+
+def subject(name):
     for pat, folder, drop in RULES:
         if re.match(pat, name):
             leaf = name[len(drop):] if drop and name.startswith(drop) else name
