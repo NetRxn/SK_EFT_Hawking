@@ -2,7 +2,7 @@
 
 **Purpose:** Plain-language, rigorous assessment of all proven chains, their implications, gaps, and strategic situation. Written for the principal investigator and future collaborators.
 
-**Date of this text:** 10 June 2026. It has not been revised as a whole since. Later corrections are made in the papers, the Lean modules and the [roadmaps](roadmaps/), and where this text differs from them, they are right. Known paper corrections are tracked in [issue 411](https://github.com/NetRxn/SK_EFT_Hawking/issues/411).
+**Date of this text:** 10 June 2026. It has not been revised as a whole since. For what is proved, the Lean modules are authoritative. Later corrections also appear in the papers and [roadmaps](roadmaps/). Known paper corrections are tracked in [issue 411](https://github.com/NetRxn/SK_EFT_Hawking/issues/411).
 
 **Current counts:** see [`docs/counts.json`](counts.json), which is generated from the code. Counts quoted in the text below are those of its date.
 

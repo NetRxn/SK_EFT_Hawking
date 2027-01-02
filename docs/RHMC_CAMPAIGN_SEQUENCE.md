@@ -60,8 +60,8 @@ driver processes (they serialize and contend for the one GPU). Use `caffeinate -
 lid open so macOS sleep cannot stall it. Set `REPO` to the path of your main checkout first.
 
 ```bash
-cd "$REPO"/.claude/worktrees/mlx-hikappa
-OUT="$REPO"/data/rhmc/L8mlx_m0.05_hasenbusch
+cd "${REPO:?}"/.claude/worktrees/mlx-hikappa
+OUT="${REPO:?}"/data/rhmc/L8mlx_m0.05_hasenbusch
 caffeinate -is env PYTHONUNBUFFERED=1 uv run --no-sync python scripts/run_rhmc_gpu_production.py \
   --backend mlx --hasenbusch \
   --mass 0.05 --l 8 --replicas 16 \
