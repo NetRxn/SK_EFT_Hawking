@@ -1,0 +1,27 @@
+name: Suggest a proof, fix or route
+description: An open assumption you want to claim, a proof you have, or a route you know fails
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We can't merge code, proofs or text from outside contributors yet, because the terms for it are not set.
+        Describing your idea here is still useful. See [what we can accept today](https://github.com/NetRxn/SK_EFT_Hawking/blob/main/CONTRIBUTING.md#what-we-can-accept-today).
+  - type: textarea
+    id: target
+    attributes:
+      label: What is it about?
+      description: Name the theorem, assumption or document.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you suggest?
+      description: State the result you have in mind and the main step. If a route fails, say where.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Papers or existing formalizations it builds on.
