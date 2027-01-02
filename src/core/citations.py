@@ -327,19 +327,22 @@ CITATION_REGISTRY = {
 
     'vanKempen2002': {
         'authors': 'van Kempen, E. G. M., Kokkelmans, S. J. J. M. F., Heinzen, D. J., Verhaar, B. J.',
-        'title': 'Spin-off dynamics and collisional properties of Rb-87',
+        'title': 'Interisotope determination of ultracold rubidium interactions from three high-precision experiments',
         'journal': 'PRL',
         'volume': 88,
         'page': '093201',
         'year': 2002,
         'doi': '10.1103/PhysRevLett.88.093201',
-        'arxiv': None,
+        'arxiv': 'cond-mat/0110610',
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/vanKempen2002.json',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/vanKempen2002.pdf',
         'used_in': ['src/core/constants.py'],
         'provides': ['Rb87.a_s'],
-        'notes': 'Table I: a(|2,2>+|2,2>) = 109.1(1) a_0.',
+        'notes': (
+            'Table 1: triplet scattering length of Rb-87 98.98(4) a_0, singlet 90.4(2) a_0. The value '
+            '100.4(1) a_0 is for total spin F = 2 of two atoms in f = 1.'
+        ),
     },
     'Falke2008': {
         'authors': 'Falke, S., Knöckel, H., Friebe, J., Rumpf, M., Tiemann, E., Lisdat, C.',
@@ -1229,20 +1232,24 @@ CITATION_REGISTRY = {
 
     'LevinWen2006': {
         'authors': 'Levin, M. A., Wen, X.-G.',
-        'title': 'String-net condensation: A physical mechanism for topological phases',
+        'title': 'Quantum ether: Photons and electrons from a rotor model',
         'journal': 'PRB',
         'volume': 73,
         'page': '035122',
         'year': 2006,
         'doi': '10.1103/PhysRevB.73.035122',
-        'arxiv': 'cond-mat/0404617',
+        'arxiv': 'hep-th/0507118',
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5d/primary-sources/LevinWen2006.pdf',
         'used_in': ['papers/paper5_adw_gap/paper_draft.tex',
+                    'papers/paper3_gauge_erasure/paper_draft.tex',
                     'src/adw/wen_model.py'],
         'provides': [],
-        'notes': 'String-net condensation, rotor models.',
+        'notes': (
+            'Rotor model on the cubic lattice with emergent QED. Section IV.D: a pi-flux hopping '
+            'term gives four massless four-component Dirac fermions.'
+        ),
     },
 
     # ════════════════════════════════════════════════════════════════
@@ -5979,12 +5986,12 @@ CITATION_REGISTRY = {
     },
 
     'Baseilhac2005': {
-        'authors': 'P.~Baseilhac and K.~Belliard, Nucl.\\ Phys.\\ B , 550 (2013) [arXiv:0906.1215]',
-        'title': '',
-        'journal': None,
-        'volume': 873,
-        'page': None,
-        'year': 2013,
+        'authors': 'Baseilhac, P. and Belliard, S.',
+        'title': 'Generalized q-Onsager algebras and boundary affine Toda field theories',
+        'journal': 'Lett. Math. Phys.',
+        'volume': 93,
+        'page': '213',
+        'year': 2010,
         'doi': None,
         'arxiv': '0906.1215',
         'doi_verified': False,
@@ -5992,7 +5999,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5c/primary-sources/Baseilhac2005.pdf',
         'used_in': ['papers/paper11_quantum_group/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper11_quantum_group/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Journal, volume, pages (213-228) and year from reference [BB10] of Kolb2014.',
     },
 
     'BeaudryCampbell': {
@@ -7148,20 +7155,20 @@ CITATION_REGISTRY = {
     },
 
     'Kolb2014': {
-        'authors': 'S.~Kolb, Adv.\\ Math.\\ , 395 (2014) [arXiv:1206.2117]',
-        'title': '',
-        'journal': None,
+        'authors': 'Kolb, S.',
+        'title': 'Quantum symmetric Kac-Moody pairs',
+        'journal': 'Adv. Math.',
         'volume': 267,
-        'page': None,
+        'page': '395',
         'year': 2014,
-        'doi': None,
-        'arxiv': '1206.2117',
-        'doi_verified': False,
+        'doi': '10.1016/j.aim.2014.08.010',
+        'arxiv': '1207.6036',
+        'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5c/primary-sources/Kolb2014.pdf',
         'used_in': ['papers/paper11_quantum_group/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper11_quantum_group/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Coideal subalgebras of quantized Kac-Moody algebras.',
     },
 
     'Kondo1989': {
@@ -8784,8 +8791,8 @@ CITATION_REGISTRY = {
     },
 
     'TypeISeesawJHEP2024': {
-        'authors': 'Davighi, J. et al.',
-        'title': 'Type-I seesaw with electron-Yukawa-like ν Yukawa: M_R bounds',
+        'authors': 'Fang, D.-L., Li, Y.-F., Zhang, Y.-Y., Zhu, J.',
+        'title': 'Neutrinoless double beta decay in the minimal type-I seesaw model: mass-dependent nuclear matrix element, current limits and future sensitivities',
         'journal': 'JHEP',
         'volume': '08',
         'page': '217',
@@ -8835,25 +8842,25 @@ CITATION_REGISTRY = {
     },
 
     'WeiEtAl2016MajoranaJ2': {
-        'authors': 'Wei, B.-B., Wu, T.-X., Li, Y., Zhang, J., and Xiang, T.',
-        'title': 'Theoretical Investigation of Topological Quantum Critical Points',
+        'authors': 'Wei, Z. C., Wu, Congjun, Li, Yi, Zhang, Shiwei, and Xiang, T.',
+        'title': 'Majorana Positivity and the Fermion Sign Problem of Quantum Monte Carlo Simulations',
         'journal': 'Phys. Rev. Lett.',
         'volume': 116,
         'page': '250601',
         'year': 2016,
         'doi': '10.1103/PhysRevLett.116.250601',
-        'arxiv': '1601.01707',
+        'arxiv': '1601.01994',
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/WeiEtAl2016MajoranaJ2.pdf',
         'used_in': ['src/core/provenance.py'],
-        'provides': ['MAJORANA_J2 (Majorana J2 quantum critical exponent reference)'],
-        'notes': 'Majorana topological quantum critical points; Wave 4 registry add for Phase 5z Majorana-rung J2 anchor.',
+        'provides': ['MAJORANA_J2 (the real antisymmetric matrix S of Theorem 2, S² = -1)'],
+        'notes': 'Theorem 2 gives a sufficient condition for a non-negative fermion weight.',
     },
 
     'ZhaoEtAl2023BECNature': {
-        'authors': 'Zhao, X. et al.',
-        'title': 'Monolayer-thickness BEC speed-of-sound measurement',
+        'authors': 'Zhao, W., Wang, S., Chen, S., Zhang, Z., Watanabe, K., Taniguchi, T., Zettl, A., Wang, F.',
+        'title': 'Observation of hydrodynamic plasmons and energy waves in graphene',
         'journal': 'Nature',
         'volume': 614,
         'page': '688',
@@ -8864,25 +8871,28 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/ZhaoEtAl2023BECNature.json',
         'used_in': ['src/core/provenance.py'],
-        'provides': ['Monolayer_100nm.c_s (BEC speed of sound at monolayer thickness)'],
-        'notes': 'Nature 2023 monolayer-BEC platform. Wave 4 registry add for paper4/16 platform parameter.',
+        'provides': ['Monolayer_100nm.c_s (speed of the energy wave in the Dirac fluid)'],
+        'notes': 'The abstract on the journal page gives v_F/sqrt(2) as the characteristic speed of the energy wave near charge neutrality and no measured number. The stored Crossref record has no abstract.',
     },
 
     'KnoopEtAl2011Na23': {
-        'authors': 'Knoop, S. et al.',
-        'title': 'Magnetic-field-dependent scattering length of Na-23 atoms',
+        'authors': 'Knoop, S., Schuster, T., Scelle, R., Trautmann, A., Appmeier, J., Oberthaler, M. K., Tiesinga, E., Tiemann, E.',
+        'title': 'Feshbach spectroscopy and analysis of the interaction potentials of ultracold sodium',
         'journal': 'Phys. Rev. A',
         'volume': 83,
         'page': '042704',
         'year': 2011,
         'doi': '10.1103/PhysRevA.83.042704',
-        'arxiv': '1101.5234',
+        'arxiv': '1102.0572',
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/KnoopEtAl2011Na23.pdf',
         'used_in': ['src/core/provenance.py'],
         'provides': ['Na23.a_s (Na-23 atomic s-wave scattering length)'],
-        'notes': 'Na-23 cold-atom scattering length. Wave 4 registry add for ATOMS provenance.',
+        'notes': (
+            'Conclusion: 54.54(20) a_0 for two atoms in f = 1, m_f = 1 (or both in m_f = -1) at zero '
+            'field; triplet 64.30(40) a_0; singlet 18.81(80) a_0.'
+        ),
     },
 
     'CastroNeto2009RMPGraphene': {
