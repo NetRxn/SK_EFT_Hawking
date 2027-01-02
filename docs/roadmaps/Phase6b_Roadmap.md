@@ -16,7 +16,7 @@
 >
 > 1. Read CLAUDE.md, WAVE_EXECUTION_PIPELINE.md, SK_EFT_Hawking_Inventory_Index
 > 2. Read this roadmap for wave assignments
-> 3. Read the source strategy document: [`Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md`](../../../Lit-Search/Phase-5z/Post-SK-EFT%20Research%20Program%20Strategy.md) §5 (6b) and §12 (correctness-push highlights)
+> 3. Read the source strategy document: `Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md` §5 (6b) and §12 (correctness-push highlights)
 > 4. Wave-specific pre-reads:
 >    - 6b.1 — Phase 5x roadmap, all DM candidate memos in `docs/dark_sector/`, `Z16AnomalyComputation.lean`, `HiddenSectorClassification.lean`, and Phase 5x Wave 1b BBN constraint analysis in `Lit-Search/Phase-5x/5x-Gapless Fracton Liquid Stability at Finite Temperature...` and `Lit-Search/Phase-5x/5x-Fracton DM Kinetic Stability...`
 >    - 6b.2 — Phase 5y closure modules (full read), Phase 6a.1 `LinearizedEFE.lean`, Phase 6a.4 `FLRWDynamics.lean`

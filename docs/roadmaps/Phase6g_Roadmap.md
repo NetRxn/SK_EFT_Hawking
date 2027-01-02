@@ -46,7 +46,7 @@
 >
 > 1. Read CLAUDE.md, WAVE_EXECUTION_PIPELINE.md, SK_EFT_Hawking_Inventory_Index
 > 2. Read this roadmap for wave assignments
-> 3. Read the source strategy document: [`Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md`](../../../Lit-Search/Phase-5z/Post-SK-EFT%20Research%20Program%20Strategy.md) §10 (6g), §9 (6f — prerequisite), §8 (6e — 6e.4 `T_μν^emerg` input)
+> 3. Read the source strategy document: `Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md` §10 (6g), §9 (6f — prerequisite), §8 (6e — 6e.4 `T_μν^emerg` input)
 > 4. Wave-specific pre-reads:
 >    - 6g.1 — Phase 6f.4 (exact solutions), 6f.5 (ADM); Wald GR Chapter 8 (causal structure), Hawking-Ellis 1973 (*Large Scale Structure of Spacetime* chapter 6)
 >    - 6g.2 — 6f.3 (NEC), 6g.1, trapped-surface definitions; Penrose 1965 (original paper), Senovilla-Garfinkle 2015 review

@@ -1072,13 +1072,13 @@ Surfaced 2026-04-26 during the Wave 10c change-bus implementation: when wiring t
 
 Phase 5v is process work; **Phase 5z is upstream physics deep research that produces papers needing the new prose-audit pipeline once Wave 10 lands**. Three deep-research deliverables landed 2026-04-24, queued as inputs to forthcoming Phase 5z Lean modules and papers:
 
-1. **[Open Question O.2 — Wetterich-NJL Scalar-Channel ⇌ SM-Higgs structural resolution](../../../Lit-Search/Phase-5z/5z-Open Question 02-Structural.md)**
+1. **Open Question O.2 — Wetterich-NJL Scalar-Channel ⇌ SM-Higgs structural resolution**
    Soft verdict: **Scenario A (doublet-compatible)**, structural-analogy strength 3/5. The BHL (Bardeen-Hill-Lindner 1990) construction provides the canonical SU(2)_L × U(1)_Y indexed extension of the Wetterich four-fermion scalar bond; Hill 2025 redux + Cvetič 1999 + Braun-Leonhardt-Pawlowski FRG-NJL series confirm structural transplantability. Output target: Lean module bridging `WetterichNJL.lean` to a gauge-indexed daughter; eventual paper. **Will need Wave 10 prose audit on first draft.**
 
-2. **[Yukawa Couplings as Overlap Integrals on Volovik-Zubkov Fermi-Point Emergent Weyl Modes](../../../Lit-Search/Phase-5z/5z-Yukawa Couplings as Overlap Integrals on Volovik–Zubkov Fermi-Point Emergent Weyl Modes.md)**
+2. **Yukawa Couplings as Overlap Integrals on Volovik-Zubkov Fermi-Point Emergent Weyl Modes**
    Honest gap: a closed-form Yukawa overlap `y_f = F(FermiPointData, EmergentGaugeData, σ-parameters)` does **not** exist in the published Volovik / Volovik-Zubkov / Selch-Zubkov / Wetterich literature. The deliverable explicitly recommends marking `ScalarRungInterpretation.lean` as carrying a *structural postulate* extending VZ2014 rather than a theorem inherited from primary literature. Direct relevance to **Wave 10 Class IA / TP / SD finding classes**: a paper claiming "we derive Yukawas as VZ overlap integrals" without the structural-postulate disclosure would be exactly the class of overclaim Wave 10's per-sentence rigor audit catches.
 
-3. **[Phase 5z Wave 2 — Sterile-Neutrino Embedding for the Majorana Rung](../../../Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-Neutrino Embedding for the Majorana Rung.md)**
+3. **Phase 5z Wave 2 — Sterile-Neutrino Embedding for the Majorana Rung**
    Recommendation: **Embedding III (Hybrid)** — fundamental Lean field `ν_R : SterileNeutrino` with bridge predicate `MajoranaRung.is_substrate_composite` tying `M_R` to ADW tetrad-condensate scale Λ_ADW. Honest flag: no primary source closes the derivation `Λ_ADW → M_R = (10¹⁰–10¹⁴ GeV)`; recommends Lean signatures with `informal_lemma` axiom marking. Implies forthcoming `MajoranaRung.lean` + `NeutrinoMixing.lean` modules + papers documenting the Embedding-III decision — **subject to Wave 10 audit on submission**.
 
 **Forward dependency.** Each Phase 5z deliverable will produce one or more papers. Those papers cite Lean theorems that don't yet exist in the project (`ScalarRungInterpretation.lean`, `MajoranaRung.lean`, `NeutrinoMixing.lean`, gauge-indexed `WetterichNJL` daughter). When the Lean modules land and papers are drafted, **Wave 10's claims-reviewer v2 + per-sentence audit + freshness watchdog become the trust gate** for these explicitly-novel results — the value of the rigor layer is highest precisely on papers proposing structural extensions beyond prior literature, where the temptation to over-claim "derived" / "proved" / "first" is strongest.
@@ -1238,6 +1238,6 @@ Both stages reference `ReviewFinding` and `ReadinessGate` nodes as their primary
 
 ### Phase 5z deep research (forward dependencies of Wave 10's audit pipeline)
 
-- [`Lit-Search/Phase-5z/5z-Open Question 02-Structural.md`](../../../Lit-Search/Phase-5z/5z-Open Question 02-Structural.md) — Wetterich-NJL ⇌ SM-Higgs structural resolution (Scenario A, 3/5 strength; BHL 1990 + Hill 2025 + FRG-NJL load-bearing)
-- [`Lit-Search/Phase-5z/5z-Yukawa Couplings as Overlap Integrals on Volovik–Zubkov Fermi-Point Emergent Weyl Modes.md`](../../../Lit-Search/Phase-5z/5z-Yukawa Couplings as Overlap Integrals on Volovik–Zubkov Fermi-Point Emergent Weyl Modes.md) — Yukawa overlap integrals proposed extension to VZ2014 with explicit structural-postulate disclosure recommendation
-- [`Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-Neutrino Embedding for the Majorana Rung.md`](../../../Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-Neutrino Embedding for the Majorana Rung.md) — Embedding III (Hybrid) recommendation with `informal_lemma` axiom marking; honest gap on Λ_ADW → M_R derivation
+- `Lit-Search/Phase-5z/5z-Open Question 02-Structural.md` — Wetterich-NJL ⇌ SM-Higgs structural resolution (Scenario A, 3/5 strength; BHL 1990 + Hill 2025 + FRG-NJL load-bearing)
+- `Lit-Search/Phase-5z/5z-Yukawa Couplings as Overlap Integrals on Volovik–Zubkov Fermi-Point Emergent Weyl Modes.md` — Yukawa overlap integrals proposed extension to VZ2014 with explicit structural-postulate disclosure recommendation
+- `Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-Neutrino Embedding for the Majorana Rung.md` — Embedding III (Hybrid) recommendation with `informal_lemma` axiom marking; honest gap on Λ_ADW → M_R derivation

@@ -102,7 +102,7 @@ What this changes:
 - The "second Bianchi `∇^μG_{μν} = 0` is a one-line consequence once Bonn lands" claim in EinsteinTensor.lean was over-optimistic — Mathlib still lacks Riemann/Ricci/scalar curvature on a connection. Project-local Riemann-from-connection lands together with the Lorentzian metric in Phase 6g.1.
 - Phase 6f waves remain SHIPPED at the algebraic / point-wise level. The connection-based companion layer is queued for 6g.1 alongside Lorentzian metric and causal structure.
 
-**2026-04-26 update: Phase 6f deep-research audit landed.** See [`Lit-Search/Phase-6f/Phase 6f audit — Classical GR Lean infrastructure.md`](../../../Lit-Search/Phase-6f/Phase%206f%20audit%20%E2%80%94%20Classical%20GR%20Lean%20infrastructure.md). Confirmed verbatim findings:
+**2026-04-26 update: Phase 6f deep-research audit landed.** See `Lit-Search/Phase-6f/Phase 6f audit — Classical GR Lean infrastructure.md`. Confirmed verbatim findings:
 
 - **Mathlib4 master @ 8850ed93 (April 2026) has zero curvature objects and zero GR content.** Reaches up to smooth manifolds, tangent/vector bundles, Lie groups, integral curves, and a brand-new positive-definite Riemannian-metric typeclass (`IsRiemannianManifold`, 2025) with `Bundle.RiemannianMetric` on vector bundles. **No** connection, Christoffel, Riemann/Ricci/scalar/sectional/Weyl/Einstein, Bianchi, exponential map, parallel transport, manifold-side differential forms, Lorentzian signature, energy conditions, ADM, or named GR solutions.
 - **Bonn coordination (Massot/Rothgang) — actionable:** ~6,000-line Mathlib branch on **connections / Levi-Civita / Ehresmann / torsion / geodesic flow / exponential map**, in review since mid-2025, landing progressively through 2026. Curvature tensors / Lorentzian metrics / GR are NOT on Bonn's roadmap (HALF ERC is harmonic-analysis-funded). **SK_EFT_Hawking must coordinate on connections/Levi-Civita and own everything from Riemann tensor downward.**
@@ -153,7 +153,7 @@ Total Phase 6f: **64 substantive theorems / 0 sorry / 0 new axioms / 6 modules /
 >
 > 1. Read CLAUDE.md, WAVE_EXECUTION_PIPELINE.md, SK_EFT_Hawking_Inventory_Index
 > 2. Read this roadmap for wave assignments
-> 3. Read the source strategy document: [`Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md`](../../../Lit-Search/Phase-5z/Post-SK-EFT%20Research%20Program%20Strategy.md) §9 (6f), §4 (6a — context for 6a.6), §8 (6e — context for 6e.1/6e.4), §10 (6g — downstream dependency)
+> 3. Read the source strategy document: `Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md` §9 (6f), §4 (6a — context for 6a.6), §8 (6e — context for 6e.1/6e.4), §10 (6g — downstream dependency)
 > 4. Wave-specific pre-reads (all waves): Mathlib current `Mathlib.Geometry.Manifold.*` namespace audit — identify existing differential-geometry / Riemannian-geometry infrastructure. Drop deep-research prompt `Lit-Search/Tasks/Phase6f_mathlib_gr_infrastructure_audit.md` before Wave 1 Stage 1 if unclear.
 > 5. Bonn differential-geometry formalization (strategy doc §16 Open Q) — contact / coordinate? If not yet contacted, proceed independently with Mathlib-first approach; if contacted, align scope upstream.
 > 6. Mathlib-PR strategy: every wave is a candidate Mathlib PR. Follow the Mathlib-categorical-PR guide in `Lit-Search/Phase-5h/Contributing categorical infrastructure to Mathlib4.md` adapted for differential-geometry contributions.

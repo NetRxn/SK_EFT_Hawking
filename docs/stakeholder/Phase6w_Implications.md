@@ -135,7 +135,7 @@ The D7 bundle creates the structural home for the *classical-simulability bounda
   - Round 2: [`papers/AutomatedReviews/2026-05-26-2129-internal-adversarial/D7.md`](../../papers/AutomatedReviews/2026-05-26-2129-internal-adversarial/D7.md)
 - **Stage-10 claims review (D7):** [`papers/D7/claims_review.json`](../../papers/D7/claims_review.json)
 - **QI register entry:** [`docs/QI_REGISTER.md`](../QI_REGISTER.md) (`qi-gate-5-self-audit-blind-spot-on-sibling-tautologies`)
-- **Closure summary:** [`temporary/working-docs/phase6w/phase6w_closure_summary.md`](../../temporary/working-docs/phase6w/phase6w_closure_summary.md)
-- **Self-audit doc:** [`temporary/working-docs/phase6w/phase6w_self_adversarial_audit.md`](../../temporary/working-docs/phase6w/phase6w_self_adversarial_audit.md)
+- **Closure summary:** `temporary/working-docs/phase6w/phase6w_closure_summary.md` (working note, not in this repository)
+- **Self-audit doc:** `temporary/working-docs/phase6w/phase6w_self_adversarial_audit.md` (working note, not in this repository)
 - **Phase 6v closure (predecessor):** [`Phase6v_Implications.md`](Phase6v_Implications.md) + memory entry `project_phase6v_wave9_substantively_closed_2026_05_26`
 - **Phase 6q closure (DKM substrate predecessor):** [`Phase6q_Implications.md`](Phase6q_Implications.md) + memory entry `project_phase6q_complete_2026_05_23`

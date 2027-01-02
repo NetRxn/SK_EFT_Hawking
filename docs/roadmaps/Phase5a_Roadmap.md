@@ -7,9 +7,9 @@
 ---
 
 > **AGENT INSTRUCTIONS — READ BEFORE ANY WORK:**
-> 1. Read [`/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/CLAUDE.md`](../../../CLAUDE.md) — project conventions, build commands, mandatory references
-> 2. Read [`/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/docs/WAVE_EXECUTION_PIPELINE.md`](../WAVE_EXECUTION_PIPELINE.md) — 12-stage execution process, pipeline invariants, no skipping
-> 3. Read [`/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/SK_EFT_Hawking_Inventory_Index.md`](../../SK_EFT_Hawking_Inventory_Index.md) — module map, Lean map, current counts
+> 1. Read [`CLAUDE.md`](../../CLAUDE.md) — project conventions, build commands, mandatory references
+> 2. Read [`docs/WAVE_EXECUTION_PIPELINE.md`](../WAVE_EXECUTION_PIPELINE.md) — 12-stage execution process, pipeline invariants, no skipping
+> 3. Read the [module census](../MODULE_CENSUS.md) and [`docs/counts.json`](../counts.json), which replace the retired Inventory Index — module map, Lean map, current counts
 > 4. Read this roadmap for your specific wave assignment
 > 5. Read the relevant deep research results in `Lit-Search/Phase-5a/` for your wave
 

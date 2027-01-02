@@ -108,6 +108,6 @@ The Phase 6w Round-1 reviewer-agent catch surfaced a structural lesson: self-aud
   - Round 2: [`papers/AutomatedReviews/2026-05-26-2129-internal-adversarial/D7.md`](../../papers/AutomatedReviews/2026-05-26-2129-internal-adversarial/D7.md)
 - **Stage-10 claims review:** [`papers/D7/claims_review.json`](../../papers/D7/claims_review.json).
 - **QI register entry:** [`docs/QI_REGISTER.md`](../QI_REGISTER.md) (`qi-gate-5-self-audit-blind-spot-on-sibling-tautologies`).
-- **Closure summary + self-audit:** [`temporary/working-docs/phase6w/`](../../temporary/working-docs/phase6w/) (`phase6w_closure_summary.md` + `phase6w_self_adversarial_audit.md`).
+- **Closure summary + self-audit:** `phase6w_closure_summary.md` + `phase6w_self_adversarial_audit.md` (working notes, not in this repository).
 - **Phase 6v closure (predecessor):** [`Phase6v_Strategic_Positioning.md`](Phase6v_Strategic_Positioning.md) + memory entry `project_phase6v_wave9_substantively_closed_2026_05_26`.
 - **Phase 6q closure (substrate predecessor):** [`Phase6q_Strategic_Positioning.md`](Phase6q_Strategic_Positioning.md) + memory entry `project_phase6q_complete_2026_05_23`.
