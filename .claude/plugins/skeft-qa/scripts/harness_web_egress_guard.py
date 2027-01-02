@@ -186,6 +186,78 @@ _WHITELIST = (
     "authors.library.caltech.edu",
     # NeurIPS proceedings, open access (added 2026-12-27)
     "papers.nips.cc",
+    # NeurIPS proceedings, open access (added 2026-12-28)
+    "proceedings.nips.cc",
+    # NeurIPS proceedings, open access (added 2026-12-28)
+    "proceedings.neurips.cc",
+    # MIT Press journals: the Neural Computation papers on loopy belief propagation (added 2026-12-28)
+    "direct.mit.edu",
+    # Journal of Machine Learning Research, open access (added 2026-12-28)
+    "jmlr.org",
+    # Uncertainty in Artificial Intelligence proceedings, open access (added 2026-12-28)
+    "auai.org",
+    # author-hosted copies of the Mooij papers on belief propagation (added 2026-12-28)
+    "staff.science.uva.nl",
+    # author-hosted copies of the Weiss papers on belief propagation (added 2026-12-28)
+    "cs.huji.ac.il",
+    # LIPIcs proceedings, including Interactive Theorem Proving (added 2026-12-28)
+    "drops.dagstuhl.de",
+    # Quantum: papers and author instructions (added 2026-12-28)
+    "quantum-journal.org",
+    # PNAS: prior formal verification of Shor's algorithm (added 2026-12-28)
+    "www.pnas.org",
+    # Royal Society of Chemistry: prior Lean formalization of chemical physics (added 2026-12-28)
+    "pubs.rsc.org",
+    # HAL preprint server, including Inria reports on formal proofs (added 2026-12-28)
+    "hal.science",
+    # JHEP author instructions (added 2026-12-28)
+    "jhep.sissa.it",
+    # AIP author instructions (added 2026-12-28)
+    "publishing.aip.org",
+    # Elsevier author instructions (added 2026-12-28)
+    "www.elsevier.com",
+    # Springer author instructions (added 2026-12-28)
+    "www.springer.com",
+    # Watrous, The Theory of Quantum Information: diamond norm of channels (added 2026-12-28)
+    "cs.uwaterloo.ca",
+    # Rothgang's record of bordism theory in Mathlib (added 2026-12-28)
+    "www.math.uni-bonn.de",
+    # ICERM workshop slides on formalized de Rham cohomology (added 2026-12-28)
+    "app.icerm.brown.edu",
+    # Agrachev on low-mode forcing of the Navier-Stokes equations (added 2026-12-28)
+    "people.sissa.it",
+    # University of Michigan repository: characters of affine Lie algebras (added 2026-12-28)
+    "deepblue.lib.umich.edu",
+    # University of Buenos Aires repository: Lousto's papers (added 2026-12-28)
+    "bibliotecadigital.exactas.uba.ar",
+    # Carnegie Mellon statistics notes: Le Cam's lower bound (added 2026-12-28)
+    "www.stat.cmu.edu",
+    # University of Bologna theses: formalized hypothesis testing (added 2026-12-28)
+    "amslaurea.unibo.it",
+    # MIT repository: optimum filters for finite integration time (added 2026-12-28)
+    "dspace.mit.edu",
+    # TU Berlin lecture text: matched filter bound (added 2026-12-28)
+    "platform.commit.tu-berlin.de",
+    # University of Toronto notes: transition-edge sensor stability (added 2026-12-28)
+    "www.physics.utoronto.ca",
+    # University of Florida copy of Irwin's bolometer noise paper (added 2026-12-28)
+    "www.phys.ufl.edu",
+    # US Department of Energy report archive: abstracts and reports (added 2026-12-28)
+    "www.osti.gov",
+    # Fermilab preprint archive: Harvey and Turner on baryon number (added 2026-12-28)
+    "lss.fnal.gov",
+    # US defense technical reports: noise bandwidth of a resettable integrator (added 2026-12-28)
+    "apps.dtic.mil",
+    # KEK mirror of the Particle Data Group reviews (added 2026-12-28)
+    "ccwww.kek.jp",
+    # PubMed abstracts (added 2026-12-28)
+    "pubmed.ncbi.nlm.nih.gov",
+    # PubMed Central open-access papers (added 2026-12-28)
+    "pmc.ncbi.nlm.nih.gov",
+    # Europe PMC open-access papers (added 2026-12-28)
+    "europepmc.org",
+    # DOI metadata for checking citations (added 2026-12-28)
+    "api.crossref.org",
 )
 
 # Path-scoped destinations: (host, path_prefix). A URL passes iff its host matches the
