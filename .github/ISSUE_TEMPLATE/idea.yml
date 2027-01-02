@@ -1,5 +1,5 @@
 name: Suggest a proof, fix or route
-description: An open assumption you want to work on, a proof you have, or a route you know fails
+description: An open assumption you want to claim, a proof you have, or a route you know fails
 body:
   - type: markdown
     attributes:
